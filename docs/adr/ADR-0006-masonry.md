@@ -28,7 +28,11 @@ Latin American codes follow as entries of the same registry.
    braced at its top, and its doors and windows (`Opening`, in the wall's own
    coordinates). Confining elements, piers, and later the analysis model, its
    groups and section cuts are derived from the walls and regenerated when a
-   wall changes; nobody edits them by hand.
+   wall changes. The one hand edit is a column the code does not ask for
+   (`MasonryWall.extra_castillos`, positions along the wall), which the spacing
+   rule then counts; a column the code asks for cannot be removed. A wall's top
+   may slope (`height_end`, the height at its end): its columns reach the top
+   where they stand and its top beam follows it (`Dala.z_end`).
 2. **Confining elements are not separate members of the analysis.** MP-001 8.1:
    they do not add shear strength; they confine. In the analysis they are part
    of the wall section; in design they are checked by the code's rules and by
@@ -69,7 +73,11 @@ unreliable.
 ## 4. Phases
 
 M0 codes transcribed and verified · **M1 walls, openings, layout (this ADR)** ·
-M2 drawing walls and showing the layout · M3 simplified method (wall density) ·
+**M2 drawing walls and showing the layout** (the Masonry menu and ribbon tab:
+Draw Wall on a chosen level, Masonry Walls with the elevation and the reason of
+each element, Select, Move, Replicate and Delete Walls; the walls on the canvas
+as `views/canvas3d/masonry_layer.py`, drawn apart from the elements, with their
+names) · M3 simplified method (wall density) ·
 M4 generated analysis model (wide column by default, shells as an option) ·
 M5 confined masonry design · M6 out of plane · M7 steel roofs on walls ·
 M8 strip footings · M9 reinforced masonry · M10 drawings and the building

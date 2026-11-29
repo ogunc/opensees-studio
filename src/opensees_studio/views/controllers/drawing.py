@@ -18,6 +18,7 @@ from opensees_studio.views.tools import (
     DrawNodeTool,
     DrawShellTool,
     DrawTrussTool,
+    DrawWallTool,
     MeasureDistanceTool,
     ToolController,
 )
@@ -62,6 +63,7 @@ class DrawingController(QObject):
         self.quick_frame_tool: DrawFrameTool | None = None
         self.shell_tool: DrawShellTool | None = None
         self.quick_shell_tool: DrawShellTool | None = None
+        self.wall_tool: DrawWallTool | None = None
         self.measure_tool: MeasureDistanceTool | None = None
         #: The section Draw Frame gives its frames.
         self.section_combo = QComboBox()
@@ -76,9 +78,15 @@ class DrawingController(QObject):
         self.shell_section_combo.setMinimumWidth(110)
         self.shell_section_combo.setToolTip("Plate section of the shells Draw Shell creates.")
         self.shell_section_combo.currentIndexChanged.connect(self._on_shell_section_changed)
-        #: The Tools bar entries of the two boxes; shown while their tool is armed.
+        #: The level Draw Wall draws on: level 0 or a storey.
+        self.storey_combo = QComboBox()
+        self.storey_combo.setMinimumWidth(110)
+        self.storey_combo.setToolTip("Level the walls Draw Wall creates stand on.")
+        self.storey_combo.currentIndexChanged.connect(self._on_storey_changed)
+        #: The Tools bar entries of the boxes; shown while their tool is armed.
         self.section_action: QAction | None = None
         self.shell_section_action: QAction | None = None
+        self.storey_action: QAction | None = None
         tools.toolChanged.connect(self._on_tool_changed)
 
     def select(self) -> None:
@@ -190,6 +198,28 @@ class DrawingController(QObject):
             )
         self._tools.set_active(self.quick_shell_tool)
 
+    def draw_wall(self) -> None:
+        """Tools → Draw Wall: masonry walls in plan, so only in a 3D model."""
+        project = self._vm.project
+        if project is None or project.ndm != 3:
+            self._abort()
+            if project is not None:
+                QMessageBox.information(
+                    self._window,
+                    tr("Draw Wall"),
+                    tr("Masonry walls are drawn in plan: they need a 3D model."),
+                )
+            return
+        if self.wall_tool is None or self.wall_tool.canvas is not self._shell.canvas():
+            self.wall_tool = DrawWallTool(self._shell.canvas(), self._vm, self._window)
+            self.wall_tool.statusChanged.connect(
+                lambda msg: self._window.statusBar().showMessage(msg)
+            )
+        self.fill_storeys()
+        data = self.storey_combo.currentData()
+        self.wall_tool.level = 0.0 if data is None else float(data)
+        self._tools.set_active(self.wall_tool)
+
     def measure(self) -> None:
         if self._vm.project is None:
             self._abort()
@@ -260,6 +290,8 @@ class DrawingController(QObject):
             self.fill_sections()
         if self.section_action is not None:
             self.section_action.setVisible(drawing_frames)
+        if self.storey_action is not None:
+            self.storey_action.setVisible(isinstance(tool, DrawWallTool))
         if tool is None:
             self._check_select()
             self._window.statusBar().showMessage("Select tool active.", 3000)
@@ -270,6 +302,8 @@ class DrawingController(QObject):
         """A section may have been added or renamed: refill the box Draw Frame shows."""
         if self.section_action is not None and self.section_action.isVisible():
             self.fill_sections()
+        if self.storey_action is not None and self.storey_action.isVisible():
+            self.fill_storeys()
 
     def fill_sections(self) -> None:
         """List the frame sections in the Section box, keeping the current choice."""
@@ -295,6 +329,30 @@ class DrawingController(QObject):
         for tool in (self.frame_tool, self.quick_frame_tool):
             if tool is not None:
                 tool.section_id = None if data is None else int(data)
+
+    def fill_storeys(self) -> None:
+        """List level 0 and the storeys in the Level box, keeping the current one."""
+        from opensees_studio.core.masonry.geometry import drawing_levels
+
+        project = self._vm.project
+        combo = self.storey_combo
+        chosen = combo.currentData()
+        combo.blockSignals(True)
+        combo.clear()
+        for name, elevation in drawing_levels(project) if project is not None else [(None, 0.0)]:
+            label = name if name else tr("Level 0")
+            combo.addItem(f"{label} (Z = {elevation:g})", elevation)
+        index = 0
+        if chosen is not None:
+            gaps = [abs(float(combo.itemData(i)) - float(chosen)) for i in range(combo.count())]
+            index = min(range(len(gaps)), key=gaps.__getitem__)
+        combo.setCurrentIndex(index)
+        combo.blockSignals(False)
+
+    def _on_storey_changed(self, _index: int = 0) -> None:
+        data = self.storey_combo.currentData()
+        if self.wall_tool is not None and data is not None:
+            self.wall_tool.set_level(float(data))
 
     def _fill_shell_sections(self) -> None:
         """List the plate sections in the shell Section box, keeping the current choice."""

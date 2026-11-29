@@ -7,8 +7,9 @@ order: 1830
 ---
 
 One checkbox per category: grids, nodes, frames, shells, restraints, footings,
-constraints, frame assignments, releases, loads, node and element labels, and
-extruded sections. A change is **per viewport** - the model keeps every entity, so the
+constraints, frame assignments, releases, loads, node and element labels,
+extruded sections, and the masonry walls and their names (Masonry Walls, Wall
+Labels). A change is **per viewport** - the model keeps every entity, so the
 tree, the analysis and the other views are unaffected.
 
 **Releases** draws a colored dot on each released member end: violet for

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Callable, Sequence
+from typing import TYPE_CHECKING
 
 from PySide6.QtCore import QObject
 from PySide6.QtWidgets import QDialog, QMessageBox
@@ -15,11 +16,16 @@ from opensees_studio.commands import (
     MergeJointsCommand,
     MeshCommand,
 )
+from opensees_studio.commands.masonry import SetMasonryWallsCommand
 from opensees_studio.commands.tables import ApplyModelTablesCommand
+from opensees_studio.core.masonry.edit import delete_walls
 from opensees_studio.views.controllers.shell import Shell
 from opensees_studio.views.dialogs import DuplicatesDialog, MeshDialog
 from opensees_studio.views.dialogs.connect_joints import DivideFramesDialog, MergeJointsDialog
 from opensees_studio.views.dialogs.model_tables import ModelTablesDialog
+
+if TYPE_CHECKING:
+    from opensees_studio.views.controllers.masonry import MasonryController
 
 
 class ModelToolsController(QObject):
@@ -38,12 +44,14 @@ class ModelToolsController(QObject):
         shell: Shell,
         *,
         select_rows: Callable[[Sequence[int], Sequence[int]], None],
+        walls: Callable[[], MasonryController] | None = None,
     ) -> None:
         super().__init__(shell.window)
         self._shell = shell
         self._vm = shell.vm
         self._window = shell.window
         self._select_rows = select_rows
+        self._walls = walls
 
     def check_duplicates(self) -> None:
         """Edit → Check Model for Duplicates: report, then repair on request.
@@ -193,18 +201,28 @@ class ModelToolsController(QObject):
         self._shell.log(f"Mesh: {plan.summary()}")
 
     def delete_selection(self) -> None:
-        """Edit → Delete selection: the selected joints and elements, as one undo step."""
-        if self._vm.project is None:
+        """Edit → Delete selection: the selected joints, elements and masonry walls.
+
+        One undo step. The walls are the ones Masonry → Select Walls chose
+        (``walls`` is the window's ``MasonryController``).
+        """
+        project = self._vm.project
+        if project is None:
             return
         sel = self._shell.canvas().selection
-        if sel.is_empty:
+        masonry = self._walls() if self._walls is not None else None
+        wall_ids = set(masonry.selected) if masonry is not None else set()
+        if sel.is_empty and not wall_ids:
             return
         elements, nodes = set(sel.elements), set(sel.nodes)
         stack = self._vm.undo_stack
-        # Frames and joints go in one undo step, so one Undo brings the whole
-        # selection back (and the model lock asks once).
-        stack.beginMacro(f"Delete {len(elements) + len(nodes)} object(s)")
+        # Frames, joints and walls go in one undo step, so one Undo brings the
+        # whole selection back (and the model lock asks once).
+        stack.beginMacro(f"Delete {len(elements) + len(nodes) + len(wall_ids)} object(s)")
         try:
+            if wall_ids:
+                kept = delete_walls(project.masonry_walls, wall_ids)
+                self._vm.apply_command(SetMasonryWallsCommand(self._vm, kept))
             if elements:
                 self._vm.apply_command(DeleteElementsCommand(self._vm, elements))
             if nodes:
@@ -214,6 +232,8 @@ class ModelToolsController(QObject):
         finally:
             stack.endMacro()
         sel.clear()
+        if masonry is not None and wall_ids:
+            masonry.clear_selection()
 
     def table_editing(self) -> None:
         """Edit → Interactive Table Editing: joints, elements and joint loads as tables."""

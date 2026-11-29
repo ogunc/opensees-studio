@@ -13,7 +13,7 @@ from __future__ import annotations
 import contextlib
 import enum
 import itertools
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Collection, Sequence
 from dataclasses import dataclass
 from typing import Any, ClassVar
 
@@ -72,6 +72,7 @@ from opensees_studio.core.units import UnitConverter
 from opensees_studio.core.view_settings import ViewSettings
 from opensees_studio.diagnostics.performance import perf
 from opensees_studio.services.deformation import DeformationSource
+from opensees_studio.views.canvas3d.masonry_layer import add_masonry_actors, add_selected_actor
 from opensees_studio.views.canvas3d.style import RenderStyle, legible
 from opensees_studio.views.canvas3d.support_glyphs import (
     N_COLOR_SLOTS,
@@ -417,6 +418,8 @@ class ModelRenderer:
         self._element_label_actor: Any = None
 
         self._aux_actors: list[Any] = []
+        #: The walls Masonry → Select Walls chose, drawn in the selection colour.
+        self._masonry_selected: frozenset[int] = frozenset()
         #: Overlays whose world size is derived from the camera (supports, loads,
         #: reactions, masses). They are rebuilt, not the whole scene, when the
         #: viewport settles after a zoom.
@@ -477,6 +480,17 @@ class ModelRenderer:
         if self._settings.show_grids:
             self._timed_build("grid", self._build_grid, project)
         self._timed_build("origin_triad", self._build_origin_triad, project)
+        if self._settings.show_walls:  # the walls stand even with no joint yet
+            self._aux_actors.extend(
+                add_masonry_actors(
+                    self._plotter,
+                    project,
+                    labels=self._settings.show_wall_labels,
+                    selected=self._masonry_selected,
+                    selected_color=self._settings.selected_color,
+                    label_size=self._settings.label_size_px,
+                )
+            )
         if not project.nodes:
             return
         if self._settings.show_nodes:
@@ -639,10 +653,23 @@ class ModelRenderer:
     #: Marker colour per snap kind; the grid preview keeps the amber default.
     SNAP_COLORS: ClassVar[dict[str, tuple[float, float, float]]] = {
         "node": (1.0, 0.9, 0.0),  # bright yellow: the joint a click would pick
-        "midpoint": (1.0, 0.85, 0.0),  # amber
+        "grid": (1.0, 0.3, 0.85),  # magenta: a grid intersection
+        "midpoint": (1.0, 0.5, 0.0),  # orange
         "perpendicular": (0.15, 0.75, 1.0),  # blue
         "on_element": (0.35, 1.0, 0.45),  # green
     }
+
+    def set_masonry_selection(self, ids: Collection[int]) -> None:
+        """Draw the walls in ``ids`` as selected (Masonry → Select Walls)."""
+        self._masonry_selected = frozenset(ids)
+        if self._project is None or not self._settings.show_walls:
+            return
+        actor = add_selected_actor(
+            self._plotter, self._project, self._masonry_selected, self._settings.selected_color
+        )
+        if actor is not None:
+            self._aux_actors.append(actor)
+        self._plotter.render()
 
     def set_hover_snap(
         self, world_point: tuple[float, float, float] | None, kind: str | None = None
@@ -652,7 +679,8 @@ class ModelRenderer:
         Passing ``None`` removes the marker. Passing a world point
         renders (or repositions) a single sphere at that point — the
         visual cue telling the user where a click would land. ``kind``
-        selects the member-snap colour; the grid preview stays amber.
+        selects the colour (:attr:`SNAP_COLORS`: joint, grid intersection,
+        midpoint, perpendicular, on a member); anything else is amber.
         """
         # Remove any previous marker.
         if self._hover_actor is not None:

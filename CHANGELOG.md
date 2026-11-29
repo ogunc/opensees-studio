@@ -21,8 +21,31 @@ refused instead of silently downgraded).
   there, the piers between openings come with it, and it warns about the
   code's scope (2 storeys, 7.5 m), slender walls, missing transverse walls and
   load-bearing walls with nothing under them. Masonry codes are a registry
-  (`core.masonry.codes.MASONRY_CODES`). No menu yet. See
-  `docs/adr/ADR-0006-masonry.md`.
+  (`core.masonry.codes.MASONRY_CODES`). See `docs/adr/ADR-0006-masonry.md`.
+- **Masonry** menu and ribbon tab: Draw Wall, Select Walls, Masonry Walls,
+  Select All Walls, Clear Wall Selection, Move Walls, Replicate Walls, Delete
+  Walls, and the Masonry Walls and Wall Labels switches (also in View →
+  Visibility).
+- **Masonry → Draw Wall** draws masonry walls in plan, one after the other from
+  click to click, on joints or grid intersections, on the level picked in the
+  Level box of the Tools bar (level 0 or a storey; the working plane goes
+  there). A wall reaches the next storey (2.70 m without one) and takes the
+  last wall's thickness (15 cm for the first). The walls show on the canvas as
+  translucent panels with the confining columns in red, the bond beams in blue
+  and each wall's name.
+- The snap marker of the draw tools now has a colour per snap: yellow a joint,
+  magenta a grid intersection, orange a midpoint, blue a perpendicular foot,
+  green a point on a member; Draw Wall shows it too.
+- **Masonry → Masonry Walls** edits the walls, their doors and windows and the
+  columns added by hand (`MasonryWall.extra_castillos`, saved only when there
+  are some). A wall's top may slope (`MasonryWall.height_end`, the height at
+  its end, saved only for a sloped wall): its columns reach the top, its top
+  beam follows it. An elevation of the wall and a table show where the masonry
+  code puts each column and beam, why, and the clause; the code's warnings show
+  under them.
+- **Masonry → Select Walls** picks walls in the viewport, and Move, Replicate
+  and Delete Walls act on them with their doors and windows, one undo step each;
+  Edit → Delete (Del) deletes the selected walls too.
 
 ## [0.0.80] - 2026-11-25
 

@@ -48,6 +48,8 @@ WALL_END = "wall_end"
 INTERSECTION = "intersection"
 OPENING = "opening"
 CASTILLO_SPACING = "castillo_spacing"
+#: A column the engineer added (``MasonryWall.extra_castillos``); no clause.
+MANUAL = "manual"
 FLOOR_LEVEL = "floor_level"
 DALA_SPACING = "dala_spacing"
 SCOPE = "scope"
@@ -79,11 +81,20 @@ class Dala:
 
     wall_id: int
     z: float
-    """Elevation (global Z)."""
+    """Elevation (global Z) at ``s0``."""
     s0: float
     s1: float
     reasons: tuple[str, ...]
     clauses: tuple[str, ...]
+    z_end: float | None = None
+    """Elevation at ``s1`` of a beam that follows a sloped top; None when level."""
+
+    def z_at(self, s: float) -> float:
+        """Elevation of the beam ``s`` along the wall (between ``s0`` and ``s1``)."""
+        if self.z_end is None or self.s1 <= self.s0:
+            return self.z
+        t = min(max((s - self.s0) / (self.s1 - self.s0), 0.0), 1.0)
+        return self.z + (self.z_end - self.z) * t
 
 
 @dataclass(frozen=True)
@@ -220,6 +231,8 @@ def _castillos(
     for opening in confined:
         positions.add(opening.x, OPENING)
         positions.add(opening.end, OPENING)
+    for s in wall.extra_castillos:
+        positions.add(min(max(s, 0.0), length), MANUAL)
 
     spacing = code.castillo_max_spacing_m / per_m
     placed = positions.sorted()
@@ -236,7 +249,7 @@ def _castillos(
             s=s,
             point=wall.point_at(s),
             z0=wall.base,
-            z1=wall.top,
+            z1=wall.top_at(s),
             reasons=tuple(reasons),
             clauses=tuple(dict.fromkeys(code.clause(r) for r in reasons if code.clause(r))),
         )
@@ -254,16 +267,20 @@ def _intermediate_levels(
     if code.dala_max_spacing_m is None:
         return []
     spacing = code.dala_max_spacing_m / per_m
-    if wall.height <= spacing + tol:
+    height = wall.max_height
+    if height <= spacing + tol:
         return []
-    extra = math.ceil(wall.height / spacing - 1e-9) - 1
-    return [wall.height * i / (extra + 1) for i in range(1, extra + 1)]
+    extra = math.ceil(height / spacing - 1e-9) - 1
+    return [height * i / (extra + 1) for i in range(1, extra + 1)]
 
 
 def _free_stretches(
     wall: MasonryWall, h: float, openings: Sequence[Opening], tol: float
 ) -> list[tuple[float, float]]:
-    """The stretches of the wall at height ``h`` that no opening cuts."""
+    """The stretches of the wall at height ``h`` that no opening cuts.
+
+    On a sloped wall only where the wall stands higher than ``h``.
+    """
     cuts = sorted((o.x, o.end) for o in openings if o.sill + tol < h < o.top - tol)
     stretches: list[tuple[float, float]] = []
     s = 0.0
@@ -273,14 +290,29 @@ def _free_stretches(
         s = max(s, x1)
     if wall.length - s > tol:
         stretches.append((s, wall.length))
-    return stretches
+    if not wall.sloped:
+        return stretches
+    low, high = _under_top(wall, h + max(wall.thickness, tol))
+    clipped = [(max(a, low), min(b, high)) for a, b in stretches]
+    return [(a, b) for a, b in clipped if b - a > tol]
+
+
+def _under_top(wall: MasonryWall, h: float) -> tuple[float, float]:
+    """The stretch ``(s0, s1)`` along a sloped wall where its top is above ``h``."""
+    h0, h1 = wall.height, wall.height_end or wall.height
+    if h1 == h0:
+        return (0.0, wall.length) if h0 > h else (0.0, 0.0)
+    cut = (h - h0) / (h1 - h0) * wall.length
+    if h1 > h0:
+        return (min(max(cut, 0.0), wall.length), wall.length)
+    return (0.0, min(max(cut, 0.0), wall.length))
 
 
 def _dalas(wall: MasonryWall, code: MasonryCode, per_m: float, tol: float) -> list[Dala]:
     merge = max(wall.thickness, tol)
-    beams: list[tuple[float, float, float, list[str]]] = [
-        (wall.height, 0.0, wall.length, [FLOOR_LEVEL])
-    ]
+    beams: list[tuple[float, float, float, list[str]]] = []
+    if not wall.sloped:
+        beams.append((wall.height, 0.0, wall.length, [FLOOR_LEVEL]))
     for h in _intermediate_levels(wall, code, per_m, tol):
         beams.extend(
             (h, s0, s1, [DALA_SPACING]) for s0, s1 in _free_stretches(wall, h, wall.openings, tol)
@@ -305,7 +337,7 @@ def _dalas(wall: MasonryWall, code: MasonryCode, per_m: float, tol: float) -> li
         if code.confine_window_sills and opening.kind == "window" and opening.sill > merge:
             add(opening.sill, opening.x, opening.end, OPENING)
 
-    return [
+    planned = [
         Dala(
             wall_id=wall.id,
             z=wall.base + h,
@@ -316,6 +348,20 @@ def _dalas(wall: MasonryWall, code: MasonryCode, per_m: float, tol: float) -> li
         )
         for h, s0, s1, reasons in sorted(beams, key=lambda b: (b[0], b[1]))
     ]
+    if wall.sloped:
+        # The beam on a sloped top follows it, from one end of the wall to the other.
+        planned.append(
+            Dala(
+                wall_id=wall.id,
+                z=wall.top_at(0.0),
+                s0=0.0,
+                s1=wall.length,
+                reasons=(FLOOR_LEVEL,),
+                clauses=(code.clause(FLOOR_LEVEL),) if code.clause(FLOOR_LEVEL) else (),
+                z_end=wall.top_at(wall.length),
+            )
+        )
+    return planned
 
 
 def _piers(wall: MasonryWall, tol: float) -> list[Pier]:
@@ -339,10 +385,10 @@ def _slenderness(
     if code.max_slenderness is None:
         return None
     if wall.top_braced:
-        levels = [0.0, *_intermediate_levels(wall, code, per_m, tol), wall.height]
+        levels = [0.0, *_intermediate_levels(wall, code, per_m, tol), wall.max_height]
         h_eff = max(b - a for a, b in itertools.pairwise(levels))
     else:
-        h_eff = code.unbraced_top_height_factor * wall.height
+        h_eff = code.unbraced_top_height_factor * wall.max_height
     ratio = h_eff / wall.thickness
     if ratio <= code.max_slenderness + 1e-9:
         return None
@@ -474,6 +520,7 @@ __all__ = [
     "FLOOR_LEVEL",
     "FREE_EDGE",
     "INTERSECTION",
+    "MANUAL",
     "OPENING",
     "SCOPE",
     "SLENDERNESS",

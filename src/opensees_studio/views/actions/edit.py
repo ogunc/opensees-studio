@@ -12,7 +12,8 @@ EDIT_ACTIONS: tuple[ActionSpec, ...] = (
         "&Delete selection",
         "model_tools.delete_selection",
         shortcut="std:Delete",
-        needs=_SELECTION,
+        # Joints, elements or masonry walls selected: the window sets it.
+        needs=None,
     ),
     ActionSpec(
         "edit.table_editing",

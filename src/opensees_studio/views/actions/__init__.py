@@ -13,6 +13,7 @@ from opensees_studio.views.actions.design import DESIGN_ACTIONS
 from opensees_studio.views.actions.display import DISPLAY_ACTIONS
 from opensees_studio.views.actions.edit import EDIT_ACTIONS
 from opensees_studio.views.actions.file import FILE_ACTIONS
+from opensees_studio.views.actions.masonry import MASONRY_ACTIONS
 from opensees_studio.views.actions.options import OPTIONS_ACTIONS
 from opensees_studio.views.actions.select import SELECT_ACTIONS
 from opensees_studio.views.actions.spec import ActionSpec, ActionState, Needs
@@ -30,6 +31,7 @@ ALL_ACTIONS: tuple[ActionSpec, ...] = (
     *DISPLAY_ACTIONS,
     *OPTIONS_ACTIONS,
     *ANALYZE_ACTIONS,
+    *MASONRY_ACTIONS,
 )
 
 __all__ = ["ALL_ACTIONS", "ActionSpec", "ActionState", "Needs"]
