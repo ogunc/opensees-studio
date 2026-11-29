@@ -77,7 +77,14 @@ M0 codes transcribed and verified · **M1 walls, openings, layout (this ADR)** �
 Draw Wall on a chosen level, Masonry Walls with the elevation and the reason of
 each element, Select, Move, Replicate and Delete Walls; the walls on the canvas
 as `views/canvas3d/masonry_layer.py`, drawn apart from the elements, with their
-names) · M3 simplified method (wall density) ·
+names) · **M3 simplified method** (Masonry → Simplified Check,
+`core.masonry.simplified`: the NTC-M 2023 simplified method of 12.3.2.4 with
+FR, v'm and FAE, used whatever the masonry code of the project, since MP-001
+has no simplified method of its own; the storey shears come from the reduced
+coefficients of RNC-07 Art. 31 (Tabla 3, `core.rnc07.reduced_coefficient`) or
+the seismic codes of `SEISMIC_CODES`, on weights taken from the walls, because a masonry
+project need not have joints; its data are `Project.masonry_check`, left out
+of the fingerprint, and the memory is Markdown in English or Spanish) ·
 M4 generated analysis model (wide column by default, shells as an option) ·
 M5 confined masonry design · M6 out of plane · M7 steel roofs on walls ·
 M8 strip footings · M9 reinforced masonry · M10 drawings and the building

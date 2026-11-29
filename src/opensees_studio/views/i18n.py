@@ -52,6 +52,11 @@ def tr(text: str) -> str:
     return translate(text, _current) or text
 
 
+def current_language() -> str:
+    """The language the interface shows now (``"en"``, ``"es"``…)."""
+    return _current
+
+
 def stored_language() -> str:
     value = str(QSettings().value(SETTINGS_KEY, "en") or "en")
     return value if value in LANGUAGES else "en"

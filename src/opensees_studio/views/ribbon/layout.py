@@ -427,6 +427,7 @@ RIBBON_LAYOUT: tuple[tuple[str, str, tuple[tuple[str, tuple[str, ...]], ...]], .
         (
             ("Draw", ("*_act_tool_draw_wall", "*_act_tool_select_walls")),
             ("Walls", ("*_act_masonry_walls",)),
+            ("Check", ("*_act_simplified_check",)),
             ("Selection", ("_act_select_all_walls", "_act_clear_wall_selection")),
             ("Edit", ("_act_move_walls", "_act_replicate_walls", "_act_delete_walls")),
             ("Display", ("_act_vis_walls", "_act_vis_wall_labels")),

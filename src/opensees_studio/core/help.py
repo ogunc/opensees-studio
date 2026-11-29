@@ -224,6 +224,34 @@ def load_topics(folder: Path = HELP_DIR) -> dict[str, HelpTopic]:
 TOPICS: dict[str, HelpTopic] = load_topics()
 
 
+def load_translations(folder: Path = HELP_DIR) -> dict[str, dict[str, HelpTopic]]:
+    """Translated pages, ``data/help/<language>/<topic id>.md``, by language and id.
+
+    A translation has the same front matter as the page (its ``group`` and
+    ``order`` are the English page's, which the contents tree keeps); a page
+    without one shows in English.
+    """
+    found: dict[str, dict[str, HelpTopic]] = {}
+    for sub in sorted(p for p in folder.iterdir() if p.is_dir() and not p.name.startswith("_")):
+        pages = {}
+        for path in sorted(sub.glob("*.md")):
+            page, _order = parse_page(path.read_text(encoding="utf-8"), path.stem)
+            pages[path.stem] = page
+        if pages:
+            found[sub.name] = pages
+    return found
+
+
+#: Translated pages by language, then id.
+TRANSLATIONS: dict[str, dict[str, HelpTopic]] = load_translations()
+
+
+def localized(topic_id: str, language: str = "en") -> HelpTopic:
+    """The page in ``language`` when it has been translated, else in English."""
+    page = TRANSLATIONS.get(language, {}).get(topic_id)
+    return page if page is not None else topic(topic_id)
+
+
 #: Menu action (attribute name on the main window) → topic.
 ACTION_TOPICS: dict[str, str] = {
     # ── File ────────────────────────────────────────────────────────
@@ -316,6 +344,7 @@ ACTION_TOPICS: dict[str, str] = {
     "_act_move_walls": "masonry.select_walls",
     "_act_replicate_walls": "masonry.select_walls",
     "_act_delete_walls": "masonry.select_walls",
+    "_act_simplified_check": "masonry.simplified_check",
     # ── Define ──────────────────────────────────────────────────────
     "_act_grid": "define.grid",
     "_act_grid_wizard": "define.grid_wizard",

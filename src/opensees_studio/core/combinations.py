@@ -274,6 +274,7 @@ FINGERPRINT_EXCLUDED_FIELDS = frozenset(
         "column_splices",
         "chapter_j_checks",
         "masonry_walls",
+        "masonry_check",
     }
 )
 """Project fields no case result depends on, left out of :func:`model_fingerprint`.
@@ -282,7 +283,8 @@ The combinations are computed from the results; ``design`` and the connection,
 gusset, column-splice and Chapter J entries are design checks read only after a
 run; ``view`` is what the canvas shows, written into the project on save. The
 masonry walls (``core.masonry``) are design objects: what a run sees is the
-elements generated from them, which the fingerprint keeps. Every
+elements generated from them, which the fingerprint keeps; the settings of the
+masonry simplified check (``masonry_check``) are a design check's. Every
 one of them is omitted from the dump when it holds its default, so a project
 that does not use them keeps the fingerprint it had before they were excluded.
 """

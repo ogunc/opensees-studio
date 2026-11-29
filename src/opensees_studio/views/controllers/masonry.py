@@ -5,6 +5,9 @@
 * Select Walls (``select_walls``) arms the tool that picks walls in the
   viewport (``views.tools.select_walls``); the walls chosen are
   :attr:`MasonryController.selected`, drawn in the selection colour.
+* Simplified Check (``simplified_check``) runs the quick check of the walls
+  with the NTC-M 2023 simplified method (``core.masonry.simplified``) and
+  keeps its data in ``Project.masonry_check``.
 * Move, Replicate and Delete Walls act on that selection, each in one undo
   step (``core.masonry.edit``). Edit → Delete (Del) deletes the selected
   walls too, with the joints and elements selected
@@ -21,12 +24,13 @@ from PySide6.QtCore import QObject
 from PySide6.QtGui import QAction
 from PySide6.QtWidgets import QDialog, QMenu, QMessageBox
 
-from opensees_studio.commands.masonry import SetMasonryWallsCommand
+from opensees_studio.commands.masonry import SetMasonryCheckCommand, SetMasonryWallsCommand
 from opensees_studio.core.masonry import MasonryWall
 from opensees_studio.core.masonry.edit import delete_walls, move_walls, replicate_walls
 from opensees_studio.core.units import labels_for
 from opensees_studio.views.controllers.shell import Shell
 from opensees_studio.views.dialogs.masonry_offset import WallOffsetDialog
+from opensees_studio.views.dialogs.masonry_simplified import SimplifiedCheckDialog
 from opensees_studio.views.dialogs.masonry_walls import MasonryWallsDialog
 from opensees_studio.views.i18n import tr
 from opensees_studio.views.tools import ToolController
@@ -70,6 +74,7 @@ class MasonryController(QObject):
         menu.addActions(list(tools))
         menu.addSeparator()
         menu.addAction(self._action("masonry.masonry_walls"))
+        menu.addAction(self._action("masonry.simplified_check"))
         menu.addSeparator()
         for name in ("select_all_walls", "clear_wall_selection"):
             menu.addAction(self._action(f"masonry.{name}"))
@@ -92,6 +97,33 @@ class MasonryController(QObject):
         if walls == list(project.masonry_walls):
             return
         self._apply(walls, None, f"Masonry walls set: {len(walls)}.")
+
+    def simplified_check(self) -> None:
+        """Masonry → Simplified Check: the walls against the NTC-M simplified method."""
+        project = self._vm.project
+        if project is None:
+            return
+        if not project.masonry_walls:
+            QMessageBox.information(
+                self._window,
+                tr("Masonry"),
+                tr("Draw the walls first: Masonry → Draw Wall or Masonry Walls."),
+            )
+            return
+        dlg = SimplifiedCheckDialog(project, self._window)
+        if dlg.exec() != QDialog.DialogCode.Accepted:
+            return
+        try:
+            settings = dlg.settings()
+        except ValueError:
+            return
+        if settings == (project.masonry_check or type(settings)()):
+            return
+        try:
+            self._vm.apply_command(SetMasonryCheckCommand(self._vm, settings))
+            self._shell.log("Masonry simplified check data saved.")
+        except Exception as exc:
+            QMessageBox.critical(self._window, tr("Masonry"), str(exc))
 
     # ── selection ───────────────────────────────────────────────────
     def select_walls(self) -> None:

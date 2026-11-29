@@ -21,6 +21,16 @@ MASONRY_ACTIONS: tuple[ActionSpec, ...] = (
         ),
     ),
     ActionSpec(
+        "masonry.simplified_check",
+        "Simplified &Check…",
+        "masonry.simplified_check",
+        needs=Needs.PROJECT,
+        tooltip=(
+            "Quick check of the walls against the shear of each storey, with the "
+            "simplified method of the NTC-Mampostería 2023."
+        ),
+    ),
+    ActionSpec(
         "masonry.select_all_walls", "Select &All Walls", "masonry.select_all", needs=Needs.PROJECT
     ),
     ActionSpec(

@@ -34,6 +34,7 @@ from PySide6.QtWidgets import (
 )
 
 from opensees_studio.core import Project
+from opensees_studio.core.help import TOPIC_PROPERTY
 from opensees_studio.core.masonry import (
     MASONRY_CODES,
     ConfinementLayout,
@@ -64,6 +65,7 @@ class MasonryWallsDialog(FittedDialog):
     def __init__(self, project: Project, parent: QWidget | None = None) -> None:
         super().__init__(parent)
         self.setWindowTitle("Masonry Walls")
+        self.setProperty(TOPIC_PROPERTY, "define.masonry_walls")
         self._project = project
         self._walls: list[MasonryWall] = [w.model_copy(deep=True) for w in project.masonry_walls]
         self._current = -1

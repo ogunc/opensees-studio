@@ -22,6 +22,24 @@ refused instead of silently downgraded).
   code's scope (2 storeys, 7.5 m), slender walls, missing transverse walls and
   load-bearing walls with nothing under them. Masonry codes are a registry
   (`core.masonry.codes.MASONRY_CODES`). See `docs/adr/ADR-0006-masonry.md`.
+- **F1 over a dialog**: the help window it opens takes clicks and scrolling
+  while the dialog stays open (it used to be blocked by the modal dialog).
+  Help pages can be translated (`data/help/<language>/<topic>.md`); the
+  Simplified Check page is in Spanish.
+- **Masonry → Simplified Check**: the quick check of the walls with the
+  simplified method of the NTC-Mampostería 2023 (12.3.2.4). The weight of each
+  floor comes from the slab loads and the walls, the storey shears from the
+  reduced coefficients of the RNC-07 simplified method (Art. 31, Tabla 3, by
+  zone, soil, height and solid or hollow pieces), the static method of a
+  seismic code, or a coefficient of your own, and
+  each wall takes its share by effective area (FAE) against
+  VmR = FR (0.5 v'm AT + 0.3 P) ≤ 1.5 FR v'm AT. It shows a table per storey and
+  direction, every wall, and the conditions of the method with their clause
+  (met, not met, or to confirm on the drawings); Save Report writes the memory
+  in English or Spanish as PDF, HTML or Markdown, with the project's data, the
+  plan of every storey with each wall coloured by its ratio, and the summary
+  per storey and direction. The data are saved as `"masonry_check"`, left out
+  while unused.
 - **Masonry** menu and ribbon tab: Draw Wall, Select Walls, Masonry Walls,
   Select All Walls, Clear Wall Selection, Move Walls, Replicate Walls, Delete
   Walls, and the Masonry Walls and Wall Labels switches (also in View →

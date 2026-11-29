@@ -140,6 +140,80 @@ def soil_factor(zone: str, soil: str) -> float:
     return RNC07_SOIL_FACTOR[zone][RNC07_SOILS.index(soil)]
 
 
+#: Tabla 3 (Art. 31 a): reduced seismic coefficients c_R of the simplified
+#: method, Groups B and C. Per zone and soil: solid pieces (and concrete walls)
+#: under 4 m, 4 to 7 m, 7 to 13 m; hollow pieces the same; no rigid diaphragm,
+#: at most 3 m. They already hold the reductions for overstrength and ductility.
+RNC07_REDUCED_COEFFICIENTS: dict[str, dict[str, tuple[float, ...]]] = {
+    "A": {
+        "I": (0.06, 0.06, 0.06, 0.08, 0.08, 0.08, 0.09),
+        "II": (0.11, 0.11, 0.11, 0.14, 0.15, 0.15, 0.17),
+        "III": (0.14, 0.15, 0.15, 0.19, 0.20, 0.20, 0.22),
+    },
+    "B": {
+        "I": (0.16, 0.16, 0.16, 0.21, 0.22, 0.22, 0.24),
+        "II": (0.27, 0.28, 0.28, 0.35, 0.37, 0.37, 0.41),
+        "III": (0.35, 0.36, 0.36, 0.45, 0.48, 0.48, 0.54),
+    },
+    "C": {
+        "I": (0.20, 0.21, 0.21, 0.26, 0.28, 0.28, 0.31),
+        "II": (0.30, 0.31, 0.31, 0.39, 0.42, 0.42, 0.47),
+        "III": (0.41, 0.42, 0.42, 0.52, 0.56, 0.56, 0.62),
+    },
+}
+#: Art. 30 a) 3: the simplified method up to 12 m (Tabla 3 reaches 13 m).
+RNC07_SIMPLIFIED_MAX_HEIGHT_M = 12.0
+
+
+def reduced_coefficient(
+    zone: str,
+    soil: str,
+    height_m: float,
+    *,
+    hollow: bool,
+    group: str = "B",
+    rigid: bool = True,
+    a0: float | None = None,
+) -> tuple[float, str]:
+    """c_R of Tabla 3 (Art. 31) and the column it came from.
+
+    Without a rigid diaphragm (Art. 31 b) it is the last column up to 3 m, and
+    ``a0 S`` (Ec. 8) above, which needs ``a0``. The height bands are "less than 4", "between 4 and 7" and "between 7 and
+    13" m; the table does not say where 4 m and 7 m go, so a building of exactly
+    4 m or 7 m takes the higher band. Group A is times 1.5.
+    """
+    if soil == "IV":
+        raise Rnc07Error("Tabla 3 has no soil type IV (Art. 25 needs a site spectrum).")
+    if zone not in RNC07_REDUCED_COEFFICIENTS:
+        raise Rnc07Error(f"Unknown RNC-07 zone {zone!r}; use A, B or C.")
+    if soil not in RNC07_REDUCED_COEFFICIENTS[zone]:
+        raise Rnc07Error(f"Unknown RNC-07 soil type {soil!r}; use I, II or III.")
+    if height_m > RNC07_SIMPLIFIED_MAX_HEIGHT_M + 1e-9:
+        raise Rnc07Error(
+            f"The simplified method of RNC-07 is for buildings up to 12 m (Art. 30 a); "
+            f"this one is {height_m:.3g} m."
+        )
+    if not rigid and height_m > 3.0 + 1e-9:
+        if a0 is None:
+            raise Rnc07Error("Without a rigid diaphragm above 3 m, c_R = a0 S needs a0.")
+        c = a0 * soil_factor(zone, soil)
+        note = f"RNC-07 Ec. 8, c_R = a0 S without a rigid diaphragm, zone {zone}, soil {soil}"
+    elif not rigid:
+        c = RNC07_REDUCED_COEFFICIENTS[zone][soil][6]
+        note = f"RNC-07 Tabla 3, zone {zone}, soil {soil}, no rigid diaphragm"
+    else:
+        band = 0 if height_m < 4.0 - 1e-9 else 1 if height_m < 7.0 - 1e-9 else 2
+        c = RNC07_REDUCED_COEFFICIENTS[zone][soil][band + (3 if hollow else 0)]
+        heights = ("less than 4 m", "4 to 7 m", "7 to 13 m")[band]
+        pieces = "hollow pieces" if hollow else "solid pieces"
+        note = f"RNC-07 Tabla 3, zone {zone}, soil {soil}, {heights}, {pieces}"
+    if group == "A":
+        c *= 1.5
+    if group == "A":
+        note += ", Group A x 1.5"
+    return c, note
+
+
 def ductility_reduction(
     q: float, period: float | None = None, regularity: str = "regular"
 ) -> float:

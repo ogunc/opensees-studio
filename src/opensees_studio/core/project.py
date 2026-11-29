@@ -49,6 +49,7 @@ from opensees_studio.core.ground_motion import GroundMotionRecord
 from opensees_studio.core.groups import Group, group_problems
 from opensees_studio.core.joint_patterns import JointPattern
 from opensees_studio.core.loads import LoadPattern, PathTimeSeries, ResponseSpectrum, TimeSeries
+from opensees_studio.core.masonry.simplified import SimplifiedCheckSettings
 from opensees_studio.core.masonry.walls import MasonryWall
 from opensees_studio.core.mass_source import MassSource
 from opensees_studio.core.materials import Material
@@ -122,6 +123,7 @@ class Project(BaseModel):
         "groups",
         "section_cuts",
         "masonry_walls",
+        "masonry_check",
         "custom_commands",
         "joint_patterns",
         "area_springs",
@@ -278,6 +280,10 @@ class Project(BaseModel):
     masonry_walls: list[MasonryWall] = Field(
         default_factory=list,
         description="Masonry walls with their openings (core.masonry; additive).",
+    )
+    masonry_check: SimplifiedCheckSettings | None = Field(
+        default=None,
+        description="Settings of Masonry → Simplified Check (core.masonry.simplified).",
     )
     area_springs: list[AreaSpring] = Field(
         default_factory=list,

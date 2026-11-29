@@ -1,4 +1,4 @@
-"""Commands for the masonry walls (Tools → Draw Wall, Define → Masonry Walls)."""
+"""Commands for the masonry walls and their quick check (the Masonry menu)."""
 
 from __future__ import annotations
 
@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING
 
 from opensees_studio.commands.base import ProjectCommand
 from opensees_studio.core.masonry import MasonryWall
+from opensees_studio.core.masonry.simplified import SimplifiedCheckSettings
 
 if TYPE_CHECKING:
     from opensees_studio.viewmodels import ProjectViewModel
@@ -38,4 +39,22 @@ class SetMasonryWallsCommand(ProjectCommand):
         self._notify()
 
 
-__all__ = ["SetMasonryWallsCommand"]
+class SetMasonryCheckCommand(ProjectCommand):
+    """Set the settings of Masonry → Simplified Check (``Project.masonry_check``)."""
+
+    def __init__(self, vm: ProjectViewModel, settings: SimplifiedCheckSettings | None) -> None:
+        super().__init__(vm, "Set the masonry simplified check")
+        self._new = settings
+        self._old: SimplifiedCheckSettings | None = None
+
+    def redo(self) -> None:
+        self._old = self.project.masonry_check
+        self.project.masonry_check = self._new
+        self._notify()
+
+    def undo(self) -> None:
+        self.project.masonry_check = self._old
+        self._notify()
+
+
+__all__ = ["SetMasonryCheckCommand", "SetMasonryWallsCommand"]

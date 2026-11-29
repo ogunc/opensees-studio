@@ -11,6 +11,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from opensees_studio.core.help import TOPIC_PROPERTY
 from opensees_studio.views.float_field import FloatField
 from opensees_studio.views.i18n import tr
 from opensees_studio.views.screen_fit import FittedDialog
@@ -29,6 +30,7 @@ class WallOffsetDialog(FittedDialog):
     ) -> None:
         super().__init__(parent)
         self.setWindowTitle("Replicate Walls" if copies else "Move Walls")
+        self.setProperty(TOPIC_PROPERTY, "masonry.select_walls")
         layout = QVBoxLayout(self)
         text = (
             tr("Replicate <b>{n}</b> selected wall(s), with their doors and windows.")
