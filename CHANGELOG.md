@@ -7,6 +7,23 @@ that this is pre-alpha: minor and patch releases may change the `.osmodel`
 schema (it carries a `schema_version`, and a file from a newer build is now
 refused instead of silently downgraded).
 
+## [Unreleased]
+
+### Added
+
+- **Masonry walls (scripting, first step of confined and reinforced masonry).**
+  `core.masonry.MasonryWall` holds a wall with its doors and windows
+  (`Project.masonry_walls`, saved as `"masonry_walls"`, left out when empty), and
+  `core.masonry.plan_confinement` plans where its confining columns (castillos)
+  and bond beams (dalas) go under Nicaragua's MP-001: wall ends and
+  intersections, the edges of every opening, lintels and window sills, and the
+  maximum spacings of 3.0 m and 2.5 m. Every element says which clause put it
+  there, the piers between openings come with it, and it warns about the
+  code's scope (2 storeys, 7.5 m), slender walls, missing transverse walls and
+  load-bearing walls with nothing under them. Masonry codes are a registry
+  (`core.masonry.codes.MASONRY_CODES`). No menu yet. See
+  `docs/adr/ADR-0006-masonry.md`.
+
 ## [0.0.80] - 2026-11-25
 
 ### Added

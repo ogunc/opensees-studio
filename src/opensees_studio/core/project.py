@@ -49,6 +49,7 @@ from opensees_studio.core.ground_motion import GroundMotionRecord
 from opensees_studio.core.groups import Group, group_problems
 from opensees_studio.core.joint_patterns import JointPattern
 from opensees_studio.core.loads import LoadPattern, PathTimeSeries, ResponseSpectrum, TimeSeries
+from opensees_studio.core.masonry.walls import MasonryWall
 from opensees_studio.core.mass_source import MassSource
 from opensees_studio.core.materials import Material
 from opensees_studio.core.materials.library import material_reference_problems
@@ -120,6 +121,7 @@ class Project(BaseModel):
         "chapter_j_checks",
         "groups",
         "section_cuts",
+        "masonry_walls",
         "custom_commands",
         "joint_patterns",
         "area_springs",
@@ -273,6 +275,10 @@ class Project(BaseModel):
         default_factory=list,
         description="Resultant forces through a group (Define → Section Cuts; additive).",
     )
+    masonry_walls: list[MasonryWall] = Field(
+        default_factory=list,
+        description="Masonry walls with their openings (core.masonry; additive).",
+    )
     area_springs: list[AreaSpring] = Field(
         default_factory=list,
         description="Spring beds under shells, per area (Assign → Area → Area Springs; additive).",
@@ -323,6 +329,7 @@ class Project(BaseModel):
             ("load combination", self.combinations),
             ("group", self.groups),
             ("section cut", self.section_cuts),
+            ("masonry wall", self.masonry_walls),
             ("custom command block", self.custom_commands),
             ("joint pattern", self.joint_patterns),
         ):
@@ -401,6 +408,9 @@ class Project(BaseModel):
 
     def next_section_cut_id(self) -> int:
         return self._next_id(self.section_cuts)
+
+    def next_masonry_wall_id(self) -> int:
+        return self._next_id(self.masonry_walls)
 
     # ─────────────────── lookups ───────────────────
     def node(self, node_id: PositiveInt) -> Node:
