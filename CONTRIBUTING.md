@@ -7,7 +7,7 @@ breadth.
 ## Contributing without code
 
 Most of what helps is not code. Open an issue from a
-[template](https://github.com/marcel1983/opensees-studio/issues/new/choose):
+[template](https://github.com/ogunc/opensees-studio/issues/new/choose):
 
 | I want to… | Template |
 |---|---|
