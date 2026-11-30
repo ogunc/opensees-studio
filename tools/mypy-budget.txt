@@ -49,4 +49,20 @@
 # the Linux budget goes 186 -> 183.
 # Measured again on 2026-11-19 with the dark-mode contrast fix: Windows 180, so the
 # Linux budget goes 183 -> 181.
-181
+# The File menu commands are built by `views/actions` from `ActionSpec` tables;
+# the four `QAction(..., shortcut=StandardKey...)` lines that matched no overload
+# went with them: Linux 181 -> 177.
+# Move and Replicate are declared the same way (their `shortcut="Ctrl+M"` strings
+# matched no `QAction` overload either): Linux 177 -> 175.
+# Point Loads is declared too (`shortcut="Ctrl+L"` matched no overload): Linux 175 -> 174.
+# Restraints is declared too (`shortcut="Ctrl+R"` matched no overload): Linux 174 -> 173.
+# Material Library and Material Tester are declared too (two more `shortcut=` strings): Linux 173 -> 171.
+# The Select menu is declared too (three `shortcut=` strings went with it): Linux 171 -> 168.
+# The camera, level and hide commands of the View menu are declared too (`shortcut=QKeySequence(...)`
+# matched no overload either): Linux 168 -> 164.
+# Delete is declared too (`shortcut=QKeySequence.StandardKey.Delete` matched no overload): Linux 164 -> 163.
+# Coordinate System/Grids is declared too (`shortcut="Ctrl+G"` matched no overload): Linux 163 -> 162.
+# Back to Model View is declared too (`shortcut="Ctrl+Shift+B"` matched no overload): Linux 162 -> 161.
+# Cases, Run and Run All Cases are declared too (`shortcut="F5"` matched no overload): Linux 161 -> 159.
+# The Model Explorer is a widget of its own (its untyped `_fill(items: list, label_fn)` went with it): Linux 159 -> 158.
+158

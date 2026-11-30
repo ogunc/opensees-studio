@@ -5,6 +5,7 @@ from opensees_studio.views.tools.draw_frame import DrawFrameTool
 from opensees_studio.views.tools.draw_node import DrawNodeTool
 from opensees_studio.views.tools.draw_shell import DrawShellTool
 from opensees_studio.views.tools.draw_truss import DrawTrussTool
+from opensees_studio.views.tools.draw_wall import DrawWallTool
 from opensees_studio.views.tools.measure import MeasureDistanceTool
 
 __all__ = [
@@ -13,6 +14,7 @@ __all__ = [
     "DrawNodeTool",
     "DrawShellTool",
     "DrawTrussTool",
+    "DrawWallTool",
     "MeasureDistanceTool",
     "SelectTool",
     "ToolController",

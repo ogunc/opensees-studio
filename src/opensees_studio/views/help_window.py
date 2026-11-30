@@ -20,6 +20,7 @@ from PySide6.QtCore import QEvent, QObject, Qt, QUrl
 from PySide6.QtGui import QKeyEvent, QShowEvent
 from PySide6.QtWidgets import (
     QApplication,
+    QDialog,
     QHBoxLayout,
     QLineEdit,
     QMenu,
@@ -35,11 +36,17 @@ from opensees_studio.core.help import (
     TOPIC_PROPERTY,
     TOPICS,
     groups_present,
+    localized,
     resolve_topic,
-    topic,
     topics_in_group,
 )
 from opensees_studio.views.screen_fit import FittedDialog, fit_to_available_screen
+
+
+def _language() -> str:
+    from opensees_studio.views.i18n import current_language
+
+    return current_language()
 
 
 def topic_of(widget: QObject | None) -> str | None:
@@ -92,7 +99,8 @@ class HelpWindow(FittedDialog):
         for group in groups_present():
             parent = QTreeWidgetItem([group])
             parent.setFlags(Qt.ItemFlag.ItemIsEnabled)  # a heading, not a topic
-            for topic_id, entry in topics_in_group(group):
+            for topic_id, _entry in topics_in_group(group):
+                entry = localized(topic_id, _language())
                 child = QTreeWidgetItem([entry.title])
                 child.setData(0, Qt.ItemDataRole.UserRole, topic_id)
                 child.setToolTip(0, entry.summary or entry.title)
@@ -108,7 +116,7 @@ class HelpWindow(FittedDialog):
     # ── topics ──────────────────────────────────────────────────────
     def show_topic(self, topic_id: str) -> None:
         """Show a topic, mark it in the contents and remember it."""
-        entry = topic(topic_id)
+        entry = localized(topic_id, _language())
         resolved = topic_id if topic_id in TOPICS else DEFAULT_TOPIC
         self._current = resolved
         self._page.setHtml(entry.html())
@@ -274,16 +282,56 @@ class HelpController(QObject):
 
     # ── the window ──────────────────────────────────────────────────
     def help_window(self) -> HelpWindow:
-        if self._help is None:
+        if self._help is None or not shiboken6.isValid(self._help):
             self._help = HelpWindow(self._window)
         return self._help
 
     def open_help(self, topic_id: str | None = None) -> None:
         """Show the help at ``topic_id``, or at the topic of what is on screen."""
+        topic_id = topic_id or self.current_topic()
         window = self.help_window()
-        window.show_topic(topic_id or self.current_topic())
+        app = QApplication.instance()
+        modal = app.activeModalWidget() if isinstance(app, QApplication) else None
+        if modal is not None and modal is not window:
+            self._lend_to(window, modal)
+        window.show_topic(topic_id)
         if window.isMinimized():
             window.showNormal()
         window.show()
         window.raise_()
         window.activateWindow()
+
+    # ── usable over a modal dialog ──────────────────────────────────
+    def _lend_to(self, window: HelpWindow, modal: QWidget) -> None:
+        """Make the help a window of ``modal``, so the dialog does not block it.
+
+        A modal dialog blocks every window but its own children, so F1 pressed
+        in it would open a help that takes no clicks. While the dialog is open
+        the help is its child; when the dialog closes the help goes back to the
+        main window and stays open.
+        """
+        if window.parentWidget() is modal:
+            return
+        visible = window.isVisible()
+        geometry = window.geometry()
+        window.setParent(modal, window.windowFlags())
+        window.setGeometry(geometry)
+        if visible:
+            window.show()
+        if isinstance(modal, QDialog):
+            modal.finished.connect(self._take_back)
+
+    def _take_back(self, *_args: object) -> None:
+        """The dialog that held the help closed: the help goes back to the main window."""
+        window = self._help
+        if window is None or not shiboken6.isValid(window):
+            return
+        parent = window.parentWidget()
+        if parent is None or parent is self._window:
+            return
+        visible = window.isVisibleTo(parent)
+        geometry = window.geometry()
+        window.setParent(self._window, window.windowFlags())
+        window.setGeometry(geometry)
+        if visible:
+            window.show()

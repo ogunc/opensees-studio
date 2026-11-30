@@ -70,6 +70,12 @@ datas += [
 ]
 # The interface translations (Options → Language).
 datas += [(str(SRC / "opensees_studio" / "data" / "i18n" / "es.json"), "opensees_studio/data/i18n")]
+# The help pages (F1, Help → Contents): one Markdown file per topic.
+datas += [(str(SRC / "opensees_studio" / "data" / "help" / "*.md"), "opensees_studio/data/help")]
+# Their translations, data/help/<language>/<topic id>.md.
+datas += [
+    (str(SRC / "opensees_studio" / "data" / "help" / "es" / "*.md"), "opensees_studio/data/help/es")
+]
 # One SVG per command (the ribbon, the menus and the toolbars).
 datas += [(str(SRC / "opensees_studio" / "data" / "icons" / "*.svg"), "opensees_studio/data/icons")]
 

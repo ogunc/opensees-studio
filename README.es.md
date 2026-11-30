@@ -14,6 +14,13 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/ogunc/opensees-studio/releases/latest"><strong>Descargar</strong></a> ·
+  <a href="#participar">Participar</a> ·
+  <a href="https://github.com/ogunc/opensees-studio/issues/new/choose">Reportar un problema</a> ·
+  <a href="https://marcel1983.github.io/#guia">Guía paso a paso</a>
+</p>
+
+<p align="center">
   <a href="README.md">English</a> · <strong>Español</strong> ·
   <a href="README.tr.md">Türkçe</a> ·
   <a href="docs/tutorials/README.es.md">Tutoriales</a> ·
@@ -53,7 +60,8 @@ agrega una interfaz visual para:
   obligatorias (0 = rígida a cortante).
 - Perfiles formados en frío AISI (Section Library → Add Cold-Formed): C y Z de
   correas, canales sin labios, sombreros y ángulos, con propiedades brutas por
-  el método lineal de AISI (A, Ix, Iy, Ixy, J, Cw, centro de corte).
+  el método lineal de AISI (A, Ix, Iy, Ixy, J, Cw, centro de corte). Design →
+  Steel Frame Check verifica canales y zetas con labios por AISI S100-16.
 - El modelo se bloquea solo cuando un análisis tiene resultados (el candado de
   la barra de estado, Options → Lock Model): una edición pregunta antes de
   descartarlos.
@@ -117,13 +125,36 @@ script o un notebook de Jupyter: la interfaz es una forma de usarlo, no la únic
   `LayeredShell` ortotrópica con el EA y EI de la sección compuesta según los
   nervios y del topping en la otra dirección); el **asistente de bodegas**
   (Define → Create Warehouse, o File → New Model → Warehouse: nave de pórticos
-  3D a dos aguas, a una agua o plana, de una o varias naves, con correas y
+  3D a dos aguas, a una agua o plana, de una o varias naves, con vigas de techo
+  o con cerchas Pratt, Howe o Warren de cordón inferior horizontal o
+  paralelo, con tirantes del cordón inferior entre pórticos, con correas y
   largueros a una separación máxima, arriostramiento en X de techo y paredes,
   grupos por tipo de miembro, cargas muerta y viva de techo sobre las correas y
-  las combinaciones gravitacionales de RNC-07, NSCM o ASCE 7-16; las correas van
+  las combinaciones de RNC-07, NSCM, ASCE 7-16 o EN 1990; columnas y largueros
+  de los muros hastiales, y casos de viento por dirección según RNC-07 Título
+  IV, ASCE 7-16 capítulo 27 o EN 1991-1-4 con sus zonas de cubierta y de muro,
+  con las presiones de la estructura principal sobre
+  correas, largueros y columnas; casos de sismo estático `EQ X` y `EQ Y` según
+  RNC-07 Art. 32, NSCM 8.2.1, ASCE 7-16 12.8 o EN 1998-1 4.3.3.2, con el
+  coeficiente de la meseta
+  del espectro por el peso sísmico (acero, carga muerta de techo y carga viva
+  reducida) repartido entre los nudos según peso y altura; carga de ceniza
+  volcánica según RNC-07 Art. 14 y NSCM 7.3 (20 kg/m²) o de nieve según ASCE
+  7-16 capítulo 7 o EN 1991-1-3, balanceada y desbalanceada, sobre la
+  proyección horizontal del techo; las correas van
   articuladas y solo arriostran la viga de techo donde llevan angular de
   estabilización, y el asistente escribe esas longitudes no arriostradas para la
-  verificación de acero); la losa **Slab 20cm** de concreto
+  verificación de acero); el **asistente de edificios** (Define → Create
+  Building, o File → New Model → Building: edificio regular de pórticos de
+  varios pisos, de acero o de concreto, con vanos iguales o una lista de
+  anchos, primer piso de otra altura, un piso y un diafragma rígido por
+  entrepiso en su centro de masa, la losa sin modelar, como paños de carga en
+  una o dos direcciones con la carga viva del uso según RNC-07, NSCM o ASCE
+  7-16, la fuente de masa con la carga viva que cuenta la norma, y el sismo por
+  fuerza lateral equivalente según RNC-07 Art. 32, NSCM 8.2.1 o ASCE 7-16 12.8
+  como `EQ X ±e` y `EQ Y ±e` con la excentricidad accidental, más las
+  combinaciones de la norma; la última página muestra el peso sísmico y el
+  cortante basal antes de crear nada); la losa **Slab 20cm** de concreto
   de 4000 psi en todo proyecto 3D nuevo, lista para Draw Shell; **muros de hormigón armado** (Assign → Frame → RC Wall:
   macroelementos MVLEM en modelos 2D); el **diseñador de secciones** (Define → Section
   Designer: cualquier sección dibujada con comandos —`rect`, `circle`, `poly`,
@@ -209,7 +240,16 @@ script o un notebook de Jupyter: la interfaz es una forma de usarlo, no la únic
   combinaciones ya corridas, en 25 estaciones, con `Cb` del diagrama y ajustes
   por miembro de K, Lb, Cb, área neta y retraso; una **amplificación opcional
   B1 de P-δ** (AISC 360-16 C2.1b) cubre la curvatura que un análisis de primer
-  orden deja fuera. Un **sistema sísmico** (AISC 341-22) añade la comprobación
+  orden deja fuera. Una barra con sección **formada en frío** (canal con o sin
+  labios, zeta con labios) se verifica en cambio por **AISI S100-16** con el
+  **Método de Resistencia Directa**: las cargas de pandeo local y distorsional
+  salen del análisis de franjas finitas del propio programa, y con ellas
+  tracción (D), compresión (E2–E4), flexión (F2–F4), corte (G2.1) y las
+  interacciones H1.2 y H2, con Fy y Fu del material de la sección. Una correa o
+  un larguero con la **chapa atornillada a un ala** queda arriostrado donde esa
+  ala está comprimida, y donde está traccionada toma el factor R de I6.2.1
+  (dentro de sus límites) o sus tensores; el asistente de bodegas define ambas
+  cosas. No se verifica el aplastamiento del alma. Un **sistema sísmico** (AISC 341-22) añade la comprobación
   de esbeltez de la Tabla D1.1 con `Ry` y `Ca`, las juntas de SMF (E3.4a,
   panel zone J10.6 y placas de continuidad E3.6f), el diseño por capacidad
   F2.3 y los límites F2.5b de SCBF, y la cobertura F1.4/F1.5/F1.6 de OCBF.
@@ -413,6 +453,30 @@ chequeo del estado inicial, no un factor de pandeo ni una garantía para una
 historia no lineal. Hay familias reproducibles con
 `python tools/stability_bench.py --family frame --size 12` (o
 `--family truss --mechanism`).
+
+## Participar
+
+No hace falta programar para ayudar. Desde
+[Issues](https://github.com/ogunc/opensees-studio/issues/new/choose)
+(plantillas en inglés y español) puedes:
+
+- aportar un **caso de validación**: un ejemplo con resultado conocido (un
+  libro, un artículo, un cálculo a mano o tu propio script de OpenSees) que se
+  convierte en prueba automática;
+- reportar un **error de cálculo** (un número o una verificación de diseño
+  incorrecta) o un **fallo** del programa;
+- **solicitar una característica**.
+
+Las preguntas van a
+[Discussions](https://github.com/marcel1983/opensees-studio/discussions). Para
+aportar código, ver [CONTRIBUTING.md](CONTRIBUTING.md).
+
+**¿En qué repositorio?** Este es la línea de desarrollo: aquí están las funciones
+y versiones más nuevas, que después se integran en el repositorio principal,
+[ogunc/opensees-studio](https://github.com/ogunc/opensees-studio). Los issues y
+pull requests son bienvenidos en ambos; ábrelos aquí cuando se refieran a una
+versión descargada de aquí o a una función que el repositorio principal todavía
+no tiene.
 
 ## Licencia
 

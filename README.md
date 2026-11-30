@@ -14,6 +14,13 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/ogunc/opensees-studio/releases/latest"><strong>Download</strong></a> ·
+  <a href="#were-looking-for-collaborators">Get involved</a> ·
+  <a href="https://github.com/ogunc/opensees-studio/issues/new/choose">Report a problem</a> ·
+  <a href="https://marcel1983.github.io/en/#guide">Step-by-step guide</a>
+</p>
+
+<p align="center">
   <strong>English</strong> · <a href="README.es.md">Español</a> ·
   <a href="README.tr.md">Türkçe</a> ·
   <a href="docs/tutorials/README.md">Tutorials</a> ·
@@ -192,16 +199,41 @@ script or Jupyter notebook — the GUI is one frontend, not the only one.
   whole frame is one undoable step that arrives selected for copying.
 - **A warehouse wizard** (Define → Create Warehouse, or File → New Model →
   Warehouse): a 3D steel warehouse from a few numbers, with a live wireframe
-  preview. Portal frames (gable, one slope or flat, one or several naves)
+  preview. Portal frames (gable, one slope or flat, one or several naves),
+  with rafters or with Pratt, Howe or Warren roof trusses (horizontal or
+  parallel bottom chord, tied from frame to frame),
   repeated along the building, purlins and girts at a maximum spacing, X bracing
   of the roof and side walls in the braced bays, a group per kind of member and
   a grid on the column lines. Purlins, girts and braces are pinned, and a purlin
   braces the rafter only where it has a stabilising angle (fly brace): the wizard
   writes the resulting unbraced lengths for the steel check. The roof dead and
-  live loads go on the purlins over their tributary width, with the gravity
-  combinations of RNC-07, NSCM (Managua) or ASCE 7-16; default sections come
-  from the AISC library and a cold-formed lipped channel. Wind and earthquake
-  cases are not generated yet.
+  live loads go on the purlins over their tributary width, with the
+  combinations of RNC-07, NSCM (Managua), ASCE 7-16 or EN 1990. A wind page
+  adds the load cases of each wind direction, by RNC-07 Título IV, ASCE 7-16
+  chapter 27 or EN 1991-1-4 with its roof and wall zones (main structure
+  pressures on the purlins, the girts and the columns), and the end
+  walls can get their own columns and girts; default sections come
+  from the AISC library and a cold-formed lipped channel. An earthquake page
+  adds the static cases `EQ X` and `EQ Y` by RNC-07 Art. 32, NSCM 8.2.1,
+  ASCE 7-16 12.8 or EN 1998-1 4.3.3.2: the coefficient of the plateau of the spectrum times the
+  seismic weight (steel, roof dead load and the reduced roof live load), shared
+  between the joints by weight and height. An ash and snow page adds the
+  volcanic ash of RNC-07 Art. 14 and NSCM 7.3 (20 kg/m²) or the snow of ASCE
+  7-16 chapter 7 or EN 1991-1-3, balanced and unbalanced, as loads on the plan
+  of the roof.
+- **A building wizard** (Define → Create Building, or File → New Model →
+  Building): a regular multi-storey frame building from a few numbers, with
+  the same live preview. Bays each way (equal or a list of widths), storeys
+  with their own first storey height, a steel or a concrete frame, and a
+  two-way or one-way slab that is not modelled: its weight and the live load
+  of a use (residential, classrooms, hospital, offices, assembly, by RNC-07,
+  NSCM or ASCE 7-16) are floor panels on the beams. Every floor gets its
+  storey and a rigid diaphragm at its centre of mass, the mass source is the
+  dead load plus the live load the code counts, and an earthquake page adds
+  the equivalent lateral force of RNC-07 Art. 32, NSCM 8.2.1 or ASCE 7-16 12.8
+  as `EQ X ±e` and `EQ Y ±e` (accidental eccentricity to each side), with the
+  combinations of the code. The last page shows the seismic weight and the
+  base shear before anything is created.
 - **Materials** — `Steel01`, `Steel02`, `Concrete01`, `Concrete02`,
   `Concrete04` (Popovics), `ElasticPP`, `Hardening`, `Hysteretic`,
   `HystereticSM`, elastic uniaxial and `ElasticIsotropic`.
@@ -486,7 +518,17 @@ script or Jupyter notebook — the GUI is one frontend, not the only one.
   H1 interaction over the combinations already run, at 25 stations, with `Cb`
   from the moment diagram and per-member K, Lb, Cb, net area and shear-lag
   overrides; an optional **B1 P-δ amplification** (AISC 360-16 C2.1b) covers
-  the member curvature a first-order analysis leaves out. A **seismic system**
+  the member curvature a first-order analysis leaves out. A member with a
+  **cold-formed** section (lipped or plain channel, lipped zee) is checked by
+  **AISI S100-16** with the **Direct Strength Method** instead: the local and
+  distortional buckling loads come from the program's own finite strip
+  analysis of the section, then tension (D), compression (E2–E4), flexure
+  (F2–F4), shear (G2.1) and the H1.2 and H2 interactions, with Fy and Fu of the
+  section's material. A purlin or girt with a **sheeting screwed to one
+  flange** is braced where that flange is in compression, and takes the R
+  factor of I6.2.1 (within its limits) or its sag rods where it is in tension;
+  the Warehouse Wizard sets both. Web crippling is not checked. A **seismic
+  system**
   (AISC 341-22) adds the Table D1.1 width-to-thickness check with `Ry` and
   `Ca`, the SMF joint checks (E3.4a, panel zone J10.6 and continuity plates
   E3.6f), the SCBF F2.3 capacity design and F2.5b brace limits, and the OCBF
@@ -875,7 +917,8 @@ fails, the dialog shows the error message instead of a curve.
   weight. The shear-area modifiers act on sections that define As2 / As3.
 - **Cold-formed sections (AISI)** (Define > Section Library > Add Cold-Formed):
   C and Z purlins, tracks, hats and angles, with gross properties by the AISI
-  linear method (A, Ix, Iy, Ixy, J, Cw, shear centre).
+  linear method (A, Ix, Iy, Ixy, J, Cw, shear centre). Design → Steel Frame
+  Check takes a channel or a lipped zee through AISI S100-16.
 - **Elastic sections are made of a material** (A572 Gr. 50 by default): E, G
   and the unit weight are the material's and follow it when it changes. The
   shear areas As2 / As3 are required (0 = rigid in shear); the AISC picker
@@ -1167,7 +1210,23 @@ say hi:
   toolbar icons, and overall visual language.
 
 Open issues, bug reports, and reproducible test cases are just as
-valuable as code. Pull requests target `main`; `develop` is the
+valuable as code, and none of them needs programming. The
+[issue templates](https://github.com/ogunc/opensees-studio/issues/new/choose)
+(in English and Spanish) cover each one:
+
+- **Validation case**: an example with a known answer (a textbook, a paper, a
+  hand calculation or your own OpenSees script) that becomes an automated test.
+- **Calculation error**: a number or a design check that is wrong.
+- **Bug report** and **Feature request**.
+
+Questions go to
+[Discussions](https://github.com/marcel1983/opensees-studio/discussions).
+
+**Which repository?** This one is the development lane: the newest features and
+releases are here, and they are merged into the main repository,
+[ogunc/opensees-studio](https://github.com/ogunc/opensees-studio). Issues and
+pull requests are welcome in either; open them here when they concern a release
+downloaded from here or a feature the main repository does not have yet. Pull requests target `main`; `develop` is the
 maintainer's experimental branch, not the integration target. See
 [`CONTRIBUTING.md`](CONTRIBUTING.md) for the dev setup and the architectural
 rules enforced in review.

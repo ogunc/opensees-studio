@@ -127,15 +127,15 @@ def test_hide_grids_from_view_menu_is_undoable(qtbot) -> None:  # type: ignore[n
         CoordinateGridSystem(name="B", grid=GridSystem(x_grid_lines=make_grid_lines("X", [1.0]))),
     ]
     project.coord_systems = systems
-    assert mw._has_grid_lines()
+    assert mw.drawing.has_grid_lines()
     mw._act_show_grids.trigger()
     assert all(cs.grid.hide_all for cs in mw._vm.project.coord_systems)
-    assert not mw._has_grid_lines()  # hidden grids do not snap either
+    assert not mw.drawing.has_grid_lines()  # hidden grids do not snap either
     assert not mw._act_show_grids.isChecked()
     mw._vm.undo_stack.undo()
     assert not any(cs.grid.hide_all for cs in mw._vm.project.coord_systems)
     assert mw._act_show_grids.isChecked()  # the tick follows Ctrl+Z
-    mw._set_grids_shown(False, "B")
+    mw.grids.set_shown(False, "B")
     hidden = {cs.name: cs.grid.hide_all for cs in mw._vm.project.coord_systems}
     assert hidden == {"Global": False, "B": True}
     mw._act_show_grid_labels.trigger()
@@ -148,7 +148,7 @@ def test_grid_wizard_fills_the_empty_global_grid(qtbot, monkeypatch) -> None:  #
 
     mw = _window(qtbot)
     monkeypatch.setattr(GridWizardDialog, "exec", lambda self: 1)
-    mw._on_grid_wizard()
+    mw.grids.wizard()
     (global_cs,) = mw._vm.project.coord_systems
     assert global_cs.name == "Global"
     assert len(global_cs.grid.x_grid_lines) == 4
@@ -219,7 +219,7 @@ def test_grid_line_view_shows_only_one_frame_line(qtbot, monkeypatch) -> None:  
         return 1
 
     monkeypatch.setattr(GridLineViewDialog, "exec", pick)
-    mw._on_grid_line_view()
+    mw.viewport.grid_line_view()
     shown = mw._canvas._renderer._project
     assert shown is not None and shown is not project
     assert shown.nodes and all(abs(n.coords[0] - 6.0) <= 0.05 for n in shown.nodes)
@@ -245,15 +245,15 @@ def test_grid_line_view_level_and_window(qtbot, monkeypatch) -> None:  # type: i
         return 1
 
     monkeypatch.setattr(GridLineViewDialog, "exec", pick)
-    mw._on_grid_line_view()
+    mw.viewport.grid_line_view()
     shown = mw._canvas._renderer._project
     assert {round(n.coords[2], 6) for n in shown.nodes} == {3.5}
     assert mw._canvas.working_plane_type() == "XY"
-    assert mw._grid_view == ("Global: Z Z2 (3.5)", 0.2)
+    assert mw.viewport.grid_view == ("Global: Z Z2 (3.5)", 0.2)
     # The window is remembered for the next time.
     seen: list[float] = []
     monkeypatch.setattr(GridLineViewDialog, "exec", lambda self: seen.append(self.tolerance()) or 0)
-    mw._on_grid_line_view()
+    mw.viewport.grid_line_view()
     assert seen == [0.2]
 
 

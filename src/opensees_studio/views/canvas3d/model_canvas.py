@@ -13,7 +13,7 @@ needing a reference to the renderer.
 from __future__ import annotations
 
 import os
-from collections.abc import Callable, Iterable, Sequence
+from collections.abc import Callable, Collection, Iterable, Sequence
 from typing import Any
 
 import numpy as np
@@ -188,6 +188,7 @@ class ModelCanvas(QtInteractor):
         self._snap_reference: tuple[float, float, float] | None = None
         #: What the last empty click resolved to ("grid", "plane", a SnapMode value).
         self._last_snap_kind = "plane"
+        self.last_click_pos: tuple[float, float] | None = None
         #: Optional provider of hover text per element id (set by the main
         #: window); elements it returns None for show no tooltip.
         self.element_tooltip: Callable[[int], str | None] | None = None
@@ -426,7 +427,7 @@ class ModelCanvas(QtInteractor):
                 target, kind = free, "plane"
             elif target is None:
                 kind = ""
-        self._renderer.set_hover_snap(target if kind != "plane" else None)
+        self._renderer.set_hover_snap(target if kind != "plane" else None, kind=kind)
         self._emit_hover(None if target is None else (*map(float, target), kind))
 
     def _emit_hover(self, payload: tuple[Any, ...] | None) -> None:
@@ -866,6 +867,8 @@ class ModelCanvas(QtInteractor):
         cx = qt_x * dpr
         cy = (h_logical - qt_y) * dpr
         self._last_snap_kind = "plane"
+        # Where the click was, in logical pixels, for Select Walls.
+        self.last_click_pos = (qt_x, qt_y)
 
         if _PICK_DEBUG:
             print(
@@ -1322,6 +1325,18 @@ class ModelCanvas(QtInteractor):
         can see section orientation and physical footprint."""
         self._renderer.set_show_section_extrusions(enabled)
         self.render()
+
+    def to_logical_pixels(self, points: np.ndarray) -> np.ndarray | None:
+        """Nx3 world points to Nx2 logical pixels (Qt's, origin top-left)."""
+        screen = self._project_world_to_screen(np.asarray(points, dtype=float), self.renderer)
+        if screen is None:
+            return None
+        dpr = float(self.devicePixelRatioF()) if hasattr(self, "devicePixelRatioF") else 1.0
+        return np.column_stack([screen[:, 0] / dpr, self.height() - screen[:, 1] / dpr])
+
+    def set_masonry_selection(self, ids: Collection[int]) -> None:
+        """Draw the masonry walls in ``ids`` as selected."""
+        self._renderer.set_masonry_selection(ids)
 
     def set_display_options(self, *, show_node_labels: bool, show_element_labels: bool) -> None:
         """Toggle viewport labels such as node and element names."""

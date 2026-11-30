@@ -71,6 +71,7 @@ from opensees_studio.commands.loads import (
     AddTrapezoidalElementLoadsCommand,
     DeleteLoadsCommand,
 )
+from opensees_studio.commands.masonry import SetMasonryCheckCommand, SetMasonryWallsCommand
 from opensees_studio.commands.materials import (
     AddMaterialsCommand,
     DeleteMaterialsCommand,
@@ -168,6 +169,8 @@ __all__ = [
     "SetGroupsCommand",
     "SetGussetsCommand",
     "SetJointPatternsCommand",
+    "SetMasonryCheckCommand",
+    "SetMasonryWallsCommand",
     "SetMassCommand",
     "SetMassSourceCommand",
     "SetPatternNodalLoadsCommand",

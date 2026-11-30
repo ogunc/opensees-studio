@@ -140,12 +140,12 @@ These are non-obvious things that are easy to break if you don't know:
   *user-initiated* close: one the window manager sent (`event.spontaneous()`)
   or `File → Quit`, which goes through `_on_quit`. A programmatic `close()`
   (test teardown, `closeAllWindows()` while shutting down) never prompts — a
-  modal dialog with no event loop running wedges the exit. `_on_save` and
-  `_on_save_as` return `True` when the file was written, and
-  `_confirm_discard_changes(action)` is the one prompt shared by close, New
-  and Open so the three cannot drift apart.
-- Model lock. Results lock the model (`MainWindow._lock_for_results`); the one
-  place that enforces it is `_on_undo_index_changed`, which compares
+  modal dialog with no event loop running wedges the exit. New, Open and Save
+  are `FilesController` (`window.files`): `save` and `save_as` return `True`
+  when the file was written, and `confirm_discard(action)` is the one prompt
+  shared by close, New and Open so the three cannot drift apart.
+- Model lock. Results lock the model (`ModelLockController.lock_for_results`,
+  `window.model_lock`); the one place that enforces it is its `on_undo_index_changed`, which compares
   `model_fingerprint` with the locked one after every push, undo and redo and
   takes the change back when the user refuses to unlock. So a model change must
   go through the undo stack, and what the fingerprint leaves out
@@ -154,10 +154,11 @@ These are non-obvious things that are easy to break if you don't know:
   is never asked about. A new project field that no result depends on goes in
   that set, or saving or editing it makes every result stale. `tests/gui/conftest.py` answers the
   unlock box with Yes for every test; `test_model_lock.py` sets its own answers.
-- Draw tools need something to snap to. `MainWindow._require_drawable_grid`
-  offers Define → Coordinate System/Grids… when the project has no visible
-  grid lines: the canvas rejects every off-grid click, so a fresh project
-  with an empty Global grid looks broken rather than empty.
+- Draw tools work on an empty grid. Arming one never moves the camera, and a
+  click lands on a grid intersection when one is near and otherwise where the
+  view ray meets the working plane; with no grid lines at all the status line
+  says there is no snapping (`tests/gui/test_draw_without_grid.py`). Only the
+  Quick Draw tools need grid lines, and say so (`DrawingController`).
 - `services.persistence._write_text_atomic` is the only way a project or a
   snapshot reaches disk; a save must never truncate the file the user
   already has. `load_project` refuses a `schema_version` newer than
@@ -176,6 +177,101 @@ These are non-obvious things that are easy to break if you don't know:
   value is `tr("Apply to <b>{n}</b> …").format(n=...)`, never an f-string. A
   combo box item is not translated unless wrapped in `tr()`, and only where the
   code reads the choice by index or data, never by `currentText()`.
+- Menu commands are declared, not hand-built. A command is an `ActionSpec`
+  in `views/actions/<area>.py` (id `"file.save"`, text, handler, shortcut, and
+  the `Needs` that enable it); `ActionRegistry` builds the `QAction`, connects
+  it and enables it, and also stores it as `_act_<name>`, which is how the
+  ribbon layout, `ACTION_TOPICS`, the icon file and older tests find it. Ask
+  for it with `window.action("file.save")`. The File and Design menus and parts of
+  Edit, Select, View, Define, Assign, Analyze, Display and Options are migrated so far: when you add a command, add a spec
+  instead of new lines in `_build_actions`, `_wire` and
+  `_refresh_action_enablement` (use `needs=None` when the condition is not a
+  `Needs` flag and set it in the window). `legacy_attribute` is only for a
+  command that already existed under another name (`"assign.diaphragm"` is
+  `_act_assign_diaphragm`); a new command never sets it. The spec tables import
+  no Qt; `registry.py` is the only module there that does.
+- New behaviour does not go into `MainWindow`. An area of the menus is a
+  controller in `views/controllers/<area>.py`: a `QObject` that gets a `Shell`
+  (the window as dialog parent, the view model, the focused canvas, the log,
+  "refresh the commands") and owns its own state; anything else it needs from
+  the window is a named constructor argument, never the window's attributes.
+  Its commands name it in their spec (`handler="transforms.move"` is
+  `window.transforms.move`). `TransformsController` (Copy, Paste, Move,
+  Replicate, Mirror, Extrude) is the model to follow; `BuildingController`
+  (storeys, mass source, seismic loads, diaphragms, rigid links) has no state
+  at all, and `DesignController` (the whole Design menu) shows the hooks: it
+  gets `results` (the current case results) and `show_ratios` (the overlay the
+  window still owns) and runs in a test with no `MainWindow`; `LoadsController`
+  assigns and deletes loads, `MembersController` assigns what a member is
+  made of and its frame options, `JointsController` what holds a joint
+  and what joins two (`Needs.TWO_NODES` is "exactly two joints selected"), and
+  `PatternsController` defines time series and load patterns
+  (`Needs.TIME_SERIES`; it gets `new_project` as a hook). `LibraryController`
+  (materials, friction models, records, sections) owns the Material Tester and
+  Ground Motions windows it keeps open. `ImportsController`
+  (File → Import) gets `confirm_discard` and `apply_view_settings`, and
+  `ExportsController` (File → Export) `results` and `report_results`; the window
+  passes a hook as a lambda, so a test that replaces the window's method still
+  reaches it. `SelectController` (the Select menu) adds its own "By …" submenus
+  to the menu the window lays out, and gets `action` (the window's
+  `action(id)`) for the commands that menu enables when it opens. A controller is
+  not only for menu commands: `PropertyEditsController` is what the Properties
+  dock calls back with an edit (its `on_…` callbacks are set to its methods).
+  `ViewportController` (camera, working plane and Level list, grid line view,
+  hide and isolate) owns the Level combo box the window puts in its toolbar;
+  Spin and Parallel projection stay hand-built because they listen to `toggled`.
+  `DrawingController` (the draw tools, Measure Distance, the Section boxes of
+  the Tools bar) gets the window's `ToolController` as `tools`; the tool
+  buttons stay an exclusive group of the window, which it ticks through
+  `check_select` and `check_measure`. `GridsController` (coordinate
+  systems, Grid Wizard, Show Grids) gets `new_project` and `sync_actions`.
+  `DisplayController` (the post-processing views of the Display menu, the
+  design ratios, the mechanisms of Check Model) owns the dock of the open view
+  (`display.dock`), what the canvas shows (`display.mode`), the viewports'
+  caption, the hover text and the member diagram windows; the window enables
+  its commands from the results on screen (`needs=None`). The results in memory are `window.results`, a
+  `viewmodels.results_session.ResultsSession` (`latest` on screen, `cases` for
+  the combinations, `extra` for the report only): ask it, do not add a
+  `_latest_results` to the window. `ModelLockController` (Options → Lock Model)
+  owns the padlock of the status bar and gets `drop_results`.
+  `UnitsController` (Options → Set Display Units) owns the unit picker of the
+  status bar and gets `refresh`, the window's re-draw of what shows a number.
+  `AnalysisController` (the Analyze menu: cases, Check Model, the stability
+  check, Run and the batch doors) gets the window's `AnalysisRunner` and
+  `StabilityChecker` as `runner` and `stability`; the window connects their
+  signals to it. The results of a run go to `ResultsViewController`
+  (`window.results_view`: the case on screen, the Results and Reactions
+  panels, the Case list and step arrows of the View toolbar, Show Results Of,
+  the reactions commands, Delete All Results), which owns those widgets; the
+  window only places them. `FilesController` (New Blank, New 2D Truss, Open,
+  Open Recent, Save, Save As, Project Information, Run Batch, the autosaved
+  recovery copy) gets the recent-files list the start page shares and
+  `store_view`/`restore_view` for the viewport a project carries; only Quit
+  stays in the window (`closeEvent`). `GeneratorsController` (File → New Model
+  and New 2D Frame; Define → Create Portal Frame, Create Truss, Create
+  Warehouse, Create Building) gets `confirm_discard`, `grid_wizard` and
+  `front_view`.
+  `VisibilityController` (View → Visibility, Color By, Colors; Display →
+  Display Options, Show Load Assigns; the viewport a project carries) does not
+  build its ticks: they listen to `toggled`, so the window builds them and hands
+  them over with `attach`, one or more per `ViewSettings` field. A controller's attribute must not be the name of a `QMainWindow`
+  method (`window.geometry` would replace `QWidget.geometry()`):
+  `tests/gui/test_action_registry.py` checks it, hence `model_tools`.
+  The rest of the window is being moved out the same way.
+- A frame member with `tension_only` is not a frame in OpenSees: its plan
+  (`services.frame_members.TensionOnlyBar`) emits `element truss` on its own
+  `uniaxialMaterial Elastic E 0 E*1e-6`, so no releases, offsets or loads along
+  it (its self weight is nodal, `core.self_weight`; the runner refuses the rest),
+  and the runner switches a Linear static case to Newton. Combinations of such a
+  model do not superpose: `core.combination_cases` turns each one into its own
+  static case (the warehouse plan does when its braces are tension only).
+- What a material, section or element sends to OpenSees is its emitter
+  (`services/material_emitters.py`, `section_emitters.py`,
+  `element_emitters.py`, registered by type or class); a new kind is an
+  emitter there, never a branch in `OpenSeesRunner`.
+- A design check's tables in the calculation memory are one function in
+  `services/memory_tables.py` (`MEMORY_SECTIONS`), rendered by
+  `calc_memory` as HTML, Markdown, LaTeX and ODT; never a table per format.
 - An unregistered material type is not a crash: `material_forms.form_for`
   returns a read-only placeholder, the same contract `section_forms` has.
 - Never hardcode how the analysis child is spawned. Every spawn site
@@ -194,16 +290,95 @@ These are non-obvious things that are easy to break if you don't know:
   2D never writes the rotation rows, so `OpenSeesRunner.build` clears them
   (`_clear_truss_scratch`) before a 2D ndf 3 model with trusses. Suspect the
   same when a result depends on what ran earlier in the process.
-- Parametric generators plan, then insert. `core.warehouse.plan_warehouse`
-  returns a `WarehousePlan` (sections, nodes, elements, groups, grid, cases,
-  loads, combinations, design overrides) without touching the project;
-  `commands.warehouse.insert_warehouse_plan` checks it against the project
-  first and only then pushes one macro (an error inside `redo` is lost by
-  `QUndoStack.push`, and a macro that fails half way stays half applied). In a
+- Parametric generators plan, then insert. A wizard computes what the project
+  gains without touching it and hands it over as a `core.generated.GeneratedModel`
+  (materials, sections, nodes, elements, groups, storeys, diaphragms, grid,
+  cases, loads, combinations, mass source, design settings); `commands.generated.insert_generated` checks
+  it against the project first (`model_problems`: ids taken, references to
+  something that is not there) and only then pushes one macro, which it takes
+  back whole if a command still refuses (an error inside `redo` is lost by
+  `QUndoStack.push`, and a macro that fails half way stays half applied). The
+  portal frame, the truss, the New Model templates and the warehouse
+  (`core.warehouse.plan_warehouse` → `WarehousePlan` →
+  `commands.warehouse.insert_warehouse_plan`) all go through it: a new wizard
+  does not open its own `beginMacro`; it is a method of `GeneratorsController`. Its groups
+  are one per kind of member and section (`core.member_groups.section_groups`). In a
   generated warehouse a purlin or girt is pinned and is **not** a bracing point
   of the rafter or column unless it has a stabilising angle: the plan writes
   `SteelMemberDesign.length_minor`/`length_ltb`, because `core.design.members`
-  would take every member framing in as a brace.
+  would take every member framing in as a brace. Purlins, girts, braces and
+  chord ties are built with `auto_mesh` off (`core.warehouse.WHOLE_MEMBERS`), or
+  Run's auto-mesh cuts each X where its diagonals cross and the purlins under
+  them. Wind (`core.wind`, SI whatever the project's units) is a net pressure per surface, positive pushing inwards;
+  `core.warehouse.wind_loads` puts it on the purlins, girts or columns. A
+  pressure that depends on two coordinates (the roof zones F to J and the side
+  wall zones A to C of EN 1991-1-4) is a `wind.Surface` in `RoofLoad.zones` or
+  `WindCase.wall_zones`, and wins over the one-coordinate profile. Several
+  naves stand under **one** roof (one ridge over the whole width): wind and
+  snow take `spec.width`, never `spec.span` per nave. A wind
+  case carries its direction and its suctions, so the plan passes the wind
+  cases as `peak_cases` to the combination generator: one sign each, never
+  reversed. A warehouse without end wall columns must keep its node and element
+  ids (the end walls are built last), or `warehouse_gable` changes. With
+  `roof_structure="truss"` the top chord takes the rafter's place
+  (`Warehouse.rafter_elements`); every purlin braces it, and the bottom chord is
+  braced only at its tie lines. The cases the plan creates use
+  `core.warehouse.CASE_SYSTEM` (UmfPack): BandGeneral takes tens of seconds per
+  case on a model with that many released members. What a plan writes out of
+  square roots, sines or dot products (purlin angle, loads, unbraced lengths)
+  goes through `core.warehouse.portable` (12 significant digits): the last
+  digit of those differs between processors and C libraries, and the committed
+  examples must regenerate byte for byte on every CI runner.
+  The earthquake is static (`core.warehouse_seismic`), one coefficient per
+  direction (its own reduction factor, and either the plateau of the spectrum
+  or the spectrum at that direction's period), as nodal loads from the weight
+  lumped on each joint (`seismic_loads`); its cases go to the generator as role
+  `E`, both signs, never as `peak_cases`. The wizard's Load combinations page
+  edits the code's combinations by case *name*
+  (`WarehouseLoads.edited_combinations`, `WarehousePlan.code_combinations`);
+  with `direct_analysis` every combination becomes second-order cases
+  (`core.warehouse_direct`), which replaces the tension-only per-combination
+  cases.
+  Ash and snow (`core.snow`, a load per area of plan against the position
+  across the roof) go on the purlins through `snow_loads`; the balanced and the
+  drifted cases are alternatives, so the plan passes `ALTERNATIVE_ROLES` to the
+  combination generator, and a code without a snow role (RNC-07) takes the one
+  balanced case as a live load.
+  `core.building.plan_building` is the same idea for a multi-storey building
+  (`BuildingPlan`): Define → Create Building is `GeneratorsController.create_building`
+  (`views/controllers/generators.py`), `BuildingWizard` and
+  `commands.building.insert_building_plan`; a script calls `plan.apply(project)`.
+  The wizard's last page plans the building with the planner the controller
+  hands it, so what cannot be built is said before Finish.
+  The slab is never modelled: it is `FloorLoad` panels, the mass is the mass
+  source (`DEAD` plus the live load the code counts), and the earthquake is
+  `core.equivalent_lateral` on the project's storeys (each code a
+  `SeismicCode` of `core/seismic_codes/`, found in `SEISMIC_CODES`; the
+  generator and the Seismic Loads dialog never branch on a code's key), applied at each
+  diaphragm's retained node, which the plan puts at the centre of the floor's
+  mass and exactly at the storey's elevation. The `±e` cases of one direction
+  are alternatives: pass `EARTHQUAKE_DIRECTIONS` to the combination generator,
+  or the 100 % + 30 % rule pairs `EQ X +e` with `EQ X -e`. The plan keeps a
+  scratch copy of the project for ids and masses; what goes into it is a copy,
+  never the object the plan returns.
+- Cold-formed members go to AISI S100-16, not AISC 360. `steel_frame_check`
+  dispatches on `section.shape` being a `ColdFormedShape`
+  (`core/design/aisi_s100.py`, Direct Strength Method, ADR-0005): the elastic
+  local and distortional loads are the finite strip signature curve
+  (`core/design/fsm.py`, cached per shape), Fy and Fu come from the section's
+  material, and the AISC 341 system does not act on them. Sheeting is a
+  brace only through `SteelMemberDesign.sheeted_flange` (`"+"`/`"-"`: the side
+  of the local axis the member bends along; a positive M2 compresses the +z
+  flange, a positive M3 the -y one): braced where that flange is in
+  compression, `R Mno` of I6.2.1 or Lb where it is in tension. The Warehouse
+  Wizard writes it for purlins and girts from the wall's outward normal, with
+  the sag rod lengths (design lengths only, no elements). The equations, factors
+  and limits were checked against the text of S100-16 (reaffirmed 2020, with
+  Supplement 2) and are pinned by the DSM Design Guide example and by closed
+  forms against the finite strips. The φ and Ω of Chapters E to H hold only
+  within Table B4.1-1 (`aisi_s100.dsm_limits`); outside it compression,
+  flexure and shear take those of A1.2 (c), so `check_member` needs `ksi` (one
+  ksi in the project's stresses) as well as `inch`.
 - `Entity.id` is `PositiveInt` (>0). The sentinel `999999` is reserved
   for in-flight / temporary objects that haven't been assigned a real id.
 - Eigen determinism rule. ARPACK keeps its random start vector across
@@ -312,8 +487,10 @@ that touches the GUI: no PR check will.
   It runs without any `QT_QPA_PLATFORM` setting; a test that needs `qtbot`
   (and with it a QApplication) belongs in `tests/gui/`. The CI `headless` job
   runs it with `.[opensees]` and pytest only (no PySide6, PyVista or pytest-qt):
-  a test that imports `viewmodels`, `commands` or `views` goes to `tests/gui/`,
-  and a renderer test skips itself with `pytest.importorskip("pyvista")`.
+  a test that imports `viewmodels`, `commands` or `views` goes to `tests/gui/`
+  (the one exception is the Qt-free spec tables of `views/actions`, see
+  `tests/unit/test_action_specs.py`), and a renderer test skips itself with
+  `pytest.importorskip("pyvista")`.
 - `tests/gui/` — `qtbot` fixture, `@pytest.mark.gui`.
   Run it in one pytest process: `pytest tests/gui` (255 tests in 45 files
   as of 2026-09-28, about 50 s on Windows). CI does the same in its `gui`
@@ -350,6 +527,17 @@ live in `tools/render-budget.txt` and are a ratchet: the actor count is exact,
 the time ceiling is wide enough to survive a busy runner. Target from the
 roadmap: 10k nodes and 20k frames at 30 fps, so the numbers only go down.
 
+## File-size budget
+
+`tools/file-size-budget.txt` is the ceiling on the length of every Python file
+of `src/opensees_studio`: 1,500 lines, or the file's own ceiling when it was
+already longer (`views/main_window.py`, the runner, the importers…).
+`tests/tools/test_file_size_budget.py` fails when a file goes over, and also
+when a listed file is 150 lines under its ceiling, so the ceiling follows the
+file down. Do not raise a ceiling or add a file to make a change fit: split
+the file (a controller, a widget of its own, a module per case type or code).
+Generated code is exempt.
+
 ## Examples
 
 The `examples/` directory contains both Python scripts and
@@ -377,9 +565,10 @@ A PR is not ready until the documentation that the change invalidates is
 fixed **in the same PR**. This applies to every PR, not only to
 user-visible features:
 
-1. **Help pages.** Every menu action and dialog has a page in
-   `core/help.py`. Add the new ones to `TOPICS` **and** to
-   `ACTION_TOPICS`; `tests/gui/test_help_window.py::test_every_menu_action_declares_a_page_that_exists`
+1. **Help pages.** Every menu action and dialog has a page: a file
+   `data/help/<topic id>.md` (front matter `title`, `group`, `summary`,
+   `see_also`, `order`; the format is in `core/help.py`'s docstring). Add the
+   new page **and** its line in `ACTION_TOPICS` (`core/help.py`); `tests/gui/test_help_window.py::test_every_menu_action_declares_a_page_that_exists`
    fails on an action that does not declare one. Write the body for
    somebody who has the dialog open, and link related pages through
    `see_also`.

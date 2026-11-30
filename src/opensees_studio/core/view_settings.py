@@ -50,6 +50,9 @@ class ViewSettings(BaseModel):
     show_node_labels: bool = False
     show_element_labels: bool = False
     show_extruded: bool = False
+    #: The masonry walls (``Project.masonry_walls``) and their names.
+    show_walls: bool = True
+    show_wall_labels: bool = True
     color_by: ColorBy = Field(
         default="none",
         description="Paint frames and shells by section, material or group (core.color_by).",
@@ -103,6 +106,8 @@ class ViewSettings(BaseModel):
         return value
 
     serialize_without_defaults = omit_when_default(
+        "show_walls",
+        "show_wall_labels",
         "color_by",
         "load_pattern_id",
         "show_joint_loads",

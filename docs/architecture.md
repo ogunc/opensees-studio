@@ -40,6 +40,142 @@ the reverse.
 | `views` | Pure UI; no business logic | PySide6, pyvistaqt, viewmodels |
 | `commands` | `QUndoCommand` subclasses; mutate model via services | services, viewmodels |
 
+## Menu commands
+
+A command of the window is declared once, as an `ActionSpec` in
+`views/actions/<area>.py`: its id (`"file.save"`), its text, the method that
+runs it, its shortcut and what it needs to be enabled (`Needs.PROJECT`,
+`Needs.SELECTED_NODES`, `Needs.TWO_NODES` for exactly two joints, `Needs.TIME_SERIES`, …).
+`ActionRegistry` builds the `QAction` objects from those tables, connects them and enables them; `MainWindow.action("file.save")`
+returns one. The spec tables are plain data with no Qt import, so a unit test
+checks that every command has a handler and a help page.
+
+The migration is by menu: File, Design and parts of Edit, Define and Assign
+are declared this way, the rest is still built by hand in
+`MainWindow._build_actions`. A declared action is also stored as `_act_<name>`,
+the name the ribbon layout, `core.help.ACTION_TOPICS` and the icon files use; a
+command that had another name before it was declared keeps it through
+`legacy_attribute`.
+
+## Controllers
+
+What a group of commands *does* lives in a controller, not in `MainWindow`:
+`views/controllers/<area>.py` holds a `QObject` that is given a `Shell` — the
+window as the parent of its dialogs, the view model, the focused canvas, the
+log and "refresh the commands" — and keeps the state of its area (the
+clipboard and the open Move/Replicate window, for `TransformsController`).
+Whatever else it needs from the window arrives as a named constructor argument
+(`arm_measure`, `release_measure`), so the coupling is visible where the
+controller is created. A command's spec names the controller method as its
+handler: `"transforms.move"` is `window.transforms.move`.
+
+| Controller | Window attribute | Commands |
+|---|---|---|
+| `TransformsController` | `transforms` | Edit → Copy, Paste, Move, Replicate, Mirror, Extrude |
+| `BuildingController` | `building` | Define → Storeys, Mass Source, Seismic Loads; Assign → Diaphragm, Rigid Link, Remove Constraints |
+| `DesignController` | `design` | The Design menu (19 commands): basis, Direct Analysis, notional loads, members, steel and concrete checks, connections, base plates, footings |
+| `LoadsController` | `loads` | Assign → point, imposed displacement, distributed, trapezoidal, frame point, temperature, tendon, surface and floor loads; joint patterns; Edit → Delete Loads |
+| `MembersController` | `members` | Assign → section, material, geometric transformation, local axes, beam integration, releases, end offsets, insertion point, property modifiers, auto mesh; plastic hinge, RC wall, pile soil springs |
+| `ExportsController` | `exports` | File → Export: OpenSees script, IFC, SAP2000 text, report, calculation memory. Gets `results` and `report_results` as hooks (the window owns the results) |
+| `ImportsController` | `imports` | File → Import: DXF drawing (into the project), PORTICO, SAP2000 text, IFC and Tcl (a new project). Gets `confirm_discard` (the unsaved-changes prompt) and `apply_view_settings` as hooks |
+| `LibraryController` | `library` | Define → material library, default materials, MC2010 concrete, friction models, material tester, ground motions, section library, concrete section, steel deck and section designer. Owns the two windows it keeps open (`material_tester_dialog`, `ground_motions_dialog`); gets `new_project` as a hook |
+| `GroupsController` | `groups` | Define → Groups, Section Cuts; Assign → Assign to Group |
+| `ModelToolsController` | `model_tools` | Edit → Delete selection, Interactive Table Editing, Check Model for Duplicates, Merge Joints, Divide Frames at Joints, Join Frames, Mesh. Gets `select_rows` (select a report row in the viewport) as a hook |
+| `AreasController` | `areas` | Define → Create Shell; Assign → Shell Formulation, Area Springs, Edge Springs, Line Springs |
+| `PatternsController` | `patterns` | Define → linear, path, function and constant time series; plain load pattern, uniform excitation, multi-support excitation. Gets `new_project` as a hook (a series can be defined with no project open); `Needs.TIME_SERIES` enables the patterns |
+| `JointsController` | `joints` | Assign → restraints, masses, springs; EqualDOF, zero-length element and section, bearing, link (exactly two joints: `Needs.TWO_NODES`) |
+| `GeneratorsController` | `generators` | File → New Model (units and a template) and New 2D Frame; Define → Create Portal Frame, Create Truss, Create Warehouse and Create Building: the wizard, the plan and its insertion as one undo step. Gets `confirm_discard` (a new model replaces the open one), `grid_wizard` (the grid-only template) and `front_view` (a 2D model face on). |
+| `SelectController` | `select` | Select → all, invert, previous selection, the queries (joints, elements, supports, mass, self weight, loose joints, …) and the "By …" submenus, which it adds to the menu itself. Gets `action` (the window's `action(id)`): the menu enables three of its commands when it opens |
+| `PropertyEditsController` | `property_edits` | No menu: what the Properties dock calls back with. One joint's mass, an element's type, material, section or fields, and the edits of several joints or elements in one undo step |
+| `ViewportController` | `viewport` | View → Isometric, Top, Front, Right, Rotate, Spin, Parallel projection, Move Up/Down in List, Grid Line View, Hide/Isolate Selected, Invert Visible, Show All Objects. Owns the Level list of the View toolbar and the grid line being viewed (`grid_view`); gets `action` for the three commands it enables itself |
+| `DrawingController` | `drawing` | Tools → Select, Draw Node, Draw Frame, Draw Truss, Quick Draw Frame, Draw Shell, Quick Draw Shell, Measure Distance. Builds each tool when it is first armed and owns the two Section boxes of the Tools bar. Gets `tools` (the window's `ToolController`), `check_select`/`check_measure` (the tool buttons are an exclusive group of the window) and `offset_dialog` (the open Move or Replicate window) |
+| `GridsController` | `grids` | Define → Coordinate System/Grids, Grid Wizard; View → Show Grids and Show Grid Labels (each an undo step). Gets `new_project` (both dialogs work with no project open) and `sync_actions` (the window ticks its two checkable commands again) |
+| `DisplayController` | `display` | Display → Show Deformed Shape, Animate Mode Shape, Show Force Diagram, Show Shell Contours, Time-History Plot and its animation export, Hysteresis Plot, Pushover Curve, Influence Line, Response Spectrum, Back to Model View; also the design ratios and the mechanisms of Check Model. Owns the dock of the open view (`dock`), what the canvas shows (`mode`) and the caption of the viewports. Also what a joint or a member says under the pointer, which follows the open view, and the member diagram windows (`member_windows`) a right-click opens on a force diagram or a deformed shape. Gets `results` (the window's `ResultsSession`), the three overlays (`diagram`, `contours`, `ratios`), `canvases`, `busy`, `select_rows`, and for the member windows `results_for_key`, `show_results`, `display_units` and `set_display_units` |
+| `ModelLockController` | `model_lock` | Options → Lock Model and the padlock of the status bar (which it owns). Locks the model when results arrive and, after every push, undo and redo, compares the model's fingerprint with the locked one: a change the user does not unlock for is taken back. Gets `results`, `drop_results` (unlocking discards the results of the session) and `action` |
+| `UnitsController` | `units` | Options → Set Display Units and the unit picker of the status bar (which it owns). The choice is `project.meta.display_units`; the window's `refresh` hook re-draws the results panel, the open view and the member windows. |
+| `AnalysisController` | `analysis` | Analyze → Cases, Check Model, Check Model Stability, Run, Run All Cases, Run Selected Cases, and Auto-mesh Frames Before Run. Owns the Run dialog while it is open and the reports of a failed run and of a stability check. Gets `runner` and `stability` (the window's `AnalysisRunner` and `StabilityChecker`, whose signals the window connects to it), `results`, `finished`, `new_project`, `select_rows`, `show_mechanism` and `console`. The results of a run arrive at `ResultsViewController` |
+| `ResultsViewController` | `results_view` | What a run leaves behind and which of it is on screen: receives each case's results and the one to show, Display → Show Results Of, Show Reactions, Reactions Table, Reactions…, Analyze → Delete All Results, and the results a batch stored for the model. Owns the Results and Reactions panels and the Case list and step arrows of the View toolbar (the window places them). Gets `results`, `lock` and `unlock` (the model lock), `set_caption` and `back_to_model` (the Display controller), `show_reactions_dock` and `action`. |
+| `FilesController` | `files` | File → New Blank 3D Model, New 2D Truss, Open, Open Recent, Save, Save As, Project Information, Run Batch; the autosaved recovery copy and the recovery of a never-saved project. `confirm_discard(action)` is the one unsaved-changes prompt (New, Open and the window's `closeEvent` call it); `save` and `save_as` return `True` when the file was written. Gets `recent` (the list the start page shares), `recent_changed`, `busy`, `store_view`, `restore_view`, `offer_stored_results` and `is_running`. Quit stays in the window (`closeEvent`); New Model and New 2D Frame are `GeneratorsController`. |
+| `VisibilityController` | `visibility` | What a viewport draws: View → Visibility, Show Extruded Sections, Show Local Axes, Color By and Colors; Display → Display Options and Show Load Assigns. It changes the `ViewSettings` of the focused viewport and keeps the ticks truthful (`sync_actions`); the ticks are the window's actions, handed over with `attach` (one or more per field). `store_in_project` and `restore_from_project` carry the primary viewport in the project file. Gets `main_canvas`. |
+
+`DesignController` is the example of the named hooks: it is created with
+`results` (the case results computed on the project as it is now) and
+`show_ratios` (the ratio overlay and its legend dock, which belong to
+`DisplayController`), and `tests/gui/test_design_controller.py`
+runs it with a plain `QMainWindow` and two lambdas.
+
+The results in memory are not attributes of the window either:
+`viewmodels.results_session.ResultsSession` (`window.results`) holds the
+results on screen (`latest`), the case results the combinations are built from
+(`cases`) and the ones kept for the report only (`extra`), and answers what the
+window and the controllers ask of them (which are current for the model, the
+caption, the static result or one bound of a combination, the diagram of a
+component, the reactions). It has no widget, and
+`tests/gui/test_results_session.py` uses it without a window.
+
+`MainWindow` is being emptied this way, one area per pull request; it keeps
+the layout, the docks and the wiring.
+
+## Wizards and generated models
+
+A wizard does not edit the project. Its geometry lives in `core` as a pure
+function (`core.frames.build_portal_frame`, `core.trusses.build_truss`,
+`core.templates`, `core.warehouse.plan_warehouse`,
+`core.building.plan_building`), and what the project gains
+is collected in a `core.generated.GeneratedModel`: materials, sections, joints,
+members, groups, storeys, diaphragms, a grid, cases, loads, combinations, the
+mass source and the design settings. One function inserts it,
+`commands.generated.insert_generated(vm, model, text=...)`:
+
+1. `model_problems` checks the model against the project (ids already taken,
+   a member whose section, material or joint exists nowhere, a diaphragm
+   without its joints or its storey, a mass source naming a pattern that is not
+   there, a grid name in use) and raises before anything is pushed;
+2. the parts go in as one macro, so one Ctrl+Z takes the whole structure back;
+3. if a command still refuses, the macro is undone and removed from the stack.
+
+A script uses `GeneratedModel.apply(project)` instead, with no undo stack.
+
+## Seismic codes
+
+The equivalent lateral force method (Define → Seismic Loads, and the
+earthquake of the warehouse and building plans) asks a registry, never a code's
+key. Each code is a `SeismicCode` in a module of its own under
+`core/seismic_codes/` (`asce7_16`, `tbdy2018`, `rnc07`, `nscm2021`) and an entry
+in `SEISMIC_CODES`. A code gives:
+
+- `base_shear(p, weights, heights)`: the base shear, one force per storey, the
+  coefficient and the clause that governs, as a `BaseShear`;
+- `approximate_period(system, height_m)` and its `period_systems`, or an
+  `ElfError` when the code has no empirical period (RNC-07);
+- `height_limit(p)`: the tallest building the static method is allowed for;
+- what it asks for: `hazard` (`"spectral"`, SDS and SD1, or `"a0"`, a0 and a
+  soil class), `inputs` (the `ElfParameters` fields it reads), its labels, its
+  soils and importance classes, its accidental eccentricity.
+
+`core.equivalent_lateral` gathers the storeys, their weights and heights (what
+no code changes) and hands them over; the Seismic Loads dialog enables its
+fields from `inputs`. Adding a code is a new module, its entry in the registry
+and a test against a worked example of the code
+(`tests/unit/test_seismic_codes.py` shows an unknown code going through the
+generator untouched).
+
+## Design checks in the calculation memory
+
+Design → Calculation Memory writes the same document as HTML, Markdown, LaTeX
+and OpenDocument. The member sheets are its own; every other design check's
+tables (the AISC 341 joints, the AISC 358 RBS connections and their web
+connection, the SCBF protected zones, gussets, brace connections, joints and
+column splices, the Chapter J connection checks with their steps, the SCBF
+capacity design) are declared once in `services/memory_tables.py`: a function
+per check that returns its `Table` objects (heading, columns as label keys or
+`Raw` text, rows as text), registered in `MEMORY_SECTIONS` in print order.
+`services/calc_memory.py` has one renderer per format. A new check adds its
+function and its labels (in English and Spanish, `calc_memory._LABELS`;
+`tests/unit/test_memory_tables.py` checks both), not four copies of a table.
+The project file is unchanged: the design data stays where it is
+(`connections`, `gussets`, `column_splices`, `chapter_j_checks`, `design`).
+
 ## Threading and the analysis process
 
 The Qt main thread owns all widgets. OpenSees never runs in it:
@@ -129,3 +265,23 @@ that all required pieces exist before a run can be requested:
 
 Any deviation from this order is a runtime error in OpenSees. The runner
 asserts the order at the service boundary; the UI never has to think about it.
+
+### Emitters
+
+The runner orders the commands; what each object's command says is an emitter
+of its own, one module per kind:
+
+| Module | Registry | Dispatch |
+|---|---|---|
+| `services/material_emitters.py` (and `catalog_emitters.py` for the generated catalog) | `EMITTERS` | the material's `type` |
+| `services/section_emitters.py` | `SECTION_EMITTERS` | the section's class, first match in order |
+| `services/element_emitters.py` | `ELEMENT_EMITTERS` | the element's class, first match in order |
+
+A section emitter gets a `SectionContext` (`ops`, `ndm`, the torsion material
+an aggregator gives a fiber section); an element emitter gets an
+`ElementContext` (`ops`, the project, the frame plan of
+`services/frame_members.py` with its hidden release nodes and derived sections,
+and the `geomTransf` tag of each frame). Adding a section or an element type is
+an emitter registered with `@section_emitter(Cls)` or `@element_emitter(Cls)`:
+the runner does not change. `ops` is `openseespy.opensees`, the recorder of the
+script export, or a mock in a test, so an emitter only calls it.

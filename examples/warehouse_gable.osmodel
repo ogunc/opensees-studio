@@ -3749,14 +3749,14 @@
       "id": 3,
       "name": "C150X50X15X2.38",
       "type": "ElasticSection",
-      "E": 203395340148.46667,
-      "A": 0.0006290029845512109,
-      "Iz": 1.969847462571707e-07,
-      "Iy": 2.086567394913606e-06,
-      "G": 78228976980.17949,
-      "J": 1.1876415018972925e-09,
-      "As2": 0.00019833333333333332,
-      "As3": 0.00035699999999999995,
+      "E": 203395340148.0,
+      "A": 0.000629002984551,
+      "Iz": 1.96984746257e-07,
+      "Iy": 2.08656739491e-06,
+      "G": 78228976980.2,
+      "J": 1.1876415019e-09,
+      "As2": 0.000198333333333,
+      "As3": 0.000357,
       "material_id": 6,
       "shape": {
         "kind": "cold_formed",
@@ -3769,7 +3769,7 @@
         "lip_angle": 90.0,
         "b2": 0.0
       },
-      "unit_weight": 76972.85728466063
+      "unit_weight": 76972.8572847
     },
     {
       "id": 4,
@@ -5531,7 +5531,8 @@
           "springs": {}
         }
       },
-      "local_axis_angle": -5.710593137499657,
+      "local_axis_angle": -5.7105931375,
+      "auto_mesh": false,
       "type": "ElasticBeamColumn",
       "nodes": [
         1,
@@ -5562,7 +5563,8 @@
           "springs": {}
         }
       },
-      "local_axis_angle": -5.7105931374996395,
+      "local_axis_angle": -5.7105931375,
+      "auto_mesh": false,
       "type": "ElasticBeamColumn",
       "nodes": [
         2,
@@ -5593,7 +5595,8 @@
           "springs": {}
         }
       },
-      "local_axis_angle": -5.71059313749964,
+      "local_axis_angle": -5.7105931375,
+      "auto_mesh": false,
       "type": "ElasticBeamColumn",
       "nodes": [
         3,
@@ -5624,7 +5627,8 @@
           "springs": {}
         }
       },
-      "local_axis_angle": -5.7105931374996395,
+      "local_axis_angle": -5.7105931375,
+      "auto_mesh": false,
       "type": "ElasticBeamColumn",
       "nodes": [
         4,
@@ -5655,7 +5659,8 @@
           "springs": {}
         }
       },
-      "local_axis_angle": -5.7105931374996395,
+      "local_axis_angle": -5.7105931375,
+      "auto_mesh": false,
       "type": "ElasticBeamColumn",
       "nodes": [
         5,
@@ -5686,7 +5691,8 @@
           "springs": {}
         }
       },
-      "local_axis_angle": -5.710593137499658,
+      "local_axis_angle": -5.7105931375,
+      "auto_mesh": false,
       "type": "ElasticBeamColumn",
       "nodes": [
         6,
@@ -5717,7 +5723,8 @@
           "springs": {}
         }
       },
-      "local_axis_angle": -5.710593137499641,
+      "local_axis_angle": -5.7105931375,
+      "auto_mesh": false,
       "type": "ElasticBeamColumn",
       "nodes": [
         7,
@@ -5748,6 +5755,7 @@
           "springs": {}
         }
       },
+      "auto_mesh": false,
       "type": "ElasticBeamColumn",
       "nodes": [
         8,
@@ -5778,7 +5786,8 @@
           "springs": {}
         }
       },
-      "local_axis_angle": 5.7105931374996395,
+      "local_axis_angle": 5.7105931375,
+      "auto_mesh": false,
       "type": "ElasticBeamColumn",
       "nodes": [
         9,
@@ -5809,7 +5818,8 @@
           "springs": {}
         }
       },
-      "local_axis_angle": 5.71059313749966,
+      "local_axis_angle": 5.7105931375,
+      "auto_mesh": false,
       "type": "ElasticBeamColumn",
       "nodes": [
         10,
@@ -5840,7 +5850,8 @@
           "springs": {}
         }
       },
-      "local_axis_angle": 5.7105931374996395,
+      "local_axis_angle": 5.7105931375,
+      "auto_mesh": false,
       "type": "ElasticBeamColumn",
       "nodes": [
         11,
@@ -5871,7 +5882,8 @@
           "springs": {}
         }
       },
-      "local_axis_angle": 5.7105931374996395,
+      "local_axis_angle": 5.7105931375,
+      "auto_mesh": false,
       "type": "ElasticBeamColumn",
       "nodes": [
         12,
@@ -5902,7 +5914,8 @@
           "springs": {}
         }
       },
-      "local_axis_angle": 5.710593137499646,
+      "local_axis_angle": 5.7105931375,
+      "auto_mesh": false,
       "type": "ElasticBeamColumn",
       "nodes": [
         13,
@@ -5933,7 +5946,8 @@
           "springs": {}
         }
       },
-      "local_axis_angle": 5.7105931374996395,
+      "local_axis_angle": 5.7105931375,
+      "auto_mesh": false,
       "type": "ElasticBeamColumn",
       "nodes": [
         14,
@@ -5964,7 +5978,8 @@
           "springs": {}
         }
       },
-      "local_axis_angle": 5.710593137499649,
+      "local_axis_angle": 5.7105931375,
+      "auto_mesh": false,
       "type": "ElasticBeamColumn",
       "nodes": [
         15,
@@ -5996,6 +6011,7 @@
         }
       },
       "local_axis_angle": 90.0,
+      "auto_mesh": false,
       "type": "ElasticBeamColumn",
       "nodes": [
         17,
@@ -6027,6 +6043,7 @@
         }
       },
       "local_axis_angle": 90.0,
+      "auto_mesh": false,
       "type": "ElasticBeamColumn",
       "nodes": [
         18,
@@ -6058,6 +6075,7 @@
         }
       },
       "local_axis_angle": 90.0,
+      "auto_mesh": false,
       "type": "ElasticBeamColumn",
       "nodes": [
         19,
@@ -6089,6 +6107,7 @@
         }
       },
       "local_axis_angle": -90.0,
+      "auto_mesh": false,
       "type": "ElasticBeamColumn",
       "nodes": [
         21,
@@ -6120,6 +6139,7 @@
         }
       },
       "local_axis_angle": -90.0,
+      "auto_mesh": false,
       "type": "ElasticBeamColumn",
       "nodes": [
         22,
@@ -6151,6 +6171,7 @@
         }
       },
       "local_axis_angle": -90.0,
+      "auto_mesh": false,
       "type": "ElasticBeamColumn",
       "nodes": [
         23,
@@ -6181,7 +6202,8 @@
           "springs": {}
         }
       },
-      "local_axis_angle": -5.710593137499657,
+      "local_axis_angle": -5.7105931375,
+      "auto_mesh": false,
       "type": "ElasticBeamColumn",
       "nodes": [
         24,
@@ -6212,7 +6234,8 @@
           "springs": {}
         }
       },
-      "local_axis_angle": -5.7105931374996395,
+      "local_axis_angle": -5.7105931375,
+      "auto_mesh": false,
       "type": "ElasticBeamColumn",
       "nodes": [
         25,
@@ -6243,7 +6266,8 @@
           "springs": {}
         }
       },
-      "local_axis_angle": -5.71059313749964,
+      "local_axis_angle": -5.7105931375,
+      "auto_mesh": false,
       "type": "ElasticBeamColumn",
       "nodes": [
         26,
@@ -6274,7 +6298,8 @@
           "springs": {}
         }
       },
-      "local_axis_angle": -5.7105931374996395,
+      "local_axis_angle": -5.7105931375,
+      "auto_mesh": false,
       "type": "ElasticBeamColumn",
       "nodes": [
         27,
@@ -6305,7 +6330,8 @@
           "springs": {}
         }
       },
-      "local_axis_angle": -5.7105931374996395,
+      "local_axis_angle": -5.7105931375,
+      "auto_mesh": false,
       "type": "ElasticBeamColumn",
       "nodes": [
         28,
@@ -6336,7 +6362,8 @@
           "springs": {}
         }
       },
-      "local_axis_angle": -5.710593137499658,
+      "local_axis_angle": -5.7105931375,
+      "auto_mesh": false,
       "type": "ElasticBeamColumn",
       "nodes": [
         29,
@@ -6367,7 +6394,8 @@
           "springs": {}
         }
       },
-      "local_axis_angle": -5.710593137499641,
+      "local_axis_angle": -5.7105931375,
+      "auto_mesh": false,
       "type": "ElasticBeamColumn",
       "nodes": [
         30,
@@ -6398,6 +6426,7 @@
           "springs": {}
         }
       },
+      "auto_mesh": false,
       "type": "ElasticBeamColumn",
       "nodes": [
         31,
@@ -6428,7 +6457,8 @@
           "springs": {}
         }
       },
-      "local_axis_angle": 5.7105931374996395,
+      "local_axis_angle": 5.7105931375,
+      "auto_mesh": false,
       "type": "ElasticBeamColumn",
       "nodes": [
         32,
@@ -6459,7 +6489,8 @@
           "springs": {}
         }
       },
-      "local_axis_angle": 5.71059313749966,
+      "local_axis_angle": 5.7105931375,
+      "auto_mesh": false,
       "type": "ElasticBeamColumn",
       "nodes": [
         33,
@@ -6490,7 +6521,8 @@
           "springs": {}
         }
       },
-      "local_axis_angle": 5.7105931374996395,
+      "local_axis_angle": 5.7105931375,
+      "auto_mesh": false,
       "type": "ElasticBeamColumn",
       "nodes": [
         34,
@@ -6521,7 +6553,8 @@
           "springs": {}
         }
       },
-      "local_axis_angle": 5.7105931374996395,
+      "local_axis_angle": 5.7105931375,
+      "auto_mesh": false,
       "type": "ElasticBeamColumn",
       "nodes": [
         35,
@@ -6552,7 +6585,8 @@
           "springs": {}
         }
       },
-      "local_axis_angle": 5.710593137499646,
+      "local_axis_angle": 5.7105931375,
+      "auto_mesh": false,
       "type": "ElasticBeamColumn",
       "nodes": [
         36,
@@ -6583,7 +6617,8 @@
           "springs": {}
         }
       },
-      "local_axis_angle": 5.7105931374996395,
+      "local_axis_angle": 5.7105931375,
+      "auto_mesh": false,
       "type": "ElasticBeamColumn",
       "nodes": [
         37,
@@ -6614,7 +6649,8 @@
           "springs": {}
         }
       },
-      "local_axis_angle": 5.710593137499649,
+      "local_axis_angle": 5.7105931375,
+      "auto_mesh": false,
       "type": "ElasticBeamColumn",
       "nodes": [
         38,
@@ -6646,6 +6682,7 @@
         }
       },
       "local_axis_angle": 90.0,
+      "auto_mesh": false,
       "type": "ElasticBeamColumn",
       "nodes": [
         40,
@@ -6677,6 +6714,7 @@
         }
       },
       "local_axis_angle": 90.0,
+      "auto_mesh": false,
       "type": "ElasticBeamColumn",
       "nodes": [
         41,
@@ -6708,6 +6746,7 @@
         }
       },
       "local_axis_angle": 90.0,
+      "auto_mesh": false,
       "type": "ElasticBeamColumn",
       "nodes": [
         42,
@@ -6739,6 +6778,7 @@
         }
       },
       "local_axis_angle": -90.0,
+      "auto_mesh": false,
       "type": "ElasticBeamColumn",
       "nodes": [
         44,
@@ -6770,6 +6810,7 @@
         }
       },
       "local_axis_angle": -90.0,
+      "auto_mesh": false,
       "type": "ElasticBeamColumn",
       "nodes": [
         45,
@@ -6801,6 +6842,7 @@
         }
       },
       "local_axis_angle": -90.0,
+      "auto_mesh": false,
       "type": "ElasticBeamColumn",
       "nodes": [
         46,
@@ -6831,7 +6873,8 @@
           "springs": {}
         }
       },
-      "local_axis_angle": -5.710593137499657,
+      "local_axis_angle": -5.7105931375,
+      "auto_mesh": false,
       "type": "ElasticBeamColumn",
       "nodes": [
         47,
@@ -6862,7 +6905,8 @@
           "springs": {}
         }
       },
-      "local_axis_angle": -5.7105931374996395,
+      "local_axis_angle": -5.7105931375,
+      "auto_mesh": false,
       "type": "ElasticBeamColumn",
       "nodes": [
         48,
@@ -6893,7 +6937,8 @@
           "springs": {}
         }
       },
-      "local_axis_angle": -5.71059313749964,
+      "local_axis_angle": -5.7105931375,
+      "auto_mesh": false,
       "type": "ElasticBeamColumn",
       "nodes": [
         49,
@@ -6924,7 +6969,8 @@
           "springs": {}
         }
       },
-      "local_axis_angle": -5.7105931374996395,
+      "local_axis_angle": -5.7105931375,
+      "auto_mesh": false,
       "type": "ElasticBeamColumn",
       "nodes": [
         50,
@@ -6955,7 +7001,8 @@
           "springs": {}
         }
       },
-      "local_axis_angle": -5.7105931374996395,
+      "local_axis_angle": -5.7105931375,
+      "auto_mesh": false,
       "type": "ElasticBeamColumn",
       "nodes": [
         51,
@@ -6986,7 +7033,8 @@
           "springs": {}
         }
       },
-      "local_axis_angle": -5.710593137499658,
+      "local_axis_angle": -5.7105931375,
+      "auto_mesh": false,
       "type": "ElasticBeamColumn",
       "nodes": [
         52,
@@ -7017,7 +7065,8 @@
           "springs": {}
         }
       },
-      "local_axis_angle": -5.710593137499641,
+      "local_axis_angle": -5.7105931375,
+      "auto_mesh": false,
       "type": "ElasticBeamColumn",
       "nodes": [
         53,
@@ -7048,6 +7097,7 @@
           "springs": {}
         }
       },
+      "auto_mesh": false,
       "type": "ElasticBeamColumn",
       "nodes": [
         54,
@@ -7078,7 +7128,8 @@
           "springs": {}
         }
       },
-      "local_axis_angle": 5.7105931374996395,
+      "local_axis_angle": 5.7105931375,
+      "auto_mesh": false,
       "type": "ElasticBeamColumn",
       "nodes": [
         55,
@@ -7109,7 +7160,8 @@
           "springs": {}
         }
       },
-      "local_axis_angle": 5.71059313749966,
+      "local_axis_angle": 5.7105931375,
+      "auto_mesh": false,
       "type": "ElasticBeamColumn",
       "nodes": [
         56,
@@ -7140,7 +7192,8 @@
           "springs": {}
         }
       },
-      "local_axis_angle": 5.7105931374996395,
+      "local_axis_angle": 5.7105931375,
+      "auto_mesh": false,
       "type": "ElasticBeamColumn",
       "nodes": [
         57,
@@ -7171,7 +7224,8 @@
           "springs": {}
         }
       },
-      "local_axis_angle": 5.7105931374996395,
+      "local_axis_angle": 5.7105931375,
+      "auto_mesh": false,
       "type": "ElasticBeamColumn",
       "nodes": [
         58,
@@ -7202,7 +7256,8 @@
           "springs": {}
         }
       },
-      "local_axis_angle": 5.710593137499646,
+      "local_axis_angle": 5.7105931375,
+      "auto_mesh": false,
       "type": "ElasticBeamColumn",
       "nodes": [
         59,
@@ -7233,7 +7288,8 @@
           "springs": {}
         }
       },
-      "local_axis_angle": 5.7105931374996395,
+      "local_axis_angle": 5.7105931375,
+      "auto_mesh": false,
       "type": "ElasticBeamColumn",
       "nodes": [
         60,
@@ -7264,7 +7320,8 @@
           "springs": {}
         }
       },
-      "local_axis_angle": 5.710593137499649,
+      "local_axis_angle": 5.7105931375,
+      "auto_mesh": false,
       "type": "ElasticBeamColumn",
       "nodes": [
         61,
@@ -7296,6 +7353,7 @@
         }
       },
       "local_axis_angle": 90.0,
+      "auto_mesh": false,
       "type": "ElasticBeamColumn",
       "nodes": [
         63,
@@ -7327,6 +7385,7 @@
         }
       },
       "local_axis_angle": 90.0,
+      "auto_mesh": false,
       "type": "ElasticBeamColumn",
       "nodes": [
         64,
@@ -7358,6 +7417,7 @@
         }
       },
       "local_axis_angle": 90.0,
+      "auto_mesh": false,
       "type": "ElasticBeamColumn",
       "nodes": [
         65,
@@ -7389,6 +7449,7 @@
         }
       },
       "local_axis_angle": -90.0,
+      "auto_mesh": false,
       "type": "ElasticBeamColumn",
       "nodes": [
         67,
@@ -7420,6 +7481,7 @@
         }
       },
       "local_axis_angle": -90.0,
+      "auto_mesh": false,
       "type": "ElasticBeamColumn",
       "nodes": [
         68,
@@ -7451,6 +7513,7 @@
         }
       },
       "local_axis_angle": -90.0,
+      "auto_mesh": false,
       "type": "ElasticBeamColumn",
       "nodes": [
         69,
@@ -7481,7 +7544,8 @@
           "springs": {}
         }
       },
-      "local_axis_angle": -5.710593137499657,
+      "local_axis_angle": -5.7105931375,
+      "auto_mesh": false,
       "type": "ElasticBeamColumn",
       "nodes": [
         70,
@@ -7512,7 +7576,8 @@
           "springs": {}
         }
       },
-      "local_axis_angle": -5.7105931374996395,
+      "local_axis_angle": -5.7105931375,
+      "auto_mesh": false,
       "type": "ElasticBeamColumn",
       "nodes": [
         71,
@@ -7543,7 +7608,8 @@
           "springs": {}
         }
       },
-      "local_axis_angle": -5.71059313749964,
+      "local_axis_angle": -5.7105931375,
+      "auto_mesh": false,
       "type": "ElasticBeamColumn",
       "nodes": [
         72,
@@ -7574,7 +7640,8 @@
           "springs": {}
         }
       },
-      "local_axis_angle": -5.7105931374996395,
+      "local_axis_angle": -5.7105931375,
+      "auto_mesh": false,
       "type": "ElasticBeamColumn",
       "nodes": [
         73,
@@ -7605,7 +7672,8 @@
           "springs": {}
         }
       },
-      "local_axis_angle": -5.7105931374996395,
+      "local_axis_angle": -5.7105931375,
+      "auto_mesh": false,
       "type": "ElasticBeamColumn",
       "nodes": [
         74,
@@ -7636,7 +7704,8 @@
           "springs": {}
         }
       },
-      "local_axis_angle": -5.710593137499658,
+      "local_axis_angle": -5.7105931375,
+      "auto_mesh": false,
       "type": "ElasticBeamColumn",
       "nodes": [
         75,
@@ -7667,7 +7736,8 @@
           "springs": {}
         }
       },
-      "local_axis_angle": -5.710593137499641,
+      "local_axis_angle": -5.7105931375,
+      "auto_mesh": false,
       "type": "ElasticBeamColumn",
       "nodes": [
         76,
@@ -7698,6 +7768,7 @@
           "springs": {}
         }
       },
+      "auto_mesh": false,
       "type": "ElasticBeamColumn",
       "nodes": [
         77,
@@ -7728,7 +7799,8 @@
           "springs": {}
         }
       },
-      "local_axis_angle": 5.7105931374996395,
+      "local_axis_angle": 5.7105931375,
+      "auto_mesh": false,
       "type": "ElasticBeamColumn",
       "nodes": [
         78,
@@ -7759,7 +7831,8 @@
           "springs": {}
         }
       },
-      "local_axis_angle": 5.71059313749966,
+      "local_axis_angle": 5.7105931375,
+      "auto_mesh": false,
       "type": "ElasticBeamColumn",
       "nodes": [
         79,
@@ -7790,7 +7863,8 @@
           "springs": {}
         }
       },
-      "local_axis_angle": 5.7105931374996395,
+      "local_axis_angle": 5.7105931375,
+      "auto_mesh": false,
       "type": "ElasticBeamColumn",
       "nodes": [
         80,
@@ -7821,7 +7895,8 @@
           "springs": {}
         }
       },
-      "local_axis_angle": 5.7105931374996395,
+      "local_axis_angle": 5.7105931375,
+      "auto_mesh": false,
       "type": "ElasticBeamColumn",
       "nodes": [
         81,
@@ -7852,7 +7927,8 @@
           "springs": {}
         }
       },
-      "local_axis_angle": 5.710593137499646,
+      "local_axis_angle": 5.7105931375,
+      "auto_mesh": false,
       "type": "ElasticBeamColumn",
       "nodes": [
         82,
@@ -7883,7 +7959,8 @@
           "springs": {}
         }
       },
-      "local_axis_angle": 5.7105931374996395,
+      "local_axis_angle": 5.7105931375,
+      "auto_mesh": false,
       "type": "ElasticBeamColumn",
       "nodes": [
         83,
@@ -7914,7 +7991,8 @@
           "springs": {}
         }
       },
-      "local_axis_angle": 5.710593137499649,
+      "local_axis_angle": 5.7105931375,
+      "auto_mesh": false,
       "type": "ElasticBeamColumn",
       "nodes": [
         84,
@@ -7946,6 +8024,7 @@
         }
       },
       "local_axis_angle": 90.0,
+      "auto_mesh": false,
       "type": "ElasticBeamColumn",
       "nodes": [
         86,
@@ -7977,6 +8056,7 @@
         }
       },
       "local_axis_angle": 90.0,
+      "auto_mesh": false,
       "type": "ElasticBeamColumn",
       "nodes": [
         87,
@@ -8008,6 +8088,7 @@
         }
       },
       "local_axis_angle": 90.0,
+      "auto_mesh": false,
       "type": "ElasticBeamColumn",
       "nodes": [
         88,
@@ -8039,6 +8120,7 @@
         }
       },
       "local_axis_angle": -90.0,
+      "auto_mesh": false,
       "type": "ElasticBeamColumn",
       "nodes": [
         90,
@@ -8070,6 +8152,7 @@
         }
       },
       "local_axis_angle": -90.0,
+      "auto_mesh": false,
       "type": "ElasticBeamColumn",
       "nodes": [
         91,
@@ -8101,6 +8184,7 @@
         }
       },
       "local_axis_angle": -90.0,
+      "auto_mesh": false,
       "type": "ElasticBeamColumn",
       "nodes": [
         92,
@@ -8131,7 +8215,8 @@
           "springs": {}
         }
       },
-      "local_axis_angle": -5.710593137499657,
+      "local_axis_angle": -5.7105931375,
+      "auto_mesh": false,
       "type": "ElasticBeamColumn",
       "nodes": [
         93,
@@ -8162,7 +8247,8 @@
           "springs": {}
         }
       },
-      "local_axis_angle": -5.7105931374996395,
+      "local_axis_angle": -5.7105931375,
+      "auto_mesh": false,
       "type": "ElasticBeamColumn",
       "nodes": [
         94,
@@ -8193,7 +8279,8 @@
           "springs": {}
         }
       },
-      "local_axis_angle": -5.71059313749964,
+      "local_axis_angle": -5.7105931375,
+      "auto_mesh": false,
       "type": "ElasticBeamColumn",
       "nodes": [
         95,
@@ -8224,7 +8311,8 @@
           "springs": {}
         }
       },
-      "local_axis_angle": -5.7105931374996395,
+      "local_axis_angle": -5.7105931375,
+      "auto_mesh": false,
       "type": "ElasticBeamColumn",
       "nodes": [
         96,
@@ -8255,7 +8343,8 @@
           "springs": {}
         }
       },
-      "local_axis_angle": -5.7105931374996395,
+      "local_axis_angle": -5.7105931375,
+      "auto_mesh": false,
       "type": "ElasticBeamColumn",
       "nodes": [
         97,
@@ -8286,7 +8375,8 @@
           "springs": {}
         }
       },
-      "local_axis_angle": -5.710593137499658,
+      "local_axis_angle": -5.7105931375,
+      "auto_mesh": false,
       "type": "ElasticBeamColumn",
       "nodes": [
         98,
@@ -8317,7 +8407,8 @@
           "springs": {}
         }
       },
-      "local_axis_angle": -5.710593137499641,
+      "local_axis_angle": -5.7105931375,
+      "auto_mesh": false,
       "type": "ElasticBeamColumn",
       "nodes": [
         99,
@@ -8348,6 +8439,7 @@
           "springs": {}
         }
       },
+      "auto_mesh": false,
       "type": "ElasticBeamColumn",
       "nodes": [
         100,
@@ -8378,7 +8470,8 @@
           "springs": {}
         }
       },
-      "local_axis_angle": 5.7105931374996395,
+      "local_axis_angle": 5.7105931375,
+      "auto_mesh": false,
       "type": "ElasticBeamColumn",
       "nodes": [
         101,
@@ -8409,7 +8502,8 @@
           "springs": {}
         }
       },
-      "local_axis_angle": 5.71059313749966,
+      "local_axis_angle": 5.7105931375,
+      "auto_mesh": false,
       "type": "ElasticBeamColumn",
       "nodes": [
         102,
@@ -8440,7 +8534,8 @@
           "springs": {}
         }
       },
-      "local_axis_angle": 5.7105931374996395,
+      "local_axis_angle": 5.7105931375,
+      "auto_mesh": false,
       "type": "ElasticBeamColumn",
       "nodes": [
         103,
@@ -8471,7 +8566,8 @@
           "springs": {}
         }
       },
-      "local_axis_angle": 5.7105931374996395,
+      "local_axis_angle": 5.7105931375,
+      "auto_mesh": false,
       "type": "ElasticBeamColumn",
       "nodes": [
         104,
@@ -8502,7 +8598,8 @@
           "springs": {}
         }
       },
-      "local_axis_angle": 5.710593137499646,
+      "local_axis_angle": 5.7105931375,
+      "auto_mesh": false,
       "type": "ElasticBeamColumn",
       "nodes": [
         105,
@@ -8533,7 +8630,8 @@
           "springs": {}
         }
       },
-      "local_axis_angle": 5.7105931374996395,
+      "local_axis_angle": 5.7105931375,
+      "auto_mesh": false,
       "type": "ElasticBeamColumn",
       "nodes": [
         106,
@@ -8564,7 +8662,8 @@
           "springs": {}
         }
       },
-      "local_axis_angle": 5.710593137499649,
+      "local_axis_angle": 5.7105931375,
+      "auto_mesh": false,
       "type": "ElasticBeamColumn",
       "nodes": [
         107,
@@ -8596,6 +8695,7 @@
         }
       },
       "local_axis_angle": 90.0,
+      "auto_mesh": false,
       "type": "ElasticBeamColumn",
       "nodes": [
         109,
@@ -8627,6 +8727,7 @@
         }
       },
       "local_axis_angle": 90.0,
+      "auto_mesh": false,
       "type": "ElasticBeamColumn",
       "nodes": [
         110,
@@ -8658,6 +8759,7 @@
         }
       },
       "local_axis_angle": 90.0,
+      "auto_mesh": false,
       "type": "ElasticBeamColumn",
       "nodes": [
         111,
@@ -8689,6 +8791,7 @@
         }
       },
       "local_axis_angle": -90.0,
+      "auto_mesh": false,
       "type": "ElasticBeamColumn",
       "nodes": [
         113,
@@ -8720,6 +8823,7 @@
         }
       },
       "local_axis_angle": -90.0,
+      "auto_mesh": false,
       "type": "ElasticBeamColumn",
       "nodes": [
         114,
@@ -8751,6 +8855,7 @@
         }
       },
       "local_axis_angle": -90.0,
+      "auto_mesh": false,
       "type": "ElasticBeamColumn",
       "nodes": [
         115,
@@ -8780,6 +8885,7 @@
           "springs": {}
         }
       },
+      "auto_mesh": false,
       "type": "ElasticBeamColumn",
       "nodes": [
         1,
@@ -8809,6 +8915,7 @@
           "springs": {}
         }
       },
+      "auto_mesh": false,
       "type": "ElasticBeamColumn",
       "nodes": [
         5,
@@ -8838,6 +8945,7 @@
           "springs": {}
         }
       },
+      "auto_mesh": false,
       "type": "ElasticBeamColumn",
       "nodes": [
         5,
@@ -8867,6 +8975,7 @@
           "springs": {}
         }
       },
+      "auto_mesh": false,
       "type": "ElasticBeamColumn",
       "nodes": [
         8,
@@ -8896,6 +9005,7 @@
           "springs": {}
         }
       },
+      "auto_mesh": false,
       "type": "ElasticBeamColumn",
       "nodes": [
         8,
@@ -8925,6 +9035,7 @@
           "springs": {}
         }
       },
+      "auto_mesh": false,
       "type": "ElasticBeamColumn",
       "nodes": [
         12,
@@ -8954,6 +9065,7 @@
           "springs": {}
         }
       },
+      "auto_mesh": false,
       "type": "ElasticBeamColumn",
       "nodes": [
         12,
@@ -8983,6 +9095,7 @@
           "springs": {}
         }
       },
+      "auto_mesh": false,
       "type": "ElasticBeamColumn",
       "nodes": [
         15,
@@ -9012,6 +9125,7 @@
           "springs": {}
         }
       },
+      "auto_mesh": false,
       "type": "ElasticBeamColumn",
       "nodes": [
         16,
@@ -9041,6 +9155,7 @@
           "springs": {}
         }
       },
+      "auto_mesh": false,
       "type": "ElasticBeamColumn",
       "nodes": [
         1,
@@ -9070,6 +9185,7 @@
           "springs": {}
         }
       },
+      "auto_mesh": false,
       "type": "ElasticBeamColumn",
       "nodes": [
         20,
@@ -9099,6 +9215,7 @@
           "springs": {}
         }
       },
+      "auto_mesh": false,
       "type": "ElasticBeamColumn",
       "nodes": [
         15,
@@ -9128,6 +9245,7 @@
           "springs": {}
         }
       },
+      "auto_mesh": false,
       "type": "ElasticBeamColumn",
       "nodes": [
         93,
@@ -9157,6 +9275,7 @@
           "springs": {}
         }
       },
+      "auto_mesh": false,
       "type": "ElasticBeamColumn",
       "nodes": [
         97,
@@ -9186,6 +9305,7 @@
           "springs": {}
         }
       },
+      "auto_mesh": false,
       "type": "ElasticBeamColumn",
       "nodes": [
         97,
@@ -9215,6 +9335,7 @@
           "springs": {}
         }
       },
+      "auto_mesh": false,
       "type": "ElasticBeamColumn",
       "nodes": [
         100,
@@ -9244,6 +9365,7 @@
           "springs": {}
         }
       },
+      "auto_mesh": false,
       "type": "ElasticBeamColumn",
       "nodes": [
         100,
@@ -9273,6 +9395,7 @@
           "springs": {}
         }
       },
+      "auto_mesh": false,
       "type": "ElasticBeamColumn",
       "nodes": [
         104,
@@ -9302,6 +9425,7 @@
           "springs": {}
         }
       },
+      "auto_mesh": false,
       "type": "ElasticBeamColumn",
       "nodes": [
         104,
@@ -9331,6 +9455,7 @@
           "springs": {}
         }
       },
+      "auto_mesh": false,
       "type": "ElasticBeamColumn",
       "nodes": [
         107,
@@ -9360,6 +9485,7 @@
           "springs": {}
         }
       },
+      "auto_mesh": false,
       "type": "ElasticBeamColumn",
       "nodes": [
         108,
@@ -9389,6 +9515,7 @@
           "springs": {}
         }
       },
+      "auto_mesh": false,
       "type": "ElasticBeamColumn",
       "nodes": [
         93,
@@ -9418,6 +9545,7 @@
           "springs": {}
         }
       },
+      "auto_mesh": false,
       "type": "ElasticBeamColumn",
       "nodes": [
         112,
@@ -9447,6 +9575,7 @@
           "springs": {}
         }
       },
+      "auto_mesh": false,
       "type": "ElasticBeamColumn",
       "nodes": [
         107,
@@ -9483,452 +9612,452 @@
       "element_loads": [
         {
           "element_id": 133,
-          "wy": 7.142857142857161,
-          "wz": -71.42857142857143,
+          "wy": 7.14285714286,
+          "wz": -71.4285714286,
           "wx": 0.0
         },
         {
           "element_id": 134,
-          "wy": 14.285714285714276,
-          "wz": -142.85714285714286,
+          "wy": 14.2857142857,
+          "wz": -142.857142857,
           "wx": 0.0
         },
         {
           "element_id": 135,
-          "wy": 14.285714285714278,
-          "wz": -142.85714285714283,
+          "wy": 14.2857142857,
+          "wz": -142.857142857,
           "wx": 0.0
         },
         {
           "element_id": 136,
-          "wy": 14.285714285714276,
-          "wz": -142.85714285714286,
+          "wy": 14.2857142857,
+          "wz": -142.857142857,
           "wx": 0.0
         },
         {
           "element_id": 137,
-          "wy": 14.28571428571428,
-          "wz": -142.8571428571429,
+          "wy": 14.2857142857,
+          "wz": -142.857142857,
           "wx": 0.0
         },
         {
           "element_id": 138,
-          "wy": 14.285714285714322,
-          "wz": -142.85714285714283,
+          "wy": 14.2857142857,
+          "wz": -142.857142857,
           "wx": 0.0
         },
         {
           "element_id": 139,
-          "wy": 14.285714285714281,
-          "wz": -142.85714285714283,
+          "wy": 14.2857142857,
+          "wz": -142.857142857,
           "wx": 0.0
         },
         {
           "element_id": 140,
-          "wy": -0.0,
-          "wz": -143.56965173029846,
+          "wy": 0.0,
+          "wz": -143.56965173,
           "wx": 0.0
         },
         {
           "element_id": 141,
-          "wy": -14.28571428571428,
-          "wz": -142.8571428571429,
+          "wy": -14.2857142857,
+          "wz": -142.857142857,
           "wx": 0.0
         },
         {
           "element_id": 142,
-          "wy": -14.285714285714324,
-          "wz": -142.8571428571428,
+          "wy": -14.2857142857,
+          "wz": -142.857142857,
           "wx": 0.0
         },
         {
           "element_id": 143,
-          "wy": -14.28571428571428,
-          "wz": -142.8571428571429,
+          "wy": -14.2857142857,
+          "wz": -142.857142857,
           "wx": 0.0
         },
         {
           "element_id": 144,
-          "wy": -14.28571428571428,
-          "wz": -142.8571428571429,
+          "wy": -14.2857142857,
+          "wz": -142.857142857,
           "wx": 0.0
         },
         {
           "element_id": 145,
-          "wy": -14.28571428571428,
-          "wz": -142.8571428571427,
+          "wy": -14.2857142857,
+          "wz": -142.857142857,
           "wx": 0.0
         },
         {
           "element_id": 146,
-          "wy": -14.28571428571428,
-          "wz": -142.8571428571429,
+          "wy": -14.2857142857,
+          "wz": -142.857142857,
           "wx": 0.0
         },
         {
           "element_id": 147,
-          "wy": -7.142857142857162,
-          "wz": -71.42857142857153,
+          "wy": -7.14285714286,
+          "wz": -71.4285714286,
           "wx": 0.0
         },
         {
           "element_id": 154,
-          "wy": 7.142857142857161,
-          "wz": -71.42857142857143,
+          "wy": 7.14285714286,
+          "wz": -71.4285714286,
           "wx": 0.0
         },
         {
           "element_id": 155,
-          "wy": 14.285714285714276,
-          "wz": -142.85714285714286,
+          "wy": 14.2857142857,
+          "wz": -142.857142857,
           "wx": 0.0
         },
         {
           "element_id": 156,
-          "wy": 14.285714285714278,
-          "wz": -142.85714285714283,
+          "wy": 14.2857142857,
+          "wz": -142.857142857,
           "wx": 0.0
         },
         {
           "element_id": 157,
-          "wy": 14.285714285714276,
-          "wz": -142.85714285714286,
+          "wy": 14.2857142857,
+          "wz": -142.857142857,
           "wx": 0.0
         },
         {
           "element_id": 158,
-          "wy": 14.28571428571428,
-          "wz": -142.8571428571429,
+          "wy": 14.2857142857,
+          "wz": -142.857142857,
           "wx": 0.0
         },
         {
           "element_id": 159,
-          "wy": 14.285714285714322,
-          "wz": -142.85714285714283,
+          "wy": 14.2857142857,
+          "wz": -142.857142857,
           "wx": 0.0
         },
         {
           "element_id": 160,
-          "wy": 14.285714285714281,
-          "wz": -142.85714285714283,
+          "wy": 14.2857142857,
+          "wz": -142.857142857,
           "wx": 0.0
         },
         {
           "element_id": 161,
-          "wy": -0.0,
-          "wz": -143.56965173029846,
+          "wy": 0.0,
+          "wz": -143.56965173,
           "wx": 0.0
         },
         {
           "element_id": 162,
-          "wy": -14.28571428571428,
-          "wz": -142.8571428571429,
+          "wy": -14.2857142857,
+          "wz": -142.857142857,
           "wx": 0.0
         },
         {
           "element_id": 163,
-          "wy": -14.285714285714324,
-          "wz": -142.8571428571428,
+          "wy": -14.2857142857,
+          "wz": -142.857142857,
           "wx": 0.0
         },
         {
           "element_id": 164,
-          "wy": -14.28571428571428,
-          "wz": -142.8571428571429,
+          "wy": -14.2857142857,
+          "wz": -142.857142857,
           "wx": 0.0
         },
         {
           "element_id": 165,
-          "wy": -14.28571428571428,
-          "wz": -142.8571428571429,
+          "wy": -14.2857142857,
+          "wz": -142.857142857,
           "wx": 0.0
         },
         {
           "element_id": 166,
-          "wy": -14.28571428571428,
-          "wz": -142.8571428571427,
+          "wy": -14.2857142857,
+          "wz": -142.857142857,
           "wx": 0.0
         },
         {
           "element_id": 167,
-          "wy": -14.28571428571428,
-          "wz": -142.8571428571429,
+          "wy": -14.2857142857,
+          "wz": -142.857142857,
           "wx": 0.0
         },
         {
           "element_id": 168,
-          "wy": -7.142857142857162,
-          "wz": -71.42857142857153,
+          "wy": -7.14285714286,
+          "wz": -71.4285714286,
           "wx": 0.0
         },
         {
           "element_id": 175,
-          "wy": 7.142857142857161,
-          "wz": -71.42857142857143,
+          "wy": 7.14285714286,
+          "wz": -71.4285714286,
           "wx": 0.0
         },
         {
           "element_id": 176,
-          "wy": 14.285714285714276,
-          "wz": -142.85714285714286,
+          "wy": 14.2857142857,
+          "wz": -142.857142857,
           "wx": 0.0
         },
         {
           "element_id": 177,
-          "wy": 14.285714285714278,
-          "wz": -142.85714285714283,
+          "wy": 14.2857142857,
+          "wz": -142.857142857,
           "wx": 0.0
         },
         {
           "element_id": 178,
-          "wy": 14.285714285714276,
-          "wz": -142.85714285714286,
+          "wy": 14.2857142857,
+          "wz": -142.857142857,
           "wx": 0.0
         },
         {
           "element_id": 179,
-          "wy": 14.28571428571428,
-          "wz": -142.8571428571429,
+          "wy": 14.2857142857,
+          "wz": -142.857142857,
           "wx": 0.0
         },
         {
           "element_id": 180,
-          "wy": 14.285714285714322,
-          "wz": -142.85714285714283,
+          "wy": 14.2857142857,
+          "wz": -142.857142857,
           "wx": 0.0
         },
         {
           "element_id": 181,
-          "wy": 14.285714285714281,
-          "wz": -142.85714285714283,
+          "wy": 14.2857142857,
+          "wz": -142.857142857,
           "wx": 0.0
         },
         {
           "element_id": 182,
-          "wy": -0.0,
-          "wz": -143.56965173029846,
+          "wy": 0.0,
+          "wz": -143.56965173,
           "wx": 0.0
         },
         {
           "element_id": 183,
-          "wy": -14.28571428571428,
-          "wz": -142.8571428571429,
+          "wy": -14.2857142857,
+          "wz": -142.857142857,
           "wx": 0.0
         },
         {
           "element_id": 184,
-          "wy": -14.285714285714324,
-          "wz": -142.8571428571428,
+          "wy": -14.2857142857,
+          "wz": -142.857142857,
           "wx": 0.0
         },
         {
           "element_id": 185,
-          "wy": -14.28571428571428,
-          "wz": -142.8571428571429,
+          "wy": -14.2857142857,
+          "wz": -142.857142857,
           "wx": 0.0
         },
         {
           "element_id": 186,
-          "wy": -14.28571428571428,
-          "wz": -142.8571428571429,
+          "wy": -14.2857142857,
+          "wz": -142.857142857,
           "wx": 0.0
         },
         {
           "element_id": 187,
-          "wy": -14.28571428571428,
-          "wz": -142.8571428571427,
+          "wy": -14.2857142857,
+          "wz": -142.857142857,
           "wx": 0.0
         },
         {
           "element_id": 188,
-          "wy": -14.28571428571428,
-          "wz": -142.8571428571429,
+          "wy": -14.2857142857,
+          "wz": -142.857142857,
           "wx": 0.0
         },
         {
           "element_id": 189,
-          "wy": -7.142857142857162,
-          "wz": -71.42857142857153,
+          "wy": -7.14285714286,
+          "wz": -71.4285714286,
           "wx": 0.0
         },
         {
           "element_id": 196,
-          "wy": 7.142857142857161,
-          "wz": -71.42857142857143,
+          "wy": 7.14285714286,
+          "wz": -71.4285714286,
           "wx": 0.0
         },
         {
           "element_id": 197,
-          "wy": 14.285714285714276,
-          "wz": -142.85714285714286,
+          "wy": 14.2857142857,
+          "wz": -142.857142857,
           "wx": 0.0
         },
         {
           "element_id": 198,
-          "wy": 14.285714285714278,
-          "wz": -142.85714285714283,
+          "wy": 14.2857142857,
+          "wz": -142.857142857,
           "wx": 0.0
         },
         {
           "element_id": 199,
-          "wy": 14.285714285714276,
-          "wz": -142.85714285714286,
+          "wy": 14.2857142857,
+          "wz": -142.857142857,
           "wx": 0.0
         },
         {
           "element_id": 200,
-          "wy": 14.28571428571428,
-          "wz": -142.8571428571429,
+          "wy": 14.2857142857,
+          "wz": -142.857142857,
           "wx": 0.0
         },
         {
           "element_id": 201,
-          "wy": 14.285714285714322,
-          "wz": -142.85714285714283,
+          "wy": 14.2857142857,
+          "wz": -142.857142857,
           "wx": 0.0
         },
         {
           "element_id": 202,
-          "wy": 14.285714285714281,
-          "wz": -142.85714285714283,
+          "wy": 14.2857142857,
+          "wz": -142.857142857,
           "wx": 0.0
         },
         {
           "element_id": 203,
-          "wy": -0.0,
-          "wz": -143.56965173029846,
+          "wy": 0.0,
+          "wz": -143.56965173,
           "wx": 0.0
         },
         {
           "element_id": 204,
-          "wy": -14.28571428571428,
-          "wz": -142.8571428571429,
+          "wy": -14.2857142857,
+          "wz": -142.857142857,
           "wx": 0.0
         },
         {
           "element_id": 205,
-          "wy": -14.285714285714324,
-          "wz": -142.8571428571428,
+          "wy": -14.2857142857,
+          "wz": -142.857142857,
           "wx": 0.0
         },
         {
           "element_id": 206,
-          "wy": -14.28571428571428,
-          "wz": -142.8571428571429,
+          "wy": -14.2857142857,
+          "wz": -142.857142857,
           "wx": 0.0
         },
         {
           "element_id": 207,
-          "wy": -14.28571428571428,
-          "wz": -142.8571428571429,
+          "wy": -14.2857142857,
+          "wz": -142.857142857,
           "wx": 0.0
         },
         {
           "element_id": 208,
-          "wy": -14.28571428571428,
-          "wz": -142.8571428571427,
+          "wy": -14.2857142857,
+          "wz": -142.857142857,
           "wx": 0.0
         },
         {
           "element_id": 209,
-          "wy": -14.28571428571428,
-          "wz": -142.8571428571429,
+          "wy": -14.2857142857,
+          "wz": -142.857142857,
           "wx": 0.0
         },
         {
           "element_id": 210,
-          "wy": -7.142857142857162,
-          "wz": -71.42857142857153,
+          "wy": -7.14285714286,
+          "wz": -71.4285714286,
           "wx": 0.0
         },
         {
           "element_id": 217,
-          "wy": 7.142857142857161,
-          "wz": -71.42857142857143,
+          "wy": 7.14285714286,
+          "wz": -71.4285714286,
           "wx": 0.0
         },
         {
           "element_id": 218,
-          "wy": 14.285714285714276,
-          "wz": -142.85714285714286,
+          "wy": 14.2857142857,
+          "wz": -142.857142857,
           "wx": 0.0
         },
         {
           "element_id": 219,
-          "wy": 14.285714285714278,
-          "wz": -142.85714285714283,
+          "wy": 14.2857142857,
+          "wz": -142.857142857,
           "wx": 0.0
         },
         {
           "element_id": 220,
-          "wy": 14.285714285714276,
-          "wz": -142.85714285714286,
+          "wy": 14.2857142857,
+          "wz": -142.857142857,
           "wx": 0.0
         },
         {
           "element_id": 221,
-          "wy": 14.28571428571428,
-          "wz": -142.8571428571429,
+          "wy": 14.2857142857,
+          "wz": -142.857142857,
           "wx": 0.0
         },
         {
           "element_id": 222,
-          "wy": 14.285714285714322,
-          "wz": -142.85714285714283,
+          "wy": 14.2857142857,
+          "wz": -142.857142857,
           "wx": 0.0
         },
         {
           "element_id": 223,
-          "wy": 14.285714285714281,
-          "wz": -142.85714285714283,
+          "wy": 14.2857142857,
+          "wz": -142.857142857,
           "wx": 0.0
         },
         {
           "element_id": 224,
-          "wy": -0.0,
-          "wz": -143.56965173029846,
+          "wy": 0.0,
+          "wz": -143.56965173,
           "wx": 0.0
         },
         {
           "element_id": 225,
-          "wy": -14.28571428571428,
-          "wz": -142.8571428571429,
+          "wy": -14.2857142857,
+          "wz": -142.857142857,
           "wx": 0.0
         },
         {
           "element_id": 226,
-          "wy": -14.285714285714324,
-          "wz": -142.8571428571428,
+          "wy": -14.2857142857,
+          "wz": -142.857142857,
           "wx": 0.0
         },
         {
           "element_id": 227,
-          "wy": -14.28571428571428,
-          "wz": -142.8571428571429,
+          "wy": -14.2857142857,
+          "wz": -142.857142857,
           "wx": 0.0
         },
         {
           "element_id": 228,
-          "wy": -14.28571428571428,
-          "wz": -142.8571428571429,
+          "wy": -14.2857142857,
+          "wz": -142.857142857,
           "wx": 0.0
         },
         {
           "element_id": 229,
-          "wy": -14.28571428571428,
-          "wz": -142.8571428571427,
+          "wy": -14.2857142857,
+          "wz": -142.857142857,
           "wx": 0.0
         },
         {
           "element_id": 230,
-          "wy": -14.28571428571428,
-          "wz": -142.8571428571429,
+          "wy": -14.2857142857,
+          "wz": -142.857142857,
           "wx": 0.0
         },
         {
           "element_id": 231,
-          "wy": -7.142857142857162,
-          "wz": -71.42857142857153,
+          "wy": -7.14285714286,
+          "wz": -71.4285714286,
           "wx": 0.0
         }
       ],
@@ -10010,452 +10139,452 @@
       "element_loads": [
         {
           "element_id": 133,
-          "wy": 6.96998675812344,
-          "wz": -69.69986758123422,
+          "wy": 6.96998675812,
+          "wz": -69.6998675812,
           "wx": 0.0
         },
         {
           "element_id": 134,
-          "wy": 13.939973516246836,
-          "wz": -139.39973516246843,
+          "wy": 13.9399735162,
+          "wz": -139.399735162,
           "wx": 0.0
         },
         {
           "element_id": 135,
-          "wy": 13.939973516246836,
-          "wz": -139.3997351624684,
+          "wy": 13.9399735162,
+          "wz": -139.399735162,
           "wx": 0.0
         },
         {
           "element_id": 136,
-          "wy": 13.939973516246836,
-          "wz": -139.39973516246843,
+          "wy": 13.9399735162,
+          "wz": -139.399735162,
           "wx": 0.0
         },
         {
           "element_id": 137,
-          "wy": 13.939973516246837,
-          "wz": -139.39973516246846,
+          "wy": 13.9399735162,
+          "wz": -139.399735162,
           "wx": 0.0
         },
         {
           "element_id": 138,
-          "wy": 13.939973516246882,
-          "wz": -139.3997351624684,
+          "wy": 13.9399735162,
+          "wz": -139.399735162,
           "wx": 0.0
         },
         {
           "element_id": 139,
-          "wy": 13.939973516246841,
-          "wz": -139.3997351624684,
+          "wy": 13.9399735162,
+          "wz": -139.399735162,
           "wx": 0.0
         },
         {
           "element_id": 140,
-          "wy": -0.0,
-          "wz": -140.09500000000003,
+          "wy": 0.0,
+          "wz": -140.095,
           "wx": 0.0
         },
         {
           "element_id": 141,
-          "wy": -13.939973516246837,
-          "wz": -139.39973516246846,
+          "wy": -13.9399735162,
+          "wz": -139.399735162,
           "wx": 0.0
         },
         {
           "element_id": 142,
-          "wy": -13.93997351624688,
-          "wz": -139.39973516246837,
+          "wy": -13.9399735162,
+          "wz": -139.399735162,
           "wx": 0.0
         },
         {
           "element_id": 143,
-          "wy": -13.939973516246837,
-          "wz": -139.39973516246846,
+          "wy": -13.9399735162,
+          "wz": -139.399735162,
           "wx": 0.0
         },
         {
           "element_id": 144,
-          "wy": -13.939973516246837,
-          "wz": -139.39973516246846,
+          "wy": -13.9399735162,
+          "wz": -139.399735162,
           "wx": 0.0
         },
         {
           "element_id": 145,
-          "wy": -13.939973516246837,
-          "wz": -139.3997351624683,
+          "wy": -13.9399735162,
+          "wz": -139.399735162,
           "wx": 0.0
         },
         {
           "element_id": 146,
-          "wy": -13.939973516246837,
-          "wz": -139.39973516246846,
+          "wy": -13.9399735162,
+          "wz": -139.399735162,
           "wx": 0.0
         },
         {
           "element_id": 147,
-          "wy": -6.96998675812344,
-          "wz": -69.69986758123432,
+          "wy": -6.96998675812,
+          "wz": -69.6998675812,
           "wx": 0.0
         },
         {
           "element_id": 154,
-          "wy": 6.96998675812344,
-          "wz": -69.69986758123422,
+          "wy": 6.96998675812,
+          "wz": -69.6998675812,
           "wx": 0.0
         },
         {
           "element_id": 155,
-          "wy": 13.939973516246836,
-          "wz": -139.39973516246843,
+          "wy": 13.9399735162,
+          "wz": -139.399735162,
           "wx": 0.0
         },
         {
           "element_id": 156,
-          "wy": 13.939973516246836,
-          "wz": -139.3997351624684,
+          "wy": 13.9399735162,
+          "wz": -139.399735162,
           "wx": 0.0
         },
         {
           "element_id": 157,
-          "wy": 13.939973516246836,
-          "wz": -139.39973516246843,
+          "wy": 13.9399735162,
+          "wz": -139.399735162,
           "wx": 0.0
         },
         {
           "element_id": 158,
-          "wy": 13.939973516246837,
-          "wz": -139.39973516246846,
+          "wy": 13.9399735162,
+          "wz": -139.399735162,
           "wx": 0.0
         },
         {
           "element_id": 159,
-          "wy": 13.939973516246882,
-          "wz": -139.3997351624684,
+          "wy": 13.9399735162,
+          "wz": -139.399735162,
           "wx": 0.0
         },
         {
           "element_id": 160,
-          "wy": 13.939973516246841,
-          "wz": -139.3997351624684,
+          "wy": 13.9399735162,
+          "wz": -139.399735162,
           "wx": 0.0
         },
         {
           "element_id": 161,
-          "wy": -0.0,
-          "wz": -140.09500000000003,
+          "wy": 0.0,
+          "wz": -140.095,
           "wx": 0.0
         },
         {
           "element_id": 162,
-          "wy": -13.939973516246837,
-          "wz": -139.39973516246846,
+          "wy": -13.9399735162,
+          "wz": -139.399735162,
           "wx": 0.0
         },
         {
           "element_id": 163,
-          "wy": -13.93997351624688,
-          "wz": -139.39973516246837,
+          "wy": -13.9399735162,
+          "wz": -139.399735162,
           "wx": 0.0
         },
         {
           "element_id": 164,
-          "wy": -13.939973516246837,
-          "wz": -139.39973516246846,
+          "wy": -13.9399735162,
+          "wz": -139.399735162,
           "wx": 0.0
         },
         {
           "element_id": 165,
-          "wy": -13.939973516246837,
-          "wz": -139.39973516246846,
+          "wy": -13.9399735162,
+          "wz": -139.399735162,
           "wx": 0.0
         },
         {
           "element_id": 166,
-          "wy": -13.939973516246837,
-          "wz": -139.3997351624683,
+          "wy": -13.9399735162,
+          "wz": -139.399735162,
           "wx": 0.0
         },
         {
           "element_id": 167,
-          "wy": -13.939973516246837,
-          "wz": -139.39973516246846,
+          "wy": -13.9399735162,
+          "wz": -139.399735162,
           "wx": 0.0
         },
         {
           "element_id": 168,
-          "wy": -6.96998675812344,
-          "wz": -69.69986758123432,
+          "wy": -6.96998675812,
+          "wz": -69.6998675812,
           "wx": 0.0
         },
         {
           "element_id": 175,
-          "wy": 6.96998675812344,
-          "wz": -69.69986758123422,
+          "wy": 6.96998675812,
+          "wz": -69.6998675812,
           "wx": 0.0
         },
         {
           "element_id": 176,
-          "wy": 13.939973516246836,
-          "wz": -139.39973516246843,
+          "wy": 13.9399735162,
+          "wz": -139.399735162,
           "wx": 0.0
         },
         {
           "element_id": 177,
-          "wy": 13.939973516246836,
-          "wz": -139.3997351624684,
+          "wy": 13.9399735162,
+          "wz": -139.399735162,
           "wx": 0.0
         },
         {
           "element_id": 178,
-          "wy": 13.939973516246836,
-          "wz": -139.39973516246843,
+          "wy": 13.9399735162,
+          "wz": -139.399735162,
           "wx": 0.0
         },
         {
           "element_id": 179,
-          "wy": 13.939973516246837,
-          "wz": -139.39973516246846,
+          "wy": 13.9399735162,
+          "wz": -139.399735162,
           "wx": 0.0
         },
         {
           "element_id": 180,
-          "wy": 13.939973516246882,
-          "wz": -139.3997351624684,
+          "wy": 13.9399735162,
+          "wz": -139.399735162,
           "wx": 0.0
         },
         {
           "element_id": 181,
-          "wy": 13.939973516246841,
-          "wz": -139.3997351624684,
+          "wy": 13.9399735162,
+          "wz": -139.399735162,
           "wx": 0.0
         },
         {
           "element_id": 182,
-          "wy": -0.0,
-          "wz": -140.09500000000003,
+          "wy": 0.0,
+          "wz": -140.095,
           "wx": 0.0
         },
         {
           "element_id": 183,
-          "wy": -13.939973516246837,
-          "wz": -139.39973516246846,
+          "wy": -13.9399735162,
+          "wz": -139.399735162,
           "wx": 0.0
         },
         {
           "element_id": 184,
-          "wy": -13.93997351624688,
-          "wz": -139.39973516246837,
+          "wy": -13.9399735162,
+          "wz": -139.399735162,
           "wx": 0.0
         },
         {
           "element_id": 185,
-          "wy": -13.939973516246837,
-          "wz": -139.39973516246846,
+          "wy": -13.9399735162,
+          "wz": -139.399735162,
           "wx": 0.0
         },
         {
           "element_id": 186,
-          "wy": -13.939973516246837,
-          "wz": -139.39973516246846,
+          "wy": -13.9399735162,
+          "wz": -139.399735162,
           "wx": 0.0
         },
         {
           "element_id": 187,
-          "wy": -13.939973516246837,
-          "wz": -139.3997351624683,
+          "wy": -13.9399735162,
+          "wz": -139.399735162,
           "wx": 0.0
         },
         {
           "element_id": 188,
-          "wy": -13.939973516246837,
-          "wz": -139.39973516246846,
+          "wy": -13.9399735162,
+          "wz": -139.399735162,
           "wx": 0.0
         },
         {
           "element_id": 189,
-          "wy": -6.96998675812344,
-          "wz": -69.69986758123432,
+          "wy": -6.96998675812,
+          "wz": -69.6998675812,
           "wx": 0.0
         },
         {
           "element_id": 196,
-          "wy": 6.96998675812344,
-          "wz": -69.69986758123422,
+          "wy": 6.96998675812,
+          "wz": -69.6998675812,
           "wx": 0.0
         },
         {
           "element_id": 197,
-          "wy": 13.939973516246836,
-          "wz": -139.39973516246843,
+          "wy": 13.9399735162,
+          "wz": -139.399735162,
           "wx": 0.0
         },
         {
           "element_id": 198,
-          "wy": 13.939973516246836,
-          "wz": -139.3997351624684,
+          "wy": 13.9399735162,
+          "wz": -139.399735162,
           "wx": 0.0
         },
         {
           "element_id": 199,
-          "wy": 13.939973516246836,
-          "wz": -139.39973516246843,
+          "wy": 13.9399735162,
+          "wz": -139.399735162,
           "wx": 0.0
         },
         {
           "element_id": 200,
-          "wy": 13.939973516246837,
-          "wz": -139.39973516246846,
+          "wy": 13.9399735162,
+          "wz": -139.399735162,
           "wx": 0.0
         },
         {
           "element_id": 201,
-          "wy": 13.939973516246882,
-          "wz": -139.3997351624684,
+          "wy": 13.9399735162,
+          "wz": -139.399735162,
           "wx": 0.0
         },
         {
           "element_id": 202,
-          "wy": 13.939973516246841,
-          "wz": -139.3997351624684,
+          "wy": 13.9399735162,
+          "wz": -139.399735162,
           "wx": 0.0
         },
         {
           "element_id": 203,
-          "wy": -0.0,
-          "wz": -140.09500000000003,
+          "wy": 0.0,
+          "wz": -140.095,
           "wx": 0.0
         },
         {
           "element_id": 204,
-          "wy": -13.939973516246837,
-          "wz": -139.39973516246846,
+          "wy": -13.9399735162,
+          "wz": -139.399735162,
           "wx": 0.0
         },
         {
           "element_id": 205,
-          "wy": -13.93997351624688,
-          "wz": -139.39973516246837,
+          "wy": -13.9399735162,
+          "wz": -139.399735162,
           "wx": 0.0
         },
         {
           "element_id": 206,
-          "wy": -13.939973516246837,
-          "wz": -139.39973516246846,
+          "wy": -13.9399735162,
+          "wz": -139.399735162,
           "wx": 0.0
         },
         {
           "element_id": 207,
-          "wy": -13.939973516246837,
-          "wz": -139.39973516246846,
+          "wy": -13.9399735162,
+          "wz": -139.399735162,
           "wx": 0.0
         },
         {
           "element_id": 208,
-          "wy": -13.939973516246837,
-          "wz": -139.3997351624683,
+          "wy": -13.9399735162,
+          "wz": -139.399735162,
           "wx": 0.0
         },
         {
           "element_id": 209,
-          "wy": -13.939973516246837,
-          "wz": -139.39973516246846,
+          "wy": -13.9399735162,
+          "wz": -139.399735162,
           "wx": 0.0
         },
         {
           "element_id": 210,
-          "wy": -6.96998675812344,
-          "wz": -69.69986758123432,
+          "wy": -6.96998675812,
+          "wz": -69.6998675812,
           "wx": 0.0
         },
         {
           "element_id": 217,
-          "wy": 6.96998675812344,
-          "wz": -69.69986758123422,
+          "wy": 6.96998675812,
+          "wz": -69.6998675812,
           "wx": 0.0
         },
         {
           "element_id": 218,
-          "wy": 13.939973516246836,
-          "wz": -139.39973516246843,
+          "wy": 13.9399735162,
+          "wz": -139.399735162,
           "wx": 0.0
         },
         {
           "element_id": 219,
-          "wy": 13.939973516246836,
-          "wz": -139.3997351624684,
+          "wy": 13.9399735162,
+          "wz": -139.399735162,
           "wx": 0.0
         },
         {
           "element_id": 220,
-          "wy": 13.939973516246836,
-          "wz": -139.39973516246843,
+          "wy": 13.9399735162,
+          "wz": -139.399735162,
           "wx": 0.0
         },
         {
           "element_id": 221,
-          "wy": 13.939973516246837,
-          "wz": -139.39973516246846,
+          "wy": 13.9399735162,
+          "wz": -139.399735162,
           "wx": 0.0
         },
         {
           "element_id": 222,
-          "wy": 13.939973516246882,
-          "wz": -139.3997351624684,
+          "wy": 13.9399735162,
+          "wz": -139.399735162,
           "wx": 0.0
         },
         {
           "element_id": 223,
-          "wy": 13.939973516246841,
-          "wz": -139.3997351624684,
+          "wy": 13.9399735162,
+          "wz": -139.399735162,
           "wx": 0.0
         },
         {
           "element_id": 224,
-          "wy": -0.0,
-          "wz": -140.09500000000003,
+          "wy": 0.0,
+          "wz": -140.095,
           "wx": 0.0
         },
         {
           "element_id": 225,
-          "wy": -13.939973516246837,
-          "wz": -139.39973516246846,
+          "wy": -13.9399735162,
+          "wz": -139.399735162,
           "wx": 0.0
         },
         {
           "element_id": 226,
-          "wy": -13.93997351624688,
-          "wz": -139.39973516246837,
+          "wy": -13.9399735162,
+          "wz": -139.399735162,
           "wx": 0.0
         },
         {
           "element_id": 227,
-          "wy": -13.939973516246837,
-          "wz": -139.39973516246846,
+          "wy": -13.9399735162,
+          "wz": -139.399735162,
           "wx": 0.0
         },
         {
           "element_id": 228,
-          "wy": -13.939973516246837,
-          "wz": -139.39973516246846,
+          "wy": -13.9399735162,
+          "wz": -139.399735162,
           "wx": 0.0
         },
         {
           "element_id": 229,
-          "wy": -13.939973516246837,
-          "wz": -139.3997351624683,
+          "wy": -13.9399735162,
+          "wz": -139.399735162,
           "wx": 0.0
         },
         {
           "element_id": 230,
-          "wy": -13.939973516246837,
-          "wz": -139.39973516246846,
+          "wy": -13.9399735162,
+          "wz": -139.399735162,
           "wx": 0.0
         },
         {
           "element_id": 231,
-          "wy": -6.96998675812344,
-          "wz": -69.69986758123432,
+          "wy": -6.96998675812,
+          "wz": -69.6998675812,
           "wx": 0.0
         }
       ]
@@ -10491,7 +10620,7 @@
       ],
       "n_steps": 1,
       "load_factor_increment": 1.0,
-      "system": "BandGeneral",
+      "system": "UmfPack",
       "constraints": "Plain",
       "integrator": "LoadControl",
       "algorithm": "Linear",
@@ -10548,7 +10677,7 @@
   "groups": [
     {
       "id": 1,
-      "name": "Columns",
+      "name": "Columns W14X48",
       "node_ids": [],
       "element_ids": [
         1,
@@ -10604,7 +10733,7 @@
     },
     {
       "id": 2,
-      "name": "Rafters",
+      "name": "Rafters W16X40",
       "node_ids": [],
       "element_ids": [
         9,
@@ -10696,7 +10825,7 @@
     },
     {
       "id": 3,
-      "name": "Purlins",
+      "name": "Purlins C150X50X15X2.38",
       "node_ids": [],
       "element_ids": [
         133,
@@ -10779,7 +10908,7 @@
     },
     {
       "id": 4,
-      "name": "Girts",
+      "name": "Girts C150X50X15X2.38",
       "node_ids": [],
       "element_ids": [
         148,
@@ -10817,7 +10946,7 @@
     },
     {
       "id": 5,
-      "name": "Roof bracing",
+      "name": "Roof bracing L3X3X1_4",
       "node_ids": [],
       "element_ids": [
         238,
@@ -10841,7 +10970,7 @@
     },
     {
       "id": 6,
-      "name": "Wall bracing",
+      "name": "Wall bracing L3X3X1_4",
       "node_ids": [],
       "element_ids": [
         246,
@@ -10901,73 +11030,73 @@
       },
       {
         "element_id": 9,
-        "length_minor": 2.8713930346059686,
-        "length_ltb": 2.8713930346059686
+        "length_minor": 2.87139303461,
+        "length_ltb": 2.87139303461
       },
       {
         "element_id": 10,
-        "length_minor": 2.8713930346059686,
-        "length_ltb": 2.8713930346059686
+        "length_minor": 2.87139303461,
+        "length_ltb": 2.87139303461
       },
       {
         "element_id": 11,
-        "length_minor": 2.8713930346059686,
-        "length_ltb": 2.8713930346059686
+        "length_minor": 2.87139303461,
+        "length_ltb": 2.87139303461
       },
       {
         "element_id": 12,
-        "length_minor": 2.8713930346059686,
-        "length_ltb": 2.8713930346059686
+        "length_minor": 2.87139303461,
+        "length_ltb": 2.87139303461
       },
       {
         "element_id": 13,
-        "length_minor": 2.871393034605968,
-        "length_ltb": 2.871393034605968
+        "length_minor": 2.87139303461,
+        "length_ltb": 2.87139303461
       },
       {
         "element_id": 14,
-        "length_minor": 2.871393034605968,
-        "length_ltb": 2.871393034605968
+        "length_minor": 2.87139303461,
+        "length_ltb": 2.87139303461
       },
       {
         "element_id": 15,
-        "length_minor": 1.4356965173029845,
-        "length_ltb": 1.4356965173029845
+        "length_minor": 1.4356965173,
+        "length_ltb": 1.4356965173
       },
       {
         "element_id": 16,
-        "length_minor": 2.871393034605969,
-        "length_ltb": 2.871393034605969
+        "length_minor": 2.87139303461,
+        "length_ltb": 2.87139303461
       },
       {
         "element_id": 17,
-        "length_minor": 2.871393034605969,
-        "length_ltb": 2.871393034605969
+        "length_minor": 2.87139303461,
+        "length_ltb": 2.87139303461
       },
       {
         "element_id": 18,
-        "length_minor": 2.871393034605969,
-        "length_ltb": 2.871393034605969
+        "length_minor": 2.87139303461,
+        "length_ltb": 2.87139303461
       },
       {
         "element_id": 19,
-        "length_minor": 2.871393034605969,
-        "length_ltb": 2.871393034605969
+        "length_minor": 2.87139303461,
+        "length_ltb": 2.87139303461
       },
       {
         "element_id": 20,
-        "length_minor": 2.8713930346059655,
-        "length_ltb": 2.8713930346059655
+        "length_minor": 2.87139303461,
+        "length_ltb": 2.87139303461
       },
       {
         "element_id": 21,
-        "length_minor": 2.8713930346059655,
-        "length_ltb": 2.8713930346059655
+        "length_minor": 2.87139303461,
+        "length_ltb": 2.87139303461
       },
       {
         "element_id": 22,
-        "length_minor": 1.4356965173029863,
-        "length_ltb": 1.4356965173029863
+        "length_minor": 1.4356965173,
+        "length_ltb": 1.4356965173
       },
       {
         "element_id": 23,
@@ -11011,73 +11140,73 @@
       },
       {
         "element_id": 31,
-        "length_minor": 2.8713930346059686,
-        "length_ltb": 2.8713930346059686
+        "length_minor": 2.87139303461,
+        "length_ltb": 2.87139303461
       },
       {
         "element_id": 32,
-        "length_minor": 2.8713930346059686,
-        "length_ltb": 2.8713930346059686
+        "length_minor": 2.87139303461,
+        "length_ltb": 2.87139303461
       },
       {
         "element_id": 33,
-        "length_minor": 2.8713930346059686,
-        "length_ltb": 2.8713930346059686
+        "length_minor": 2.87139303461,
+        "length_ltb": 2.87139303461
       },
       {
         "element_id": 34,
-        "length_minor": 2.8713930346059686,
-        "length_ltb": 2.8713930346059686
+        "length_minor": 2.87139303461,
+        "length_ltb": 2.87139303461
       },
       {
         "element_id": 35,
-        "length_minor": 2.871393034605968,
-        "length_ltb": 2.871393034605968
+        "length_minor": 2.87139303461,
+        "length_ltb": 2.87139303461
       },
       {
         "element_id": 36,
-        "length_minor": 2.871393034605968,
-        "length_ltb": 2.871393034605968
+        "length_minor": 2.87139303461,
+        "length_ltb": 2.87139303461
       },
       {
         "element_id": 37,
-        "length_minor": 1.4356965173029845,
-        "length_ltb": 1.4356965173029845
+        "length_minor": 1.4356965173,
+        "length_ltb": 1.4356965173
       },
       {
         "element_id": 38,
-        "length_minor": 2.871393034605969,
-        "length_ltb": 2.871393034605969
+        "length_minor": 2.87139303461,
+        "length_ltb": 2.87139303461
       },
       {
         "element_id": 39,
-        "length_minor": 2.871393034605969,
-        "length_ltb": 2.871393034605969
+        "length_minor": 2.87139303461,
+        "length_ltb": 2.87139303461
       },
       {
         "element_id": 40,
-        "length_minor": 2.871393034605969,
-        "length_ltb": 2.871393034605969
+        "length_minor": 2.87139303461,
+        "length_ltb": 2.87139303461
       },
       {
         "element_id": 41,
-        "length_minor": 2.871393034605969,
-        "length_ltb": 2.871393034605969
+        "length_minor": 2.87139303461,
+        "length_ltb": 2.87139303461
       },
       {
         "element_id": 42,
-        "length_minor": 2.8713930346059655,
-        "length_ltb": 2.8713930346059655
+        "length_minor": 2.87139303461,
+        "length_ltb": 2.87139303461
       },
       {
         "element_id": 43,
-        "length_minor": 2.8713930346059655,
-        "length_ltb": 2.8713930346059655
+        "length_minor": 2.87139303461,
+        "length_ltb": 2.87139303461
       },
       {
         "element_id": 44,
-        "length_minor": 1.4356965173029863,
-        "length_ltb": 1.4356965173029863
+        "length_minor": 1.4356965173,
+        "length_ltb": 1.4356965173
       },
       {
         "element_id": 45,
@@ -11121,73 +11250,73 @@
       },
       {
         "element_id": 53,
-        "length_minor": 2.8713930346059686,
-        "length_ltb": 2.8713930346059686
+        "length_minor": 2.87139303461,
+        "length_ltb": 2.87139303461
       },
       {
         "element_id": 54,
-        "length_minor": 2.8713930346059686,
-        "length_ltb": 2.8713930346059686
+        "length_minor": 2.87139303461,
+        "length_ltb": 2.87139303461
       },
       {
         "element_id": 55,
-        "length_minor": 2.8713930346059686,
-        "length_ltb": 2.8713930346059686
+        "length_minor": 2.87139303461,
+        "length_ltb": 2.87139303461
       },
       {
         "element_id": 56,
-        "length_minor": 2.8713930346059686,
-        "length_ltb": 2.8713930346059686
+        "length_minor": 2.87139303461,
+        "length_ltb": 2.87139303461
       },
       {
         "element_id": 57,
-        "length_minor": 2.871393034605968,
-        "length_ltb": 2.871393034605968
+        "length_minor": 2.87139303461,
+        "length_ltb": 2.87139303461
       },
       {
         "element_id": 58,
-        "length_minor": 2.871393034605968,
-        "length_ltb": 2.871393034605968
+        "length_minor": 2.87139303461,
+        "length_ltb": 2.87139303461
       },
       {
         "element_id": 59,
-        "length_minor": 1.4356965173029845,
-        "length_ltb": 1.4356965173029845
+        "length_minor": 1.4356965173,
+        "length_ltb": 1.4356965173
       },
       {
         "element_id": 60,
-        "length_minor": 2.871393034605969,
-        "length_ltb": 2.871393034605969
+        "length_minor": 2.87139303461,
+        "length_ltb": 2.87139303461
       },
       {
         "element_id": 61,
-        "length_minor": 2.871393034605969,
-        "length_ltb": 2.871393034605969
+        "length_minor": 2.87139303461,
+        "length_ltb": 2.87139303461
       },
       {
         "element_id": 62,
-        "length_minor": 2.871393034605969,
-        "length_ltb": 2.871393034605969
+        "length_minor": 2.87139303461,
+        "length_ltb": 2.87139303461
       },
       {
         "element_id": 63,
-        "length_minor": 2.871393034605969,
-        "length_ltb": 2.871393034605969
+        "length_minor": 2.87139303461,
+        "length_ltb": 2.87139303461
       },
       {
         "element_id": 64,
-        "length_minor": 2.8713930346059655,
-        "length_ltb": 2.8713930346059655
+        "length_minor": 2.87139303461,
+        "length_ltb": 2.87139303461
       },
       {
         "element_id": 65,
-        "length_minor": 2.8713930346059655,
-        "length_ltb": 2.8713930346059655
+        "length_minor": 2.87139303461,
+        "length_ltb": 2.87139303461
       },
       {
         "element_id": 66,
-        "length_minor": 1.4356965173029863,
-        "length_ltb": 1.4356965173029863
+        "length_minor": 1.4356965173,
+        "length_ltb": 1.4356965173
       },
       {
         "element_id": 67,
@@ -11231,73 +11360,73 @@
       },
       {
         "element_id": 75,
-        "length_minor": 2.8713930346059686,
-        "length_ltb": 2.8713930346059686
+        "length_minor": 2.87139303461,
+        "length_ltb": 2.87139303461
       },
       {
         "element_id": 76,
-        "length_minor": 2.8713930346059686,
-        "length_ltb": 2.8713930346059686
+        "length_minor": 2.87139303461,
+        "length_ltb": 2.87139303461
       },
       {
         "element_id": 77,
-        "length_minor": 2.8713930346059686,
-        "length_ltb": 2.8713930346059686
+        "length_minor": 2.87139303461,
+        "length_ltb": 2.87139303461
       },
       {
         "element_id": 78,
-        "length_minor": 2.8713930346059686,
-        "length_ltb": 2.8713930346059686
+        "length_minor": 2.87139303461,
+        "length_ltb": 2.87139303461
       },
       {
         "element_id": 79,
-        "length_minor": 2.871393034605968,
-        "length_ltb": 2.871393034605968
+        "length_minor": 2.87139303461,
+        "length_ltb": 2.87139303461
       },
       {
         "element_id": 80,
-        "length_minor": 2.871393034605968,
-        "length_ltb": 2.871393034605968
+        "length_minor": 2.87139303461,
+        "length_ltb": 2.87139303461
       },
       {
         "element_id": 81,
-        "length_minor": 1.4356965173029845,
-        "length_ltb": 1.4356965173029845
+        "length_minor": 1.4356965173,
+        "length_ltb": 1.4356965173
       },
       {
         "element_id": 82,
-        "length_minor": 2.871393034605969,
-        "length_ltb": 2.871393034605969
+        "length_minor": 2.87139303461,
+        "length_ltb": 2.87139303461
       },
       {
         "element_id": 83,
-        "length_minor": 2.871393034605969,
-        "length_ltb": 2.871393034605969
+        "length_minor": 2.87139303461,
+        "length_ltb": 2.87139303461
       },
       {
         "element_id": 84,
-        "length_minor": 2.871393034605969,
-        "length_ltb": 2.871393034605969
+        "length_minor": 2.87139303461,
+        "length_ltb": 2.87139303461
       },
       {
         "element_id": 85,
-        "length_minor": 2.871393034605969,
-        "length_ltb": 2.871393034605969
+        "length_minor": 2.87139303461,
+        "length_ltb": 2.87139303461
       },
       {
         "element_id": 86,
-        "length_minor": 2.8713930346059655,
-        "length_ltb": 2.8713930346059655
+        "length_minor": 2.87139303461,
+        "length_ltb": 2.87139303461
       },
       {
         "element_id": 87,
-        "length_minor": 2.8713930346059655,
-        "length_ltb": 2.8713930346059655
+        "length_minor": 2.87139303461,
+        "length_ltb": 2.87139303461
       },
       {
         "element_id": 88,
-        "length_minor": 1.4356965173029863,
-        "length_ltb": 1.4356965173029863
+        "length_minor": 1.4356965173,
+        "length_ltb": 1.4356965173
       },
       {
         "element_id": 89,
@@ -11341,73 +11470,73 @@
       },
       {
         "element_id": 97,
-        "length_minor": 2.8713930346059686,
-        "length_ltb": 2.8713930346059686
+        "length_minor": 2.87139303461,
+        "length_ltb": 2.87139303461
       },
       {
         "element_id": 98,
-        "length_minor": 2.8713930346059686,
-        "length_ltb": 2.8713930346059686
+        "length_minor": 2.87139303461,
+        "length_ltb": 2.87139303461
       },
       {
         "element_id": 99,
-        "length_minor": 2.8713930346059686,
-        "length_ltb": 2.8713930346059686
+        "length_minor": 2.87139303461,
+        "length_ltb": 2.87139303461
       },
       {
         "element_id": 100,
-        "length_minor": 2.8713930346059686,
-        "length_ltb": 2.8713930346059686
+        "length_minor": 2.87139303461,
+        "length_ltb": 2.87139303461
       },
       {
         "element_id": 101,
-        "length_minor": 2.871393034605968,
-        "length_ltb": 2.871393034605968
+        "length_minor": 2.87139303461,
+        "length_ltb": 2.87139303461
       },
       {
         "element_id": 102,
-        "length_minor": 2.871393034605968,
-        "length_ltb": 2.871393034605968
+        "length_minor": 2.87139303461,
+        "length_ltb": 2.87139303461
       },
       {
         "element_id": 103,
-        "length_minor": 1.4356965173029845,
-        "length_ltb": 1.4356965173029845
+        "length_minor": 1.4356965173,
+        "length_ltb": 1.4356965173
       },
       {
         "element_id": 104,
-        "length_minor": 2.871393034605969,
-        "length_ltb": 2.871393034605969
+        "length_minor": 2.87139303461,
+        "length_ltb": 2.87139303461
       },
       {
         "element_id": 105,
-        "length_minor": 2.871393034605969,
-        "length_ltb": 2.871393034605969
+        "length_minor": 2.87139303461,
+        "length_ltb": 2.87139303461
       },
       {
         "element_id": 106,
-        "length_minor": 2.871393034605969,
-        "length_ltb": 2.871393034605969
+        "length_minor": 2.87139303461,
+        "length_ltb": 2.87139303461
       },
       {
         "element_id": 107,
-        "length_minor": 2.871393034605969,
-        "length_ltb": 2.871393034605969
+        "length_minor": 2.87139303461,
+        "length_ltb": 2.87139303461
       },
       {
         "element_id": 108,
-        "length_minor": 2.8713930346059655,
-        "length_ltb": 2.8713930346059655
+        "length_minor": 2.87139303461,
+        "length_ltb": 2.87139303461
       },
       {
         "element_id": 109,
-        "length_minor": 2.8713930346059655,
-        "length_ltb": 2.8713930346059655
+        "length_minor": 2.87139303461,
+        "length_ltb": 2.87139303461
       },
       {
         "element_id": 110,
-        "length_minor": 1.4356965173029863,
-        "length_ltb": 1.4356965173029863
+        "length_minor": 1.4356965173,
+        "length_ltb": 1.4356965173
       },
       {
         "element_id": 111,
@@ -11451,73 +11580,748 @@
       },
       {
         "element_id": 119,
-        "length_minor": 2.8713930346059686,
-        "length_ltb": 2.8713930346059686
+        "length_minor": 2.87139303461,
+        "length_ltb": 2.87139303461
       },
       {
         "element_id": 120,
-        "length_minor": 2.8713930346059686,
-        "length_ltb": 2.8713930346059686
+        "length_minor": 2.87139303461,
+        "length_ltb": 2.87139303461
       },
       {
         "element_id": 121,
-        "length_minor": 2.8713930346059686,
-        "length_ltb": 2.8713930346059686
+        "length_minor": 2.87139303461,
+        "length_ltb": 2.87139303461
       },
       {
         "element_id": 122,
-        "length_minor": 2.8713930346059686,
-        "length_ltb": 2.8713930346059686
+        "length_minor": 2.87139303461,
+        "length_ltb": 2.87139303461
       },
       {
         "element_id": 123,
-        "length_minor": 2.871393034605968,
-        "length_ltb": 2.871393034605968
+        "length_minor": 2.87139303461,
+        "length_ltb": 2.87139303461
       },
       {
         "element_id": 124,
-        "length_minor": 2.871393034605968,
-        "length_ltb": 2.871393034605968
+        "length_minor": 2.87139303461,
+        "length_ltb": 2.87139303461
       },
       {
         "element_id": 125,
-        "length_minor": 1.4356965173029845,
-        "length_ltb": 1.4356965173029845
+        "length_minor": 1.4356965173,
+        "length_ltb": 1.4356965173
       },
       {
         "element_id": 126,
-        "length_minor": 2.871393034605969,
-        "length_ltb": 2.871393034605969
+        "length_minor": 2.87139303461,
+        "length_ltb": 2.87139303461
       },
       {
         "element_id": 127,
-        "length_minor": 2.871393034605969,
-        "length_ltb": 2.871393034605969
+        "length_minor": 2.87139303461,
+        "length_ltb": 2.87139303461
       },
       {
         "element_id": 128,
-        "length_minor": 2.871393034605969,
-        "length_ltb": 2.871393034605969
+        "length_minor": 2.87139303461,
+        "length_ltb": 2.87139303461
       },
       {
         "element_id": 129,
-        "length_minor": 2.871393034605969,
-        "length_ltb": 2.871393034605969
+        "length_minor": 2.87139303461,
+        "length_ltb": 2.87139303461
       },
       {
         "element_id": 130,
-        "length_minor": 2.8713930346059655,
-        "length_ltb": 2.8713930346059655
+        "length_minor": 2.87139303461,
+        "length_ltb": 2.87139303461
       },
       {
         "element_id": 131,
-        "length_minor": 2.8713930346059655,
-        "length_ltb": 2.8713930346059655
+        "length_minor": 2.87139303461,
+        "length_ltb": 2.87139303461
       },
       {
         "element_id": 132,
-        "length_minor": 1.4356965173029863,
-        "length_ltb": 1.4356965173029863
+        "length_minor": 1.4356965173,
+        "length_ltb": 1.4356965173
+      },
+      {
+        "element_id": 133,
+        "length_major": 6.0,
+        "length_minor": 3.0,
+        "length_ltb": 3.0,
+        "sheeted_flange": "+"
+      },
+      {
+        "element_id": 134,
+        "length_major": 6.0,
+        "length_minor": 3.0,
+        "length_ltb": 3.0,
+        "sheeted_flange": "+"
+      },
+      {
+        "element_id": 135,
+        "length_major": 6.0,
+        "length_minor": 3.0,
+        "length_ltb": 3.0,
+        "sheeted_flange": "+"
+      },
+      {
+        "element_id": 136,
+        "length_major": 6.0,
+        "length_minor": 3.0,
+        "length_ltb": 3.0,
+        "sheeted_flange": "+"
+      },
+      {
+        "element_id": 137,
+        "length_major": 6.0,
+        "length_minor": 3.0,
+        "length_ltb": 3.0,
+        "sheeted_flange": "+"
+      },
+      {
+        "element_id": 138,
+        "length_major": 6.0,
+        "length_minor": 3.0,
+        "length_ltb": 3.0,
+        "sheeted_flange": "+"
+      },
+      {
+        "element_id": 139,
+        "length_major": 6.0,
+        "length_minor": 3.0,
+        "length_ltb": 3.0,
+        "sheeted_flange": "+"
+      },
+      {
+        "element_id": 140,
+        "length_major": 6.0,
+        "length_minor": 3.0,
+        "length_ltb": 3.0,
+        "sheeted_flange": "+"
+      },
+      {
+        "element_id": 141,
+        "length_major": 6.0,
+        "length_minor": 3.0,
+        "length_ltb": 3.0,
+        "sheeted_flange": "+"
+      },
+      {
+        "element_id": 142,
+        "length_major": 6.0,
+        "length_minor": 3.0,
+        "length_ltb": 3.0,
+        "sheeted_flange": "+"
+      },
+      {
+        "element_id": 143,
+        "length_major": 6.0,
+        "length_minor": 3.0,
+        "length_ltb": 3.0,
+        "sheeted_flange": "+"
+      },
+      {
+        "element_id": 144,
+        "length_major": 6.0,
+        "length_minor": 3.0,
+        "length_ltb": 3.0,
+        "sheeted_flange": "+"
+      },
+      {
+        "element_id": 145,
+        "length_major": 6.0,
+        "length_minor": 3.0,
+        "length_ltb": 3.0,
+        "sheeted_flange": "+"
+      },
+      {
+        "element_id": 146,
+        "length_major": 6.0,
+        "length_minor": 3.0,
+        "length_ltb": 3.0,
+        "sheeted_flange": "+"
+      },
+      {
+        "element_id": 147,
+        "length_major": 6.0,
+        "length_minor": 3.0,
+        "length_ltb": 3.0,
+        "sheeted_flange": "+"
+      },
+      {
+        "element_id": 148,
+        "length_major": 6.0,
+        "sheeted_flange": "-"
+      },
+      {
+        "element_id": 149,
+        "length_major": 6.0,
+        "sheeted_flange": "-"
+      },
+      {
+        "element_id": 150,
+        "length_major": 6.0,
+        "sheeted_flange": "-"
+      },
+      {
+        "element_id": 151,
+        "length_major": 6.0,
+        "sheeted_flange": "-"
+      },
+      {
+        "element_id": 152,
+        "length_major": 6.0,
+        "sheeted_flange": "-"
+      },
+      {
+        "element_id": 153,
+        "length_major": 6.0,
+        "sheeted_flange": "-"
+      },
+      {
+        "element_id": 154,
+        "length_major": 6.0,
+        "length_minor": 3.0,
+        "length_ltb": 3.0,
+        "sheeted_flange": "+"
+      },
+      {
+        "element_id": 155,
+        "length_major": 6.0,
+        "length_minor": 3.0,
+        "length_ltb": 3.0,
+        "sheeted_flange": "+"
+      },
+      {
+        "element_id": 156,
+        "length_major": 6.0,
+        "length_minor": 3.0,
+        "length_ltb": 3.0,
+        "sheeted_flange": "+"
+      },
+      {
+        "element_id": 157,
+        "length_major": 6.0,
+        "length_minor": 3.0,
+        "length_ltb": 3.0,
+        "sheeted_flange": "+"
+      },
+      {
+        "element_id": 158,
+        "length_major": 6.0,
+        "length_minor": 3.0,
+        "length_ltb": 3.0,
+        "sheeted_flange": "+"
+      },
+      {
+        "element_id": 159,
+        "length_major": 6.0,
+        "length_minor": 3.0,
+        "length_ltb": 3.0,
+        "sheeted_flange": "+"
+      },
+      {
+        "element_id": 160,
+        "length_major": 6.0,
+        "length_minor": 3.0,
+        "length_ltb": 3.0,
+        "sheeted_flange": "+"
+      },
+      {
+        "element_id": 161,
+        "length_major": 6.0,
+        "length_minor": 3.0,
+        "length_ltb": 3.0,
+        "sheeted_flange": "+"
+      },
+      {
+        "element_id": 162,
+        "length_major": 6.0,
+        "length_minor": 3.0,
+        "length_ltb": 3.0,
+        "sheeted_flange": "+"
+      },
+      {
+        "element_id": 163,
+        "length_major": 6.0,
+        "length_minor": 3.0,
+        "length_ltb": 3.0,
+        "sheeted_flange": "+"
+      },
+      {
+        "element_id": 164,
+        "length_major": 6.0,
+        "length_minor": 3.0,
+        "length_ltb": 3.0,
+        "sheeted_flange": "+"
+      },
+      {
+        "element_id": 165,
+        "length_major": 6.0,
+        "length_minor": 3.0,
+        "length_ltb": 3.0,
+        "sheeted_flange": "+"
+      },
+      {
+        "element_id": 166,
+        "length_major": 6.0,
+        "length_minor": 3.0,
+        "length_ltb": 3.0,
+        "sheeted_flange": "+"
+      },
+      {
+        "element_id": 167,
+        "length_major": 6.0,
+        "length_minor": 3.0,
+        "length_ltb": 3.0,
+        "sheeted_flange": "+"
+      },
+      {
+        "element_id": 168,
+        "length_major": 6.0,
+        "length_minor": 3.0,
+        "length_ltb": 3.0,
+        "sheeted_flange": "+"
+      },
+      {
+        "element_id": 169,
+        "length_major": 6.0,
+        "sheeted_flange": "-"
+      },
+      {
+        "element_id": 170,
+        "length_major": 6.0,
+        "sheeted_flange": "-"
+      },
+      {
+        "element_id": 171,
+        "length_major": 6.0,
+        "sheeted_flange": "-"
+      },
+      {
+        "element_id": 172,
+        "length_major": 6.0,
+        "sheeted_flange": "-"
+      },
+      {
+        "element_id": 173,
+        "length_major": 6.0,
+        "sheeted_flange": "-"
+      },
+      {
+        "element_id": 174,
+        "length_major": 6.0,
+        "sheeted_flange": "-"
+      },
+      {
+        "element_id": 175,
+        "length_major": 6.0,
+        "length_minor": 3.0,
+        "length_ltb": 3.0,
+        "sheeted_flange": "+"
+      },
+      {
+        "element_id": 176,
+        "length_major": 6.0,
+        "length_minor": 3.0,
+        "length_ltb": 3.0,
+        "sheeted_flange": "+"
+      },
+      {
+        "element_id": 177,
+        "length_major": 6.0,
+        "length_minor": 3.0,
+        "length_ltb": 3.0,
+        "sheeted_flange": "+"
+      },
+      {
+        "element_id": 178,
+        "length_major": 6.0,
+        "length_minor": 3.0,
+        "length_ltb": 3.0,
+        "sheeted_flange": "+"
+      },
+      {
+        "element_id": 179,
+        "length_major": 6.0,
+        "length_minor": 3.0,
+        "length_ltb": 3.0,
+        "sheeted_flange": "+"
+      },
+      {
+        "element_id": 180,
+        "length_major": 6.0,
+        "length_minor": 3.0,
+        "length_ltb": 3.0,
+        "sheeted_flange": "+"
+      },
+      {
+        "element_id": 181,
+        "length_major": 6.0,
+        "length_minor": 3.0,
+        "length_ltb": 3.0,
+        "sheeted_flange": "+"
+      },
+      {
+        "element_id": 182,
+        "length_major": 6.0,
+        "length_minor": 3.0,
+        "length_ltb": 3.0,
+        "sheeted_flange": "+"
+      },
+      {
+        "element_id": 183,
+        "length_major": 6.0,
+        "length_minor": 3.0,
+        "length_ltb": 3.0,
+        "sheeted_flange": "+"
+      },
+      {
+        "element_id": 184,
+        "length_major": 6.0,
+        "length_minor": 3.0,
+        "length_ltb": 3.0,
+        "sheeted_flange": "+"
+      },
+      {
+        "element_id": 185,
+        "length_major": 6.0,
+        "length_minor": 3.0,
+        "length_ltb": 3.0,
+        "sheeted_flange": "+"
+      },
+      {
+        "element_id": 186,
+        "length_major": 6.0,
+        "length_minor": 3.0,
+        "length_ltb": 3.0,
+        "sheeted_flange": "+"
+      },
+      {
+        "element_id": 187,
+        "length_major": 6.0,
+        "length_minor": 3.0,
+        "length_ltb": 3.0,
+        "sheeted_flange": "+"
+      },
+      {
+        "element_id": 188,
+        "length_major": 6.0,
+        "length_minor": 3.0,
+        "length_ltb": 3.0,
+        "sheeted_flange": "+"
+      },
+      {
+        "element_id": 189,
+        "length_major": 6.0,
+        "length_minor": 3.0,
+        "length_ltb": 3.0,
+        "sheeted_flange": "+"
+      },
+      {
+        "element_id": 190,
+        "length_major": 6.0,
+        "sheeted_flange": "-"
+      },
+      {
+        "element_id": 191,
+        "length_major": 6.0,
+        "sheeted_flange": "-"
+      },
+      {
+        "element_id": 192,
+        "length_major": 6.0,
+        "sheeted_flange": "-"
+      },
+      {
+        "element_id": 193,
+        "length_major": 6.0,
+        "sheeted_flange": "-"
+      },
+      {
+        "element_id": 194,
+        "length_major": 6.0,
+        "sheeted_flange": "-"
+      },
+      {
+        "element_id": 195,
+        "length_major": 6.0,
+        "sheeted_flange": "-"
+      },
+      {
+        "element_id": 196,
+        "length_major": 6.0,
+        "length_minor": 3.0,
+        "length_ltb": 3.0,
+        "sheeted_flange": "+"
+      },
+      {
+        "element_id": 197,
+        "length_major": 6.0,
+        "length_minor": 3.0,
+        "length_ltb": 3.0,
+        "sheeted_flange": "+"
+      },
+      {
+        "element_id": 198,
+        "length_major": 6.0,
+        "length_minor": 3.0,
+        "length_ltb": 3.0,
+        "sheeted_flange": "+"
+      },
+      {
+        "element_id": 199,
+        "length_major": 6.0,
+        "length_minor": 3.0,
+        "length_ltb": 3.0,
+        "sheeted_flange": "+"
+      },
+      {
+        "element_id": 200,
+        "length_major": 6.0,
+        "length_minor": 3.0,
+        "length_ltb": 3.0,
+        "sheeted_flange": "+"
+      },
+      {
+        "element_id": 201,
+        "length_major": 6.0,
+        "length_minor": 3.0,
+        "length_ltb": 3.0,
+        "sheeted_flange": "+"
+      },
+      {
+        "element_id": 202,
+        "length_major": 6.0,
+        "length_minor": 3.0,
+        "length_ltb": 3.0,
+        "sheeted_flange": "+"
+      },
+      {
+        "element_id": 203,
+        "length_major": 6.0,
+        "length_minor": 3.0,
+        "length_ltb": 3.0,
+        "sheeted_flange": "+"
+      },
+      {
+        "element_id": 204,
+        "length_major": 6.0,
+        "length_minor": 3.0,
+        "length_ltb": 3.0,
+        "sheeted_flange": "+"
+      },
+      {
+        "element_id": 205,
+        "length_major": 6.0,
+        "length_minor": 3.0,
+        "length_ltb": 3.0,
+        "sheeted_flange": "+"
+      },
+      {
+        "element_id": 206,
+        "length_major": 6.0,
+        "length_minor": 3.0,
+        "length_ltb": 3.0,
+        "sheeted_flange": "+"
+      },
+      {
+        "element_id": 207,
+        "length_major": 6.0,
+        "length_minor": 3.0,
+        "length_ltb": 3.0,
+        "sheeted_flange": "+"
+      },
+      {
+        "element_id": 208,
+        "length_major": 6.0,
+        "length_minor": 3.0,
+        "length_ltb": 3.0,
+        "sheeted_flange": "+"
+      },
+      {
+        "element_id": 209,
+        "length_major": 6.0,
+        "length_minor": 3.0,
+        "length_ltb": 3.0,
+        "sheeted_flange": "+"
+      },
+      {
+        "element_id": 210,
+        "length_major": 6.0,
+        "length_minor": 3.0,
+        "length_ltb": 3.0,
+        "sheeted_flange": "+"
+      },
+      {
+        "element_id": 211,
+        "length_major": 6.0,
+        "sheeted_flange": "-"
+      },
+      {
+        "element_id": 212,
+        "length_major": 6.0,
+        "sheeted_flange": "-"
+      },
+      {
+        "element_id": 213,
+        "length_major": 6.0,
+        "sheeted_flange": "-"
+      },
+      {
+        "element_id": 214,
+        "length_major": 6.0,
+        "sheeted_flange": "-"
+      },
+      {
+        "element_id": 215,
+        "length_major": 6.0,
+        "sheeted_flange": "-"
+      },
+      {
+        "element_id": 216,
+        "length_major": 6.0,
+        "sheeted_flange": "-"
+      },
+      {
+        "element_id": 217,
+        "length_major": 6.0,
+        "length_minor": 3.0,
+        "length_ltb": 3.0,
+        "sheeted_flange": "+"
+      },
+      {
+        "element_id": 218,
+        "length_major": 6.0,
+        "length_minor": 3.0,
+        "length_ltb": 3.0,
+        "sheeted_flange": "+"
+      },
+      {
+        "element_id": 219,
+        "length_major": 6.0,
+        "length_minor": 3.0,
+        "length_ltb": 3.0,
+        "sheeted_flange": "+"
+      },
+      {
+        "element_id": 220,
+        "length_major": 6.0,
+        "length_minor": 3.0,
+        "length_ltb": 3.0,
+        "sheeted_flange": "+"
+      },
+      {
+        "element_id": 221,
+        "length_major": 6.0,
+        "length_minor": 3.0,
+        "length_ltb": 3.0,
+        "sheeted_flange": "+"
+      },
+      {
+        "element_id": 222,
+        "length_major": 6.0,
+        "length_minor": 3.0,
+        "length_ltb": 3.0,
+        "sheeted_flange": "+"
+      },
+      {
+        "element_id": 223,
+        "length_major": 6.0,
+        "length_minor": 3.0,
+        "length_ltb": 3.0,
+        "sheeted_flange": "+"
+      },
+      {
+        "element_id": 224,
+        "length_major": 6.0,
+        "length_minor": 3.0,
+        "length_ltb": 3.0,
+        "sheeted_flange": "+"
+      },
+      {
+        "element_id": 225,
+        "length_major": 6.0,
+        "length_minor": 3.0,
+        "length_ltb": 3.0,
+        "sheeted_flange": "+"
+      },
+      {
+        "element_id": 226,
+        "length_major": 6.0,
+        "length_minor": 3.0,
+        "length_ltb": 3.0,
+        "sheeted_flange": "+"
+      },
+      {
+        "element_id": 227,
+        "length_major": 6.0,
+        "length_minor": 3.0,
+        "length_ltb": 3.0,
+        "sheeted_flange": "+"
+      },
+      {
+        "element_id": 228,
+        "length_major": 6.0,
+        "length_minor": 3.0,
+        "length_ltb": 3.0,
+        "sheeted_flange": "+"
+      },
+      {
+        "element_id": 229,
+        "length_major": 6.0,
+        "length_minor": 3.0,
+        "length_ltb": 3.0,
+        "sheeted_flange": "+"
+      },
+      {
+        "element_id": 230,
+        "length_major": 6.0,
+        "length_minor": 3.0,
+        "length_ltb": 3.0,
+        "sheeted_flange": "+"
+      },
+      {
+        "element_id": 231,
+        "length_major": 6.0,
+        "length_minor": 3.0,
+        "length_ltb": 3.0,
+        "sheeted_flange": "+"
+      },
+      {
+        "element_id": 232,
+        "length_major": 6.0,
+        "sheeted_flange": "-"
+      },
+      {
+        "element_id": 233,
+        "length_major": 6.0,
+        "sheeted_flange": "-"
+      },
+      {
+        "element_id": 234,
+        "length_major": 6.0,
+        "sheeted_flange": "-"
+      },
+      {
+        "element_id": 235,
+        "length_major": 6.0,
+        "sheeted_flange": "-"
+      },
+      {
+        "element_id": 236,
+        "length_major": 6.0,
+        "sheeted_flange": "-"
+      },
+      {
+        "element_id": 237,
+        "length_major": 6.0,
+        "sheeted_flange": "-"
       }
     ]
   }

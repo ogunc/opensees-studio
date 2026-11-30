@@ -22,7 +22,7 @@ def window_with_project(qtbot):  # type: ignore[no-untyped-def]
 
     win = MainWindow()
     qtbot.addWidget(win)
-    assert win.open_project(EXAMPLES / "cantilever.osmodel")
+    assert win.files.open_project(EXAMPLES / "cantilever.osmodel")
     return win
 
 
@@ -42,7 +42,7 @@ def test_exporting_writes_a_runnable_model_script(
     target = tmp_path / "cantilever.py"
     _choose(monkeypatch, target, "Model only")
 
-    window_with_project._on_export_script()
+    window_with_project.exports.script()
 
     source = target.read_text(encoding="utf-8")
     assert "ops.model('basic', '-ndm', 3, '-ndf', 6)" in source
@@ -55,7 +55,7 @@ def test_exporting_can_include_a_case(qtbot, window_with_project, monkeypatch, t
     target = tmp_path / "cantilever_case.py"
     _choose(monkeypatch, target, case_label(case))
 
-    window_with_project._on_export_script()
+    window_with_project.exports.script()
 
     source = target.read_text(encoding="utf-8")
     assert f"# --- Analysis: case {case_label(case)} ---" in source
@@ -72,7 +72,7 @@ def test_cancelling_the_case_chooser_writes_nothing(
     )
     monkeypatch.setattr(QInputDialog, "getItem", staticmethod(lambda *a, **k: ("", False)))
 
-    window_with_project._on_export_script()
+    window_with_project.exports.script()
 
     assert not target.exists()
 
@@ -91,7 +91,7 @@ def test_without_a_project_it_says_so(qtbot, monkeypatch) -> None:  # type: igno
         QMessageBox, "information", staticmethod(lambda *a, **k: calls.append(a[1]))
     )
 
-    win._on_export_script()
+    win.exports.script()
 
     assert calls == ["Export script"]
 
@@ -105,7 +105,7 @@ def test_file_export_ifc_writes_a_valid_ifc4(qtbot, monkeypatch, tmp_path) -> No
 
     window = MainWindow()
     qtbot.addWidget(window)
-    assert window.open_project(EXAMPLES / "space_frame_3d.osmodel")
+    assert window.files.open_project(EXAMPLES / "space_frame_3d.osmodel")
     target = tmp_path / "frame"  # no suffix: the action adds .ifc
     monkeypatch.setattr(
         QFileDialog, "getSaveFileName", staticmethod(lambda *a, **k: (str(target), ""))

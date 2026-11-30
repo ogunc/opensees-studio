@@ -185,7 +185,7 @@ def test_new_2d_frame_keeps_the_model_when_the_discard_is_refused(qtbot, monkeyp
         )
     )
     before = mw._vm.project.model_dump()
-    monkeypatch.setattr(mw, "_confirm_discard_changes", lambda _action: False)
+    monkeypatch.setattr(mw.files, "confirm_discard", lambda _action: False)
     monkeypatch.setattr(
         FrameWizard,
         "exec",
@@ -267,6 +267,29 @@ def test_a_project_without_sections_gets_the_default_one_inside_the_same_macro(
 
     mw._vm.undo_stack.undo()
     assert project.nodes == [] and project.elements == [] and project.sections == []
+
+
+@pytest.mark.gui
+def test_a_frame_that_cannot_be_built_leaves_nothing_behind(qtbot, monkeypatch) -> None:  # type: ignore[no-untyped-def]
+    # The default section used to stay in the project, inside a half-made
+    # "Create portal frame" undo step, when the frame itself failed.
+    from opensees_studio.views.controllers import generators
+
+    mw = _window(qtbot, sections=False)
+    _accept_wizard(monkeypatch)
+    seen: list[str] = []
+    monkeypatch.setattr(QMessageBox, "critical", lambda _p, _t, text, *a, **k: seen.append(text))
+
+    def _fail(*_args: object, **_kwargs: object) -> None:
+        raise ValueError("no frame today")
+
+    monkeypatch.setattr(generators, "build_portal_frame", _fail)
+    mw._act_frame_wizard.trigger()
+
+    project = mw._vm.project
+    assert seen == ["no frame today"]
+    assert (project.sections, project.nodes, project.elements) == ([], [], [])
+    assert mw._vm.undo_stack.count() == 0
 
 
 @pytest.mark.gui

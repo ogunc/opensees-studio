@@ -7,7 +7,162 @@ that this is pre-alpha: minor and patch releases may change the `.osmodel`
 schema (it carries a `schema_version`, and a file from a newer build is now
 refused instead of silently downgraded).
 
-## [Unreleased]
+## [0.0.81] - 2026-11-29
+
+### Added
+
+- **Masonry walls (scripting, first step of confined and reinforced masonry).**
+  `core.masonry.MasonryWall` holds a wall with its doors and windows
+  (`Project.masonry_walls`, saved as `"masonry_walls"`, left out when empty), and
+  `core.masonry.plan_confinement` plans where its confining columns (castillos)
+  and bond beams (dalas) go under Nicaragua's MP-001: wall ends and
+  intersections, the edges of every opening, lintels and window sills, and the
+  maximum spacings of 3.0 m and 2.5 m. Every element says which clause put it
+  there, the piers between openings come with it, and it warns about the
+  code's scope (2 storeys, 7.5 m), slender walls, missing transverse walls and
+  load-bearing walls with nothing under them. Masonry codes are a registry
+  (`core.masonry.codes.MASONRY_CODES`). See `docs/adr/ADR-0006-masonry.md`.
+- **F1 over a dialog**: the help window it opens takes clicks and scrolling
+  while the dialog stays open (it used to be blocked by the modal dialog).
+  Help pages can be translated (`data/help/<language>/<topic>.md`); the
+  Simplified Check page is in Spanish.
+- **Masonry → Simplified Check**: the quick check of the walls with the
+  simplified method of the NTC-Mampostería 2023 (12.3.2.4). The weight of each
+  floor comes from the slab loads and the walls, the storey shears from the
+  reduced coefficients of the RNC-07 simplified method (Art. 31, Tabla 3, by
+  zone, soil, height and solid or hollow pieces), the static method of a
+  seismic code, or a coefficient of your own, and
+  each wall takes its share by effective area (FAE) against
+  VmR = FR (0.5 v'm AT + 0.3 P) ≤ 1.5 FR v'm AT. It shows a table per storey and
+  direction, every wall, and the conditions of the method with their clause
+  (met, not met, or to confirm on the drawings); Save Report writes the memory
+  in English or Spanish as PDF, HTML or Markdown, with the project's data, the
+  plan of every storey with each wall coloured by its ratio, and the summary
+  per storey and direction. The data are saved as `"masonry_check"`, left out
+  while unused.
+- **Masonry** menu and ribbon tab: Draw Wall, Select Walls, Masonry Walls,
+  Select All Walls, Clear Wall Selection, Move Walls, Replicate Walls, Delete
+  Walls, and the Masonry Walls and Wall Labels switches (also in View →
+  Visibility).
+- **Masonry → Draw Wall** draws masonry walls in plan, one after the other from
+  click to click, on joints or grid intersections, on the level picked in the
+  Level box of the Tools bar (level 0 or a storey; the working plane goes
+  there). A wall reaches the next storey (2.70 m without one) and takes the
+  last wall's thickness (15 cm for the first). The walls show on the canvas as
+  translucent panels with the confining columns in red, the bond beams in blue
+  and each wall's name.
+- The snap marker of the draw tools now has a colour per snap: yellow a joint,
+  magenta a grid intersection, orange a midpoint, blue a perpendicular foot,
+  green a point on a member; Draw Wall shows it too.
+- **Masonry → Masonry Walls** edits the walls, their doors and windows and the
+  columns added by hand (`MasonryWall.extra_castillos`, saved only when there
+  are some). A wall's top may slope (`MasonryWall.height_end`, the height at
+  its end, saved only for a sloped wall): its columns reach the top, its top
+  beam follows it. An elevation of the wall and a table show where the masonry
+  code puts each column and beam, why, and the clause; the code's warnings show
+  under them.
+- **Masonry → Select Walls** picks walls in the viewport, and Move, Replicate
+  and Delete Walls act on them with their doors and windows, one undo step each;
+  Edit → Delete (Del) deletes the selected walls too.
+
+## [0.0.80] - 2026-11-25
+
+### Added
+
+- **Section Library… on the Sections page of the warehouse and building
+  wizards.** On a new project the lists offered only the default sections; the
+  button opens Define → Section Library over the wizard (AISC shapes,
+  cold-formed profiles, a section of your own) and what it adds is offered for
+  every kind of member.
+- **Tension-only members** (Assign → Frame → Tension Only…): a rod or a slender
+  brace that goes slack in compression. It runs as a truss with the E and A of
+  its section and next to no stiffness in compression, its self weight goes to
+  its joints, and a static case of such a model is solved by Newton iteration.
+  Saved as `"tension_only": true` on the element (left out when false).
+- **The warehouse wizard asks whether the roof braces and the wall braces work
+  in tension only**, each on its own (both ticked by default). They then become tension-only members, and since which
+  diagonal of an X works depends on the whole load, **each combination is
+  analysed as a case of its own** ("Comb: " and its name, its patterns with
+  their factors, Newton): the combinations keep their names and read that
+  case, so envelopes and the steel check work as before.
+  `core.combination_cases.analysed_combinations` does it for any set of
+  combinations of static cases.
+- **A Bracing page in the warehouse wizard.** The roof and the side walls are
+  braced in bays of their own (the whole roof, and only two bays of each wall),
+  and the roof takes the number of X panels per slope (automatic: about as long
+  as the bay). `WarehouseSpec` gains `wall_braced_bays`, `roof_bracing_panels`,
+  `roof_tension_only` and `wall_tension_only`.
+- **Eave overhangs (aleros) in the warehouse wizard.** Eave overhang and
+  Overhang on (both side walls or one) on the Geometry page: a cantilever at each
+  frame along the slope of the roof, with its own section (W8X18 by default)
+  and group, and purlins on it up to the tip. The roof loads, snow, ash and the
+  roof's mass reach it; under wind it takes the roof's pressure on top and the
+  wall's underneath. `WarehouseSpec` gains `overhang` and `overhang_sides`; a
+  warehouse without overhangs keeps its ids.
+- **The warehouse wizard can leave the purlins or the girts out of the model**
+  (Model the roof purlins, Model the wall girts, each on its own). Without
+  purlins the roof loads, snow, ash, wind and the roof's mass go on the rafters
+  (top chords, overhangs) of each frame, half the bay to either side, and roof
+  struts tie the frames at the eaves, the ridge, the column lines and the nodes
+  of the roof bracing; without girts the wind on the walls goes on the columns.
+  `WarehouseSpec` gains `model_purlins` and `model_girts`.
+- **Roof stiffeners and more kinds of wall bracing in the warehouse wizard**
+  (Bracing page). Stiffening beams or trusses run along the building at
+  mid-span of each nave and on more lines towards the columns, framed into the
+  rafters, in place of the purlin on their line; the roof X braces are then cut
+  at their lines. A braced bay of a side wall takes one X, a double X with a
+  strut at mid-height, or a moment frame (its eave beam framed into the
+  columns). `WarehouseSpec` gains `roof_stiffeners`, `stiffener_lines`,
+  `stiffener_depth` and `wall_bracing_type`.
+- **The earthquake of the warehouse wizard goes direction by direction.** Each
+  direction has its own reduction factor (Q, Ro, R or q: Reduction factor
+  along Y, the same as along X when left at 0), so its own seismic coefficient,
+  and the coefficient can come from the design spectrum at the period of each
+  direction (Seismic coefficient from): a period you type, or the code's
+  empirical period of the system of that direction at the mean roof height
+  (ASCE 7 and NSCM Ta, capped at Cu Ta; EN 1998-1 T1 = Ct H^(3/4) with the
+  whole Type 1 spectrum; RNC-07 takes a typed period, Ec. 13). The plateau
+  stays the default. `WarehouseSeismic` gains `reduction_y`, `period_method`,
+  `period_x`, `period_y`, `system_x`, `system_y` and `sd1`; the earthquake
+  lives in `core.warehouse_seismic`.
+- **A Load combinations page in the warehouse wizard**, the last one: the
+  combinations of the code on the load cases the warehouse gets, a column per
+  case, before Finish. A factor can be changed, a combination unticked, renamed
+  or added, and Restore the Code's Combinations takes the edits back; the
+  envelopes are made over what is ticked. `WarehouseLoads` gains
+  `edited_combinations` and `WarehousePlan` `code_combinations`
+  (`core.warehouse_combinations.PlannedCombination`).
+- **The AISC 360 direct analysis method in the warehouse wizard** (Loads
+  page): every combination solved to second order under its factored loads
+  (P-Delta, Newton), stiffness × 0.8 and the notional loads of C2.2b, 0.002 Yi
+  in each direction of the gravity-only combinations (four `DAM … N±X/±Y`
+  cases and their envelope) and 0.001 Yi for τb = 1 in every one; the steel
+  check then takes K = 1. The **AISC 341 system across and along** the
+  building goes to the design settings. `WarehouseLoads` gains
+  `direct_analysis`, `seismic_system_x` and `seismic_system_y`
+  (`core.warehouse_direct`).
+- **The warehouse and building wizards group the members by kind and section**
+  ("Columns W14X48", "Purlins C150X50X15X2.38"); a kind with two sections gets
+  two groups. The examples' groups are renamed so; results do not change.
+
+### Fixed
+
+- **The direct analysis cases reduce the stiffness of sections made of a
+  material.** The 0.8 of AISC 360 C2.3 was undone when the model was built,
+  because such a section takes its E and G from its material again: every
+  section linked to a material (the default ones, the sections of the
+  generated warehouses and buildings) ran with its full stiffness. The copy a
+  case runs on now keeps the reduced numbers. Results of direct analysis cases
+  on such models change; no example has them.
+- **Purlins, girts and braces of a generated warehouse stay one piece when Run
+  auto-meshes the model.** The two diagonals of each X were cut where they
+  cross, and the purlins and girts where a diagonal passes over them, joining
+  members that are not joined. Those members now have Auto Mesh off
+  (Assign → Frame → Auto Mesh): a purlin spans from rafter to rafter and a
+  brace from corner to corner. Results of the analysis CLI do not change; the
+  warehouse examples gain `"auto_mesh": false` on those members.
+
+## [0.0.79] - 2026-11-24
 
 ### Added
 
@@ -28,9 +183,240 @@ refused instead of silently downgraded).
   n-th purlin, or none): the wizard writes the resulting minor-axis and
   lateral-torsional unbraced lengths of every rafter and side column for
   Design → Steel Frame Check, which would otherwise take every purlin as a
-  bracing point. Wind and earthquake cases, end wall columns and trussed roofs
-  are not generated yet. The same generator is `core.warehouse.plan_warehouse`
-  for scripts; `examples/warehouse_gable.py` uses it.
+  bracing point. The same generator is `core.warehouse.plan_warehouse` for
+  scripts; `examples/warehouse_gable.py` uses it.
+- **Wind on the warehouse, and end wall columns.** The Warehouse Wizard has a
+  **Wind** page: one load case per wind direction (+X, -X, +Y, -Y) with the net
+  pressures of the main structure on the four walls and the roof, by **RNC-07
+  Título IV** (regional velocity per wind zone and group, roughness R1 to R4,
+  topography T1 to T5, the coefficients of Tabla 8 and the internal pressure of
+  Art. 55) or by **ASCE 7-16** chapter 26 and the directional procedure of
+  chapter 27 (exposure B, C or D, Kzt, Figure 27.3-1, enclosed or partially
+  enclosed; two cases per direction, the largest uplift and the largest
+  downward load). The roof pressure goes on the purlins, normal to the roof;
+  a wall's on its girts, or on its columns when it has none. The code's
+  combinations take each wind case with its own sign only. On the second page,
+  **End wall column spacing** adds the columns of the two end walls (pinned,
+  under a purlin line, web against the wind) and their girts, with the same
+  stabilising-angle rule for their unbraced lengths. Not created: the local
+  pressures of purlins, girts and cladding (RNC-07 Art. 58, ASCE 7 chapter 30).
+  `core.wind` has the pressures for scripts; `examples/warehouse_wind.py` builds
+  a warehouse with them.
+- **Roof trusses in the warehouse.** On the first page of the Warehouse Wizard,
+  **Roof structure** chooses rafters or roof trusses. A truss has its top chord
+  on the roof line with a panel point under every purlin line, a bottom chord
+  that is horizontal or parallel to the roof at the **truss depth**, a vertical
+  under every purlin and Pratt, Howe or Warren diagonals. The chords are
+  continuous and run into the columns, which go on up to the top chord, so the
+  truss and its columns work as a frame; the web members are pinned. The bottom
+  chord is tied to the next frame at the column lines, at the ridge and at
+  every n-th panel point, with a vertical X between the chords in the braced
+  bays, and the wizard writes the distance between tie lines as the bottom
+  chord's unbraced length for the steel check (every purlin braces the top
+  chord). Default sections: HSS6X6X1/4 chords, HSS3X3X3/16 web members and
+  HSS4X4X3/16 ties. The loads and the wind cases are those of the same building
+  on rafters. `examples/warehouse_truss.py` builds one.
+- **Earthquake on the warehouse.** The Warehouse Wizard has a sixth page,
+  **Earthquake**: one static load case per direction, `EQ X` and `EQ Y`, by
+  **RNC-07 Art. 32** (a0, soil, group, Q and regularity), **NSCM Managua 8.2.1**
+  (a0, site class, risk category, Ro) or **ASCE 7-16 12.8** (SDS, R, Ie). The
+  base shear is the coefficient of the plateau of the spectrum (the period is
+  not used) times the seismic weight: the steel, the roof dead load and the
+  reduced roof live load (10 kg/m² by RNC-07 Art. 11 a, 0.3 CV by NSCM 9.6).
+  It is shared between
+  the joints by weight and height, as nodal loads. The combinations take the
+  earthquake both ways, and by RNC-07 (Art. 32 f) and NSCM each direction with
+  30 % of the other. Off
+  by default; accidental torsion is not included. `examples/warehouse_seismic.py`
+  builds a warehouse in Managua with it.
+- **Volcanic ash and snow on the warehouse.** The Warehouse Wizard has a
+  seventh page, **Ash and snow**: what settles on the roof, as a load per area
+  of horizontal projection on the purlins. **Volcanic ash** by RNC-07 Art. 14
+  and NSCM 7.3 is one case, `ASH`, of 20 kg/m² unless you have a local record;
+  NSCM combines it as its own load (CCV), RNC-07 with the live load. **Snow**
+  by **ASCE 7-16 chapter 7** (pf = 0.7 Ce Ct Is pg, the slope factor Cs, the
+  minimum of 7.3.4) or **EN 1991-1-3** (s = μ Ce Ct sk) is the balanced case
+  `SNOW` and the unbalanced ones the code asks for on that roof: `SNOW +X` and
+  `SNOW -X` on a gable (the drift of ASCE 7.6.1, or half the snow on one slope
+  by EN 5.3.3). A balanced and an unbalanced case never enter the same
+  combination. Off by default. Not included: build-up against parapets and
+  taller walls, sliding snow, ash gathered in gutters, and the snow ASCE 7
+  counts as seismic weight. `examples/warehouse_ash.py` builds a warehouse in
+  Masaya with the ash load.
+- **Eurocodes in the warehouse.** The Warehouse Wizard has a fifth design
+  code, **EN 1990**, with the recommended values of the Eurocodes (check them
+  against your National Annex). Roof imposed load of EN 1991-1-1, category H
+  (0.4 kN/m²). **Wind by EN 1991-1-4**: the peak velocity pressure of
+  Expression 4.8 from the basic wind velocity, the terrain category and the
+  orography factor, the walls of Table 7.1 with the zones A, B and C along the
+  walls parallel to the wind, and the roof zones F to J of Tables 7.2 to 7.4,
+  so the purlins and frames near the windward edge and its corners carry more.
+  Where the tables give a negative and a positive value, each is a case: four
+  per direction across the ridge of a duopitch roof (`WIND +X A` to `D`), two
+  along it, with +0.2 and -0.3 inside, or 0.90 of the coefficient at a
+  dominant wall. **Earthquake by EN 1998-1 4.3.3.2**: Sd = 2.5 ag S / q on the
+  plateau, ground types A to E (Type 1 spectrum), importance classes I to IV.
+  Snow by EN 1991-1-3 was already there. The **EN 1990 combinations** come
+  with the favourable permanent action (the uplift) and the 100 % + 30 % rule,
+  and the roof imposed load is not combined with the snow or the wind. Not
+  included: cpe,1 for cladding, cs cd other than 1, the 0.85 factor of
+  7.2.2 (3), friction, the Type 2 spectrum and a steel check by EN 1993 (the
+  check stays AISC 360). `examples/warehouse_eurocode.py` builds one.
+- **EN 1990 combinations: roof imposed load without snow or wind.** Define →
+  Load Combinations → Generate from a design code has a new option for
+  EN 1990, off by default: with it the roof imposed load (Lr), when it leads,
+  is not accompanied by the snow or the wind (EN 1991-1-1 3.3.2 (1)).
+- **Combination generators take alternative cases.** Called from a script with
+  the option `alternative_roles` (`("S",)`), the cases of that role never act
+  together: where a code adds "the snow" (ASCE 7 combination 5, NSCM), there is
+  one combination per snow case instead of their sum. Without the option
+  nothing changes.
+- **Building wizard.** Define → Create Building (and File → New Model →
+  Building) builds a regular multi-storey frame building into a 3D model, as
+  one undo step and with a wireframe preview that follows every field. Four
+  pages: the bays each way (equal, or a list of widths), the storeys with a
+  first storey of its own height, the bases, a steel or a concrete frame, the
+  way the columns are turned and a two-way or one-way slab; a section for the
+  columns and for the beams each way (W14X90 and W18X50, or 500 × 500 and
+  300 × 600 mm of concrete, are created when none is chosen); the floor and
+  roof dead loads and the live loads of a **use** (residential, classrooms,
+  hospital, offices, assembly) by RNC-07, NSCM or ASCE 7-16, with the part of
+  each that counts as seismic weight; and the earthquake by the equivalent
+  lateral force of RNC-07 Art. 32, NSCM 8.2.1 or ASCE 7-16 12.8, with the
+  period of each direction, the accidental eccentricity and a reduction
+  factor that starts at the value of an ordinary moment frame. The project
+  gains the members in three groups, a grid, a storey and a rigid diaphragm
+  per floor, the slab loads as floor panels, the mass source, the cases
+  `DEAD`, `LIVE`, `ROOF LIVE` and `EQ X ±e`, `EQ Y ±e`, and the combinations
+  of the code. Before you press Finish the last page plans the building as
+  the fields stand and shows the seismic weight and the base shear of each
+  direction, or why it cannot be built. It is the wizard of
+  `core.building.plan_building`, described next.
+- **Parametric building, for scripts.** `core.building.plan_building` makes a
+  regular multi-storey building of a few numbers (bay widths along X and Y,
+  storey heights, steel or concrete frame, fixed or pinned bases): columns and
+  beams both ways in three groups, a grid, a storey per floor and a rigid
+  diaphragm tied to a node at the centre of the floor's mass. The slab is not
+  modelled: its weight and the live load are floor panels, two-way or one-way,
+  in `DEAD`, `LIVE` and `ROOF LIVE`, with the live loads of a use by RNC-07
+  Tabla 1, NSCM Tabla 7.1.1 or ASCE 7-16 Table 4.3-1. The mass source is the
+  dead case plus the live load the code counts (the CVR of RNC-07, 0.15 CV by
+  NSCM 9.6, none by ASCE 7), and the earthquake is the equivalent lateral force
+  of **RNC-07 Art. 32**, **NSCM 8.2.1** or **ASCE 7-16 12.8** on the storeys,
+  with the empirical period of the code (the plateau for RNC-07, which has
+  none) or the one you give. Each direction has two cases, `EQ X +e` and `EQ X
+  -e`: the storey forces at the centre of mass with the torque of the
+  accidental eccentricity (0.1 b by RNC-07 Art. 32 d, 5 % by NSCM 9.8 and ASCE
+  7) to either side. The combinations of the code follow, with the 100 % + 30 %
+  rule between one case of each direction for RNC-07 and NSCM.
+  `examples/building_office.py` builds a three-storey concrete office building
+  in Managua with it. Not included: wind on the building, cracked stiffness,
+  secondary beams, and the 1.5 amplification of the static eccentricity of
+  RNC-07 Art. 32 d.
+- **Combination generators know which way an earthquake case acts.** Called
+  from a script with the option `earthquake_directions` (`{case id: "X"}`), the
+  100 % + 30 % rule takes the cases of one direction as alternatives: each one
+  at 100 % with one case of every other direction at 30 %, and never `EQ X +e`
+  together with `EQ X -e`. Without the option nothing changes.
+- **AISI S100-16 check of cold-formed members.** Design → Steel Frame Check
+  now checks a member whose section comes from Section Library → Add
+  Cold-Formed (AISI): a lipped channel, a plain channel or a lipped zee, by the
+  **Direct Strength Method**, LRFD or ASD, in the same table, ratio view and
+  calculation memory as the AISC members. The elastic local and distortional
+  buckling loads come from the program's finite strip analysis of the section
+  (where the signature curve has no distortional minimum, its value at the
+  half-wavelength of the closed-form flange model). Limit states: tension (D2,
+  D3), compression (E2 global with the section's own torsional properties, E3.2
+  local, E4 distortional), flexure about both axes (F2 lateral-torsional with
+  Cb, F3.2 local, F4 distortional), shear (G2.1), the H1.2 and H1.1
+  interactions, H2 bending with shear, and the B1 amplification of C1.2.1.1. Fy
+  and Fu are those of the section's material (A653 SS Gr. 33 or Gr. 50 in the
+  default library). The 9CS2.5x059 flexure example of the AISI DSM Design Guide
+  is reproduced within 1 %. **Not covered yet**: web crippling, hats, angles
+  and the built-up pairs.
+- **Sheeting and sag rods of purlins and girts.** A cold-formed member can
+  have a **sheeting screwed to one flange** (Design → Steel Frame Check →
+  member overrides → Sheeting on the flange). Where the moment compresses that
+  flange (gravity on a purlin, pressure on a girt) the member is braced against
+  lateral-torsional buckling; where it stretches it (uplift, suction) the
+  strength is `R Mno` of AISI S100-16 I6.2.1 when the section is within the
+  limits of that clause, and never less than lateral-torsional buckling over
+  Lb. The Warehouse Wizard has **Sheeting screwed to the purlins and girts**
+  (on by default) and **Sag rod lines per bay** for purlins (1 by default) and
+  girts: the rods are not modelled, they set the minor-axis and
+  lateral-torsional lengths of the steel check. With them the default purlin
+  of `warehouse_gable` goes from 2.6 (bare, unbraced over its 6 m bay) to 0.48.
+  Sheeting is not taken to hold a member under axial compression (I6.2.3), and
+  the span, panels and fasteners of I6.2.1 are the designer's to check.
+  `.osmodel`: an optional `sheeted_flange` (`"+"` or `"-"`) on a member's
+  design overrides, left out when there is none.
+
+### Changed
+
+- **The cold-formed steel check was read against AISI S100-16.** Its equations,
+  factors and limits were checked against the text of the specification
+  (2016, reaffirmed 2020, with Supplement 2) and agree with it. Two things it
+  lacked are added: a member outside the limits of **Table B4.1-1** (web h/t
+  over 300, an edge-stiffened flange over 160, a lip or a plain channel's
+  flange over 60, a bend radius over 20 t, a lip over 0.7 of the flange, Fy
+  over 95 ksi) takes φ = 0.80 / Ω = 2.00 in compression, flexure and shear, as
+  B4.2 (a) requires, and says why in its note; and the R factor of I6.2.1 is
+  refused when Fu/Fy is below 1.08. Members within the limits, all the
+  examples' among them, get the same ratios as before.
+- **A purlin or girt of the Warehouse Wizard buckles about its major axis over
+  its own span.** The members of a purlin line are pinned at every frame, and
+  the steel check took the whole line as one member (30 m in the gable
+  example). The wizard now writes each one's bay as its major-axis length. The
+  six warehouse examples were regenerated: only their design overrides gained
+  entries, and their pinned results did not move.
+- **Apply in the Steel Frame Check dialog keeps what it does not show.**
+  Applying overrides to the selected members replaced each member's whole
+  record, so a role, a grade or the major- and minor-axis lengths written by a
+  wizard were lost. They stay now; the fields of the dialog are applied as
+  before.
+- **Spanish: *cercha* in place of *celosía*.** A truss is a *cercha* everywhere
+  in the Spanish interface: the truss element (Dibujar barra de cercha), the
+  Truss Wizard (Asistente de cerchas), New 2D Truss and the roof trusses of the
+  Warehouse Wizard.
+- **Floor panels are fast on a real building.** Every consumer of a floor
+  panel (the analysis, the mass source, the seismic loads, the drawing of the
+  loads) looked for the beams under each of its four edges by asking every
+  element of the model, one by one: a building of 6 × 6 bays and ten storeys
+  took more than two minutes to weigh. The search now looks only at the
+  members of the panel's level, in one pass; the same building takes about a
+  second and a half to plan, and the loads are the same numbers as before.
+- **The mass source counts distributed loads and floor panels.** A load pattern
+  in Define → Mass Source gave mass for its nodal, uniform and point loads and
+  its self weight; a distributed (trapezoidal) load and a floor panel (Assign →
+  Area → Floor Load to Frames) weighed nothing, so a building whose slab was
+  entered as floor panels had no slab mass. Both count now, each member load by
+  its resultant on the member's two ends. A model whose mass source includes a
+  pattern with such loads gets more mass than before; none of the bundled
+  examples had one.
+- **The load cases the Warehouse Wizard creates use the sparse solver
+  UmfPack** instead of BandGeneral. On a warehouse (hundreds of pinned members,
+  each with its own released rotations) the band solver takes tens of seconds
+  per case, the sparse one a fraction of a second, for the same result. A case
+  the project already had keeps its solver, and the log says so on a large
+  model. `examples/warehouse_gable.osmodel` and `warehouse_wind.osmodel` were
+  regenerated with it; their pinned results did not move.
+- **A warehouse from the wizard is the same file on every machine.** The angle
+  of the purlins, the loads on the members, the unbraced lengths and the
+  properties of the default purlin are written with 12 significant digits, and a
+  load component that is only round-off of its projection is zero. They come out
+  of square roots, sines and dot products, whose last digit depends on the
+  processor and on the C library, so the same warehouse used to save different
+  bytes on two machines. The three warehouse examples were regenerated; their
+  pinned results did not move.
+
+### Fixed
+
+- **A wizard that fails no longer leaves half a model behind.** Define → Create
+  Portal Frame, Create Truss and the Beam and 3D Frame templates of File → New
+  Model inserted their parts one by one, so when a later part could not be made
+  the first ones stayed in the project, as a half-made undo step (for example
+  the default section without its frame). What a wizard builds is now checked
+  against the project first and goes in whole, as one undo step, or not at all.
 
 ## [0.0.78] - 2026-11-23
 

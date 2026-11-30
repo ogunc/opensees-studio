@@ -8,10 +8,12 @@ joint, the mass is ``W / g`` of
 * chosen load patterns, each scaled by a factor (the usual ``D + 0.3 L``).
 
 A pattern contributes the *downward* (gravity) component of its nodal loads,
-its uniform and point element loads, and its own self-weight multiplier. An
-element load is lumped on the element's two end nodes (half each for a uniform
-load, by the lever rule for a point load); a shell's weight goes to its
-corners by tributary area. A node whose summed weight comes out upward gets no
+its uniform, point and distributed (trapezoidal) element loads, the loads its
+floor panels hand to the frames around them, and its own self-weight
+multiplier. An element load is lumped on the element's two end nodes (half
+each for a uniform load, by the lever rule for a point load and for the
+resultant of a distributed one); a shell's weight goes to its corners by
+tributary area. A node whose summed weight comes out upward gets no
 mass from it. Note that a pattern carrying self weight *and*
 ``element_self_mass`` counts the self weight twice, as in ETABS.
 
@@ -115,8 +117,8 @@ def self_weight_per_node(project: Project, multiplier: float = 1.0) -> dict[int,
     out: dict[int, float] = {}
     for element in project.elements:
         w = weight_per_length(project, element)
-        if not w or len(element.nodes) != 2:
-            continue
+        if not w or len(element.nodes) != 2 or getattr(element, "tension_only", False):
+            continue  # a tension-only frame is weighed with the trusses, below
         i, j = element.nodes
         half = 0.5 * w * multiplier * float(np.linalg.norm(coords[j] - coords[i]))
         out[i] = out.get(i, 0.0) + half
@@ -138,11 +140,22 @@ def pattern_weight_per_node(project: Project, pattern: PlainLoadPattern) -> dict
     def add(nid: int, value: float) -> None:
         out[nid] = out.get(nid, 0.0) + value
 
+    # A beam under a floor carries a load per panel and piece of its profile:
+    # its axes and length are worked out once.
+    shares: dict[int, tuple[np.ndarray, np.ndarray, float] | None] = {}
+
+    def end_shares(element_id: int) -> tuple[np.ndarray, np.ndarray, float] | None:
+        if element_id not in shares:
+            element = elements.get(element_id)
+            shares[element_id] = (
+                _frame_end_shares(project, coords, element) if element is not None else None
+            )
+        return shares[element_id]
+
     for nodal in pattern.nodal_loads:
         add(nodal.node_id, float(np.asarray(nodal.forces[:3], dtype=float) @ down))
     for uniform in pattern.element_loads:
-        element = elements.get(uniform.element_id)
-        frame = _frame_end_shares(project, coords, element) if element is not None else None
+        frame = end_shares(uniform.element_id)
         if frame is None:
             continue
         axes, nodes, length = frame
@@ -151,14 +164,34 @@ def pattern_weight_per_node(project: Project, pattern: PlainLoadPattern) -> dict
         add(int(nodes[0]), 0.5 * q)
         add(int(nodes[1]), 0.5 * q)
     for point in pattern.point_loads:
-        element = elements.get(point.element_id)
-        frame = _frame_end_shares(project, coords, element) if element is not None else None
+        frame = end_shares(point.element_id)
         if frame is None:
             continue
         axes, nodes, _length = frame
         p = float((np.array([point.px, point.py, point.pz]) @ axes) @ down)
         add(int(nodes[0]), (1.0 - point.x) * p)
         add(int(nodes[1]), point.x * p)
+    # A floor panel's load reaches the model as the trapezoidal loads of the
+    # frames around it: without them a slab would weigh nothing here.
+    from opensees_studio.core.area_loads import AreaLoadError, pattern_distributed_loads
+
+    try:
+        distributed = pattern_distributed_loads(project, pattern)
+    except AreaLoadError:
+        distributed = list(pattern.distributed_loads)
+    for varying in distributed:
+        frame = end_shares(varying.element_id)
+        if frame is None:
+            continue
+        axes, nodes, length = frame
+        qa = float((np.asarray(varying.start(), dtype=float) @ axes) @ down)
+        qb = float((np.asarray(varying.end(), dtype=float) @ axes) @ down)
+        span = varying.x_end - varying.x_start
+        total = 0.5 * (qa + qb) * span * length
+        # The resultant times its relative distance from end i: the share of end j.
+        at_j = span * length * (varying.x_start * (qa + qb) / 2.0 + span * (qa + 2.0 * qb) / 6.0)
+        add(int(nodes[0]), total - at_j)
+        add(int(nodes[1]), at_j)
     for nid, value in self_weight_per_node(project, pattern.self_weight).items():
         add(nid, value)
     return out
@@ -254,7 +287,11 @@ def total_translational_mass(project: Project) -> tuple[float, float, float]:
 
 
 def diaphragm_centre_of_mass(
-    project: Project, node_ids: Sequence[int], perp_dirn: int = 3
+    project: Project,
+    node_ids: Sequence[int],
+    perp_dirn: int = 3,
+    *,
+    masses: dict[int, np.ndarray] | None = None,
 ) -> tuple[float, float, float]:
     """Where a new retained node goes: the centre of the in-plane mass of ``node_ids``.
 
@@ -262,10 +299,12 @@ def diaphragm_centre_of_mass(
     translations (the same masses :func:`effective_nodal_masses` hands the
     solver, before any lumping onto this diaphragm); without mass it is the
     centroid. The coordinate across the plane is the nodes' mean, so the node
-    lies in the floor.
+    lies in the floor. ``masses`` is :func:`effective_nodal_masses` of the
+    project, for a caller that places the nodes of several floors.
     """
     a, b, _rot = IN_PLANE_SLOTS[perp_dirn]
-    masses = effective_nodal_masses(project)
+    if masses is None:
+        masses = effective_nodal_masses(project)
     coords = {n.id: n.coords for n in project.nodes}
     weights = {
         nid: 0.5 * float(masses[nid][a] + masses[nid][b]) for nid in node_ids if nid in masses

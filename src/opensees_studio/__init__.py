@@ -1,3 +1,3 @@
 """OpenSees Studio — a desktop GUI for OpenSeesPy."""
 
-__version__ = "0.0.78"
+__version__ = "0.0.81"
