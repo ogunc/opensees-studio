@@ -2,16 +2,21 @@
 
 from __future__ import annotations
 
-from collections.abc import Callable, Iterable, Sequence
-from contextlib import AbstractContextManager
-from dataclasses import replace
+from collections.abc import Callable, Iterable, Iterator, Sequence
+from contextlib import AbstractContextManager, contextmanager
+from dataclasses import dataclass, replace
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 from PySide6.QtCore import QObject, QPoint, Qt
-from PySide6.QtWidgets import QDockWidget, QMessageBox
+from PySide6.QtWidgets import QDockWidget, QLabel, QMessageBox, QWidget
 
-from opensees_studio.core import UnitConverter, UnitSystem
+from opensees_studio.core import (
+    ResponseSpectrum,
+    ResponseSpectrumCase,
+    UnitConverter,
+    UnitSystem,
+)
 from opensees_studio.core.design.settings import DesignSettings
 from opensees_studio.core.model_check import Finding
 from opensees_studio.services.deformation import (
@@ -39,6 +44,7 @@ from opensees_studio.services.results import (
     TransientResults,
 )
 from opensees_studio.services.shell_fields import shell_elements
+from opensees_studio.services.transient_shapes import TransientShapes
 from opensees_studio.viewmodels.results_session import ResultsSession
 from opensees_studio.views.canvas3d import ModelCanvas
 from opensees_studio.views.canvas3d.design_ratio_renderer import DesignRatioRenderer
@@ -47,6 +53,7 @@ from opensees_studio.views.canvas3d.model_renderer import RendererMode
 from opensees_studio.views.canvas3d.shell_contour_renderer import ShellContourRenderer
 from opensees_studio.views.controllers.shell import Shell
 from opensees_studio.views.dialogs import ElementDiagramWindow, InfluenceLineDialog
+from opensees_studio.views.dialogs.export_animation import ask_animation_options
 from opensees_studio.views.docks import (
     DeformedShapeView,
     DesignRatioView,
@@ -61,6 +68,20 @@ from opensees_studio.views.docks import (
 from opensees_studio.views.i18n import tr
 
 
+@dataclass
+class _OpenView:
+    """The view in the dock, and what it does when another case is chosen."""
+
+    name: str
+    #: What it shows, for the line that replaces it: "static cases and combinations".
+    shows: str
+    widget: QWidget
+    supports: Callable[[object], bool]
+    #: Show the results on screen now (called only when ``supports`` them).
+    refresh: Callable[[], None]
+    mode: str | None = None
+
+
 class DisplayController(QObject):
     """The post-processing views and the dock each one opens.
 
@@ -69,7 +90,9 @@ class DisplayController(QObject):
     the design ratios, a mechanism of Check Model. Each puts its panel in
     :attr:`dock` (replacing the previous one), draws on the focused viewport
     and names itself in the viewport's caption; Back to Model View takes all of
-    it away. :attr:`mode` says what the canvas shows when the pointer and the
+    it away. When another case is chosen the open view follows it
+    (:meth:`results_changed`), or says in one line why it cannot show it.
+    :attr:`mode` says what the canvas shows when the pointer and the
     right-click depend on it ("force", "deformed", "mode").
 
     ``results`` is the window's results session, and ``diagram``, ``contours``
@@ -117,9 +140,12 @@ class DisplayController(QObject):
         self.dock: QDockWidget | None = None
         #: "force", "deformed" or "mode" while the canvas shows one of them.
         self.mode: str | None = None
-        #: What the viewport is displaying ("Deformed Shape"), ahead of the case name.
+        #: What the viewport is displaying ("Deformed Shape"), after the case name.
         self.title: str | None = None
         self._units_refresh: Callable[[], None] | None = None  # re-show the dock in new units
+        self._view: _OpenView | None = None
+        #: True while the open view cannot show the case on screen and says so.
+        self._view_empty = False
         #: The open member diagram windows (right-click on a member of a force
         #: diagram or a deformed shape); they close with the view they belong to.
         self.member_windows: list[ElementDiagramWindow] = []
@@ -137,17 +163,88 @@ class DisplayController(QObject):
             window.set_units(converter)
 
     def set_title(self, title: str | None) -> None:
-        """Say what the viewport draws ("Deformed Shape"), ahead of the case's name."""
+        """Say what the viewport draws ("Deformed Shape"), after the case's name."""
         self.title = title
         if self._results.latest is not None:
             self.set_caption(self._results.caption_for(self._vm.project, self._results.latest))
 
-    def set_caption(self, text: str | None) -> None:
-        """Put ``text`` in every viewport: the main one and each view window."""
-        if text and self.title:
-            text = f"{self.title}  ·  {text}"
+    def set_caption(self, text: str | None, *, case: bool = True) -> None:
+        """Name what every viewport shows: ``Case: <text>``, then the open view's title.
+
+        ``case=False`` writes ``text`` as it is (the design ratios are no case).
+        """
+        if text and case:
+            text = tr("Case: {name}").format(name=text)
+            if self.title:
+                text = f"{text}  ·  {self.title}"
         for canvas in self._canvases():
             canvas.set_result_label(text)
+
+    def _open_view(
+        self,
+        name: str,
+        widget: QWidget,
+        *,
+        shows: str,
+        supports: Callable[[object], bool],
+        refresh: Callable[[], None],
+    ) -> None:
+        """Remember the view just put in the dock, for :meth:`results_changed`."""
+        self._view = _OpenView(name, shows, widget, supports, refresh, self.mode)
+        self._view_empty = False
+
+    def results_changed(self) -> None:
+        """Another case is on screen: the open view shows it, or says why it cannot."""
+        view, dock = self._view, self.dock
+        if view is None or dock is None:
+            return
+        results = self._results.latest
+        if results is None or not view.supports(results):
+            self._show_empty(view, dock)
+            return
+        if self._view_empty:
+            self._put_in_dock(dock, view.widget)
+            self._view_empty = False
+            self.mode = view.mode
+        view.refresh()
+
+    def _show_empty(self, view: _OpenView, dock: QDockWidget) -> None:
+        """One line instead of the view, and nothing of another case on the canvas."""
+        if isinstance(view.widget, ModeShapeAnimator):
+            view.widget.pause()
+        self.mode = None
+        self.set_title(None)
+        self._diagram.clear()
+        self._contours.clear()
+        self._shell.canvas()._renderer.set_mode(RendererMode.MODEL)
+        self._shell.canvas().render()
+        case = self._results.caption_for(self._vm.project, self._results.latest)
+        label = QLabel(
+            tr("{view} shows {what}, not {case}.").format(
+                view=tr(view.name), what=tr(view.shows), case=case.replace("  ·  ", " · ")
+            )
+        )
+        label.setObjectName("emptyView")
+        label.setWordWrap(True)
+        label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        label.setMargin(8)
+        # A short dock wraps the line: keep room for it instead of cutting it.
+        label.setMinimumHeight(5 * label.fontMetrics().lineSpacing())
+        self._put_in_dock(dock, label)
+        self._view_empty = True
+
+    @staticmethod
+    def _put_in_dock(dock: QDockWidget, widget: QWidget) -> None:
+        """Replace the dock's widget; the view behind a line stays the dock's child."""
+        previous = dock.widget()
+        if previous is widget:
+            return
+        dock.setWidget(widget)
+        widget.show()
+        if previous is not None:
+            previous.hide()
+            if previous.objectName() == "emptyView":
+                previous.deleteLater()
 
     def register_units_refresh(
         self,
@@ -232,6 +329,23 @@ class DisplayController(QObject):
         _apply(suggested)  # initial frame at the suggested scale
         self.register_units_refresh(view, after=lambda: _apply(view.current_scale))
 
+        def _refresh() -> None:
+            current = self._results.static()
+            if current is None or self._vm.project is None:
+                return
+            view.show_bounds(self._results.is_envelope())
+            self.set_title("Deformed Shape")
+            view.set_peak_displacement(peak_static_displacement(self._vm.project, current))
+            view.set_suggested(linear_static_auto_scale(self._vm.project, current))
+
+        self._open_view(
+            "Deformed Shape",
+            view,
+            shows="static cases and load combinations",
+            supports=lambda results: isinstance(results, StaticResults | CombinationResults),
+            refresh=_refresh,
+        )
+
     def show_mode_shape(self) -> None:
         """Display → Animate Mode Shape: the modal result on screen, one mode at a time."""
         if not isinstance(self._results.latest, ModalResults) or self._vm.project is None:
@@ -252,9 +366,9 @@ class DisplayController(QObject):
         self.mode = "mode"
 
         def _apply(mode: int, scale: float, phase: float) -> None:
-            self.set_title(f"Mode Shape {mode}")
             if not isinstance(self._results.latest, ModalResults):
                 return
+            self.set_title(f"Mode Shape {mode + 1}")
             src = modal_to_deformation(
                 self._vm.project, self._results.latest, mode=mode, scale=scale, phase=phase
             )
@@ -266,6 +380,20 @@ class DisplayController(QObject):
         animator.exportRequested.connect(
             lambda: self._export_mode_shape(animator, _apply),
         )
+        # Another modal case has its own modes and frequencies: open it anew.
+        self._open_view(
+            "Mode Shape Animator",
+            animator,
+            shows="modal cases",
+            supports=lambda results: isinstance(results, ModalResults),
+            refresh=self.show_mode_shape,
+        )
+        animator.show_frame()  # draw the first mode, not the model, until it plays
+
+    def _mode_frequencies(self) -> list[float]:
+        """The frequencies (Hz) of the modal case on screen."""
+        results = self._results.latest
+        return [float(f) for f in results.frequencies] if isinstance(results, ModalResults) else []
 
     def _export_mode_shape(self, animator, apply_callable) -> None:  # type: ignore[no-untyped-def]
         """Capture one period of the current mode shape to MP4/GIF.
@@ -291,21 +419,34 @@ class DisplayController(QObject):
         mode = animator.current_mode()
         scale = animator.current_scale()
 
+        canvas = self._shell.canvas()
+        periods = [1.0 / f if f > 0.0 else 0.0 for f in self._mode_frequencies()]
+        period = periods[mode] if mode < len(periods) else 0.0
+        n_frames, frame = 60, 0
+
         def set_phase(phase: float) -> None:
+            nonlocal frame
+            canvas.set_frame_note(
+                tr("Scale {scale} · t = {time} s").format(
+                    scale=f"{scale:.4g}", time=f"{period * frame / n_frames:.4f}"
+                )
+            )
+            frame += 1
             apply_callable(mode, scale, phase)
 
         try:
             self._shell.log(f"Exporting mode {mode + 1} animation → {path} …")
-            export_mode_shape_video(
-                self._shell.canvas(),
-                set_phase,
-                Path(path),
-                n_frames=60,
-                fps=30,
-                progress=lambda i, n: self._window.statusBar().showMessage(
-                    f"Exporting frame {i}/{n}",
-                ),
-            )
+            with self._fixed_view(canvas):
+                export_mode_shape_video(
+                    canvas,
+                    set_phase,
+                    Path(path),
+                    n_frames=n_frames,
+                    fps=30,
+                    progress=lambda i, n: self._window.statusBar().showMessage(
+                        f"Exporting frame {i}/{n}",
+                    ),
+                )
             self._window.statusBar().clearMessage()
             self._shell.log(f"Export complete: {path}")
         except Exception as exc:
@@ -385,6 +526,13 @@ class DisplayController(QObject):
         self.register_units_refresh(
             view,
             after=lambda: _render(view.current_component(), view.current_scale),
+        )
+        self._open_view(
+            "Force Diagram",
+            view,
+            shows="static cases and load combinations",
+            supports=lambda results: isinstance(results, StaticResults | CombinationResults),
+            refresh=lambda: _on_component_changed(view.current_component()),
         )
 
     def _best_initial_component(self):
@@ -479,6 +627,23 @@ class DisplayController(QObject):
         view.emit_changed()
         self.register_units_refresh(view)
 
+        def _refresh() -> None:
+            field, scale = view._field.currentIndex(), view.current_scale()
+            self.shell_contours()  # another case has its own steps
+            reopened = self.dock.widget() if self.dock is not None else None
+            if isinstance(reopened, ShellContourView) and reopened is not view:
+                reopened._field.setCurrentIndex(field)
+                reopened._scale.setValue(scale)
+                reopened.emit_changed()
+
+        self._open_view(
+            "Shell Contours",
+            view,
+            shows="static cases and load combinations",
+            supports=lambda results: isinstance(results, StaticResults | CombinationResults),
+            refresh=_refresh,
+        )
+
     def show_time_history(self) -> None:
         """Display → Time-History Plot: a response of the transient result against time."""
         if not isinstance(self._results.latest, TransientResults) or self._vm.project is None:
@@ -501,6 +666,13 @@ class DisplayController(QObject):
         view.closed.connect(self.back_to_model)
         view.set_units(UnitConverter.of(self._vm.project.meta))
         self.register_units_refresh(view)
+        self._open_view(
+            "Time-History Plot",
+            view,
+            shows="transient cases",
+            supports=lambda results: isinstance(results, TransientResults),
+            refresh=lambda: view.switch_results(cast(TransientResults, self._results.latest)),
+        )
 
     def export_th_animation(self) -> None:
         """Export the deformed shape evolution over a transient analysis."""
@@ -511,74 +683,60 @@ class DisplayController(QObject):
                 "Run a Transient (time-history) analysis first.",
             )
             return
-        from PySide6.QtWidgets import QFileDialog, QInputDialog
+        from PySide6.QtWidgets import QFileDialog
 
-        from opensees_studio.services.animation_export import (
-            export_time_history_video,
-        )
+        from opensees_studio.services.animation_export import export_time_history_video
 
-        # Compute a sensible scale: peak displacement → ~10% of bbox.
-        # We piggy-back on the deformation service for consistency.
-        # First peek at the data so we can pick `every` such that the
-        # video ends up reasonable (~150 frames target).
-        n_steps = self._results.latest.n_steps
-        if n_steps < 1:
+        results = self._results.latest
+        if results.n_steps < 1:
             QMessageBox.information(
                 self._window,
                 "Export Time-History Animation",
                 "The transient run completed no steps, so there is nothing to animate.",
             )
             return
-        every, ok = QInputDialog.getInt(
-            self._window,
-            "Frame decimation",
-            f"Take every Nth step ({n_steps} steps available):",
-            max(1, n_steps // 150),
-            1,
-            n_steps,
-        )
-        if not ok:
+        shapes = TransientShapes(self._vm.project, results)
+        options = ask_animation_options(shapes, self._window)
+        if options is None:
             return
 
         path, _ = QFileDialog.getSaveFileName(
             self._window,
             "Export Time-History Animation",
-            f"timehistory_{self._results.latest.case_name}.mp4",
+            f"timehistory_{results.case_name}.mp4",
             "MP4 Video (*.mp4);;GIF Animation (*.gif);;WebM Video (*.webm)",
         )
         if not path:
             return
 
-        # Find the largest displacement to set a visible scale.
-        from opensees_studio.services.deformation import (
-            transient_to_deformation_at_step,
-        )
+        canvas = self._shell.canvas()
 
         def set_step(step: int) -> None:
-            src = transient_to_deformation_at_step(
-                self._vm.project,
-                self._results.latest,
-                step=step,
+            canvas._renderer.set_mode(RendererMode.DEFORMED, shapes.at_step(step, options.scale))
+            canvas.set_frame_note(
+                tr("Scale {scale} · t = {time} s").format(
+                    scale=f"{options.scale:.4g}", time=f"{shapes.time[step]:.2f}"
+                )
             )
-            self._shell.canvas()._renderer.set_mode(RendererMode.DEFORMED, src)
-            self._shell.canvas().render()
 
         try:
             self._shell.log(f"Exporting time-history animation → {path} …")
-            with self._busy("Exporting animation…"):
+            with self._busy("Exporting animation…"), self._fixed_view(canvas):
                 export_time_history_video(
-                    self._shell.canvas(),
+                    canvas,
                     set_step,
                     Path(path),
-                    n_steps,
+                    results.n_steps,
                     fps=30,
-                    every=every,
+                    steps=options.steps,
                     progress=lambda i, n: self._window.statusBar().showMessage(
                         f"Exporting frame {i}/{n}",
                     ),
                 )
             self._window.statusBar().clearMessage()
-            self._shell.log(f"Export complete: {path}")
+            self._shell.log(
+                f"Export complete: {path} (deformation scale {options.scale:.4g} in every frame)"
+            )
         except Exception as exc:
             QMessageBox.critical(
                 self._window,
@@ -586,6 +744,25 @@ class DisplayController(QObject):
                 f"Could not write the animation:\n\n{exc}\n\n"
                 "MP4 export requires FFmpeg via imageio. Try .gif as a fallback.",
             )
+
+    @contextmanager
+    def _fixed_view(self, canvas: ModelCanvas) -> Iterator[None]:
+        """The frames of a video share the camera and the axes; the view comes back after.
+
+        Each frame only moves the drawn points, so nothing here re-fits the camera;
+        putting it back at the end covers what a listener might have done, and the
+        frame note and the last deformation do not stay on the viewport.
+        """
+        renderer = canvas._renderer
+        mode, deformation = renderer.mode, renderer.deformation
+        camera = canvas.camera_position
+        try:
+            yield
+        finally:
+            canvas.set_frame_note(None)
+            renderer.set_mode(mode, deformation)
+            canvas.camera_position = camera
+            canvas.render()
 
     def show_hysteresis(self) -> None:
         """Display → Hysteresis Plot: one response of the transient result against another."""
@@ -609,6 +786,13 @@ class DisplayController(QObject):
         view.closed.connect(self.back_to_model)
         view.set_units(UnitConverter.of(self._vm.project.meta))
         self.register_units_refresh(view)
+        self._open_view(
+            "Hysteresis Plot",
+            view,
+            shows="transient cases",
+            supports=lambda results: isinstance(results, TransientResults),
+            refresh=lambda: view.switch_results(cast(TransientResults, self._results.latest)),
+        )
 
     def show_pushover(self) -> None:
         """Display → Show Pushover Curve."""
@@ -635,6 +819,13 @@ class DisplayController(QObject):
         self.dock = dock
         view.closed.connect(self.back_to_model)
         self.register_units_refresh(view)
+        self._open_view(
+            "Pushover Curve",
+            view,
+            shows="pushover cases",
+            supports=lambda results: isinstance(results, PushoverResults),
+            refresh=lambda: view.set_results(cast(PushoverResults, self._results.latest)),
+        )
 
     def show_response_spectrum(self) -> None:
         """Display → Show Response Spectrum: the spectrum and the modes on it."""
@@ -648,16 +839,9 @@ class DisplayController(QObject):
                 "Run a Response-Spectrum analysis first.",
             )
             return
-        # Find the spectrum referenced by the case so the dock can plot it.
-        case_id = self._results.latest.case_id
-        case = next((c for c in self._vm.project.analyses if c.id == case_id), None)
-        spectrum = None
-        if case is not None and case.type == "ResponseSpectrum":
-            spectrum = next((s for s in self._vm.project.spectra if s.id == case.spectrum_id), None)
-
         self.tear_down()
         view = ResponseSpectrumView()
-        view.set_results(self._results.latest, spectrum)
+        view.set_results(self._results.latest, self._spectrum_on_screen())
         dock = QDockWidget("Response Spectrum", self._window)
         dock.setWidget(view)
         self._window.addDockWidget(Qt.DockWidgetArea.RightDockWidgetArea, dock)
@@ -666,6 +850,25 @@ class DisplayController(QObject):
         view.closed.connect(self.back_to_model)
         view.set_units(UnitConverter.of(self._vm.project.meta))
         self.register_units_refresh(view)
+        self._open_view(
+            "Response Spectrum",
+            view,
+            shows="response spectrum cases",
+            supports=lambda results: isinstance(results, ResponseSpectrumResults),
+            refresh=lambda: view.set_results(
+                cast(ResponseSpectrumResults, self._results.latest), self._spectrum_on_screen()
+            ),
+        )
+
+    def _spectrum_on_screen(self) -> ResponseSpectrum | None:
+        """The spectrum the case on screen refers to, for the plot."""
+        project, results = self._vm.project, self._results.latest
+        if project is None or not isinstance(results, ResponseSpectrumResults):
+            return None
+        case = next((c for c in project.analyses if c.id == results.case_id), None)
+        if not isinstance(case, ResponseSpectrumCase):
+            return None
+        return next((s for s in project.spectra if s.id == case.spectrum_id), None)
 
     def influence_line(self) -> None:
         """Display → Influence Line: one response of the influence-line case on screen."""
@@ -708,7 +911,8 @@ class DisplayController(QObject):
         self.set_caption(
             "Concrete ratios · ACI 318-19"
             if concrete
-            else f"Steel ratios · AISC 360-16 {settings.method}"
+            else f"Steel ratios · AISC 360-16 {settings.method}",
+            case=False,
         )
         self._shell.canvas().render()
 
@@ -1034,4 +1238,6 @@ class DisplayController(QObject):
             # The next view names itself; until then the caption is the case alone.
             self.set_title(None)
         self._units_refresh = None
+        self._view = None
+        self._view_empty = False
         self.close_member_windows()

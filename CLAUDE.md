@@ -230,8 +230,8 @@ These are non-obvious things that are easy to break if you don't know:
   (`display.dock`), what the canvas shows (`display.mode`), the viewports'
   caption, the hover text and the member diagram windows; the window enables
   its commands from the results on screen (`needs=None`). The results in memory are `window.results`, a
-  `viewmodels.results_session.ResultsSession` (`latest` on screen, `cases` for
-  the combinations, `extra` for the report only): ask it, do not add a
+  `viewmodels.results_session.ResultsSession` (`latest` on screen, `solved` for the Case list, `cases` for
+  the combinations, `extra` for the kinds no combination takes): ask it, do not add a
   `_latest_results` to the window. `ModelLockController` (Options → Lock Model)
   owns the padlock of the status bar and gets `drop_results`.
   `UnitsController` (Options → Set Display Units) owns the unit picker of the

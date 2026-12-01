@@ -5,7 +5,8 @@ Three things, which used to be three attributes of the window:
 - ``latest``: the results on screen (any kind), or ``None``;
 - ``cases``: every static or response spectrum result of the session, for the
   load combinations (:class:`~opensees_studio.viewmodels.case_results.CaseResultsCache`);
-- ``extra``: modal, pushover and transient results, kept for the report only.
+- ``extra``: the results no combination takes (modal, pushover, transient,
+  influence line), shown by the Case list and written to the report.
 
 Nothing here is a widget: the session answers questions about the results (which
 ones are current, what the caption says, the diagram of a component) and the
@@ -39,7 +40,7 @@ def case_names(project: Project | None) -> dict[int, str]:
 
 
 class ResultsSession:
-    """The results on screen, the case results of the session and the report's extras."""
+    """The results on screen, the case results of the session and those no combination takes."""
 
     def __init__(self) -> None:
         self.latest: object = None  # last analysis output (any kind)
@@ -48,10 +49,10 @@ class ResultsSession:
 
     # ── keeping and forgetting ───────────────────────────────────────
     def keep(self, project: Project | None, results: object) -> None:
-        """Keep one case's results: for the combinations, or for the report only."""
+        """Keep one case's results until the model changes."""
         if project is None or self.cases.put(project, results):
             return
-        # Modal, pushover and transient results: kept for the report only.
+        # Modal, pushover and transient results: no combination takes them.
         case_id = getattr(results, "case_id", None)
         if case_id is not None:
             self.extra[case_id] = (model_fingerprint(project), results)
@@ -64,8 +65,20 @@ class ResultsSession:
 
     # ── what is there ────────────────────────────────────────────────
     def current(self, project: Project | None) -> dict[int, Any]:
-        """The results computed on the project as it is now, by case id."""
+        """The static and response spectrum results of the project as it is now, by case id."""
         return dict(self.cases.current(project)) if project is not None else {}
+
+    def solved(self, project: Project | None) -> dict[int, Any]:
+        """Every case solved on the project as it is now, of any kind, by case id."""
+        if project is None:
+            return {}
+        solved = dict(self.cases.current(project))
+        if self.extra:
+            fingerprint = model_fingerprint(project)
+            for case_id, (fp, results) in self.extra.items():
+                if fp == fingerprint:
+                    solved.setdefault(case_id, results)
+        return dict(sorted(solved.items()))
 
     def has_stored(self, project: Project | None) -> bool:
         """True when a case result is kept, whether or not one is on screen."""
@@ -78,15 +91,8 @@ class ResultsSession:
         )
 
     def for_report(self, project: Project | None) -> list[Any]:
-        """The results the report includes: every current case, plus the report's extras."""
-        if project is None:
-            return []
-        current = dict(self.cases.current(project))
-        fingerprint = model_fingerprint(project)
-        for case_id, (fp, results) in self.extra.items():
-            if fp == fingerprint:
-                current.setdefault(case_id, results)
-        return list(current.values())
+        """The results the report includes: every case solved on the model as it is now."""
+        return list(self.solved(project).values())
 
     def choices(self, project: Project | None) -> list[tuple[str, str]]:
         """``(label, key)`` for every result Display can show without running anything.
@@ -96,11 +102,10 @@ class ResultsSession:
         """
         if project is None:
             return []
-        current = self.cases.current(project)
         names = case_names(project)
         choices = [
             (f"Case: {names.get(cid, cid)}  [{type(r).__name__}]", f"case:{cid}")
-            for cid, r in sorted(current.items())
+            for cid, r in self.solved(project).items()
         ]
         choices += [(f"Combination: {c.name}", f"combination:{c.id}") for c in project.combinations]
         return choices

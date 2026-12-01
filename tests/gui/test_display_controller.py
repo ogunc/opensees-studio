@@ -219,8 +219,8 @@ def test_a_force_diagram_opens_a_dock_names_itself_and_back_to_model_undoes_it(q
     # The axial force is the only one that is not zero, so it is the one drawn...
     assert controller.title == "Force Diagram N"
     assert overlays.diagram.drawn and main.renders >= 1
-    # ...and every viewport says so, ahead of the case.
-    assert main.label == second.label == "Force Diagram N  ·  GRAVITY  ·  Static"
+    # ...and every viewport says so, after the case.
+    assert main.label == second.label == "Case: GRAVITY  ·  Static  ·  Force Diagram N"
 
     # A change of display units re-shows the open view.
     drawn = len(overlays.diagram.drawn)
@@ -238,16 +238,16 @@ def test_a_force_diagram_opens_a_dock_names_itself_and_back_to_model_undoes_it(q
 def test_the_caption_carries_the_title_of_the_view(qtbot) -> None:  # type: ignore[no-untyped-def]
     controller, results, (main, second), _overlays, _shown, _parent = _controller(qtbot)
     controller.set_caption("GRAVITY  ·  Static")
-    assert main.label == second.label == "GRAVITY  ·  Static"
+    assert main.label == second.label == "Case: GRAVITY  ·  Static"
     # Without results on screen a title alone changes nothing.
     controller.set_title("Deformed Shape")
-    assert main.label == "GRAVITY  ·  Static"
+    assert main.label == "Case: GRAVITY  ·  Static"
     results.latest = _results()
     controller.set_title("Deformed Shape")
-    assert main.label == "Deformed Shape  ·  GRAVITY  ·  Static"
+    assert main.label == "Case: GRAVITY  ·  Static  ·  Deformed Shape"
     controller.tear_down()
     assert controller.title is None
-    assert main.label == "GRAVITY  ·  Static"
+    assert main.label == "Case: GRAVITY  ·  Static"
 
 
 def test_the_hover_text_follows_the_view(qtbot) -> None:  # type: ignore[no-untyped-def]

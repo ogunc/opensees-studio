@@ -492,6 +492,7 @@ ACTION_TOPICS: dict[str, str] = {
     "_act_vis_extruded": "view.show_extruded",
     "_act_vis_walls": "view.visibility",
     "_act_vis_wall_labels": "view.visibility",
+    "_act_case_label": "view.visibility",
     "_act_show_local_axes": "view.local_axes",
     # ── Options and Help ────────────────────────────────────────────
     "_act_set_units": "options.units",

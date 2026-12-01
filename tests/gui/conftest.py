@@ -49,6 +49,19 @@ def _unlock_without_asking(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(ModelLockController, "confirm_unlock", lambda self: True)
 
 
+@pytest.fixture
+def no_old_windows(qapp) -> None:  # type: ignore[no-untyped-def]
+    """Destroy the windows of earlier tests now.
+
+    A render window still waiting to be collected leaves the next one without its
+    gradient and text, so a test that reads pixels would read a broken frame.
+    """
+    from PySide6.QtCore import QCoreApplication, QEvent
+
+    QCoreApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
+    gc.collect()
+
+
 @pytest.fixture(scope="session", autouse=True)
 def _qt_vtk_session_teardown(qapp) -> Iterator[None]:  # type: ignore[no-untyped-def]
     yield

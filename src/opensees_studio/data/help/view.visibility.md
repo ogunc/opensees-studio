@@ -17,6 +17,12 @@ torsion, orange for M2, red for M3, and yellow for partial fixity. A release
 with more than one action shows one staggered dot per action. It is separate
 from **Frame Assignments**, which draws the rigid end-offset bars.
 
+**Show Case Label** is the one line in the top left corner of every viewport:
+`Case: <name>` while results are on screen, otherwise `Pattern: <name>`, or
+`Patterns:` followed by each pattern in the colour of its arrows. It keeps the
+size of the interface text at any zoom, a long name ends in an ellipsis, and the
+choice is remembered for every project.
+
 - **Hide Selected** (Ctrl+H) hides what is selected now, adding it to what is
   already hidden.
 - **Isolate Selected** (Ctrl+Shift+I) shows only the selection: selected

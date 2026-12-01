@@ -22,6 +22,7 @@ from opensees_studio.viewmodels.results_session import ResultsSession, case_name
 from opensees_studio.views.controllers.shell import Shell
 from opensees_studio.views.dialogs.reactions import ReactionsDialog
 from opensees_studio.views.docks import ReactionsPanel, ResultsPanel
+from opensees_studio.views.i18n import tr
 
 
 class ResultsViewController(QObject):
@@ -44,7 +45,8 @@ class ResultsViewController(QObject):
 
     ``results`` is the window's results session. ``lock`` locks the model for
     its results and ``unlock`` releases it; ``set_caption`` writes the
-    viewport's caption and ``back_to_model`` closes the post-processing view;
+    viewport's caption, ``results_changed`` points the open post-processing view
+    at the new results and ``back_to_model`` closes it;
     ``show_reactions_dock`` raises the dock the window put the reactions panel
     in; ``action`` is the window's ``action(id)``.
     """
@@ -57,6 +59,7 @@ class ResultsViewController(QObject):
         lock: Callable[[], None],
         unlock: Callable[[], None],
         set_caption: Callable[[str], None],
+        results_changed: Callable[[], None],
         back_to_model: Callable[[], None],
         show_reactions_dock: Callable[[], None],
         action: Callable[[str], QAction],
@@ -69,6 +72,7 @@ class ResultsViewController(QObject):
         self._lock = lock
         self._unlock = unlock
         self._set_caption = set_caption
+        self._results_changed = results_changed
         self._back_to_model = back_to_model
         self._show_reactions_dock = show_reactions_dock
         self._action = action
@@ -187,6 +191,7 @@ class ResultsViewController(QObject):
         self.refresh_reactions()
         self.refresh_case_combo()
         self._set_caption(self._results.caption_for(self._vm.project, results))
+        self._results_changed()
         self._shell.refresh_actions()
         self._refresh_step_buttons()
 
@@ -214,7 +219,7 @@ class ResultsViewController(QObject):
         except ValueError:
             return None
         if kind == "case":
-            results = self._results.cases.current(project).get(ref_id)
+            results = self._results.solved(project).get(ref_id)
             if results is None:
                 self._shell.log(f"Case {ref_id} has no current results: run it first.")
                 return None
@@ -247,21 +252,27 @@ class ResultsViewController(QObject):
             self.show_results_of(dict(choices)[label])
 
     def refresh_case_combo(self) -> None:
-        """List the cases that still hold results for this model, newest order."""
+        """List every case solved on this model as it is now, whatever its kind."""
         project = self._vm.project
-        entries = self._results.cases.current(project) if project is not None else {}
-        current = getattr(self._results.latest, "case_id", None)
+        entries = self._results.solved(project)
+        latest = self._results.latest
+        # A combination's id is not a case id: no case is marked, its name is written.
+        combination = isinstance(latest, CombinationResults)
+        current = None if combination else getattr(latest, "case_id", None)
         names = case_names(self._vm.project)
         self.case_combo.blockSignals(True)
         self.case_combo.clear()
-        for case_id, results in sorted(entries.items()):
+        for case_id, results in entries.items():
             kind = type(results).__name__.removesuffix("Results")
             name = names.get(case_id) or getattr(results, "case_name", None) or f"Case {case_id}"
             self.case_combo.addItem(f"{name} · {kind}", case_id)
-        if current is not None:
-            index = self.case_combo.findData(current)
-            if index >= 0:
-                self.case_combo.setCurrentIndex(index)
+        self.case_combo.setPlaceholderText(
+            self._results.caption_for(project, latest) if combination else ""
+        )
+        # What is not listed (a combination, nothing at all) marks no case.
+        self.case_combo.setCurrentIndex(
+            self.case_combo.findData(current) if current is not None else -1
+        )
         self.case_combo.blockSignals(False)
         self.case_combo.setEnabled(bool(entries))
         self._refresh_step_buttons()
@@ -272,7 +283,7 @@ class ResultsViewController(QObject):
         project = self._vm.project
         if case_id is None or project is None:
             return
-        results = self._results.cases.current(project).get(case_id)
+        results = self._results.solved(project).get(case_id)
         if results is not None and results is not self._results.latest:
             self.show(results)
 
@@ -310,7 +321,7 @@ class ResultsViewController(QObject):
     def refresh_reactions(self) -> None:
         """Keep the table and the overlay on the same case, and enable the actions."""
         rows = self._results.reaction_rows(self._vm.project)
-        self.reactions_panel.set_rows(rows)
+        self.reactions_panel.set_rows(rows, why_none=self._why_no_reactions())
         overlay = self._action("display.show_reactions")
         self._shell.canvas().set_reactions(rows, show=overlay.isChecked())
         enabled = bool(rows)
@@ -320,6 +331,16 @@ class ResultsViewController(QObject):
         if not enabled and overlay.isChecked():
             overlay.setChecked(False)
             self.show_reactions(False)  # unticked here, not by the user: nobody else is told
+
+    def _why_no_reactions(self) -> str:
+        """One line for an empty Reactions panel, or nothing to keep its own."""
+        latest = self._results.latest
+        if latest is None or getattr(latest, "node_reaction", None):
+            return ""
+        name = self._results.caption_for(self._vm.project, latest).split("  ·  ")[0]
+        return tr("{case} has no reactions: static, spectrum and combination results do.").format(
+            case=name
+        )
 
     def show_reactions(self, checked: bool) -> None:
         """Display → Show Reactions: the arrows and values at the supports."""

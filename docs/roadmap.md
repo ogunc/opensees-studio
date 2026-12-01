@@ -702,13 +702,20 @@ Status legend: ✅ done · 🟡 partial · ⬜ planned · ✂️ deferred / out-
 - ✅ RC space frame example and span force fixes (2026-12-01):
   - ✅ Span forces apply the case's load factors (beam midspan 42.95 kNm, was 65.01 kNm).
   - ✅ Span forces keep the member loads of preload cases (midspan 42.95 kNm, was -60.26 kNm).
-- ⬜ Results of every case stay selectable after Run All.
-- ⬜ Transient video export uses one fixed scale for all frames.
-- ⬜ Load pattern label on the canvas is too large and looks static; redesign as a small unobtrusive overlay.
+- ✅ Results of every case stay selectable after Run All.
+- ✅ Transient video export uses one fixed scale for all frames.
+- ✅ Load pattern label on the canvas is too large and looks static; redesign as a small unobtrusive overlay.
 - ⬜ Modal case with a gravity preload (period under P-Delta; the tutorial gives 0.3162 s against 0.3153 s unloaded).
 - ⬜ README screenshots retaken on a good-looking model.
 - ⬜ Application icon from docs/branding/.
 - ⬜ Survey of external projects for ideas to adopt: sumonrh/OpenSeesStudio, jpreyes/portico-core, candidoalfilho/hyperframe, structureclaw/structureclaw (licence checked first for each).
+- ⬜ Span forces: tendon loads and staged cases are not included (untested).
+- ⬜ Span forces: pushover whose reference load is on the span (load factor not stored).
+- ⬜ Diagram views draw static cases only; pushover and transient through the UI.
+- ⬜ IFC import picks units from length alone (kN-m model returns as N-m).
+- ⬜ Six GUI mouse-position tests fail at 125 percent display scaling.
+- ⬜ macOS CI job red on main since 52eb655 (test from 29ea4a0): the truss-double-x ridge chord is nearly free sideways, so round-off sets its drift (0.454 in LIVE against the 0.2 limit, 0.129 on Windows); a model near-mechanism, not a tolerance.
+- ⬜ The icon source lives at branding/ in the repo root; the icon slice moves it to docs/branding/.
 - ⬜ Example sources to solve next: official examples and AmirHosseinNamadchi/OpenSeesPy-Examples.
 
 ## Maintenance / debt

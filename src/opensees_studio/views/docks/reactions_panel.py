@@ -23,6 +23,7 @@ from PySide6.QtWidgets import (
 
 from opensees_studio.core.project import Project
 from opensees_studio.core.reactions import ReactionRow, reaction_rows
+from opensees_studio.views.i18n import tr
 
 HEADERS = ("Node", "Fx", "Fy", "Fz", "Mx", "My", "Mz")
 
@@ -62,10 +63,11 @@ class ReactionsPanel(QWidget):
             else []
         )
 
-    def set_rows(self, rows: list[ReactionRow]) -> None:
+    def set_rows(self, rows: list[ReactionRow], *, why_none: str = "") -> None:
+        """Fill the table; ``why_none`` is the line an empty one shows."""
         self._table.setRowCount(0)
         if not rows:
-            self._title.setText("<i>(no reactions in this case)</i>")
+            self._title.setText(f"<i>({why_none or tr('no reactions in this case')})</i>")
             return
         self._title.setText(
             f"{len(rows)} restrained node(s) · global units · final step of the case"
