@@ -14,9 +14,9 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/marcel1983/opensees-studio/releases/latest"><strong>Download</strong></a> ·
+  <a href="https://github.com/ogunc/opensees-studio/releases/latest"><strong>Download</strong></a> ·
   <a href="#were-looking-for-collaborators">Get involved</a> ·
-  <a href="https://github.com/marcel1983/opensees-studio/issues/new/choose">Report a problem</a> ·
+  <a href="https://github.com/ogunc/opensees-studio/issues/new/choose">Report a problem</a> ·
   <a href="https://marcel1983.github.io/en/#guide">Step-by-step guide</a>
 </p>
 
@@ -719,7 +719,7 @@ of that history:
 ## Install (no Python needed)
 
 Prebuilt desktop bundles are attached to the
-[releases](https://github.com/marcel1983/opensees-studio/releases): download the
+[releases](https://github.com/ogunc/opensees-studio/releases): download the
 archive for your system, unpack it anywhere and run `OpenSeesStudio` (or
 `OpenSeesStudio.exe`; on macOS the zip unpacks to `OpenSeesStudio.app`). The bundle carries its own Python, Qt and VTK. The
 OpenSees solver has its own license and is not inside it: install it once from
@@ -769,17 +769,15 @@ traps in it.
 
 ## Install (development)
 
-This repository is the development lane of OpenSees Studio: new features land
-here first, are tested in the releases published here, and are then merged into
-the main repository, [ogunc/opensees-studio](https://github.com/ogunc/opensees-studio),
-which is open to everyone. On Windows use
+OpenSees Studio is developed in this repository; much of the current code was
+built in [marcel1983/opensees-studio](https://github.com/marcel1983/opensees-studio) and merged here. On Windows use
 Python 3.12: the OpenSeesPy 3.8.0.0 wheel loads on no other version, and
 Options → Solver says so when the application runs on another one.
 
 **Desktop GUI** (includes Qt, PyVista, pyqtgraph, imageio):
 
 ```bash
-git clone https://github.com/marcel1983/opensees-studio.git
+git clone https://github.com/ogunc/opensees-studio.git
 cd opensees-studio
 
 python -m venv .venv
@@ -1213,7 +1211,7 @@ say hi:
 
 Open issues, bug reports, and reproducible test cases are just as
 valuable as code, and none of them needs programming. The
-[issue templates](https://github.com/marcel1983/opensees-studio/issues/new/choose)
+[issue templates](https://github.com/ogunc/opensees-studio/issues/new/choose)
 (in English and Spanish) cover each one:
 
 - **Validation case**: an example with a known answer (a textbook, a paper, a
