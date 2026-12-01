@@ -40,6 +40,13 @@ EXAMPLES = Path(__file__).resolve().parents[2] / "examples"
 #: Windows with their own tests, or that start a render window or a process.
 SKIPPED = {"MainWindow", "ModelCanvas", "StartupSplash", "ViewWindow"}
 
+#: What the probe cannot make up: each needs the results of an analysis.
+NEEDS_RESULTS = {
+    "ElementDiagramWindow": "an ElementDiagramBundle, the forces of a solved case",
+    "ExportAnimationDialog": "TransientShapes, the deformed shapes of a transient run",
+    "InfluenceLineDialog": "InfluenceLineResults, a solved influence line case",
+}
+
 
 def sample_project() -> Any:
     from opensees_studio.services.persistence import load_project
@@ -102,6 +109,52 @@ def _arguments(project: Any) -> dict[str, Any]:
     }
 
 
+def _class_arguments(project: Any) -> dict[str, dict[str, Any]]:
+    """Values for the parameters whose name means something else in another class."""
+    from opensees_studio.core.model_tables import joint_table
+    from opensees_studio.core.object_info import node_info
+    from opensees_studio.core.units import UnitSystem
+    from opensees_studio.core.view_settings import ViewSettings
+    from opensees_studio.services.engines import SolverSettings
+    from opensees_studio.services.ifc_import import IfcInventory
+    from opensees_studio.services.report import report_sections
+    from opensees_studio.viewmodels import AnalysisRunner
+    from opensees_studio.viewmodels.ground_motion_catalog_vm import (
+        GroundMotionCatalogViewModel,
+    )
+    from opensees_studio.views.start_page import RecentFiles
+
+    named = [(p.id, p.name or f"Pattern {p.id}") for p in project.load_patterns]
+    runner = AnalysisRunner()
+    return {
+        "CombinationsPage": {"preview": lambda: None},
+        "ExtrudeDialog": {
+            "sections": [(s.id, s.name or f"Section {s.id}") for s in project.sections]
+        },
+        "GenerateExcitationDialog": {"catalog": GroundMotionCatalogViewModel(project, EXAMPLES)},
+        "IfcImportDialog": {
+            "inventory": IfcInventory(
+                path=EXAMPLES / "model.ifc",
+                schema="IFC4",
+                length_unit="m",
+                force_unit="N",
+                suggested_units=UnitSystem.SI_M_N,
+            )
+        },
+        "LoadDisplayDialog": {"view_settings": ViewSettings()},
+        "LoadTargetBox": {"patterns": named},
+        "ObjectInfoDialog": {"info": node_info(project, project.nodes[0].id)},
+        "ReportOptionsDialog": {"sections": report_sections(project)},
+        "RunAnalysisDialog": {"runner": runner},
+        "RunStatusWidget": {"runner": runner},
+        "SolverSettingsDialog": {"settings": SolverSettings()},
+        "SpreadsheetTable": {"table": joint_table(project)},
+        "StartPage": {"recent": RecentFiles()},
+        "SupportSpringDialog": {"kind": "area"},
+        "ViewColorsDialog": {"settings": ViewSettings()},
+    }
+
+
 def _call_arguments(cls: type, known: dict[str, Any]) -> dict[str, Any]:
     kwargs = {}
     for name, parameter in list(inspect.signature(cls.__init__).parameters.items())[1:]:
@@ -135,12 +188,15 @@ def _widget_classes() -> Iterator[type[QWidget]]:
 
 def build_every_widget() -> tuple[list[QWidget], list[tuple[str, str]]]:
     """What could be built, and ``(class, why)`` for what could not."""
-    known = _arguments(sample_project())
+    project = sample_project()
+    known = _arguments(project)
+    by_class = _class_arguments(project)
     built: list[QWidget] = []
     failed: list[tuple[str, str]] = []
     for cls in _widget_classes():
         try:
-            built.append(cls(**_call_arguments(cls, known)))
+            arguments = {**known, **by_class.get(cls.__name__, {})}
+            built.append(cls(**_call_arguments(cls, arguments)))
         except Exception as error:  # an argument the sample cannot make up
             failed.append((cls.__name__, f"{type(error).__name__}: {error}"))
     return built, failed

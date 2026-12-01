@@ -426,6 +426,11 @@ class ModelRenderer:
         self._screen_actors: list[Any] = []
         #: Legend rows of the loads the last build drew (``_build_loads``).
         self._load_legend_entries: list[list[str]] = []
+        #: ``(pattern id, name, colour or None)`` of every pattern the key offers,
+        #: hidden or not (``_build_loads``); None: the arrows take the kind colours.
+        self._load_key_rows: list[tuple[int, str, str | None]] = []
+        #: Asked on every build: the load patterns not to draw (the pattern key).
+        self.hidden_load_patterns: Callable[[], frozenset[int]] = frozenset
         #: Color By key rows ``(label, colour)`` of the last build (``_build_color_key``).
         self._color_key_entries: list[tuple[str, str]] = []
         #: Told after every build: the viewport draws the rows above as corner text.
@@ -465,6 +470,17 @@ class ModelRenderer:
         """``(pattern, colour)`` of the loads drawn; one row when a single pattern was chosen."""
         shown = self._project is not None and self._settings.show_loads
         return [(row[0], row[1]) for row in self._load_legend_entries] if shown else []
+
+    @property
+    def load_key_rows(self) -> list[tuple[int, str, str | None]]:
+        """``(id, name, colour)`` of the patterns the key offers, hidden ones included."""
+        shown = self._project is not None and self._settings.show_loads
+        return list(self._load_key_rows) if shown else []
+
+    def refresh_loads(self) -> None:
+        """Draw again after the hidden patterns changed."""
+        if self._source_project is not None:
+            self.render(self._source_project)
 
     @property
     def color_key(self) -> list[tuple[str, str]]:
@@ -1820,16 +1836,22 @@ class ModelRenderer:
         against the largest force, loads per length against the largest one.
         """
         self._load_legend_entries = []
+        self._load_key_rows = []
         self._load_values_actor = None
         if not project.load_patterns or self._node_original_points is None:
             return
         settings = self._settings
         plain = [p for p in project.load_patterns if isinstance(p, PlainLoadPattern)]
-        patterns = shown_patterns(plain, settings.load_pattern_id)
-        if not patterns:
-            return
-        by_pattern = len(patterns) > 1
+        offered = shown_patterns(plain, settings.load_pattern_id)
+        # The colours follow what is offered, not what is ticked: hiding one
+        # pattern leaves the others in their colours.
+        by_pattern = len(offered) > 1
         palette = pattern_colors(plain)
+        hidden = self.hidden_load_patterns()
+        patterns = [p for p in offered if p.id not in hidden]
+        if not patterns:
+            self._load_key_rows = self._key_rows(offered, palette, set(), hidden, by_pattern)
+            return
         units = UnitConverter.of(project.meta)
         scale = self._screen_size(settings.load_size_percent, minimum=1e-9)
         gap = 0.25 * scale
@@ -2155,6 +2177,27 @@ class ModelRenderer:
             self._add_screen_actor(actor)
             self._load_values_actor = actor
         self._load_legend_entries = self._load_legend(patterns, palette, drawn, by_pattern)
+        self._load_key_rows = self._key_rows(offered, palette, set(drawn), hidden, by_pattern)
+
+    def _key_rows(
+        self,
+        offered: list[Any],
+        palette: dict[int, str],
+        drawn: set[int],
+        hidden: frozenset[int],
+        by_pattern: bool,
+    ) -> list[tuple[int, str, str | None]]:
+        """The pattern key: the patterns drawn and the ones hidden, in project order.
+
+        A project with a single pattern and no choice made has no key, as before.
+        """
+        if not by_pattern and self._settings.load_pattern_id is None:
+            return []
+        return [
+            (p.id, p.name or f"Pattern {p.id}", palette[p.id] if by_pattern else None)
+            for p in offered
+            if p.id in drawn or p.id in hidden
+        ]
 
     @staticmethod
     def _signed_along(value: np.ndarray, reference: np.ndarray) -> float:
@@ -2497,6 +2540,7 @@ class ModelRenderer:
         self._clear_label_actors()
         self._color_key_entries = []
         self._load_legend_entries = []
+        self._load_key_rows = []
         for a in (self._node_actor, self._frame_actor, self._surface_actor):
             if a is not None:
                 with contextlib.suppress(Exception):

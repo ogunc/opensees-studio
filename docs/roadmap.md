@@ -10,7 +10,18 @@ Status legend: ✅ done · 🟡 partial · ⬜ planned · ✂️ deferred / out-
 ## Phase 0 — Scaffolding ✅
 - ✅ Repo, license, `.gitignore`, `pyproject.toml`
 - ✅ Pre-commit + ruff + mypy
-- ✅ GitHub Actions CI (Linux/Mac/Win × Py 3.12)
+- 🟡 GitHub Actions CI (Linux/Mac/Win × Py 3.12). State on main at run 46680835288
+  (c9f32b5e, PR 41), from the last six main runs: lint, headless and every `test`
+  entry are green except `test (macos-latest)`, red since PR 37 (run 46369737652) on
+  `test_warehouse_stiffeners_run.py::...[truss-double-x]`, the warehouse truss box
+  below. `gui (ubuntu-latest)` is red since PR 40 (run 46662640383): a segmentation
+  fault at about 15 percent in `test_child_process_runner.py`, fixed in slice 4.
+  `gui (windows-latest)` is red since PR 40: an access violation with the same render
+  stack in `test_selection_and_measure_views.py` on PR 40, then
+  `test_ribbon_layout.py::test_home_fits_a_wide_window_without_scrolling[100]` (scroll
+  226) on PR 41. `gui (macos-latest)` is red since PR 41: six
+  `test_ribbon_layout.py::test_the_tabs_start_at_the_left_edge...` (first tab at 66 to
+  134 px). The `test (macos-latest)` entry of PR 40 was cancelled (no runner acquired).
 - ✅ `python -m opensees_studio` opens a `MainWindow` with PyVista 3D
   viewport, model-tree dock, property dock, console dock, working-plane
   toolbar, and a full menu bar (File / Edit / Define / Assign /
@@ -716,6 +727,13 @@ Status legend: ✅ done · 🟡 partial · ⬜ planned · ✂️ deferred / out-
 - ⬜ IFC import picks units from length alone (kN-m model returns as N-m).
 - ⬜ Six GUI mouse-position tests fail at 125 percent display scaling.
 - ⬜ Warehouse example: the ridge truss bottom chord at z = 4.8 is nearly free sideways; this is why the macOS job is red since PR 37 (model needs bracing or the test a different check; test from 29ea4a0, drift 0.454 in LIVE against the 0.2 limit, 0.129 on Windows).
+- ✅ Linux GUI suite segfault (slice 4): a closed window left its render window to Qt's deferred delete, which ran inside the next test and crashed the next canvas's first render. `ModelCanvas.release` finalizes it when the window closes.
+- ✅ Load pattern key is a small dropdown in the top-left corner, with a show/hide box per pattern, All and None, remembered per project for the session (slice 4).
+- ✅ Project panel Edit button opens the editor of its category (slice 4).
+- ✅ English guard builds 201 of 204 widget classes; the three left need analysis results (slice 4).
+- ⬜ OPEN: Windows visual check of the pattern dropdown at 125 percent by the owner.
+- ⬜ Windows GUI job: `test_home_fits_a_wide_window_without_scrolling[100]` finds the Home page 226 px too wide at 1270 px (Segoe UI 9 pt; the test skips on the Linux container, whose font is wider). Needs a Windows run to see which groups grew.
+- ⬜ macOS GUI job: the ribbon's first tab starts 66 px (900 px window) to 134 px (1270 px) from the left edge; the offset grows with the width, so the macOS style probably centres the tab bar. Needs a left-aligned tab bar and a macOS run to confirm.
 - ⬜ A canvas created right after another window closes can lose its gradient, text and overlays until the old window is collected (seen in tests only; diagnose).
 - ⬜ Remaining canvas text not yet in the new overlay style: force and contour colour bars, diagram extreme values, design ratio labels, node, element, grid, load value and triad labels.
 - ✅ The icon source moved from branding/ in the repo root to docs/branding/.

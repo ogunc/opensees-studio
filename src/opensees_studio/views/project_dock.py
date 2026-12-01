@@ -47,6 +47,17 @@ CATEGORIES: tuple[tuple[str, str, str], ...] = (
     ("connections", "Connections", "connections"),
 )
 
+#: Category → the window's command that edits it; joints and elements are
+#: selected instead, so Properties shows them.
+EDIT_COMMANDS: dict[str, str] = {
+    "materials": "_act_material_library",
+    "sections": "_act_section_library",
+    "patterns": "_act_table_editing",  # a pattern's loads are its table rows
+    "analyses": "_act_case_manager",
+    "combinations": "_act_load_combinations",
+    "connections": "_act_joint_connections",
+}
+
 
 def _name(entity: Any) -> str:
     return str(getattr(entity, "name", "") or "")
@@ -120,7 +131,7 @@ class ProjectDock(QWidget):
 
         buttons = QHBoxLayout()
         for label, slot in (
-            (tr("Edit"), self.editRequested.emit),
+            (tr("Edit"), self._emit_edit),
             (tr("Delete"), self._emit_delete),
             (tr("Table"), self._emit_table),
         ):
@@ -240,6 +251,10 @@ class ProjectDock(QWidget):
             return 0
         item = self._rows.item(rows[0].row(), 0)
         return int(item.text()) if item is not None else 0
+
+    def _emit_edit(self) -> None:
+        """Edit: the category on screen and the selected row's id (0: no row selected)."""
+        self.editRequested.emit(self._category, self._selected_entity_id())
 
     def _emit_delete(self) -> None:
         self.deleteRequested.emit()

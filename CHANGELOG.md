@@ -23,8 +23,25 @@ refused instead of silently downgraded).
   instead of Python's), the splash, the About box and the packaged builds (`.ico`,
   `.icns`, AppImage) carry the new logo, and it replaces the old one in the README.
   `python tools/make_icons.py` regenerates every file from `docs/branding/LOGO.jpeg`.
+- **The load pattern key is a small dropdown.** The top-left corner of the canvas reads
+  `Patterns (3)` on one short line. Click it for the list of the patterns drawn, each
+  with the colour of its arrows and a box that shows or hides its loads, with All and
+  None at the top; a click outside or Escape closes it, and the canvas around it keeps
+  its mouse wheel and drags. Hidden patterns are remembered per project for the
+  session, and the others keep their colours.
 
 ### Fixed
+
+- **Closing a window no longer leaves its 3D view to be destroyed later.** A closed
+  main window or View window left its render window to Qt's deferred delete, which
+  could run while another viewport was drawing and end the application with a
+  segmentation fault. It is the crash of the Linux GUI test job. The render window is
+  now released when the window closes.
+- **The Project panel's Edit button works.** It did nothing (an error in the log). It
+  now selects the joint or element of the row, so Properties shows it, and for the
+  other categories opens their editor: Material Library, Section Library, Interactive
+  Table Editing for load patterns, Analyze > Cases, Load Combinations and Connections
+  by Joint.
 
 - **The ribbon has the first row to itself.** The View toolbar shared its row and
   pushed the ribbon to the right half of the window, at any display scaling; only a
@@ -39,10 +56,10 @@ refused instead of silently downgraded).
   member window, deformed span curves, Steel Frame Check and Concrete Design were
   affected, for members with span loads. Results of earlier versions for such members
   must be recomputed (details under Results changed).
-- **The load pattern text on the canvas is a small corner label.** One line in the
-  interface font, the same size at any zoom, model size and display scaling:
-  `Pattern: <name>`, or `Case: <name>` while results are on screen. The case caption
-  and the Color By key share it. View > Visibility > Show Case Label hides it, and the
+- **The case name on the canvas is a small corner label.** One line in the interface
+  font, the same size at any zoom, model size and display scaling: `Case: <name>`
+  while results are on screen (otherwise the load pattern key shows there). The Color
+  By key shares its style. View > Visibility > Show Case Label hides both, and the
   choice is remembered.
 - **Every solved case stays selectable after Run All.** The Case list and Show Results
   Of left out modal, transient, pushover and influence line cases. Choosing a case now

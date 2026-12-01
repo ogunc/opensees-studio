@@ -121,7 +121,7 @@ from opensees_studio.views.docks import (
 )
 from opensees_studio.views.help_window import HelpController
 from opensees_studio.views.i18n import stored_language, tr
-from opensees_studio.views.project_dock import ProjectDock
+from opensees_studio.views.project_dock import EDIT_COMMANDS, ProjectDock
 from opensees_studio.views.ribbon import RibbonBar, build_ribbon_tabs
 from opensees_studio.views.ribbon.icons import apply_command_icons
 from opensees_studio.views.run_status import RunStatusWidget
@@ -436,6 +436,7 @@ class MainWindow(QMainWindow):
     # ── construction ─────────────────────────────────────────────────
     def _build_central_canvas(self) -> None:
         self._main_canvas = ModelCanvas(self)
+        self._main_canvas.project_key = self._project_key
         #: The viewport the menus and the tools act on. It starts as the main
         #: one and follows focus to a secondary ViewWindow when one is active.
         self._active_canvas: ModelCanvas = self._main_canvas
@@ -1532,17 +1533,14 @@ class MainWindow(QMainWindow):
         self._project_dock.set_project(self._vm.project)
 
     def _on_project_edit(self, category: str, entity_id: int) -> None:
-        """Edit: select the row's entity and show it in Properties."""
-        if category == "nodes":
-            self._canvas.selection.set_selection({entity_id}, set())
-        elif category == "elements":
-            self._canvas.selection.set_selection(set(), {entity_id})
-        else:
-            self._log(f"Edit: {category} #{entity_id}")
-            return
+        """Edit: select a joint or element (Properties shows it), else open the category's editor."""
+        if category in ("nodes", "elements"):
+            if entity_id > 0:
+                ids = ({entity_id}, set()) if category == "nodes" else (set(), {entity_id})
+                self._canvas.selection.set_selection(*ids)
+        elif category in EDIT_COMMANDS:
+            getattr(self, EDIT_COMMANDS[category]).trigger()
         self._log(f"Edit: {category} #{entity_id}")
-
-        self.statusBar().showMessage(tr("Ready"))
 
     def _wire(self) -> None:
         # File and every other declared command (views/actions).
@@ -1701,6 +1699,7 @@ class MainWindow(QMainWindow):
             window.close()
         self._view_windows.clear()
         super().closeEvent(event)
+        self._main_canvas.release()
 
     def changeEvent(self, event: QEvent) -> None:
         """Give the menus back to the main canvas when this window is activated."""
@@ -1826,6 +1825,7 @@ class MainWindow(QMainWindow):
     def _on_new_view_window(self) -> None:
         """Open another viewport on the same project, in its own window."""
         window = ViewWindow(self._main_canvas.selection, self._active_canvas.view_settings, self)
+        window.canvas.project_key = self._project_key
         window.activated.connect(self._on_view_window_activated)
         window.closed.connect(self._on_view_window_closed)
         # The right-click menu is the main window's, so every viewport gets the
@@ -1858,6 +1858,10 @@ class MainWindow(QMainWindow):
         self._act_close_view.setEnabled(True)
         self.visibility.sync_actions()
         self._refresh_action_enablement()
+
+    def _project_key(self) -> str:
+        """Names the project for the pattern key's memory: its file, else the open one."""
+        return str(self._vm.path or f"unsaved:{id(self._vm.project)}")
 
     def _on_view_window_closed(self, window: object) -> None:
         """Forget a closed window and hand the menus back to the main canvas."""

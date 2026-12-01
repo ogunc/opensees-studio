@@ -87,3 +87,4 @@ class ViewWindow(QMainWindow):
     def closeEvent(self, event: QCloseEvent) -> None:
         self.closed.emit(self)
         super().closeEvent(event)
+        self.canvas.release()
