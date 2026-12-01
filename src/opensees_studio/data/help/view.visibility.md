@@ -18,10 +18,15 @@ with more than one action shows one staggered dot per action. It is separate
 from **Frame Assignments**, which draws the rigid end-offset bars.
 
 **Show Case Label** is the one line in the top left corner of every viewport:
-`Case: <name>` while results are on screen, otherwise `Pattern: <name>`, or
-`Patterns:` followed by each pattern in the colour of its arrows. It keeps the
-size of the interface text at any zoom, a long name ends in an ellipsis, and the
-choice is remembered for every project.
+`Case: <name>` while results are on screen, otherwise the load pattern key, a
+small **Patterns (n)** button. Click it for the list of the patterns drawn, each
+with the colour of its arrows and a box that shows or hides its loads, and
+**All** and **None** at the top; a click outside the list or Escape closes it.
+While some are hidden the button reads **Patterns (shown/n)**. What is hidden is
+kept for each project until the application closes, and it is not saved in the
+file. The label keeps the size of the interface text at any zoom, a long name
+ends in an ellipsis, and the choice of Show Case Label is remembered for every
+project.
 
 - **Hide Selected** (Ctrl+H) hides what is selected now, adding it to what is
   already hidden.

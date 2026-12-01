@@ -28,10 +28,15 @@ from opensees_studio.core.selection import box_selection, line_selection
 from opensees_studio.core.view_settings import ViewSettings
 from opensees_studio.views.canvas3d.corner_overlay import CornerOverlay, Run, case_label_enabled
 from opensees_studio.views.canvas3d.model_renderer import ModelRenderer
+from opensees_studio.views.canvas3d.pattern_key import (
+    PatternEntry,
+    PatternKey,
+    hidden_patterns,
+    remember_hidden,
+)
 from opensees_studio.views.canvas3d.selection import SelectionState
 from opensees_studio.views.canvas3d.snapping import FrameSnap, SnapMode, frame_snap_candidates
 from opensees_studio.views.canvas3d.style import RenderStyle
-from opensees_studio.views.i18n import tr
 
 _PICK_DEBUG = os.environ.get("OSS_PICK_DEBUG") == "1"
 
@@ -213,9 +218,15 @@ class ModelCanvas(QtInteractor):
         self.setMouseTracking(True)
 
         self._build_scene_furniture()
-        #: Top-left label: the case on screen, else the load pattern drawn.
+        #: Top-left label: the case on screen; without one, the load pattern key.
         self._case_label = CornerOverlay(self, "top-left")
-        self._case_label.set_on(case_label_enabled())
+        self._case_label_on = case_label_enabled()
+        self._case_label.set_on(self._case_label_on)
+        #: Which project the hidden load patterns are remembered for (the window sets it).
+        self.project_key: Callable[[], str] = str
+        self._pattern_key = PatternKey(self)
+        self._pattern_key.hiddenChanged.connect(self._on_hidden_patterns)
+        self._renderer.hidden_load_patterns = lambda: hidden_patterns(self.project_key())
         #: Top-right key of View → Color By.
         self._color_key = CornerOverlay(self, "top-right")
         #: Bottom-left line of an exported video's frames (scale and time).
@@ -1382,8 +1393,15 @@ class ModelCanvas(QtInteractor):
 
     def set_case_label_visible(self, on: bool) -> None:
         """View → Show Case Label: the case or load pattern in the top-left corner."""
+        self._case_label_on = on
         self._case_label.set_on(on)
         self._update_overlays()
+        self.render()
+
+    def _on_hidden_patterns(self, hidden: frozenset[int]) -> None:
+        """A box of the pattern key changed: remember it and draw the loads again."""
+        remember_hidden(self.project_key(), hidden)
+        self._renderer.refresh_loads()
         self.render()
 
     def set_frame_note(self, text: str | None) -> None:
@@ -1397,19 +1415,16 @@ class ModelCanvas(QtInteractor):
         lines = self._case_label.lines
         return lines[0] if lines else ""
 
-    def _case_label_line(self) -> list[Run]:
-        """The case on screen, or the load patterns drawn (each in its arrows' colour)."""
-        if self._result_caption:
-            return [Run(self._result_caption)]
-        patterns = self._renderer.load_key
-        if len(patterns) == 1:
-            return [Run(tr("Pattern: {name}").format(name=patterns[0][0]), patterns[0][1])]
-        runs = [Run(("   " if k else "") + name, color) for k, (name, color) in enumerate(patterns)]
-        return [Run(tr("Patterns:") + " "), *runs] if runs else []
-
     def _update_overlays(self) -> None:
         """Redraw the corner texts for this viewport's size, scaling and style."""
-        self._case_label.set_lines([self._case_label_line()])
+        self._case_label.set_lines([[Run(self._result_caption)]] if self._result_caption else [])
+        hidden = hidden_patterns(self.project_key())
+        rows = [PatternEntry(i, n, c, i in hidden) for i, n, c in self._renderer.load_key_rows]
+        self._pattern_key.set_entries(rows, self._style)
+        self._pattern_key.setVisible(
+            bool(rows) and self._case_label_on and not self._result_caption
+        )
+        self._pattern_key.place()
         self._color_key.set_lines([[Run(name, color)] for name, color in self._renderer.color_key])
         dpr = float(self.devicePixelRatioF())
         for overlay in (self._case_label, self._color_key, self._frame_note):

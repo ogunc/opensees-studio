@@ -85,6 +85,7 @@ def test_the_label_keeps_its_height_at_any_zoom_and_model_size(canvas) -> None: 
     heights = []
     for size in (1.0, 500.0):
         canvas._renderer.render(_project(size, "DEAD", "LIVE"))
+        canvas.set_result_label("Case: DEAD")
         canvas.reset_camera()
         for factor in (1.0, 4.0):
             canvas.camera.Zoom(factor)
@@ -100,27 +101,31 @@ def test_the_label_keeps_its_height_at_any_zoom_and_model_size(canvas) -> None: 
 
 def test_it_stays_in_the_top_left_corner(canvas) -> None:  # type: ignore[no-untyped-def]
     canvas._renderer.render(_project(5.0, "DEAD", "LIVE"))
+    canvas.set_result_label("Case: DEAD")
     width, height = canvas._case_label.size
     dpr = canvas.devicePixelRatioF()
     assert MARGIN * dpr + height < canvas.height() * dpr / 4
     assert MARGIN * dpr + width < canvas.width() * dpr / 2
 
 
-def test_it_names_the_patterns_drawn_and_then_the_case(canvas) -> None:  # type: ignore[no-untyped-def]
+def test_it_offers_the_patterns_drawn_and_then_names_the_case(canvas) -> None:  # type: ignore[no-untyped-def]
+    key = canvas._pattern_key
     canvas._renderer.render(_project(5.0, "DEAD", "LIVE"))
-    assert canvas.case_label_text.split() == ["Patterns:", "DEAD", "LIVE"]
+    assert [e.name for e in key.entries] == ["DEAD", "LIVE"]
+    assert key.isVisible() and not canvas._case_label.visible
 
     canvas.set_view_settings(canvas.view_settings.with_changes(load_pattern_id=2))
-    assert canvas.case_label_text == "Pattern: LIVE"
+    assert [e.name for e in key.entries] == ["LIVE"]
 
     canvas.set_result_label("Case: 1.2D + 1.6L")
     assert canvas._case_label.shown == ["Case: 1.2D + 1.6L"]
+    assert not key.isVisible()
 
     canvas.set_result_label(None)
-    assert canvas.case_label_text == "Pattern: LIVE"
+    assert key.isVisible() and not canvas._case_label.visible
 
     canvas.set_view_settings(canvas.view_settings.with_changes(show_loads=False))
-    assert not canvas._case_label.visible
+    assert not canvas._case_label.visible and not key.isVisible()
 
 
 def test_a_long_name_is_elided_on_one_line(canvas) -> None:  # type: ignore[no-untyped-def]
@@ -143,6 +148,7 @@ def test_eliding_keeps_the_runs_that_fit(qtbot) -> None:  # type: ignore[no-unty
 
 def test_a_dark_canvas_takes_light_text_on_dark_paper(canvas) -> None:  # type: ignore[no-untyped-def]
     canvas._renderer.render(_project(5.0, "DEAD", "LIVE"))
+    canvas.set_result_label("Case: DEAD")
     light = canvas._case_label._actor
     canvas.apply_style(RenderStyle(background_top="#1b2027", background_bottom="#0f1216"))
     assert canvas._case_label.visible and canvas._case_label._actor is not light

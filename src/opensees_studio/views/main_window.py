@@ -436,6 +436,7 @@ class MainWindow(QMainWindow):
     # ── construction ─────────────────────────────────────────────────
     def _build_central_canvas(self) -> None:
         self._main_canvas = ModelCanvas(self)
+        self._main_canvas.project_key = self._project_key
         #: The viewport the menus and the tools act on. It starts as the main
         #: one and follows focus to a secondary ViewWindow when one is active.
         self._active_canvas: ModelCanvas = self._main_canvas
@@ -1827,6 +1828,7 @@ class MainWindow(QMainWindow):
     def _on_new_view_window(self) -> None:
         """Open another viewport on the same project, in its own window."""
         window = ViewWindow(self._main_canvas.selection, self._active_canvas.view_settings, self)
+        window.canvas.project_key = self._project_key
         window.activated.connect(self._on_view_window_activated)
         window.closed.connect(self._on_view_window_closed)
         # The right-click menu is the main window's, so every viewport gets the
@@ -1859,6 +1861,10 @@ class MainWindow(QMainWindow):
         self._act_close_view.setEnabled(True)
         self.visibility.sync_actions()
         self._refresh_action_enablement()
+
+    def _project_key(self) -> str:
+        """Names the project for the pattern key's memory: its file, else the open one."""
+        return str(self._vm.path or f"unsaved:{id(self._vm.project)}")
 
     def _on_view_window_closed(self, window: object) -> None:
         """Forget a closed window and hand the menus back to the main canvas."""
