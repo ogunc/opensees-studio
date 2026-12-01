@@ -71,6 +71,7 @@ from opensees_studio.viewmodels.stability_checker import StabilityChecker
 from opensees_studio.views import window_layout
 from opensees_studio.views.actions import ALL_ACTIONS, ActionState
 from opensees_studio.views.actions.registry import ActionRegistry
+from opensees_studio.views.app_icon import application_icon
 from opensees_studio.views.canvas3d import ModelCanvas, SnapMode
 from opensees_studio.views.canvas3d.corner_overlay import case_label_enabled
 from opensees_studio.views.canvas3d.design_ratio_renderer import DesignRatioRenderer
@@ -2306,13 +2307,15 @@ class MainWindow(QMainWindow):
         dialog.activateWindow()
 
     def _on_about(self) -> None:
-        QMessageBox.about(
-            self,
-            "About OpenSees Studio",
+        box = QMessageBox(self)
+        box.setWindowTitle("About OpenSees Studio")
+        box.setIconPixmap(application_icon().pixmap(96, 96))
+        box.setText(
             f"<h3>OpenSees Studio {__version__}</h3>"
             "<p>A modern desktop GUI for OpenSeesPy.</p>"
-            "<p>GNU Affero General Public License v3.0 — see LICENSE.</p>",
+            "<p>GNU Affero General Public License v3.0 (see LICENSE).</p>"
         )
+        box.exec()
 
     def _log_solver_status(self) -> None:
         if self._solver.available:

@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/logo.svg" alt="OpenSees Studio" width="640">
+  <img src="docs/branding/logo.png" alt="OpenSees Studio" width="160">
 </p>
 
 <p align="center">

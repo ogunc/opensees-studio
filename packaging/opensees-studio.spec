@@ -66,8 +66,11 @@ for package in ("ifcopenshell", "Pynite"):
 # opens the picker and fails on a missing CSV.
 datas += [
     (str(SRC / "opensees_studio" / "data" / name), "opensees_studio/data")
-    for name in ("aisc_v16.csv", "README.md", "LICENSE-steelpy.txt", "logo.svg")
+    for name in ("aisc_v16.csv", "README.md", "LICENSE-steelpy.txt")
 ]
+# The application icon and the splash's logo.
+BRANDING = SRC / "opensees_studio" / "data" / "branding"
+datas += [(str(BRANDING / "*.png"), "opensees_studio/data/branding")]
 # The translations: the interface (Options → Language) and the reports.
 datas += [(str(SRC / "opensees_studio" / "data" / "i18n" / "*.json"), "opensees_studio/data/i18n")]
 # The help pages (F1, Help → Contents): one Markdown file per topic.
@@ -196,9 +199,8 @@ exe = EXE(  # noqa: F821
     target_arch=None,
     codesign_identity=None,
     entitlements_file=None,
-    # The roadmap still owes a native .ico; macOS gets its .icns from the
-    # BUNDLE below.
-    icon=None,
+    # Windows: the executable carries the icon; macOS takes it from the BUNDLE below.
+    icon=str(BRANDING / "icon.ico") if sys.platform == "win32" else None,
 )
 
 coll = COLLECT(  # noqa: F821
@@ -214,13 +216,10 @@ coll = COLLECT(  # noqa: F821
 # On macOS the folder is wrapped in OpenSeesStudio.app, so a double click in
 # Finder starts the GUI as an application instead of opening Terminal to run a
 # bare executable. COLLECT still writes dist/OpenSeesStudio; the .app is what
-# is zipped and shipped. build.py renders the Linux SVG icon into
-# build/macos/OpenSeesStudio.icns first (Qt + iconutil); without it the .app
-# gets the generic icon.
+# is zipped and shipped.
 if sys.platform == "darwin":
     import os
 
-    _icns = ROOT / "build" / "macos" / f"{APP_NAME}.icns"
     _version = os.environ.get("OPENSEES_STUDIO_RELEASE_VERSION", "").strip().removeprefix("v")
     if not _version:
         sys.path.insert(0, str(SRC))
@@ -228,7 +227,7 @@ if sys.platform == "darwin":
     app = BUNDLE(  # noqa: F821
         coll,
         name=f"{APP_NAME}.app",
-        icon=str(_icns) if _icns.is_file() else None,
+        icon=str(BRANDING / "icon.icns"),
         bundle_identifier="io.github.marcel1983.opensees-studio",
         version=_version,
         info_plist={
