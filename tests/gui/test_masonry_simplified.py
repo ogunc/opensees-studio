@@ -124,3 +124,29 @@ def test_ok_keeps_the_data_in_one_undo_step(qtbot, monkeypatch) -> None:  # type
     assert project.masonry_check == SimplifiedCheckSettings(vm_mpa=0.3)
     vm.undo_stack.undo()
     assert project.masonry_check is None
+
+
+@pytest.mark.gui
+def test_the_dialog_proposes_horizontal_reinforcement(qtbot) -> None:  # type: ignore[no-untyped-def]
+    vm = _vm()
+    assert vm.project is not None
+    dlg = SimplifiedCheckDialog(vm.project)
+    qtbot.addWidget(dlg)
+    dlg.manual_check.setChecked(True)
+    dlg.c_field.setValue(1.0)  # strong enough to fail every wall without bars
+    assert not dlg.fyh_field.isEnabled()
+    result = dlg.check()
+    assert result is not None and not result.reinforced
+    dlg.reinforce_check.setChecked(True)
+    assert dlg.fyh_field.isEnabled()
+    result = dlg.check()
+    assert result is not None and len(result.reinforced) == 4
+    column = dlg.walls_columns.index("Horizontal reinforcement")
+    item = dlg.walls.item(0, column)
+    assert item is not None and "Ø6.35 mm" in item.text()
+    assert dlg.settings().horizontal_reinforcement
+    # A bar thicker than the joint allows: said, and no bars proposed.
+    dlg.bar_field.setValue(12.0)
+    result = dlg.check()
+    assert result is not None and result.reinforcement_error is not None
+    assert not result.reinforced

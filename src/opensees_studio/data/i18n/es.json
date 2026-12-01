@@ -2673,5 +2673,22 @@
  "Reduced coefficient of the simplified method": "Coeficiente reducido del método simplificado",
  "RNC-07 Art. 31, Tabla 3: c_R by zone, soil, height and kind of piece; it already holds the reductions for ductility and overstrength.": "RNC-07 Art. 31, Tabla 3: c_R según zona, suelo, altura y tipo de pieza; ya incluye las reducciones por ductilidad y sobrerresistencia.",
  "Hollow pieces": "Piezas huecas",
- "Report saved: {path}": "Memoria guardada: {path}"
+ "Report saved: {path}": "Memoria guardada: {path}",
+ "Horizontal reinforcement": "Refuerzo horizontal",
+ "Propose horizontal reinforcement where the masonry falls short": "Proponer refuerzo horizontal donde la mampostería no alcanza",
+ "NTC-M 2023 12.4.3.3: the minimum bars in the joints (ph fyh ≥ 0.3 MPa, 6.5.3.3) add VsR = 0.1 FR AT with solid pieces or 0.05 FR AT with hollow ones.": "NTC-M 2023 12.4.3.3: las barras mínimas en las juntas (ph fyh ≥ 0.3 MPa, 6.5.3.3) suman VsR = 0.1 FR AT con piezas macizas o 0.05 FR AT con piezas huecas.",
+ "Corrugated bars or wires, at most 600 MPa (6.5.3.1.3).": "Barras o alambres corrugados, a lo sumo 600 MPa (6.5.3.1.3).",
+ "From 3.5 mm to three quarters of the joint (4.2.2.2).": "De 3.5 mm a tres cuartas partes de la junta (4.2.2.2).",
+ "Height of one course: the piece plus its joint.": "Altura de una hilada: la pieza más su junta.",
+ "Bar yield stress fyh": "Fluencia de las barras fyh",
+ "Bar diameter": "Diámetro de las barras",
+ "Course height": "Altura de hilada",
+ "Joint thickness": "Espesor de junta",
+ "course(s)": "hilada(s)",
+ "every": "cada",
+ "No horizontal reinforcement could be proposed: {error}": "No se pudo proponer refuerzo horizontal: {error}",
+ "The horizontal reinforcement is not enough in {walls}: make the wall thicker or longer, or the masonry better.": "El refuerzo horizontal no alcanza en {walls}: hay que aumentar el espesor o la longitud del muro, o la calidad de la mampostería.",
+ "fyh = {fyh} MPa: the NTC-M takes at most 600 MPa (6.5.3.1.3).": "fyh = {fyh} MPa: la NTC-M admite a lo sumo 600 MPa (6.5.3.1.3).",
+ "Bar of {d} mm: the diameter must be 3.5 mm to {largest} mm, three quarters of a {joint} mm joint (4.2.2.2).": "Barra de {d} mm: el diámetro debe estar entre 3.5 mm y {largest} mm, tres cuartas partes de una junta de {joint} mm (4.2.2.2).",
+ "No bars of {d} mm in the joints of a {t} mm wall reach ph fyh = 0.3 MPa within 5 % of the joint and 450 mm (6.5.3.2, 6.5.3.3).": "Ninguna combinación de barras de {d} mm en las juntas de un muro de {t} mm llega a ph fyh = 0.3 MPa sin pasar el 5 % de la junta y los 450 mm (6.5.3.2, 6.5.3.3)."
 }

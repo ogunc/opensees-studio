@@ -16,10 +16,11 @@ from __future__ import annotations
 import base64
 import contextlib
 import html as _html
-from collections.abc import Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 
 from opensees_studio import __version__
+from opensees_studio.core.masonry.joint_reinforcement import vsr_stress_mpa
 from opensees_studio.core.masonry.plan_svg import storey_plan_svg
 from opensees_studio.core.masonry.simplified import (
     SimplifiedCheck,
@@ -38,6 +39,43 @@ _ES = {
         "VmR = FR (0.5 v'm AT + 0.3 P) ≤ 1.5 FR v'm AT (12.4.3.2.1), P la carga "
         "vertical sin factorizar a media altura. No se cuenta el refuerzo horizontal (VsR)."
     ),
+    "method_vsr": (
+        "Método simplificado de la NTC-Mampostería 2023 (CDMX), 12.3.2.4, para "
+        "estructuras Tipo II (1.6.1). El cortante de cada entrepiso se reparte entre "
+        "los muros en proporción a su área efectiva AE = FAE·AT, con "
+        "FAE = (1.33 L/H)² ≤ 1 (12.3.2.4.2.a), y cada muro se revisa con "
+        "VR = VmR + VsR: VmR = FR (0.5 v'm AT + 0.3 P) ≤ 1.5 FR v'm AT (12.4.3.2.1), P la "
+        "carga vertical sin factorizar a media altura, y VsR el refuerzo horizontal en "
+        "juntas que se propone en los muros donde la mampostería sola no alcanza."
+    ),
+    "reinforcement": "Refuerzo horizontal propuesto",
+    "reinforcement_text": (
+        "La MP-001 no le asigna resistencia al refuerzo horizontal de un muro confinado "
+        "(8.1, 8.5), así que se sigue la NTC-M 2023, como el resto de la revisión. En "
+        "cada muro donde VmR no alcanza se colocan barras o alambres corrugados en las "
+        "juntas, continuos a lo largo del muro y anclados con dobleces a 90° dentro de "
+        "los castillos (4.2.6.2); no se aceptan escalerillas electrosoldadas (6.5.3.1.2). "
+        "Se propone la cuantía mínima, ph fyh ≥ 0.3 MPa (6.5.3.3.1), con separación de "
+        "seis hiladas y 450 mm a lo sumo (6.5.3.2.1) y a lo sumo el 5 % del área de la "
+        "junta (6.5.3.3.2). Su aporte es VsR = {k} FR AT (12.4.3.3.2.{eq}, piezas {pieces}): "
+        "con la f'm baja de la Tabla 12.2.3.1.2 una cuantía mayor que la mínima no suma "
+        "resistencia (comentario de 12.4.3.3)."
+    ),
+    "solid": "macizas",
+    "hollow": "huecas",
+    "fyh": "fyh de las barras de junta",
+    "bar": "Diámetro de las barras de junta",
+    "course": "Altura de hilada",
+    "joint": "Espesor de junta hj",
+    "every": "cada",
+    "courses": "hilada(s)",
+    "bars": "Barras en junta",
+    "ratio_before": "Relación sin refuerzo",
+    "ratio_after": "Relación con refuerzo",
+    "reinforced_none": "Ningún muro necesita refuerzo horizontal.",
+    "insufficient": "Muros donde el refuerzo horizontal no alcanza (hay que aumentar el "
+    "espesor, la longitud o la calidad de la mampostería): {walls}.",
+    "reinforcement_error": "No se pudo proponer refuerzo horizontal: {error}",
     "data": "Datos",
     "seismic": "Sismo",
     "storeys": "Entrepisos",
@@ -114,6 +152,15 @@ _ES = {
     },
 }
 
+#: The templates of ``joint_reinforcement.TEMPLATES`` in Spanish.
+_ERRORS_ES = {
+    "fyh": "fyh = {fyh} MPa: la NTC-M admite a lo sumo 600 MPa (6.5.3.1.3).",
+    "diameter": "Barra de {d} mm: el diámetro debe estar entre 3.5 mm y {largest} mm, tres "
+    "cuartas partes de una junta de {joint} mm (4.2.2.2).",
+    "minimum": "Ninguna combinación de barras de {d} mm en las juntas de un muro de {t} mm "
+    "llega a ph fyh = 0.3 MPa sin pasar el 5 % de la junta y los 450 mm (6.5.3.2, 6.5.3.3).",
+}
+
 _EN = {
     "title": "Quick check of masonry walls: simplified method (NTC-M 2023)",
     "method": (
@@ -124,6 +171,42 @@ _EN = {
         "VmR = FR (0.5 v'm AT + 0.3 P) ≤ 1.5 FR v'm AT (12.4.3.2.1), P the unfactored "
         "vertical load at mid-height. Horizontal reinforcement (VsR) is not counted."
     ),
+    "method_vsr": (
+        "Simplified method of the NTC-Mampostería 2023 (Mexico City), 12.3.2.4, for "
+        "Type II structures (1.6.1). The shear of each storey is shared among the "
+        "walls in proportion to their effective area AE = FAE·AT, with "
+        "FAE = (1.33 L/H)² ≤ 1 (12.3.2.4.2.a), and each wall is checked with "
+        "VR = VmR + VsR: VmR = FR (0.5 v'm AT + 0.3 P) ≤ 1.5 FR v'm AT (12.4.3.2.1), P the "
+        "unfactored vertical load at mid-height, and VsR the joint reinforcement proposed "
+        "for the walls whose masonry alone falls short."
+    ),
+    "reinforcement": "Proposed horizontal reinforcement",
+    "reinforcement_text": (
+        "MP-001 gives the horizontal reinforcement of a confined wall no strength (8.1, "
+        "8.5), so the NTC-M 2023 is followed, as in the rest of the check. Every wall "
+        "whose VmR falls short gets corrugated bars or wires in its joints, continuous "
+        "along the wall and anchored with 90° hooks inside the castillos (4.2.6.2); welded "
+        "ladders are not accepted (6.5.3.1.2). The minimum is proposed, ph fyh ≥ 0.3 MPa "
+        "(6.5.3.3.1), at most six courses and 450 mm apart (6.5.3.2.1) and at most 5 % of "
+        "the joint (6.5.3.3.2). It adds VsR = {k} FR AT (12.4.3.3.2.{eq}, {pieces} pieces): "
+        "with the low f'm of Tabla 12.2.3.1.2 more than the minimum adds no strength "
+        "(commentary to 12.4.3.3)."
+    ),
+    "solid": "solid",
+    "hollow": "hollow",
+    "fyh": "fyh of the joint bars",
+    "bar": "Diameter of the joint bars",
+    "course": "Course height",
+    "joint": "Joint thickness hj",
+    "every": "every",
+    "courses": "course(s)",
+    "bars": "Joint bars",
+    "ratio_before": "Ratio without",
+    "ratio_after": "Ratio with",
+    "reinforced_none": "No wall needs horizontal reinforcement.",
+    "insufficient": "Walls where the horizontal reinforcement is not enough (make the wall "
+    "thicker or longer, or the masonry better): {walls}.",
+    "reinforcement_error": "No horizontal reinforcement could be proposed: {error}",
     "data": "Data",
     "seismic": "Earthquake",
     "storeys": "Storeys",
@@ -363,7 +446,7 @@ def build_simplified_report(
         rows.append([str(t["n_walls"]), str(len(walls))])
     add(Text("h2", str(t["project"])))
     table(["", ""], rows)
-    add(Text("p", str(t["method"])))
+    add(Text("p", str(t["method_vsr" if settings.horizontal_reinforcement else "method"])))
     add(Text("h2", str(t["data"])))
     table(
         ["", ""],
@@ -375,7 +458,17 @@ def build_simplified_report(
             [str(t["live"]), f"{settings.floor_live_kpa:g} kPa"],
             [str(t["roof_live"]), f"{settings.roof_live_kpa:g} kPa"],
             [str(t["load_factor"]), f"{settings.load_factor:g}"],
-        ],
+        ]
+        + (
+            [
+                [str(t["fyh"]), f"{settings.fyh_mpa:g} MPa"],
+                [str(t["bar"]), f"{settings.bar_diameter_mm:g} mm"],
+                [str(t["course"]), f"{settings.course_mm:g} mm"],
+                [str(t["joint"]), f"{settings.joint_mm:g} mm"],
+            ]
+            if settings.horizontal_reinforcement
+            else []
+        ),
     )
     add(Text("h2", str(t["seismic"])))
     table(
@@ -456,7 +549,7 @@ def build_simplified_report(
             f"{t['sum_l']} ({length})",
             f"{t['sum_ae']} ({length}²)",
             f"Vu ({force})",
-            f"{t['sum_vr']} ({force})",
+            f"{'ΣVR' if settings.horizontal_reinforcement else t['sum_vr']} ({force})",
             str(t["ratio"]),
             str(t["status"]),
         ],
@@ -464,6 +557,7 @@ def build_simplified_report(
         (7,),
     )
     add(Text("h2", str(t["walls"])))
+    vsr = settings.horizontal_reinforcement
     table(
         [
             str(t["storey"]),
@@ -477,6 +571,7 @@ def build_simplified_report(
             f"P ({force})",
             f"Vu ({force})",
             f"VmR ({force})",
+            *([f"VsR ({force})"] if vsr else []),
             str(t["ratio"]),
         ],
         [
@@ -491,14 +586,17 @@ def build_simplified_report(
                 _f(w.ae),
                 fv(w.p),
                 fv(w.demand),
-                fv(w.capacity),
+                fv(w.vmr),
+                *([fv(w.vsr)] if vsr else []),
                 f"{w.ratio:.3f}",
             ]
             for s in result.storeys
             for w in s.walls
         ],
-        (11,),
+        (12 if vsr else 11,),
     )
+    if settings.horizontal_reinforcement:
+        _reinforcement(result, settings, t, add, fv, force)
     add(Text("h2", str(t["conditions"])))
     table(
         [str(t["status"]), str(t["clause"]), str(t["condition"])],
@@ -516,6 +614,79 @@ def build_simplified_report(
     if not result.method_applies:
         add(Text("p", str(t["not_applies"])))
     return report
+
+
+def _reinforcement(
+    result: SimplifiedCheck,
+    settings: SimplifiedCheckSettings,
+    t: Mapping[str, object],
+    add: Callable[[Text | Table | Figure], None],
+    fv: Callable[[float], str],
+    force: str,
+) -> None:
+    """The section of the proposed horizontal reinforcement."""
+    add(Text("h2", str(t["reinforcement"])))
+    hollow = settings.hollow_pieces
+    add(
+        Text(
+            "p",
+            str(t["reinforcement_text"]).format(
+                k=f"{vsr_stress_mpa(hollow):g}",
+                eq="a" if hollow else "b",
+                pieces=t["hollow" if hollow else "solid"],
+            ),
+        )
+    )
+    error = result.reinforcement_error
+    if error is not None:
+        es = t is _ES
+        reason = _ERRORS_ES[error.key].format(**error.values) if es else str(error)
+        add(Text("p", str(t["reinforcement_error"]).format(error=reason)))
+        return
+    rows = []
+    for s, w in result.reinforced:
+        layout = w.reinforcement
+        assert layout is not None
+        rows.append(
+            [
+                str(s.index),
+                "XY"[w.direction],
+                w.name,
+                f"{layout.thickness_mm:g}",
+                layout.describe(str(t["every"]), str(t["courses"])),
+                f"{layout.ph_fyh_mpa:.3f}",
+                fv(w.vmr),
+                fv(w.vsr),
+                fv(w.demand),
+                f"{w.masonry_ratio:.3f}",
+                f"{w.ratio:.3f}",
+            ]
+        )
+    if not rows:
+        add(Text("p", str(t["reinforced_none"])))
+        return
+    add(
+        Table(
+            [
+                str(t["storey"]),
+                str(t["direction"]),
+                str(t["wall"]),
+                "t (mm)",
+                str(t["bars"]),
+                "ph fyh (MPa)",
+                f"VmR ({force})",
+                f"VsR ({force})",
+                f"Vu ({force})",
+                str(t["ratio_before"]),
+                str(t["ratio_after"]),
+            ],
+            rows,
+            (9, 10),
+        )
+    )
+    short = sorted({w.name for _, w in result.insufficient})
+    if short:
+        add(Text("p", str(t["insufficient"]).format(walls=", ".join(short))))
 
 
 def simplified_report(

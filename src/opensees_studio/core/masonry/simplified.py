@@ -26,7 +26,11 @@ of :mod:`core.seismic_codes`, or a c given by hand; the forces follow
   factor), ``P`` the unfactored gravity load above the wall's mid-height (the
   same dead and instantaneous live loads as the weights) shared among the
   storey's walls in proportion to their length, ``FR = 0.7``.
-  Horizontal reinforcement (``VsR``) is not counted.
+* **Horizontal reinforcement** — off by default (``VsR = 0``). With
+  ``horizontal_reinforcement`` on, a wall whose ``VmR`` falls short gets bars
+  in its joints (:mod:`core.masonry.joint_reinforcement`): the minimum of
+  6.5.3.3 and ``VsR = 0.1 FR AT`` (solid pieces) or ``0.05 FR AT`` (hollow),
+  12.4.3.3.2. A wall that still falls short says so (``insufficient``).
 * **Conditions** — what the method needs (12.3.2.4.2 a to h, Type II of 1.6.1)
   is checked where the walls can say it (height, storeys, plan ratios, the
   perimeter walls, the eccentricity of the effective areas, the floor area)
@@ -41,13 +45,20 @@ from __future__ import annotations
 
 import math
 from collections.abc import Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import TYPE_CHECKING
 
 from pydantic import BaseModel, ConfigDict, Field, NonNegativeFloat, PositiveFloat
 
 from opensees_studio.core import rnc07
 from opensees_studio.core._base import omit_when_default
+from opensees_studio.core.masonry.joint_reinforcement import (
+    JointLayout,
+    JointReinforcementError,
+    check_bar,
+    joint_layout,
+    vsr_stress_mpa,
+)
 from opensees_studio.core.masonry.walls import MasonryWall
 from opensees_studio.core.seismic_codes import ElfError, ElfParameters, seismic_code
 from opensees_studio.core.units import UnitSystem, metres_per_unit, newtons_per_unit
@@ -125,6 +136,17 @@ class SimplifiedCheckSettings(BaseModel):
     sds: NonNegativeFloat = 0.0
     sd1: NonNegativeFloat = 0.0
     regularity: str = "regular"
+    horizontal_reinforcement: bool = False
+    """Propose bars in the joints of the walls whose masonry alone falls short
+    (NTC-M 12.4.3.3)."""
+    fyh_mpa: PositiveFloat = 420.0
+    """Yield stress of the joint bars, MPa (at most 600, 6.5.3.1.3)."""
+    bar_diameter_mm: PositiveFloat = 6.35
+    """Diameter of the joint bars, mm (3.5 mm to 3/4 of the joint, 4.2.2.2)."""
+    course_mm: PositiveFloat = 200.0
+    """Height of one course, piece plus joint, mm."""
+    joint_mm: PositiveFloat = 10.0
+    """Thickness of the mortar joint hj, mm."""
 
     serialize_without_defaults = omit_when_default(
         "vm_mpa",
@@ -148,6 +170,11 @@ class SimplifiedCheckSettings(BaseModel):
         "sds",
         "sd1",
         "regularity",
+        "horizontal_reinforcement",
+        "fyh_mpa",
+        "bar_diameter_mm",
+        "course_mm",
+        "joint_mm",
     )
 
     def elf_parameters(self) -> ElfParameters:
@@ -183,10 +210,25 @@ class WallCheck:
     p: float
     demand: float
     capacity: float
+    """VR = VmR + VsR."""
+    vsr: float = 0.0
+    """Strength of the horizontal reinforcement (0 without it)."""
+    reinforcement: JointLayout | None = None
+    """The bars proposed in the wall's joints, or None."""
+
+    @property
+    def vmr(self) -> float:
+        return self.capacity - self.vsr
 
     @property
     def ratio(self) -> float:
         return self.demand / self.capacity if self.capacity > 0.0 else math.inf
+
+    @property
+    def masonry_ratio(self) -> float:
+        """The ratio with the masonry alone, before any reinforcement."""
+        vmr = self.vmr
+        return self.demand / vmr if vmr > 0.0 else math.inf
 
 
 @dataclass(frozen=True)
@@ -273,6 +315,18 @@ class SimplifiedCheck:
     base_shear: float
     storeys: list[StoreyCheck]
     conditions: list[Condition] = field(default_factory=list)
+    reinforcement_error: JointReinforcementError | None = None
+    """Why no bars could be proposed (the bar breaks the code), or None."""
+
+    @property
+    def reinforced(self) -> list[tuple[StoreyCheck, WallCheck]]:
+        """The rows that got horizontal reinforcement."""
+        return [(s, w) for s in self.storeys for w in s.walls if w.reinforcement is not None]
+
+    @property
+    def insufficient(self) -> list[tuple[StoreyCheck, WallCheck]]:
+        """Reinforced rows that still do not resist: the wall must change."""
+        return [(s, w) for s, w in self.reinforced if w.ratio > 1.0 + 1e-9]
 
     @property
     def passes(self) -> bool:
@@ -380,6 +434,14 @@ def simplified_check(
     base_shear = float(sum(forces))
 
     storeys: list[StoreyCheck] = []
+    by_id = {w.id: w for w in walls}
+    stress_unit = 1e6 / newtons_per_unit(units) * m**2  # one MPa in project stresses
+    reinforcement_error: JointReinforcementError | None = None
+    if settings.horizontal_reinforcement:
+        try:
+            check_bar(settings.bar_diameter_mm, settings.fyh_mpa, settings.joint_mm)
+        except JointReinforcementError as exc:
+            reinforcement_error = exc
     for k, group in enumerate(groups):
         shear = settings.load_factor * float(sum(forces[k:]))
         # Gravity on the storey's walls at mid-height: the floors above, and the
@@ -421,6 +483,11 @@ def simplified_check(
                         vmr,
                     )
                 )
+        if settings.horizontal_reinforcement and reinforcement_error is None:
+            try:
+                checks = _reinforce(checks, by_id, settings, stress_unit, m)
+            except JointReinforcementError as exc:
+                reinforcement_error = exc
         storeys.append(
             StoreyCheck(
                 k + 1,
@@ -434,8 +501,45 @@ def simplified_check(
             )
         )
     result = SimplifiedCheck(note, c, total_weight, base_shear, storeys)
+    result.reinforcement_error = reinforcement_error
     result.conditions = _conditions(groups, storeys, areas, heights, settings, m)
     return result
+
+
+def _reinforce(
+    checks: list[WallCheck],
+    walls: dict[int, MasonryWall],
+    settings: SimplifiedCheckSettings,
+    mpa: float,
+    m: float,
+) -> list[WallCheck]:
+    """Bars in the joints of every wall of ``checks`` whose masonry falls short.
+
+    A wall that falls short in one direction gets the bars along its whole
+    length, so they count in both directions (12.4.3.3.2 on its ``AT`` there).
+    """
+    short = {c.wall_id for c in checks if c.ratio > 1.0 + 1e-9}
+    if not short:
+        return checks
+    stress = vsr_stress_mpa(settings.hollow_pieces) * mpa
+    layouts: dict[float, JointLayout] = {}
+    out = []
+    for c in checks:
+        if c.wall_id not in short:
+            out.append(c)
+            continue
+        t_mm = round(walls[c.wall_id].thickness * m * 1000.0, 6)
+        if t_mm not in layouts:
+            layouts[t_mm] = joint_layout(
+                t_mm,
+                settings.bar_diameter_mm,
+                settings.fyh_mpa,
+                settings.course_mm,
+                settings.joint_mm,
+            )
+        vsr = settings.fr * stress * c.at
+        out.append(replace(c, capacity=c.capacity + vsr, vsr=vsr, reinforcement=layouts[t_mm]))
+    return out
 
 
 #: Seismic codes with reduced coefficients for their own simplified method.

@@ -40,9 +40,40 @@ stays usable while the dialog is open.
 - **Strength.** VmR = FR (0.5 v'm AT + 0.3 P) ≤ 1.5 FR v'm AT (NTC-M
   12.4.3.2.1), with P the unfactored vertical load at mid-height, shared by
   length among the load-bearing walls of the storey. The horizontal
-  reinforcement (VsR) is not counted.
+  reinforcement (VsR) counts only when you ask for it (below).
 - **Ratio.** Share over strength for each wall; the ratio of a storey and
   direction is the largest of its walls.
+
+# Horizontal reinforcement
+
+Tick **Propose horizontal reinforcement where the masonry falls short** and
+every wall whose VmR is less than its share gets bars in its mortar joints,
+with the strength they add, VsR. MP-001 gives a confined wall no strength from
+horizontal reinforcement (8.1, 8.5), so this follows the NTC-M 2023 too:
+
+- **Strength.** VR = VmR + VsR, with VsR = 0.1 FR AT for solid pieces and
+  0.05 FR AT for hollow ones (12.4.3.3.2 b and a, MPa times the area; the
+  **Hollow pieces** box picks it). These are the general 6.5.3.4.1 with the
+  low f'm of table 12.2.3.1.2, for which more steel than the minimum adds no
+  strength: the proposal is the minimum.
+- **Bars.** Corrugated bars or wires, continuous along the wall and anchored
+  with 90° hooks inside the castillos (4.2.6.2); welded ladders
+  ("escalerillas") are not accepted (6.5.3.1.2). Give their **yield stress
+  fyh** (at most 600 MPa, 6.5.3.1.3) and **diameter** (3.5 mm to three
+  quarters of the joint, 4.2.2.2), the **course height** (piece plus joint:
+  200 mm for a 19 cm block) and the **joint thickness** hj.
+- **Layout.** One or two bars per reinforced joint, every one to six courses
+  and at most 450 mm (6.5.3.2.1), with ph fyh ≥ 0.3 MPa (6.5.3.3.1),
+  ph = Ash / (sh t), and the steel of a joint at most 5 % of it,
+  Ash ≤ 0.05 hj t (6.5.3.3.2). Of the layouts that meet it, the one with the
+  least steel per metre of height, the widest spacing on a tie. Walls of
+  another thickness get their own.
+
+The **Walls** table shows VsR and the bars of each reinforced wall; its ratio
+is with the bars. A wall still above 1 is named in the message at the bottom:
+bars are not enough, and the wall must be thicker or longer, or the masonry
+better. A bar the code does not accept is said there too, and no bars are
+proposed.
 
 # The data (left side)
 
@@ -81,7 +112,8 @@ stays usable while the dialog is open.
   resist the shear.
 - **Walls**: for each storey, direction and wall: length L, mean height H,
   FAE, effective area AE, vertical load P, its share of the shear Vu, its
-  strength VmR and the ratio (red above 1).
+  strength VmR, the strength of its horizontal reinforcement VsR, the ratio
+  (red above 1) and the bars proposed.
 - **Conditions**: those of clause 12.3.2.4.2 and of Type II: area, number of
   storeys, height, plan ratio, height over the smaller side, walls in each
   direction, perimeter walls on both sides, and the eccentricity of the
@@ -98,7 +130,9 @@ dialog). It holds the project's data (name, description, author, company,
 date), the method, the data, the earthquake, the table per storey, the **plan
 of every storey** with each wall coloured by its ratio (green up to 1, red
 above, grey when it carries no load), the summary per storey and direction,
-every wall, the conditions and the conclusion. The Markdown file saves each
+every wall, the proposed horizontal reinforcement (when asked for: each wall
+with its bars, ph fyh, VmR, VsR and the ratio without and with them), the
+conditions and the conclusion. The Markdown file saves each
 plan as an SVG file beside it.
 
 **OK** keeps the data in the project; no result depends on them, so saving

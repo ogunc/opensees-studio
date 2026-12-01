@@ -39,10 +39,42 @@ se puede usar mientras el diálogo sigue abierto.
   Vu · AE / ΣAE.
 - **Resistencia.** VmR = FR (0.5 v'm AT + 0.3 P) ≤ 1.5 FR v'm AT (NTC-M
   12.4.3.2.1), con P la carga vertical sin factorizar a media altura,
-  repartida por longitud entre los muros de carga del entrepiso. No se cuenta
-  el refuerzo horizontal (VsR).
+  repartida por longitud entre los muros de carga del entrepiso. El refuerzo
+  horizontal (VsR) se cuenta solo si lo pedís (más abajo).
 - **Relación.** Demanda entre resistencia de cada muro; la de un entrepiso y
   dirección es la mayor de sus muros.
+
+# Refuerzo horizontal
+
+Tildá **Proponer refuerzo horizontal donde la mampostería no alcanza** y cada
+muro con VmR menor que su parte del cortante recibe barras en sus juntas de
+mortero, con la resistencia que suman, VsR. La MP-001 no le da resistencia al
+refuerzo horizontal de un muro confinado (8.1, 8.5), así que esto también
+sigue la NTC-M 2023:
+
+- **Resistencia.** VR = VmR + VsR, con VsR = 0.1 FR AT con piezas macizas y
+  0.05 FR AT con piezas huecas (12.4.3.3.2 b y a, MPa por el área; lo elige
+  la casilla **Piezas huecas**). Son la 6.5.3.4.1 general con la f'm baja de
+  la tabla 12.2.3.1.2, con la que una cuantía mayor que la mínima no suma
+  resistencia: se propone la mínima.
+- **Barras.** Barras o alambres corrugados, continuos a lo largo del muro y
+  anclados con dobleces a 90° dentro de los castillos (4.2.6.2); no se
+  aceptan escalerillas electrosoldadas (6.5.3.1.2). Se dan su **fluencia
+  fyh** (a lo sumo 600 MPa, 6.5.3.1.3) y su **diámetro** (de 3.5 mm a tres
+  cuartas partes de la junta, 4.2.2.2), la **altura de hilada** (pieza más
+  junta: 200 mm para un bloque de 19 cm) y el **espesor de junta** hj.
+- **Distribución.** Una o dos barras por junta reforzada, cada una a seis
+  hiladas y a lo sumo 450 mm (6.5.3.2.1), con ph fyh ≥ 0.3 MPa (6.5.3.3.1),
+  ph = Ash / (sh t), y el acero de una junta a lo sumo el 5 % de la junta,
+  Ash ≤ 0.05 hj t (6.5.3.3.2). De las distribuciones que cumplen, la de menos
+  acero por metro de altura, y a igualdad la más separada. Los muros de otro
+  espesor tienen la suya.
+
+La tabla de **Muros** muestra VsR y las barras de cada muro reforzado; su
+relación es con las barras. Un muro que sigue pasando de 1 se nombra en el
+mensaje de abajo: las barras no alcanzan y hay que aumentar el espesor o la
+longitud del muro, o la calidad de la mampostería. Una barra que la norma no
+acepta también se dice ahí, y no se propone refuerzo.
 
 # Los datos (lado izquierdo)
 
@@ -82,7 +114,8 @@ se puede usar mientras el diálogo sigue abierto.
   dirección no resisten el cortante.
 - **Muros**: por entrepiso, dirección y muro: largo L, altura media H, FAE,
   área efectiva AE, carga vertical P, su parte del cortante Vu, su resistencia
-  VmR y la relación (en rojo si pasa de 1).
+  VmR, la de su refuerzo horizontal VsR, la relación (en rojo si pasa de 1) y
+  las barras propuestas.
 - **Condiciones**: las del inciso 12.3.2.4.2 y del Tipo II: área, número de
   niveles, altura, relación de la planta, altura entre el lado menor, muros en
   cada dirección, muros perimetrales en los dos lados y excentricidad de las
@@ -100,7 +133,9 @@ del archivo). Trae los datos del proyecto (nombre, descripción, autor,
 empresa, fecha), el método, los datos, el sismo, la tabla por entrepiso, la
 **planta de cada entrepiso** con cada muro coloreado según su relación (verde
 hasta 1, rojo si pasa, gris si no es de carga), el resumen por entrepiso y
-dirección, todos los muros, las condiciones y la conclusión. El Markdown
+dirección, todos los muros, el refuerzo horizontal propuesto (si se pidió:
+cada muro con sus barras, ph fyh, VmR, VsR y la relación sin y con ellas), las
+condiciones y la conclusión. El Markdown
 guarda cada planta como un archivo SVG al lado.
 
 **Aceptar** guarda los datos en el proyecto; ningún resultado depende de
