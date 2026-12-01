@@ -18,6 +18,7 @@ from opensees_studio.views.i18n import SETTINGS_KEY, current_language, stored_la
 from tests.english import foreign_words
 from tests.gui.interface_probe import (
     EXAMPLES,
+    NEEDS_RESULTS,
     build_every_widget,
     visible_texts,
 )
@@ -25,7 +26,7 @@ from tests.gui.interface_probe import (
 pytestmark = pytest.mark.gui
 
 #: How many widget classes the probe builds; a lower number means it stopped reaching some.
-BUILT_AT_LEAST = 180
+BUILT_AT_LEAST = 201
 
 
 @pytest.fixture(autouse=True)
@@ -64,6 +65,7 @@ def test_every_dialog_that_can_be_built_is_english(qtbot) -> None:
     built, failed = build_every_widget()
     try:
         assert len(built) >= BUILT_AT_LEAST, failed
+        assert {name for name, _why in failed} <= set(NEEDS_RESULTS), failed
         found = {type(w).__name__: report for w in built if (report := _report(visible_texts(w)))}
         assert not found, json.dumps(found, indent=1, ensure_ascii=False)
     finally:
