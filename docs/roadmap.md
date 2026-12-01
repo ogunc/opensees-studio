@@ -15,8 +15,7 @@ Status legend: ✅ done · 🟡 partial · ⬜ planned · ✂️ deferred / out-
   viewport, model-tree dock, property dock, console dock, working-plane
   toolbar, and a full menu bar (File / Edit / Define / Assign /
   Analyze / Display / View / Options / Help)
-- 🟡 Application icon and About dialog — wordmark logo done; native
-  OS icon (`.ico` / `.icns`) still pending
+- ✅ Application icon and About dialog, with the native OS icons (`.ico` / `.icns`)
 
 ## Phase 1 — Core Data Model ✅
 - ✅ `core.geometry`: `Node`, `Element`, `TrussElement`, `CorotTrussElement`,
@@ -707,15 +706,19 @@ Status legend: ✅ done · 🟡 partial · ⬜ planned · ✂️ deferred / out-
 - ✅ Load pattern label on the canvas is too large and looks static; redesign as a small unobtrusive overlay.
 - ⬜ Modal case with a gravity preload (period under P-Delta; the tutorial gives 0.3162 s against 0.3153 s unloaded).
 - ⬜ README screenshots retaken on a good-looking model.
-- ⬜ Application icon from docs/branding/.
+- ✅ Application icon from docs/branding/.
+- ✅ Ribbon alone on the first row at every display scale; stale saved layouts are ignored.
+- ✅ English-only interface by default; translations live in data files, with guard tests.
 - ⬜ Survey of external projects for ideas to adopt: sumonrh/OpenSeesStudio, jpreyes/portico-core, candidoalfilho/hyperframe, structureclaw/structureclaw (licence checked first for each).
 - ⬜ Span forces: tendon loads and staged cases are not included (untested).
 - ⬜ Span forces: pushover whose reference load is on the span (load factor not stored).
 - ⬜ Diagram views draw static cases only; pushover and transient through the UI.
 - ⬜ IFC import picks units from length alone (kN-m model returns as N-m).
 - ⬜ Six GUI mouse-position tests fail at 125 percent display scaling.
-- ⬜ macOS CI job red on main since 52eb655 (test from 29ea4a0): the truss-double-x ridge chord is nearly free sideways, so round-off sets its drift (0.454 in LIVE against the 0.2 limit, 0.129 on Windows); a model near-mechanism, not a tolerance.
-- ⬜ The icon source lives at branding/ in the repo root; the icon slice moves it to docs/branding/.
+- ⬜ Warehouse example: the ridge truss bottom chord at z = 4.8 is nearly free sideways; this is why the macOS job is red since PR 37 (model needs bracing or the test a different check; test from 29ea4a0, drift 0.454 in LIVE against the 0.2 limit, 0.129 on Windows).
+- ⬜ A canvas created right after another window closes can lose its gradient, text and overlays until the old window is collected (seen in tests only; diagnose).
+- ⬜ Remaining canvas text not yet in the new overlay style: force and contour colour bars, diagram extreme values, design ratio labels, node, element, grid, load value and triad labels.
+- ✅ The icon source moved from branding/ in the repo root to docs/branding/.
 - ⬜ Example sources to solve next: official examples and AmirHosseinNamadchi/OpenSeesPy-Examples.
 
 ## Maintenance / debt
