@@ -70,6 +70,26 @@ refused instead of silently downgraded).
   largest response of the exported range, or the one typed in, and writes scale and time
   in every frame; the time range can be chosen. Mode shape animation and export, and the
   mechanisms of Check Model, jumped between two shapes for the same reason.
+- **Tests leave `examples/` alone.** A full GUI run left
+  `examples/cantilever_results.sqlite` behind: the report export tests opened the
+  bundled cantilever in place, and a finished case records its results beside the
+  project. They work on a copy under the test's temporary folder, and a guard in
+  `tests/conftest.py` fails any test (unit, integration, tools or GUI) that adds,
+  changes or removes a file in `examples/`.
+
+### Changed
+
+- **The README screenshot shows a solved model.** The old image had the large "Load
+  patterns" text over the canvas. The new one is the current ribbon with
+  `examples/rc_space_frame_3storey.osmodel` solved and the bending moment diagram of
+  1.2D + 1.6L + EQX on screen.
+
+### Removed
+
+- **Links to a contributor's personal website.** The "Step-by-step guide" link of the
+  English and Spanish READMEs and the same entry of the issue chooser pointed to a
+  personal site. The project's pages link only to the project's own GitHub pages,
+  official documentation, dependencies and credited sources.
 
 ### Results changed
 
