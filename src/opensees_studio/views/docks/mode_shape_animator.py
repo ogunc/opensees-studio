@@ -138,6 +138,14 @@ class ModeShapeAnimator(QWidget):
         self._scrubber.setValue(100)
         self._emit_static_frame()
 
+    def pause(self) -> None:
+        """Stop playing, where it is."""
+        self._play_btn.setChecked(False)
+
+    def show_frame(self) -> None:
+        """Ask for the chosen mode at the scrubber's phase, without playing."""
+        self._emit_static_frame()
+
     def _on_back(self) -> None:
         self._timer.stop()
         self.closed.emit()

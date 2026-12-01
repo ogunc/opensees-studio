@@ -89,6 +89,13 @@ class TimeHistoryView(QWidget):
             f"Case '{results.case_name}': {results.steps_summary()}, dt={results.dt}",
         )
 
+    def switch_results(self, results: TransientResults) -> None:
+        """Show another case, with the same traces."""
+        traces = [(nid, dof, quantity) for nid, dof, quantity, _item in self._traces]
+        self.set_results(results)
+        for nid, dof, quantity in traces:
+            self._add_trace(nid, dof, quantity)
+
     def set_available_nodes(self, node_ids: list[int]) -> None:
         self._node_picker.clear()
         for nid in node_ids:

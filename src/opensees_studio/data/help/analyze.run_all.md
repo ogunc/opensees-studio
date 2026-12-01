@@ -18,6 +18,14 @@ has (*Running 'Dead' (2 of 5)*), a progress bar for the steps of that case, and
 results of a cancelled run are discarded, those of the cases that had finished
 included. The window stays usable meanwhile, so you can look at the model.
 
+# After it
+Every case that was solved stays in the **Case** list of the View toolbar,
+whatever its kind: static, modal, response spectrum, pushover, transient or
+influence line. Choosing one points the Results and Reactions panels, the Display
+commands and the open view at it. A view that cannot show that kind of case says
+so in one line. A model change drops the results of every case, as it does for a
+single run.
+
 Use it before a report, or after changing something that invalidates every case
 (a section, a material, the mass source). To run only some of them, use
 **Run Selected Cases**.

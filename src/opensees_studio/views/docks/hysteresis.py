@@ -85,6 +85,13 @@ class HysteresisView(QWidget):
                 f"Case '{results.case_name}': {results.steps_summary()}, dt={results.dt}",
             )
 
+    def switch_results(self, results: TransientResults) -> None:
+        """Show another case, with the same loop."""
+        plotted = self._curve is not None
+        self.set_results(results)
+        if plotted:
+            self._on_plot()
+
     def set_available_nodes(self, node_ids: list[int]) -> None:
         for picker in (self._x_node, self._y_node):
             picker.clear()

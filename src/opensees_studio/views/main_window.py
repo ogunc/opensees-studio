@@ -334,6 +334,7 @@ class MainWindow(QMainWindow):
             lock=lambda: self.model_lock.lock_for_results(),
             unlock=lambda: self.model_lock.set_locked(False),
             set_caption=lambda text: self.display.set_caption(text),
+            results_changed=lambda: self.display.results_changed(),
             back_to_model=lambda: self.display.back_to_model(),
             show_reactions_dock=lambda: self._show_reactions_dock(),
             action=lambda action_id: self.action(action_id),
