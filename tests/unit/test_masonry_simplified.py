@@ -109,7 +109,7 @@ def test_the_rnc07_example_takes_the_reduced_coefficient(hollow: bool, c: float)
     settings = SimplifiedCheckSettings(hollow_pieces=hollow, floor_areas_m2=[63.0, 63.0])
     result = simplified_check(_rnc07_example(), settings)
     assert result.coefficient == pytest.approx(c)
-    assert "Tabla 3" in result.code_note
+    assert "Table 3" in result.code_note
     assert result.base_shear == pytest.approx(c * result.total_weight)
     roof, first = result.storeys[1], result.storeys[0]
     # Ec. 11: Fi proportional to Wi hi.

@@ -31,20 +31,20 @@ object:
     ``Fa`` below 1.2; the checkbox applies that floor.
 - **TBDY 2018** — the same machinery with the Turkish site coefficients, ``TL``
   fixed at 6 s.
-- **RNC-07 (Nicaragua)** — Art. 27, Ec. 6, from the zone acceleration ``a0``
-  (zone A 0.1, B 0.2, C 0.3 g, or the value of the Anexo C map: a value between
-  two zones takes the higher zone for Tabla 2), the soil type I to III (``S`` of
-  Tabla 2) and the group (A multiplies by 1.5). ``d = 2.7 a0``, Ta = 0.1 s,
+- **RNC-07 (Nicaragua)**: Art. 27, Eq. 6, from the zone acceleration ``a0``
+  (zone A 0.1, B 0.2, C 0.3 g, or the value of the Annex C map: a value between
+  two zones takes the higher zone for Table 2), the soil type I to III (``S`` of
+  Table 2) and the group (A multiplies by 1.5). ``d = 2.7 a0``, Ta = 0.1 s,
   Tb = 0.6 s, Tc = 2 s. Soil type IV needs a site-specific spectrum and is
-  refused. **Reduced (a / ΩQ')** divides by Ω = 2 and Q'(T) of Ec. 2 with the
+  refused. **Reduced (a / ΩQ')** divides by Ω = 2 and Q'(T) of Eq. 2 with the
   Art. 23 irregularity factor (0.9, 0.8 or 0.7, Q' never below 1): the spectrum
   of a modal analysis per Art. 33.
-- **NSCM (Managua, 2021)** — Ec. 6.7-1 from ``a0`` (0.36667 g for Managua, Tabla
+- **NSCM (Managua, 2021)**: Eq. 6.7-1 from ``a0`` (0.36667 g for Managua, Table
   14.2; the zone Z1 to Z4 follows from it), the site class A to D (``Fas`` of
-  Tabla 6.4.1, ``FSTb`` and ``FSTc``) and the risk category I to IV (I = 0.75,
+  Table 6.4.1, ``FSTb`` and ``FSTc``) and the risk category I to IV (I = 0.75,
   1.0, 1.3, 1.65). ``A0 = a0 Fas I``, β = 2.4, Tb = 0.05, Tc = 0.3, Td = 2 s, each
   scaled by its FST. Class E needs a site response study and is not offered.
-  **Reduced** divides by ``Ro = R ΦP ΦE``, with the rising branch of Ec. 6.9-1.
+  **Reduced** divides by ``Ro = R ΦP ΦE``, with the rising branch of Eq. 6.9-1.
   The case spectrum of both codes runs to 10 s.
 
 # Using one

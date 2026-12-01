@@ -68,8 +68,10 @@ from opensees_studio.services.shell_fields import shell_elements
 from opensees_studio.viewmodels import AnalysisRunner, ProjectViewModel
 from opensees_studio.viewmodels.results_session import ResultsSession
 from opensees_studio.viewmodels.stability_checker import StabilityChecker
+from opensees_studio.views import window_layout
 from opensees_studio.views.actions import ALL_ACTIONS, ActionState
 from opensees_studio.views.actions.registry import ActionRegistry
+from opensees_studio.views.app_icon import application_icon
 from opensees_studio.views.canvas3d import ModelCanvas, SnapMode
 from opensees_studio.views.canvas3d.corner_overlay import case_label_enabled
 from opensees_studio.views.canvas3d.design_ratio_renderer import DesignRatioRenderer
@@ -1200,6 +1202,7 @@ class MainWindow(QMainWindow):
         tb.setObjectName("viewToolbar")
         tb.setMovable(True)
         self.addToolBar(Qt.ToolBarArea.TopToolBarArea, tb)
+        self._view_toolbar = tb
         tb.addAction(self._act_zoom_extents)
         tb.addAction(self._act_zoom_window)
         tb.addSeparator()
@@ -1396,7 +1399,7 @@ class MainWindow(QMainWindow):
         self.statusBar().addPermanentWidget(self.units.combo)
 
     # ── ribbon ────────────────────────────────────────────────────
-    #: ribbon tab → the help page the Ayuda panel shows.
+    #: ribbon tab → the help page the Help panel shows.
     RIBBON_HELP: ClassVar[dict[str, str]] = {
         "home": "file.new_model",
         "define": "define.grid",
@@ -1429,8 +1432,8 @@ class MainWindow(QMainWindow):
         bar.setObjectName("ribbonToolbar")
         bar.setMovable(False)
         bar.addWidget(self._ribbon)
-        self.addToolBar(Qt.ToolBarArea.TopToolBarArea, bar)
         self._ribbon_toolbar = bar
+        self._place_ribbon()
 
         dock = QDockWidget(tr("Project"), self)
         dock.setObjectName("projectDock")
@@ -1454,6 +1457,9 @@ class MainWindow(QMainWindow):
         self._vm.modelMutated.connect(self._on_model_mutated_for_ribbon)
 
         self._apply_interface_mode(self._stored_use_ribbon())
+
+    def _place_ribbon(self) -> None:
+        window_layout.place_ribbon(self, self._ribbon_toolbar, self._view_toolbar)
 
     # ── ribbon state ──────────────────────────────────────────────
     def _stored_use_ribbon(self) -> bool:
@@ -1485,7 +1491,7 @@ class MainWindow(QMainWindow):
             )
 
     def _show_menu_bar(self) -> None:
-        """The ribbon's **Menús** button: toggle the classic menu bar."""
+        """The ribbon's **Menus** button: toggle the classic menu bar."""
         visible = not self._menus_visible
         self.menuBar().setVisible(visible)
         self._menus_visible = visible
@@ -1526,15 +1532,15 @@ class MainWindow(QMainWindow):
         self._project_dock.set_project(self._vm.project)
 
     def _on_project_edit(self, category: str, entity_id: int) -> None:
-        """Editar: select the row's entity and show it in Properties."""
+        """Edit: select the row's entity and show it in Properties."""
         if category == "nodes":
             self._canvas.selection.set_selection({entity_id}, set())
         elif category == "elements":
             self._canvas.selection.set_selection(set(), {entity_id})
         else:
-            self._log(f"Editar: {category} #{entity_id}")
+            self._log(f"Edit: {category} #{entity_id}")
             return
-        self._log(f"Editar: {category} #{entity_id}")
+        self._log(f"Edit: {category} #{entity_id}")
 
         self.statusBar().showMessage(tr("Ready"))
 
@@ -1872,24 +1878,15 @@ class MainWindow(QMainWindow):
 
     # ── View settings that live in the project file ─────────────────
     # ── display state that outlives the process ─────────────────────
-    #: Bumped when the set of panels or toolbars changes, so a layout saved by an
-    #: older build is ignored instead of restored half-way.
-    LAYOUT_VERSION = 3  # 2: the Restraints toolbar; 3: the Selection toolbar
+    LAYOUT_VERSION = window_layout.LAYOUT_VERSION
 
     def _restore_session_state(self) -> None:
         """Restore last session's geometry, panel layout and default viewport."""
         # The layout as built, for View → Reset Window Layout.
         self._default_layout = self.saveState(self.LAYOUT_VERSION)
-        settings = QSettings()
-        geometry = settings.value("window/geometry")
-        if geometry is not None:
-            with contextlib.suppress(Exception):  # a corrupt stored value
-                self.restoreGeometry(geometry)
-        state = settings.value("window/state")
-        if state is not None:
-            with contextlib.suppress(Exception):
-                self.restoreState(state, self.LAYOUT_VERSION)
-        raw = settings.value("view/default")
+        window_layout.restore(self, self._default_layout)
+        self._place_ribbon()
+        raw = QSettings().value("view/default")
         if isinstance(raw, str) and raw:
             with contextlib.suppress(Exception):  # a settings format change
                 self._main_canvas.set_view_settings(ViewSettings.model_validate_json(raw))
@@ -1899,14 +1896,13 @@ class MainWindow(QMainWindow):
         # A result dock (force diagram, steel ratios, …) belongs to this session
         # only; drop it first so the saved layout holds the permanent panels.
         self.display.tear_down()
-        settings = QSettings()
-        settings.setValue("window/geometry", self.saveGeometry())
-        settings.setValue("window/state", self.saveState(self.LAYOUT_VERSION))
-        settings.setValue("view/default", self._main_canvas.view_settings.model_dump_json())
+        window_layout.save(self)
+        QSettings().setValue("view/default", self._main_canvas.view_settings.model_dump_json())
 
     def _on_reset_layout(self) -> None:
         """View → Reset Window Layout: every panel and toolbar back where it started."""
         self.restoreState(self._default_layout, self.LAYOUT_VERSION)
+        self._place_ribbon()
         for dock in self._layout_docks:
             dock.setFloating(False)
             dock.show()
@@ -2311,13 +2307,15 @@ class MainWindow(QMainWindow):
         dialog.activateWindow()
 
     def _on_about(self) -> None:
-        QMessageBox.about(
-            self,
-            "About OpenSees Studio",
+        box = QMessageBox(self)
+        box.setWindowTitle("About OpenSees Studio")
+        box.setIconPixmap(application_icon().pixmap(96, 96))
+        box.setText(
             f"<h3>OpenSees Studio {__version__}</h3>"
             "<p>A modern desktop GUI for OpenSeesPy.</p>"
-            "<p>GNU Affero General Public License v3.0 — see LICENSE.</p>",
+            "<p>GNU Affero General Public License v3.0 (see LICENSE).</p>"
         )
+        box.exec()
 
     def _log_solver_status(self) -> None:
         if self._solver.available:

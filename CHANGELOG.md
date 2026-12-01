@@ -19,9 +19,21 @@ refused instead of silently downgraded).
   diaphragms and P-Delta columns, solved for gravity, modes, equivalent lateral
   force, response spectrum and a 30 s time history. An integration test compares it
   with the numbers the tutorial prints.
+- **Application icon and logo.** The windows, the Windows taskbar (a group of its own
+  instead of Python's), the splash, the About box and the packaged builds (`.ico`,
+  `.icns`, AppImage) carry the new logo, and it replaces the old one in the README.
+  `python tools/make_icons.py` regenerates every file from `docs/branding/LOGO.jpeg`.
 
 ### Fixed
 
+- **The ribbon has the first row to itself.** The View toolbar shared its row and
+  pushed the ribbon to the right half of the window, at any display scaling; only a
+  layout where somebody had dragged the View toolbar down looked right. A window layout
+  saved by an older build is ignored instead of restored half-way.
+- **The interface is English until you pick another language.** The Project panel, its
+  log lines and the profiler message had Spanish literals, and tool tips, results notes
+  and help pages cited "Tabla", "Anexo" or "Tablo". The Spanish of the reports moved
+  from the source to `data/i18n`, and two tests keep the source and the windows English.
 - **Forces between the ends of a member with span loads.** They ignored the case's
   load factors and dropped the member loads of preload cases. Force diagrams, the
   member window, deformed span curves, Steel Frame Check and Concrete Design were

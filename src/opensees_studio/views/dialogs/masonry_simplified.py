@@ -112,7 +112,7 @@ class SimplifiedCheckDialog(FittedDialog):
             return box
 
         self.vm_field = field(settings.vm_mpa, "MPa")
-        self.vm_field.setToolTip("NTC-M Tabla 12.2.3.2.2: 0.2 MPa for the usual pieces.")
+        self.vm_field.setToolTip("NTC-M Table 12.2.3.2.2: 0.2 MPa for the usual pieces.")
         self.fr_field = field(settings.fr, "")
         self.gamma_field = field(settings.unit_weight_kn_m3, "kN/m³")
         self.dead_field = field(settings.floor_dead_kpa, "kPa", 0.0)
@@ -146,7 +146,7 @@ class SimplifiedCheckDialog(FittedDialog):
         self.code_combo.currentIndexChanged.connect(self._refresh)
         self.reduced_check = QCheckBox("Reduced coefficient of the simplified method")
         self.reduced_check.setToolTip(
-            "RNC-07 Art. 31, Tabla 3: c_R by zone, soil, height and kind of piece; it "
+            "RNC-07 Art. 31, Table 3: c_R by zone, soil, height and kind of piece; it "
             "already holds the reductions for ductility and overstrength."
         )
         self.reduced_check.setChecked(settings.reduced_coefficient)

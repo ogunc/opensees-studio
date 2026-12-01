@@ -6,7 +6,7 @@ see_also: define.section_library, define.portal_frame, define.truss, define.buil
 order: 930
 ---
 
-Builds a warehouse (bodega, nave industrial) into the open 3D frame model as one
+Builds a warehouse (an industrial building) into the open 3D frame model as one
 undoable step: portal frames in X-Z planes repeated along Y, with rafters or
 with roof trusses, the purlins, girts and X bracing between them, the end wall columns, the supports, a group per kind
 of member and section, a grid on the column lines, the roof loads, the wind and earthquake
@@ -262,16 +262,16 @@ direction ticked under **Wind towards** (the wind blows towards +X, -X, +Y or
 four walls and the roof.
 
 - **Procedure** — follows the design code; it can be changed.
-- **RNC-07 Título IV** (static method, Type 1 structures; NSCM 7.2 sends the
-  wind loads here too). **Wind zone** fills the regional velocity VR of Tabla 5
+- **RNC-07 Title IV** (static method, Type 1 structures; NSCM 7.2 sends the
+  wind loads here too). **Wind zone** fills the regional velocity VR of Table 5
   (zone 1: 30 m/s, zone 2: 45, zone 3: 56 for Group B, 50 years; 36, 60 and 70
   for Group A, 200 years); type another one in **Wind speed**. **Exposure** is
-  the terrain roughness R1 to R4 (Tabla 6) and **Topography** T1 to T5 (Tabla
+  the terrain roughness R1 to R4 (Table 6) and **Topography** T1 to T5 (Table
   7). The pressure is pz = 0.0479 Cp VD² kg/m² with VD = FTR Fα VR, and Cp of
-  Tabla 8: windward wall 0.8, leeward wall -0.4, side walls -0.8, flat roof
+  Table 8: windward wall 0.8, leeward wall -0.4, side walls -0.8, flat roof
   -0.8, leeward slope -0.7, windward slope 0.04 θ - 1.6 between -0.8 and 1.8.
   With the wind along the ridge the roof takes -0.8 (a surface parallel to the
-  flow; Tabla 8 has no row for it). One case per direction: `WIND +X`, …
+  flow; Table 8 has no row for it). One case per direction: `WIND +X`, …
 - **ASCE 7-16**, chapter 26 and the directional procedure of chapter 27.
   **Wind speed** is the basic wind speed V of the risk category, an *ultimate*
   speed: a 50 year velocity such as RNC-07's is multiplied by 1.26 (√1.6)
@@ -348,20 +348,20 @@ The base shear is **V = c W**, and each direction has its own coefficient
   Eq. 12.8-7 (NSCM too), T1 = Ct H^(3/4) of EN 1998-1 Expression (4.6). The
   system starts as a steel moment frame across (the portal frames) and as all
   other systems along (the bracing). ASCE 7 and NSCM cap the period at Cu Ta
-  (Table 12.8-1, Tabla 8.2.1), and ASCE 7 needs **SD1** for the descending
+  (Table 12.8-1, Table 8.2.1), and ASCE 7 needs **SD1** for the descending
   branch, Cs = SD1 / (T R / Ie) (Eq. 12.8-3). RNC-07 gives no empirical
-  period: type the period of each direction (Art. 32 b, Ec. 13).
+  period: type the period of each direction (Art. 32 b, Eq. 13).
 
 The summary on the page shows c of each direction and the clause it comes from.
 
-- **RNC-07 Art. 32** — c = S (2.7 a0) / (Q' Ω), not less than S a0 (Ec. 3),
+- **RNC-07 Art. 32**: c = S (2.7 a0) / (Q' Ω), not less than S a0 (Eq. 3),
   times 1.5 for Group A. **a0** is the ground acceleration of Art. 24 (zone A
-  0.1, B 0.2, C 0.3 g, or the map of Anexo C), **Soil** the type I to III of
+  0.1, B 0.2, C 0.3 g, or the map of Annex C), **Soil** the type I to III of
   Art. 25 (the factor S depends on the zone too), **Reduction factor** the
   ductility Q of Art. 21, reduced by the **Regularity** of Art. 23 to Q', and
   Ω = 2.
 - **NSCM Managua 8.2.1** — the plateau β A0 / Ro of its spectrum, with **a0**
-  of Tabla 14.2 (Managua 0.36667 g), the **site class** A to D, the **risk
+  of Table 14.2 (Managua 0.36667 g), the **site class** A to D, the **risk
   category** I to IV and **Ro**, which cannot be below 1.
 - **ASCE 7-16 12.8** — Cs = SDS / (R / Ie) (Eq. 12.8-2): **SDS**, **R** and
   the **importance factor Ie**.
@@ -402,7 +402,7 @@ every sign; the ASCE 7
 combinations here take the two directions one at a time (12.5 asks for the
 100 % + 30 % rule only in some seismic design categories: Define → Load
 Combinations → Generate has the option). NSCM's vertical component
-Ev = 0.2 a0 Fas CM (Ec. 7.8-4) goes into the dead load factor with the a0 and
+Ev = 0.2 a0 Fas CM (Eq. 7.8-4) goes into the dead load factor with the a0 and
 the site class of this page. **Accidental torsion** is
 not included, nor the vertical component, the redundancy factor ρ and the
 overstrength combinations of ASCE 7. Check the drifts with the rules of the

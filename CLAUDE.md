@@ -177,6 +177,15 @@ These are non-obvious things that are easy to break if you don't know:
   value is `tr("Apply to <b>{n}</b> …").format(n=...)`, never an f-string. A
   combo box item is not translated unless wrapped in `tr()`, and only where the
   code reads the choice by index or data, never by `currentText()`.
+- The interface is English by default on every machine, whatever the system's
+  language; another language shows only after the user picks it. No non-English
+  string literal in `src`: a translation is data (`data/i18n/es.json`, the report
+  texts `data/i18n/es_*.json` read with `core.i18n.resource`, `data/help/es`).
+  `tests/unit/test_english_source.py` and `tests/gui/test_english_interface.py`
+  check it; the stop words and proper names are in `tests/english.py`.
+- Toolbars and saved layouts are `views/window_layout.py`: the ribbon is alone on
+  the first row (`place_ribbon`, also after every restore), and `LAYOUT_VERSION`
+  goes up whenever a panel or toolbar is added or moves.
 - Menu commands are declared, not hand-built. A command is an `ActionSpec`
   in `views/actions/<area>.py` (id `"file.save"`, text, handler, shortcut, and
   the `Needs` that enable it); `ActionRegistry` builds the `QAction`, connects

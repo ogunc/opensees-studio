@@ -693,7 +693,7 @@ class ResponseSpectrumCaseForm(CaseFormBase):
         self._scale = _spin(1.0, minimum=1e-6, maximum=1e6, step=0.05)
         self._scale.setToolTip(
             "Multiplies the spectrum for this case: the base-shear correction of the code "
-            "(RNC-07 Art. 33 a, NSCM Ec. 8.2-14 Vb / Vt, ASCE 7 §12.9.1.4)."
+            "(RNC-07 Art. 33 a, NSCM Eq. 8.2-14 Vb / Vt, ASCE 7 §12.9.1.4)."
         )
 
         self._layout.addRow("Modal case ID:", self._modal_case)

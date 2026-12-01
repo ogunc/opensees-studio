@@ -269,8 +269,8 @@ class TargetSpectrum(Entity):
     earthquake_level: EarthquakeLevel | None = Field(
         default=None, description="TBDY 2018 earthquake level the mapped values belong to (label)."
     )
-    fs: float | None = Field(default=None, description="Derived site coefficient Fs (Tablo 2.1).")
-    f1: float | None = Field(default=None, description="Derived site coefficient F1 (Tablo 2.2).")
+    fs: float | None = Field(default=None, description="Derived site coefficient Fs (Table 2.1).")
+    f1: float | None = Field(default=None, description="Derived site coefficient F1 (Table 2.2).")
     asce_site_class: Literal["A", "B", "C", "D", "E", "F"] | None = Field(
         default=None, description="ASCE 7-16 site class used to derive SDS and SD1."
     )
@@ -300,20 +300,20 @@ class TargetSpectrum(Entity):
     )
     zone: Literal["A", "B", "C"] | None = Field(
         default=None,
-        description="RNC-07 seismic zone (Fig. 2) for Tabla 2; derived from a0 when None.",
+        description="RNC-07 seismic zone (Fig. 2) for Table 2; derived from a0 when None.",
     )
     soil: Literal["I", "II", "III", "A", "B", "C", "D", "E"] | None = Field(
         default=None,
-        description="RNC-07 soil type I-III (Art. 25) or NSCM site class A-E (Tabla 6.3.1).",
+        description="RNC-07 soil type I-III (Art. 25) or NSCM site class A-E (Table 6.3.1).",
     )
     importance_class: Literal["A", "B", "C", "I", "II", "III", "IV"] | None = Field(
         default=None,
-        description="RNC-07 group A-C (Art. 20) or NSCM risk category I-IV (Tabla 5.2.1).",
+        description="RNC-07 group A-C (Art. 20) or NSCM risk category I-IV (Table 5.2.1).",
     )
     reduction: float | None = Field(
         default=None,
         ge=1.0,
-        description="RNC-07 Q (Art. 21) or NSCM Ro (Ec. 6.6-1); None keeps the "
+        description="RNC-07 Q (Art. 21) or NSCM Ro (Eq. 6.6-1); None keeps the "
         "elastic spectrum, a value gives the reduced design spectrum.",
     )
     regularity: (

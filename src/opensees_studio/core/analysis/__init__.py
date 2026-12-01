@@ -558,7 +558,7 @@ class ResponseSpectrumCase(Entity):
         description=(
             "Multiplies every spectral ordinate of the spectrum for this case: the "
             "base-shear correction of a code (RNC-07 Art. 33 a to 0.8 a W0 / (Ω Q'), "
-            "NSCM Ec. 8.2-14 to Vb / Vt, ASCE 7 §12.9.1.4)."
+            "NSCM Eq. 8.2-14 to Vb / Vt, ASCE 7 §12.9.1.4)."
         ),
     )
 
