@@ -1253,5 +1253,3 @@ but commercial forks and proprietary derivatives must contribute their
 changes back to the community. If your use case needs a different
 arrangement (e.g. a closed-source commercial license), please open an
 issue to discuss.
-
-Copyright © 2026 Ozan and contributors.
