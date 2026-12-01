@@ -20,6 +20,28 @@ refused instead of silently downgraded).
   force, response spectrum and a 30 s time history. An integration test compares it
   with the numbers the tutorial prints.
 
+### Fixed
+
+- **Forces between the ends of a member with span loads.** They ignored the case's
+  load factors and dropped the member loads of preload cases. Force diagrams, the
+  member window, deformed span curves, Steel Frame Check and Concrete Design were
+  affected, for members with span loads. Results of earlier versions for such members
+  must be recomputed (details under Results changed).
+- **The load pattern text on the canvas is a small corner label.** One line in the
+  interface font, the same size at any zoom, model size and display scaling:
+  `Pattern: <name>`, or `Case: <name>` while results are on screen. The case caption
+  and the Color By key share it. View > Visibility > Show Case Label hides it, and the
+  choice is remembered.
+- **Every solved case stays selectable after Run All.** The Case list and Show Results
+  Of left out modal, transient, pushover and influence line cases. Choosing a case now
+  switches the panels and the open view; a view that cannot show that kind of case says
+  so in one line instead of keeping the previous case's data.
+- **Exported videos have one deformation scale.** The time-history export rescaled
+  every frame, so amplitudes could not be compared. It now takes one scale from the
+  largest response of the exported range, or the one typed in, and writes scale and time
+  in every frame; the time range can be chosen. Mode shape animation and export, and the
+  mechanisms of Check Model, jumped between two shapes for the same reason.
+
 ### Results changed
 
 - **Forces between the ends of a member in a factored case.** A static case with
