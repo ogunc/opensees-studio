@@ -726,14 +726,18 @@ Status legend: ✅ done · 🟡 partial · ⬜ planned · ✂️ deferred / out-
 - ⬜ Diagram views draw static cases only; pushover and transient through the UI.
 - ⬜ IFC import picks units from length alone (kN-m model returns as N-m).
 - ⬜ Six GUI mouse-position tests fail at 125 percent display scaling.
-- ⬜ Warehouse example: the ridge truss bottom chord at z = 4.8 is nearly free sideways; this is why the macOS job is red since PR 37 (model needs bracing or the test a different check; test from 29ea4a0, drift 0.454 in LIVE against the 0.2 limit, 0.129 on Windows).
+- ⬜ OPEN: macOS warehouse truss drift, red since PR 37 (merge 52eb655f, run 46369737652). Failing test: `tests/integration/test_warehouse_stiffeners_run.py::test_the_building_stands_along_and_across[truss-double-x]` in `test (macos-latest)`. The ridge truss bottom chord at z = 4.8 is nearly free sideways (model needs bracing or the test a different check; test from 29ea4a0, drift 0.454 in LIVE against the 0.2 limit, 0.129 on Windows).
 - ✅ Linux GUI suite segfault (slice 4): a closed window left its render window to Qt's deferred delete, which ran inside the next test and crashed the next canvas's first render. `ModelCanvas.release` finalizes it when the window closes.
 - ✅ Load pattern key is a small dropdown in the top-left corner, with a show/hide box per pattern, All and None, remembered per project for the session (slice 4).
 - ✅ Project panel Edit button opens the editor of its category (slice 4).
 - ✅ English guard builds 201 of 204 widget classes; the three left need analysis results (slice 4).
 - ⬜ OPEN: Windows visual check of the pattern dropdown at 125 percent by the owner.
-- ⬜ Windows GUI job: `test_home_fits_a_wide_window_without_scrolling[100]` finds the Home page 226 px too wide at 1270 px (Segoe UI 9 pt; the test skips on the Linux container, whose font is wider). Needs a Windows run to see which groups grew.
-- ⬜ macOS GUI job: the ribbon's first tab starts 66 px (900 px window) to 134 px (1270 px) from the left edge; the offset grows with the width, so the macOS style probably centres the tab bar. Needs a left-aligned tab bar and a macOS run to confirm.
+- ⬜ OPEN: Windows GUI ribbon Home width, red since PR 41 (merge c9f32b5e, run 46680835288). Failing test: `tests/gui/test_ribbon_layout.py::test_home_fits_a_wide_window_without_scrolling[100]` in `gui (windows-latest)`; it finds the Home page 226 px too wide at 1270 px (Segoe UI 9 pt; the test skips on the Linux container, whose font is wider). Needs a Windows run to see which groups grew.
+- ⬜ OPEN: macOS GUI ribbon tab offset, red since PR 41 (merge c9f32b5e, run 46680835288). Failing test: the six `tests/gui/test_ribbon_layout.py::test_the_tabs_start_at_the_left_edge_of_a_full_width_ribbon` cases in `gui (macos-latest)`; the ribbon's first tab starts 66 px (900 px window) to 134 px (1270 px) from the left edge; the offset grows with the width, so the macOS style probably centres the tab bar. Needs a left-aligned tab bar and a macOS run to confirm.
+- ✅ No links to personal websites in the project's pages: the README (English, Spanish) and the issue chooser lost the "Step-by-step guide" link to a contributor's site (slice 5).
+- ✅ README screenshot: the current ribbon with the RC three-storey space frame solved and its moment diagram on screen, instead of the old load pattern text (slice 5).
+- ✅ Tests never write into `examples/`: an autouse guard in `tests/conftest.py` fails the test that adds, changes or removes a file there; the report export tests work on a copy (slice 5).
+- ⬜ A duplicate "Properties | Project" dock tab bar stays drawn over the Console after a post-processing dock opens on the right (seen on Linux and in the Windows slice 2 images; hidden by hand for the slice 5 README screenshot). Diagnose.
 - ⬜ A canvas created right after another window closes can lose its gradient, text and overlays until the old window is collected (seen in tests only; diagnose).
 - ⬜ Remaining canvas text not yet in the new overlay style: force and contour colour bars, diagram extreme values, design ratio labels, node, element, grid, load value and triad labels.
 - ✅ The icon source moved from branding/ in the repo root to docs/branding/.

@@ -16,8 +16,7 @@
 <p align="center">
   <a href="https://github.com/ogunc/opensees-studio/releases/latest"><strong>Descargar</strong></a> ·
   <a href="#participar">Participar</a> ·
-  <a href="https://github.com/ogunc/opensees-studio/issues/new/choose">Reportar un problema</a> ·
-  <a href="https://marcel1983.github.io/#guia">Guía paso a paso</a>
+  <a href="https://github.com/ogunc/opensees-studio/issues/new/choose">Reportar un problema</a>
 </p>
 
 <p align="center">

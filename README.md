@@ -16,8 +16,7 @@
 <p align="center">
   <a href="https://github.com/ogunc/opensees-studio/releases/latest"><strong>Download</strong></a> ·
   <a href="#were-looking-for-collaborators">Get involved</a> ·
-  <a href="https://github.com/ogunc/opensees-studio/issues/new/choose">Report a problem</a> ·
-  <a href="https://marcel1983.github.io/en/#guide">Step-by-step guide</a>
+  <a href="https://github.com/ogunc/opensees-studio/issues/new/choose">Report a problem</a>
 </p>
 
 <p align="center">
@@ -29,11 +28,11 @@
 
 ---
 
-![OpenSees Studio main window: ribbon, dark mode, a three-storey building with extruded sections and its dead, live and seismic loads](docs/screenshots/main_window.png)
+![OpenSees Studio main window: the ribbon, a solved three-storey reinforced concrete space frame and its bending moment diagram](docs/screenshots/main_window.png)
 
-<p align="center"><sub>The ribbon in dark mode, with
-<code>examples/building_3storey_diaphragm.osmodel</code> open: extruded sections
-and the DEAD, LIVE and EQX load patterns.</sub></p>
+<p align="center"><sub><code>examples/rc_space_frame_3storey.osmodel</code> after
+Run All Cases: the M3 bending moment diagram of the 1.2D + 1.6L + EQX
+combination.</sub></p>
 
 ## Why
 
