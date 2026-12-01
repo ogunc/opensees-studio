@@ -699,6 +699,17 @@ Status legend: ✅ done · 🟡 partial · ⬜ planned · ✂️ deferred / out-
   analysis or the stability check, or exports an animation, with a status-bar
   message and a counted nesting so it is restored exactly once. Also fixes the
   batch run actions staying disabled after a run.
+- ✅ RC space frame example and span force fixes (2026-12-01):
+  - ✅ Span forces apply the case's load factors (beam midspan 42.95 kNm, was 65.01 kNm).
+  - ✅ Span forces keep the member loads of preload cases (midspan 42.95 kNm, was -60.26 kNm).
+- ⬜ Results of every case stay selectable after Run All.
+- ⬜ Transient video export uses one fixed scale for all frames.
+- ⬜ Load pattern label on the canvas is too large and looks static; redesign as a small unobtrusive overlay.
+- ⬜ Modal case with a gravity preload (period under P-Delta; the tutorial gives 0.3162 s against 0.3153 s unloaded).
+- ⬜ README screenshots retaken on a good-looking model.
+- ⬜ Application icon from docs/branding/.
+- ⬜ Survey of external projects for ideas to adopt: sumonrh/OpenSeesStudio, jpreyes/portico-core, candidoalfilho/hyperframe, structureclaw/structureclaw (licence checked first for each).
+- ⬜ Example sources to solve next: official examples and AmirHosseinNamadchi/OpenSeesPy-Examples.
 
 ## Maintenance / debt
 - ⬜ Canonical float serialization in `.osmodel` (platform last-digit noise
