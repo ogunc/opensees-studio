@@ -7,6 +7,19 @@ that this is pre-alpha: minor and patch releases may change the `.osmodel`
 schema (it carries a `schema_version`, and a file from a newer build is now
 refused instead of silently downgraded).
 
+## [Unreleased]
+
+### Added
+
+- **Example `rc_space_frame_3storey`.** Solved from the author's tutorial, with
+  credit to Dr. Wahab
+  ([Three-Dimensional-Structural-Analysis-with-OpenSeesPy](https://github.com/Dr-Wahab/Three-Dimensional-Structural-Analysis-with-OpenSeesPy));
+  the model was rebuilt with our own API and the ground-motion record comes from
+  the author's script. A three-storey concrete space frame in kN and m with rigid
+  diaphragms and P-Delta columns, solved for gravity, modes, equivalent lateral
+  force, response spectrum and a 30 s time history. An integration test compares it
+  with the numbers the tutorial prints.
+
 ## [0.0.82] - 2026-12-01
 
 ### Added
