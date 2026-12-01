@@ -29,6 +29,7 @@ from dataclasses import dataclass, field
 from html.parser import HTMLParser
 from xml.sax.saxutils import escape
 
+from opensees_studio.core.i18n import resource
 from opensees_studio.services.report_layout import RunningText
 
 _VOID = {"img", "br", "meta", "hr", "link", "col"}
@@ -399,7 +400,7 @@ def docx_bytes(
     without it the drawing is left out.
     """
     hint = (
-        "Actualizá el campo (F9) para ver el índice."
+        resource("es_report")["docx_contents_hint"]
         if language == "es"
         else "Update the field (F9) to list the contents."
     )

@@ -462,7 +462,8 @@ script or Jupyter notebook — the GUI is one frontend, not the only one.
   toolbars. The **Proyecto** dock
   adds the tree (Árbol), the entity table (Editar) and the help page (Ayuda).
   Turn the ribbon off to work with the classic menus; the choice is remembered.
-- **Interface language** — Options → Language: English or Spanish (menus,
+- **Interface language**: English on every machine, whatever the language of the
+  operating system; Options → Language switches to Spanish (menus,
   dialogs, buttons, panels, table headers, tool tips, the choices of the
   drop-down lists, the model explorer, the status bar and the fixed text of
   every message box; the help pages, the Console, OpenSees command and

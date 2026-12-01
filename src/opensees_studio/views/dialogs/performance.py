@@ -27,6 +27,7 @@ from PySide6.QtWidgets import (
 
 from opensees_studio import __version__
 from opensees_studio.diagnostics.performance import perf
+from opensees_studio.views.i18n import tr
 from opensees_studio.views.screen_fit import FittedDialog
 
 
@@ -192,7 +193,7 @@ class PerformanceDialog(FittedDialog):
     def _on_profile_next(self) -> None:
         perf.request_profile_next()
         self._profile_view.setPlainText(
-            "Perfilando la próxima operación… Realiza ahora la acción que quieras medir."
+            tr("Profiling the next operation… Do the action you want to measure now.")
         )
 
     def _on_copy(self) -> None:

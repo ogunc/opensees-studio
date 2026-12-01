@@ -176,7 +176,7 @@ def empirical_period(seismic: WarehouseSeismic, direction: str, height_m: float)
     if seismic.method == "rnc07":
         _refuse(
             f"RNC-07 gives no empirical period: type the period along {direction} "
-            "(Art. 32 b, Ec. 12), or use the plateau of the spectrum."
+            "(Art. 32 b, Eq. 12), or use the plateau of the spectrum."
         )
     if height_m <= 0.0:
         _refuse("The building has no height above its base.")

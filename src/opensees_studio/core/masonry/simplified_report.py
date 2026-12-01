@@ -20,6 +20,7 @@ from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 
 from opensees_studio import __version__
+from opensees_studio.core.i18n import resource
 from opensees_studio.core.masonry.joint_reinforcement import vsr_stress_mpa
 from opensees_studio.core.masonry.plan_svg import storey_plan_svg
 from opensees_studio.core.masonry.simplified import (
@@ -29,137 +30,11 @@ from opensees_studio.core.masonry.simplified import (
 from opensees_studio.core.masonry.walls import MasonryWall
 from opensees_studio.core.units import UnitSystem, labels_for
 
-_ES = {
-    "title": "Revisión rápida de muros de mampostería: método simplificado (NTC-M 2023)",
-    "method": (
-        "Método simplificado de la NTC-Mampostería 2023 (CDMX), 12.3.2.4, para "
-        "estructuras Tipo II (1.6.1). El cortante de cada entrepiso se reparte entre "
-        "los muros en proporción a su área efectiva AE = FAE·AT, con "
-        "FAE = (1.33 L/H)² ≤ 1 (12.3.2.4.2.a), y cada muro se revisa con "
-        "VmR = FR (0.5 v'm AT + 0.3 P) ≤ 1.5 FR v'm AT (12.4.3.2.1), P la carga "
-        "vertical sin factorizar a media altura. No se cuenta el refuerzo horizontal (VsR)."
-    ),
-    "method_vsr": (
-        "Método simplificado de la NTC-Mampostería 2023 (CDMX), 12.3.2.4, para "
-        "estructuras Tipo II (1.6.1). El cortante de cada entrepiso se reparte entre "
-        "los muros en proporción a su área efectiva AE = FAE·AT, con "
-        "FAE = (1.33 L/H)² ≤ 1 (12.3.2.4.2.a), y cada muro se revisa con "
-        "VR = VmR + VsR: VmR = FR (0.5 v'm AT + 0.3 P) ≤ 1.5 FR v'm AT (12.4.3.2.1), P la "
-        "carga vertical sin factorizar a media altura, y VsR el refuerzo horizontal en "
-        "juntas que se propone en los muros donde la mampostería sola no alcanza."
-    ),
-    "reinforcement": "Refuerzo horizontal propuesto",
-    "reinforcement_text": (
-        "La MP-001 no le asigna resistencia al refuerzo horizontal de un muro confinado "
-        "(8.1, 8.5), así que se sigue la NTC-M 2023, como el resto de la revisión. En "
-        "cada muro donde VmR no alcanza se colocan barras o alambres corrugados en las "
-        "juntas, continuos a lo largo del muro y anclados con dobleces a 90° dentro de "
-        "los castillos (4.2.6.2); no se aceptan escalerillas electrosoldadas (6.5.3.1.2). "
-        "Se propone la cuantía mínima, ph fyh ≥ 0.3 MPa (6.5.3.3.1), con separación de "
-        "seis hiladas y 450 mm a lo sumo (6.5.3.2.1) y a lo sumo el 5 % del área de la "
-        "junta (6.5.3.3.2). Su aporte es VsR = {k} FR AT (12.4.3.3.2.{eq}, piezas {pieces}): "
-        "con la f'm baja de la Tabla 12.2.3.1.2 una cuantía mayor que la mínima no suma "
-        "resistencia (comentario de 12.4.3.3)."
-    ),
-    "solid": "macizas",
-    "hollow": "huecas",
-    "fyh": "fyh de las barras de junta",
-    "bar": "Diámetro de las barras de junta",
-    "course": "Altura de hilada",
-    "joint": "Espesor de junta hj",
-    "every": "cada",
-    "courses": "hilada(s)",
-    "bars": "Barras en junta",
-    "ratio_before": "Relación sin refuerzo",
-    "ratio_after": "Relación con refuerzo",
-    "reinforced_none": "Ningún muro necesita refuerzo horizontal.",
-    "insufficient": "Muros donde el refuerzo horizontal no alcanza (hay que aumentar el "
-    "espesor, la longitud o la calidad de la mampostería): {walls}.",
-    "reinforcement_error": "No se pudo proponer refuerzo horizontal: {error}",
-    "data": "Datos",
-    "seismic": "Sismo",
-    "storeys": "Entrepisos",
-    "walls": "Muros",
-    "conditions": "Condiciones del método",
-    "storey": "Entrepiso",
-    "floor": "Nivel del piso",
-    "area": "Área de piso",
-    "weight": "Peso W",
-    "force": "Fuerza F",
-    "shear": "Cortante Vu",
-    "ratio_x": "Relación X",
-    "ratio_y": "Relación Y",
-    "direction": "Dirección",
-    "wall": "Muro",
-    "ratio": "Relación",
-    "status": "Estado",
-    "clause": "Inciso",
-    "condition": "Condición",
-    "ok": "Cumple",
-    "fails": "No cumple",
-    "confirm": "Confirmar",
-    "passes": "Todos los muros resisten el cortante de su entrepiso.",
-    "not_passes": "Hay muros cuya relación demanda/resistencia pasa de 1.",
-    "not_applies": "La estructura no cumple las condiciones del método simplificado: "
-    "analizar con el método general (12.3.2.4.1).",
-    "vm": "v'm",
-    "fr": "FR",
-    "unit_weight": "Peso volumétrico de la mampostería",
-    "dead": "Carga muerta de piso",
-    "live": "Carga viva de piso con sismo",
-    "roof_live": "Carga viva de azotea con sismo",
-    "load_factor": "Factor de carga del sismo",
-    "c": "Coeficiente sísmico c",
-    "total_weight": "Peso total W",
-    "base_shear": "Cortante basal c·W",
-    "project": "Proyecto",
-    "project_name": "Nombre",
-    "description": "Descripción",
-    "author": "Autor",
-    "company": "Empresa",
-    "date": "Fecha",
-    "program": "Programa",
-    "units": "Unidades del modelo",
-    "n_walls": "Muros de mampostería",
-    "n_storeys": "Entrepisos de muros",
-    "none": "—",
-    "plans": "Plantas",
-    "plan_of": "Planta del entrepiso {i} (base {z} {u})",
-    "plan_note": "Cada muro con su nombre y su relación demanda/resistencia mayor: verde hasta 1, "
-    "rojo si pasa de 1, gris si no es de carga.",
-    "summary": "Resumen por entrepiso y dirección",
-    "n": "Muros",
-    "sum_l": "ΣL",
-    "sum_ae": "ΣAE",
-    "sum_vr": "ΣVmR",
-    "conclusion": "Conclusión",
-    "templates": {
-        "area": "Área construida {area} m² (a lo sumo 250 m²).",
-        "storeys": "{n} entrepiso(s) de muros (a lo sumo 2).",
-        "height": "Altura {h} m (a lo sumo 5.5 m).",
-        "plan_ratio": "Planta de {a} × {b} m: relación {r} (a lo sumo 2).",
-        "slenderness": "Altura entre el lado menor de la planta {r} (a lo sumo 1.5).",
-        "walls": "Entrepiso {i}: no hay muros de carga en {d}.",
-        "perimeter": "Entrepiso {i}, {d}: los muros perimetrales del lado {side} miden {l}; "
-        "la mitad del lado de la planta es {half}.",
-        "eccentricity": "Entrepiso {i}, {d}: excentricidad de las áreas efectivas {e}, "
-        "0.1 B = {limit}.",
-        "floors": "Pisos y techo son losas que ligan los muros y son rígidas al corte.",
-        "flexible": "Techo o piso liviano (flexible): el método simplificado no se aplica.",
-        "continuity": "Al menos 75 % de la carga vertical en muros continuos desde la cimentación.",
-        "rooms": "Áreas internas aproximadamente rectangulares, lado corto de 4 m a lo sumo.",
-        "appendix": "Cubo de escaleras o cuarto de azotea de 15 % del área de la planta alta a lo sumo.",
-    },
-}
+_TEXTS_ES = resource("es_masonry_simplified")
+_ES = _TEXTS_ES["report"]
 
 #: The templates of ``joint_reinforcement.TEMPLATES`` in Spanish.
-_ERRORS_ES = {
-    "fyh": "fyh = {fyh} MPa: la NTC-M admite a lo sumo 600 MPa (6.5.3.1.3).",
-    "diameter": "Barra de {d} mm: el diámetro debe estar entre 3.5 mm y {largest} mm, tres "
-    "cuartas partes de una junta de {joint} mm (4.2.2.2).",
-    "minimum": "Ninguna combinación de barras de {d} mm en las juntas de un muro de {t} mm "
-    "llega a ph fyh = 0.3 MPa sin pasar el 5 % de la junta y los 450 mm (6.5.3.2, 6.5.3.3).",
-}
+_ERRORS_ES = _TEXTS_ES["errors"]
 
 _EN = {
     "title": "Quick check of masonry walls: simplified method (NTC-M 2023)",
@@ -185,11 +60,11 @@ _EN = {
         "MP-001 gives the horizontal reinforcement of a confined wall no strength (8.1, "
         "8.5), so the NTC-M 2023 is followed, as in the rest of the check. Every wall "
         "whose VmR falls short gets corrugated bars or wires in its joints, continuous "
-        "along the wall and anchored with 90° hooks inside the castillos (4.2.6.2); welded "
+        "along the wall and anchored with 90° hooks inside the confining columns (4.2.6.2); welded "
         "ladders are not accepted (6.5.3.1.2). The minimum is proposed, ph fyh ≥ 0.3 MPa "
         "(6.5.3.3.1), at most six courses and 450 mm apart (6.5.3.2.1) and at most 5 % of "
         "the joint (6.5.3.3.2). It adds VsR = {k} FR AT (12.4.3.3.2.{eq}, {pieces} pieces): "
-        "with the low f'm of Tabla 12.2.3.1.2 more than the minimum adds no strength "
+        "with the low f'm of Table 12.2.3.1.2 more than the minimum adds no strength "
         "(commentary to 12.4.3.3)."
     ),
     "solid": "solid",
@@ -269,19 +144,7 @@ _EN = {
 
 
 #: The words of a coefficient's note (``core.rnc07.reduced_coefficient``) in Spanish.
-_NOTE_ES = (
-    ("given by hand", "dado a mano"),
-    ("without a rigid diaphragm", "sin diafragma rígido"),
-    ("no rigid diaphragm", "sin diafragma rígido"),
-    ("less than 4 m", "menos de 4 m"),
-    ("4 to 7 m", "entre 4 y 7 m"),
-    ("7 to 13 m", "entre 7 y 13 m"),
-    ("solid pieces", "piezas macizas"),
-    ("hollow pieces", "piezas huecas"),
-    ("Group A x 1.5", "Grupo A × 1.5"),
-    ("zone", "zona"),
-    ("soil", "suelo"),
-)
+_NOTE_ES = _TEXTS_ES["notes"]
 
 
 def _note(note: str, language: str) -> str:

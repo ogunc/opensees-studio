@@ -123,10 +123,10 @@ DEFAULT_OCCUPANCY = "office"
 #: Where the live loads of each family of codes come from, for the loads page.
 LIVE_LOAD_SOURCES: dict[str, str] = {
     "rnc07": (
-        "RNC-07 Tabla 1: the maximum live load CV, and the reduced CVR that goes with "
+        "RNC-07 Table 1: the maximum live load CV, and the reduced CVR that goes with "
         "the earthquake (Art. 10)."
     ),
-    "nscm": "NSCM Tabla 7.1.1, with 0.15 CV in the seismic weight (9.6 a).",
+    "nscm": "NSCM Table 7.1.1, with 0.15 CV in the seismic weight (9.6 a).",
     "asce7": (
         "ASCE 7-16 Table 4.3-1, before any reduction; no live load in the seismic "
         "weight outside storage (12.7.2)."
@@ -389,7 +389,7 @@ class BuildingWizard(QWizard):
         self._floor_live_seismic = self._load(0.0)
         self._floor_live_seismic.setToolTip(
             "The part of the floor live load that counts as seismic weight: the CVR of "
-            "RNC-07 Tabla 1, 0.15 CV by NSCM 9.6 a, none by ASCE 7-16 12.7.2 outside "
+            "RNC-07 Table 1, 0.15 CV by NSCM 9.6 a, none by ASCE 7-16 12.7.2 outside "
             "storage."
         )
         self._roof_live_seismic = self._load(0.0)
@@ -446,21 +446,21 @@ class BuildingWizard(QWizard):
         self._seismic_a0 = _field(0.3, minimum=0.0, maximum=2.0, step=0.05, suffix="g")
         self._seismic_a0.setToolTip(
             "Peak ground acceleration a0. RNC-07 Art. 24: zone A 0.1, B 0.2, C 0.3 g, or the "
-            "value of the map of Anexo C. NSCM Tabla 14.2 per municipality: Managua 0.36667 g."
+            "value of the map of Annex C. NSCM Table 14.2 per municipality: Managua 0.36667 g."
         )
         self._seismic_soil = QComboBox()
         self._seismic_soil.setToolTip(
-            "RNC-07 Art. 25: soil type I (rock) to III (soft). NSCM Tabla 6.4.1: site class "
+            "RNC-07 Art. 25: soil type I (rock) to III (soft). NSCM Table 6.4.1: site class "
             "A to D. A softer soil needs a site study."
         )
         self._seismic_class = QComboBox()
         self._seismic_class.setToolTip(
-            "RNC-07 Art. 20: group A (essential, forces times 1.5), B or C. NSCM Tabla 5.2.1: "
+            "RNC-07 Art. 20: group A (essential, forces times 1.5), B or C. NSCM Table 5.2.1: "
             "risk category I to IV."
         )
         self._seismic_reduction = _field(2.0, minimum=0.01, maximum=20.0, step=0.5)
         self._seismic_reduction.setToolTip(
-            "Q of RNC-07 Art. 21, Ro of NSCM Tabla 5.5.1 or R of ASCE 7-16 Table 12.2-1. "
+            "Q of RNC-07 Art. 21, Ro of NSCM Table 5.5.1 or R of ASCE 7-16 Table 12.2-1. "
             "It starts at the value of an ordinary moment frame; raise it only for a "
             "system detailed for more ductility."
         )

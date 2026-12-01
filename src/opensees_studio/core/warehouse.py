@@ -1352,7 +1352,7 @@ def warehouse_grid(spec: WarehouseSpec, *, name: str = "Warehouse") -> Coordinat
 # ─────────────────────────────── wind ───────────────────────────────
 #: The wind procedures the wizard offers.
 WIND_METHODS: dict[str, str] = {
-    "rnc07": "RNC-07 Título IV",
+    "rnc07": "RNC-07 Title IV",
     "asce7": "ASCE 7-16 chapter 27",
     "en1991": "EN 1991-1-4",
 }

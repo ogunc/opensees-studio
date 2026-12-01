@@ -149,7 +149,7 @@ Earthquake Eh. LRFD (7.5.1, 7.5.4):
 - 0.9CM + V
 - 1.2CM + Ev + Eh + CV + 0.2CCV; 0.9CM - Ev + Eh
 
-The vertical component Ev = 0.2 a0 Fas CM (Ec. 7.8-4) is folded into the dead
+The vertical component Ev = 0.2 a0 Fas CM (Eq. 7.8-4) is folded into the dead
 factor, from the **a0·Fas** field (0.513 for Managua on class D). The
 overstrength option adds the Ω0 Eh combinations, and the allowable stress option
 the ASD set of 7.6.1 and 7.6.5. Combinations 5 and 7 of 7.6.1 are printed with

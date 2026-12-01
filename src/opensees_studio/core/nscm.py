@@ -120,7 +120,7 @@ def spectral_adjustment(site_class: str) -> tuple[float, float]:
     """(FSTb, FSTc) of Tabla 6.5.1."""
     if site_class not in NSCM_FS:
         raise NscmError(
-            f"Tabla 6.5.1 defines FSTb and FSTc for site classes A-D, not {site_class!r}."
+            f"Table 6.5.1 defines FSTb and FSTc for site classes A-D, not {site_class!r}."
         )
     return NSCM_FS[site_class]
 
@@ -152,7 +152,7 @@ class NscmSite:
 
     def __post_init__(self) -> None:
         if self.r0 < 1.0:
-            raise NscmError("Ro must be at least 1 (Ec. 6.6-1).")
+            raise NscmError("Ro must be at least 1 (Eq. 6.6-1).")
         site_amplification(self.a0, self.site_class)
         spectral_adjustment(self.site_class)
         importance_factor(self.risk_category)
@@ -221,15 +221,15 @@ class NscmSite:
         _tb, tc, td = self.corner_periods()
         base = NSCM_BETA * self.a0_design / self.r0
         if period <= tc:
-            cs, why = base, "Ec. 8.2-2 plateau βA0/Ro"
+            cs, why = base, "Eq. 8.2-2 plateau βA0/Ro"
         elif period <= td:
-            cs, why = base * (tc / period) ** NSCM_P, "Ec. 8.2-2 (FSTc·Tc/T)^p branch"
+            cs, why = base * (tc / period) ** NSCM_P, "Eq. 8.2-2 (FSTc·Tc/T)^p branch"
         else:
             cs = base * (tc / period) ** NSCM_P * (td / period) ** NSCM_Q
-            why = "Ec. 8.2-2 (Td/T)^q branch"
+            why = "Eq. 8.2-2 (Td/T)^q branch"
         minimum = self.minimum_coefficient()
         if cs < minimum:
-            cs, why = minimum, "Ec. 8.2-3 minimum FSTc·β·A0/(2Ro)"
+            cs, why = minimum, "Eq. 8.2-3 minimum FSTc·β·A0/(2Ro)"
         return cs, why
 
     def minimum_coefficient(self) -> float:

@@ -1531,15 +1531,15 @@ class MainWindow(QMainWindow):
         self._project_dock.set_project(self._vm.project)
 
     def _on_project_edit(self, category: str, entity_id: int) -> None:
-        """Editar: select the row's entity and show it in Properties."""
+        """Edit: select the row's entity and show it in Properties."""
         if category == "nodes":
             self._canvas.selection.set_selection({entity_id}, set())
         elif category == "elements":
             self._canvas.selection.set_selection(set(), {entity_id})
         else:
-            self._log(f"Editar: {category} #{entity_id}")
+            self._log(f"Edit: {category} #{entity_id}")
             return
-        self._log(f"Editar: {category} #{entity_id}")
+        self._log(f"Edit: {category} #{entity_id}")
 
         self.statusBar().showMessage(tr("Ready"))
 

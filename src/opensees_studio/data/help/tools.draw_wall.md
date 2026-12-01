@@ -7,7 +7,7 @@ order: 825
 ---
 
 Draws **masonry walls**: confined (or reinforced) masonry walls that the masonry
-code then confines with columns (castillos) and bond beams (dalas). A wall is a
+code then confines with confining columns and bond beams. A wall is a
 design object, not an element: drawing one creates no joint.
 
 - **Level** — the box the Tools bar shows while the tool is armed: level 0 or a
