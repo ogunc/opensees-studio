@@ -243,7 +243,9 @@ def test_a_model_change_drops_the_results_of_every_case(qtbot, tmp_path) -> None
     _run_all(qtbot, window)
     assert window.results_view.case_combo.count() == len(window._vm.project.analyses)
 
-    window._vm.apply_command(AddNodesCommand(window._vm, [Node(id=987654, coords=(99.0, 0.0, 0.0))]))
+    window._vm.apply_command(
+        AddNodesCommand(window._vm, [Node(id=987654, coords=(99.0, 0.0, 0.0))])
+    )
 
     assert window.results.latest is None
     assert window.results.solved(window._vm.project) == {}

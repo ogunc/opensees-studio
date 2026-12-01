@@ -11,7 +11,13 @@ so a response can be shown to someone else.
 
 - MP4 needs FFmpeg (through `imageio`); GIF always works and is the fallback the
   error message suggests.
-- The frame rate and the deformation scale are the values to set: too fast hides
-  the response, too slow makes a large file.
-- Exporting renders one frame per step: a long record at a small time step is a
-  lot of frames, so it is worth narrowing the step range first.
+- **From time** and **To time** choose the part of the record; **Take every Nth
+  step** thins it, at 30 frames per second.
+- **One deformation scale for the whole video**, so the amplitudes of two frames
+  can be compared. *Automatic scale* takes it from the largest displacement of
+  the range (drawn as a tenth of the model's diagonal); untick it to type your
+  own. The scale and the time are written in the lower left corner of every frame.
+- The camera stays where it is: frame the model before exporting.
+
+The export of Display → Animate Mode Shape follows the same rule: one scale for
+the whole period, written with the time in every frame.

@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-from collections.abc import Callable, Iterable, Sequence
-from contextlib import AbstractContextManager
+from collections.abc import Callable, Iterable, Iterator, Sequence
+from contextlib import AbstractContextManager, contextmanager
 from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any, cast
@@ -44,6 +44,7 @@ from opensees_studio.services.results import (
     TransientResults,
 )
 from opensees_studio.services.shell_fields import shell_elements
+from opensees_studio.services.transient_shapes import TransientShapes
 from opensees_studio.viewmodels.results_session import ResultsSession
 from opensees_studio.views.canvas3d import ModelCanvas
 from opensees_studio.views.canvas3d.design_ratio_renderer import DesignRatioRenderer
@@ -52,6 +53,7 @@ from opensees_studio.views.canvas3d.model_renderer import RendererMode
 from opensees_studio.views.canvas3d.shell_contour_renderer import ShellContourRenderer
 from opensees_studio.views.controllers.shell import Shell
 from opensees_studio.views.dialogs import ElementDiagramWindow, InfluenceLineDialog
+from opensees_studio.views.dialogs.export_animation import ask_animation_options
 from opensees_studio.views.docks import (
     DeformedShapeView,
     DesignRatioView,
@@ -388,6 +390,11 @@ class DisplayController(QObject):
         )
         animator.show_frame()  # draw the first mode, not the model, until it plays
 
+    def _mode_frequencies(self) -> list[float]:
+        """The frequencies (Hz) of the modal case on screen."""
+        results = self._results.latest
+        return [float(f) for f in results.frequencies] if isinstance(results, ModalResults) else []
+
     def _export_mode_shape(self, animator, apply_callable) -> None:  # type: ignore[no-untyped-def]
         """Capture one period of the current mode shape to MP4/GIF.
 
@@ -412,21 +419,34 @@ class DisplayController(QObject):
         mode = animator.current_mode()
         scale = animator.current_scale()
 
+        canvas = self._shell.canvas()
+        periods = [1.0 / f if f > 0.0 else 0.0 for f in self._mode_frequencies()]
+        period = periods[mode] if mode < len(periods) else 0.0
+        n_frames, frame = 60, 0
+
         def set_phase(phase: float) -> None:
+            nonlocal frame
+            canvas.set_frame_note(
+                tr("Scale {scale} · t = {time} s").format(
+                    scale=f"{scale:.4g}", time=f"{period * frame / n_frames:.4f}"
+                )
+            )
+            frame += 1
             apply_callable(mode, scale, phase)
 
         try:
             self._shell.log(f"Exporting mode {mode + 1} animation → {path} …")
-            export_mode_shape_video(
-                self._shell.canvas(),
-                set_phase,
-                Path(path),
-                n_frames=60,
-                fps=30,
-                progress=lambda i, n: self._window.statusBar().showMessage(
-                    f"Exporting frame {i}/{n}",
-                ),
-            )
+            with self._fixed_view(canvas):
+                export_mode_shape_video(
+                    canvas,
+                    set_phase,
+                    Path(path),
+                    n_frames=n_frames,
+                    fps=30,
+                    progress=lambda i, n: self._window.statusBar().showMessage(
+                        f"Exporting frame {i}/{n}",
+                    ),
+                )
             self._window.statusBar().clearMessage()
             self._shell.log(f"Export complete: {path}")
         except Exception as exc:
@@ -663,74 +683,60 @@ class DisplayController(QObject):
                 "Run a Transient (time-history) analysis first.",
             )
             return
-        from PySide6.QtWidgets import QFileDialog, QInputDialog
+        from PySide6.QtWidgets import QFileDialog
 
-        from opensees_studio.services.animation_export import (
-            export_time_history_video,
-        )
+        from opensees_studio.services.animation_export import export_time_history_video
 
-        # Compute a sensible scale: peak displacement → ~10% of bbox.
-        # We piggy-back on the deformation service for consistency.
-        # First peek at the data so we can pick `every` such that the
-        # video ends up reasonable (~150 frames target).
-        n_steps = self._results.latest.n_steps
-        if n_steps < 1:
+        results = self._results.latest
+        if results.n_steps < 1:
             QMessageBox.information(
                 self._window,
                 "Export Time-History Animation",
                 "The transient run completed no steps, so there is nothing to animate.",
             )
             return
-        every, ok = QInputDialog.getInt(
-            self._window,
-            "Frame decimation",
-            f"Take every Nth step ({n_steps} steps available):",
-            max(1, n_steps // 150),
-            1,
-            n_steps,
-        )
-        if not ok:
+        shapes = TransientShapes(self._vm.project, results)
+        options = ask_animation_options(shapes, self._window)
+        if options is None:
             return
 
         path, _ = QFileDialog.getSaveFileName(
             self._window,
             "Export Time-History Animation",
-            f"timehistory_{self._results.latest.case_name}.mp4",
+            f"timehistory_{results.case_name}.mp4",
             "MP4 Video (*.mp4);;GIF Animation (*.gif);;WebM Video (*.webm)",
         )
         if not path:
             return
 
-        # Find the largest displacement to set a visible scale.
-        from opensees_studio.services.deformation import (
-            transient_to_deformation_at_step,
-        )
+        canvas = self._shell.canvas()
 
         def set_step(step: int) -> None:
-            src = transient_to_deformation_at_step(
-                self._vm.project,
-                self._results.latest,
-                step=step,
+            canvas._renderer.set_mode(RendererMode.DEFORMED, shapes.at_step(step, options.scale))
+            canvas.set_frame_note(
+                tr("Scale {scale} · t = {time} s").format(
+                    scale=f"{options.scale:.4g}", time=f"{shapes.time[step]:.2f}"
+                )
             )
-            self._shell.canvas()._renderer.set_mode(RendererMode.DEFORMED, src)
-            self._shell.canvas().render()
 
         try:
             self._shell.log(f"Exporting time-history animation → {path} …")
-            with self._busy("Exporting animation…"):
+            with self._busy("Exporting animation…"), self._fixed_view(canvas):
                 export_time_history_video(
-                    self._shell.canvas(),
+                    canvas,
                     set_step,
                     Path(path),
-                    n_steps,
+                    results.n_steps,
                     fps=30,
-                    every=every,
+                    steps=options.steps,
                     progress=lambda i, n: self._window.statusBar().showMessage(
                         f"Exporting frame {i}/{n}",
                     ),
                 )
             self._window.statusBar().clearMessage()
-            self._shell.log(f"Export complete: {path}")
+            self._shell.log(
+                f"Export complete: {path} (deformation scale {options.scale:.4g} in every frame)"
+            )
         except Exception as exc:
             QMessageBox.critical(
                 self._window,
@@ -738,6 +744,25 @@ class DisplayController(QObject):
                 f"Could not write the animation:\n\n{exc}\n\n"
                 "MP4 export requires FFmpeg via imageio. Try .gif as a fallback.",
             )
+
+    @contextmanager
+    def _fixed_view(self, canvas: ModelCanvas) -> Iterator[None]:
+        """The frames of a video share the camera and the axes; the view comes back after.
+
+        Each frame only moves the drawn points, so nothing here re-fits the camera;
+        putting it back at the end covers what a listener might have done, and the
+        frame note and the last deformation do not stay on the viewport.
+        """
+        renderer = canvas._renderer
+        mode, deformation = renderer.mode, renderer.deformation
+        camera = canvas.camera_position
+        try:
+            yield
+        finally:
+            canvas.set_frame_note(None)
+            renderer.set_mode(mode, deformation)
+            canvas.camera_position = camera
+            canvas.render()
 
     def show_hysteresis(self) -> None:
         """Display → Hysteresis Plot: one response of the transient result against another."""

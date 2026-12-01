@@ -665,6 +665,11 @@ class ModelRenderer:
         """What the viewport is drawing: the model, a deformation or a mode shape."""
         return self._mode
 
+    @property
+    def deformation(self) -> DeformationSource | None:
+        """The deformation on screen, or None for the model."""
+        return self._deformation
+
     #: Marker colour per snap kind; the grid preview keeps the amber default.
     SNAP_COLORS: ClassVar[dict[str, tuple[float, float, float]]] = {
         "node": (1.0, 0.9, 0.0),  # bright yellow: the joint a click would pick
