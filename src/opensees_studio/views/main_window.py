@@ -121,7 +121,7 @@ from opensees_studio.views.docks import (
 )
 from opensees_studio.views.help_window import HelpController
 from opensees_studio.views.i18n import stored_language, tr
-from opensees_studio.views.project_dock import ProjectDock
+from opensees_studio.views.project_dock import EDIT_COMMANDS, ProjectDock
 from opensees_studio.views.ribbon import RibbonBar, build_ribbon_tabs
 from opensees_studio.views.ribbon.icons import apply_command_icons
 from opensees_studio.views.run_status import RunStatusWidget
@@ -1533,17 +1533,14 @@ class MainWindow(QMainWindow):
         self._project_dock.set_project(self._vm.project)
 
     def _on_project_edit(self, category: str, entity_id: int) -> None:
-        """Edit: select the row's entity and show it in Properties."""
-        if category == "nodes":
-            self._canvas.selection.set_selection({entity_id}, set())
-        elif category == "elements":
-            self._canvas.selection.set_selection(set(), {entity_id})
-        else:
-            self._log(f"Edit: {category} #{entity_id}")
-            return
+        """Edit: select a joint or element (Properties shows it), else open the category's editor."""
+        if category in ("nodes", "elements"):
+            if entity_id > 0:
+                ids = ({entity_id}, set()) if category == "nodes" else (set(), {entity_id})
+                self._canvas.selection.set_selection(*ids)
+        elif category in EDIT_COMMANDS:
+            getattr(self, EDIT_COMMANDS[category]).trigger()
         self._log(f"Edit: {category} #{entity_id}")
-
-        self.statusBar().showMessage(tr("Ready"))
 
     def _wire(self) -> None:
         # File and every other declared command (views/actions).
