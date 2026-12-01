@@ -7,6 +7,39 @@ that this is pre-alpha: minor and patch releases may change the `.osmodel`
 schema (it carries a `schema_version`, and a file from a newer build is now
 refused instead of silently downgraded).
 
+## [Unreleased]
+
+### Added
+
+- **Example `rc_space_frame_3storey`.** Solved from the author's tutorial, with
+  credit to Dr. Wahab
+  ([Three-Dimensional-Structural-Analysis-with-OpenSeesPy](https://github.com/Dr-Wahab/Three-Dimensional-Structural-Analysis-with-OpenSeesPy));
+  the model was rebuilt with our own API and the ground-motion record comes from
+  the author's script. A three-storey concrete space frame in kN and m with rigid
+  diaphragms and P-Delta columns, solved for gravity, modes, equivalent lateral
+  force, response spectrum and a 30 s time history. An integration test compares it
+  with the numbers the tutorial prints.
+
+### Results changed
+
+- **Forces between the ends of a member in a factored case.** A static case with
+  pattern factors (1.2D + 1.6L) rebuilt the moments and shears inside a member from
+  the unfactored span loads, while its end forces were right: a beam of the RC space
+  frame read 65.01 kNm at midspan (70.97 kNm at its peak) instead of 42.95 kNm. The
+  force diagram, the member window (forces, loads and deflection) and the deformed
+  shape are corrected, and so are the two checks that read the demands along the
+  member, Steel Frame Check and Concrete Design. The second-order cases of the
+  direct analysis method carry pattern factors, so check their utilisations again.
+  End forces, reactions, joint connections, tables and exports do not change.
+- **Forces between the ends of a member in a preloaded case.** A static case with
+  preload cases (EQX on top of 1.2D + 1.6L) dropped the span loads of the preload, so
+  its diagrams were straight lines between the right end forces: the beam of the RC
+  space frame read -60.26 kNm at midspan instead of 42.95 kNm. The preload stays on
+  the member, as `loadConst` holds it, in the same views and checks as above: check
+  the utilisations of preloaded cases again. The services do the same for pushover
+  and transient cases with preloads, at any step of the results (the last recorded
+  one unless told otherwise).
+
 ## [0.0.82] - 2026-12-01
 
 ### Added

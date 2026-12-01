@@ -47,7 +47,10 @@ EXAMPLES = Path(__file__).resolve().parents[2] / "examples"
 #: Examples with nothing IFC has a member for (plane quads, a zero-length section).
 NOTHING_TO_EXPORT = {"beam_quad_2d", "moment_curvature"}
 #: Loads on a node no member touches (a diaphragm's retained node) are not exported.
-LOADS_LEFT_OUT = {"building_3storey_diaphragm", "building_office"}
+LOADS_LEFT_OUT = {"building_3storey_diaphragm", "building_office", "rc_space_frame_3storey"}
+#: kN and m: the reader suggests a system from the length unit alone (SI, N and m for a
+#: file in metres), so the project's own system is chosen, as in the import dialog.
+UNITS_CHOSEN = {"rc_space_frame_3storey"}
 
 ROUND_TRIP = sorted(p.stem for p in EXAMPLES.glob("*.osmodel") if p.stem not in NOTHING_TO_EXPORT)
 EXPORTED_TYPES = {
@@ -110,7 +113,8 @@ def _assert_same_model(src: Project, dst: Project, *, loads: bool = True) -> Non
 def test_an_exported_example_imports_back_to_the_same_model(example: str, tmp_path: Path) -> None:
     src = load_project(EXAMPLES / f"{example}.osmodel")
     export_ifc(src, tmp_path / "model.ifc")
-    imported = import_ifc(tmp_path / "model.ifc")
+    units = src.meta.units if example in UNITS_CHOSEN else None
+    imported = import_ifc(tmp_path / "model.ifc", IfcImportOptions(units=units))
 
     assert imported.source == "analytical"
     assert imported.project.meta.units == src.meta.units

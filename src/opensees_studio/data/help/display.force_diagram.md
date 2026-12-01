@@ -17,7 +17,10 @@ along each member, at the analysis step you pick.
   with **intermediate stations**: the internal forces follow from the end forces
   and the loads by statics, so the moment is parabolic under a uniform load and
   piecewise linear under point loads, with the shear jumping at each point, and
-  the largest value between the ends is labelled. A member without a span load
+  the largest value between the ends is labelled. The loads are those of the step
+  drawn: each pattern times its time series and its factor in the case (1.2D +
+  1.6L), plus the patterns of the preload cases, which stay on the member while
+  the case runs. A member without a span load
   stays a straight line between its ends. Stations are drawn for the results of a
   static case; a combination or envelope (whose cases are not at hand) draws
   straight lines between the ends.
@@ -44,5 +47,5 @@ along each member, at the analysis step you pick.
   linear-elastic section it integrates the member's moment diagram with its EI;
   otherwise it interpolates the end rotations.
 - Applied loads are the span loads of the active static case (distributed,
-  point and self weight). A combination bound has no single load pattern and
+  point and self weight), preload cases included. A combination bound has no single load pattern and
   says so.
