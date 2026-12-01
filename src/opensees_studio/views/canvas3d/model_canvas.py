@@ -19,17 +19,19 @@ from typing import Any
 import numpy as np
 from PySide6.QtCore import QPoint, QPointF, QRectF, Qt, QTimer, Signal
 from PySide6.QtGui import QColor, QMouseEvent, QPainter, QPen, QResizeEvent
-from PySide6.QtWidgets import QLabel, QToolTip, QWidget
+from PySide6.QtWidgets import QToolTip, QWidget
 from pyvistaqt import QtInteractor
 
 from opensees_studio.core import Project
 from opensees_studio.core.reactions import ReactionRow
 from opensees_studio.core.selection import box_selection, line_selection
 from opensees_studio.core.view_settings import ViewSettings
+from opensees_studio.views.canvas3d.corner_overlay import CornerOverlay, Run, case_label_enabled
 from opensees_studio.views.canvas3d.model_renderer import ModelRenderer
 from opensees_studio.views.canvas3d.selection import SelectionState
 from opensees_studio.views.canvas3d.snapping import FrameSnap, SnapMode, frame_snap_candidates
 from opensees_studio.views.canvas3d.style import RenderStyle
+from opensees_studio.views.i18n import tr
 
 _PICK_DEBUG = os.environ.get("OSS_PICK_DEBUG") == "1"
 
@@ -211,21 +213,15 @@ class ModelCanvas(QtInteractor):
         self.setMouseTracking(True)
 
         self._build_scene_furniture()
-        #: Top-left caption: which results this viewport is showing.
-        self._result_label = QLabel(self)
-        self._result_label.setObjectName("resultCaption")
-        self._result_label.setStyleSheet(
-            "QLabel#resultCaption {"
-            " background: rgba(18, 22, 30, 0.78);"
-            " color: #f4f7fb;"
-            " border-radius: 6px;"
-            " padding: 4px 10px;"
-            " font-weight: 600;"
-            " }"
-        )
-        # It must never swallow a click meant for the canvas.
-        self._result_label.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents, True)
-        self._result_label.hide()
+        #: Top-left label: the case on screen, else the load pattern drawn.
+        self._case_label = CornerOverlay(self, "top-left")
+        self._case_label.set_on(case_label_enabled())
+        #: Top-right key of View → Color By.
+        self._color_key = CornerOverlay(self, "top-right")
+        #: Bottom-left line of an exported video's frames (scale and time).
+        self._frame_note = CornerOverlay(self, "bottom-left")
+        self._result_caption = ""
+        self._renderer.on_keys_changed = self._update_overlays
         # No track_click_position — we use Qt's mousePressEvent directly.
 
         # Re-render on selection change so highlighting updates.
@@ -236,6 +232,7 @@ class ModelCanvas(QtInteractor):
         self._style = style
         self.set_background(style.background_bottom, top=style.background_top)  # type: ignore[arg-type]
         self._renderer.set_style(style)
+        self._update_overlays()
 
     # ── Qt event override: this is the actual entry point for picking. ──
     def mousePressEvent(self, event: QMouseEvent) -> None:
@@ -1379,21 +1376,50 @@ class ModelCanvas(QtInteractor):
         return settings.background_top, settings.background_bottom
 
     def set_result_label(self, text: str | None) -> None:
-        """Show ``text`` in the viewport's top-left corner (None clears it)."""
-        caption = (text or "").strip()
-        self._result_label.setText(caption)
-        self._result_label.adjustSize()
-        self._result_label.move(12, 12)
-        self._result_label.setVisible(bool(caption))
-        if caption:
-            self._result_label.raise_()
+        """Name the results on screen in the top-left corner (None: the load pattern drawn)."""
+        self._result_caption = (text or "").strip()
+        self._update_overlays()
+
+    def set_case_label_visible(self, on: bool) -> None:
+        """View → Show Case Label: the case or load pattern in the top-left corner."""
+        self._case_label.set_on(on)
+        self._update_overlays()
+        self.render()
+
+    def set_frame_note(self, text: str | None) -> None:
+        """One line in the bottom-left corner of the frames of an exported video."""
+        self._frame_note.set_lines([[Run(text)]] if text else [])
+        self._update_overlays()
+
+    @property
+    def case_label_text(self) -> str:
+        """The label's whole text, whether or not it is shown or elided."""
+        lines = self._case_label.lines
+        return lines[0] if lines else ""
+
+    def _case_label_line(self) -> list[Run]:
+        """The case on screen, or the load patterns drawn (each in its arrows' colour)."""
+        if self._result_caption:
+            return [Run(self._result_caption)]
+        patterns = self._renderer.load_key
+        if len(patterns) == 1:
+            return [Run(tr("Pattern: {name}").format(name=patterns[0][0]), patterns[0][1])]
+        runs = [Run(("   " if k else "") + name, color) for k, (name, color) in enumerate(patterns)]
+        return [Run(tr("Patterns:") + " "), *runs] if runs else []
+
+    def _update_overlays(self) -> None:
+        """Redraw the corner texts for this viewport's size, scaling and style."""
+        self._case_label.set_lines([self._case_label_line()])
+        self._color_key.set_lines([[Run(name, color)] for name, color in self._renderer.color_key])
+        dpr = float(self.devicePixelRatioF())
+        for overlay in (self._case_label, self._color_key, self._frame_note):
+            overlay.update(self._style, float(self.width()), dpr)
 
     def resizeEvent(self, event: QResizeEvent) -> None:
-        """Keep the caption pinned to the top-left corner."""
+        """Elide the corner texts to the new width."""
         super().resizeEvent(event)
-        label = getattr(self, "_result_label", None)
-        if label is not None:
-            label.move(12, 12)
+        if getattr(self, "_frame_note", None) is not None:
+            self._update_overlays()
         timer = getattr(self, "_screen_scale_timer", None)
         if timer is not None:
             timer.start()

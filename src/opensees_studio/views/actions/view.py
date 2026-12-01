@@ -85,6 +85,14 @@ VIEW_ACTIONS: tuple[ActionSpec, ...] = (
     ActionSpec(
         "view.invert_visible", "&Invert Visible", "viewport.invert_visible", needs=Needs.PROJECT
     ),
+    # Ticked from the stored choice (corner_overlay.case_label_enabled) by the window.
+    ActionSpec(
+        "view.case_label",
+        "Show Case La&bel",
+        "visibility.toggle_case_label",
+        checkable=True,
+        tooltip="Show the case or load pattern on screen in the corner of every viewport",
+    ),
     # The six colours of the viewport (VisibilityController).
     ActionSpec("view.colors", "&Colors…", "visibility.colors", legacy_attribute="_act_view_colors"),
 )

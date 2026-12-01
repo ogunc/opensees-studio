@@ -117,7 +117,7 @@ class DisplayController(QObject):
         self.dock: QDockWidget | None = None
         #: "force", "deformed" or "mode" while the canvas shows one of them.
         self.mode: str | None = None
-        #: What the viewport is displaying ("Deformed Shape"), ahead of the case name.
+        #: What the viewport is displaying ("Deformed Shape"), after the case name.
         self.title: str | None = None
         self._units_refresh: Callable[[], None] | None = None  # re-show the dock in new units
         #: The open member diagram windows (right-click on a member of a force
@@ -137,15 +137,20 @@ class DisplayController(QObject):
             window.set_units(converter)
 
     def set_title(self, title: str | None) -> None:
-        """Say what the viewport draws ("Deformed Shape"), ahead of the case's name."""
+        """Say what the viewport draws ("Deformed Shape"), after the case's name."""
         self.title = title
         if self._results.latest is not None:
             self.set_caption(self._results.caption_for(self._vm.project, self._results.latest))
 
-    def set_caption(self, text: str | None) -> None:
-        """Put ``text`` in every viewport: the main one and each view window."""
-        if text and self.title:
-            text = f"{self.title}  ·  {text}"
+    def set_caption(self, text: str | None, *, case: bool = True) -> None:
+        """Name what every viewport shows: ``Case: <text>``, then the open view's title.
+
+        ``case=False`` writes ``text`` as it is (the design ratios are no case).
+        """
+        if text and case:
+            text = tr("Case: {name}").format(name=text)
+            if self.title:
+                text = f"{text}  ·  {self.title}"
         for canvas in self._canvases():
             canvas.set_result_label(text)
 
@@ -252,7 +257,7 @@ class DisplayController(QObject):
         self.mode = "mode"
 
         def _apply(mode: int, scale: float, phase: float) -> None:
-            self.set_title(f"Mode Shape {mode}")
+            self.set_title(f"Mode Shape {mode + 1}")
             if not isinstance(self._results.latest, ModalResults):
                 return
             src = modal_to_deformation(
@@ -708,7 +713,8 @@ class DisplayController(QObject):
         self.set_caption(
             "Concrete ratios · ACI 318-19"
             if concrete
-            else f"Steel ratios · AISC 360-16 {settings.method}"
+            else f"Steel ratios · AISC 360-16 {settings.method}",
+            case=False,
         )
         self._shell.canvas().render()
 

@@ -71,6 +71,7 @@ from opensees_studio.viewmodels.stability_checker import StabilityChecker
 from opensees_studio.views.actions import ALL_ACTIONS, ActionState
 from opensees_studio.views.actions.registry import ActionRegistry
 from opensees_studio.views.canvas3d import ModelCanvas, SnapMode
+from opensees_studio.views.canvas3d.corner_overlay import case_label_enabled
 from opensees_studio.views.canvas3d.design_ratio_renderer import DesignRatioRenderer
 from opensees_studio.views.canvas3d.diagram_renderer import DiagramRenderer
 from opensees_studio.views.canvas3d.model_renderer import RendererMode
@@ -322,7 +323,9 @@ class MainWindow(QMainWindow):
         self.viewport = ViewportController(shell, action=lambda action_id: self.action(action_id))
         #: What a viewport draws: the visibility ticks, the colours, the display options.
         self.visibility: VisibilityController = VisibilityController(
-            shell, main_canvas=self._main_canvas
+            shell,
+            main_canvas=self._main_canvas,
+            canvases=lambda: [self._main_canvas, *(w.canvas for w in self._view_windows)],
         )
         #: The results on screen: the case shown, its panels, its reactions.
         self.results_view: ResultsViewController = ResultsViewController(
@@ -1080,8 +1083,10 @@ class MainWindow(QMainWindow):
                 self._act_vis_extruded,
                 self._act_vis_walls,
                 self._act_vis_wall_labels,
+                self.action("view.case_label"),
             ]
         )
+        self.action("view.case_label").setChecked(case_label_enabled())
         m_view.addSeparator()
         m_view.addAction(self.action("view.hide_selected"))
         m_view.addAction(self.action("view.isolate_selected"))

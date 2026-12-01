@@ -112,12 +112,13 @@ def test_the_viewport_title_says_what_is_displayed(window) -> None:  # type: ign
         element_forces={1: np.zeros((1, 6))},
     )
     window.results_view.on_finished(results)
-    label = window._main_canvas._result_label
-    assert label.text().startswith("DEAD")
+    canvas = window._main_canvas
+    assert canvas.case_label_text.startswith("Case: DEAD")
 
     window.display.set_title("Deformed Shape")
-    assert label.text().startswith("Deformed Shape")
-    assert "DEAD" in label.text()
+    assert canvas.case_label_text.startswith("Case: DEAD")
+    assert canvas.case_label_text.endswith("Deformed Shape")
 
     window.display.tear_down()
-    assert label.text().startswith("DEAD")
+    assert canvas.case_label_text.startswith("Case: DEAD")
+    assert "Deformed Shape" not in canvas.case_label_text

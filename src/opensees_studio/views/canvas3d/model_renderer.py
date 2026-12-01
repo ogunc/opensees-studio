@@ -73,7 +73,7 @@ from opensees_studio.core.view_settings import ViewSettings
 from opensees_studio.diagnostics.performance import perf
 from opensees_studio.services.deformation import DeformationSource
 from opensees_studio.views.canvas3d.masonry_layer import add_masonry_actors, add_selected_actor
-from opensees_studio.views.canvas3d.style import RenderStyle, legible
+from opensees_studio.views.canvas3d.style import RenderStyle
 from opensees_studio.views.canvas3d.support_glyphs import (
     N_COLOR_SLOTS,
     Glyph,
@@ -426,6 +426,10 @@ class ModelRenderer:
         self._screen_actors: list[Any] = []
         #: Legend rows of the loads the last build drew (``_build_loads``).
         self._load_legend_entries: list[list[str]] = []
+        #: Color By key rows ``(label, colour)`` of the last build (``_build_color_key``).
+        self._color_key_entries: list[tuple[str, str]] = []
+        #: Told after every build: the viewport draws the rows above as corner text.
+        self.on_keys_changed: Callable[[], None] | None = None
         #: The magnitudes beside the loads, when View settings ask for them.
         self._load_values_actor: Any = None
         self._screen_key: tuple[float, ...] | None = None
@@ -453,6 +457,19 @@ class ModelRenderer:
                 self._render(project)
         else:
             self._render(project)
+        if self.on_keys_changed is not None:
+            self.on_keys_changed()
+
+    @property
+    def load_key(self) -> list[tuple[str, str]]:
+        """``(pattern, colour)`` of the loads drawn; one row when a single pattern was chosen."""
+        shown = self._project is not None and self._settings.show_loads
+        return [(row[0], row[1]) for row in self._load_legend_entries] if shown else []
+
+    @property
+    def color_key(self) -> list[tuple[str, str]]:
+        """``(category, colour)`` of what the viewport shows under View → Color By."""
+        return list(self._color_key_entries) if self._project is not None else []
 
     def _timed_build(
         self, label: str, builder: Callable[[Project], None], project: Project
@@ -518,9 +535,7 @@ class ModelRenderer:
             self._timed_build("masses", self._build_masses, project)
         if self._settings.show_extruded:
             self._timed_build("extrusions", self._build_section_extrusions, project)
-        self._timed_build("color_legend", self._build_color_legend, project)
-        # After the loads: it names the load patterns they drew.
-        self._timed_build("load_legend", self._build_load_legend, project)
+        self._timed_build("color_key", self._build_color_key, project)
         if perf.enabled:
             with perf.span("render.apply_mode"):
                 self._apply_mode_to_points()
@@ -2155,12 +2170,11 @@ class ModelRenderer:
         it was, without a legend.
         """
         if by_pattern:
-            rows = [[p.name or f"Pattern {p.id}", palette[p.id]] for p in patterns if p.id in drawn]
-            return [["Load patterns", self._style.label_ink], *rows] if rows else []
+            return [[p.name or f"Pattern {p.id}", palette[p.id]] for p in patterns if p.id in drawn]
         if self._settings.load_pattern_id is None or not patterns:
             return []
         pattern = patterns[0]
-        return [[f"Load pattern: {pattern.name or f'Pattern {pattern.id}'}", self._style.label_ink]]
+        return [[pattern.name or f"Pattern {pattern.id}", self._style.label_ink]]
 
     #: Natural coordinates of the arrows drawn on a loaded shell (3 x 3).
     _SURFACE_STATIONS = (-2.0 / 3.0, 0.0, 2.0 / 3.0)
@@ -2456,69 +2470,28 @@ class ModelRenderer:
         """The View → Color By categories of the elements, ``default_color`` for "none"."""
         return element_categories(project, self._settings.color_by, default_color)
 
-    def _build_color_legend(self, project: Project) -> None:
-        """The Color By key, top right: each category the viewport shows, in its colour.
+    def _build_color_key(self, project: Project) -> None:
+        """The Color By key: each category the viewport shows, in its colour.
 
-        Plain text lines, right-aligned on the viewport edge, like the load key
-        (top left): a VTK legend box has a fixed width, and a long section or
-        group name ran past its right edge. Nothing for a single colour.
+        Nothing for a single colour. The viewport draws it (top right).
         """
         if self._settings.color_by == "none":
             return
         shown = set(self._frame_ids_ordered) | set(self._surface_ids_ordered)
         categories = self._categories(project, self._settings.frame_color)
         used = sorted({categories.index[eid] for eid in shown if eid in categories.index})
-        if not used:
-            return
         entries = [(categories.labels[k], categories.colors[k]) for k in used]
         if len(entries) > LEGEND_MAX_ENTRIES:
             hidden = len(entries) - (LEGEND_MAX_ENTRIES - 1)
             entries = [*entries[: LEGEND_MAX_ENTRIES - 1], (f"… {hidden} more", "#808080")]
-        for row, (label, color) in enumerate(entries):
-            actor = self._plotter.add_text(
-                label,
-                position=(0.99, 0.95 - row * self._LOAD_LEGEND_ROW),
-                viewport=True,
-                font_size=max(8, self._settings.label_size_px),
-                color=legible(color, self._style.background),
-                name=f"color_legend_{row}",
-            )
-            text = actor.GetTextProperty()
-            text.SetBold(True)
-            text.SetJustificationToRight()
-            self._aux_actors.append(actor)
-            if row == 0:
-                self._legend_actor = actor
-
-    #: Row height of the load legend, as a fraction of the viewport height.
-    _LOAD_LEGEND_ROW = 0.045
-
-    def _build_load_legend(self, project: Project) -> None:
-        """The load key, top left: a heading, then each pattern name in its colour.
-
-        Plain text lines rather than a VTK legend box, whose text runs past its
-        right edge, and out of the way of the Color By key (top right).
-        """
-        if not self._settings.show_loads:
-            return
-        for row, (label, color) in enumerate(self._load_legend_entries[:LEGEND_MAX_ENTRIES]):
-            actor = self._plotter.add_text(
-                label,
-                position=(0.01, 0.95 - row * self._LOAD_LEGEND_ROW),
-                viewport=True,
-                font_size=max(8, self._settings.label_size_px),
-                color=legible(color, self._style.background),
-                name=f"loads_legend_{row}",
-            )
-            actor.GetTextProperty().SetBold(True)
-            self._aux_actors.append(actor)
+        self._color_key_entries = entries
 
     def _teardown_all(self) -> None:
         self.clear_measure_preview()
         self.clear_draw_preview()
         self._clear_label_actors()
-        # The Color By key's lines are auxiliary actors, removed with them below.
-        self._legend_actor = None
+        self._color_key_entries = []
+        self._load_legend_entries = []
         for a in (self._node_actor, self._frame_actor, self._surface_actor):
             if a is not None:
                 with contextlib.suppress(Exception):
