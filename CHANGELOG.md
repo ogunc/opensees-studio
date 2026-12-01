@@ -7,6 +7,23 @@ that this is pre-alpha: minor and patch releases may change the `.osmodel`
 schema (it carries a `schema_version`, and a file from a newer build is now
 refused instead of silently downgraded).
 
+## [Unreleased]
+
+### Added
+
+- **Masonry → Simplified Check proposes horizontal reinforcement.** With
+  *Propose horizontal reinforcement where the masonry falls short* ticked,
+  every wall whose VmR is less than its share of the storey shear gets bars in
+  its mortar joints per the NTC-Mampostería 2023 (MP-001 gives a confined wall
+  no strength from them): the minimum of 6.5.3.3 (ph fyh ≥ 0.3 MPa, at most
+  six courses and 450 mm, at most 5 % of the joint, bar from 3.5 mm to 3/4 of
+  the joint) with the least steel, and VsR = 0.1 FR AT (solid pieces) or
+  0.05 FR AT (hollow), 12.4.3.3.2. The Walls table shows VsR and the bars; the
+  memory, in English or Spanish, adds a section with each wall's bars, ph fyh
+  and its ratio without and with them, and names the walls where bars are not
+  enough. The new data (`fyh_mpa`, `bar_diameter_mm`, `course_mm`,
+  `joint_mm`) are left out of the file when unused.
+
 ## [0.0.81] - 2026-11-29
 
 ### Added

@@ -84,7 +84,11 @@ has no simplified method of its own; the storey shears come from the reduced
 coefficients of RNC-07 Art. 31 (Tabla 3, `core.rnc07.reduced_coefficient`) or
 the seismic codes of `SEISMIC_CODES`, on weights taken from the walls, because a masonry
 project need not have joints; its data are `Project.masonry_check`, left out
-of the fingerprint, and the memory is Markdown in English or Spanish) ·
+of the fingerprint, and the memory is Markdown in English or Spanish; on
+request it proposes the minimum horizontal joint reinforcement of NTC-M
+6.5.3 for the walls whose masonry falls short and counts VsR of 12.4.3.3.2,
+`core.masonry.joint_reinforcement`, because MP-001 gives a confined wall no
+strength from it) ·
 M4 generated analysis model (wide column by default, shells as an option) ·
 M5 confined masonry design · M6 out of plane · M7 steel roofs on walls ·
 M8 strip footings · M9 reinforced masonry · M10 drawings and the building

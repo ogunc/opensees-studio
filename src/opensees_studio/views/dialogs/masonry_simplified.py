@@ -5,7 +5,9 @@ floor loads, the earthquake); every change runs the check again
 (``core.masonry.simplified``). The right side shows the seismic coefficient and
 base shear, one row per storey with the ratio of each direction, every wall
 with its effective area, load, demand and strength, and the conditions of the
-method with their clause. Save Report writes the memory (Markdown) in the
+method with their clause. With Propose Horizontal Reinforcement ticked, a wall
+whose masonry falls short gets bars in its joints (NTC-M 12.4.3.3,
+``core.masonry.joint_reinforcement``), shown in its row with VsR. Save Report writes the memory (Markdown) in the
 interface language. OK keeps the data in the project.
 """
 
@@ -35,6 +37,7 @@ from PySide6.QtWidgets import (
 
 from opensees_studio.core import Project
 from opensees_studio.core.help import TOPIC_PROPERTY
+from opensees_studio.core.masonry.joint_reinforcement import TEMPLATES as JOINT_TEMPLATES
 from opensees_studio.core.masonry.simplified import (
     REDUCED_CODES,
     SimplifiedCheck,
@@ -179,6 +182,31 @@ class SimplifiedCheckDialog(FittedDialog):
         manual.addWidget(self.c_field, 1)
         qform.addRow(manual)
         data_box.addWidget(quake)
+
+        steel = QGroupBox("Horizontal reinforcement")
+        sform = QFormLayout(steel)
+        self.reinforce_check = QCheckBox(
+            "Propose horizontal reinforcement where the masonry falls short"
+        )
+        self.reinforce_check.setToolTip(
+            "NTC-M 2023 12.4.3.3: the minimum bars in the joints (ph fyh ≥ 0.3 MPa, "
+            "6.5.3.3) add VsR = 0.1 FR AT with solid pieces or 0.05 FR AT with hollow ones."
+        )
+        self.reinforce_check.setChecked(settings.horizontal_reinforcement)
+        self.reinforce_check.toggled.connect(self._refresh)
+        self.fyh_field = field(settings.fyh_mpa, "MPa")
+        self.fyh_field.setToolTip("Corrugated bars or wires, at most 600 MPa (6.5.3.1.3).")
+        self.bar_field = field(settings.bar_diameter_mm, "mm")
+        self.bar_field.setToolTip("From 3.5 mm to three quarters of the joint (4.2.2.2).")
+        self.course_field = field(settings.course_mm, "mm")
+        self.course_field.setToolTip("Height of one course: the piece plus its joint.")
+        self.joint_field = field(settings.joint_mm, "mm")
+        sform.addRow(self.reinforce_check)
+        sform.addRow("Bar yield stress fyh:", self.fyh_field)
+        sform.addRow("Bar diameter:", self.bar_field)
+        sform.addRow("Course height:", self.course_field)
+        sform.addRow("Joint thickness:", self.joint_field)
+        data_box.addWidget(steel)
         data_box.addStretch(1)
         splitter.addWidget(data)
 
@@ -200,21 +228,22 @@ class SimplifiedCheckDialog(FittedDialog):
             ]
         )
         result_box.addWidget(self.storeys)
-        self.walls = _table(
-            [
-                "Storey",
-                "Direction",
-                "Wall",
-                f"L [{self._length}]",
-                f"H [{self._length}]",
-                "FAE",
-                f"AE [{self._length}²]",
-                f"P [{self._force}]",
-                f"Vu [{self._force}]",
-                f"VmR [{self._force}]",
-                "Ratio",
-            ]
-        )
+        self.walls_columns = [
+            "Storey",
+            "Direction",
+            "Wall",
+            f"L [{self._length}]",
+            f"H [{self._length}]",
+            "FAE",
+            f"AE [{self._length}²]",
+            f"P [{self._force}]",
+            f"Vu [{self._force}]",
+            f"VmR [{self._force}]",
+            f"VsR [{self._force}]",
+            "Ratio",
+            "Horizontal reinforcement",
+        ]
+        self.walls = _table(self.walls_columns)
         result_box.addWidget(self.walls, 2)
         self.conditions = _table(["Status", "Clause", "Condition"])
         self.conditions.horizontalHeader().setStretchLastSection(True)
@@ -268,6 +297,11 @@ class SimplifiedCheckDialog(FittedDialog):
                 sds=self.sds_field.value(),
                 sd1=self.sd1_field.value(),
                 regularity=self._initial.regularity,
+                horizontal_reinforcement=self.reinforce_check.isChecked(),
+                fyh_mpa=self.fyh_field.value(),
+                bar_diameter_mm=self.bar_field.value(),
+                course_mm=self.course_field.value(),
+                joint_mm=self.joint_field.value(),
             )
         except ValidationError as exc:
             raise ValueError("; ".join(str(e["msg"]) for e in exc.errors())) from exc
@@ -293,6 +327,9 @@ class SimplifiedCheckDialog(FittedDialog):
         for widget in (self.r_field, self.period_field):
             widget.setEnabled(not manual and not reduced)
         self.c_field.setEnabled(manual)
+        reinforce = self.reinforce_check.isChecked()
+        for widget in (self.fyh_field, self.bar_field, self.course_field, self.joint_field):
+            widget.setEnabled(reinforce)
 
     def _refresh(self, *_args: object) -> None:
         if self._loading:
@@ -349,16 +386,21 @@ class SimplifiedCheckDialog(FittedDialog):
                 f"{w.ae:.4g}",
                 f"{w.p:.4g}",
                 f"{w.demand:.4g}",
-                f"{w.capacity:.4g}",
+                f"{w.vmr:.4g}",
+                f"{w.vsr:.4g}",
                 f"{w.ratio:.3f}",
+                ""
+                if w.reinforcement is None
+                else w.reinforcement.describe(tr("every"), tr("course(s)")),
             ]
             for s in result.storeys
             for w in s.walls
         ]
         _fill(self.walls, rows)
+        ratio_column = len(self.walls_columns) - 2
         for r, row in enumerate(rows):
-            if float(row[-1]) > 1.0:
-                item = self.walls.item(r, len(row) - 1)
+            if float(row[ratio_column]) > 1.0:
+                item = self.walls.item(r, ratio_column)
                 if item is not None:
                     item.setForeground(QColor(STATUS_COLOURS["fails"]))
         _fill(
@@ -376,7 +418,23 @@ class SimplifiedCheckDialog(FittedDialog):
             item = self.conditions.item(r, 0)
             if item is not None:
                 item.setForeground(QColor(STATUS_COLOURS[c.status]))
-        if not result.method_applies:
+        error = result.reinforcement_error
+        if error is not None:
+            self.message.show_message(
+                tr("No horizontal reinforcement could be proposed: {error}").format(
+                    error=tr(JOINT_TEMPLATES[error.key]).format(**error.values)
+                ),
+                "error",
+            )
+        elif result.insufficient:
+            self.message.show_message(
+                tr(
+                    "The horizontal reinforcement is not enough in {walls}: make the wall "
+                    "thicker or longer, or the masonry better."
+                ).format(walls=", ".join(sorted({w.name for _, w in result.insufficient}))),
+                "warning",
+            )
+        elif not result.method_applies:
             self.message.show_message(
                 tr(
                     "The structure does not meet the conditions of the simplified method: "
