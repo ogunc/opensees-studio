@@ -20,6 +20,18 @@ refused instead of silently downgraded).
   force, response spectrum and a 30 s time history. An integration test compares it
   with the numbers the tutorial prints.
 
+### Results changed
+
+- **Forces between the ends of a member in a factored case.** A static case with
+  pattern factors (1.2D + 1.6L) rebuilt the moments and shears inside a member from
+  the unfactored span loads, while its end forces were right: a beam of the RC space
+  frame read 65.01 kNm at midspan (70.97 kNm at its peak) instead of 42.95 kNm. The
+  force diagram, the member window (forces, loads and deflection) and the deformed
+  shape are corrected, and so are the two checks that read the demands along the
+  member, Steel Frame Check and Concrete Design. The second-order cases of the
+  direct analysis method carry pattern factors, so check their utilisations again.
+  End forces, reactions, joint connections, tables and exports do not change.
+
 ## [0.0.82] - 2026-12-01
 
 ### Added

@@ -172,7 +172,8 @@ def _case_member_loads(
     """Span loads each member carries at ``step`` of the case behind ``results``.
 
     ``{element id: (segments, points)}`` as :func:`split_member_loads` takes
-    them, scaled by each pattern's time series at that step. Empty when the
+    them, scaled by each pattern's time series at that step and by its factor in
+    the case. Empty when the
     case is unknown or a pattern uses a time series that is not a plain ramp
     or constant, so the caller falls back to straight lines.
     """
@@ -188,7 +189,7 @@ def _case_member_loads(
     def add(eid: int) -> tuple[list[_Segment], list[_Point]]:
         return out.setdefault(eid, ([], []))
 
-    for pid in case.pattern_ids:
+    for position, pid in enumerate(case.pattern_ids):
         pattern = patterns.get(pid)
         if not isinstance(pattern, PlainLoadPattern):
             continue
@@ -199,6 +200,7 @@ def _case_member_loads(
             scale = ts.factor
         else:
             return {}
+        scale *= case.factor_of(position)
         uniform = [*pattern.element_loads, *self_weight_loads(project, pattern.self_weight)]
         for ul in uniform:
             w = (scale * ul.wx, scale * ul.wy, scale * ul.wz)
