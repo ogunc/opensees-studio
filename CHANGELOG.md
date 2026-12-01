@@ -31,6 +31,14 @@ refused instead of silently downgraded).
   member, Steel Frame Check and Concrete Design. The second-order cases of the
   direct analysis method carry pattern factors, so check their utilisations again.
   End forces, reactions, joint connections, tables and exports do not change.
+- **Forces between the ends of a member in a preloaded case.** A static case with
+  preload cases (EQX on top of 1.2D + 1.6L) dropped the span loads of the preload, so
+  its diagrams were straight lines between the right end forces: the beam of the RC
+  space frame read -60.26 kNm at midspan instead of 42.95 kNm. The preload stays on
+  the member, as `loadConst` holds it, in the same views and checks as above: check
+  the utilisations of preloaded cases again. The services do the same for pushover
+  and transient cases with preloads, at any step of the results (the last recorded
+  one unless told otherwise).
 
 ## [0.0.82] - 2026-12-01
 

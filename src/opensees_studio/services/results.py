@@ -192,6 +192,19 @@ class TransientResults:
         with h5py.File(self.h5_path, "r") as f:
             return f[f"elements/{element_id}/forces"][:]
 
+    def element_forces_at(self, step: int = -1) -> dict[int, np.ndarray]:
+        """Element id → force vector at one recorded step (``-1`` is the last one)."""
+        import h5py
+
+        row = step % max(self.n_steps, 1)
+        with h5py.File(self.h5_path, "r") as f:
+            if "elements" not in f:
+                return {}
+            return {
+                int(eid): np.asarray(group["forces"][row], dtype=float)
+                for eid, group in f["elements"].items()
+            }
+
 
 @dataclass
 class ResponseSpectrumResults:
