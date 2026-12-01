@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import shutil
 from pathlib import Path
 
 import pytest
@@ -28,12 +29,16 @@ def _report_dialog_accepts(monkeypatch):  # type: ignore[no-untyped-def]
     QSettings().remove("report")
 
 
-def _window(qtbot):  # type: ignore[no-untyped-def]
+def _window(qtbot, tmp_path: Path):  # type: ignore[no-untyped-def]
+    """A window on a copy of the cantilever: a finished case records its results beside it."""
     from opensees_studio.views.main_window import MainWindow
 
+    folder = tmp_path / "model"
+    folder.mkdir()
+    shutil.copy(EXAMPLES / "cantilever.osmodel", folder)
     mw = MainWindow()
     qtbot.addWidget(mw)
-    mw._vm.open(EXAMPLES / "cantilever.osmodel")
+    mw._vm.open(folder / "cantilever.osmodel")
     return mw
 
 
@@ -47,7 +52,7 @@ def _window(qtbot):  # type: ignore[no-untyped-def]
     ],
 )
 def test_export_report(qtbot, monkeypatch, tmp_path: Path, name: str, chosen: str) -> None:  # type: ignore[no-untyped-def]
-    mw = _window(qtbot)
+    mw = _window(qtbot, tmp_path)
     assert mw._act_export_report.isEnabled()
     target = tmp_path / name
     monkeypatch.setattr(
@@ -72,10 +77,10 @@ def test_export_report(qtbot, monkeypatch, tmp_path: Path, name: str, chosen: st
 
 
 @pytest.mark.gui
-def test_the_report_keeps_modal_results_until_the_model_changes(qtbot) -> None:  # type: ignore[no-untyped-def]
+def test_the_report_keeps_modal_results_until_the_model_changes(qtbot, tmp_path: Path) -> None:  # type: ignore[no-untyped-def]
     from opensees_studio.services.results import ModalResults
 
-    mw = _window(qtbot)
+    mw = _window(qtbot, tmp_path)
     modal = ModalResults(case_id=7, case_name="Modal", eigenvalues=[4.0])
     mw.results_view.on_case_finished(modal)
     assert mw.report_results() == [modal]
@@ -100,7 +105,7 @@ def test_export_report_leaves_out_what_the_dialog_unchecks(  # type: ignore[no-u
         return QDialog.DialogCode.Accepted.value
 
     monkeypatch.setattr(ReportOptionsDialog, "exec", run)
-    mw = _window(qtbot)
+    mw = _window(qtbot, tmp_path)
     target = tmp_path / "r.html"
     monkeypatch.setattr(
         QFileDialog,
@@ -127,5 +132,5 @@ def test_cancelling_the_options_writes_nothing(qtbot, monkeypatch, tmp_path: Pat
     monkeypatch.setattr(
         QFileDialog, "getSaveFileName", staticmethod(lambda *a, **k: asked.append(a) or ("", ""))
     )
-    _window(qtbot).exports.report()
+    _window(qtbot, tmp_path).exports.report()
     assert asked == []
