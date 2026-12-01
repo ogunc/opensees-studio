@@ -1701,6 +1701,7 @@ class MainWindow(QMainWindow):
             window.close()
         self._view_windows.clear()
         super().closeEvent(event)
+        self._main_canvas.release()
 
     def changeEvent(self, event: QEvent) -> None:
         """Give the menus back to the main canvas when this window is activated."""

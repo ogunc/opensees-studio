@@ -1465,6 +1465,20 @@ class ModelCanvas(QtInteractor):
         self.renderer.ResetCameraClippingRange()
         self.render()
 
+    def release(self) -> None:
+        """Finalize the render window now, while this widget and its OpenGL context exist.
+
+        A closed window is destroyed later, by Qt's deferred delete. Left to that,
+        the render window is torn down in the middle of whatever runs next, and the
+        next canvas to render dies with a segmentation fault. Call it when the window
+        that holds the canvas closes; the canvas does not render again.
+        """
+        for name in ("_screen_scale_timer", "_spin_timer"):
+            timer = getattr(self, name, None)
+            if timer is not None:
+                timer.stop()
+        self.close()
+
     def set_spinning(self, on: bool) -> None:
         """Turn the view continuously about the vertical axis until switched off."""
         timer = getattr(self, "_spin_timer", None)
