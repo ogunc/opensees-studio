@@ -331,8 +331,7 @@ değiştirildiğinde korunur.
 
 ## Kurulum (geliştirme)
 
-OpenSees Studio bu depoda geliştirilmektedir; bugünkü kodun büyük kısmı
-[marcel1983/opensees-studio](https://github.com/marcel1983/opensees-studio) deposunda yazılıp buraya birleştirildi.
+OpenSees Studio bu depoda geliştirilmektedir.
 Windows'ta Python 3.12
 kullanın: OpenSeesPy 3.8.0.0 tekerleği başka bir sürümde yüklenmez ve uygulama
 başka bir sürümde çalışıyorsa Options → Solver bunu belirtir.

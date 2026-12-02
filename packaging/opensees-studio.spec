@@ -228,7 +228,7 @@ if sys.platform == "darwin":
         coll,
         name=f"{APP_NAME}.app",
         icon=str(BRANDING / "icon.icns"),
-        bundle_identifier="io.github.marcel1983.opensees-studio",
+        bundle_identifier="io.github.ogunc.opensees-studio",
         version=_version,
         info_plist={
             "CFBundleDisplayName": "OpenSees Studio",

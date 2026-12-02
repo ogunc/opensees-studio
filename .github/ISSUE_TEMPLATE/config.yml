@@ -1,8 +1,8 @@
 blank_issues_enabled: false
 contact_links:
-- name: Questions and help (Discussions) / Preguntas y ayuda (Discussions)
-  url: https://github.com/marcel1983/opensees-studio/discussions
-  about: Questions on how to use it, or ideas not yet shaped? Ask in Discussions. / ¿Dudas de uso o ideas aún sin forma? Pregunta en Discussions.
+- name: Questions and help (Issues) / Preguntas y ayuda (Issues)
+  url: https://github.com/ogunc/opensees-studio/issues
+  about: Questions on how to use it? Search the open and closed issues first. / ¿Dudas de uso? Busca primero en los issues abiertos y cerrados.
 - name: User guide / Manual de usuario
   url: https://github.com/ogunc/opensees-studio/tree/main/docs/tutorials
   about: Installation, workflow and limitations. / Instalación, flujo de trabajo y limitaciones.
