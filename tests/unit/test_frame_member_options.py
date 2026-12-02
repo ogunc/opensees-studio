@@ -635,6 +635,21 @@ def test_local_axis_rotation_turns_the_local_axes() -> None:
     assert np.allclose(z0, [0.0, 0.0, 1.0])
 
 
+@pytest.mark.parametrize(
+    "tilt", [(0.0, 0.0), (1e-9, 3e-9), (3e-9, 1e-9), (-2e-9, 5e-9), (5e-9, -2e-9)]
+)
+def test_round_off_does_not_turn_a_member_along_y(tilt: tuple[float, float]) -> None:
+    # Along global Y the x and z components are both zero: a tie that round-off
+    # in the coordinates must not break, or a purlin turns a quarter turn.
+    from opensees_studio.core.geometry.local_axes import frame_vecxz
+
+    dx, dz = tilt
+    assert frame_vecxz((0.0, 0.0, 5.0), (dx, 6.0, 5.0 + dz)) == (0.0, 0.0, 1.0)
+    # A column and a member clearly closer to Z than to X still take the X vector.
+    assert frame_vecxz((0.0, 0.0, 0.0), (dx, dz, 5.0)) == (1.0, 0.0, 0.0)
+    assert frame_vecxz((0.0, 0.0, 0.0), (0.0, 6.0, 0.8)) == (1.0, 0.0, 0.0)
+
+
 def test_a_2d_model_refuses_a_local_axis_rotation() -> None:
     project = _project(_beam(local_axis_angle=30.0), ndm=2)
     with pytest.raises(ValueError, match="local-axis rotation"):
