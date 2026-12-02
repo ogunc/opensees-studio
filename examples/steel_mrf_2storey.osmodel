@@ -1,0 +1,819 @@
+{
+  "schema_version": 3,
+  "meta": {
+    "name": "Two-storey steel moment frame",
+    "description": "Solved from the example by Amir Hossein Namadchi (AmirHosseinNamadchi/OpenSeesPy-Examples, MIT License), after the model of Fernando Gutierrez Urzua.",
+    "author": "",
+    "units": "SI (m, kN, t, s, kPa)"
+  },
+  "ndm": 2,
+  "ndf": 3,
+  "coord_systems": [
+    {
+      "name": "Global",
+      "coord": {
+        "origin": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "grid": {
+        "x_grid_lines": [],
+        "y_grid_lines": [],
+        "z_grid_lines": [],
+        "visible": true,
+        "is_general": false,
+        "hide_all": false,
+        "glue_to_grid": false,
+        "bubble_size": 20
+      }
+    }
+  ],
+  "nodes": [
+    {
+      "id": 1,
+      "name": "",
+      "coords": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "id": 2,
+      "name": "",
+      "coords": [
+        6.0,
+        0.0,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "id": 3,
+      "name": "",
+      "coords": [
+        0.0,
+        0.0,
+        3.5
+      ],
+      "mass": [
+        37.5,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 4,
+      "name": "",
+      "coords": [
+        6.0,
+        0.0,
+        3.5
+      ],
+      "mass": [
+        37.5,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 5,
+      "name": "",
+      "coords": [
+        0.0,
+        0.0,
+        7.0
+      ],
+      "mass": [
+        37.5,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 6,
+      "name": "",
+      "coords": [
+        6.0,
+        0.0,
+        7.0
+      ],
+      "mass": [
+        37.5,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 7,
+      "name": "",
+      "coords": [
+        0.0,
+        0.0,
+        3.5
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 8,
+      "name": "",
+      "coords": [
+        6.0,
+        0.0,
+        3.5
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 9,
+      "name": "",
+      "coords": [
+        0.0,
+        0.0,
+        7.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 10,
+      "name": "",
+      "coords": [
+        6.0,
+        0.0,
+        7.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    }
+  ],
+  "materials": [
+    {
+      "id": 1,
+      "name": "S355",
+      "type": "Steel01",
+      "Fy": 355000.0,
+      "E0": 210000000.0,
+      "b": 0.01,
+      "a1": null,
+      "a2": null,
+      "a3": null,
+      "a4": null
+    },
+    {
+      "id": 2,
+      "name": "IPE220 hinge (Bilin)",
+      "K0": 64033.2,
+      "as_Plus": 0.00203545752454409,
+      "as_Neg": 0.00203545752454409,
+      "My_Plus": 101.175,
+      "My_Neg": -101.175,
+      "Lamda_S": 1.50476106091578,
+      "Lamda_C": 1.50476106091578,
+      "Lamda_A": 1.50476106091578,
+      "Lamda_K": 1.50476106091578,
+      "c_S": 1.0,
+      "c_C": 1.0,
+      "c_A": 1.0,
+      "c_K": 1.0,
+      "theta_p_Plus": 0.0853883552651735,
+      "theta_p_Neg": 0.0853883552651735,
+      "theta_pc_Plus": 0.234610805942179,
+      "theta_pc_Neg": 0.234610805942179,
+      "Res_Pos": 0.4,
+      "Res_Neg": 0.4,
+      "theta_u_Plus": 0.4,
+      "theta_u_Neg": 0.4,
+      "D_Plus": 1.0,
+      "D_Neg": 1.0,
+      "type": "Bilin",
+      "nFactor": 0.0
+    }
+  ],
+  "sections": [
+    {
+      "id": 1,
+      "name": "IPE220",
+      "type": "ElasticSection",
+      "E": 210000000.0,
+      "A": 0.00334,
+      "Iz": 2.7720000000000002e-05,
+      "Iy": null,
+      "G": null,
+      "J": null,
+      "shape": null
+    },
+    {
+      "id": 2,
+      "name": "HE180B fibres",
+      "type": "FiberSection",
+      "GJ": null,
+      "patches": [
+        {
+          "kind": "rect",
+          "material_id": 1,
+          "n_fib_y": 2,
+          "n_fib_z": 4,
+          "y_i": -0.09,
+          "z_i": -0.09,
+          "y_j": -0.076,
+          "z_j": 0.09
+        },
+        {
+          "kind": "rect",
+          "material_id": 1,
+          "n_fib_y": 4,
+          "n_fib_z": 2,
+          "y_i": -0.076,
+          "z_i": -0.00425,
+          "y_j": 0.076,
+          "z_j": 0.00425
+        },
+        {
+          "kind": "rect",
+          "material_id": 1,
+          "n_fib_y": 2,
+          "n_fib_z": 4,
+          "y_i": 0.076,
+          "z_i": -0.09,
+          "y_j": 0.09,
+          "z_j": 0.09
+        }
+      ],
+      "layers": [],
+      "fibres": []
+    }
+  ],
+  "friction_models": [],
+  "elements": [
+    {
+      "id": 1,
+      "name": "",
+      "type": "ForceBeamColumn",
+      "nodes": [
+        1,
+        3
+      ],
+      "section_id": 2,
+      "integration_points": 4,
+      "geom_transf": "PDelta",
+      "max_iter": 10,
+      "tolerance": 1e-12
+    },
+    {
+      "id": 2,
+      "name": "",
+      "type": "ForceBeamColumn",
+      "nodes": [
+        2,
+        4
+      ],
+      "section_id": 2,
+      "integration_points": 4,
+      "geom_transf": "PDelta",
+      "max_iter": 10,
+      "tolerance": 1e-12
+    },
+    {
+      "id": 3,
+      "name": "",
+      "type": "ForceBeamColumn",
+      "nodes": [
+        3,
+        5
+      ],
+      "section_id": 2,
+      "integration_points": 4,
+      "geom_transf": "PDelta",
+      "max_iter": 10,
+      "tolerance": 1e-12
+    },
+    {
+      "id": 4,
+      "name": "",
+      "type": "ForceBeamColumn",
+      "nodes": [
+        4,
+        6
+      ],
+      "section_id": 2,
+      "integration_points": 4,
+      "geom_transf": "PDelta",
+      "max_iter": 10,
+      "tolerance": 1e-12
+    },
+    {
+      "id": 5,
+      "name": "",
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        7,
+        8
+      ],
+      "section_id": 1,
+      "geom_transf": "PDelta",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 6,
+      "name": "",
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        9,
+        10
+      ],
+      "section_id": 1,
+      "geom_transf": "PDelta",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 7,
+      "name": "",
+      "type": "ZeroLength",
+      "nodes": [
+        7,
+        3
+      ],
+      "material_ids": [
+        2
+      ],
+      "dofs": [
+        6
+      ],
+      "do_rayleigh": false
+    },
+    {
+      "id": 8,
+      "name": "",
+      "type": "ZeroLength",
+      "nodes": [
+        8,
+        4
+      ],
+      "material_ids": [
+        2
+      ],
+      "dofs": [
+        6
+      ],
+      "do_rayleigh": false
+    },
+    {
+      "id": 9,
+      "name": "",
+      "type": "ZeroLength",
+      "nodes": [
+        9,
+        5
+      ],
+      "material_ids": [
+        2
+      ],
+      "dofs": [
+        6
+      ],
+      "do_rayleigh": false
+    },
+    {
+      "id": 10,
+      "name": "",
+      "type": "ZeroLength",
+      "nodes": [
+        10,
+        6
+      ],
+      "material_ids": [
+        2
+      ],
+      "dofs": [
+        6
+      ],
+      "do_rayleigh": false
+    }
+  ],
+  "mp_constraints": [
+    {
+      "retained_node": 3,
+      "constrained_node": 7,
+      "dofs": [
+        1,
+        2
+      ]
+    },
+    {
+      "retained_node": 4,
+      "constrained_node": 8,
+      "dofs": [
+        1,
+        2
+      ]
+    },
+    {
+      "retained_node": 5,
+      "constrained_node": 9,
+      "dofs": [
+        1,
+        2
+      ]
+    },
+    {
+      "retained_node": 6,
+      "constrained_node": 10,
+      "dofs": [
+        1,
+        2
+      ]
+    }
+  ],
+  "time_series": [
+    {
+      "id": 1,
+      "name": "Linear",
+      "type": "Linear",
+      "factor": 1.0
+    },
+    {
+      "id": 2,
+      "name": "acc_1",
+      "type": "Path",
+      "factor": 1.0,
+      "dt": 0.02,
+      "times": null,
+      "record_id": 1,
+      "file_path": "fgu_acc_1.txt",
+      "use_last": false,
+      "generator": null
+    }
+  ],
+  "load_patterns": [
+    {
+      "id": 1,
+      "name": "Gravity",
+      "type": "Plain",
+      "time_series_id": 1,
+      "nodal_loads": [
+        {
+          "node_id": 3,
+          "forces": [
+            0.0,
+            0.0,
+            -50.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 4,
+          "forces": [
+            0.0,
+            0.0,
+            -50.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 5,
+          "forces": [
+            0.0,
+            0.0,
+            -50.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 6,
+          "forces": [
+            0.0,
+            0.0,
+            -50.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "element_loads": [
+        {
+          "element_id": 5,
+          "wy": -20.0,
+          "wz": 0.0,
+          "wx": 0.0
+        },
+        {
+          "element_id": 6,
+          "wy": -20.0,
+          "wz": 0.0,
+          "wx": 0.0
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "First mode",
+      "type": "Plain",
+      "time_series_id": 1,
+      "nodal_loads": [
+        {
+          "node_id": 3,
+          "forces": [
+            3.448155,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 4,
+          "forces": [
+            3.448155,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 5,
+          "forces": [
+            7.944225,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 6,
+          "forces": [
+            7.944225,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "element_loads": []
+    },
+    {
+      "id": 3,
+      "name": "Ground motion",
+      "type": "UniformExcitation",
+      "direction": 1,
+      "accel_series_id": 2,
+      "vel_series_id": null,
+      "disp_series_id": null,
+      "factor": 1.0
+    }
+  ],
+  "spectra": [],
+  "ground_motions": [
+    {
+      "id": 1,
+      "name": "acc_1 (OpenSeesPy-Examples)",
+      "source_path": "data/namadchi/fgu_acc_1.txt",
+      "content_hash": "8d3d63d95d5755d3e270b7724c0f195fa9cbc210683b1840a94270cacde6ebee",
+      "format": "single_column",
+      "dt": 0.02,
+      "npts": 6047,
+      "accel_units": "project",
+      "source_note": "The example's acc_1.txt, used by it as m/s^2 with factor 1.",
+      "status": "ok",
+      "total_duration": 120.92
+    }
+  ],
+  "target_spectra": [],
+  "analyses": [
+    {
+      "id": 1,
+      "name": "Gravity",
+      "type": "Static",
+      "pattern_ids": [
+        1
+      ],
+      "n_steps": 10,
+      "load_factor_increment": 0.1,
+      "system": "ProfileSPD",
+      "constraints": "Plain",
+      "integrator": "LoadControl",
+      "algorithm": "Newton",
+      "test": "NormDispIncr",
+      "tolerance": 1e-06,
+      "max_iter": 100
+    },
+    {
+      "id": 2,
+      "name": "Modal",
+      "type": "Modal",
+      "n_modes": 2,
+      "solver": "auto"
+    },
+    {
+      "id": 3,
+      "name": "Pushover",
+      "type": "Pushover",
+      "pattern_ids": [
+        2
+      ],
+      "control_node": 5,
+      "control_dof": 1,
+      "target_disp": 0.5,
+      "step_size": 0.0001,
+      "base_nodes": [
+        1,
+        2
+      ],
+      "system": "BandGeneral",
+      "constraints": "Transformation",
+      "algorithm": "NewtonLineSearch",
+      "test": "NormDispIncr",
+      "tolerance": 1e-06,
+      "max_iter": 100,
+      "preload_case_ids": [
+        1
+      ]
+    },
+    {
+      "id": 4,
+      "name": "Time history",
+      "type": "Transient",
+      "pattern_ids": [
+        3
+      ],
+      "dt": 0.002,
+      "n_steps": 60471,
+      "system": "BandGeneral",
+      "constraints": "Transformation",
+      "integrator": "Newmark",
+      "integrator_params": [
+        0.5,
+        0.25
+      ],
+      "algorithm": "NewtonLineSearch",
+      "test": "NormDispIncr",
+      "tolerance": 1e-06,
+      "max_iter": 5000,
+      "rayleigh_alpha_m": 0.12830248147595763,
+      "rayleigh_beta_k": 0.004677304207656091,
+      "rayleigh_beta_k_init": 0.0,
+      "rayleigh_beta_k_comm": 0.0,
+      "rayleigh_mode1_damping": null,
+      "preload_case_ids": [
+        1
+      ],
+      "remove_patterns": []
+    }
+  ]
+}

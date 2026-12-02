@@ -1904,6 +1904,68 @@
     ]
    }
   },
+  "steel_mrf_2storey": {
+   "1": {
+    "disp_max": [
+     0.0001059297105,
+     0.0008686039166,
+     0.005439431951
+    ],
+    "disp_norm": 0.01139952855,
+    "force_max": 220.0,
+    "force_norm": 539.4751871,
+    "kind": "StaticResults",
+    "n_steps": 10,
+    "reaction_sum": [
+     -3.552713679e-15,
+     440.0,
+     4.263256415e-14
+    ]
+   },
+   "2": {
+    "kind": "ModalResults",
+    "periods": [
+     2.317208455,
+     0.6210907355
+    ],
+    "solver": "fullGenLapack"
+   },
+   "3": {
+    "base_shear_final": 103.8966117,
+    "base_shear_max": 106.5806816,
+    "control_disp_final": 0.5001059297,
+    "disp_max": [
+     0.5001116191,
+     0.002783757275,
+     0.07409150182
+    ],
+    "disp_norm": 1.123181073,
+    "force_max": 291.5495711,
+    "force_norm": 708.2891552,
+    "kind": "PushoverResults",
+    "n_steps": 5000
+   },
+   "4": {
+    "final_disp_max": [
+     0.08101328413,
+     0.002423956816,
+     0.030881525
+    ],
+    "final_disp_norm": 0.1919864482,
+    "kind": "TransientResults",
+    "n_steps": 60471,
+    "n_steps_requested": 60471,
+    "peak_disp_max": [
+     0.230657186,
+     0.002673540391,
+     0.04648096087
+    ],
+    "peak_disp_norm": 42.24650412,
+    "peak_force_max": 287.828891,
+    "peak_force_norm": 129059.2592,
+    "time_final": 120.942
+   }
+  },
   "warehouse_ash": {
    "1": {
     "disp_max": [

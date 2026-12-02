@@ -4,7 +4,7 @@
 the dimensions and units of the target) and adds what the target holds with the
 command each dialog or tool uses: the project information, the material and
 section libraries, nodes drawn bare and then given their restraints and masses
-(Assign → Joint), elements, equal-DOF constraints, time series, load patterns
+(Assign → Joint), elements, equal-DOF constraints, ground-motion records, time series, load patterns
 and their loads (Assign → Joint Loads, Frame Loads, imposed displacements),
 and the analysis cases (Analyze → Cases). Saving the result must give the bytes
 of the target: what does not come out the same is something the interface
@@ -19,6 +19,7 @@ from typing import Any
 from opensees_studio.commands.analysis import AddAnalysisCasesCommand
 from opensees_studio.commands.constraints import AddEqualDOFConstraintCommand
 from opensees_studio.commands.elements import AddElementsCommand
+from opensees_studio.commands.ground_motions import AddGroundMotionCommand
 from opensees_studio.commands.loads import (
     AddElementLoadsCommand,
     AddNodalLoadsCommand,
@@ -68,6 +69,8 @@ def replay(vm: Any, target: Project) -> Project:
         vm.apply_command(AddElementsCommand(vm, [e.model_copy() for e in target.elements]))
     for constraint in target.mp_constraints:
         vm.apply_command(AddEqualDOFConstraintCommand(vm, constraint.model_copy()))
+    for record in target.ground_motions:
+        vm.apply_command(AddGroundMotionCommand(vm, record.model_copy()))
     for series in target.time_series:
         vm.apply_command(AddTimeSeriesCommand(vm, series.model_copy(deep=True)))
 

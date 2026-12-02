@@ -17,6 +17,7 @@ defining materials, sections, loads, and analysis cases.
 | `rc_space_frame_3storey.osmodel` | 19 | 24 | Static × 3, Modal, Response spectrum (CQC), Transient EQ | Solved from the author's tutorial, with credit to Dr. Wahab: [Three-Dimensional-Structural-Analysis-with-OpenSeesPy](https://github.com/Dr-Wahab/Three-Dimensional-Structural-Analysis-with-OpenSeesPy). The model was rebuilt with our own API and the ground-motion record comes from the author's script. A 6.5 × 4.8 m, three-storey concrete frame in kN and m with rigid diaphragms and P-Delta columns, gravity 1.2D + 1.6L, the equivalent lateral force on top of it and a 30 s record matched to the ASCE 7 design spectrum. `tests/integration/test_rc_space_frame_3storey.py` checks it against the numbers the tutorial prints |
 | `elastoplastic_sdof.osmodel` | 4 | 2 | Transient × 2 | Solved from the example by Amir Hossein Namadchi ([OpenSeesPy-Examples](https://github.com/AmirHosseinNamadchi/OpenSeesPy-Examples), MIT License): the elastoplastic SDOF of Clough and Penzien under a pulse load, with an elastic twin; equal to the original script at every step (see below) |
 | `bathe_model_problem.osmodel` | 3 | 2 | Transient × 2 (Newmark, TRBDF2) | Solved from the example by Amir Hossein Namadchi: the three-DOF spring chain of Bathe and Noh driven by an imposed displacement sin(1.2 t), where Newmark keeps a spurious high-frequency oscillation and the Bathe scheme (TRBDF2) damps it; equal to the original script at every step |
+| `steel_mrf_2storey.osmodel` | 10 | 10 | Static, Modal, Pushover, Transient EQ | Solved from the example by Amir Hossein Namadchi, after the model of Fernando Gutierrez Urzua: a two-storey steel moment frame in kN and m with fibre columns, elastic beams with Bilin plastic hinges tied by equal-DOF constraints, P-Delta, gravity, two modes, a first-mode pushover to 0.5 m and a 121 s record after the gravity; compared with the original script case by case (see below) |
 | `steel_frame_design.osmodel` | 9 | 10 | Static × 3, combinations × 3 | Design → Steel Frame Check (AISC 360-16) on W shapes from the Section Library, member overrides (Lb = 2 m on the beams), storeys for the drift check; walked through in [Tutorial 1](../docs/tutorials/01-steel-frame-design.md) |
 | `warehouse_gable.osmodel` | 138 | 261 | Static × 2, combinations × 3 | What Define → Create Warehouse builds: a 20 × 30 m gable warehouse of six pinned-base portal frames, purlins and girts at 1.5 m, X bracing in the end bays, groups per kind of member, the RNC-07 light-roof loads on the purlins and the unbraced lengths for the Steel Frame Check (every second purlin has a stabilising angle; the cold-formed purlins and girts, checked by AISI S100-16, have the sheeting screwed to their outer flange and the purlins a line of sag rods at mid-bay) |
 | `warehouse_wind.osmodel` | 239 | 454 | Static × 6, combinations × 11 | The Warehouse Wizard's wind page and end walls: a 24 × 36 m gable warehouse with end wall columns and their girts, stabilising angles on every second purlin and girt, and the four RNC-07 Título IV wind cases (zone 2, Group B, terrain R2) as pressures on the purlins, the girts and the end rafters, combined by RNC-07 Art. 15 with each wind in its own sign |
@@ -244,6 +245,7 @@ way:
 |---|---|---|---|
 | `elastoplastic_sdof` | Transient, nonlinear (ElasticPP) and linear | Displacement of the mass at all 100 steps, both cases | 0 (identical) |
 | `bathe_model_problem` | Transient, linear, imposed motion, Newmark and TRBDF2 | Displacement, velocity and acceleration of joints 2 and 3 at all 39 steps, both cases | 0 (identical) |
+| `steel_mrf_2storey` | Static (Newton), modal, pushover, transient (nonlinear) | Gravity reactions, displacements and end forces; both eigenvalues; roof and floor displacement and base shear at all 5000 pushover steps, end forces every 50th; floor displacements and hinge moments every 0.02 s of the time history and their peaks | Static, modal, pushover: below 1e-14. Time history: 2.6e-7, from the convergence test: the script asks for the max-norm, the application uses the 2-norm; with the 2-norm the script gives these results to 1e-14 |
 
 The relative difference is the largest `|ours - reference|` over a history or a
 set of values, divided by the largest `|reference|` of it.
@@ -266,6 +268,7 @@ python examples/space_frame_3d.py
 python examples/rc_space_frame_3storey.py
 python examples/elastoplastic_sdof.py
 python examples/bathe_model_problem.py
+python examples/steel_mrf_2storey.py
 python examples/sdof_pushover.py
 python examples/portal_pushover.py
 python examples/ex1a_canti2d.py
