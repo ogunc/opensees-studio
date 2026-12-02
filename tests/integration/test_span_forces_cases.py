@@ -67,3 +67,52 @@ def test_a_stage_s_self_weight_weighs_what_the_stage_builds(row: int) -> None:
     loads = case_member_loads(single.project, r1, row)
     assert ref.BEAMS["A"][0] not in loads or row == 2  # A carries only its own stage-3 load
     assert len(loads[ref.BEAMS["B"][0]][0]) == 2  # B: its trapezoid and its weight
+
+
+@pytest.fixture(scope="module")
+def pushover() -> tuple[ref.Frame, Any, ref.Frame, Any]:
+    return _both(ref.pushover_case, case_id=2)
+
+
+@pytest.mark.parametrize("row", [1, 6, 12], ids=["early", "middle", "last"])
+def test_a_pushover_s_reference_load_on_the_spans_takes_the_step_load_factor(
+    pushover: tuple[ref.Frame, Any, ref.Frame, Any], row: int
+) -> None:
+    """Displacement control: a gravity preload held, the reference pattern on both spans.
+
+    Before, the load factor was not stored and the span loads were dropped: midspan
+    M2 of A -29.48 against 25.70 at step 1, -89.19 against 77.96 at the last step.
+    """
+    ref.assert_matches(*pushover, row=row)
+    _single, results, _split, _ = pushover
+    assert results.load_factor is not None
+    assert results.load_factor[0] == 0.0
+    assert results.load_factor[row] > results.load_factor[row - 1]
+
+
+def test_a_pushover_result_stored_before_the_load_factor_still_opens(
+    pushover: tuple[ref.Frame, Any, ref.Frame, Any], tmp_path: Any
+) -> None:
+    """A file without ``load_factor``: the result opens, its spans fall back to straight lines."""
+    import h5py
+
+    from opensees_studio.services.element_forces import element_force_at, span_loads_known
+    from opensees_studio.services.result_store import load_results, write_results
+
+    single, results, _split, _ = pushover
+    entry = write_results(results, tmp_path)
+    again = load_results(entry, tmp_path)
+    assert again.load_factor is not None
+    assert list(again.load_factor) == list(results.load_factor)
+
+    with h5py.File(tmp_path / entry["files"][0], "a") as f:
+        del f["load_factor"]
+    old = load_results(entry, tmp_path)
+    assert old.load_factor is None
+    assert not span_loads_known(single.project, old, 6)
+    eid = ref.BEAMS["A"][0]
+    straight = element_force_at(
+        single.project, old, eid, ForceComponent.M2, [0.0, 0.5, 1.0], step=6
+    )
+    assert straight is not None
+    assert straight[1] == pytest.approx(0.5 * (straight[0] + straight[2]))

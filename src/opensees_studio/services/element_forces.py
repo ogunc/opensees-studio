@@ -214,12 +214,16 @@ def _preload_scales(project: Project, preload_ids: Sequence[int]) -> list[tuple[
 
 
 def _own_scales(
-    project: Project, case: StaticCase | PushoverCase | TransientCase, row: int
+    project: Project,
+    case: StaticCase | PushoverCase | TransientCase,
+    row: int,
+    load_factor: np.ndarray | None = None,
 ) -> list[tuple[int, float | None]]:
     """``(pattern id, scale)`` of the case's own patterns at a row of its results.
 
-    A pushover's reference pattern acts with the load factor of the displacement
-    control, which the results do not carry: None, except at row 0 where it is 0.
+    A pushover's reference pattern acts with its series at the pseudo-time of the
+    displacement control, ``load_factor[row]`` of the results. A result stored
+    before that was recorded has none: None, except at row 0 where it is 0.
     """
     patterns = {p.id: p for p in project.load_patterns}
     out: list[tuple[int, float | None]] = []
@@ -239,6 +243,8 @@ def _own_scales(
             constant = at_start is not None and at_start == _series_scale(project, pattern, 1.0)
             if constant and (row > 0 or not case.preload_case_ids):
                 scale = at_start
+            elif load_factor is not None and row < len(load_factor):
+                scale = _series_scale(project, pattern, float(load_factor[row]))
             else:
                 scale = 0.0 if row == 0 else None
         out.append((pid, scale))
@@ -256,7 +262,8 @@ def _acting_scales(
     held = _preload_scales(project, case.preload_case_ids)
     if isinstance(case, TransientCase):
         held = [(pid, scale) for pid, scale in held if pid not in case.remove_patterns]
-    return [*held, *_own_scales(project, case, step % max(rows, 1))]
+    load_factor = getattr(results, "load_factor", None)
+    return [*held, *_own_scales(project, case, step % max(rows, 1), load_factor)]
 
 
 def _staged_scales(
