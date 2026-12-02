@@ -10,21 +10,10 @@ Status legend: ✅ done · 🟡 partial · ⬜ planned · ✂️ deferred / out-
 ## Phase 0 — Scaffolding ✅
 - ✅ Repo, license, `.gitignore`, `pyproject.toml`
 - ✅ Pre-commit + ruff + mypy
-- 🟡 GitHub Actions CI (Linux/Mac/Win × Py 3.12). State on main at run 46680835288
-  (c9f32b5e, PR 41), from the last six main runs: lint, headless and every `test`
-  entry are green except `test (macos-latest)`, red since PR 37 (run 46369737652) on
-  `test_warehouse_stiffeners_run.py::...[truss-double-x]`, the warehouse truss box
-  below. `gui (ubuntu-latest)` is red since PR 40 (run 46662640383): a segmentation
-  fault at about 15 percent in `test_child_process_runner.py`, fixed in slice 4.
-  `gui (windows-latest)` is red since PR 40: an access violation with the same render
-  stack in `test_selection_and_measure_views.py` on PR 40, then
-  `test_ribbon_layout.py::test_home_fits_a_wide_window_without_scrolling[100]` (scroll
-  226) on PR 41. `gui (macos-latest)` is red since PR 41: six
-  `test_ribbon_layout.py::test_the_tabs_start_at_the_left_edge...` (first tab at 66 to
-  134 px). The `test (macos-latest)` entry of PR 40 was cancelled (no runner acquired).
-  Slice 6 fixes the Windows ribbon probe (the runner's 1024 px screen capped the window).
-  Slice 7 fixes both macOS jobs (warehouse truss restraint, ribbon tab alignment); every
-  job passed on the branch (run 46869860473), the main run is still to confirm it.
+- ✅ GitHub Actions CI (Linux/Mac/Win × Py 3.12): all jobs green on main at run
+  46879094804 (9ee5f381, PR 45). Slice 7 fixed the last two red jobs, `test (macos-latest)`
+  (warehouse truss restraint) and `gui (macos-latest)` (ribbon tab alignment); slice 6
+  the Windows ribbon probe, slice 4 the Linux GUI segfault.
 - ✅ `python -m opensees_studio` opens a `MainWindow` with PyVista 3D
   viewport, model-tree dock, property dock, console dock, working-plane
   toolbar, and a full menu bar (File / Edit / Define / Assign /
