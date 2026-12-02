@@ -388,6 +388,28 @@ def span_loads_known(project: Project, results: SpanResults, step: int = -1) -> 
     return _case_member_loads(project, results, step) is not None
 
 
+STALE_PUSHOVER_NOTE = (
+    "This pushover result was stored before version 0.0.84, without the load factor of "
+    "each step: the forces along members with span loads are not known and are drawn "
+    "as straight lines between their ends. Run the case again for correct span forces."
+)
+"""What the results view and the force diagram say about an old pushover result."""
+
+
+def stale_pushover_note(project: Project | None, results: object) -> str:
+    """:data:`STALE_PUSHOVER_NOTE` for a pushover result stored without its load factor.
+
+    Only when it matters: the result has no per-step load factor (a file written
+    before 0.0.84) and a reference pattern of the case puts a span load on a
+    member, so its span forces cannot be read back. "" otherwise.
+    """
+    if project is None or not isinstance(results, PushoverResults):
+        return ""
+    if results.load_factor is not None or span_loads_known(project, results, -1):
+        return ""
+    return STALE_PUSHOVER_NOTE
+
+
 def _force_rows(results: SpanResults, step: int) -> dict[int, np.ndarray]:
     """Element id → its ``localForce`` vector at ``step``."""
     if isinstance(results, TransientResults):

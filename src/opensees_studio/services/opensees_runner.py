@@ -78,7 +78,7 @@ from opensees_studio.core import (
     VelNormalFrcDepFriction,
     ZeroLengthSectionElement,
 )
-from opensees_studio.core.analysis import test_args, transient_integrator_args
+from opensees_studio.core.analysis import pushover_steps, test_args, transient_integrator_args
 from opensees_studio.core.area_loads import pattern_distributed_loads, surface_nodal_loads
 from opensees_studio.core.custom_commands import block_tag_base
 from opensees_studio.core.design.direct_analysis import analysis_model, case_notional_loads
@@ -2059,7 +2059,7 @@ class OpenSeesRunner:
         # Number of analysis steps — sign-aware increment.
         sign = 1.0 if case.target_disp >= 0.0 else -1.0
         dU = sign * case.step_size
-        n_steps = int(abs(case.target_disp) / case.step_size)
+        n_steps = pushover_steps(case.target_disp, case.step_size)
         if n_steps == 0:
             raise ValueError(
                 f"Pushover step_size ({case.step_size}) larger than target "

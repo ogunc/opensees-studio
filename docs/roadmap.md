@@ -740,7 +740,27 @@ Status legend: ✅ done · 🟡 partial · ⬜ planned · ✂️ deferred / out-
 - ⬜ Remaining canvas text not yet in the new overlay style: force and contour colour bars, diagram extreme values, design ratio labels, node, element, grid, load value and triad labels.
 - ✅ The icon source moved from branding/ in the repo root to docs/branding/.
 - ✅ Release 0.0.83 (2026-12-02): PR 39 to 43 and slice 6.
-- ⬜ Example sources to solve next: official examples and AmirHosseinNamadchi/OpenSeesPy-Examples.
+- ✅ Old pushover result files (slice 10): a pushover result stored before 0.0.84 has no load factor per step; opening it puts a warning in the Results panel and once in the console, and the force diagram and the member diagram window say the case must be run again for correct span forces (`services.element_forces.stale_pushover_note`, fixture `tests/data/old_pushover`).
+- ✅ Example batch 1 from AmirHosseinNamadchi/OpenSeesPy-Examples (slice 10; MIT License, notice in `examples/data/namadchi/LICENSE`). Each original script was run in OpenSeesPy 3.8.0.0 and its results kept at 17 digits (`tests/data/namadchi`), each example is built again through the interface's commands (`tests/gui/test_examples_command_layer.py`, byte-identical) and solved through the analysis CLI against the reference:
+  - ✅ `elastoplastic_sdof` (transient, ElasticPP and elastic): identical.
+  - ✅ `bathe_model_problem` (transient, imposed motion, Newmark and TRBDF2): identical.
+  - ✅ `steel_mrf_2storey` (gravity, modal, pushover, time history; fibre columns, Bilin hinges): static, modal and pushover below 1e-14; time history 2.6e-7, from the convergence norm (max-norm in the script, 2-norm here; with the 2-norm the script gives 1e-14).
+  - ✅ `curved_arch` (corotational snap-through, TRBDF2, 150 000 steps): 1.3e-8, round-off of the element's section form amplified by the snap-through; the script with the section form is matched exactly.
+  - ✅ `steel_mrf_leaning_column` (NLSMRF: dispBeamColumn fibres, leaning column, Northridge): 2.2e-13, from WFSection2d against the same fibres as patches.
+- ⬜ Example batch 2 from OpenSeesPy-Examples, each blocked by a missing feature:
+  - ⬜ Double-Layer Shallow Dome (3D corotational truss, eigen and transient): needs consistent mass on truss and corotTruss elements (`-cMass`); with lumped mass the periods are not the original's.
+  - ⬜ Reinforced Concrete 3D Frame (FGU; gravity, modal, pushovers X and Y, time history): needs a quadrilateral fibre patch (`patch quad`): its cover patches are trapezoids, which rectangular and circular patches cannot draw. Then check the members' vecxz against the original's ((-1, 0, 0) on the columns, (0, 1, 0) and (1, 0, 0) on the beams) with the local-axis angle.
+  - ⬜ Elastic Response Spectra (300 SDOF time histories of El Centro, three damping ratios): not one model; needs a spectrum of a record computed by Newmark integration of SDOFs (or a parametric batch of SDOF cases), to be compared with the Ground Motions window.
+- ⬜ Example source to solve next: the official OpenSees examples not yet in `examples/`.
+- ⬜ Convergence test norm type: `test NormDispIncr tol iter pFlag nType` and the other norm tests take a norm (0 max, 1, 2); the cases always send the default 2-norm. Evidence: `steel_mrf_2storey`'s time history (the script asks for the max-norm) differs by 2.6e-7 and matches to 1e-14 with the 2-norm (slice 10).
+- ⬜ `Bilin` is deprecated in OpenSeesPy 3.8.0 ("DO NOT USE THE Bilin MATERIAL, IT HAS BEEN REPLACED. Use IMKBilin or HystereticSM"); offer IMKBilin (found building `steel_mrf_2storey`, slice 10).
+- ⬜ An inline Path series with an informational `file_path` does not round-trip: on load it becomes a record of the ground-motion catalog (`services.persistence`, legacy migration). Decide whether an inline series may keep its source name (found building `steel_mrf_leaning_column`, slice 10).
+- ⬜ `elasticBeamColumn` is always written in its section form (E = 1, A = EA, I = EI in OpenSees), whose last digit differs from the E, A, I form scripts use; harmless, but a chaotic case (`curved_arch`) shows it at 1e-8. Consider the E, A, I form when the section is a plain elastic one (slice 10).
+- ✅ Zoom to extents on a model whose joints are all at one point (slice 10): the view fitted a box of 1e-10 and showed the inside of the axis triad; it now fits one unit of length.
+- ✅ Pushover step count (slice 10): `int(target / step)` ran 2 steps for 0.3 / 0.1 and stopped at 0.2; a quotient within 1e-9 of a whole number is now that number.
+- ⬜ Analyze > Run All on a long transient is far slower in the window than in the analysis CLI, and the cost grows faster than the step count: `steel_mrf_2storey` (gravity, modal, pushover and a 60 471-step time history) did not finish within 10 minutes in `tools/main_window_screenshot.py`, while the CLI solves it in 15 s and writing its results database takes 2.2 s; `curved_arch` cut to 7 000 steps runs in 15 s. Profile the window's handling of the child's progress lines and the loading of the results (slice 10).
+- ⬜ OPEN: Menu order: Masonry before Help (next local Windows session).
+- ✅ Release 0.0.84 (2026-12-02): slices 7 to 10.
 
 ## Maintenance / debt
 - ⬜ Canonical float serialization in `.osmodel` (platform last-digit noise

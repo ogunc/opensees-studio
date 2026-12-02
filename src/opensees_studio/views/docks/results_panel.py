@@ -29,6 +29,7 @@ from PySide6.QtWidgets import (
 )
 
 from opensees_studio.core import COMBINATION_LABELS, Project
+from opensees_studio.services.element_forces import stale_pushover_note
 from opensees_studio.services.result_tables import (
     HISTORY_KINDS,
     ResultTable,
@@ -119,6 +120,13 @@ class ResultsPanel(QWidget):
         self._title = QLabel("<i>(no results yet)</i>")
         self._title.setWordWrap(True)
         layout.addWidget(self._title)
+        # What the results on show cannot be trusted for (an old pushover file).
+        self._warning = QLabel("")
+        self._warning.setObjectName("staleResultsNote")
+        set_text_tone(self._warning, "error")
+        self._warning.setWordWrap(True)
+        self._warning.setVisible(False)
+        layout.addWidget(self._warning)
 
         bar = QHBoxLayout()
         bar.addWidget(QLabel("Significant digits:"))
@@ -160,6 +168,9 @@ class ResultsPanel(QWidget):
         self._transient = None
         self._results = results
         self._project = project
+        stale = stale_pushover_note(project, results)
+        self._warning.setText(tr("Warning: {text}").format(text=tr(stale)) if stale else "")
+        self._warning.setVisible(bool(stale))
         if results is None:
             self._title.clear()
             self._export.setEnabled(False)

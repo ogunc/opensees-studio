@@ -43,6 +43,7 @@ from opensees_studio.services.element_forces import (
     case_member_loads,
     element_force_curve,
     span_loads_known,
+    stale_pushover_note,
 )
 from opensees_studio.services.results import StaticResults
 
@@ -290,10 +291,12 @@ def element_applied_loads(
             "Applied loads are shown for a static case; this result is a combination bound.",
         )
     if not span_loads_known(project, results, step):
+        stale = stale_pushover_note(project, results)
         return (
             (),
             (),
-            "A load pattern uses a time series this view cannot scale, so its span "
+            stale
+            or "A load pattern uses a time series this view cannot scale, so its span "
             "loads are not drawn.",
         )
 

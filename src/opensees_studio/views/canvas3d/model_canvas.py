@@ -1132,7 +1132,11 @@ class ModelCanvas(QtInteractor):
         points = np.asarray([node.coords for node in project.nodes], dtype=float)
         low = points.min(axis=0)
         high = points.max(axis=0)
-        pad = 0.05 * max(float(np.max(high - low)), 1e-9)
+        span = float(np.max(high - low))
+        # Joints all at one point (springs between coincident joints, a lone joint)
+        # have no size to fit: one unit of length around them, not a box of 1e-10
+        # that zooms the camera into the axis triad.
+        pad = 0.05 * span if span > 0.0 else 1.0
         return (
             float(low[0] - pad),
             float(high[0] + pad),
