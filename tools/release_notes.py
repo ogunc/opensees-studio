@@ -50,4 +50,9 @@ def main(argv: list[str] | None = None) -> int:
 
 
 if __name__ == "__main__":
+    # The changelog is not ASCII and the notes are redirected to a file. The
+    # publish job does not install the package, so this is
+    # opensees_studio.console.use_utf8_streams written out.
+    for _stream in (sys.stdout, sys.stderr):
+        _stream.reconfigure(encoding="utf-8", errors="backslashreplace")  # type: ignore[union-attr]
     raise SystemExit(main())

@@ -412,4 +412,7 @@ def main(argv: list[str] | None = None) -> int:
 
 
 if __name__ == "__main__":
+    from opensees_studio.console import use_utf8_streams
+
+    use_utf8_streams()
     raise SystemExit(main())

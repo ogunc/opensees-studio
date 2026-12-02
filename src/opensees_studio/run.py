@@ -80,6 +80,7 @@ from pathlib import Path
 from typing import Any
 
 from opensees_studio.child_cli import ALLOW_CUSTOM_COMMANDS_FLAG, analysis_cli_command
+from opensees_studio.console import use_utf8_streams
 
 EXIT_OK = 0
 EXIT_ANALYSIS_ERROR = 2
@@ -435,6 +436,9 @@ def _engine(protocol: _Protocol, *, need_opensees: bool) -> Any:
 
 
 def main(argv: list[str] | None = None) -> int:
+    # Before fd 1 moves: stderr carries OpenSees' and Python's own text, which
+    # the parent decodes as UTF-8 whatever the console's code page is.
+    use_utf8_streams()
     protocol = _Protocol(_claim_stdout())
     args = _parse_args(argv)
     material_test = args.material_test is not None
