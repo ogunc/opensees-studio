@@ -232,7 +232,11 @@ class RibbonBar(QWidget):
         for tab in self._tabs:
             self._tabbar.addTab(tr(tab.label))
         self._tabbar.currentChanged.connect(self._on_tab_changed)
-        row.addWidget(self._tabbar, 1)
+        # The bar is as wide as its tabs and the stretch takes the rest: a QTabBar
+        # places its tabs by the style's SH_TabBar_Alignment, which the macOS
+        # style sets to centre, so any width beyond the tabs would centre them.
+        row.addWidget(self._tabbar)
+        row.addStretch(1)
         menus = QToolButton(self)
         menus.setText(tr("Menus"))
         menus.setToolTip(tr("Menus"))
