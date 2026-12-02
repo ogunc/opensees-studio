@@ -184,9 +184,8 @@ class ResultsViewController(QObject):
         return len(loaded)
 
     def show(self, results: object) -> None:
-        """Point the whole window at one results case, at its last row."""
+        """Point the whole window at one results case."""
         self._results.latest = results
-        self._step_index = max(self._results.steps() - 1, 0)
         self._lock()
         self.panel.show_results(results, self._vm.project)
         self.refresh_reactions()
