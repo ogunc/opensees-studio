@@ -364,26 +364,61 @@ def tendon_case(split: bool) -> Frame:
     return built
 
 
-def staged_case(split: bool) -> Frame:
-    """Three stages: beam A loaded; beam B built and loaded; more load on A, B's lateral."""
+def staged_case(split: bool, *, self_weight: bool = False) -> Frame:
+    """Three stages: a separate portal D loaded; beam B built and loaded; beam A loaded, pushed.
+
+    Stage 1 loads only portal D (columns at y = 10, its own beam), so the joints of
+    beam B have not moved when B is built in stage 2 and both models build it
+    stress-free. A member built on joints that have already moved is not exactly
+    stress-free in OpenSees, and not in the same way as one element and as ten:
+    see the roadmap. Stage 3 adds the span load of beam A and a lateral load at the
+    corner, where B already stands.
+    """
     from opensees_studio.core import ConstructionStage, Group, StagedCase
 
     built = frame(split)
-    built.project.groups = [Group(id=1, name="Beam B", element_ids=built.pieces("B"))]
-    built.project.load_patterns = [
-        span_pattern(built, 1, beams=("A",)),
+    project = built.project
+    project.nodes += [
+        Node(id=4, coords=(0.0, 10.0, 0.0), restraint=FIXED),
+        Node(id=5, coords=(6.0, 10.0, 0.0), restraint=FIXED),
+        Node(id=14, coords=(0.0, 10.0, 3.0)),
+        Node(id=15, coords=(6.0, 10.0, 3.0)),
+    ]
+    project.elements += [
+        ElasticBeamColumn(id=4, nodes=(4, 14), section_id=1),
+        ElasticBeamColumn(id=5, nodes=(5, 15), section_id=1),
+        ElasticBeamColumn(id=30, nodes=(14, 15), section_id=1),
+    ]
+    project.groups = [Group(id=1, name="Beam B", element_ids=built.pieces("B"))]
+    portal_d = PlainLoadPattern(
+        id=1,
+        name="D",
+        time_series_id=1,
+        element_loads=[UniformElementLoad(element_id=30, wy=1.5, wz=-6.0)],
+    )
+    project.load_patterns = [
+        portal_d,
         span_pattern(built, 2, beams=("B",)),
-        span_pattern(built, 3, scale=0.5, beams=("A",)),
+        span_pattern(built, 3, beams=("A",)),
         _lateral(4, 6.0),
     ]
-    built.project.analyses = [
+    stage_two = [2]
+    if self_weight:
+        # A stage weighs what it builds: this pattern, applied with beam B, weighs B only.
+        for section in project.sections:
+            section.unit_weight = 25.0
+        project.load_patterns.append(
+            PlainLoadPattern(id=5, name="WEIGHT", time_series_id=1, self_weight=1.0)
+        )
+        stage_two.append(5)
+    project.analyses = [
         StagedCase(
             id=1,
             name="Staged",
             stages=[
-                ConstructionStage(name="A", pattern_ids=[1], n_steps=2),
-                ConstructionStage(name="B", add_group_ids=[1], pattern_ids=[2]),
-                ConstructionStage(name="More", pattern_ids=[3, 4], n_steps=3),
+                ConstructionStage(name="Portal D", pattern_ids=[1], n_steps=2),
+                ConstructionStage(name="Beam B", add_group_ids=[1], pattern_ids=stage_two),
+                ConstructionStage(name="Beam A", pattern_ids=[3, 4], n_steps=3),
             ],
         )
     ]

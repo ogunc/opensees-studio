@@ -259,6 +259,42 @@ def _acting_scales(
     return [*held, *_own_scales(project, case, step % max(rows, 1))]
 
 
+def _staged_scales(
+    project: Project, results: SpanResults, step: int
+) -> list[tuple[int, float | None, set[int] | None]] | None:
+    """``(pattern id, scale, weighed elements)`` acting at the end of stage ``step``.
+
+    None when ``results`` is not a staged case's. A stage applies the patterns
+    no earlier stage applied, ramped to the end of their series (``n_steps`` of
+    ``1 / n_steps``, then ``loadConst``; at once on a constant series when the
+    case is time-dependent), so at stage ``k`` every pattern of stages ``0..k``
+    acts in full. Its self weight weighs only the elements the stage builds (the
+    initial ones with the first stage), as the runner does: a member built later
+    carries none of an earlier stage's self weight. Loads on a member that is not
+    there when they are applied are refused by the stage plan.
+    """
+    from opensees_studio.core import StagedCase
+    from opensees_studio.core.staging import stage_plan
+
+    case = next((c for c in project.analyses if c.id == results.case_id), None)
+    if not isinstance(case, StagedCase):
+        return None
+    plan = stage_plan(project, case)
+    patterns = {p.id: p for p in project.load_patterns}
+    last = step % max(len(case.stages), 1)
+    out: list[tuple[int, float | None, set[int] | None]] = []
+    done: set[int] = set()
+    for k, stage in enumerate(case.stages[: last + 1]):
+        built = set(plan.added[k]) | (set(plan.initial) if k == 0 else set())
+        for pid in stage.pattern_ids:
+            if pid in done:
+                continue
+            done.add(pid)
+            scale = 1.0 if case.time_dependent else _series_scale(project, patterns.get(pid), 1.0)
+            out.append((pid, scale, built))
+    return out
+
+
 def _case_member_loads(
     project: Project, results: SpanResults, step: int
 ) -> dict[int, tuple[list[_Segment], list[_Point]]] | None:
@@ -270,7 +306,8 @@ def _case_member_loads(
     unknown or a pattern with span loads uses a time series that is not a plain
     ramp or constant, so the caller falls back to straight lines.
     """
-    scales = _acting_scales(project, results, step)
+    staged = _staged_scales(project, results, step)
+    scales = staged if staged is not None else _acting_scales(project, results, step)
     if scales is None:
         return None
     patterns = {p.id: p for p in project.load_patterns}
@@ -279,13 +316,15 @@ def _case_member_loads(
     def add(eid: int) -> tuple[list[_Segment], list[_Point]]:
         return out.setdefault(eid, ([], []))
 
-    for pid, factor in scales:
+    for entry in scales:
+        pid, factor = entry[0], entry[1]
+        weighed = entry[2] if len(entry) > 2 else None
         pattern = patterns.get(pid)
         if not isinstance(pattern, PlainLoadPattern):
             continue
         uniform = [
             *pattern.element_loads,
-            *self_weight_loads(project, pattern.self_weight),
+            *self_weight_loads(project, pattern.self_weight, weighed),
             *_tendon_span_loads(project, pattern),
         ]
         distributed = pattern_distributed_loads(project, pattern)
