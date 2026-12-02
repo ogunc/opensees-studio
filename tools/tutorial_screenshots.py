@@ -10,7 +10,8 @@ Usage (from the repository root, with the ``gui`` and ``opensees`` extras)::
     QT_QPA_PLATFORM=offscreen python tools/tutorial_screenshots.py
 
 The 3D viewport needs OpenGL and is not captured here; the tutorials use the
-repository's own main-window screenshot for it.
+repository's own main-window screenshot for it, which
+``tools/main_window_screenshot.py`` retakes on a desktop.
 """
 
 from __future__ import annotations
