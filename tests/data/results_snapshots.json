@@ -18,6 +18,48 @@
     ]
    }
   },
+  "bathe_model_problem": {
+   "1": {
+    "final_disp_max": [
+     1.063325994,
+     0.0,
+     0.0
+    ],
+    "final_disp_norm": 1.063325997,
+    "kind": "TransientResults",
+    "n_steps": 39,
+    "n_steps_requested": 39,
+    "peak_disp_max": [
+     3.675130788,
+     0.0,
+     0.0
+    ],
+    "peak_disp_norm": 12.85973279,
+    "peak_force_max": 736.2773107,
+    "peak_force_norm": 2645.20477,
+    "time_final": 10.2102
+   },
+   "2": {
+    "final_disp_max": [
+     0.9322179091,
+     0.0,
+     0.0
+    ],
+    "final_disp_norm": 0.9322179091,
+    "kind": "TransientResults",
+    "n_steps": 39,
+    "n_steps_requested": 39,
+    "peak_disp_max": [
+     3.576668917,
+     0.0,
+     0.0
+    ],
+    "peak_disp_norm": 12.61911997,
+    "peak_force_max": 19.02269419,
+    "peak_force_norm": 34.98986225,
+    "time_final": 10.2102
+   }
+  },
   "beam_quad_2d": {
    "1": {
     "disp_max": [

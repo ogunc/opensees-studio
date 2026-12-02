@@ -1,0 +1,345 @@
+{
+  "schema_version": 3,
+  "meta": {
+    "name": "Bathe model problem",
+    "description": "Solved from the example by Amir Hossein Namadchi (AmirHosseinNamadchi/OpenSeesPy-Examples, MIT License).",
+    "author": "",
+    "units": "SI (m, kN, t, s, kPa)"
+  },
+  "ndm": 2,
+  "ndf": 3,
+  "coord_systems": [
+    {
+      "name": "Global",
+      "coord": {
+        "origin": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "grid": {
+        "x_grid_lines": [],
+        "y_grid_lines": [],
+        "z_grid_lines": [],
+        "visible": true,
+        "is_general": false,
+        "hide_all": false,
+        "glue_to_grid": false,
+        "bubble_size": 20
+      }
+    }
+  ],
+  "nodes": [
+    {
+      "id": 1,
+      "name": "",
+      "coords": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "id": 2,
+      "name": "",
+      "coords": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "mass": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "id": 3,
+      "name": "",
+      "coords": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "mass": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    }
+  ],
+  "materials": [
+    {
+      "id": 1,
+      "name": "Stiff spring",
+      "type": "Elastic",
+      "E": 10000000.0,
+      "eta": 0.0,
+      "Eneg": null
+    },
+    {
+      "id": 2,
+      "name": "Soft spring",
+      "type": "Elastic",
+      "E": 1.0,
+      "eta": 0.0,
+      "Eneg": null
+    }
+  ],
+  "sections": [],
+  "friction_models": [],
+  "elements": [
+    {
+      "id": 1,
+      "name": "",
+      "type": "ZeroLength",
+      "nodes": [
+        1,
+        2
+      ],
+      "material_ids": [
+        1
+      ],
+      "dofs": [
+        1
+      ],
+      "do_rayleigh": false
+    },
+    {
+      "id": 2,
+      "name": "",
+      "type": "ZeroLength",
+      "nodes": [
+        2,
+        3
+      ],
+      "material_ids": [
+        2
+      ],
+      "dofs": [
+        1
+      ],
+      "do_rayleigh": false
+    }
+  ],
+  "mp_constraints": [],
+  "time_series": [
+    {
+      "id": 1,
+      "name": "sin(1.2 t)",
+      "type": "Path",
+      "factor": 1.0,
+      "dt": 0.2618,
+      "times": [
+        0.0,
+        0.2618,
+        0.5236,
+        0.7853999999999999,
+        1.0472,
+        1.309,
+        1.5707999999999998,
+        1.8325999999999998,
+        2.0944,
+        2.3562,
+        2.618,
+        2.8798,
+        3.1415999999999995,
+        3.4033999999999995,
+        3.6651999999999996,
+        3.9269999999999996,
+        4.1888,
+        4.4506,
+        4.7124,
+        4.9742,
+        5.236,
+        5.4978,
+        5.7596,
+        6.0214,
+        6.283199999999999,
+        6.544999999999999,
+        6.806799999999999,
+        7.068599999999999,
+        7.330399999999999,
+        7.592199999999999,
+        7.853999999999999,
+        8.1158,
+        8.3776,
+        8.639399999999998,
+        8.9012,
+        9.162999999999998,
+        9.4248,
+        9.686599999999999,
+        9.9484
+      ],
+      "values": [
+        0.0,
+        0.3090176930599938,
+        0.5877864409659795,
+        0.8090182898064555,
+        0.9510574243572878,
+        0.9999999999932537,
+        0.9510551541865537,
+        0.8090139716861465,
+        0.5877804975857583,
+        0.30901070620202464,
+        -7.346410206643587e-06,
+        -0.3090246799012855,
+        -0.5877923843144779,
+        -0.809022607883102,
+        -0.9510596944766938,
+        -0.999999999939284,
+        -0.9510528839644913,
+        -0.8090096535221752,
+        -0.5877745541738144,
+        -0.30900371932737797,
+        1.469282041289069e-05,
+        0.30903166672589893,
+        0.5877983276312542,
+        0.8090269259160863,
+        0.951061964544771,
+        0.9999999998313446,
+        0.9510506136911008,
+        0.8090053353145424,
+        0.5877686107301487,
+        0.3089967324360557,
+        -2.2039230617900736e-05,
+        -0.30903865353383575,
+        -0.5878042709163057,
+        -0.809031243905406,
+        -0.9510642345615201,
+        -0.9999999996694353,
+        -0.9510483433663821,
+        -0.8090010170632468,
+        -0.5877626672547606
+      ],
+      "record_id": null,
+      "file_path": null,
+      "use_last": false,
+      "generator": null
+    }
+  ],
+  "load_patterns": [
+    {
+      "id": 1,
+      "name": "Imposed motion",
+      "type": "Plain",
+      "time_series_id": 1,
+      "nodal_loads": [],
+      "element_loads": [],
+      "imposed_displacements": [
+        {
+          "node_id": 1,
+          "dof": 1,
+          "value": 1.0
+        }
+      ]
+    }
+  ],
+  "spectra": [],
+  "ground_motions": [],
+  "target_spectra": [],
+  "analyses": [
+    {
+      "id": 1,
+      "name": "Newmark",
+      "numberer": "Plain",
+      "type": "Transient",
+      "pattern_ids": [
+        1
+      ],
+      "dt": 0.2618,
+      "n_steps": 39,
+      "system": "ProfileSPD",
+      "constraints": "Transformation",
+      "integrator": "Newmark",
+      "integrator_params": [
+        0.5,
+        0.25
+      ],
+      "algorithm": "Linear",
+      "test": "NormDispIncr",
+      "tolerance": 1e-06,
+      "max_iter": 25,
+      "rayleigh_alpha_m": 0.0,
+      "rayleigh_beta_k": 0.0,
+      "rayleigh_beta_k_init": 0.0,
+      "rayleigh_beta_k_comm": 0.0,
+      "rayleigh_mode1_damping": null,
+      "preload_case_ids": [],
+      "remove_patterns": []
+    },
+    {
+      "id": 2,
+      "name": "Bathe (TRBDF2)",
+      "numberer": "Plain",
+      "type": "Transient",
+      "pattern_ids": [
+        1
+      ],
+      "dt": 0.2618,
+      "n_steps": 39,
+      "system": "ProfileSPD",
+      "constraints": "Transformation",
+      "integrator": "TRBDF2",
+      "integrator_params": [
+        0.5,
+        0.25
+      ],
+      "algorithm": "Linear",
+      "test": "NormDispIncr",
+      "tolerance": 1e-06,
+      "max_iter": 25,
+      "rayleigh_alpha_m": 0.0,
+      "rayleigh_beta_k": 0.0,
+      "rayleigh_beta_k_init": 0.0,
+      "rayleigh_beta_k_comm": 0.0,
+      "rayleigh_mode1_damping": null,
+      "preload_case_ids": [],
+      "remove_patterns": []
+    }
+  ]
+}
