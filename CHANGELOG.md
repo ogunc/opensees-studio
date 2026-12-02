@@ -22,6 +22,25 @@ refused instead of silently downgraded).
 - **The ribbon tabs start at the left edge on macOS.** The macOS style centres a tab
   bar's tabs, and the ribbon's tab bar took the whole row, so the tabs sat 66 to
   134 px from the edge. The bar is now as wide as its tabs on every platform.
+- **IFC import keeps the file's force unit.** The unit system was chosen from the
+  length unit alone, so a model exported in kN and m came back as N and m with every
+  force a thousand times larger in number, and kgf, tonf and lb came back as N or
+  kip. The import now reads the length, force, mass, time and temperature units and
+  picks the system with the file's length and force; a file with a mass unit and no
+  force unit takes the force of that mass. Units the file does not declare (newtons,
+  metres) are named in the dialog and in the import summary.
+- **Example scripts and the analysis process no longer stop on the console
+  encoding.** On a Turkish (cp1254), western (cp1252) or ASCII console, two example
+  scripts stopped with `UnicodeEncodeError` on the Greek beta of a seismic summary,
+  and under ASCII twelve more on a dash or a unit label. Every example script, the
+  analysis child, the batch command and the tools now write UTF-8 to the console,
+  and the text the analysis child prints reaches the application intact.
+
+### Changed
+
+- **`rc_frame_earthquake` pins its peak.** Its test checks the peak roof
+  displacement (1.644 in) and reruns the record changed by one part in 10^9, which
+  must still run to the end with the same peak. No result changes.
 
 ## [0.0.83] - 2026-12-02
 
