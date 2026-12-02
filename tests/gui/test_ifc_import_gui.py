@@ -36,7 +36,7 @@ def test_a_file_without_an_analysis_model_offers_only_the_physical_one(
     assert dialog._bases.isEnabled()
     assert not dialog._loads.isEnabled()  # a physical model has no loads
     assert dialog.options().source == "physical"
-    assert dialog.options().units is UnitSystem.SI_MM_N  # the file is in millimetres
+    assert dialog.options().units is UnitSystem.SI_MM_KN  # the file is in kN and mm
 
 
 @pytest.mark.gui
@@ -76,7 +76,7 @@ def test_the_menu_entry_replaces_the_project_and_logs_the_import(
 
     project = mw._vm.project
     assert project is not None
-    assert project.meta.units is UnitSystem.SI_MM_N
+    assert project.meta.units is UnitSystem.SI_MM_KN
     assert len(project.elements) == 4
     log = mw._console.toPlainText()
     assert "Imported portal.ifc: From the analytical model" in log

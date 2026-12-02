@@ -117,6 +117,13 @@ These are non-obvious things that are easy to break if you don't know:
   slice `coords[:ndm]` for OpenSees, and never assume 2D means "Y up". Result
   arrays keep OpenSees' DOF order with the global sign applied. 2D files below
   schema 3 are rotated on load by `migrate_2d_payload_to_xz`.
+- Console encoding. A process that prints starts with
+  `opensees_studio.console.use_utf8_streams()` (UTF-8, `backslashreplace`): the
+  analysis child, the batch CLI, `__main__`, every example script's `__main__`
+  block and every tool in `tools/` (`release_notes.py` writes it out: the
+  publish job has no package). A cp1254, cp1252 or ASCII console stopped two
+  examples on a Greek beta; `tests/integration/test_console_encoding.py` runs
+  them all under those encodings. Files the application writes are UTF-8.
 - `ForceComponent` is a plain `Enum`, **not** a `str`-Enum — a `str`
   mix-in breaks `.value` lookup inside PyVista renderers.
 - `QObject.receivers()` in PySide6 takes a SIGNAL string, not a
