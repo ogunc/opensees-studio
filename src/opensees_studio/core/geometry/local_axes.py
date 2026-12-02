@@ -21,6 +21,11 @@ import numpy as np
 
 Vector3 = tuple[float, float, float]
 
+#: How much closer to global Z than to global X (in direction cosines) a member
+#: must be to take the column ``vecxz``. Coordinates written to 12 significant
+#: digits, or off by round-off, tilt a member by far less.
+VECXZ_TIE_TOL = 1e-6
+
 
 def rotate_about_axis(vector: np.ndarray, axis: np.ndarray, angle_deg: float) -> np.ndarray:
     """Rotate ``vector`` about the unit ``axis`` by ``angle_deg`` (right-hand rule)."""
@@ -36,15 +41,18 @@ def frame_vecxz(p_i: Sequence[float], p_j: Sequence[float], angle_deg: float = 0
 
     A member closer to global Z than to global X (a column) gets ``(1, 0, 0)``;
     anything else (a beam, a sloped brace) and a zero-length member get
-    ``(0, 0, 1)``. ``angle_deg`` turns that vector about the member axis
-    (positive right-hand rule about local x, i to j).
+    ``(0, 0, 1)``. "Closer" is by more than :data:`VECXZ_TIE_TOL`: a member
+    along global Y has both components zero, and round-off in its coordinates
+    must not turn it a quarter turn about its axis. ``angle_deg`` turns that
+    vector about the member axis (positive right-hand rule about local x, i to j).
     """
     axis = np.asarray(p_j, dtype=float) - np.asarray(p_i, dtype=float)
     length = float(np.linalg.norm(axis))
     if length < 1e-12:
         return (0.0, 0.0, 1.0)
     axis /= length
-    vecxz = np.array([1.0, 0.0, 0.0]) if abs(axis[2]) > abs(axis[0]) else np.array([0.0, 0.0, 1.0])
+    column = abs(axis[2]) > abs(axis[0]) + VECXZ_TIE_TOL
+    vecxz = np.array([1.0, 0.0, 0.0]) if column else np.array([0.0, 0.0, 1.0])
     vecxz = rotate_about_axis(vecxz, axis, angle_deg)
     return (float(vecxz[0]), float(vecxz[1]), float(vecxz[2]))
 

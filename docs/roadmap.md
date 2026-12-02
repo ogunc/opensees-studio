@@ -23,6 +23,8 @@ Status legend: ✅ done · 🟡 partial · ⬜ planned · ✂️ deferred / out-
   `test_ribbon_layout.py::test_the_tabs_start_at_the_left_edge...` (first tab at 66 to
   134 px). The `test (macos-latest)` entry of PR 40 was cancelled (no runner acquired).
   Slice 6 fixes the Windows ribbon probe (the runner's 1024 px screen capped the window).
+  Slice 7 fixes both macOS jobs (warehouse truss restraint, ribbon tab alignment); every
+  job passed on the branch (run 46869860473), the main run is still to confirm it.
 - ✅ `python -m opensees_studio` opens a `MainWindow` with PyVista 3D
   viewport, model-tree dock, property dock, console dock, working-plane
   toolbar, and a full menu bar (File / Edit / Define / Assign /
@@ -727,14 +729,14 @@ Status legend: ✅ done · 🟡 partial · ⬜ planned · ✂️ deferred / out-
 - ⬜ Diagram views draw static cases only; pushover and transient through the UI.
 - ⬜ IFC import picks units from length alone (kN-m model returns as N-m).
 - ⬜ Six GUI mouse-position tests fail at 125 percent display scaling.
-- ⬜ OPEN: macOS warehouse truss drift, red since PR 37 (merge 52eb655f, run 46369737652). Failing test: `tests/integration/test_warehouse_stiffeners_run.py::test_the_building_stands_along_and_across[truss-double-x]` in `test (macos-latest)`. The ridge truss bottom chord at z = 4.8 is nearly free sideways (model needs bracing or the test a different check; test from 29ea4a0, drift 0.454 in LIVE against the 0.2 limit, 0.129 on Windows).
+- ✅ macOS warehouse truss drift (slice 7, 22f2218c). The verticals of the stiffening truss were pinned at both ends, so the bottom chord at z = 4.8 and its webs could swing about the top chord: the stiffness matrix had a zero eigenvalue (-5e-4 against 4.4e13, in X and the rotation about Y of the truss nodes on the ridge line), and the drift was round-off (LIVE 0.129 on Windows, 0.454 on macOS, up to 4.9 after a 1e-9 change of the data). The vertical at each frame is now a post framed into the rafter and the chord. `frame_vecxz` also broke the tie of a member along global Y by round-off (a purlin turned a quarter turn); the column vector now needs a margin of 1e-6. LIVE drift is 0.0065 on every platform, and `test_the_stiffening_truss_does_not_hang_on_round_off` holds it within 1 percent of a 1e-9 nudge. `test (macos-latest)` passed on the branch (run 46869860473).
 - ✅ Linux GUI suite segfault (slice 4): a closed window left its render window to Qt's deferred delete, which ran inside the next test and crashed the next canvas's first render. `ModelCanvas.release` finalizes it when the window closes.
 - ✅ Load pattern key is a small dropdown in the top-left corner, with a show/hide box per pattern, All and None, remembered per project for the session (slice 4).
 - ✅ Project panel Edit button opens the editor of its category (slice 4).
 - ✅ English guard builds 201 of 204 widget classes; the three left need analysis results (slice 4).
 - ✅ Windows visual check of the pattern dropdown at 125 percent (slice 6): collapsed, expanded, two patterns hidden and with a result case on screen (the case label takes the corner); nothing clipped, misplaced or blurred, one line when collapsed, no change.
 - ✅ Windows GUI ribbon Home width (slice 6). The Home page is 1250 px wide on Windows as on Linux; the Windows runner's screen is 1024 px wide and Windows caps the first resize past it, so the 1270 px shot measured a 1028 px window (1250 - 1024 = 226). The probe sets a minimum width, which Windows honours, and the test checks that every shot is as wide as it claims.
-- ⬜ OPEN: macOS GUI ribbon tab offset, red since PR 41 (merge c9f32b5e, run 46680835288). Failing test: the six `tests/gui/test_ribbon_layout.py::test_the_tabs_start_at_the_left_edge_of_a_full_width_ribbon` cases in `gui (macos-latest)`; the ribbon's first tab starts 66 px (900 px window) to 134 px (1270 px) from the left edge; the offset grows with the width, so the macOS style probably centres the tab bar. Needs a left-aligned tab bar and a macOS run to confirm.
+- ✅ macOS GUI ribbon tab offset (slice 7, a252ef08). QTabBar places its tabs by the style's `SH_TabBar_Alignment`, which the macOS style sets to centre, and the ribbon's tab bar took the whole row. The bar is now as wide as its tabs, with a stretch after it, on every platform (a proxy style would go stale when the dark theme swaps the style). `test_the_tabs_start_at_the_left_where_the_style_centres_tab_bars` forces the centred hint and fails without the fix (first tab at 184 px). `gui (macos-latest)` passed on the branch (run 46869860473).
 - ✅ No links to personal websites in the project's pages: the README (English, Spanish) and the issue chooser lost the "Step-by-step guide" link to a contributor's site (slice 5).
 - ✅ README screenshot: the current ribbon with the RC three-storey space frame solved and its moment diagram on screen, instead of the old load pattern text (slice 5).
 - ✅ Tests never write into `examples/`: an autouse guard in `tests/conftest.py` fails the test that adds, changes or removes a file there; the report export tests work on a copy (slice 5).

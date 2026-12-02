@@ -9,6 +9,20 @@ refused instead of silently downgraded).
 
 ## [Unreleased]
 
+### Fixed
+
+- **A warehouse stiffening truss stands on every platform.** Its verticals were
+  pinned at both ends, so nothing held the bottom chord across the building: the
+  chord and its webs could swing about the top chord, and the drift of a generated
+  warehouse with a stiffening truss was whatever the solver's round-off made of it
+  (0.13 m on Windows, 0.45 m on macOS for the same model). The vertical at each
+  frame is now a post framed into the rafter and the chord. A member along global Y
+  also keeps its local axes when round-off tilts it: such a member could turn a
+  quarter turn about its axis after a change of its coordinates of 1e-9.
+- **The ribbon tabs start at the left edge on macOS.** The macOS style centres a tab
+  bar's tabs, and the ribbon's tab bar took the whole row, so the tabs sat 66 to
+  134 px from the edge. The bar is now as wide as its tabs on every platform.
+
 ## [0.0.83] - 2026-12-02
 
 ### Added
