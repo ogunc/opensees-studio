@@ -462,6 +462,28 @@
     "n_steps": 50
    }
   },
+  "curved_arch": {
+   "1": {
+    "final_disp_max": [
+     0.5262037772,
+     23.50490619,
+     0.2414090594
+    ],
+    "final_disp_norm": 61.62267863,
+    "kind": "TransientResults",
+    "n_steps": 150000,
+    "n_steps_requested": 150000,
+    "peak_disp_max": [
+     0.5861282975,
+     29.36359527,
+     0.3014341285
+    ],
+    "peak_disp_norm": 16963.70589,
+    "peak_force_max": 821.5612344,
+    "peak_force_norm": 354595.6869,
+    "time_final": 15.0
+   }
+  },
   "eigen_two_storey_one_bay_frame": {
    "1": {
     "kind": "ModalResults",

@@ -1,5 +1,5 @@
-The examples elastoplastic_sdof, bathe_model_problem, curved_arch,
-steel_mrf_2storey and rc_frame_3d (examples/*.py and their .osmodel files),
+The examples elastoplastic_sdof, bathe_model_problem, steel_mrf_2storey,
+curved_arch and steel_mrf_leaning_column (examples/*.py and their .osmodel files),
 the reference scripts in tests/data/namadchi and the data files in this
 folder are solved from, or taken from, the repository
 AmirHosseinNamadchi/OpenSeesPy-Examples

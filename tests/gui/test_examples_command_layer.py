@@ -26,6 +26,7 @@ SOLVED_FROM_SCRIPTS = [
     "elastoplastic_sdof",
     "bathe_model_problem",
     "steel_mrf_2storey",
+    "curved_arch",
 ]
 
 
