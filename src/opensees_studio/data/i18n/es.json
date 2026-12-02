@@ -1473,7 +1473,7 @@
  "<b>X axis</b>": "<b>Eje X</b>",
  "<b>Y axis</b>": "<b>Eje Y</b>",
  "Build the model from": "Construir el modelo a partir de",
- "Every value is converted from the file's units to this system. The default is the system nearest the file's length unit": "Cada valor se convierte de las unidades del archivo a este sistema. Por defecto, el sistema más cercano a la unidad de longitud del archivo",
+ "Every value is converted from the file's units to this system. The default is the system of the file's length and force units": "Cada valor se convierte de las unidades del archivo a este sistema. Por defecto, el sistema de las unidades de longitud y de fuerza del archivo",
  "The physical model carries no supports; without them the model is a rigid body": "El modelo físico no lleva apoyos; sin ellos el modelo es un cuerpo rígido",
  "Import slabs, walls and surface members as shells": "Importar losas, muros y miembros de superficie como láminas",
  "Import load cases and combinations": "Importar casos de carga y combinaciones",

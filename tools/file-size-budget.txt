@@ -21,7 +21,7 @@ views/main_window.py                         2650
 services/steel_design.py                     2750
 views/canvas3d/model_renderer.py             2750
 core/warehouse.py                            2350
-services/ifc_import.py                       2600
+services/ifc_import.py                       2500
 services/tcl_import.py                       2100
 views/canvas3d/model_canvas.py               1650
 services/stability.py                        1650

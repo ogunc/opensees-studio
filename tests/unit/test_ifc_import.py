@@ -48,9 +48,6 @@ EXAMPLES = Path(__file__).resolve().parents[2] / "examples"
 NOTHING_TO_EXPORT = {"beam_quad_2d", "moment_curvature"}
 #: Loads on a node no member touches (a diaphragm's retained node) are not exported.
 LOADS_LEFT_OUT = {"building_3storey_diaphragm", "building_office", "rc_space_frame_3storey"}
-#: kN and m: the reader suggests a system from the length unit alone (SI, N and m for a
-#: file in metres), so the project's own system is chosen, as in the import dialog.
-UNITS_CHOSEN = {"rc_space_frame_3storey"}
 
 ROUND_TRIP = sorted(p.stem for p in EXAMPLES.glob("*.osmodel") if p.stem not in NOTHING_TO_EXPORT)
 EXPORTED_TYPES = {
@@ -113,8 +110,7 @@ def _assert_same_model(src: Project, dst: Project, *, loads: bool = True) -> Non
 def test_an_exported_example_imports_back_to_the_same_model(example: str, tmp_path: Path) -> None:
     src = load_project(EXAMPLES / f"{example}.osmodel")
     export_ifc(src, tmp_path / "model.ifc")
-    units = src.meta.units if example in UNITS_CHOSEN else None
-    imported = import_ifc(tmp_path / "model.ifc", IfcImportOptions(units=units))
+    imported = import_ifc(tmp_path / "model.ifc")
 
     assert imported.source == "analytical"
     assert imported.project.meta.units == src.meta.units
@@ -156,6 +152,128 @@ def test_the_full_bay_round_trips_shells_releases_trusses_loads_and_combinations
     assert not check_model(dst).has_errors
 
 
+# ──────────────────────────── units ────────────────────────────
+@pytest.mark.parametrize("units", list(UnitSystem), ids=lambda u: u.name)
+def test_every_unit_system_comes_back_as_itself(units: UnitSystem, tmp_path: Path) -> None:
+    """Exported in a system, imported with no choice made: the same system and numbers.
+
+    The reader used to choose from the length unit alone, so kN-m came back as N-m
+    (and every force a thousand times larger), kgf as N, lb as kip.
+    """
+    from tests.unit.test_ifc_export import _bay
+
+    src, _ = _bay(tmp_path)
+    src.meta.units = units
+    export_ifc(src, tmp_path / "units.ifc")
+    imported = import_ifc(tmp_path / "units.ifc")
+    dst = imported.project
+
+    assert imported.inventory.suggested_units is units
+    assert dst.meta.units is units
+    assert not imported.inventory.assumed
+    _assert_same_model(src, dst)  # coordinates, supports, section properties, nodal loads
+
+    shell = next(e for e in dst.elements if e.type == "ShellMITC4")
+    plate = dst.section(shell.section_id)
+    assert (plate.E, plate.nu, plate.h) == (3e10, 0.2, 0.2)
+    truss = next(e for e in dst.elements if e.type == "Truss")
+    assert truss.area == pytest.approx(2e-3, rel=1e-12)
+    assert pytest.approx(2e11, rel=1e-12) == dst.materials[truss.material_id - 1].E
+    live = next(p for p in dst.load_patterns if p.name == "LIVE")
+    assert live.nodal_loads[0].forces[:3] == pytest.approx((10.0, 0.0, -5.0), rel=1e-12)
+    assert live.element_loads[0].wz == pytest.approx(-2.0, rel=1e-12)
+    assert live.surface_loads[0].value == pytest.approx(-4.0, rel=1e-12)
+    assert live.imposed_displacements[0].value == pytest.approx(-0.01, rel=1e-12)
+
+
+def _without_force_unit(path: Path, mass_prefix: str | None = None) -> Path:
+    """``path`` with no force in its unit assignment (and a mass unit put in).
+
+    The derived units go too: ifcopenshell takes a derived unit of the dimension of a
+    force (the linear moment, N m / m) for the force unit when the file has none.
+    """
+    import ifcopenshell
+    import ifcopenshell.api.unit
+
+    f = ifcopenshell.open(str(path))
+    (assignment,) = f.by_type("IfcUnitAssignment")
+    units = [
+        u
+        for u in assignment.Units
+        if not u.is_a("IfcDerivedUnit") and getattr(u, "UnitType", None) != "FORCEUNIT"
+    ]
+    if mass_prefix is not None:
+        units.append(ifcopenshell.api.unit.add_si_unit(f, unit_type="MASSUNIT", prefix=mass_prefix))
+    assignment.Units = units
+    out = path.with_name(f"{path.stem}_no_force.ifc")
+    f.write(str(out))
+    return out
+
+
+def test_a_file_without_a_force_unit_is_read_in_newtons_and_says_so(tmp_path: Path) -> None:
+    from tests.unit.test_ifc_export import _bay
+
+    src, _ = _bay(tmp_path)
+    src.meta.units = UnitSystem.SI_M_KN
+    export_ifc(src, tmp_path / "kn.ifc")
+    path = _without_force_unit(tmp_path / "kn.ifc")
+
+    inventory = inspect_ifc(path)
+    assert inventory.suggested_units is UnitSystem.SI_M_N  # the documented default
+    assert inventory.force_unit == "newton (not declared)"
+    assert "Assumed: forces in newtons (the file declares no force unit)." in inventory.summary()
+    imported = import_ifc(path)
+    assert imported.project.meta.units is UnitSystem.SI_M_N
+    assert "Units assumed: forces in newtons" in imported.summary()
+    # A point force is in the force unit itself: the number stays, read as newtons.
+    live = next(p for p in imported.project.load_patterns if p.name == "LIVE")
+    assert live.nodal_loads[0].forces[0] == pytest.approx(10.0)
+
+
+def test_a_file_with_a_mass_unit_and_no_force_unit_takes_the_force_of_its_mass(
+    tmp_path: Path,
+) -> None:
+    """Tonnes and metres: kilonewtons, the force that accelerates a tonne by 1 m/s²."""
+    from tests.unit.test_ifc_export import _bay
+
+    src, _ = _bay(tmp_path)
+    src.meta.units = UnitSystem.SI_M_KN
+    export_ifc(src, tmp_path / "kn.ifc")
+    path = _without_force_unit(tmp_path / "kn.ifc", mass_prefix="MEGA")  # Mg = t
+
+    inventory = inspect_ifc(path)
+    assert inventory.suggested_units is UnitSystem.SI_M_KN
+    assert inventory.mass_unit == "megagram"
+    assert inventory.force_unit == "kilonewton (from the mass unit)"
+    imported = import_ifc(path)
+    assert imported.project.meta.units is UnitSystem.SI_M_KN
+    assert "Units assumed: forces in kilonewton" in imported.summary()
+    _assert_same_model(src, imported.project)
+
+
+def test_a_length_and_force_no_system_has_is_converted_and_logged(tmp_path: Path) -> None:
+    import ifcopenshell
+    import ifcopenshell.api.unit
+
+    from tests.unit.test_ifc_export import _bay
+
+    src, _ = _bay(tmp_path)
+    export_ifc(src, tmp_path / "n.ifc")
+    f = ifcopenshell.open(str(tmp_path / "n.ifc"))
+    (assignment,) = f.by_type("IfcUnitAssignment")
+    kip = ifcopenshell.api.unit.add_conversion_based_unit(f, name="kip")
+    assignment.Units = [
+        u for u in assignment.Units if getattr(u, "UnitType", None) != "FORCEUNIT"
+    ] + [kip]
+    f.write(str(tmp_path / "m_kip.ifc"))
+
+    imported = import_ifc(tmp_path / "m_kip.ifc")
+    assert imported.project.meta.units is UnitSystem.SI_M_N  # nearest by length
+    assert any("No unit system of the application" in note for note in imported.notes)
+    live = next(p for p in imported.project.load_patterns if p.name == "LIVE")
+    assert live.nodal_loads[0].forces[0] == pytest.approx(10.0 * 4448.2216153)
+
+
 # ──────────────────────────── another program's analytical model ────────────────────────────
 @pytest.fixture
 def portal(tmp_path: Path) -> Path:
@@ -166,7 +284,7 @@ def test_the_inventory_says_what_the_file_holds(portal: Path) -> None:
     inventory = inspect_ifc(portal)
 
     assert inventory.schema == "IFC4"
-    assert inventory.suggested_units is UnitSystem.SI_MM_N
+    assert inventory.suggested_units is UnitSystem.SI_MM_KN
     assert (inventory.point_connections, inventory.supports) == (6, 2)
     assert (inventory.analytical_members, inventory.analytical_surfaces) == (3, 1)
     assert (inventory.load_cases, inventory.combinations) == (3, 1)
@@ -174,22 +292,28 @@ def test_the_inventory_says_what_the_file_holds(portal: Path) -> None:
     assert "millimetre" in inventory.summary()
 
 
-def test_kilonewtons_and_millimetres_become_newtons_and_millimetres(portal: Path) -> None:
+def test_kilonewtons_and_millimetres_stay_kilonewtons_and_millimetres(portal: Path) -> None:
     imported = import_ifc(portal)
     project = imported.project
 
-    assert project.meta.units is UnitSystem.SI_MM_N
+    assert project.meta.units is UnitSystem.SI_MM_KN
     assert (project.ndm, project.ndf) == (3, 6)
     coords = {n.id: n.coords for n in project.nodes}
     assert coords[3] == (6000.0, 0.0, 4000.0)
     pinned = project.node(4)
     assert pinned.restraint == (True, True, True, False, False, False)
-    assert pinned.spring[4] == pytest.approx(5000.0 * 1000.0)  # kN·mm → N·mm
+    assert pinned.spring[4] == 5000.0  # kN·mm, as written
     assert project.node(1).restraint == (True,) * 6
+    assert not imported.inventory.assumed
+    assert "Units assumed" not in imported.summary()
+
+
+#: The values the next tests check are in N and mm: the conversion from the file's kN.
+N_MM = IfcImportOptions(units=UnitSystem.SI_MM_N)
 
 
 def test_moduli_in_mpa_and_a_yield_stress_are_read_with_their_unit(portal: Path) -> None:
-    project = import_ifc(portal).project
+    project = import_ifc(portal, N_MM).project
     steel = next(s for s in project.sections if s.name == "IPE300")
 
     assert pytest.approx(210000.0) == steel.E  # MPa = N/mm²
@@ -229,7 +353,7 @@ def test_a_member_turned_90_degrees_gets_its_inertias_exchanged(portal: Path) ->
 
 
 def test_end_releases_and_loads_in_global_coordinates(portal: Path) -> None:
-    project = import_ifc(portal).project
+    project = import_ifc(portal, N_MM).project
     beam = next(e for e in project.elements if e.type == "ElasticBeamColumn" and e.nodes == (2, 3))
     assert beam.releases.j.released == ("M3",)
     assert beam.releases.i.released == ()
@@ -254,7 +378,7 @@ def test_end_releases_and_loads_in_global_coordinates(portal: Path) -> None:
 
 
 def test_a_material_without_properties_gets_its_kind_s_defaults_and_says_so(portal: Path) -> None:
-    imported = import_ifc(portal)
+    imported = import_ifc(portal, N_MM)
     shell = next(e for e in imported.project.elements if e.type == "ShellMITC4")
     slab = imported.project.section(shell.section_id)
 
