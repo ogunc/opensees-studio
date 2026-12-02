@@ -9,8 +9,30 @@ refused instead of silently downgraded).
 
 ## [Unreleased]
 
+### Results changed
+
+- **Span forces of members with span loads in tendon, staged and pushover cases were
+  wrong before this version and must be recomputed.** The forces between a member's
+  ends left out the tendon's pressure and friction, the loads of a construction
+  stage, and the reference load of a pushover at each step; diagrams and reports of
+  those cases made before 0.0.84 drew such members straight between their end forces.
+  Run those cases again. A pushover result stored by an earlier version keeps
+  opening, and now says so (see Fixed).
+
 ### Fixed
 
+- **An old pushover result asks to be run again.** A pushover result stored before
+  this version has no load factor per step, so its members with span loads were drawn
+  straight with no hint. Opening such a result now puts a warning in the Results
+  panel and once in the console, and the force diagram and the member diagram window
+  say that the case must be run again for correct span forces.
+- **A pushover reaches its target.** The number of steps was the target divided by the
+  step, rounded down, so a push to 0.3 m in steps of 0.1 m (2.9999999999999996 steps)
+  stopped at 0.2 m. A quotient within 1e-9 of a whole number now gives that number of
+  steps. No example changes.
+- **A model whose joints are all at one point is framed.** Springs between coincident
+  joints have no size, and the view zoomed into the axis triad; it now fits one unit
+  of length around them.
 - **A warehouse stiffening truss stands on every platform.** Its verticals were
   pinned at both ends, so nothing held the bottom chord across the building: the
   chord and its webs could swing about the top chord, and the drift of a generated
@@ -56,10 +78,22 @@ refused instead of silently downgraded).
   reference patterns was not stored, so a pushover whose reference load sits on a span
   drew its members straight. Pushover results now store it per step. **Span forces of
   such pushover cases shown or reported before this version were wrong; run the case
-  again.** A pushover result saved before keeps opening, with straight members.
+  again.** A pushover result saved before keeps opening, with straight members,
+  and says that the case must be run again.
 
 ### Added
 
+- **Five examples solved from OpenSeesPy-Examples by Amir Hossein Namadchi** (MIT
+  License): `elastoplastic_sdof` (Clough and Penzien), `bathe_model_problem` (Newmark
+  and TRBDF2 under an imposed motion), `steel_mrf_2storey` (fibre columns, Bilin
+  hinges, gravity, modal, pushover and a time history), `curved_arch` (corotational
+  snap-through over 150 000 steps) and `steel_mrf_leaning_column` (fibre frame,
+  leaning column, Northridge). Each is built again through the interface's commands
+  and solved through the analysis command line against the original script: four
+  match within 2.2e-13 or exactly; the steel frame's time history differs by 2.6e-7
+  because the script's convergence test uses the max-norm, and the arch by 1.3e-8,
+  round-off of the element's section form amplified by the snap-through. The
+  comparison is in `examples/README.md`.
 - **Force diagrams of pushover, staged and transient cases, step by step.** Display >
   Show Force Diagram draws them at the step of the View toolbar's step arrows and
   follows the arrows; it opens at the last step. Modal, response spectrum and

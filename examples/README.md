@@ -252,7 +252,8 @@ way:
 | `steel_mrf_leaning_column` | Modal, static, transient (nonlinear fibres, P-Delta) | Both eigenvalues; gravity reactions and displacements; roof, first-floor and leaning-column sway at all 2000 steps | 2.2e-13, from the fibre layout: WFSection2d in the script, the same fibres as rectangular patches here |
 
 The relative difference is the largest `|ours - reference|` over a history or a
-set of values, divided by the largest `|reference|` of it.
+set of values, divided by the largest `|reference|` of it. Screenshots of the
+solved models are in [`docs/screenshots/examples`](../docs/screenshots/examples).
 
 ## Regenerating the .osmodel files
 
