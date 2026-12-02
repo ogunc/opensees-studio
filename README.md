@@ -769,8 +769,7 @@ traps in it.
 
 ## Install (development)
 
-OpenSees Studio is developed in this repository; much of the current code was
-built in [marcel1983/opensees-studio](https://github.com/marcel1983/opensees-studio) and merged here. On Windows use
+OpenSees Studio is developed in this repository. On Windows use
 Python 3.12: the OpenSeesPy 3.8.0.0 wheel loads on no other version, and
 Options → Solver says so when the application runs on another one.
 
@@ -1219,14 +1218,10 @@ valuable as code, and none of them needs programming. The
 - **Calculation error**: a number or a design check that is wrong.
 - **Bug report** and **Feature request**.
 
-Questions go to
-[Discussions](https://github.com/marcel1983/opensees-studio/discussions).
+Questions go to the
+[Issues](https://github.com/ogunc/opensees-studio/issues) of this repository.
 
-**Which repository?** This one is the development lane: the newest features and
-releases are here, and they are merged into the main repository,
-[ogunc/opensees-studio](https://github.com/ogunc/opensees-studio). Issues and
-pull requests are welcome in either; open them here when they concern a release
-downloaded from here or a feature the main repository does not have yet. Pull requests target `main`; `develop` is the
+Pull requests target `main`; `develop` is the
 maintainer's experimental branch, not the integration target. See
 [`CONTRIBUTING.md`](CONTRIBUTING.md) for the dev setup and the architectural
 rules enforced in review.

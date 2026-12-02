@@ -9,6 +9,8 @@ refused instead of silently downgraded).
 
 ## [Unreleased]
 
+## [0.0.83] - 2026-12-02
+
 ### Added
 
 - **Example `rc_space_frame_3storey`.** Solved from the author's tutorial, with
@@ -79,6 +81,18 @@ refused instead of silently downgraded).
 
 ### Changed
 
+- **Questions go to this repository's Issues.** The README (English, Spanish),
+  `CONTRIBUTING.md` and the issue chooser sent questions to the Discussions of another
+  repository; they point to the Issues of ogunc/opensees-studio. The READMEs and
+  `CONTRIBUTING.md` no longer describe this repository as a development lane merged
+  into another one.
+- **The macOS bundle id is `io.github.ogunc.opensees-studio`.** macOS treats a build
+  with the new id as a new application: permissions granted to an older build are
+  asked again.
+- **The README screenshot is taken by a tool.** `tools/main_window_screenshot.py`
+  retakes `docs/screenshots/main_window.png` (the same model and case) through a real
+  event loop, so no stale "Properties | Project" tab bar shows over the Console; that
+  bar was never in the application, only in screenshots taken by scripts.
 - **The README screenshot shows a solved model.** The old image had the large "Load
   patterns" text over the canvas. The new one is the current ribbon with
   `examples/rc_space_frame_3storey.osmodel` solved and the bending moment diagram of

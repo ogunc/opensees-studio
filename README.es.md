@@ -356,8 +356,7 @@ así que se conserva al reemplazar el AppImage por uno más nuevo.
 
 ## Instalación (desarrollo)
 
-OpenSees Studio se desarrolla en este repositorio; gran parte del código actual
-se hizo en [marcel1983/opensees-studio](https://github.com/marcel1983/opensees-studio) y se integró aquí. En Windows usa
+OpenSees Studio se desarrolla en este repositorio. En Windows usa
 Python 3.12: la rueda de OpenSeesPy 3.8.0.0 no carga en otra versión, y
 Opciones → Solver lo indica si la aplicación corre en otra.
 
@@ -466,16 +465,9 @@ No hace falta programar para ayudar. Desde
   incorrecta) o un **fallo** del programa;
 - **solicitar una característica**.
 
-Las preguntas van a
-[Discussions](https://github.com/marcel1983/opensees-studio/discussions). Para
+Las preguntas van a los
+[Issues](https://github.com/ogunc/opensees-studio/issues) de este repositorio. Para
 aportar código, ver [CONTRIBUTING.md](CONTRIBUTING.md).
-
-**¿En qué repositorio?** Este es la línea de desarrollo: aquí están las funciones
-y versiones más nuevas, que después se integran en el repositorio principal,
-[ogunc/opensees-studio](https://github.com/ogunc/opensees-studio). Los issues y
-pull requests son bienvenidos en ambos; ábrelos aquí cuando se refieran a una
-versión descargada de aquí o a una función que el repositorio principal todavía
-no tiene.
 
 ## Licencia
 

@@ -59,6 +59,7 @@ def probe(request, tmp_path_factory):  # type: ignore[no-untyped-def]
 @pytest.mark.parametrize("width", WIDTHS)
 def test_the_tabs_start_at_the_left_edge_of_a_full_width_ribbon(probe, width) -> None:
     shot = probe["shots"][str(width)]
+    assert shot["window"] >= width  # the window the shot claims, whatever the screen
     x, y, w, _height = shot["bar"]
     assert (x, y, w) == (0, 0, shot["window"])
     assert shot["first_tab"] <= 10

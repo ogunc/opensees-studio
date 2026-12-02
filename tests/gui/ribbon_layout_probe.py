@@ -62,6 +62,10 @@ def main() -> None:
     ribbon = window._ribbon
     shots: dict[str, Any] = {}
     for width in map(int, sys.argv[2:]):
+        # Windows caps a resize at the screen's width (a CI runner's screen is
+        # 1024 px), but honours a minimum width: without it the "1270" shot
+        # measures a 1028 px window.
+        window.setMinimumWidth(max(width, window.minimumSizeHint().width()))
         window.resize(width, 600)
         for _ in range(5):
             app.processEvents()
