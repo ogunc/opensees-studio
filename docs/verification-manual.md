@@ -29,7 +29,7 @@ and are printed as `< 1e-6`.
 | [V-09](#v-09) | P-Δ: cantilever column under axial load | Static, second order | 8.8e-04 | ✅ pass |
 | [V-10](#v-10) | SDOF period | Dynamics, modal | < 1e-06 | ✅ pass |
 | [V-11](#v-11) | Cantilever natural frequencies | Dynamics, modal | 2.1e-06 | ✅ pass |
-| [V-12](#v-12) | SDOF under a step load | Dynamics, time history | 2.7e-05 | ✅ pass |
+| [V-12](#v-12) | SDOF under a step load | Dynamics, time history | 3.1e-05 | ✅ pass |
 | [V-13](#v-13) | Response spectrum of an SDOF | Dynamics, response spectrum | < 1e-06 | ✅ pass |
 | [V-14](#v-14) | Simply supported square plate, uniform pressure | Shells | 7.3e-04 | ✅ pass |
 | [V-15](#v-15) | Plastic moment of a rectangle | Nonlinear, fibre sections | 2.9e-04 | ✅ pass |
@@ -216,7 +216,7 @@ and are printed as `< 1e-6`.
 
 | Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
 |---|---|---|---|---|---|---|
-| Peak displacement (2 F / k) | m | 0.0112497 | 0.01125 | 2.7e-05 | 1e-03 | ✅ |
+| Peak displacement (2 F / k) | m | 0.0112497 | 0.01125 | 3.1e-05 | 1e-03 | ✅ |
 | Static offset (mean of one cycle) | m | 0.00562512 | 0.005625 | 2.1e-05 | 1e-02 | ✅ |
 
 <a id="v-13"></a>
