@@ -25,7 +25,13 @@ from __future__ import annotations
 import math
 from typing import Any
 
-from opensees_studio.core.units import UnitSystem, metres_per_unit, newtons_per_unit
+from opensees_studio.core.units import (
+    UNIT_MATCH_TOLERANCE,
+    UnitSystem,
+    metres_per_unit,
+    newtons_per_unit,
+    system_of,
+)
 
 #: (length exponent, force exponent) of each unit type the reader converts.
 DIMENSIONS: dict[str, tuple[int, int]] = {
@@ -42,9 +48,8 @@ DIMENSIONS: dict[str, tuple[int, int]] = {
     "ROTATIONALSTIFFNESSUNIT": (1, 1),
 }
 
-#: How close a file's unit has to be to a system's to be that unit. ifcopenshell
-#: writes a pound as 454 g, so an exact comparison would miss it.
-MATCH_TOLERANCE = 1e-3
+#: How close a file's unit has to be to a system's to be that unit (core.units).
+MATCH_TOLERANCE = UNIT_MATCH_TOLERANCE
 
 #: Names of the force units of the application's systems, by newtons.
 _FORCE_NAMES = {
@@ -70,14 +75,6 @@ def _nearest_by_length(metres: float) -> UnitSystem:
     if _close(metres, 0.0254):
         return UnitSystem.US_IN_KIP
     return UnitSystem.SI_M_N
-
-
-def system_of(metres: float, newtons: float) -> UnitSystem | None:
-    """The unit system with this length and force unit, or ``None``."""
-    for system in UnitSystem:
-        if _close(metres_per_unit(system), metres) and _close(newtons_per_unit(system), newtons):
-            return system
-    return None
 
 
 class IfcUnits:

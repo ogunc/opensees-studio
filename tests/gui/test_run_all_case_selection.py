@@ -195,8 +195,13 @@ def test_the_commands_and_the_open_view_follow_the_case(qtbot, tmp_path) -> None
     _pick(window, static[-1])
     assert display.dock.widget() is view and view.current_component() is component
     assert window.results.diagram_data(project, component).abs_max != pytest.approx(first)
+    # A transient is drawn at its time step; a response spectrum has no step to draw.
     _pick(window, transient)
-    assert _empty_line(window).startswith("Force Diagram shows static cases")
+    assert display.dock.widget() is view and window._diagram_renderer.is_drawn
+    _pick(window, spectrum)
+    assert _empty_line(window).startswith(
+        "Force Diagram shows static, staged, pushover and transient cases"
+    )
     assert not window._diagram_renderer.is_drawn and display.mode is None
     _pick(window, static[0])
     assert display.dock.widget() is view and window._diagram_renderer.is_drawn

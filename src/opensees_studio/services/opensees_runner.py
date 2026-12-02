@@ -178,6 +178,13 @@ def _transient_eigen_modes(case: Any, project: Project) -> int | None:
     return None
 
 
+#: Significant digits of a transient's recorder files: a double read back as itself.
+#: OpenSees writes 6 by default, which made a member's force at a time step differ
+#: from the same member split in pieces by up to 1e-4 (its span stations are built
+#: from those end forces).
+RECORDER_PRECISION = 17
+
+
 class OpenSeesRunner:
     """Translator + executor. Instantiate with a project, then ``run(case)``."""
 
@@ -2123,6 +2130,9 @@ class OpenSeesRunner:
         # Allocate output arrays, including step 0 (initial state).
         control_disp = np.zeros(n_steps + 1)
         base_shear = np.zeros(n_steps + 1)
+        # The reference patterns act with their series at the integrator's pseudo-time:
+        # the span forces need it per step (services.element_forces).
+        load_factor = np.zeros(n_steps + 1)
         node_disp = {n.id: np.zeros((n_steps + 1, ndf)) for n in self.project.nodes}
         element_forces: dict[int, np.ndarray] = {}
         element_stresses: dict[int, np.ndarray] = {}
@@ -2136,6 +2146,7 @@ class OpenSeesRunner:
             for nid in base_nodes:
                 bs += float(self._node_reactions(nid, ndf)[case.control_dof - 1]) * control_sign
             base_shear[step] = -bs
+            load_factor[step] = float(ops.getTime())
             control_disp[step] = control_sign * float(
                 ops.nodeDisp(case.control_node, case.control_dof),
             )
@@ -2192,6 +2203,7 @@ class OpenSeesRunner:
                 # Still failed — trim output to where we got, then stop.
                 control_disp = control_disp[:step]
                 base_shear = base_shear[:step]
+                load_factor = load_factor[:step]
                 for nid in node_disp:
                     node_disp[nid] = node_disp[nid][:step]
                 for eid in element_forces:
@@ -2213,6 +2225,7 @@ class OpenSeesRunner:
             node_disp=node_disp,
             element_forces=element_forces,
             element_stresses=element_stresses,
+            load_factor=load_factor,
         )
 
     def _run_response_spectrum(self, case: ResponseSpectrumCase) -> ResponseSpectrumResults:
@@ -2534,13 +2547,31 @@ class OpenSeesRunner:
         node_files = {kind: stage / f"nodes_{kind}.out" for kind in ("disp", "vel", "accel")}
         for kind, path in node_files.items():
             ops.recorder(
-                "Node", "-file", str(path), "-time", "-node", *node_ids, "-dof", *dofs, kind
+                "Node",
+                "-file",
+                str(path),
+                "-precision",
+                RECORDER_PRECISION,
+                "-time",
+                "-node",
+                *node_ids,
+                "-dof",
+                *dofs,
+                kind,
             )
         elem_ids = [el.id for el in self.project.elements]
         elem_file = stage / "elements_localForce.out"
         if elem_ids:
             ops.recorder(
-                "Element", "-file", str(elem_file), "-time", "-ele", *elem_ids, "localForce"
+                "Element",
+                "-file",
+                str(elem_file),
+                "-precision",
+                RECORDER_PRECISION,
+                "-time",
+                "-ele",
+                *elem_ids,
+                "localForce",
             )
 
         self._emit_patterns_for_case(case.pattern_ids)

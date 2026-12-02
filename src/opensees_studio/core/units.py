@@ -210,6 +210,27 @@ def newtons_per_unit(units: UnitSystem) -> float:
     return _FORCE_N[units]
 
 
+#: How close a file's unit has to be to a system's to be that unit: an IFC file
+#: written by ifcopenshell gives a pound as 454 g, so an exact test would miss it.
+UNIT_MATCH_TOLERANCE = 1e-3
+
+
+def system_of(metres: float, newtons: float) -> UnitSystem | None:
+    """The unit system whose length unit is ``metres`` m and force unit ``newtons`` N.
+
+    ``None`` when no system has that pair (metres and kip, for example). The
+    importers (IFC, SAP2000 text) use it so a file opens in its own units.
+    """
+    import math
+
+    for system in UnitSystem:
+        if math.isclose(_LENGTH_M[system], metres, rel_tol=UNIT_MATCH_TOLERANCE) and math.isclose(
+            _FORCE_N[system], newtons, rel_tol=UNIT_MATCH_TOLERANCE
+        ):
+            return system
+    return None
+
+
 def force_scale(source: UnitSystem, target: UnitSystem) -> float:
     """Factor taking a force from ``source`` units to ``target`` units."""
     return _FORCE_N[source] / _FORCE_N[target]

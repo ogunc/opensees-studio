@@ -209,13 +209,17 @@ def test_a_legacy_pushover_holds_its_constant_pattern() -> None:
         _assert_beam(project, results, W_LIVE, results.element_forces[3][step], step)
 
 
-def test_a_pushover_whose_reference_load_is_on_the_span_stays_straight() -> None:
-    """Its load factor is not in the results, so nothing is guessed."""
+def test_a_pushover_whose_reference_load_is_on_the_span_takes_its_load_factor() -> None:
+    """The results carry the load factor of each step; the span load acts with it.
+
+    Before 0.0.84 the factor was not stored and the diagram stayed straight.
+    """
     project = _frame(_push(pattern_ids=[LIVE, LATERAL]))
     results = _run(project)
-    curve = element_force_curve(project, results, 3, ForceComponent.M2)
-    assert curve is not None and len(curve[0]) == 2
-    assert "cannot scale" in element_applied_loads(project, results, 3)[2]
+    for step in (1, 3, -1):
+        lam = float(results.load_factor[step])
+        _assert_beam(project, results, lam * W_LIVE, results.element_forces[3][step], step)
+    assert element_applied_loads(project, results, 3)[2] == ""
 
 
 def test_a_transient_keeps_the_gravity_span_load_at_the_step_drawn(tmp_path: Path) -> None:

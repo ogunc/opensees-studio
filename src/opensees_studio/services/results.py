@@ -90,6 +90,11 @@ class PushoverResults:
     element_stresses: dict[int, np.ndarray] = field(default_factory=dict)
     """element_id → shape (n_steps + 1, 8) shell stress resultants, as in
     :attr:`StaticResults.element_stresses`."""
+    load_factor: np.ndarray | None = None
+    """shape (n_steps + 1,): the pseudo-time of the displacement control at each step
+    (0 at step 0), the load factor of a reference pattern on a Linear series of
+    factor 1; each reference pattern acts with its series at this time. None in a
+    result stored before 0.0.84: its reference patterns' span loads are not known."""
 
 
 @dataclass
