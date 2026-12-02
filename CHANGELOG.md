@@ -9,6 +9,8 @@ refused instead of silently downgraded).
 
 ## [Unreleased]
 
+## [0.0.84] - 2026-12-02
+
 ### Results changed
 
 - **Span forces of members with span loads in tendon, staged and pushover cases were
