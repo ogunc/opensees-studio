@@ -698,3 +698,18 @@ AnalysisCase = Annotated[
     | InfluenceLineCase,
     Field(discriminator="type"),
 ]
+
+
+def pushover_steps(target_disp: float, step_size: float) -> int:
+    """Steps of ``step_size`` that reach ``|target_disp|``.
+
+    The quotient of two decimals is rarely exact: 0.3 / 0.1 is 2.9999999999999996,
+    which a plain ``int`` turns into 2 steps, stopping the push at 0.2. A quotient
+    within 1e-9 of a whole number is that number; otherwise the push stops at the
+    last whole step before the target, as before.
+    """
+    ratio = abs(target_disp) / step_size
+    nearest = round(ratio)
+    if abs(ratio - nearest) <= 1e-9 * max(1.0, ratio):
+        return int(nearest)
+    return int(ratio)
