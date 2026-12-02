@@ -34,6 +34,7 @@ from opensees_studio.core.support_springs import (
     prune_support_springs,
     springs_follow_pieces,
 )
+from opensees_studio.core.units import UnitSystem
 
 FREE = (False,) * 6
 PLANE = (True, True, False, False, False, True)  # held in X, Y and about Z: only Uz, Rx, Ry free
@@ -238,7 +239,7 @@ def slab(tmp_path: Path) -> Path:
 def test_sap2000_area_springs_are_read_on_their_face(slab: Path) -> None:
     from opensees_studio.services.sap2000_text import import_s2k
 
-    imported = import_s2k(slab)
+    imported = import_s2k(slab, units=UnitSystem.SI_M_N)  # values checked in N
     springs = {s.element_id: s for s in imported.project.area_springs}
     # kN/m³ → N/m³; Top is the +3 side, so the medium is there.
     assert (springs[1].stiffness, springs[1].side, springs[1].behaviour) == (
@@ -303,7 +304,7 @@ def beam_s2k(tmp_path: Path) -> Path:
 def test_sap2000_frame_springs_are_read_along_their_object_axis(beam_s2k: Path) -> None:
     from opensees_studio.services.sap2000_text import import_s2k
 
-    imported = import_s2k(beam_s2k)
+    imported = import_s2k(beam_s2k, units=UnitSystem.SI_M_N)  # values checked in N
     springs = {s.element_id: s for s in imported.project.line_springs}
     assert springs[1].stiffness == pytest.approx(1e5)  # kN/m² → N/m²
     assert springs[1].behaviour == "compression"
