@@ -1988,6 +1988,53 @@
     "time_final": 120.942
    }
   },
+  "steel_mrf_leaning_column": {
+   "1": {
+    "kind": "ModalResults",
+    "periods": [
+     0.6168825101,
+     0.1174194503
+    ],
+    "solver": "fullGenLapack"
+   },
+   "2": {
+    "disp_max": [
+     0.0,
+     0.0002305327869,
+     0.0
+    ],
+    "disp_norm": 0.0002770659279,
+    "force_max": 1000.0,
+    "force_norm": 1581.13883,
+    "kind": "StaticResults",
+    "n_steps": 10,
+    "reaction_sum": [
+     0.0,
+     1000.0,
+     0.0
+    ]
+   },
+   "3": {
+    "final_disp_max": [
+     0.1844554892,
+     0.006257317179,
+     0.03142155491
+    ],
+    "final_disp_norm": 0.7340801054,
+    "kind": "TransientResults",
+    "n_steps": 2000,
+    "n_steps_requested": 2000,
+    "peak_disp_max": [
+     0.3215625109,
+     0.01075333533,
+     0.06112516882
+    ],
+    "peak_disp_norm": 28.66041646,
+    "peak_force_max": 1000.0,
+    "peak_force_norm": 129551.9732,
+    "time_final": 20.0
+   }
+  },
   "warehouse_ash": {
    "1": {
     "disp_max": [

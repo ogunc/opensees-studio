@@ -27,6 +27,7 @@ SOLVED_FROM_SCRIPTS = [
     "bathe_model_problem",
     "steel_mrf_2storey",
     "curved_arch",
+    "steel_mrf_leaning_column",
 ]
 
 
