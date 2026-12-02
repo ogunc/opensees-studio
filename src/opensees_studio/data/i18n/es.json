@@ -2717,5 +2717,7 @@
  "No bars of {d} mm in the joints of a {t} mm wall reach ph fyh = 0.3 MPa within 5 % of the joint and 450 mm (6.5.3.2, 6.5.3.3).": "Ninguna combinación de barras de {d} mm en las juntas de un muro de {t} mm llega a ph fyh = 0.3 MPa sin pasar el 5 % de la junta y los 450 mm (6.5.3.2, 6.5.3.3).",
  "Table": "Tabla",
  "No help": "Sin ayuda",
- "Profiling the next operation… Do the action you want to measure now": "Perfilando la próxima operación… Realiza ahora la acción que quieras medir"
+ "Profiling the next operation… Do the action you want to measure now": "Perfilando la próxima operación… Realiza ahora la acción que quieras medir",
+ "Warning: {text}": "Advertencia: {text}",
+ "This pushover result was stored before version 0.0.84, without the load factor of each step: the forces along members with span loads are not known and are drawn as straight lines between their ends. Run the case again for correct span forces.": "Este resultado de pushover se guardó antes de la versión 0.0.84, sin el factor de carga de cada paso: las fuerzas a lo largo de las barras con cargas en el vano no se conocen y se dibujan como rectas entre sus extremos. Vuelve a ejecutar el caso para obtener fuerzas correctas en el vano."
 }

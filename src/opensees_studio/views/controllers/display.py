@@ -32,7 +32,7 @@ from opensees_studio.services.element_diagrams import (
     combine_element_bundles,
     element_diagram_bundle,
 )
-from opensees_studio.services.element_forces import ForceComponent
+from opensees_studio.services.element_forces import ForceComponent, stale_pushover_note
 from opensees_studio.services.element_forces import auto_scale as force_diagram_auto_scale
 from opensees_studio.services.results import (
     CombinationResults,
@@ -526,6 +526,7 @@ class DisplayController(QObject):
                     "between the two ends of a line element, and no such element "
                     "returned forces (shells and quads have no ends)."
                 )
+            view.set_note(stale_pushover_note(self._vm.project, self._results.force_results()))
             self._diagram.render(self._vm.project, data, scale)
             self._shell.canvas().render()
 

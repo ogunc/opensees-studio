@@ -11,6 +11,7 @@ from PySide6.QtWidgets import QComboBox, QInputDialog, QLabel, QMessageBox, QToo
 
 from opensees_studio.services.batch import StoredResults, stored_results
 from opensees_studio.services.combination import MissingCaseResultsError
+from opensees_studio.services.element_forces import stale_pushover_note
 from opensees_studio.services.result_store import load_results
 from opensees_studio.services.results import (
     CombinationResults,
@@ -178,6 +179,9 @@ class ResultsViewController(QObject):
                 continue
             self.keep(results)
             loaded.append(results)
+            stale = stale_pushover_note(self._vm.project, results)
+            if stale:
+                self._shell.log(f"Warning: case {entry.get('case_id')}: {stale}")
         if loaded:
             self.show(loaded[-1])
             self._shell.log(f"Loaded {len(loaded)} stored case result(s) from {stored.out_dir}.")
