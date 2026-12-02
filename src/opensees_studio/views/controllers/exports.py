@@ -10,8 +10,9 @@ from PySide6.QtCore import QObject, Qt
 from PySide6.QtWidgets import QDialog, QFileDialog, QInputDialog, QMessageBox
 
 from opensees_studio import __version__
+from opensees_studio.services.design_cache import steel_frame_report
 from opensees_studio.services.opensees_script import case_label, export_script
-from opensees_studio.services.steel_design import DesignReport, steel_frame_check
+from opensees_studio.services.steel_design import DesignReport
 from opensees_studio.views.controllers.shell import Shell
 from opensees_studio.views.dialogs import CalculationMemoryDialog
 from opensees_studio.views.report_pdf import write_pdf
@@ -304,7 +305,7 @@ class ExportsController(QObject):
         if dialog.exec() != QDialog.DialogCode.Accepted:
             return
         results = self._results()
-        report = steel_frame_check(project, results, project.design)
+        report = steel_frame_report(project, results, project.design)
         members = report.members
         chosen = dialog.member_filter()
         if chosen == "selected":

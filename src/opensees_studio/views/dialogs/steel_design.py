@@ -44,13 +44,13 @@ from opensees_studio.core.design.settings import (
 from opensees_studio.core.help import TOPIC_PROPERTY
 from opensees_studio.core.number_format import format_number
 from opensees_studio.core.units import labels_for
+from opensees_studio.services.design_cache import steel_frame_report
 from opensees_studio.services.steel_design import (
     DesignReport,
     default_fu,
     default_fy,
     default_load_sets,
     load_set_label,
-    steel_frame_check,
     storey_drift_check,
 )
 from opensees_studio.views.float_field import FloatField
@@ -362,7 +362,7 @@ class SteelDesignDialog(FittedDialog):
 
     # ── running ─────────────────────────────────────────────────────
     def run_check(self) -> DesignReport:
-        report = steel_frame_check(self._project, self._results, self.settings())
+        report = steel_frame_report(self._project, self._results, self.settings())
         self._report = report
         self._table.setRowCount(len(report.members))
         for row, member in enumerate(sorted(report.members, key=lambda m: -m.ratio)):

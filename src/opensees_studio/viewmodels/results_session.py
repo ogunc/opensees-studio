@@ -21,6 +21,7 @@ import numpy as np
 from opensees_studio.core import Project
 from opensees_studio.core.combinations import model_fingerprint
 from opensees_studio.core.reactions import ReactionRow, reaction_rows
+from opensees_studio.services import design_cache
 from opensees_studio.services.element_forces import (
     DiagramData,
     ForceComponent,
@@ -61,6 +62,7 @@ class ResultsSession:
         self.cases.clear()
         self.extra.clear()
         self.latest = None
+        design_cache.forget()
 
     # ── what is there ────────────────────────────────────────────────
     def current(self, project: Project | None) -> dict[int, Any]:

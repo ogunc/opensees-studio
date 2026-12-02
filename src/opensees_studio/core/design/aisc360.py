@@ -32,8 +32,9 @@ LRFD uses the resistance factors φ, ASD the safety factors Ω (``φ Rn`` and
 from __future__ import annotations
 
 import math
+from collections.abc import Callable
 from dataclasses import dataclass, field
-from typing import Literal, Protocol
+from typing import Any, Literal, Protocol
 
 from opensees_studio.core.design.calc import CalcStep, LimitStateCheck
 from opensees_studio.core.design.stability import b1, pe1, tau_b
@@ -895,10 +896,63 @@ class MemberCheck:
         return key, self.ratios[key]
 
 
-def _record(check: MemberCheck, name: str, strength: Strength, demand: float) -> None:
+StrengthMemo = dict[Any, Any]
+"""Strengths of one member kept between checks that differ only in the demand.
+
+The strengths of a member do not depend on the forces, only on the sign of the
+axial force and on ``Cb``; a design check evaluates the same member at many
+stations under many load sets, so :func:`check_member` takes one of these per
+member and computes each strength once.
+"""
+
+
+_INPUTS = "inputs"
+
+
+def bind_memo(memo: StrengthMemo | None, inputs: tuple[Any, ...]) -> StrengthMemo | None:
+    """``memo`` for a check of these inputs, emptied first when they are not the last ones.
+
+    Everything but the demand goes in ``inputs``, so a memo handed to another
+    member, or to the same one with other lengths, forgets what it kept.
+    """
+    if memo is not None and memo.get(_INPUTS) != inputs:
+        memo.clear()
+        memo[_INPUTS] = inputs
+    return memo
+
+
+def memoized[T](memo: StrengthMemo | None, key: Any, compute: Callable[[], T]) -> T:
+    """``compute()``, kept in ``memo`` under ``key`` (no memo: computed every time)."""
+    if memo is None:
+        return compute()
+    try:
+        return memo[key]  # type: ignore[no-any-return]
+    except KeyError:
+        value = memo[key] = compute()
+        return value
+
+
+def _record(
+    check: MemberCheck,
+    name: str,
+    strength: Strength,
+    demand: float,
+    memo: StrengthMemo | None = None,
+) -> None:
     """Keep one limit state with its nominal and available strengths."""
     capacity = strength.available
     ratio = abs(demand) / capacity if capacity > 0.0 else math.inf
+    # Keyed by identity, and the strength is kept with its steps so the id stays its own.
+    _, steps = memoized(memo, ("steps", id(strength)), lambda: (strength, _record_steps(strength)))
+    check.checks.append(
+        LimitStateCheck(
+            name, strength.equation, abs(demand), capacity, ratio, steps, strength.notes
+        )
+    )
+
+
+def _record_steps(strength: Strength) -> tuple[CalcStep, ...]:
+    capacity = strength.available
     steps = list(strength.steps)
     if not steps:
         steps.append(
@@ -917,11 +971,106 @@ def _record(check: MemberCheck, name: str, strength: Strength, demand: float) ->
             capacity,
         )
     )
-    check.checks.append(
-        LimitStateCheck(
-            name, strength.equation, abs(demand), capacity, ratio, tuple(steps), strength.notes
-        )
+    return tuple(steps)
+
+
+def _tension(
+    shape: SteelShape,
+    steel: Steel,
+    method: Method,
+    *,
+    net_area: float | None,
+    shear_lag: float,
+) -> Strength:
+    """Tensile yielding of the gross section, or rupture of ``U An`` (D2) when it governs."""
+    axial = shape.tension(steel, method)
+    if net_area is not None:
+        base_notes = tuple(note for note in axial.notes if "Tensile rupture" not in note)
+        if steel.Fu is None:
+            axial = Strength(
+                axial.nominal,
+                axial.available,
+                axial.equation,
+                (*base_notes, "Tensile rupture (D2-2) needs Fu and is not checked."),
+            )
+        else:
+            if net_area <= 0.0:
+                raise ValueError("net_area must be positive")
+            if not 0.0 < shear_lag <= 1.0:
+                raise ValueError("shear_lag must be in (0, 1]")
+            effective = shear_lag * net_area
+            rupture = Strength(
+                steel.Fu * effective,
+                _available(steel.Fu * effective, "tension_rupture", method),
+                "D2-2 rupture",
+                (f"D2-2 with Ae = U An = {format_number(effective)}.",),
+            )
+            if rupture.available < axial.available:
+                axial = rupture
+            else:
+                axial = Strength(
+                    axial.nominal,
+                    axial.available,
+                    axial.equation,
+                    (
+                        *base_notes,
+                        f"D2-2 with Ae = U An = {format_number(effective)} does not govern.",
+                    ),
+                )
+    return axial
+
+
+def member_strengths(
+    shape: SteelShape,
+    steel: Steel,
+    method: Method,
+    *,
+    tension: bool,
+    cb: float,
+    length_x: float,
+    length_y: float,
+    length_ltb: float,
+    k_x: float = 1.0,
+    k_y: float = 1.0,
+    net_area: float | None = None,
+    shear_lag: float = 1.0,
+    memo: StrengthMemo | None = None,
+) -> tuple[Strength, Strength, Strength, Strength, Strength]:
+    """Axial (tension or compression), major and minor flexure, major and minor shear.
+
+    What :func:`check_member` divides the demands by; ``memo`` as there.
+    """
+    memo = bind_memo(
+        memo, (shape, steel, method, length_x, length_y, length_ltb, k_x, k_y, net_area, shear_lag)
     )
+    if tension:
+        axial = memoized(
+            memo,
+            "tension",
+            lambda: _tension(shape, steel, method, net_area=net_area, shear_lag=shear_lag),
+        )
+    else:
+        axial = memoized(
+            memo,
+            "compression",
+            lambda: shape.compression(
+                steel, method, length_x=length_x, length_y=length_y, k_x=k_x, k_y=k_y
+            ),
+        )
+    major = memoized(
+        memo,
+        ("major", cb),
+        lambda: shape.flexure_major(steel, method, unbraced=length_ltb, cb=cb),
+    )
+    minor = memoized(
+        memo,
+        ("minor", cb),
+        lambda: shape.flexure_minor(steel, method, unbraced=length_ltb, cb=cb),
+    )
+    length = max(length_x, length_y)
+    v_major = memoized(memo, "v_major", lambda: shape.shear_major(steel, method, length=length))
+    v_minor = memoized(memo, "v_minor", lambda: shape.shear_minor(steel, method, length=length))
+    return axial, major, minor, v_major, v_minor
 
 
 def check_member(
@@ -938,6 +1087,8 @@ def check_member(
     net_area: float | None = None,
     shear_lag: float = 1.0,
     p_delta: bool = False,
+    memo: StrengthMemo | None = None,
+    records: bool = True,
 ) -> MemberCheck:
     """Ratios of axial, flexure, shear and H1 interaction for one demand.
 
@@ -946,6 +1097,13 @@ def check_member(
     assumed to capture P-Delta but not the member's own curvature (P-delta).
     ``Pe1`` uses ``EI* = 0.8 tau_b EI`` (C2.3), so the amplifier follows the
     direct analysis method; it is conservative for the effective length method.
+
+    ``memo`` keeps the strengths between calls that differ only in ``demand``
+    (:data:`StrengthMemo`); a call with any other argument changed empties it
+    first (:func:`bind_memo`), so one dict per member is what makes it pay.
+    Without ``records`` only the ratios and their equations are filled in, not
+    the limit-state records and notes: a caller that compares many demands asks
+    for the records of the governing one only.
     """
     check = MemberCheck()
     mrx = demand.moment_major
@@ -957,55 +1115,26 @@ def check_member(
         b_minor = b1(-demand.axial, pe1(rigidity, shape.Iy, length_y, k=k_y), alpha=alpha)
         mrx *= b_major
         mry *= b_minor
-        check.notes.append(
-            f"P-delta (C2.1b): B1 = {b_major:.3f} major, {b_minor:.3f} minor, Pe1 on 0.8 tau_b EI."
-        )
-    if demand.axial >= 0.0:
-        axial = shape.tension(steel, method)
-        if net_area is not None:
-            base_notes = tuple(note for note in axial.notes if "Tensile rupture" not in note)
-            if steel.Fu is None:
-                axial = Strength(
-                    axial.nominal,
-                    axial.available,
-                    axial.equation,
-                    (*base_notes, "Tensile rupture (D2-2) needs Fu and is not checked."),
-                )
-            else:
-                if net_area <= 0.0:
-                    raise ValueError("net_area must be positive")
-                if not 0.0 < shear_lag <= 1.0:
-                    raise ValueError("shear_lag must be in (0, 1]")
-                effective = shear_lag * net_area
-                rupture = Strength(
-                    steel.Fu * effective,
-                    _available(steel.Fu * effective, "tension_rupture", method),
-                    "D2-2 rupture",
-                    (f"D2-2 with Ae = U An = {format_number(effective)}.",),
-                )
-                if rupture.available < axial.available:
-                    axial = rupture
-                else:
-                    axial = Strength(
-                        axial.nominal,
-                        axial.available,
-                        axial.equation,
-                        (
-                            *base_notes,
-                            f"D2-2 with Ae = U An = {format_number(effective)} does not govern.",
-                        ),
-                    )
-        label = "Tension"
-    else:
-        axial = shape.compression(
-            steel, method, length_x=length_x, length_y=length_y, k_x=k_x, k_y=k_y
-        )
-        label = "Compression"
-    major = shape.flexure_major(steel, method, unbraced=length_ltb, cb=demand.cb)
-    minor = shape.flexure_minor(steel, method, unbraced=length_ltb, cb=demand.cb)
-    length = max(length_x, length_y)
-    v_major = shape.shear_major(steel, method, length=length)
-    v_minor = shape.shear_minor(steel, method, length=length)
+        if records:
+            check.notes.append(
+                f"P-delta (C2.1b): B1 = {b_major:.3f} major, {b_minor:.3f} minor, Pe1 on 0.8 tau_b EI."
+            )
+    axial, major, minor, v_major, v_minor = member_strengths(
+        shape,
+        steel,
+        method,
+        tension=demand.axial >= 0.0,
+        cb=demand.cb,
+        length_x=length_x,
+        length_y=length_y,
+        length_ltb=length_ltb,
+        k_x=k_x,
+        k_y=k_y,
+        net_area=net_area,
+        shear_lag=shear_lag,
+        memo=memo,
+    )
+    label = "Tension" if demand.axial >= 0.0 else "Compression"
     check.ratios[label] = abs(demand.axial) / axial.available
     check.equations[label] = axial.equation
     check.ratios["Major flexure"] = abs(mrx) / major.available
@@ -1026,6 +1155,8 @@ def check_member(
     )
     check.ratios["P-M interaction"] = ratio
     check.equations["P-M interaction"] = equation
+    if not records:
+        return check
     p = abs(demand.axial) / axial.available if axial.available > 0 else math.inf
     m = (abs(mrx) / major.available if major.available > 0 else 0.0) + (
         abs(mry) / minor.available if minor.available > 0 else 0.0
@@ -1051,7 +1182,7 @@ def check_member(
         (v_major, "Major shear", demand.shear_major),
         (v_minor, "Minor shear", demand.shear_minor),
     ):
-        _record(check, name, strength, value)
+        _record(check, name, strength, value, memo)
     for strength in (axial, major, minor, v_major, v_minor):
         check.notes.extend(strength.notes)
     return check

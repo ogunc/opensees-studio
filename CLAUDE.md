@@ -278,6 +278,25 @@ These are non-obvious things that are easy to break if you don't know:
 - A design check's tables in the calculation memory are one function in
   `services/memory_tables.py` (`MEMORY_SECTIONS`), rendered by
   `calc_memory` as HTML, Markdown, LaTeX and ODT; never a table per format.
+- The steel frame check is the slow part of the Design menu. A GUI command or
+  the report asks `services.design_cache.steel_frame_report` (the last checks,
+  kept against the project's JSON, the settings and the results objects;
+  `ResultsSession.clear` forgets them), never `steel_frame_check` directly. In
+  the check, `check_member` (AISC and AISI) takes one `StrengthMemo` per member
+  so a strength is computed once, not per station and load set, and every
+  station is compared with `records=False`; only the governing one is checked
+  again with its records. A new strength goes through `memoized`, and its key
+  must hold whatever besides the inputs of `bind_memo` it depends on (`Cb`,
+  the sign of the axial force, `sheeted`). Before that loop, a member without
+  AISC 341 ratios is screened whole: `steel_demands.plan_demands` sums every
+  load set at every station as arrays, `core.design.station_ratios` computes
+  every ratio with numpy, and `steel_stations.screen` checks the stations that
+  decide the result again with the scalar check. The arrays follow the scalar
+  formulas operation by operation so they are equal to the last bit; a change
+  to a ratio, a sum or `Cb` in the scalar check is made in the array version
+  too (`tests/unit/test_station_ratios.py`), or the screen gives up and the
+  member falls back to the slow loop. The diagrams of a case for design are
+  `element_forces.extract_diagram_set` (every component in one pass).
 - An unregistered material type is not a crash: `material_forms.form_for`
   returns a read-only placeholder, the same contract `section_forms` has.
 - Never hardcode how the analysis child is spawned. Every spawn site

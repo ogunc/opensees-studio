@@ -21,7 +21,7 @@ from opensees_studio.core import LinearTimeSeries
 from opensees_studio.core.design.settings import DesignSettings
 from opensees_studio.core.design.stability import notional_pattern
 from opensees_studio.core.number_format import format_number
-from opensees_studio.services.steel_design import steel_frame_check
+from opensees_studio.services.design_cache import steel_frame_report
 from opensees_studio.views.controllers.shell import Shell
 from opensees_studio.views.dialogs import DriftCheckDialog, NotionalLoadsDialog, SteelDesignDialog
 from opensees_studio.views.dialogs.chapter_j import ChapterJDialog
@@ -246,7 +246,7 @@ class DesignController(QObject):
         if project is None:
             return
         settings = project.design or DesignSettings()
-        report = steel_frame_check(project, self._results(), settings)
+        report = steel_frame_report(project, self._results(), settings)
         if not any(m.status != "not designed" for m in report.members):
             reason = " ".join(report.notes) or (
                 "No frame member has an AISC section the check covers."

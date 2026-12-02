@@ -32,6 +32,7 @@ from opensees_studio.core.combinations import term_label
 from opensees_studio.core.design.ratio_bands import ratio_text
 from opensees_studio.core.labels import label_of
 from opensees_studio.core.number_format import format_number
+from opensees_studio.services.design_cache import steel_frame_report
 from opensees_studio.services.footings import all_footing_reports, footing_load_sets
 from opensees_studio.services.memory_tables import Ids
 from opensees_studio.services.result_tables import (
@@ -56,7 +57,6 @@ from opensees_studio.services.steel_design import (
     default_fy,
     default_load_sets,
     load_set_label,
-    steel_frame_check,
     storey_drift_check,
 )
 
@@ -265,7 +265,7 @@ def _design_section(project: Project, results: Mapping[int, Any]) -> str:
             ],
         ),
     ]
-    report = steel_frame_check(project, results, settings)
+    report = steel_frame_report(project, results, settings)
     ids = Ids(project)
     out.append(f"<p>{_e(report.summary())}</p>")
     out += [f"<p class='note'>{_e(note)}</p>" for note in report.notes]

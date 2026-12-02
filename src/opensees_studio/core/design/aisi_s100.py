@@ -56,13 +56,22 @@ the resistance factors φ, ASD the safety factors Ω. No Qt, no OpenSees.
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from functools import lru_cache
 
 import numpy as np
 
 from opensees_studio.core.design import fsm
-from opensees_studio.core.design.aisc360 import Demand, MemberCheck, Method, Steel, Strength
+from opensees_studio.core.design.aisc360 import (
+    Demand,
+    MemberCheck,
+    Method,
+    Steel,
+    Strength,
+    StrengthMemo,
+    bind_memo,
+    memoized,
+)
 from opensees_studio.core.design.calc import CalcStep, LimitStateCheck
 from opensees_studio.core.design.stability import b1, pe1, tau_b
 from opensees_studio.core.number_format import format_number
@@ -368,6 +377,17 @@ class ColdFormedMember:
 
 @lru_cache(maxsize=64)
 def _member(shape_json: str, name: str, elastic_modulus: float, nu: float) -> ColdFormedMember:
+    member = _unnamed_member(shape_json, elastic_modulus, nu)
+    return replace(member, name=name or member.name)
+
+
+@lru_cache(maxsize=64)
+def _unnamed_member(shape_json: str, elastic_modulus: float, nu: float) -> ColdFormedMember:
+    """The design shape under its dimension name: the finite strips run once per profile.
+
+    The name is not in this cache's key, so the calculation memory, which asks
+    without one, reuses the curves the check computed.
+    """
     shape = ColdFormedShape.model_validate_json(shape_json)
     props = properties(shape)
     model = fsm.strip_model(shape, elastic_modulus, nu)
@@ -387,7 +407,7 @@ def _member(shape_json: str, name: str, elastic_modulus: float, nu: float) -> Co
     xs = [x - props.xc for x, _ in points]
     ys = [y - props.yc for _, y in points]
     return ColdFormedMember(
-        name=name or shape.dimension_name,
+        name=shape.dimension_name,
         shape=shape,
         props=props,
         E=elastic_modulus,
@@ -1033,14 +1053,28 @@ def shear_minor(member: ColdFormedMember, steel: Steel, method: Method) -> Stren
 
 
 # ───────────────────────────── a member check ─────────────────────────────
-def _record(check: MemberCheck, name: str, strength: Strength, demand: float) -> None:
+def _record(
+    check: MemberCheck,
+    name: str,
+    strength: Strength,
+    demand: float,
+    memo: StrengthMemo | None = None,
+) -> None:
     capacity = strength.available
     ratio = abs(demand) / capacity if capacity > 0.0 else math.inf
     check.ratios[name] = ratio
     check.equations[name] = strength.equation
-    steps = (
-        *strength.steps,
-        _step("Available strength", "phi Rn (LRFD) / Rn / Omega (ASD)", capacity),
+    # Keyed by identity, and the strength is kept with its steps so the id stays its own.
+    _, steps = memoized(
+        memo,
+        ("steps", id(strength)),
+        lambda: (
+            strength,
+            (
+                *strength.steps,
+                _step("Available strength", "phi Rn (LRFD) / Rn / Omega (ASD)", capacity),
+            ),
+        ),
     )
     check.checks.append(
         LimitStateCheck(
@@ -1048,6 +1082,128 @@ def _record(check: MemberCheck, name: str, strength: Strength, demand: float) ->
         )
     )
     check.notes.extend(strength.notes)
+
+
+@dataclass(frozen=True)
+class MemberStrengths:
+    """What :func:`check_member` divides the demands of one member by."""
+
+    axial: Strength
+    major: Strength
+    minor: Strength
+    v_major: Strength
+    v_minor: Strength
+    mxt: float
+    """Available yield moments of H1.1, about x and y."""
+    myt: float
+    mao: float
+    """``Mao`` of H2."""
+    outside: tuple[str, ...]
+    """The limits of B4.1 the member does not meet (:func:`dsm_limits`)."""
+
+
+def member_strengths(
+    member: ColdFormedMember,
+    steel: Steel,
+    method: Method,
+    *,
+    tension: bool,
+    cb: float,
+    sheeted: bool | None,
+    length_x: float,
+    length_y: float,
+    length_ltb: float,
+    k_x: float = 1.0,
+    k_y: float = 1.0,
+    net_area: float | None = None,
+    shear_lag: float = 1.0,
+    inch: float = 1.0,
+    ksi: float = 1.0,
+    memo: StrengthMemo | None = None,
+) -> MemberStrengths:
+    """The strengths :func:`check_member` uses for a demand of this sign, ``Cb`` and sheeting."""
+    memo = bind_memo(
+        memo,
+        (
+            member,
+            steel,
+            method,
+            length_x,
+            length_y,
+            length_ltb,
+            k_x,
+            k_y,
+            net_area,
+            shear_lag,
+            inch,
+            ksi,
+        ),
+    )
+    outside = memoized(memo, "limits", lambda: dsm_limits(member, steel, ksi=ksi))
+    rational = bool(outside)
+
+    def compute() -> MemberStrengths:
+        if tension:
+            axial = _tension_strength(member, steel, method, net_area, shear_lag)
+        else:
+            axial = compression(
+                member, steel, method, length_x=length_x, length_y=length_y, k_x=k_x, k_y=k_y
+            )
+        if sheeted is None:
+            major = flexure_major(member, steel, method, unbraced=length_ltb, cb=cb)
+        else:
+            major = flexure_sheeted(
+                member,
+                steel,
+                method,
+                in_compression=sheeted,
+                unbraced=length_ltb,
+                cb=cb,
+                inch=inch,
+            )
+        minor = memoized(
+            memo,
+            "minor",
+            lambda: flexure_minor(member, steel, method, unbraced=length_ltb),
+        )
+        v_major = memoized(memo, "v_major", lambda: shear_major(member, steel, method))
+        v_minor = memoized(memo, "v_minor", lambda: shear_minor(member, steel, method))
+        if rational:
+            if not tension:
+                axial = _rational(axial, method, "compression")
+            if "I6.2.1" not in major.equation:
+                major = _rational(major, method, "flexural")
+            minor = _rational(minor, method, "flexural")
+            v_major = _rational(v_major, method, "shear")
+            v_minor = _rational(v_minor, method, "shear")
+        mao = memoized(
+            memo,
+            "local only",
+            lambda: flexure_local_only(member, steel, method, rational=rational),
+        )
+        return MemberStrengths(
+            axial,
+            major,
+            minor,
+            v_major,
+            v_minor,
+            _available(steel.Fy * member.Sx, "flexure", method, rational=rational),
+            _available(steel.Fy * member.Sy, "flexure", method, rational=rational),
+            mao,
+            outside,
+        )
+
+    return memoized(memo, ("strengths", tension, cb, sheeted), compute)
+
+
+def _tension_strength(
+    member: ColdFormedMember,
+    steel: Steel,
+    method: Method,
+    net_area: float | None,
+    shear_lag: float,
+) -> Strength:
+    return tension(member, steel, method, net_area=net_area, shear_lag=shear_lag)
 
 
 def check_member(
@@ -1067,6 +1223,8 @@ def check_member(
     sheeted: bool | None = None,
     inch: float = 1.0,
     ksi: float = 1.0,
+    memo: StrengthMemo | None = None,
+    records: bool = True,
 ) -> MemberCheck:
     """Ratios of axial force, flexure, shear and the H1 and H2 interactions for one demand.
 
@@ -1081,11 +1239,35 @@ def check_member(
     one ksi in the stress unit of ``steel``, for the Fy limit of B4.1. Outside
     the limits of B4.1 the strengths of Chapters E to H, and the interactions,
     take the factors of A1.2 (c) (:func:`dsm_limits`).
+
+    ``memo`` keeps the strengths between calls on the same ``member`` that
+    differ only in ``demand`` and ``sheeted``, as
+    :func:`~opensees_studio.core.design.aisc360.check_member` does, and without
+    ``records`` only the ratios and their equations are filled in, as there.
     """
     check = MemberCheck()
-    outside = dsm_limits(member, steel, ksi=ksi)
+    in_tension = demand.axial >= 0.0
+    found = member_strengths(
+        member,
+        steel,
+        method,
+        tension=in_tension,
+        cb=demand.cb,
+        sheeted=sheeted,
+        length_x=length_x,
+        length_y=length_y,
+        length_ltb=length_ltb,
+        k_x=k_x,
+        k_y=k_y,
+        net_area=net_area,
+        shear_lag=shear_lag,
+        inch=inch,
+        ksi=ksi,
+        memo=memo,
+    )
+    outside = found.outside
     rational = bool(outside)
-    if rational:
+    if rational and records:
         check.notes.append(
             "Outside the limits of B4.1 (Table B4.1-1, Direct Strength Method): "
             + "; ".join(outside)
@@ -1101,42 +1283,14 @@ def check_member(
         b_minor = b1(-demand.axial, pe1(rigidity, member.Iy, length_y, k=k_y), alpha=alpha)
         mrx *= b_major
         mry *= b_minor
-        check.notes.append(
-            f"P-delta (C1.2.1.1): B1 = {b_major:.3f} major, {b_minor:.3f} minor, "
-            "Pe1 on 0.90 tau_b EI."
-        )
-    in_tension = demand.axial >= 0.0
-    if in_tension:
-        axial = tension(member, steel, method, net_area=net_area, shear_lag=shear_lag)
-        label = "Tension"
-    else:
-        axial = compression(
-            member, steel, method, length_x=length_x, length_y=length_y, k_x=k_x, k_y=k_y
-        )
-        label = "Compression"
-    if sheeted is None:
-        major = flexure_major(member, steel, method, unbraced=length_ltb, cb=demand.cb)
-    else:
-        major = flexure_sheeted(
-            member,
-            steel,
-            method,
-            in_compression=sheeted,
-            unbraced=length_ltb,
-            cb=demand.cb,
-            inch=inch,
-        )
-    minor = flexure_minor(member, steel, method, unbraced=length_ltb)
-    v_major = shear_major(member, steel, method)
-    v_minor = shear_minor(member, steel, method)
-    if rational:
-        if not in_tension:
-            axial = _rational(axial, method, "compression")
-        if "I6.2.1" not in major.equation:
-            major = _rational(major, method, "flexural")
-        minor = _rational(minor, method, "flexural")
-        v_major = _rational(v_major, method, "shear")
-        v_minor = _rational(v_minor, method, "shear")
+        if records:
+            check.notes.append(
+                f"P-delta (C1.2.1.1): B1 = {b_major:.3f} major, {b_minor:.3f} minor, "
+                "Pe1 on 0.90 tau_b EI."
+            )
+    axial, major, minor = found.axial, found.major, found.minor
+    v_major, v_minor = found.v_major, found.v_minor
+    label = "Tension" if in_tension else "Compression"
     for strength, name, value in (
         (axial, label, demand.axial),
         (major, "Major flexure", mrx),
@@ -1144,7 +1298,12 @@ def check_member(
         (v_major, "Major shear", demand.shear_major),
         (v_minor, "Minor shear", demand.shear_minor),
     ):
-        _record(check, name, strength, value)
+        if records:
+            _record(check, name, strength, value, memo)
+        else:
+            capacity = strength.available
+            check.ratios[name] = abs(value) / capacity if capacity > 0.0 else math.inf
+            check.equations[name] = strength.equation
 
     p = abs(demand.axial) / axial.available
     mx = abs(mrx) / major.available
@@ -1152,36 +1311,47 @@ def check_member(
     if in_tension:
         # H1.1: the tension flange (yield moments), and the compression flange
         # relieved by the tension.
-        mxt = _available(steel.Fy * member.Sx, "flexure", method, rational=rational)
-        myt = _available(steel.Fy * member.Sy, "flexure", method, rational=rational)
+        mxt, myt = found.mxt, found.myt
         on_tension = abs(mrx) / mxt + abs(mry) / myt + p
         on_compression = mx + my - p
         ratio = max(on_tension, on_compression)
         equation = f"{SPECIFICATION} H1.1"
-        steps = (
-            _step("Tension flange", "Mx/Maxt + My/Mayt + T/Ta", on_tension),
-            _step("Compression flange", "Mx/Max + My/May - T/Ta", on_compression),
-            _step("Interaction", "H1.1", ratio),
+        rows: tuple[tuple[str, str, float], ...] = (
+            ("Tension flange", "Mx/Maxt + My/Mayt + T/Ta", on_tension),
+            ("Compression flange", "Mx/Max + My/May - T/Ta", on_compression),
+            ("Interaction", "H1.1", ratio),
         )
     else:
         ratio = p + mx + my
         equation = f"{SPECIFICATION} H1.2"
-        steps = (
-            _step("Axial ratio", "P / Pa", p),
-            _step("Moment ratio", "Mx/Max + My/May", mx + my),
-            _step("Interaction", "P/Pa + Mx/Max + My/May", ratio),
+        rows = (
+            ("Axial ratio", "P / Pa", p),
+            ("Moment ratio", "Mx/Max + My/May", mx + my),
+            ("Interaction", "P/Pa + Mx/Max + My/May", ratio),
         )
     check.ratios["P-M interaction"] = ratio
     check.equations["P-M interaction"] = equation
-    check.checks.append(LimitStateCheck("P-M interaction", equation, ratio, 1.0, ratio, steps))
+    if records:
+        check.checks.append(
+            LimitStateCheck(
+                "P-M interaction",
+                equation,
+                ratio,
+                1.0,
+                ratio,
+                tuple(_step(label, formula, value) for label, formula, value in rows),
+            )
+        )
 
-    mao = flexure_local_only(member, steel, method, rational=rational)
+    mao = found.mao
     bending = abs(mrx) / mao
     shear = abs(demand.shear_major) / v_major.available
     combined = math.hypot(bending, shear)
     equation = f"{SPECIFICATION} H2"
     check.ratios["Flexure and shear"] = combined
     check.equations["Flexure and shear"] = equation
+    if not records:
+        return check
     check.checks.append(
         LimitStateCheck(
             "Flexure and shear",

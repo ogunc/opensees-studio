@@ -32,11 +32,8 @@ from opensees_studio.core.sections import ElasticSection, FiberSection
 from opensees_studio.core.units import UnitSystem, stress_scale
 from opensees_studio.services.results import ResponseSpectrumResults
 from opensees_studio.services.section_properties import expand_fibres_with_materials
+from opensees_studio.services.steel_demands import _GRID, STATIONS, Alternative, Field
 from opensees_studio.services.steel_design import (
-    _GRID,
-    STATIONS,
-    Alternative,
-    Field,
     UnsupportedLoadSetError,
     default_load_sets,
     expand,
