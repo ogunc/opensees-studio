@@ -36,6 +36,37 @@ refused instead of silently downgraded).
   analysis child, the batch command and the tools now write UTF-8 to the console,
   and the text the analysis child prints reaches the application intact.
 
+- **SAP2000 text import keeps the file's force unit.** A file in `KN, m` opened as SI
+  (m, N) with every force a thousand times larger in number, and `KN, mm`, `lb, in`
+  and `lb, ft` likewise opened in the N or kip system of their length. The project
+  now gets the system with the file's force and length units; a pair no system has
+  keeps the nearest one. A file without units (read as `KN, m, C`) and units that name
+  no temperature are said in the import summary.
+- **Span forces include tendon loads.** The pressure and friction of a post-tensioning
+  tendon were left out of the forces between a member's ends, so its moment diagram
+  was a straight line between the end moments. **Span forces of members with tendons
+  shown or reported before this version were wrong (static, staged, pushover and
+  transient cases); read them again from a new run.**
+- **Span forces follow the loads of each stage.** A staged case drew every loaded
+  member straight between its end forces; at each stage the loads of every stage up
+  to it now act, and a stage's self weight weighs only what that stage builds. **Span
+  forces of staged cases shown or reported before this version were wrong; read them
+  again from a new run.**
+- **Pushover span forces use the step's load factor.** The load factor of the
+  reference patterns was not stored, so a pushover whose reference load sits on a span
+  drew its members straight. Pushover results now store it per step. **Span forces of
+  such pushover cases shown or reported before this version were wrong; run the case
+  again.** A pushover result saved before keeps opening, with straight members.
+
+### Added
+
+- **Force diagrams of pushover, staged and transient cases, step by step.** Display >
+  Show Force Diagram draws them at the step of the View toolbar's step arrows and
+  follows the arrows; it opens at the last step. Modal, response spectrum and
+  influence-line results keep the command greyed out, with a tool tip that says why.
+  A transient's recorder files keep 17 significant digits (6 before), so its member
+  forces read back exactly.
+
 ### Changed
 
 - **`rc_frame_earthquake` pins its peak.** Its test checks the peak roof
