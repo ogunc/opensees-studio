@@ -65,6 +65,7 @@ from opensees_studio.core.design import fsm
 from opensees_studio.core.design.aisc360 import Demand, MemberCheck, Method, Steel, Strength
 from opensees_studio.core.design.calc import CalcStep, LimitStateCheck
 from opensees_studio.core.design.stability import b1, pe1, tau_b
+from opensees_studio.core.number_format import format_number
 from opensees_studio.core.sections.cold_formed import (
     ColdFormedProperties,
     ColdFormedShape,
@@ -121,7 +122,7 @@ def _available(nominal: float, kind: str, method: Method, *, rational: bool = Fa
 
 
 def _step(label: str, formula: str, value: float, substitution: str = "") -> CalcStep:
-    return CalcStep(label, formula, substitution or f"{value:.6g}", value)
+    return CalcStep(label, formula, substitution or f"{format_number(value)}", value)
 
 
 # ───────────────────────────── elastic buckling ─────────────────────────────
@@ -553,7 +554,7 @@ def _buckling_notes(buckling: Buckling, what: str) -> list[str]:
     if buckling.distortional is not None and not buckling.distortional_is_minimum:
         notes.append(
             f"{what}: the signature curve has no distortional minimum; its value at the "
-            f"closed-form Lcrd = {buckling.distortional_length:.4g} was taken (Appendix 2)."
+            f"closed-form Lcrd = {format_number(buckling.distortional_length or 0.0)} was taken (Appendix 2)."
         )
     return notes
 
@@ -666,7 +667,7 @@ def compression(
     steps = [
         _step("Yield load", "Py = Ag Fy", py),
         _step(f"E2 global buckling stress ({mode})", "Fcre", fcre),
-        _step("E2 global buckling", "Pne = Ag Fn", pne, f"Fn = {fn:.6g}"),
+        _step("E2 global buckling", "Pne = Ag Fn", pne, f"Fn = {format_number(fn)}"),
         _step("Local buckling load (finite strips)", "Pcrl", member.axial.local),
         _step("E3.2.1 local slenderness", "lambda_l = sqrt(Pne / Pcrl)", lam_l),
         _step("E3.2.1 local-global buckling", "Pnl", pnl),
@@ -736,7 +737,7 @@ def flexure_major(
     p = member.props
     sf = member.Sx
     my = steel.Fy * sf
-    steps = [_step("Yield moment", "My = Sf Fy", my, f"{sf:.6g} x {steel.Fy:g}")]
+    steps = [_step("Yield moment", "My = Sf Fy", my, f"{format_number(sf)} x {steel.Fy:g}")]
     if unbraced <= 0.0:
         fcre = math.inf
         fn = steel.Fy
@@ -753,7 +754,7 @@ def flexure_major(
                 "Fcre = Cb ro A sqrt(sey st) / Sf"
                 + (" / 2" if member.shape.profile == "ZS" else ""),
                 fcre,
-                f"Cb = {cb:.4g}, Lb = {unbraced:.6g}",
+                f"Cb = {format_number(cb)}, Lb = {format_number(unbraced)}",
             )
         )
     mne = min(fn * sf, my)
@@ -795,7 +796,7 @@ def _flexure_minor_sense(
                 "F2.1.2 lateral-torsional buckling stress",
                 "Fcre = Cs A sex (j + Cs sqrt(j^2 + ro^2 st/sex)) / (CTF Sf)",
                 fcre,
-                f"Cs = {cs:+g}, CTF = 1, j = {j:.6g}",
+                f"Cs = {cs:+g}, CTF = 1, j = {format_number(j)}",
             )
         )
     mne = min(fn * sf, my)
@@ -1002,9 +1003,9 @@ def _shear(
     else:
         vn = vcr
     steps = [
-        _step("Shear yield", "Vy = 0.6 Aw Fy", vy, f"Aw = {area:.6g}"),
+        _step("Shear yield", "Vy = 0.6 Aw Fy", vy, f"Aw = {format_number(area)}"),
         _step("G2.3 shear buckling", "Vcr = Aw pi^2 E kv / (12 (1 - mu^2) (h/t)^2)", vcr,
-              f"kv = {KV_UNREINFORCED:g}, h/t = {flat / t:.4g}"),
+              f"kv = {KV_UNREINFORCED:g}, h/t = {format_number(flat / t)}"),
         _step("G2.1 slenderness", "lambda_v = sqrt(Vy / Vcr)", lam),
         _step("G2.1 shear strength", "Vn", vn),
     ]  # fmt: skip

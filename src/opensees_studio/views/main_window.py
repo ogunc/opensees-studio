@@ -50,6 +50,7 @@ from opensees_studio.core import (
 )
 from opensees_studio.core.help import ACTION_TOPICS, TOPIC_PROPERTY
 from opensees_studio.core.i18n import LANGUAGES
+from opensees_studio.core.number_format import format_number
 from opensees_studio.core.object_info import element_info, node_info
 from opensees_studio.core.view_settings import ViewSettings
 from opensees_studio.services import (
@@ -2103,7 +2104,7 @@ class MainWindow(QMainWindow):
             )
             self._log(
                 f"Added node {node.id} at "
-                f"({node.coords[0]:g}, {node.coords[1]:g}, {node.coords[2]:g})."
+                f"({format_number(node.coords[0])}, {format_number(node.coords[1])}, {format_number(node.coords[2])})."
             )
         except Exception as exc:
             QMessageBox.critical(self, "Add Node failed", str(exc))

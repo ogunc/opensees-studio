@@ -2,7 +2,7 @@
 title: File → Export → Calculation Memory
 group: File
 summary: Calculation memory of the steel checks with formulas and numbers.
-see_also: file.export_report, design.steel_check, design.connections, design.gussets, design.column_splices, design.chapter_j
+see_also: concepts.units, file.export_report, design.steel_check, design.connections, design.gussets, design.column_splices, design.chapter_j
 order: 530
 ---
 
@@ -24,5 +24,8 @@ Exports the steel design as a document:
 - **Language**: English or Spanish, chosen in the dialog.
 - **Formats**: HTML, Markdown, LaTeX, OpenDocument text (ODT) and PDF.
 - **Members**: all designed, the current selection, or only the NG members.
+- **Numbers** show at most three decimals, or scientific notation when very
+  small or very large (see *Units and the solver*); the checks themselves use
+  the full values.
 
 The memory reproduces the checks run in this session; run the load sets first.

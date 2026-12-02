@@ -20,6 +20,7 @@ from opensees_studio.core.geometry.local_axes import frame_local_axes
 from opensees_studio.core.labels import element_label, label_of, node_label
 from opensees_studio.core.load_display import format_force, format_line_load, format_pressure
 from opensees_studio.core.loads import PlainLoadPattern
+from opensees_studio.core.number_format import format_number
 from opensees_studio.core.units import UnitConverter
 
 _DOFS = ("Ux", "Uy", "Uz", "Rx", "Ry", "Rz")
@@ -43,7 +44,7 @@ class ObjectInfo:
 
 
 def _num(value: float) -> str:
-    return f"{value:.6g}"
+    return f"{format_number(value)}"
 
 
 def _length(value: float, units: UnitConverter) -> str:
@@ -62,7 +63,7 @@ def _point(coords: Any, ndm: int, units: UnitConverter) -> str:
 
 def _vector(vector: Any) -> str:
     # Rounded first, and + 0.0, so a -1e-17 component reads 0.0000, not -0.0000.
-    return "(" + ", ".join(f"{round(float(v), 4) + 0.0:.4f}" for v in vector) + ")"
+    return "(" + ", ".join(f"{format_number(round(float(v), 4) + 0.0)}" for v in vector) + ")"
 
 
 def _groups(project: Any, *, node_id: int | None = None, element_id: int | None = None) -> str:

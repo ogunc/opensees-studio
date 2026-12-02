@@ -35,6 +35,7 @@ from PySide6.QtWidgets import (
 from opensees_studio.core.code_combinations import CODES
 from opensees_studio.core.help import TOPIC_PROPERTY
 from opensees_studio.core.nscm import NSCM_IMPORTANCE
+from opensees_studio.core.number_format import format_number
 from opensees_studio.core.rnc07 import RNC07_REGULARITY_LABELS, RNC07_SOILS, RNC07_ZONE_A0
 from opensees_studio.core.snow import ASH_LOAD_KPA
 from opensees_studio.core.trusses import TRUSS_TYPE_LABELS
@@ -980,7 +981,7 @@ class WarehouseWizard(QWizard):
                         "Load case {names}: <b>{pressure} {unit}</b> on the whole roof."
                     ).format(
                         names=cases[0].name,
-                        pressure=f"{cases[0].peak:.4g}",
+                        pressure=f"{format_number(cases[0].peak)}",
                         unit=self._pressure,
                     )
                 elif cases:
@@ -990,8 +991,8 @@ class WarehouseWizard(QWizard):
                     ).format(
                         cases=len(cases),
                         names=", ".join(case.name for case in cases),
-                        pressure=f"{cases[0].points[0][1]:.4g}",
-                        peak=f"{max(case.peak for case in cases):.4g}",
+                        pressure=f"{format_number(cases[0].points[0][1])}",
+                        peak=f"{format_number(max(case.peak for case in cases))}",
                         unit=self._pressure,
                     )
                 else:
@@ -1088,7 +1089,7 @@ class WarehouseWizard(QWizard):
                     coefficient, clause = seismic_coefficient(seismic, direction, height)
                     lines.append(
                         tr("Along {d}: <b>c = {c}</b> of the weight ({clause}).").format(
-                            d=direction, c=f"{coefficient:.4g}", clause=clause
+                            d=direction, c=f"{format_number(coefficient)}", clause=clause
                         )
                     )
                 cases = tr("<b>{cases}</b> earthquake cases.").format(cases=len(seismic.directions))
@@ -1204,7 +1205,7 @@ class WarehouseWizard(QWizard):
                 ).format(
                     cases=len(cases),
                     name=cases[0].name,
-                    pressure=f"{pressure:.4g}",
+                    pressure=f"{format_number(pressure)}",
                     unit=self._pressure,
                 )
         except WarehouseError as exc:
@@ -1323,7 +1324,7 @@ class WarehouseWizard(QWizard):
             self._secondary_summary.setText(
                 text.format(
                     lines=len(warehouse.stations),
-                    longest=f"{lengths[-1]:.4g}",
+                    longest=f"{format_number(lengths[-1])}",
                     unit=self._unit,
                     nodes=len(warehouse.nodes),
                     elements=len(warehouse.elements),

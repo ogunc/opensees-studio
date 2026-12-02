@@ -32,6 +32,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
+from opensees_studio.core.number_format import format_number
 from opensees_studio.core.response_spectrum import four_branch_spectrum
 
 #: Site classes of §11.4.3 / Table 20.3-1.
@@ -97,7 +98,7 @@ class ASCEDesignValues:
     def summary(self) -> str:
         text = (
             f"ASCE 7-16 site class {self.site_class}: Ss={self.ss:g} g, S1={self.s1:g} g -> "
-            f"Fa={self.fa:g}, Fv={self.fv:g} -> SDS={self.sds:.4g} g, SD1={self.sd1:.4g} g"
+            f"Fa={self.fa:g}, Fv={self.fv:g} -> SDS={format_number(self.sds)} g, SD1={format_number(self.sd1)} g"
         )
         if self.site_specific:
             text += " (site-specific study required by §11.4.8)"
@@ -209,7 +210,7 @@ def asce7_corner_periods(
         raise ASCESpectrumError(f"SDS and SD1 must be positive, got SDS={sds}, SD1={sd1}.")
     t0, ts = 0.2 * sd1 / sds, sd1 / sds
     if tl <= ts:
-        raise ASCESpectrumError(f"TL={tl} must exceed Ts={ts:.4g} s.")
+        raise ASCESpectrumError(f"TL={tl} must exceed Ts={format_number(ts)} s.")
     return t0, ts, tl
 
 

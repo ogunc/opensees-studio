@@ -19,6 +19,8 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any, Literal
 
+from opensees_studio.core.number_format import format_number
+
 #: How a heading part is written: a label of the language, text from the model
 #: (escaped by every format), or plain characters (separators, ids).
 PartKind = Literal["label", "text", "plain"]
@@ -47,13 +49,8 @@ class Table:
 
 
 def fmt(value: float) -> str:
-    """A number the way the memory prints it: four significant digits."""
-    if value == 0.0:
-        return "0"
-    magnitude = abs(value)
-    if magnitude >= 1e5 or magnitude < 1e-3:
-        return f"{value:.4e}"
-    return f"{value:.4g}"
+    """A number the way the memory prints it: at most three decimals, or scientific."""
+    return format_number(value)
 
 
 def _section(key: str, odt_name: str, columns: tuple[Column, ...], rows: list[list[str]]) -> Table:

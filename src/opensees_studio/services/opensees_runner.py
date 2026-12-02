@@ -106,6 +106,7 @@ from opensees_studio.core.modal import (
     resolve_modal_solver,
 )
 from opensees_studio.core.modal_combination import DEFAULT_MODAL_DAMPING, closely_spaced_pairs
+from opensees_studio.core.number_format import format_number
 from opensees_studio.core.plane import dof_signs, to_solver_coords
 from opensees_studio.core.prestress import tendon_equivalent_loads
 from opensees_studio.core.section_cuts import cut_resultant, section_cuts
@@ -1071,7 +1072,7 @@ class OpenSeesRunner:
         total = sum(s.force for s in storeys)
         self._model_notes.append(
             f"Notional loads along {case.notional_direction}: Ni = {case.notional_ratio:g} Yi "
-            f"at {len(storeys)} level(s), {total:.6g} in all."
+            f"at {len(storeys)} level(s), {format_number(total)} in all."
         )
 
     def _emit_patterns_for_case(
@@ -2511,7 +2512,7 @@ class OpenSeesRunner:
                 if lam1 <= 0.0:
                     raise RuntimeError(
                         f"TransientCase {case.id}: first eigenvalue is "
-                        f"{lam1:.3e} — cannot compute mode-1 Rayleigh damping."
+                        f"{format_number(lam1)} — cannot compute mode-1 Rayleigh damping."
                     )
                 beta_k_override = 2.0 * float(damping) / _math.sqrt(lam1)
             if case.modal_damping is not None:

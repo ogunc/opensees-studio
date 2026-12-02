@@ -42,6 +42,7 @@ from typing import Literal, NamedTuple
 import numpy as np
 
 from opensees_studio.core.ground_motion import GroundMotionAccelUnits
+from opensees_studio.core.number_format import format_number
 from opensees_studio.core.response_spectrum import DEFAULT_DAMPING, response_spectrum
 from opensees_studio.core.target_spectrum import TargetSpectrum
 from opensees_studio.core.units import UnitSystem, gravity
@@ -136,7 +137,7 @@ def beyond_target_domain_message(target: TargetSpectrum, period: float) -> str:
     limit = target.max_period
     return (
         f"The target spectrum is defined only up to TLD = {limit:g} s (TBDY 2018 vertical "
-        f"spectrum), but the scaling needs it at {period:.3g} s. Use a shorter range or T1, "
+        f"spectrum), but the scaling needs it at {format_number(period)} s. Use a shorter range or T1, "
         "or scale against the horizontal spectrum."
     )
 

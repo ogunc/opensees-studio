@@ -9,6 +9,8 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
+from opensees_studio.core.number_format import format_number
+
 pytest.importorskip("PySide6")
 pytest.importorskip("pyvistaqt")
 
@@ -150,7 +152,7 @@ def test_the_deformed_shape_reports_the_peak_displacement_in_display_units(qtbot
     assert view._peak_label.text() == "10 mm"
 
     mw.units.set_display(UnitSystem.US_IN_KIP)
-    assert view._peak_label.text() == pytest.approx(f"{0.01 / IN_M:.4g} in")
+    assert view._peak_label.text() == pytest.approx(f"{format_number(0.01 / IN_M)} in")
 
 
 @pytest.mark.gui

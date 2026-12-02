@@ -118,9 +118,10 @@ def test_static_csv_reads_back_the_result_object_exactly(tmp_path: Path) -> None
 
 def test_display_rounds_and_export_does_not(tmp_path: Path) -> None:
     value = 0.1 + 0.2
-    assert display_text(value, 6) == "0.3"
+    assert display_text(value) == "0.3"
     assert display_text(value, 15) == "0.3"
     assert display_text(value, 17) == "0.30000000000000004"
+    assert display_text(10 / 3) == "3.333"
     assert display_text(12, 3) == "12"
     disp = static_tables(_static(), _project())[0]
     text = write_csv(disp, tmp_path / "d.csv").read_text(encoding="utf-8")

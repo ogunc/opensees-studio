@@ -3,8 +3,9 @@
 One tab per table of :mod:`opensees_studio.services.result_tables`: static
 displacements, reactions and element forces; the pushover curve; modal
 frequencies; response spectrum peaks and modes; the time history of a chosen
-node; a Storeys tab when the project defines storeys. Cells keep the full double. The "Significant digits" setting (default
-6, up to 15) changes the display only, and "Export CSV..." writes the current
+node; a Storeys tab when the project defines storeys. Cells keep the full double. The "Decimals" setting (default
+3, as everywhere, up to 15; scientific notation for very small or large values,
+``core.number_format``) changes the display only, and "Export CSV..." writes the current
 tab at full precision with a header naming the units.
 """
 
@@ -29,6 +30,7 @@ from PySide6.QtWidgets import (
 )
 
 from opensees_studio.core import COMBINATION_LABELS, Project
+from opensees_studio.core.number_format import DECIMALS, format_number
 from opensees_studio.services.result_tables import (
     HISTORY_KINDS,
     ResultTable,
@@ -56,22 +58,22 @@ from opensees_studio.services.results import (
 from opensees_studio.views.i18n import tr
 from opensees_studio.views.theme import set_text_tone
 
-DEFAULT_DIGITS = 6
-MAX_DIGITS = 15
+DEFAULT_DECIMALS = DECIMALS
+MAX_DECIMALS = 15
 
 _Index = QModelIndex | QPersistentModelIndex
 
 
 class ResultTableModel(QAbstractTableModel):
-    """Read-only model over a :class:`ResultTable`; ``digits`` rounds the display only."""
+    """Read-only model over a :class:`ResultTable`; ``decimals`` rounds the display only."""
 
-    def __init__(self, table: ResultTable, digits: int = DEFAULT_DIGITS) -> None:
+    def __init__(self, table: ResultTable, decimals: int = DEFAULT_DECIMALS) -> None:
         super().__init__()
         self.table = table
-        self._digits = digits
+        self._decimals = decimals
 
-    def set_digits(self, digits: int) -> None:
-        self._digits = digits
+    def set_decimals(self, decimals: int) -> None:
+        self._decimals = decimals
         if self.table.rows:
             last = self.index(len(self.table.rows) - 1, len(self.table.columns) - 1)
             self.dataChanged.emit(self.index(0, 0), last, [Qt.ItemDataRole.DisplayRole])
@@ -87,7 +89,7 @@ class ResultTableModel(QAbstractTableModel):
             return None
         value = self.table.rows[index.row()][index.column()]
         if role == Qt.ItemDataRole.DisplayRole:
-            return display_text(value, self._digits)
+            return display_text(value, self._decimals)
         if role == Qt.ItemDataRole.UserRole:
             return value
         if role == Qt.ItemDataRole.TextAlignmentRole and not isinstance(value, str):
@@ -121,13 +123,13 @@ class ResultsPanel(QWidget):
         layout.addWidget(self._title)
 
         bar = QHBoxLayout()
-        bar.addWidget(QLabel("Significant digits:"))
-        self._digits = QSpinBox()
-        self._digits.setRange(1, MAX_DIGITS)
-        self._digits.setValue(DEFAULT_DIGITS)
-        self._digits.setToolTip("Display only; Export CSV writes every digit.")
-        self._digits.valueChanged.connect(self._on_digits_changed)
-        bar.addWidget(self._digits)
+        bar.addWidget(QLabel("Decimals:"))
+        self._decimals = QSpinBox()
+        self._decimals.setRange(1, MAX_DECIMALS)
+        self._decimals.setValue(DEFAULT_DECIMALS)
+        self._decimals.setToolTip("Display only; Export CSV writes every digit.")
+        self._decimals.valueChanged.connect(self._on_decimals_changed)
+        bar.addWidget(self._decimals)
         bar.addStretch(1)
         self._export = QPushButton("Export CSV…")
         self._export.setToolTip("Write the current table at full precision, units in the header.")
@@ -198,7 +200,9 @@ class ResultsPanel(QWidget):
             self._add_table_tab(modal_tables(results)[0], "Frequencies")
         elif isinstance(results, ResponseSpectrumResults):
             damping = (
-                f", damping {results.damping_ratio:g}" if results.damping_ratio is not None else ""
+                f", damping {format_number(results.damping_ratio)}"
+                if results.damping_ratio is not None
+                else ""
             )
             solver = f", eigen solver {results.solver}" if results.solver else ""
             self._title.setText(
@@ -231,7 +235,7 @@ class ResultsPanel(QWidget):
         elif isinstance(results, TransientResults):
             self._title.setText(
                 f"<b>Transient — case #{results.case_id} '{results.case_name}'</b>  "
-                f"({results.steps_summary()} × dt={results.dt:g})"
+                f"({results.steps_summary()} × dt={format_number(results.dt)})"
             )
             self._transient = results
             self._tabs.addTab(self._transient_summary(results), "Summary")
@@ -257,11 +261,11 @@ class ResultsPanel(QWidget):
         model = view.model() if view is not None else None
         return model if isinstance(model, ResultTableModel) else None
 
-    def digits(self) -> int:
-        return self._digits.value()
+    def decimals(self) -> int:
+        return self._decimals.value()
 
-    def set_digits(self, digits: int) -> None:
-        self._digits.setValue(digits)
+    def set_decimals(self, decimals: int) -> None:
+        self._decimals.setValue(decimals)
 
     def export_current(self, path: Path | str) -> Path | None:
         """Write the current tab's table to ``path``; ``None`` when the tab has no table."""
@@ -269,9 +273,9 @@ class ResultsPanel(QWidget):
         return write_csv(tables[0], path) if tables else None
 
     # ── slots ────────────────────────────────────────────────────────
-    def _on_digits_changed(self, digits: int) -> None:
+    def _on_decimals_changed(self, decimals: int) -> None:
         for model in self._models:
-            model.set_digits(digits)
+            model.set_decimals(decimals)
 
     def _on_export_clicked(self) -> None:
         tables = self.tables()
@@ -286,7 +290,7 @@ class ResultsPanel(QWidget):
 
     # ── builders ─────────────────────────────────────────────────────
     def _table_view(self, table: ResultTable) -> QTableView:
-        model = ResultTableModel(table, self._digits.value())
+        model = ResultTableModel(table, self._decimals.value())
         self._models.append(model)
         view = QTableView()
         view.setModel(model)
@@ -318,8 +322,8 @@ class ResultsPanel(QWidget):
         layout.addWidget(
             QLabel(
                 f"<b>Steps:</b> {r.steps_summary()}<br>"
-                f"<b>dt:</b> {r.dt:g}<br>"
-                f"<b>Total time:</b> {r.n_steps * r.dt:g}<br>"
+                f"<b>dt:</b> {format_number(r.dt)}<br>"
+                f"<b>Total time:</b> {format_number(r.n_steps * r.dt)}<br>"
                 f"<b>HDF5 file:</b> <code>{r.h5_path}</code>"
             )
         )
@@ -374,7 +378,7 @@ class ResultsPanel(QWidget):
         old = self._history_view.model()
         if isinstance(old, ResultTableModel) and old in self._models:
             self._models.remove(old)
-        model = ResultTableModel(table, self._digits.value())
+        model = ResultTableModel(table, self._decimals.value())
         self._models.append(model)
         self._history_view.setModel(model)
         self._history_caption.setText(f"<b>{table.title}</b>")

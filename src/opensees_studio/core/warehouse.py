@@ -110,6 +110,7 @@ from opensees_studio.core.geometry.grid import (
 )
 from opensees_studio.core.geometry.local_axes import frame_local_axes
 from opensees_studio.core.geometry.node import Node, Restraint6
+from opensees_studio.core.number_format import format_number
 from opensees_studio.core.snow import (
     SnowCase,
     SnowError,
@@ -2082,8 +2083,8 @@ def _plan_loads(
             peak = max(c.peak for c in snow_cases)
             plan.notes.append(
                 f"{len(snow_cases)} case(s) by {SNOW_METHODS[loads.snow.method]}: "
-                f"{snow_cases[0].points[0][1]:.6g} per area of plan on the whole roof"
-                + (f", up to {peak:.6g} where it drifts" if len(snow_cases) > 1 else "")
+                f"{format_number(snow_cases[0].points[0][1])} per area of plan on the whole roof"
+                + (f", up to {format_number(peak)} where it drifts" if len(snow_cases) > 1 else "")
                 + ". Build-up against parapets, taller walls and in gutters is not included."
             )
 
@@ -2126,16 +2127,16 @@ def _plan_loads(
             )
         total = sum(weights.values())
         each = "; ".join(
-            f"{d}: c = {c:.4g} ({clause}), base shear {c * total:.6g}"
+            f"{d}: c = {format_number(c)} ({clause}), base shear {format_number(c * total)}"
             for d, (c, clause) in coefficients.items()
         )
         plan.notes.append(
             f"{len(names)} earthquake case(s) by {SEISMIC_METHODS[seismic.method]}, seismic "
-            f"weight {total:.6g}. {each}. "
+            f"weight {format_number(total)}. {each}. "
             + (
                 "The period is not used. "
                 if seismic.period_method == "plateau"
-                else f"Mean roof height {height_m:.4g} m. "
+                else f"Mean roof height {format_number(height_m)} m. "
             )
             + "The accidental torsion is not included."
         )

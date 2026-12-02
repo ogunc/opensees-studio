@@ -15,6 +15,7 @@ from typing import Any
 
 from opensees_studio.core.labels import element_label, label_maps, node_label
 from opensees_studio.core.loads import PlainLoadPattern
+from opensees_studio.core.number_format import format_number
 from opensees_studio.core.plane import dof_labels
 from opensees_studio.core.units import labels_for
 
@@ -31,7 +32,7 @@ MAX_LOAD_LINES = 6
 
 
 def _fmt(value: float) -> str:
-    return f"{value:.4g}"
+    return f"{format_number(value)}"
 
 
 def _units(project: Any) -> tuple[str, str]:

@@ -20,6 +20,7 @@ from typing import Literal
 
 from opensees_studio.core.design.aisc360 import Method
 from opensees_studio.core.design.calc import CalcStep, LimitStateCheck
+from opensees_studio.core.number_format import format_number
 
 #: AISC 358-22 5.5: minimum backing/plate thickness, 3/8 in. (10 mm).
 MIN_PLATE_THICKNESS_IN = 0.375
@@ -92,9 +93,17 @@ def web_connection_checks(
         plate_thickness,
         (
             CalcStep(
-                "Minimum plate thickness", "3/8 in. (10 mm)", f"{min_thickness:.6g}", min_thickness
+                "Minimum plate thickness",
+                "3/8 in. (10 mm)",
+                f"{format_number(min_thickness)}",
+                min_thickness,
             ),
-            CalcStep("Provided plate thickness", "tp", f"{plate_thickness:.6g}", plate_thickness),
+            CalcStep(
+                "Provided plate thickness",
+                "tp",
+                f"{format_number(plate_thickness)}",
+                plate_thickness,
+            ),
         ),
     )
     notes: list[str] = []
@@ -130,7 +139,12 @@ def web_connection_checks(
                     f"{plate_thickness:g} x {plate_height:g}",
                     gross,
                 ),
-                CalcStep("Nominal strength", "0.60 Fy Ag", f"{yield_nominal:.6g}", yield_nominal),
+                CalcStep(
+                    "Nominal strength",
+                    "0.60 Fy Ag",
+                    f"{format_number(yield_nominal)}",
+                    yield_nominal,
+                ),
             ),
         )
     )
@@ -148,11 +162,14 @@ def web_connection_checks(
                 CalcStep(
                     "Net shear area",
                     "Anv = tp (hp - n (db + 1/16))",
-                    f"{plate_thickness:g} x {net_height:.6g}",
+                    f"{plate_thickness:g} x {format_number(net_height)}",
                     net,
                 ),
                 CalcStep(
-                    "Nominal strength", "0.60 Fu Anv", f"{rupture_nominal:.6g}", rupture_nominal
+                    "Nominal strength",
+                    "0.60 Fu Anv",
+                    f"{format_number(rupture_nominal)}",
+                    rupture_nominal,
                 ),
             ),
         )
@@ -176,7 +193,7 @@ def web_connection_checks(
                 CalcStep(
                     "Nominal strength",
                     "n Fnv Ab",
-                    f"{bolt_count} x {bolt_fnv:g} x {bolt_area:.6g}",
+                    f"{bolt_count} x {bolt_fnv:g} x {format_number(bolt_area)}",
                     bolt_nominal,
                 ),
             ),
@@ -219,7 +236,7 @@ def web_connection_checks(
                     CalcStep(
                         "Nominal strength",
                         "2 x 0.60 Fexx x throat x hp",
-                        f"2 x 0.60 x {weld_fexx:g} x {FILLET_THROAT * weld_leg:.6g} x {plate_height:g}",
+                        f"2 x 0.60 x {weld_fexx:g} x {format_number(FILLET_THROAT * weld_leg)} x {plate_height:g}",
                         weld_nominal,
                     ),
                 ),

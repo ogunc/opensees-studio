@@ -39,6 +39,8 @@ from typing import Literal
 
 import numpy as np
 
+from opensees_studio.core.number_format import format_number
+
 NscmSiteClass = Literal["A", "B", "C", "D", "E"]
 NscmRiskCategory = Literal["I", "II", "III", "IV"]
 
@@ -251,7 +253,7 @@ class NscmSite:
         return (
             f"NSCM Managua: a0={self.a0:g} g ({self.zone}), site {self.site_class} "
             f"(Fas={self.fas:g}), category {self.risk_category} (I={self.importance:g}), "
-            f"A0={self.a0_design:.4g} g, corners {tb:.3g}/{tc:.3g}/{td:g} s"
+            f"A0={format_number(self.a0_design)} g, corners {format_number(tb)}/{format_number(tc)}/{td:g} s"
         )
 
 

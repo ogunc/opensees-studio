@@ -5,6 +5,8 @@ from __future__ import annotations
 
 import pytest
 
+from opensees_studio.core.number_format import format_number
+
 pytest.importorskip("PySide6")
 pytest.importorskip("pyvistaqt")
 
@@ -124,7 +126,9 @@ def test_dialog_builds_both_sliding_bearings_with_helpers(qtbot) -> None:  # typ
     assert dlg._friction.currentData() == 1
     assert not dlg._qd.isVisibleTo(dlg) and not dlg._r_eff.isVisibleTo(dlg)
     assert dlg._friction.isVisibleTo(dlg) and dlg._weight.isVisibleTo(dlg)
-    assert f"{MU * W / K_INIT:.6g}" in dlg.derived_text()  # slip displacement mu W / Kinit
+    assert (
+        f"{format_number(MU * W / K_INIT)}" in dlg.derived_text()
+    )  # slip displacement mu W / Kinit
     flat = dlg.build_element(7)
     assert isinstance(flat, FlatSliderBearingElement)
     assert (flat.id, flat.nodes, flat.friction_model_id, flat.k_init) == (7, (1, 2), 1, K_INIT)
@@ -135,9 +139,11 @@ def test_dialog_builds_both_sliding_bearings_with_helpers(qtbot) -> None:  # typ
     dlg._r_eff.setValue(R_EFF)
     dlg._max_iter.setValue(40)
     text = dlg.derived_text()
-    assert f"{W / R_EFF:.6g}" in text  # restoring stiffness W / Reff
+    assert f"{format_number(W / R_EFF)}" in text  # restoring stiffness W / Reff
     period = 2.0 * 3.141592653589793 * (R_EFF / gravity(UnitSystem.SI_M_N)) ** 0.5
-    assert f"{period:.6g} s" in text  # isolated period in project units (SI: g = 9.80665)
+    assert (
+        f"{format_number(period)} s" in text
+    )  # isolated period in project units (SI: g = 9.80665)
     pendulum = dlg.build_element(8)
     assert isinstance(pendulum, SingleFPBearingElement)
     assert (pendulum.r_eff, pendulum.max_iter) == (R_EFF, 40)

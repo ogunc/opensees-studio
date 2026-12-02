@@ -17,6 +17,7 @@ import math
 
 from opensees_studio.core.design.aisc360 import Method, Strength, _available, _critical_stress
 from opensees_studio.core.design.calc import CalcStep, LimitStateCheck
+from opensees_studio.core.number_format import format_number
 
 #: F2.6c: the spread angle of the Whitmore width, 30 degrees each side.
 WHITMORE_ANGLE = math.radians(30.0)
@@ -45,7 +46,7 @@ def gusset_yielding(
         (),
         (
             CalcStep("Gusset area", "Ag = b t", f"{width:g} x {thickness:g}", width * thickness),
-            CalcStep("Nominal strength", "Pn = Fy Ag", f"{nominal:.6g}", nominal),
+            CalcStep("Nominal strength", "Pn = Fy Ag", f"{format_number(nominal)}", nominal),
         ),
     )
 
@@ -74,16 +75,16 @@ def gusset_buckling(
         "gusset buckling",
         (),
         (
-            CalcStep("Radius of gyration", "r = t/sqrt(12)", f"{radius:.6g}", radius),
-            CalcStep("Slenderness", "KLc/r", f"{slenderness:.6g}", slenderness),
-            CalcStep("Elastic buckling", "Fe = pi^2 E/(KLc/r)^2", f"{fe:.6g}", fe),
+            CalcStep("Radius of gyration", "r = t/sqrt(12)", f"{format_number(radius)}", radius),
+            CalcStep("Slenderness", "KLc/r", f"{format_number(slenderness)}", slenderness),
+            CalcStep("Elastic buckling", "Fe = pi^2 E/(KLc/r)^2", f"{format_number(fe)}", fe),
             CalcStep(
                 "Critical stress",
                 "Fcr = 0.658^(Fy/Fe) Fy" if fy / fe <= 2.25 else "Fcr = 0.877 Fe",
-                f"{fcr:.6g}",
+                f"{format_number(fcr)}",
                 fcr,
             ),
-            CalcStep("Nominal strength", "Pn = Fcr b t", f"{nominal:.6g}", nominal),
+            CalcStep("Nominal strength", "Pn = Fcr b t", f"{format_number(nominal)}", nominal),
         ),
     )
 
@@ -125,9 +126,12 @@ def gusset_checks(
             whitmore_ratio,
             (
                 CalcStep(
-                    "Whitmore width", "bw = 2 Lw tan(30) + t_brace", f"{required:.6g}", required
+                    "Whitmore width",
+                    "bw = 2 Lw tan(30) + t_brace",
+                    f"{format_number(required)}",
+                    required,
                 ),
-                CalcStep("Gusset width", "b", f"{width:.6g}", width),
+                CalcStep("Gusset width", "b", f"{format_number(width)}", width),
             ),
         ),
         record("Gusset yielding", yield_strength),

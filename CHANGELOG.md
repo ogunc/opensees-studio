@@ -31,6 +31,18 @@ refused instead of silently downgraded).
   shells had none), the Model Explorer, the hover text and Object Information
   all use it.
 
+- **Numbers show at most three decimals, or scientific notation.** Fields,
+  tables, panels, dialogs, the calculation memory and the reports print every
+  number with one rule (`core.number_format`): up to three decimals from 0.1 to
+  a million (`3.333`), scientific notation with three decimals in the mantissa
+  for smaller or larger values (`1.235e-4`, `2e8`), and a value that needs no
+  more digits as it is (`0.05`, `29000`). Only the text is shortened: the model
+  and every calculation keep the full value. A numeric field whose value is
+  rounded on show gets a slightly yellow background and a tool tip with the
+  exact value; clicking into it shows every digit again, and leaving it without
+  typing keeps the exact value. Described in the help page *Units and the
+  solver*, now also in Spanish, together with *Calculation Memory*.
+
 ## [0.0.82] - 2026-12-01
 
 ### Added

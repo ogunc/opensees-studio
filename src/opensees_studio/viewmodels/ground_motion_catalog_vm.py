@@ -55,6 +55,7 @@ from opensees_studio.core import (
     sine_beat_excitation,
     sine_excitation,
 )
+from opensees_studio.core.number_format import format_number
 
 #: Combo entries for the import-format override: (key, label).
 #: ``None`` key = auto-detect from content.
@@ -600,7 +601,9 @@ class GroundMotionCatalogViewModel:
                 for rec in records:
                     dt, acc = accel_g[rec.id]
                     preview.factors[rec.id] = sa_t1_scale_factor(dt, acc, target, t1, damping)
-                preview.summary = f"Sa(T1={t1:g} s) matched to target {target.sa_at(t1)[0]:.4g} g."
+                preview.summary = (
+                    f"Sa(T1={t1:g} s) matched to target {format_number(target.sa_at(t1)[0])} g."
+                )
             else:
                 pairs = None
                 if pair_consecutive:
@@ -627,9 +630,9 @@ class GroundMotionCatalogViewModel:
                 preview.min_ratio = result.min_ratio
                 preview.warnings = list(result.warnings)
                 preview.summary = (
-                    f"Range [{a:g} T1, {b:g} T1] = [{a * t1:.3g}, {b * t1:.3g}] s, "
-                    f"alpha {alpha:g}: governing period {result.governing_period:.3g} s, "
-                    f"minimum mean/target ratio {result.min_ratio:.4g}."
+                    f"Range [{a:g} T1, {b:g} T1] = [{format_number(a * t1)}, {format_number(b * t1)}] s, "
+                    f"alpha {alpha:g}: governing period {format_number(result.governing_period)} s, "
+                    f"minimum mean/target ratio {format_number(result.min_ratio)}."
                 )
 
         units = self.unit_system()

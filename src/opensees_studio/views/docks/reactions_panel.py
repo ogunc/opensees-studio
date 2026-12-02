@@ -21,6 +21,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from opensees_studio.core.number_format import format_number
 from opensees_studio.core.project import Project
 from opensees_studio.core.reactions import ReactionRow, reaction_rows
 
@@ -29,7 +30,7 @@ HEADERS = ("Node", "Fx", "Fy", "Fz", "Mx", "My", "Mz")
 
 def _cell(value: float) -> QTableWidgetItem:
     """A read-only number, right aligned, short enough to read."""
-    item = QTableWidgetItem(f"{value:.6g}")
+    item = QTableWidgetItem(f"{format_number(value)}")
     item.setTextAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
     item.setFlags(item.flags() & ~Qt.ItemFlag.ItemIsEditable)
     return item

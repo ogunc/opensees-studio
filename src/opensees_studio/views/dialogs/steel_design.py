@@ -42,6 +42,7 @@ from opensees_studio.core.design.settings import (
     SteelMemberDesign,
 )
 from opensees_studio.core.help import TOPIC_PROPERTY
+from opensees_studio.core.number_format import format_number
 from opensees_studio.core.units import labels_for
 from opensees_studio.services.steel_design import (
     DesignReport,
@@ -478,8 +479,8 @@ class DriftCheckDialog(FittedDialog):
             cells = [
                 report.load_set,
                 row.storey,
-                f"{drift[0]:.5f}",
-                f"{drift[1]:.5f}" if len(row.drift) > 1 else "—",
+                f"{format_number(drift[0])}",
+                f"{format_number(drift[1])}" if len(row.drift) > 1 else "—",
                 f"{row.ratio:.3f}",
             ]
             for column, text in enumerate(cells):

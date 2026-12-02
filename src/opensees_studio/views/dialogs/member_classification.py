@@ -26,6 +26,7 @@ from PySide6.QtWidgets import (
 from opensees_studio.core.design.members import ROLE_LABELS
 from opensees_studio.core.design.settings import DesignSettings, SteelMemberDesign
 from opensees_studio.core.help import TOPIC_PROPERTY
+from opensees_studio.core.number_format import format_number
 from opensees_studio.core.units import labels_for
 from opensees_studio.services.steel_design import MemberLengths, member_lengths
 from opensees_studio.views.dialogs.design_basis import _ok_cancel
@@ -79,8 +80,8 @@ class MemberClassificationDialog(FittedDialog):
                 str(member_id),
                 " ".join(str(e) for e in first.element_ids),
                 None,
-                f"{first.length:.4g}",
-                *(f"{max(i.unbraced[k] for i in items):.4g}" for k in range(3)),
+                f"{format_number(first.length)}",
+                *(f"{format_number(max(i.unbraced[k] for i in items))}" for k in range(3)),
             ]
             for col, text in enumerate(values):
                 if text is None:

@@ -28,6 +28,7 @@ from opensees_studio.commands import SetMasonryWallsCommand
 from opensees_studio.core.masonry import MasonryWall
 from opensees_studio.core.masonry.geometry import default_wall_height, default_wall_thickness
 from opensees_studio.core.masonry.layout import TOLERANCE_M
+from opensees_studio.core.number_format import format_number
 from opensees_studio.core.units import metres_per_unit
 from opensees_studio.views.tools.base import CanvasTool
 
@@ -88,7 +89,7 @@ class DrawWallTool(CanvasTool):
     def prompt(self) -> str:
         if self._start is None:
             return (
-                f"Draw Wall (level {self.level:g}): click where the wall STARTS "
+                f"Draw Wall (level {format_number(self.level)}): click where the wall STARTS "
                 "(joint or grid intersection)." + self.grid_hint()
             )
         return "Draw Wall: click where the wall ENDS; the next wall starts there (Esc to stop)."
@@ -149,7 +150,7 @@ class DrawWallTool(CanvasTool):
         self._vm.apply_command(
             SetMasonryWallsCommand(self._vm, [*walls, wall], text=f"Draw wall {wall_id}")
         )
-        return f"Draw Wall: added wall {wall_id}, {wall.length:g} long."
+        return f"Draw Wall: added wall {wall_id}, {format_number(wall.length)} long."
 
 
 __all__ = ["DrawWallTool"]

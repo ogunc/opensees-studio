@@ -16,6 +16,7 @@ from typing import TYPE_CHECKING
 from opensees_studio.commands import AddNodesCommand
 from opensees_studio.core import Node
 from opensees_studio.core.geometry import CoordinateGridSystem
+from opensees_studio.core.number_format import format_number
 from opensees_studio.views.tools.base import CanvasTool
 
 if TYPE_CHECKING:
@@ -156,4 +157,6 @@ class DrawNodeTool(CanvasTool):
         }
         kind = self._canvas.last_snap_kind()
         where = member_snaps.get(kind, "on the grid" if snapped else "on the working plane")
-        self.statusChanged.emit(f"Draw Node: added node {nid} at ({x:g}, {y:g}, {z:g}) {where}.")
+        self.statusChanged.emit(
+            f"Draw Node: added node {nid} at ({format_number(x)}, {format_number(y)}, {format_number(z)}) {where}."
+        )

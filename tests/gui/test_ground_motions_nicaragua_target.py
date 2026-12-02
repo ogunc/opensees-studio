@@ -25,7 +25,7 @@ def test_rnc07_form_sets_target_and_case_spectrum(qtbot, monkeypatch) -> None:  
     dlg._nic_soil.setCurrentIndex(dlg._nic_soil.findData("II"))
     dlg._nic_class.setCurrentIndex(dlg._nic_class.findData("B"))
     text = dlg.derived_text()
-    assert "zone C" in text and "S=1.5" in text and "peak 1.2150 g" in text
+    assert "zone C" in text and "S=1.5" in text and "peak 1.215 g" in text
 
     dlg._set_target_btn.click()
     target = mw._vm.project.target_spectra[0]

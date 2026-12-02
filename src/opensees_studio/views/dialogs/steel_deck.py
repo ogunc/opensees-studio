@@ -24,6 +24,7 @@ from PySide6.QtWidgets import (
 
 from opensees_studio.core.default_materials import DEFAULT_MATERIALS, build_material
 from opensees_studio.core.materials import ElasticIsotropic
+from opensees_studio.core.number_format import format_number
 from opensees_studio.core.sections.geometry import PolygonRegion
 from opensees_studio.core.steel_deck import (
     DECK_GAUGES,
@@ -241,7 +242,7 @@ class SteelDeckDialog(FittedDialog):
         length = labels_for(self._units).length
         concrete: ElasticIsotropic = self._concrete.currentData()
         total = self._hr.value() + self._topping.value()
-        return f"Deck {total:.4g}{length} {concrete.name}"
+        return f"Deck {format_number(total)}{length} {concrete.name}"
 
     def built_deck(self) -> DeckModel | None:
         """What OK adds: the materials and the section (``None`` while the inputs are invalid)."""
@@ -290,23 +291,23 @@ class SteelDeckDialog(FittedDialog):
             ("", "Along the ribs", "Across the ribs"),
             (
                 f"EA [{force}/{length}]",
-                f"{p.EA_strong:.4g}",
-                f"{p.EA_weak:.4g}",
+                f"{format_number(p.EA_strong)}",
+                f"{format_number(p.EA_weak)}",
             ),
             (
                 f"EI [{force}·{length}²/{length}]",
-                f"{p.EI_strong:.4g}",
-                f"{p.EI_weak:.4g}",
+                f"{format_number(p.EI_strong)}",
+                f"{format_number(p.EI_weak)}",
             ),
             (
                 f"Equivalent membrane thickness [{length}]",
-                f"{p.membrane_thickness_strong:.4g}",
-                f"{p.membrane_thickness_weak:.4g}",
+                f"{format_number(p.membrane_thickness_strong)}",
+                f"{format_number(p.membrane_thickness_weak)}",
             ),
             (
                 f"Equivalent bending thickness [{length}]",
-                f"{p.bending_thickness_strong:.4g}",
-                f"{p.bending_thickness_weak:.4g}",
+                f"{format_number(p.bending_thickness_strong)}",
+                f"{format_number(p.bending_thickness_weak)}",
             ),
         ]
         table = (
@@ -320,11 +321,11 @@ class SteelDeckDialog(FittedDialog):
         return "<br>".join(
             [
                 table,
-                f"Bending stiffness ratio EI₁ / EI₂ = <b>{p.stiffness_ratio:.3g}</b>; "
-                f"concrete {p.concrete_area:.4g} {length}³/{length}², "
-                f"sheet {p.steel_area:.4g} {length}³/{length}²; "
-                f"self weight {weight:.4g} {force}/{length}².",
-                f"Layered shell h = {section.h:.4g} {length} (face, core, face).",
+                f"Bending stiffness ratio EI₁ / EI₂ = <b>{format_number(p.stiffness_ratio)}</b>; "
+                f"concrete {format_number(p.concrete_area)} {length}³/{length}², "
+                f"sheet {format_number(p.steel_area)} {length}³/{length}²; "
+                f"self weight {format_number(weight)} {force}/{length}².",
+                f"Layered shell h = {format_number(section.h)} {length} (face, core, face).",
                 f"Adds {added}, section #{section.id} {section.name}.",
             ]
         )

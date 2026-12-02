@@ -17,6 +17,7 @@ from PySide6.QtWidgets import (
 )
 
 from opensees_studio.core import UnitConverter
+from opensees_studio.core.number_format import format_number
 from opensees_studio.views.float_field import FloatField
 from opensees_studio.views.i18n import tr
 
@@ -81,7 +82,7 @@ class DeformedShapeView(QWidget):
             self._peak_label.setText("—")
             return
         value = self._peak * self._converter.length
-        self._peak_label.setText(f"{value:.4g} {self._converter.labels.length}")
+        self._peak_label.setText(f"{format_number(value)} {self._converter.labels.length}")
 
     def _build_ui(self) -> None:
         layout = QVBoxLayout(self)
@@ -94,7 +95,7 @@ class DeformedShapeView(QWidget):
         form = QFormLayout()
 
         # Suggested-scale display (read-only).
-        self._suggested_label = QLabel(f"{self._suggested:g}")
+        self._suggested_label = QLabel(f"{format_number(self._suggested)}")
         form.addRow("Suggested:", self._suggested_label)
 
         # Which bound of an envelope the shape draws (hidden for one-valued results).

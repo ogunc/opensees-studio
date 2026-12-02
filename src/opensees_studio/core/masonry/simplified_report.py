@@ -27,6 +27,7 @@ from opensees_studio.core.masonry.simplified import (
     SimplifiedCheckSettings,
 )
 from opensees_studio.core.masonry.walls import MasonryWall
+from opensees_studio.core.number_format import format_number
 from opensees_studio.core.units import UnitSystem, labels_for
 
 _ES = {
@@ -292,7 +293,7 @@ def _note(note: str, language: str) -> str:
 
 
 def _f(value: float) -> str:
-    return f"{value:.4g}"
+    return f"{format_number(value)}"
 
 
 @dataclass(frozen=True)

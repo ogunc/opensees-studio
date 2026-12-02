@@ -31,6 +31,7 @@ from PySide6.QtWidgets import (
 
 from opensees_studio.core import Project
 from opensees_studio.core.duplicates import DuplicateReport, check_duplicates, default_tolerance
+from opensees_studio.core.number_format import format_number
 from opensees_studio.views.float_field import FloatField
 from opensees_studio.views.screen_fit import FittedDialog, MessageArea
 from opensees_studio.views.theme import tone
@@ -150,7 +151,7 @@ class DuplicatesDialog(FittedDialog):
         table = self._nodes_table
         table.setRowCount(len(rows))
         for row, cluster in enumerate(rows):
-            coords = ", ".join(f"{value:g}" for value in cluster.coords)
+            coords = ", ".join(f"{format_number(value)}" for value in cluster.coords)
             note = cluster.exempt_reason or f"merge into node {cluster.keeper_id}"
             cells = [
                 str(cluster.keeper_id),

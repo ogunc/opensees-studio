@@ -32,6 +32,7 @@ from typing import TYPE_CHECKING
 import numpy as np
 
 from opensees_studio.core.mass_source import effective_nodal_masses
+from opensees_studio.core.number_format import format_number
 from opensees_studio.core.plane import VERTICAL_AXIS
 from opensees_studio.core.seismic_codes import (
     SEISMIC_CODES,
@@ -193,7 +194,7 @@ def equivalent_lateral_forces(
         height_m = max(heights) * length_in_metres(project)
         if height_m > limit[0]:
             notes.append(
-                f"Height {height_m:.3g} m exceeds the {limit[0]:g} m the static method allows "
+                f"Height {format_number(height_m)} m exceeds the {limit[0]:g} m the static method allows "
                 f"here ({limit[1]}): use the modal spectral analysis."
             )
     result_levels = [

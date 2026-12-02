@@ -1,4 +1,4 @@
-"""Full-precision numeric input: scientific notation, exact read-back, ranges."""
+"""Full-precision numeric input: scientific notation, exact read-back, ranges, rounded display."""
 
 from __future__ import annotations
 
@@ -8,11 +8,12 @@ pytest.importorskip("PySide6")
 pytest.importorskip("pyvistaqt")
 
 from PySide6.QtCore import Qt
-from PySide6.QtGui import QValidator
+from PySide6.QtGui import QFocusEvent, QPalette, QValidator
 from PySide6.QtWidgets import QDialog
 
 from opensees_studio.commands import AddNodesCommand
 from opensees_studio.core import Node
+from opensees_studio.core.number_format import format_number
 from opensees_studio.views.dialogs.assign_masses import AssignMassesDialog
 from opensees_studio.views.float_field import FloatField, format_float
 
@@ -24,6 +25,15 @@ def _type(qtbot, field: FloatField, text: str) -> None:  # type: ignore[no-untyp
     field.lineEdit().selectAll()
     qtbot.keyClicks(field, text)
     qtbot.keyClick(field, Qt.Key.Key_Return)
+
+
+def _focus(field: FloatField, editing: bool) -> None:
+    """What a click into the field, or out of it, does to its text."""
+    reason = Qt.FocusReason.MouseFocusReason
+    if editing:
+        field.focusInEvent(QFocusEvent(QFocusEvent.Type.FocusIn, reason))
+    else:
+        field.focusOutEvent(QFocusEvent(QFocusEvent.Type.FocusOut, reason))
 
 
 def _mass_field(qtbot) -> FloatField:  # type: ignore[no-untyped-def]
@@ -56,13 +66,14 @@ def test_typed_value_reads_back_exactly(qtbot, text: str) -> None:  # type: igno
     field = _mass_field(qtbot)
     _type(qtbot, field, text)
     assert field.value() == float(text)
-    assert field.text() == format_float(float(text))
+    assert field.text() == format_number(float(text))
 
 
 @pytest.mark.gui
 def test_fifteen_significant_digits_round_trip_through_the_text(qtbot) -> None:  # type: ignore[no-untyped-def]
     field = _mass_field(qtbot)
     field.setValue(123456789.012345)
+    _focus(field, True)
     assert field.text() == "123456789.012345"
     again = _mass_field(qtbot)
     _type(qtbot, again, field.text())
@@ -166,7 +177,10 @@ def test_property_editor_mass_stores_1e_minus_10_and_shows_it(qtbot) -> None:  #
     assert mass[0] == 1e-10 and mass[1] == float(FIFTEEN_DIGITS)
     # the dock is rebuilt from the model: the fields show the stored values
     mw._canvas.selection.select_node(1)
-    assert [s.text() for s in mw._props._mass_spins[:2]] == ["1e-10", FIFTEEN_DIGITS]
+    shown = mw._props._mass_spins[:2]
+    assert [s.text() for s in shown] == ["1e-10", "0.123"]
+    assert [s.value() for s in shown] == [1e-10, float(FIFTEEN_DIGITS)]
+    assert not shown[0].shows_rounded() and shown[1].shows_rounded()
 
 
 @pytest.mark.gui
@@ -212,3 +226,58 @@ def test_arithmetic_outside_the_range_is_not_accepted(qtbot) -> None:  # type: i
     field.setValue(5.0)
     state, _text, _pos = field.validate("1-2", 3)
     assert state == QValidator.State.Intermediate
+
+
+@pytest.mark.gui
+def test_a_value_shows_three_decimals_until_the_field_is_edited(qtbot) -> None:  # type: ignore[no-untyped-def]
+    field = _mass_field(qtbot)
+    field.setValue(10 / 3)
+    assert field.text() == "3.333" and field.shows_rounded()
+    assert "3.3333333333333335" in field.toolTip()
+    _focus(field, True)
+    assert field.text() == "3.3333333333333335" and not field.shows_rounded()
+    _focus(field, False)
+    assert field.text() == "3.333"
+    assert field.value() == 10 / 3  # the rounded text never replaces the value
+
+
+@pytest.mark.gui
+def test_a_rounded_value_gets_a_yellowish_background(qtbot) -> None:  # type: ignore[no-untyped-def]
+    field = _mass_field(qtbot)
+    plain = field.palette().color(QPalette.ColorRole.Base)
+    field.setValue(10 / 3)
+    tinted = field.palette().color(QPalette.ColorRole.Base)
+    assert tinted != plain
+    assert tinted.red() >= tinted.blue() and tinted.green() >= tinted.blue()  # yellowish
+    field.setValue(6.5)
+    assert not field.shows_rounded()
+    assert field.palette().color(QPalette.ColorRole.Base) == plain
+    assert field.toolTip() == ""
+
+
+@pytest.mark.gui
+def test_a_step_from_a_rounded_value_keeps_its_digits(qtbot) -> None:  # type: ignore[no-untyped-def]
+    field = _mass_field(qtbot)
+    field.setSingleStep(1.0)
+    field.setValue(10 / 3)
+    field.stepBy(1)
+    assert field.value() == 10 / 3 + 1.0
+
+
+@pytest.mark.gui
+def test_a_large_value_shows_in_scientific_notation(qtbot) -> None:  # type: ignore[no-untyped-def]
+    field = _mass_field(qtbot)
+    field.setValue(2e11)
+    assert field.text() == "2e11" and not field.shows_rounded()
+    field.setValue(1234567.0)
+    assert field.text() == "1.235e6" and field.shows_rounded()
+
+
+@pytest.mark.gui
+def test_an_own_tool_tip_comes_back_once_the_value_is_exact(qtbot) -> None:  # type: ignore[no-untyped-def]
+    field = _mass_field(qtbot)
+    field.setToolTip("Mass along X")
+    field.setValue(10 / 3)
+    assert "Exact value" in field.toolTip()
+    field.setValue(2.0)
+    assert field.toolTip() == "Mass along X"

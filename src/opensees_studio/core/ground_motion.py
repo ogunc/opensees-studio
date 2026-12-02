@@ -36,6 +36,7 @@ import numpy as np
 from pydantic import Field, NonNegativeFloat, PositiveFloat, PositiveInt, field_validator
 
 from opensees_studio.core._base import Entity
+from opensees_studio.core.number_format import format_number
 
 GroundMotionFormat = Literal["peer_at2", "two_column", "single_column"]
 
@@ -270,8 +271,8 @@ def read_two_column(
     if bad.size:
         i = int(bad[0])
         raise ValueError(
-            f"{path}: non-uniform time step - dt is {dt:.6g} but the step from "
-            f"t={times[i]:.6g} to t={times[i + 1]:.6g} (row {i + 2}) is {steps[i]:.6g}. "
+            f"{path}: non-uniform time step - dt is {format_number(dt)} but the step from "
+            f"t={format_number(times[i])} to t={format_number(times[i + 1])} (row {i + 2}) is {format_number(steps[i])}. "
             "Resample the record to a uniform dt before importing."
         )
     return dt, accel, {"t0": float(times[0])}

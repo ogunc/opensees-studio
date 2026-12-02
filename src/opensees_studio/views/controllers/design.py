@@ -20,6 +20,7 @@ from opensees_studio.commands import (
 from opensees_studio.core import LinearTimeSeries
 from opensees_studio.core.design.settings import DesignSettings
 from opensees_studio.core.design.stability import notional_pattern
+from opensees_studio.core.number_format import format_number
 from opensees_studio.services.steel_design import steel_frame_check
 from opensees_studio.views.controllers.shell import Shell
 from opensees_studio.views.dialogs import DriftCheckDialog, NotionalLoadsDialog, SteelDesignDialog
@@ -143,7 +144,7 @@ class DesignController(QObject):
             load.forces[0] + load.forces[1] for pattern in patterns for load in pattern.nodal_loads
         )
         self._shell.log(
-            f"Added {len(patterns)} notional load pattern(s), total {total:.6g}; "
+            f"Added {len(patterns)} notional load pattern(s), total {format_number(total)}; "
             "use them in the cases of the Direct Analysis Method."
         )
 

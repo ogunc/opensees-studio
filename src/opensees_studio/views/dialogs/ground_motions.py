@@ -72,6 +72,7 @@ from opensees_studio.core import (
     tbdy2018_vertical_corner_periods,
 )
 from opensees_studio.core.nscm import NSCM_IMPORTANCE
+from opensees_studio.core.number_format import format_number
 from opensees_studio.core.rnc07 import RNC07_REGULARITY_LABELS, RNC07_ZONE_A0
 from opensees_studio.viewmodels import ProjectViewModel
 from opensees_studio.viewmodels.ground_motion_catalog_vm import (
@@ -566,10 +567,10 @@ class GroundMotionsDialog(FittedDialog):
             except ValueError as exc:
                 self._derived_label.setText(str(exc))
                 return
-            corners = ", ".join(f"{t:.4g}" for t in target.corner_periods())
+            corners = ", ".join(f"{format_number(t)}" for t in target.corner_periods())
             peak = float(np.max(target.sa_at(np.linspace(0.0, 4.0, 401))))
             self._derived_label.setText(
-                f"{target.describe()}; corner periods {corners} s; peak {peak:.4f} g"
+                f"{target.describe()}; corner periods {corners} s; peak {format_number(peak)} g"
             )
             return
         derived = self._derived_values()
@@ -578,25 +579,27 @@ class GroundMotionsDialog(FittedDialog):
             return
         sds, sd1 = derived
         kind = self._target_kind.currentData()
-        text = f"SDS = {sds:.4f} g, SD1 = {sd1:.4f} g"
+        text = f"SDS = {format_number(sds)} g, SD1 = {format_number(sd1)} g"
         if kind in ("asce7_16", "asce7_16_site"):
             values = self.asce_values()
             if values is not None:
-                text += f" (Fa = {values.fa:g}, Fv = {values.fv:g})"
+                text += f" (Fa = {format_number(values.fa)}, Fv = {format_number(values.fv)})"
             t0, ts, tl = asce7_corner_periods(sds, sd1, self._tl.value())
-            self._derived_label.setText(f"{text}; T0 = {t0:.4f} s, Ts = {ts:.4f} s, TL = {tl:g} s")
+            self._derived_label.setText(
+                f"{text}; T0 = {format_number(t0)} s, Ts = {format_number(ts)} s, TL = {format_number(tl)} s"
+            )
             return
         if kind == "tbdy2018_site":
             d = tbdy2018_design_accelerations(
                 self._ss.value(), self._s1.value(), self._site_class.currentData()
             )
-            text += f" (Fs = {d.fs:g}, F1 = {d.f1:g})"
+            text += f" (Fs = {format_number(d.fs)}, F1 = {format_number(d.f1)})"
         if self._vertical.isChecked():
             tad, tbd, tld = tbdy2018_vertical_corner_periods(sds, sd1)
-            text += f"; TAD = {tad:.4f} s, TBD = {tbd:.4f} s, TLD = {tld:g} s"
+            text += f"; TAD = {format_number(tad)} s, TBD = {format_number(tbd)} s, TLD = {format_number(tld)} s"
         else:
             ta, tb = tbdy2018_corner_periods(sds, sd1)
-            text += f"; TA = {ta:.4f} s, TB = {tb:.4f} s, TL = 6 s"
+            text += f"; TA = {format_number(ta)} s, TB = {format_number(tb)} s, TL = 6 s"
         self._derived_label.setText(text)
 
     def derived_text(self) -> str:
@@ -669,8 +672,8 @@ class GroundMotionsDialog(FittedDialog):
                 rec.name or str(rec.id),
                 f"{rec.dt:g}",
                 str(rec.npts),
-                f"{md.pga:.4g}" if md else "-",
-                f"{md.d5_95:.3g}" if md else "-",
+                f"{format_number(md.pga)}" if md else "-",
+                f"{format_number(md.d5_95)}" if md else "-",
                 rec.accel_units,
                 rec.status,
             )
@@ -1073,11 +1076,15 @@ class GroundMotionsDialog(FittedDialog):
             return None
         self._preview = preview
         names = {rec.id: rec.name for rec in self._catalog.records()}
-        lines = [f"{names.get(rid, rid)}: k = {k:.4g}" for rid, k in preview.factors.items()]
+        lines = [
+            f"{names.get(rid, rid)}: k = {format_number(k)}" for rid, k in preview.factors.items()
+        ]
         if preview.series_factors:
             lines.append(
                 "Series factors: "
-                + ", ".join(f"#{sid} = {f:.5g}" for sid, f in preview.series_factors.items())
+                + ", ".join(
+                    f"#{sid} = {format_number(f)}" for sid, f in preview.series_factors.items()
+                )
             )
         if preview.unbacked:
             lines.append(

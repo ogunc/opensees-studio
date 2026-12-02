@@ -39,6 +39,7 @@ from opensees_studio.core import (
     Project,
 )
 from opensees_studio.core.load_queries import loads_on_element, loads_on_node
+from opensees_studio.core.number_format import format_number
 from opensees_studio.views.float_field import FloatField
 
 # Element types the Properties dock lets the user switch between.
@@ -147,7 +148,7 @@ class PropertyEditorDock(QScrollArea):
         form.addRow(
             "X, Y, Z:",
             QLabel(
-                f"{node.coords[0]:.4f}, {node.coords[1]:.4f}, {node.coords[2]:.4f}",
+                f"{format_number(node.coords[0])}, {format_number(node.coords[1])}, {format_number(node.coords[2])}",
             ),
         )
         form.addRow("Restraint:", QLabel(self._fmt_restraint(node.restraint)))
@@ -275,7 +276,7 @@ class PropertyEditorDock(QScrollArea):
                 continue
             value = float(getattr(el, field))
             if self.on_change_element_fields is None:
-                form.addRow(label, QLabel(f"{value:g}"))
+                form.addRow(label, QLabel(f"{format_number(value)}"))
                 continue
             spin = FloatField()
             spin.setRange(minimum, 1e12)
@@ -381,7 +382,7 @@ class PropertyEditorDock(QScrollArea):
             if not release.released:
                 continue
             items = [
-                f"{d} (k={release.spring(d):g})" if release.spring(d) else d
+                f"{d} (k={format_number(release.spring(d))})" if release.spring(d) else d
                 for d in release.released
             ]
             parts.append(f"{end}: {', '.join(items)}")
@@ -391,7 +392,7 @@ class PropertyEditorDock(QScrollArea):
     def _modifier_text(el: Any) -> str:
         mods = el.modifiers
         changed = [
-            f"{name}={getattr(mods, name):g}"
+            f"{name}={format_number(getattr(mods, name))}"
             for name in type(mods).model_fields
             if getattr(mods, name) != 1.0
         ]
@@ -407,12 +408,12 @@ class PropertyEditorDock(QScrollArea):
             form.addRow(
                 "End offsets:",
                 QLabel(
-                    f"i {offsets.length_i:g}, j {offsets.length_j:g}, "
-                    f"rigid factor {offsets.rigid_factor:g}"
+                    f"i {format_number(offsets.length_i)}, j {format_number(offsets.length_j)}, "
+                    f"rigid factor {format_number(offsets.rigid_factor)}"
                 ),
             )
             form.addRow("Insertion:", QLabel(f"cardinal point {insertion.cardinal_point}"))
-            form.addRow("Local axis angle:", QLabel(f"{el.local_axis_angle:g}°"))
+            form.addRow("Local axis angle:", QLabel(f"{format_number(el.local_axis_angle)}°"))
             return
         fields: dict[str, FloatField] = {}
         for name, label, hi in (
@@ -499,13 +500,13 @@ class PropertyEditorDock(QScrollArea):
     def _add_bearing_options_row(form: QFormLayout, el: Any) -> None:
         flags = []
         if el.orient is not None:
-            flags.append("orient " + ", ".join(f"{v:g}" for v in el.orient))
+            flags.append("orient " + ", ".join(f"{format_number(v)}" for v in el.orient))
         if el.shear_dist != 0.5:
-            flags.append(f"shearDist {el.shear_dist:g}")
+            flags.append(f"shearDist {format_number(el.shear_dist)}")
         if el.do_rayleigh:
             flags.append("doRayleigh")
         if el.mass:
-            flags.append(f"mass {el.mass:g}")
+            flags.append(f"mass {format_number(el.mass)}")
         form.addRow("Options:", QLabel(", ".join(flags) if flags else "defaults"))
 
     @staticmethod
@@ -521,21 +522,21 @@ class PropertyEditorDock(QScrollArea):
             except KeyError:
                 friction += " (missing)"
         form.addRow("Friction model:", QLabel(friction))
-        form.addRow("Kinit:", QLabel(f"{el.k_init:g}"))
+        form.addRow("Kinit:", QLabel(f"{format_number(el.k_init)}"))
         if el.type == "SingleFPBearing":
-            form.addRow("Reff:", QLabel(f"{el.r_eff:g}"))
+            form.addRow("Reff:", QLabel(f"{format_number(el.r_eff)}"))
             if project is not None:
                 units = project.meta.units
                 form.addRow(
                     "Isolated period 2 pi sqrt(Reff / g):",
-                    QLabel(f"{el.isolated_period(units):.6g} s"),
+                    QLabel(f"{format_number(el.isolated_period(units))} s"),
                 )
         mats = f"P #{el.p_material_id}, Mz #{el.mz_material_id}"
         if el.t_material_id is not None or el.my_material_id is not None:
             mats += f", T #{el.t_material_id}, My #{el.my_material_id}"
         form.addRow("Materials:", QLabel(mats))
         if el.max_iter != 25 or el.tol != 1e-12:
-            form.addRow("-iter:", QLabel(f"{el.max_iter} iterations, tol {el.tol:g}"))
+            form.addRow("-iter:", QLabel(f"{el.max_iter} iterations, tol {format_number(el.tol)}"))
         PropertyEditorDock._add_bearing_options_row(form, el)
 
     @staticmethod
@@ -543,17 +544,27 @@ class PropertyEditorDock(QScrollArea):
         """Read-only parameters and derived values of an elastomeric bearing."""
         form.addRow("Type:", QLabel(el.type))
         form.addRow("Nodes:", QLabel(f"{el.nodes[0]} - {el.nodes[1]}"))
-        form.addRow("Kinit:", QLabel(f"{el.k_init:g}"))
-        form.addRow("Qd:", QLabel(f"{el.qd:g}"))
-        form.addRow("alpha1 / alpha2 / mu:", QLabel(f"{el.alpha1:g} / {el.alpha2:g} / {el.mu:g}"))
+        form.addRow("Kinit:", QLabel(f"{format_number(el.k_init)}"))
+        form.addRow("Qd:", QLabel(f"{format_number(el.qd)}"))
+        form.addRow(
+            "alpha1 / alpha2 / mu:",
+            QLabel(
+                f"{format_number(el.alpha1)} / {format_number(el.alpha2)} / {format_number(el.mu)}"
+            ),
+        )
         if el.type == "ElastomericBearingBoucWen":
-            form.addRow("eta / beta / gamma:", QLabel(f"{el.eta:g} / {el.beta:g} / {el.gamma:g}"))
+            form.addRow(
+                "eta / beta / gamma:",
+                QLabel(
+                    f"{format_number(el.eta)} / {format_number(el.beta)} / {format_number(el.gamma)}"
+                ),
+            )
         mats = f"P #{el.p_material_id}, Mz #{el.mz_material_id}"
         if el.t_material_id is not None or el.my_material_id is not None:
             mats += f", T #{el.t_material_id}, My #{el.my_material_id}"
         form.addRow("Materials:", QLabel(mats))
-        form.addRow("Yield displacement u_y:", QLabel(f"{el.yield_displacement:.6g}"))
-        form.addRow("Yield force F_y:", QLabel(f"{el.yield_force:.6g}"))
+        form.addRow("Yield displacement u_y:", QLabel(f"{format_number(el.yield_displacement)}"))
+        form.addRow("Yield force F_y:", QLabel(f"{format_number(el.yield_force)}"))
         PropertyEditorDock._add_bearing_options_row(form, el)
 
     def _show_multi(self, node_ids: frozenset[int], element_ids: frozenset[int]) -> None:

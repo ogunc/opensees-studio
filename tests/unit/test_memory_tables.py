@@ -64,12 +64,12 @@ def test_the_sections_print_in_a_fixed_order_and_an_empty_report_prints_none() -
     assert tables_of(DesignReport()) == []
 
 
-def test_numbers_keep_four_significant_digits() -> None:
+def test_numbers_show_at_most_three_decimals_or_scientific() -> None:
     assert [fmt(v) for v in (0.0, 1234.5678, 2e-4, 3.5e6)] == [
         "0",
-        "1235",
-        "2.0000e-04",
-        "3.5000e+06",
+        "1234.568",
+        "2e-4",
+        "3.5e6",
     ]
 
 

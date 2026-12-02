@@ -14,6 +14,7 @@ from PySide6.QtWidgets import QDockWidget, QMessageBox
 from opensees_studio.core import UnitConverter, UnitSystem
 from opensees_studio.core.design.settings import DesignSettings
 from opensees_studio.core.model_check import Finding
+from opensees_studio.core.number_format import format_number
 from opensees_studio.services.deformation import (
     DeformationSource,
     linear_static_auto_scale,
@@ -934,11 +935,11 @@ class DisplayController(QObject):
         periods = results.periods
         subtitle = tr("Mode {n}").format(n=mode)
         if mode - 1 < len(periods):
-            subtitle += f" · T = {float(periods[mode - 1]):.4g} s"
+            subtitle += f" · T = {format_number(float(periods[mode - 1]))} s"
         return self._node_box(
             self._joint_title(node_id),
             subtitle,
-            [(label, f"{value:.4g}", "") for label, value, _rotation in rows],
+            [(label, f"{format_number(value)}", "") for label, value, _rotation in rows],
         )
 
     def _deformed_node_tooltip(self, node_id: int) -> str | None:
@@ -965,7 +966,7 @@ class DisplayController(QObject):
             [
                 (
                     label,
-                    f"{value if rotation else value * converter.length:.6g}",
+                    f"{format_number(value if rotation else value * converter.length)}",
                     "rad" if rotation else length,
                 )
                 for label, value, rotation in rows
@@ -992,24 +993,26 @@ class DisplayController(QObject):
                 friction = "missing"
             lines = [
                 f"{el.type} #{el.id}, nodes {el.nodes[0]}-{el.nodes[1]}",
-                f"Kinit = {el.k_init:g}, friction model #{el.friction_model_id} ({friction})",
+                f"Kinit = {format_number(el.k_init)}, friction model #{el.friction_model_id} ({friction})",
             ]
             if el.type == "SingleFPBearing":
                 units = self._vm.project.meta.units
                 lines.append(
-                    f"Reff = {el.r_eff:g}, T = 2 pi sqrt(Reff / g) = "
-                    f"{el.isolated_period(units):.4g} s"
+                    f"Reff = {format_number(el.r_eff)}, T = 2 pi sqrt(Reff / g) = "
+                    f"{format_number(el.isolated_period(units))} s"
                 )
             return "\n".join(lines)
         lines = [
             f"{el.type} #{el.id}, nodes {el.nodes[0]}-{el.nodes[1]}",
-            f"Kinit = {el.k_init:g}, Qd = {el.qd:g}, alpha1 = {el.alpha1:g}",
-            f"u_y = {el.yield_displacement:.6g}, F_y = {el.yield_force:.6g}",
+            f"Kinit = {format_number(el.k_init)}, Qd = {format_number(el.qd)}, alpha1 = {format_number(el.alpha1)}",
+            f"u_y = {format_number(el.yield_displacement)}, F_y = {format_number(el.yield_force)}",
         ]
         if el.alpha2:
-            lines.append(f"alpha2 = {el.alpha2:g}, mu = {el.mu:g}")
+            lines.append(f"alpha2 = {format_number(el.alpha2)}, mu = {format_number(el.mu)}")
         if el.type == "ElastomericBearingBoucWen":
-            lines.append(f"eta = {el.eta:g}, beta = {el.beta:g}, gamma = {el.gamma:g}")
+            lines.append(
+                f"eta = {format_number(el.eta)}, beta = {format_number(el.beta)}, gamma = {format_number(el.gamma)}"
+            )
         return "\n".join(lines)
 
     # ── leaving a view ───────────────────────────────────────────────

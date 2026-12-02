@@ -14,6 +14,7 @@ from opensees_studio.commands import (
 )
 from opensees_studio.core import SLIDING_BEARING_CLASSES, ZeroLengthSectionElement, labels_for
 from opensees_studio.core.materials.library import is_uniaxial
+from opensees_studio.core.number_format import format_number
 from opensees_studio.views.controllers.shell import Shell
 from opensees_studio.views.dialogs import (
     AssignElastomericBearingDialog,
@@ -269,11 +270,11 @@ class JointsController(QObject):
             QMessageBox.critical(self._window, "Assign Bearing failed", str(exc))
             return False
         if isinstance(elem, SLIDING_BEARING_CLASSES):
-            detail = f"Kinit {elem.k_init:g}, friction model {elem.friction_model_id}"
+            detail = f"Kinit {format_number(elem.k_init)}, friction model {elem.friction_model_id}"
             if elem.type == "SingleFPBearing":
-                detail += f", Reff {elem.r_eff:g}"
+                detail += f", Reff {format_number(elem.r_eff)}"
         else:
-            detail = f"Kinit {elem.k_init:g}, Qd {elem.qd:g}, alpha1 {elem.alpha1:g}"
+            detail = f"Kinit {format_number(elem.k_init)}, Qd {format_number(elem.qd)}, alpha1 {format_number(elem.alpha1)}"
         self._shell.log(
             f"Created {elem.type} {eid} between nodes {elem.nodes[0]}-{elem.nodes[1]} ({detail})."
         )

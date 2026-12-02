@@ -28,6 +28,7 @@ from PySide6.QtWidgets import (
 )
 
 from opensees_studio.core import UnitConverter, UnitSystem
+from opensees_studio.core.number_format import format_number
 from opensees_studio.services.results import PushoverResults
 from opensees_studio.views.plot_style import axis_label, readable_plot
 from opensees_studio.views.theme import set_text_tone
@@ -164,7 +165,7 @@ class PushoverCurveView(QWidget):
             )
             noun = "κ" if rotational else "d"
             effort = "M" if rotational else "V"
-            yield_txt = f"  ~yield at {noun}={x[yi]:.4g} {x_unit}, {effort}={y[yi]:.4g} {y_unit}"
+            yield_txt = f"  ~yield at {noun}={format_number(x[yi])} {x_unit}, {effort}={format_number(y[yi])} {y_unit}"
         else:
             yield_txt = ""
 
@@ -176,8 +177,8 @@ class PushoverCurveView(QWidget):
         self._info.setText(
             f"Case '{results.case_name}' — {results.n_steps} steps"
             f"{yield_txt}   "
-            f"peak {effort_noun} = {abs(y).max():.4g} {y_unit}  "
-            f"at {x_noun} = {x[peak_idx]:.4g} {x_unit}",
+            f"peak {effort_noun} = {format_number(abs(y).max())} {y_unit}  "
+            f"at {x_noun} = {format_number(x[peak_idx])} {x_unit}",
         )
 
     def _build_ui(self) -> None:

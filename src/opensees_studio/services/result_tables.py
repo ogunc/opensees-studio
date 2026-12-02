@@ -28,6 +28,7 @@ from opensees_studio.core import (
     Project,
 )
 from opensees_studio.core.mass_source import effective_nodal_masses
+from opensees_studio.core.number_format import DECIMALS, format_number
 from opensees_studio.core.plane import dof_indices
 from opensees_studio.core.section_cuts import cut_geometry
 from opensees_studio.core.storey_results import (
@@ -655,10 +656,10 @@ def node_history_table(
 
 
 # ─────────────────────────── display and export ───────────────────────────
-def display_text(value: Cell, digits: int) -> str:
-    """A cell rounded to ``digits`` significant digits for display; text and ids as is."""
+def display_text(value: Cell, decimals: int = DECIMALS) -> str:
+    """A cell for display, at most ``decimals`` decimals or scientific; text and ids as is."""
     if isinstance(value, float):
-        return f"{value:.{digits}g}"
+        return format_number(value, decimals)
     return str(value)
 
 

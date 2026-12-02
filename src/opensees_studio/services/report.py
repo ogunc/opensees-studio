@@ -30,6 +30,7 @@ from opensees_studio import __version__
 from opensees_studio.core import PlainLoadPattern, Project
 from opensees_studio.core.combinations import term_label
 from opensees_studio.core.design.ratio_bands import ratio_text
+from opensees_studio.core.number_format import format_number
 from opensees_studio.services.footings import all_footing_reports, footing_load_sets
 from opensees_studio.services.result_tables import (
     ResultTable,
@@ -60,7 +61,6 @@ from opensees_studio.services.steel_design import (
 if TYPE_CHECKING:  # the layout module is imported where it is used
     from opensees_studio.services.report_layout import ReportOptions, ReportSection, RunningText
 
-DIGITS = 5
 MAX_ROWS = 60
 """A table longer than this is cut, with a note saying how many rows were left out."""
 
@@ -87,7 +87,7 @@ def _table(columns: Sequence[str], rows: Sequence[Sequence[Any]]) -> str:
         cls = (
             ' class="text"' if not isinstance(value, int | float) or isinstance(value, bool) else ""
         )
-        text = display_text(value, DIGITS) if isinstance(value, float) else str(value)
+        text = display_text(value) if isinstance(value, float) else str(value)
         return f"<{tag}{cls}>{_e(text)}</{tag}>"
 
     head = "".join(f'<th class="text">{_e(c)}</th>' for c in columns)
@@ -191,7 +191,8 @@ def _patterns(project: Project) -> str:
             loads = ", ".join(f"{n} {kind}" for kind, n in counts if n) or "—"
             total = [sum(load.forces[k] for load in p.nodal_loads) for k in range(3)]
             rows.append(
-                [p.id, p.name, p.type, f"{p.self_weight:g}", loads] + [float(v) for v in total]
+                [p.id, p.name, p.type, f"{format_number(p.self_weight)}", loads]
+                + [float(v) for v in total]
             )
         else:
             rows.append([p.id, p.name, p.type, "", "", "", "", ""])
@@ -299,7 +300,7 @@ def _design_section(project: Project, results: Mapping[int, Any]) -> str:
                 j.status,
                 j.panel_ratio,
                 j.panel_status,
-                f"{j.continuity_status} ({j.continuity_tcf:.3g}/{j.continuity_tlim:.3g})",
+                f"{j.continuity_status} ({format_number(j.continuity_tcf)}/{format_number(j.continuity_tlim)})",
                 j.load_set,
                 j.columns,
                 j.beams,
@@ -338,7 +339,7 @@ def _design_section(project: Project, results: Mapping[int, Any]) -> str:
                 c.sh,
                 c.z_rbs,
                 c.mpr,
-                f"{c.protected_from:g} to {c.protected_to:g} "
+                f"{format_number(c.protected_from)} to {format_number(c.protected_to)} "
                 f"({'clear' if c.zone_clear else 'node inside'})",
                 f"{c.flexure_ratio:.3f}" if c.flexure_status else "-",
                 c.flexure_status or "-",
@@ -671,8 +672,8 @@ def _design_section(project: Project, results: Mapping[int, Any]) -> str:
         ]
     if drift_rows:
         out.append(
-            f"<h3>Storey drift — limit {settings.drift_limit:g}, "
-            f"amplification {settings.drift_amplification:g}</h3>"
+            f"<h3>Storey drift — limit {format_number(settings.drift_limit)}, "
+            f"amplification {format_number(settings.drift_amplification)}</h3>"
         )
         out.append(_table(["Load set", "Storey", "Drift ratio", "Ratio to limit"], drift_rows))
     out.append(_footings_section(project, results, settings))
@@ -697,8 +698,8 @@ def _footings_section(project: Project, results: Mapping[int, Any], settings: An
         [
             r.label,
             ", ".join(map(str, r.node_ids)),
-            f"{r.plan[2]:.4g} × {r.plan[3]:.4g}",
-            f"{r.q_max:.4g}" if r.pressure is not None else "-",
+            f"{format_number(r.plan[2])} × {format_number(r.plan[3])}",
+            f"{format_number(r.q_max)}" if r.pressure is not None else "-",
             ratio_text(r.ratio) if r.governing else "-",
             r.status,
             r.governing,
@@ -752,7 +753,9 @@ def _results_section(results: Any, project: Project) -> str:
         combined, *rest = response_spectrum_tables(results, project)
         tables += [_peaks(combined, "Peak combined displacements"), rest[-1]]
     elif isinstance(results, TransientResults):
-        out.append(f"<p>Transient: {_e(results.steps_summary())}, dt = {results.dt:g} s.</p>")
+        out.append(
+            f"<p>Transient: {_e(results.steps_summary())}, dt = {format_number(results.dt)} s.</p>"
+        )
     else:
         out.append(f"<p>{_e(type(results).__name__)} is not part of the report.</p>")
     for extra in (storey_table(results, project), section_cut_table(results, project)):

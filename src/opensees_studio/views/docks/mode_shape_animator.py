@@ -16,6 +16,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from opensees_studio.core.number_format import format_number
 from opensees_studio.views.float_field import FloatField
 
 
@@ -66,7 +67,7 @@ class ModeShapeAnimator(QWidget):
             if self._labels is not None and i < len(self._labels):
                 text = self._labels[i]
             else:
-                text = f"Mode {i + 1}  —  f = {f:.4g} Hz"
+                text = f"Mode {i + 1}  —  f = {format_number(f)} Hz"
             self._mode_combo.addItem(text, userData=i)
         self._mode_combo.currentIndexChanged.connect(self._emit_static_frame)
         form.addRow("Mode:", self._mode_combo)

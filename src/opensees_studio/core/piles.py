@@ -34,6 +34,7 @@ from typing import Any, Literal
 from opensees_studio.core.geometry.elements import ZeroLengthElement
 from opensees_studio.core.geometry.node import Node
 from opensees_studio.core.materials.library import PySimple1, QzSimple1, TzSimple1
+from opensees_studio.core.number_format import format_number
 
 SoilKind = Literal["clay", "sand"]
 
@@ -213,10 +214,10 @@ def pile_springs(
             )
             friction = 0.8 * sigma_eff * math.tan(math.radians(layer.phi - 5.0))
             tz_type = 2
-        py = py.model_copy(update={"name": f"p-y z={z:.3g}"})
+        py = py.model_copy(update={"name": f"p-y z={format_number(z)}"})
         tz = TzSimple1(
             id=material_id + 1,
-            name=f"t-z z={z:.3g}",
+            name=f"t-z z={format_number(z)}",
             soilType=tz_type,
             tult=max(friction * perimeter * tributary, 1e-12),
             z50=0.0025 * spec.diameter,

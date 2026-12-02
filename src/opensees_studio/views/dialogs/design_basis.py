@@ -62,6 +62,7 @@ from opensees_studio.core.design.steel_grades import (
     grade_stresses,
 )
 from opensees_studio.core.help import TOPIC_PROPERTY
+from opensees_studio.core.number_format import format_number
 from opensees_studio.core.units import labels_for
 from opensees_studio.views.float_field import FloatField
 from opensees_studio.views.i18n import tr
@@ -201,7 +202,7 @@ class DesignBasisDialog(FittedDialog):
                 text = "project"
             else:
                 fy, fu = grade_stresses(key, family, units)
-                text = f"{fy:.4g} / {fu:.4g}"
+                text = f"{format_number(fy)} / {format_number(fu)}"
             self._grades.setItem(row, 2, QTableWidgetItem(text))
 
     def settings(self) -> DesignSettings:
@@ -392,8 +393,8 @@ class DirectAnalysisDialog(FittedDialog):
                 (
                     row.combination,
                     row.storey,
-                    f"{row.first:.6g}",
-                    f"{row.second:.6g}",
+                    f"{format_number(row.first)}",
+                    f"{format_number(row.second)}",
                     "-" if ratio is None else f"{ratio:.3f}",
                 )
             ):

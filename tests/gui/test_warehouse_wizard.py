@@ -12,6 +12,8 @@ import dataclasses
 
 import pytest
 
+from opensees_studio.core.number_format import format_number
+
 pytest.importorskip("PySide6")
 pytest.importorskip("pyvistaqt")
 
@@ -458,7 +460,7 @@ def test_the_eurocode_brings_its_wind_snow_and_earthquake(qtbot) -> None:  # typ
         method="en1998", a0=0.15, soil="C", importance_class="II", reduction=1.5
     )
     assert [wizard._seismic_soil.itemData(i) for i in range(5)] == ["A", "B", "C", "D", "E"]
-    assert "c = 0.2875" in wizard._seismic_summary.text()  # 2.5 x 0.15 x 1.15 / 1.5
+    assert "c = 0.287" in wizard._seismic_summary.text()  # 2.5 x 0.15 x 1.15 / 1.5
     assert not wizard._seismic_sds.isEnabled() and not wizard._seismic_regularity.isEnabled()
 
     wizard._snow_on.setChecked(True)
@@ -577,7 +579,10 @@ def test_each_earthquake_direction_has_its_reduction_factor_and_period(qtbot) ->
     cx, cy = (seismic_coefficient(seismic, d)[0] for d in ("X", "Y"))
     assert cx > cy
     text = wizard._seismic_summary.text()
-    assert f"Along X: <b>c = {cx:.4g}</b>" in text and f"Along Y: <b>c = {cy:.4g}</b>" in text
+    assert (
+        f"Along X: <b>c = {format_number(cx)}</b>" in text
+        and f"Along Y: <b>c = {format_number(cy)}</b>" in text
+    )
 
     axes.period_method.setCurrentIndex(axes.period_method.findData("period"))
     # RNC-07 has no empirical period: the page asks for one.
@@ -649,7 +654,7 @@ def test_the_ash_and_snow_page_follows_the_code_and_reaches_the_loads(qtbot) -> 
     assert chosen() == WarehouseSnow(method="ash", ground=round(20.0 * KGF, 4))
     assert wizard._snow_ground.isEnabled() and not wizard._snow_ce.isEnabled()
     assert not wizard._snow_unbalanced.isEnabled() and not wizard._snow_slippery.isEnabled()
-    assert wizard._snow_summary.text().startswith("Load case ASH: <b>196.1 ")
+    assert wizard._snow_summary.text().startswith("Load case ASH: <b>196.133 ")
     wizard._code.setCurrentIndex(wizard._code.findData("nscm"))
     assert wizard._snow_method.currentData() == "ash"
 

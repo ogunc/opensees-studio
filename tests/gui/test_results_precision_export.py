@@ -13,7 +13,7 @@ from PySide6.QtCore import Qt
 
 from opensees_studio.core import Node, Project
 from opensees_studio.services.results import PushoverResults, StaticResults, TransientResults
-from opensees_studio.views.docks.results_panel import DEFAULT_DIGITS, ResultsPanel
+from opensees_studio.views.docks.results_panel import DEFAULT_DECIMALS, ResultsPanel
 
 THIRD = 1.0 / 3.0
 
@@ -48,19 +48,19 @@ def _cell(panel: ResultsPanel, row: int, column: int, role: int = Qt.ItemDataRol
 
 
 @pytest.mark.gui
-def test_digits_change_the_display_only(qtbot, tmp_path: Path) -> None:  # type: ignore[no-untyped-def]
+def test_decimals_change_the_display_only(qtbot, tmp_path: Path) -> None:  # type: ignore[no-untyped-def]
     panel = _panel(qtbot)
     panel.show_results(_static(), _project())
-    assert panel.digits() == DEFAULT_DIGITS == 6
+    assert panel.decimals() == DEFAULT_DECIMALS == 3
     header = panel.current_model().headerData(3, Qt.Orientation.Horizontal)
     assert header == "R2 [rad]"
-    assert _cell(panel, 0, 1) == "0.333333"
+    assert _cell(panel, 0, 1) == "0.333"
+    assert _cell(panel, 0, 3) == "-2.032e-6"
     before = panel.export_current(tmp_path / "before.csv").read_bytes()
 
-    panel.set_digits(3)
-    assert _cell(panel, 0, 1) == "0.333"
-    assert _cell(panel, 0, 3) == "-2.03e-06"
-    panel.set_digits(15)
+    panel.set_decimals(6)
+    assert _cell(panel, 0, 1) == "0.333333"
+    panel.set_decimals(15)
     assert _cell(panel, 0, 1) == "0.333333333333333"
     assert _cell(panel, 0, 1, Qt.ItemDataRole.UserRole) == THIRD
     after = panel.export_current(tmp_path / "after.csv").read_bytes()
@@ -175,7 +175,7 @@ def test_response_spectrum_panel_has_reaction_and_force_tabs_exported_in_full(  
         "Modes",
     ]
     panel._tabs.setCurrentIndex(1)
-    panel.set_digits(3)
-    assert _cell(panel, 0, 1) == "1.23e+04"
+    panel.set_decimals(1)
+    assert _cell(panel, 0, 1) == "12345.7"
     exported = panel.export_current(tmp_path / "reactions.csv").read_text(encoding="utf-8")
     assert repr(reaction) in exported

@@ -16,6 +16,7 @@ from __future__ import annotations
 from collections.abc import Iterable, Sequence
 from typing import Any
 
+from opensees_studio.core.number_format import format_number
 from opensees_studio.core.units import UnitConverter
 
 #: Colours of the load patterns when every pattern is drawn, in project order.
@@ -78,7 +79,7 @@ def hex_to_rgb(color: str) -> tuple[float, float, float]:
 
 def _number(value: float) -> str:
     """Three significant figures, without a trailing ``.0``."""
-    text = f"{value:.3g}"
+    text = f"{format_number(value)}"
     return text[:-2] if text.endswith(".0") else text
 
 

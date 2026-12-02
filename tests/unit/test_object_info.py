@@ -90,8 +90,8 @@ def test_an_element_lists_every_load_with_its_value_and_place() -> None:
     location = _rows(info, "Location")
     assert location["Length"] == ["6 m"]
     assert location["Joint j"] == ["N2  (6, 0) m"]
-    assert location["Local x"] == ["(1.0000, 0.0000, 0.0000)"]
-    assert location["Local y"] == ["(0.0000, 0.0000, 1.0000)"]
+    assert location["Local x"] == ["(1, 0, 0)"]
+    assert location["Local y"] == ["(0, 0, 1)"]
     assignments = _rows(info, "Assignments")
     assert assignments["Section"] == ["1: W14X30"]
     assert assignments["Releases, end i"] == ["none"]

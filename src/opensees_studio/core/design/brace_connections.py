@@ -27,6 +27,7 @@ from typing import Any
 from opensees_studio.core.design.aisc341 import alpha_s
 from opensees_studio.core.design.aisc360 import Method
 from opensees_studio.core.design.calc import CalcStep, LimitStateCheck
+from opensees_studio.core.number_format import format_number
 
 #: AISC 360 J2.4: resistance factor and safety factor of a fillet weld in shear.
 FILLET_PHI = 0.75
@@ -175,7 +176,7 @@ def gusset_weld_check(
             CalcStep(
                 "Available shear per length",
                 f"{sides} x phi 0.60 Fexx 0.707 leg",
-                f"{sides} x {capacity / (2.0 if both_sides else 1.0):.6g}",
+                f"{sides} x {format_number(capacity / (2.0 if both_sides else 1.0))}",
                 capacity,
             ),
         ),

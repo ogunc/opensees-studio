@@ -13,6 +13,7 @@ from typing import ClassVar
 import numpy as np
 
 from opensees_studio.core import nscm
+from opensees_studio.core.number_format import format_number
 from opensees_studio.core.seismic_codes.asce7_16 import (
     ASCE_PERIOD_SYSTEMS,
     asce7_k,
@@ -66,8 +67,10 @@ class Nscm2021(SeismicCode):
         k = asce7_k(period)
         share = np.array([w * h**k for w, h in zip(weights, heights, strict=True)])
         forces = shear * share / share.sum()
-        capped = f" (T capped at Cu·Ta = {period:.4g} s)" if period < p.period else ""
-        return BaseShear(shear, forces, cs, f"Cs = {cs:.4g} by {why}{capped}; k = {k:.3g}.")
+        capped = f" (T capped at Cu·Ta = {format_number(period)} s)" if period < p.period else ""
+        return BaseShear(
+            shear, forces, cs, f"Cs = {format_number(cs)} by {why}{capped}; k = {format_number(k)}."
+        )
 
     def height_limit(self, p: ElfParameters) -> tuple[float, str] | None:
         if p.a0 <= 0.0:
