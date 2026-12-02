@@ -141,40 +141,33 @@ def element_force_curves(
     return tuple(series)
 
 
-def element_deformation_curves(
+def _deformation(
     project: Project,
     results: StaticResults,
     element_id: int,
-    *,
-    step: int = -1,
-    samples: int = _DEFORMATION_SAMPLES,
-    stations: bool = True,
-) -> tuple[
-    tuple[np.ndarray, np.ndarray] | None,
-    tuple[np.ndarray, np.ndarray] | None,
-    str,
-]:
-    """``(absolute, relative, note)`` deformation curves of one member.
+    step: int,
+    samples: int,
+    stations: bool,
+) -> (
+    str
+    | tuple[
+        MemberLayout, np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray, bool
+    ]
+):
+    """``(layout, xi, axial, chord_y, chord_z, relative_y, relative_z, integrated)``, or why not.
 
-    Both curves are ``(x, magnitude)`` in model length units. The note is empty
-    when the result carries the two nodes' displacements, and says why the
-    curves are missing otherwise.
-
-    For a linear-elastic section the relative curve integrates the member's
-    moment diagram with its ``EI``, so a uniform load gives the quartic elastic
-    curve rather than a cubic between the joints. A non-elastic section, or a
-    result without load stations, falls back to the Hermite interpolation of
-    the end translations and rotations.
+    The local axial displacement, the chord between the two ends and the
+    departure from it along local y and z, at ``samples`` points from end i.
     """
     element = _element(project, element_id)
     layout = _layout(project, element)
     if layout is None:
-        return None, None, "A zero-length member has no deformation diagram."
+        return "A zero-length member has no deformation diagram."
     if len(element.nodes) != 2:
-        return None, None, "Only a two-node line element has a deformation diagram."
+        return "Only a two-node line element has a deformation diagram."
     node_i, node_j = element.nodes
     if node_i not in results.node_disp or node_j not in results.node_disp:
-        return None, None, "This result carries no nodal displacements for the member."
+        return "This result carries no nodal displacements for the member."
 
     row_i = _row(results.node_disp[node_i], step)
     row_j = _row(results.node_disp[node_j], step)
@@ -233,6 +226,40 @@ def element_deformation_curves(
                 relative_z = values
                 integrated = True
 
+    return layout, xi, axial, chord_y, chord_z, relative_y, relative_z, integrated
+
+
+def element_deformation_curves(
+    project: Project,
+    results: StaticResults,
+    element_id: int,
+    *,
+    step: int = -1,
+    samples: int = _DEFORMATION_SAMPLES,
+    stations: bool = True,
+) -> tuple[
+    tuple[np.ndarray, np.ndarray] | None,
+    tuple[np.ndarray, np.ndarray] | None,
+    str,
+]:
+    """``(absolute, relative, note)`` deformation curves of one member.
+
+    Both curves are ``(x, magnitude)`` in model length units. The note is empty
+    when the result carries the two nodes' displacements, and says why the
+    curves are missing otherwise.
+
+    For a linear-elastic section the relative curve integrates the member's
+    moment diagram with its ``EI``, so a uniform load gives the quartic elastic
+    curve rather than a cubic between the joints. A non-elastic section, or a
+    result without load stations, falls back to the Hermite interpolation of
+    the end translations and rotations.
+    """
+    found = _deformation(project, results, element_id, step, samples, stations)
+    if isinstance(found, str):
+        return None, None, found
+    layout, xi, axial, chord_y, chord_z, relative_y, relative_z, integrated = found
+    x_axis, y_axis, z_axis = layout.x, layout.y, layout.z
+    length = layout.length
     displacement = (
         axial[:, None] * x_axis
         + (chord_y + relative_y)[:, None] * y_axis
@@ -254,6 +281,30 @@ def element_deformation_curves(
             "elastic EI, or the result has no element moments to integrate)."
         )
     return (x, absolute), (x, relative), note
+
+
+def element_displacement_field(
+    project: Project,
+    results: StaticResults,
+    element_id: int,
+    *,
+    samples: int = 11,
+) -> tuple[np.ndarray, np.ndarray] | None:
+    """``(x, u)``: the global displacement vector ``u`` (samples × 3) along one member.
+
+    The same curve as the deformation diagram (the elastic curve integrated from
+    the moments where it can be); None when the member has none.
+    """
+    found = _deformation(project, results, element_id, -1, samples, True)
+    if isinstance(found, str):
+        return None
+    layout, xi, axial, chord_y, chord_z, relative_y, relative_z, _integrated = found
+    displacement = (
+        axial[:, None] * layout.x
+        + (chord_y + relative_y)[:, None] * layout.y
+        + (chord_z + relative_z)[:, None] * layout.z
+    )
+    return xi * layout.length, displacement
 
 
 def element_applied_loads(

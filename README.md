@@ -540,7 +540,10 @@ script or Jupyter notebook — the GUI is one frontend, not the only one.
   splices** (F2.6d) and the **AISC 360 Chapter J connection checks** (J2–J10).
   Assign → Frame → Local Axes rotates a 3D member's section about its axis;
   IFC export and import preserve it. Design → Display Steel Ratios paints every
-  member by its ratio; Design →
+  member by its ratio; Design → Auto Select Sections replaces the members that
+  fail with the lightest shape of an auto select list that passes the check and
+  the deflection limits (RNC-07 Arto. 7, NSCM, IBC Table 1604.3), members sharing a
+  section changing together, applied in one undo step; Design →
   Generate Notional Loads writes the AISC 360 C2-1 `0.002 α Yi` pattern
   (α = 1.0 LRFD, 1.6 ASD); Design → Storey Drift Check compares amplified
   storey drifts with ASCE 7, NCh433, Eurocode 8, RNC-07 or NSCM Managua. The report and the

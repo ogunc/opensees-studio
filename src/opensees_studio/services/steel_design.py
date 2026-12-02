@@ -38,7 +38,7 @@ from __future__ import annotations
 
 import itertools
 import math
-from collections.abc import Collection, Mapping
+from collections.abc import Callable, Collection, Mapping
 from dataclasses import dataclass, field, replace
 from functools import lru_cache
 from types import SimpleNamespace
@@ -576,6 +576,10 @@ def default_fu(units: Any) -> float:
 
 
 # ──────────────────────────── the check ────────────────────────────
+class CheckCancelledError(Exception):
+    """Raised by a ``progress`` callback to stop the check (the user pressed Cancel)."""
+
+
 @dataclass
 class MemberResult:
     """The governing outcome of one member over every load set."""
@@ -1294,6 +1298,7 @@ def steel_frame_check(
     *,
     only: Collection[int] | None = None,
     station_fields: Mapping[int, Field] | None = None,
+    progress: Callable[[int, int], None] | None = None,
 ) -> DesignReport:
     """Check every frame member against AISC 360-16 over the chosen load sets.
 
@@ -1301,7 +1306,8 @@ def steel_frame_check(
     ``only`` restricts the check to those element ids and leaves the joints,
     connections, gussets and splices out (the auto select tries candidates so).
     ``station_fields`` are the fields already read from ``results`` (by case id), for
-    a caller that checks the same results many times.
+    a caller that checks the same results many times. ``progress(done, total)``
+    is called after each member; it may raise :exc:`CheckCancelledError` to stop.
 
     ``results`` maps case id to the static or response spectrum results of the
     project as it is now (the window's case results cache).
@@ -1416,11 +1422,14 @@ def steel_frame_check(
 
     sections = {s.id: s for s in project.sections}
     cold_formed_checked = False
-    for element in project.elements:
-        if not isinstance(element, FRAME_ELEMENT_CLASSES):
-            continue
-        if only is not None and element.id not in only:
-            continue
+    checked = [
+        e
+        for e in project.elements
+        if isinstance(e, FRAME_ELEMENT_CLASSES) and (only is None or e.id in only)
+    ]
+    for done, element in enumerate(checked):
+        if progress is not None:
+            progress(done, len(checked))
         result = MemberResult(element_id=element.id)
         report.members.append(result)
         overrides = settings.member(element.id)

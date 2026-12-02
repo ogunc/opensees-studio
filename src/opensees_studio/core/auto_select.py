@@ -113,6 +113,10 @@ class SectionChange:
     proposed: str | None = None
     """The lightest shape of the list that passes; None when none does."""
     proposed_ratio: float = 0.0
+    current_deflection: float = 0.0
+    """Worst deflection over its allowable (0 without deflection limits)."""
+    proposed_deflection: float = 0.0
+    """The same, estimated for the proposed shape from the inertias."""
     current_weight: float = 0.0
     """lb/ft of the current section (0 when it is not an AISC shape)."""
     proposed_weight: float = 0.0

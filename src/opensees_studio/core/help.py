@@ -289,6 +289,7 @@ ACTION_TOPICS: dict[str, str] = {
     "_act_influence_line": "display.influence_line",
     "_act_drift_check": "design.drift_check",
     "_act_steel_ratios": "design.steel_ratios",
+    "_act_auto_select": "design.auto_select",
     "_act_export_script": "file.export_script",
     "_act_export_ifc": "file.export_ifc",
     "_act_import_ifc": "file.import_ifc",

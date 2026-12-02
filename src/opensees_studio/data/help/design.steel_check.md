@@ -13,6 +13,10 @@ square HSS**, **round HSS** and **pipes**. The section's **name** says which sha
 (sections from Define → Section Library are named that way); type another shape
 in the overrides to check a member with it.
 
+While the members are checked a progress bar counts them; **Cancel** stops the
+check and keeps the table as it was. Display Steel Ratios and the calculation
+memory show the same bar.
+
 # What is checked
 - **Tension** D2-1 yielding of the gross section and, when you give a net area,
   D2-2 rupture of the effective net section `Ae = U An`.

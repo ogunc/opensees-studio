@@ -16,7 +16,7 @@ from __future__ import annotations
 
 import hashlib
 from collections import OrderedDict
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from typing import Any
 
 from opensees_studio.core.design.settings import DesignSettings
@@ -41,14 +41,19 @@ def steel_frame_report(
     project: Any,
     results: Mapping[int, Any],
     settings: DesignSettings | None = None,
+    *,
+    progress: Callable[[int, int], None] | None = None,
 ) -> DesignReport:
-    """:func:`~opensees_studio.services.steel_design.steel_frame_check`, kept for the next ask."""
+    """:func:`~opensees_studio.services.steel_design.steel_frame_check`, kept for the next ask.
+
+    ``progress`` is passed to the check (not called when the report is kept).
+    """
     key = _key(project, results, settings)
     found = _reports.get(key)
     if found is not None:
         _reports.move_to_end(key)
         return found[0]
-    report = steel_frame_check(project, results, settings)
+    report = steel_frame_check(project, results, settings, progress=progress)
     _reports[key] = (report, tuple(results.values()))
     while len(_reports) > KEPT:
         _reports.popitem(last=False)

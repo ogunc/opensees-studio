@@ -31,11 +31,14 @@ from opensees_studio.core.auto_select import (
     apply_changes,
     candidates,
     floors_after,
+    section_for,
     selection_groups,
     shape_weight,
 )
 from opensees_studio.core.design.settings import DesignSettings
+from opensees_studio.core.number_format import format_number
 from opensees_studio.core.sections import ElasticSection
+from opensees_studio.services.deflection_check import deflection_check
 from opensees_studio.services.results import ResponseSpectrumResults, StaticResults
 from opensees_studio.services.steel_design import (
     spectrum_field,
@@ -95,6 +98,7 @@ def propose(
     target: float | None = None,
     optimize_all: bool = False,
     floors: Mapping[int, float] | None = None,
+    progress: Callable[[int, int], None] | None = None,
 ) -> AutoSelectProposal:
     """The lightest shape of its list each group passes with, under ``results``.
 
@@ -102,6 +106,12 @@ def propose(
     when None). Only the groups over it are looked at, unless ``optimize_all``,
     which also offers a lighter shape to the groups that pass. ``floors`` holds
     the lightest weight (lb/ft) each element may take, see ``floors_after``.
+
+    With deflection limits in ``settings`` a shape must also keep every member
+    of the group within them (``services.deflection_check``; another shape's
+    deflection is estimated from the inertias, the next solve gives it exactly).
+    ``progress(done, total)`` is called after each check; it may raise
+    ``steel_design.CheckCancelledError`` to stop.
     """
     limit = settings.ratio_limit if target is None else target
     floors = floors or {}
@@ -115,6 +125,23 @@ def propose(
     fields = _station_fields(project, results)
     base = steel_frame_check(project, results, settings, only=every, station_fields=fields)
     proposal.notes.extend(base.notes)
+    deflections = deflection_check(project, results, settings)
+    proposal.notes.extend(deflections.notes)
+    deflected = deflections.by_element()
+
+    def deflection(key: GroupKey, shape: AISCShape | None) -> float:
+        """Worst deflection ratio of the group's members, with ``shape`` in place of its section."""
+        members = {deflected[e].member_id: deflected[e] for e in groups[key] if e in deflected}
+        if not members:
+            return 0.0
+        scale_y = scale_z = 1.0
+        old = sections[key.section_id]
+        if shape is not None and isinstance(old, ElasticSection):
+            new = section_for(project, old, shape, old.id)
+            scale_y = old.Iz / new.Iz
+            if old.Iy and new.Iy:
+                scale_z = old.Iy / new.Iy
+        return max(m.ratio(scale_y, scale_z) for m in members.values())
 
     pending: dict[GroupKey, list[AISCShape]] = {}
     for key, element_ids in groups.items():
@@ -140,7 +167,8 @@ def propose(
             change.notes.append("The current section was not checked; nothing proposed.")
             continue
         change.current_ratio = ratio
-        if ratio <= limit and not optimize_all:
+        change.current_deflection = deflection(key, None)
+        if ratio <= limit and change.current_deflection <= 1.0 and not optimize_all:
             continue
         lst = settings.auto_select_list(key.list_name)
         floor = max((floors.get(e, 0.0) for e in element_ids), default=0.0)
@@ -155,6 +183,7 @@ def propose(
     changes = {GroupKey(c.section_id, c.list_name): c for c in proposal.changes}
     best: dict[GroupKey, tuple[float, str]] = {}
     round_ = 0
+    total = max((len(shapes) for shapes in pending.values()), default=0)
     while pending:
         trials = [
             SectionChange(
@@ -175,22 +204,27 @@ def propose(
         for key in list(pending):
             shape = pending[key][round_]
             ratio = _group_ratio(report, changes[key].element_ids)
-            if ratio is not None and ratio < best.get(key, (float("inf"), ""))[0]:
-                best[key] = (ratio, shape.name)
-            if ratio is not None and ratio <= limit:
+            sag = deflection(key, shape)
+            worst = max(ratio, sag) if ratio is not None else None
+            if worst is not None and worst < best.get(key, (float("inf"), ""))[0]:
+                best[key] = (worst, shape.name)
+            if ratio is not None and ratio <= limit and sag <= 1.0:
                 change = changes[key]
                 change.proposed = shape.name
                 change.proposed_ratio = ratio
+                change.proposed_deflection = sag
                 change.proposed_weight = shape_weight(shape)
                 del pending[key]
             elif round_ + 1 >= len(pending[key]):
-                ratio_text, name = best.get(key, (float("nan"), "none"))
+                worst_ratio, name = best.get(key, (float("nan"), "none"))
                 changes[key].notes.append(
                     f"No shape of {key.list_name} passes; the best is {name} "
-                    f"(ratio {ratio_text:.3g})."
+                    f"(ratio {format_number(worst_ratio)})."
                 )
                 del pending[key]
         round_ += 1
+        if progress is not None:
+            progress(round_, total)
     return proposal
 
 

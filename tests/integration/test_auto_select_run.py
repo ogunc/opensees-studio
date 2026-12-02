@@ -145,3 +145,22 @@ def test_a_list_with_no_passing_shape_proposes_nothing_and_says_why() -> None:
     (change,) = propose(project, _solve(project), settings).changes
     assert change.proposed is None and not change.changes
     assert any("No shape of W passes" in note for note in change.notes)
+
+
+def test_the_check_reports_its_progress_and_stops_when_asked() -> None:
+    from opensees_studio.services.steel_design import CheckCancelledError
+
+    project, settings = _columns()
+    results = _solve(project)
+    seen: list[tuple[int, int]] = []
+    steel_frame_check(project, results, settings, progress=lambda d, t: seen.append((d, t)))
+    assert seen == [(0, 3), (1, 3), (2, 3)]
+
+    def cancel(done: int, _total: int) -> None:
+        if done == 1:
+            raise CheckCancelledError
+
+    with pytest.raises(CheckCancelledError):
+        steel_frame_check(project, results, settings, progress=cancel)
+    with pytest.raises(CheckCancelledError):
+        propose(project, results, settings, progress=lambda d, t: cancel(1, t))

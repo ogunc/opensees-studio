@@ -12,9 +12,11 @@ from PySide6.QtWidgets import QDialog, QFileDialog, QInputDialog, QMessageBox
 from opensees_studio import __version__
 from opensees_studio.services.design_cache import steel_frame_report
 from opensees_studio.services.opensees_script import case_label, export_script
-from opensees_studio.services.steel_design import DesignReport
+from opensees_studio.services.steel_design import CheckCancelledError, DesignReport
 from opensees_studio.views.controllers.shell import Shell
+from opensees_studio.views.design_progress import DesignProgress
 from opensees_studio.views.dialogs import CalculationMemoryDialog
+from opensees_studio.views.i18n import tr
 from opensees_studio.views.report_pdf import write_pdf
 
 #: First entry of the export dialog's case list: no analysis block in the script.
@@ -305,7 +307,13 @@ class ExportsController(QObject):
         if dialog.exec() != QDialog.DialogCode.Accepted:
             return
         results = self._results()
-        report = steel_frame_report(project, results, project.design)
+        try:
+            with DesignProgress(
+                self._window, tr("Calculation memory"), tr("Checking members")
+            ) as bar:
+                report = steel_frame_report(project, results, project.design, progress=bar)
+        except CheckCancelledError:
+            return
         members = report.members
         chosen = dialog.member_filter()
         if chosen == "selected":

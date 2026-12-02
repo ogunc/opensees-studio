@@ -32,7 +32,7 @@ def test_the_window_owns_one_controller_and_every_design_command_points_at_it(qt
     qtbot.addWidget(window)
     assert isinstance(window.design, DesignController)
     assert window.design.parent() is window
-    assert len(DESIGN_ACTIONS) == 19
+    assert len(DESIGN_ACTIONS) == 20
     for spec in DESIGN_ACTIONS:
         # The names the ribbon, the icons and the help table use still find them.
         assert getattr(window, spec.attribute) is window.action(spec.id), spec.id

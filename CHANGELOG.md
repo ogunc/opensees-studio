@@ -11,16 +11,23 @@ refused instead of silently downgraded).
 
 ### Added
 
-- **Auto select lists for the steel design (scripting, first step).** A project's
-  design settings can hold named lists of AISC shapes
-  (`DesignSettings.auto_select_lists`), and a member names the list its section
-  is chosen from (`SteelMemberDesign.auto_select`). `services.auto_select.propose`
-  gives, for each group of members that share a section and a list, the lightest
-  shape of the list that every one of them passes with under the current forces;
-  `auto_design` solves again after each change and proposes again until no
-  section changes (a member only goes up within a run). Only the strength ratio
-  is the criterion: deflections and drift are not. The window to review and apply
-  the proposal comes next; a project that uses none of this saves byte-identical.
+- **Design → Auto Select Sections.** Replaces the steel members that fail with
+  the lightest shape of an *auto select list* that passes, as SAP2000 does. The
+  window defines the lists (AISC shapes by family, tried lightest first), which
+  list each section's members are chosen from (members that share a section and
+  a list change together, so the model keeps as few sections), and
+  **deflection limits** by code: RNC-07 Arto. 7 (span/240 + 0.5 cm, span/480 +
+  0.3 cm with fragile non-structural elements, doubled for cantilevers), NSCM
+  (span/240) and IBC Table 1604.3. **Propose Sections** shows, per section, the current ratio and
+  deflection, the proposed shape with its ratio, deflection and change in
+  weight, behind a progress bar with Cancel; **Apply** adds and assigns the
+  ticked sections in one undo step and runs every case again so the next
+  proposal sees the new forces. Scripts get the same through
+  `services.auto_select.propose` and `auto_design`, which solves again until no
+  section changes. A project that uses none of this saves byte-identical.
+- **A progress bar with Cancel while the steel members are checked** (Steel
+  Frame Check, Display Steel Ratios, the calculation memory and the auto select
+  proposal).
 - **A Report tab for the calculation report.** The ribbon has a **Report** tab
   (and the menu bar a Report menu) with Report Settings, Preview Report, Export
   Report and Calculation Memory. Report Settings is one window with a tab per

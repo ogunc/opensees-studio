@@ -347,7 +347,10 @@ RIBBON_LAYOUT: tuple[tuple[str, str, tuple[tuple[str, tuple[str, ...]], ...]], .
                     "_act_built_up",
                 ),
             ),
-            ("Steel Check", ("*_act_steel_check", "_act_steel_ratios", "_act_drift_check")),
+            (
+                "Steel Check",
+                ("*_act_steel_check", "_act_steel_ratios", "_act_auto_select", "_act_drift_check"),
+            ),
             (
                 "Connections",
                 (

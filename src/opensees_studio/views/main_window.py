@@ -399,6 +399,7 @@ class MainWindow(QMainWindow):
             show_ratios=lambda report, settings, concrete=False: self.display.design_ratios(
                 report, settings, concrete=concrete
             ),
+            run_all=lambda: self.action("analyze.run_all").trigger(),
         )
         #: The Model Explorer's right-click menu and double-click.
         self.explorer = ExplorerController(
@@ -1007,13 +1008,8 @@ class MainWindow(QMainWindow):
             [self.action("design.member_classification"), self.action("design.built_up")]
         )
         m_design.addSeparator()
-        m_design.addActions(
-            [
-                self.action("design.steel_check"),
-                self.action("design.steel_ratios"),
-                self.action("design.drift_check"),
-            ]
-        )
+        steel = ("steel_check", "steel_ratios", "auto_select", "drift_check")
+        m_design.addActions([self.action(f"design.{name}") for name in steel])
         m_design.addSeparator()
         m_connections = m_design.addMenu("Steel &Connections")
         m_connections.addActions(
