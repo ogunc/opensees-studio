@@ -38,7 +38,7 @@ from __future__ import annotations
 
 import itertools
 import math
-from collections.abc import Mapping
+from collections.abc import Collection, Mapping
 from dataclasses import dataclass, field, replace
 from functools import lru_cache
 from types import SimpleNamespace
@@ -1320,10 +1320,17 @@ def steel_frame_check(
     project: Any,
     results: Mapping[int, Any],
     settings: DesignSettings | None = None,
+    *,
+    only: Collection[int] | None = None,
+    station_fields: Mapping[int, Field] | None = None,
 ) -> DesignReport:
     """Check every frame member against AISC 360-16 over the chosen load sets.
 
     A member with a cold-formed section is checked against AISI S100-16.
+    ``only`` restricts the check to those element ids and leaves the joints,
+    connections, gussets and splices out (the auto select tries candidates so).
+    ``station_fields`` are the fields already read from ``results`` (by case id), for
+    a caller that checks the same results many times.
 
     ``results`` maps case id to the static or response spectrum results of the
     project as it is now (the window's case results cache).
@@ -1348,6 +1355,7 @@ def steel_frame_check(
     )
 
     # Station fields of every case a load set needs, read once.
+    given = station_fields or {}
     fields: dict[int, Field] = {}
     alternatives: list[tuple[str, Alternative]] = []
     for load_set in settings.load_sets or default_load_sets(project):
@@ -1366,7 +1374,9 @@ def steel_frame_check(
             report.notes.append(f"{label} not checked: run {names} first.")
             continue
         for cid in needed:
-            if cid not in fields:
+            if cid in given:
+                fields[cid] = given[cid]
+            elif cid not in fields:
                 found = results[cid]
                 fields[cid] = (
                     spectrum_field(project, found)
@@ -1436,6 +1446,8 @@ def steel_frame_check(
     cold_formed_checked = False
     for element in project.elements:
         if not isinstance(element, FRAME_ELEMENT_CLASSES):
+            continue
+        if only is not None and element.id not in only:
             continue
         result = MemberResult(element_id=element.id)
         report.members.append(result)
@@ -1823,6 +1835,8 @@ def steel_frame_check(
             "flange is set in the member overrides (the R factor of I6.2.1 then covers "
             "uplift, within its limits); web crippling is not checked."
         )
+    if only is not None:
+        return report
     if settings.seismic_system == "SMF":
         report.joints = _strong_column_weak_beam(
             project,

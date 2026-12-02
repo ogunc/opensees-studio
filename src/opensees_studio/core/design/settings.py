@@ -114,6 +114,7 @@ class SteelMemberDesign(BaseModel):
         "grade",
         "role",
         "sheeted_flange",
+        "auto_select",
     )
 
     element_id: PositiveInt
@@ -170,6 +171,25 @@ class SteelMemberDesign(BaseModel):
             "about its major axis (z in a 3D model). The sheeting braces that flange when "
             "it is in compression; None = no sheeting."
         ),
+    )
+    auto_select: str | None = Field(
+        default=None,
+        description=(
+            "Name of the auto select list (DesignSettings.auto_select_lists) the member's "
+            "section is chosen from when the design proposes sections; None = keep it."
+        ),
+    )
+
+
+class AutoSelectList(BaseModel):
+    """A named list of AISC shapes a member's section may be chosen from (Design → Auto Select)."""
+
+    model_config = ConfigDict(extra="forbid", validate_assignment=True)
+
+    name: str = Field(min_length=1)
+    shapes: list[str] = Field(
+        default_factory=list,
+        description="AISC v16 shape names; the design tries them from the lightest up.",
     )
 
 
@@ -228,6 +248,7 @@ class DesignSettings(BaseModel):
         "combined_footings",
         "footing_service_sets",
         "footing_strength_sets",
+        "auto_select_lists",
     )
 
     code: Literal["AISC 360-16"] = "AISC 360-16"
@@ -333,6 +354,22 @@ class DesignSettings(BaseModel):
             "empty = the steel check's load sets without the service ones."
         ),
     )
+
+    auto_select_lists: list[AutoSelectList] = Field(
+        default_factory=list,
+        description=(
+            "Lists of candidate shapes (Design → Auto Select Lists); a member names one in "
+            "SteelMemberDesign.auto_select."
+        ),
+    )
+
+    def auto_select_list(self, name: str) -> AutoSelectList | None:
+        """The list called ``name`` (case-blind), None when there is none."""
+        wanted = name.strip().upper()
+        for found in self.auto_select_lists:
+            if found.name.strip().upper() == wanted:
+                return found
+        return None
 
     def built_up_by_name(self) -> dict[str, BuiltUpShape]:
         """Built-up shapes by upper-case name (names are matched case-blind)."""

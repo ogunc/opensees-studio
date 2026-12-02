@@ -11,6 +11,16 @@ refused instead of silently downgraded).
 
 ### Added
 
+- **Auto select lists for the steel design (scripting, first step).** A project's
+  design settings can hold named lists of AISC shapes
+  (`DesignSettings.auto_select_lists`), and a member names the list its section
+  is chosen from (`SteelMemberDesign.auto_select`). `services.auto_select.propose`
+  gives, for each group of members that share a section and a list, the lightest
+  shape of the list that every one of them passes with under the current forces;
+  `auto_design` solves again after each change and proposes again until no
+  section changes (a member only goes up within a run). Only the strength ratio
+  is the criterion: deflections and drift are not. The window to review and apply
+  the proposal comes next; a project that uses none of this saves byte-identical.
 - **A Report tab for the calculation report.** The ribbon has a **Report** tab
   (and the menu bar a Report menu) with Report Settings, Preview Report, Export
   Report and Calculation Memory. Report Settings is one window with a tab per
