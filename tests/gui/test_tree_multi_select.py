@@ -80,8 +80,9 @@ def test_the_explorer_alone_lists_the_project_and_reports_what_is_picked(qtbot) 
     explorer.refresh(project)
     nodes, elements = explorer.categories["Nodes"], explorer.categories["Elements"]
     assert nodes.text(0) == "Nodes (2)" and elements.text(0) == "Elements (1)"
-    assert nodes.child(1).text(0) == "#2  top"
-    assert elements.child(0).text(0).startswith("#7  [")
+    assert nodes.child(0).text(0) == "N1"
+    assert nodes.child(1).text(0) == "top  #2"
+    assert elements.child(0).text(0) == "B7  [ElasticBeamColumn]"
 
     nodes.child(0).setSelected(True)
     elements.child(0).setSelected(True)

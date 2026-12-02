@@ -78,9 +78,16 @@ class AnalysisController(QObject):
         self.stability_box: QMessageBox | None = None
 
     def case_manager(self) -> None:
+        self.edit_case(None)
+
+    def edit_case(self, case_id: int | None) -> None:
+        """Analyze → Cases, open on ``case_id`` (the Model Explorer's Edit)."""
         if self._vm.project is None:
             self._new_project()
-        AnalysisCaseManagerDialog(self._vm, self._window).exec()
+        dialog = AnalysisCaseManagerDialog(self._vm, self._window)
+        if case_id is not None:
+            dialog.select_by_id(case_id)
+        dialog.exec()
 
     def check_model(self) -> None:
         """Analyze → Check Model: loose nodes, unconnected elements, mechanisms."""

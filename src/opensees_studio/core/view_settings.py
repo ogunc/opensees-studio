@@ -49,6 +49,8 @@ class ViewSettings(BaseModel):
     show_masses: bool = False
     show_node_labels: bool = False
     show_element_labels: bool = False
+    #: The section beside each frame member and shell (its name, ``core.labels``).
+    show_section_labels: bool = False
     show_extruded: bool = False
     #: The masonry walls (``Project.masonry_walls``) and their names.
     show_walls: bool = True
@@ -108,6 +110,7 @@ class ViewSettings(BaseModel):
     serialize_without_defaults = omit_when_default(
         "show_walls",
         "show_wall_labels",
+        "show_section_labels",
         "color_by",
         "load_pattern_id",
         "show_joint_loads",

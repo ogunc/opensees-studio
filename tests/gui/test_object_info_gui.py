@@ -69,7 +69,7 @@ def test_the_dialog_shows_the_three_tabs(qtbot) -> None:  # type: ignore[no-unty
     assert dlg.tab_titles() == ["Location", "Assignments", "Loads"]
     assert ("Section", "1: W14X30") in dlg.rows(1)
     assert dlg.rows(2) == [("DEAD", "Uniform, local: wy -10 kN/m")]
-    assert dlg.windowTitle().endswith("ElasticBeamColumn 1")
+    assert dlg.windowTitle().endswith("B1 (ElasticBeamColumn)")
 
 
 def test_a_right_click_offers_the_object_under_the_pointer_first(window, monkeypatch) -> None:  # type: ignore[no-untyped-def]

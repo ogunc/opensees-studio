@@ -82,6 +82,7 @@ from opensees_studio.views.controllers.building import BuildingController
 from opensees_studio.views.controllers.design import DesignController
 from opensees_studio.views.controllers.display import DisplayController
 from opensees_studio.views.controllers.drawing import DrawingController
+from opensees_studio.views.controllers.explorer import ExplorerController
 from opensees_studio.views.controllers.exports import ExportsController
 from opensees_studio.views.controllers.files import FilesController
 from opensees_studio.views.controllers.generators import GeneratorsController
@@ -398,6 +399,17 @@ class MainWindow(QMainWindow):
                 report, settings, concrete=concrete
             ),
         )
+        #: The Model Explorer's right-click menu and double-click.
+        self.explorer = ExplorerController(
+            shell,
+            edit={
+                "Materials": self.library.edit_material,
+                "Sections": self.library.edit_section,
+                "Analyses": self.analysis.edit_case,
+            },
+            action=lambda action_id: self.action(action_id),
+            apply_view=lambda **changes: self.visibility.apply(**changes),
+        )
 
         self._build_docks()
         self._log(f"OpenSees Studio {__version__} started.")
@@ -474,6 +486,8 @@ class MainWindow(QMainWindow):
         self._tree.picked.connect(
             lambda nodes, elements: self._canvas.selection.set_selection(nodes, elements)
         )
+        self._tree.menu_requested.connect(self.explorer.open_menu)
+        self._tree.edit_requested.connect(self.explorer.edit)
         tree_dock = QDockWidget("Model Explorer", self)
         tree_dock.setObjectName("modelExplorerDock")
         tree_dock.setWidget(self._tree)
@@ -724,6 +738,7 @@ class MainWindow(QMainWindow):
         # Labels are off by default, matching ViewSettings.
         self._act_vis_node_labels = QAction("Node Labels", self, checkable=True)
         self._act_vis_element_labels = QAction("Element Labels", self, checkable=True)
+        self._act_vis_section_labels = QAction("Section Labels", self, checkable=True)
         self._act_vis_extruded = QAction("Extruded Sections", self, checkable=True)
         self._act_vis_walls = QAction("Masonry Walls", self, checkable=True, checked=True)
         self._act_vis_wall_labels = QAction("Wall Labels", self, checkable=True, checked=True)
@@ -1077,6 +1092,7 @@ class MainWindow(QMainWindow):
                 self._act_show_local_axes,
                 self._act_vis_node_labels,
                 self._act_vis_element_labels,
+                self._act_vis_section_labels,
                 self._act_vis_extruded,
                 self._act_vis_walls,
                 self._act_vis_wall_labels,
@@ -1641,6 +1657,7 @@ class MainWindow(QMainWindow):
                 "show_local_axes": [self._act_show_local_axes],
                 "show_node_labels": [self._act_vis_node_labels],
                 "show_element_labels": [self._act_vis_element_labels],
+                "show_section_labels": [self._act_vis_section_labels],
                 "show_extruded": [self._act_vis_extruded, self._act_show_extruded],
                 "show_walls": [self._act_vis_walls],
                 "show_wall_labels": [self._act_vis_wall_labels],

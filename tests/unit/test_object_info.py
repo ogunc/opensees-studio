@@ -70,10 +70,10 @@ def _rows(info, title: str) -> dict[str, list[str]]:  # type: ignore[no-untyped-
 def test_a_joint_says_where_it_is_what_restrains_it_and_what_loads_it() -> None:
     support = node_info(_project(), 1)
     assert support is not None
-    assert support.title == "Joint 1"
+    assert support.title == "Joint A"
     assert [t.title for t in support.tabs] == ["Location", "Assignments", "Loads"]
     assert _rows(support, "Location")["Coordinates"] == ["(0, 0) m"]
-    assert _rows(support, "Location")["Connected elements"] == ["1 (ElasticBeamColumn)"]
+    assert _rows(support, "Location")["Connected elements"] == ["Beam (ElasticBeamColumn)"]
     assert _rows(support, "Assignments")["Restraints"] == ["Ux, Uz"]
     assert _rows(support, "Loads") == {"Loads": ["none"]}
 
@@ -86,10 +86,10 @@ def test_a_joint_says_where_it_is_what_restrains_it_and_what_loads_it() -> None:
 def test_an_element_lists_every_load_with_its_value_and_place() -> None:
     info = element_info(_project(), 1)
     assert info is not None
-    assert info.title == "ElasticBeamColumn 1"
+    assert info.title == "Beam (ElasticBeamColumn)"
     location = _rows(info, "Location")
     assert location["Length"] == ["6 m"]
-    assert location["Joint j"] == ["2  (6, 0) m"]
+    assert location["Joint j"] == ["N2  (6, 0) m"]
     assert location["Local x"] == ["(1.0000, 0.0000, 0.0000)"]
     assert location["Local y"] == ["(0.0000, 0.0000, 1.0000)"]
     assignments = _rows(info, "Assignments")

@@ -379,6 +379,10 @@ These are non-obvious things that are easy to break if you don't know:
   within Table B4.1-1 (`aisi_s100.dsm_limits`); outside it compression,
   flexure and shear take those of A1.2 (c), so `check_member` needs `ksi` (one
   ksi in the project's stresses) as well as `inch`.
+- A node or element is shown and reported by its label, `core.labels`: its `name`
+  when set, otherwise a prefix and its id (`N` joints, `B` frames and trusses, `S`
+  shells and quads, `W` walls, `L` links and bearings). Never format `f"E{id}"`
+  for the user: call `node_label`/`element_label`/`label_of`.
 - `Entity.id` is `PositiveInt` (>0). The sentinel `999999` is reserved
   for in-flight / temporary objects that haven't been assigned a real id.
 - Eigen determinism rule. ARPACK keeps its random start vector across

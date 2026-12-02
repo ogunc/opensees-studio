@@ -316,13 +316,13 @@ def test_case_manager_refuses_deleting_a_case_a_combination_uses(qtbot, monkeypa
     )
     dlg = AnalysisCaseManagerDialog(vm)
     qtbot.addWidget(dlg)
-    dlg._select_by_id(2)
+    dlg.select_by_id(2)
     dlg._on_delete()
     assert [c.id for c in project.analyses] == [1, 2, 3, 4]
     assert "'ULS'" in dlg.message_text()
     assert asked == []
 
-    dlg._select_by_id(3)
+    dlg.select_by_id(3)
     dlg._on_delete()
     assert [c.id for c in project.analyses] == [1, 2, 4]
 

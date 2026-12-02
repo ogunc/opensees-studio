@@ -540,3 +540,47 @@ def test_peak_displacement_is_zero_without_results() -> None:
     project = Project(ndm=3, nodes=[Node(id=1, coords=(0, 0, 0))])
     empty = StaticResults(case_id=1, case_name="t", n_steps=1)
     assert peak_static_displacement(project, empty) == 0.0
+
+
+# ──────────────────────── element and section labels ────────────────────────
+def test_element_and_section_labels_name_frames_and_shells() -> None:
+    """B for a frame, S for a shell, the section after it; hidden ones get none."""
+    from opensees_studio.core.geometry.elements import ShellMITC4Element
+    from opensees_studio.core.sections import ElasticMembranePlateSection
+
+    project = Project(
+        ndm=3,
+        ndf=6,
+        nodes=[
+            Node(id=1, coords=(0.0, 0.0, 0.0)),
+            Node(id=2, coords=(4.0, 0.0, 0.0)),
+            Node(id=3, coords=(4.0, 4.0, 0.0)),
+            Node(id=4, coords=(0.0, 4.0, 0.0)),
+        ],
+        sections=[
+            ElasticSection(id=1, name="W10X30", E=200e9, A=5.7e-3, Iz=1.2e-4),
+            ElasticMembranePlateSection(id=2, name="Slab 150", E=25e9, nu=0.2, h=0.15),
+        ],
+        elements=[
+            ElasticBeamColumn(id=1, nodes=(1, 2), section_id=1),
+            ShellMITC4Element(id=2, nodes=(1, 2, 3, 4), section_id=2),
+        ],
+    )
+    plotter = _RecordingPlotter()
+    r = ModelRenderer(plotter)
+    r._build_node_polydata(project)
+
+    r._settings = ViewSettings(show_element_labels=True)
+    r._add_element_labels(project)
+    points, texts, _ = plotter.labels[-1]
+    assert texts == ["B1", "S2"]
+    assert np.asarray(points)[1] == pytest.approx((2.0, 2.0, 0.0))
+
+    r._settings = ViewSettings(show_section_labels=True)
+    r._add_element_labels(project)
+    assert plotter.labels[-1][1] == ["W10X30", "Slab 150"]
+
+    r._settings = ViewSettings(show_element_labels=True, show_section_labels=True)
+    r._hidden_elements = {1}
+    r._add_element_labels(project)
+    assert plotter.labels[-1][1] == ["S2: Slab 150"]

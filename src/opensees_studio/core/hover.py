@@ -13,6 +13,7 @@ from __future__ import annotations
 import math
 from typing import Any
 
+from opensees_studio.core.labels import element_label, label_maps, node_label
 from opensees_studio.core.loads import PlainLoadPattern
 from opensees_studio.core.plane import dof_labels
 from opensees_studio.core.units import labels_for
@@ -41,6 +42,11 @@ def _units(project: Any) -> tuple[str, str]:
     return labels.length, labels.force
 
 
+def _id_suffix(entity: Any) -> str:
+    """`` (id 7)`` after a label the user named, so the OpenSees tag stays in sight."""
+    return f" (id {entity.id})" if str(entity.name or "").strip() else ""
+
+
 def _restraint_text(restraint: tuple[bool, ...]) -> str:
     if not any(restraint):
         return ""
@@ -63,14 +69,14 @@ def node_summary(project: Any, node_id: int) -> str | None:
     length, force = _units(project)
     x, y, z = node.coords
     where = f"({_fmt(x)}, {_fmt(z)})" if project.ndm == 2 else f"({_fmt(x)}, {_fmt(y)}, {_fmt(z)})"
-    lines = [f"Joint {node.id}{' ' + repr(node.name) if node.name else ''}  {where} {length}"]
+    lines = [f"Joint {node_label(node)}{_id_suffix(node)}  {where} {length}"]
     restraint = _restraint_text(tuple(node.restraint))
     if restraint:
         lines.append(restraint)
     if any(abs(m) > 0.0 for m in node.mass):
         lines.append("Mass: " + ", ".join(_fmt(m) for m in node.mass))
-    members = [e.id for e in project.elements if node_id in e.nodes]
-    lines.append(f"Elements: {', '.join(map(str, members))}" if members else "No element (loose)")
+    members = [element_label(e) for e in project.elements if node_id in e.nodes]
+    lines.append(f"Elements: {', '.join(members)}" if members else "No element (loose)")
     loads = []
     for pattern in project.load_patterns:
         if not isinstance(pattern, PlainLoadPattern):
@@ -94,8 +100,9 @@ def element_summary(project: Any, element_id: int) -> str | None:
     if element is None:
         return None
     length, force = _units(project)
-    nodes = "-".join(str(n) for n in element.nodes)
-    lines = [f"{element.type} {element.id}{' ' + repr(element.name) if element.name else ''}"]
+    node_labels, _ = label_maps(project)
+    nodes = "-".join(node_labels.get(n, f"N{n}") for n in element.nodes)
+    lines = [f"{element_label(element)}{_id_suffix(element)}  {element.type}"]
     coords = {n.id: n.coords for n in project.nodes}
     if len(element.nodes) == 2 and all(n in coords for n in element.nodes):
         span = math.dist(coords[element.nodes[0]], coords[element.nodes[1]])

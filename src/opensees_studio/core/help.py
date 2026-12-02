@@ -489,6 +489,7 @@ ACTION_TOPICS: dict[str, str] = {
     "_act_vis_loads": "view.visibility",
     "_act_vis_node_labels": "view.visibility",
     "_act_vis_element_labels": "view.visibility",
+    "_act_vis_section_labels": "view.visibility",
     "_act_vis_extruded": "view.show_extruded",
     "_act_vis_walls": "view.visibility",
     "_act_vis_wall_labels": "view.visibility",

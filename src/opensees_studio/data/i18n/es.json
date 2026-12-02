@@ -2690,5 +2690,10 @@
  "The horizontal reinforcement is not enough in {walls}: make the wall thicker or longer, or the masonry better.": "El refuerzo horizontal no alcanza en {walls}: hay que aumentar el espesor o la longitud del muro, o la calidad de la mampostería.",
  "fyh = {fyh} MPa: the NTC-M takes at most 600 MPa (6.5.3.1.3).": "fyh = {fyh} MPa: la NTC-M admite a lo sumo 600 MPa (6.5.3.1.3).",
  "Bar of {d} mm: the diameter must be 3.5 mm to {largest} mm, three quarters of a {joint} mm joint (4.2.2.2).": "Barra de {d} mm: el diámetro debe estar entre 3.5 mm y {largest} mm, tres cuartas partes de una junta de {joint} mm (4.2.2.2).",
- "No bars of {d} mm in the joints of a {t} mm wall reach ph fyh = 0.3 MPa within 5 % of the joint and 450 mm (6.5.3.2, 6.5.3.3).": "Ninguna combinación de barras de {d} mm en las juntas de un muro de {t} mm llega a ph fyh = 0.3 MPa sin pasar el 5 % de la junta y los 450 mm (6.5.3.2, 6.5.3.3)."
+ "No bars of {d} mm in the joints of a {t} mm wall reach ph fyh = 0.3 MPa within 5 % of the joint and 450 mm (6.5.3.2, 6.5.3.3).": "Ninguna combinación de barras de {d} mm en las juntas de un muro de {t} mm llega a ph fyh = 0.3 MPa sin pasar el 5 % de la junta y los 450 mm (6.5.3.2, 6.5.3.3).",
+ "Section Labels": "Rótulos de secciones",
+ "Deselect": "Deseleccionar",
+ "Isolate": "Aislar",
+ "Show Loads": "Mostrar cargas",
+ "Label": "Rótulo"
 }

@@ -2,15 +2,21 @@
 title: View → Visibility
 group: View
 summary: Show or hide model categories in this viewport.
-see_also: view.colors, view.grid_line_view
+see_also: view.colors, view.grid_line_view, view.panels
 order: 1830
 ---
 
 One checkbox per category: grids, nodes, frames, shells, restraints, footings,
-constraints, frame assignments, releases, loads, node and element labels,
-extruded sections, and the masonry walls and their names (Masonry Walls, Wall
-Labels). A change is **per viewport** - the model keeps every entity, so the
+constraints, frame assignments, releases, loads, node, element and section
+labels, extruded sections, and the masonry walls and their names (Masonry Walls,
+Wall Labels). A change is **per viewport** - the model keeps every entity, so the
 tree, the analysis and the other views are unaffected.
+
+**Node Labels** and **Element Labels** write each object's label: its name, or
+N1, N2… for joints, B1, B2… for frame members and trusses (barras) and S1, S2…
+for shells, with the object's id as the number (see the Model Explorer in View →
+Panels). **Section Labels** writes the section of each frame member and shell
+at its centre; with Element Labels on as well the two read together, `B12: W10X30`.
 
 **Releases** draws a colored dot on each released member end: violet for
 torsion, orange for M2, red for M3, and yellow for partial fixity. A release

@@ -50,7 +50,7 @@ def _case_manager(example: str, case_type: str) -> Callable[[Path], QDialog]:
         dlg = AnalysisCaseManagerDialog(vm)
         dlg._vm_ref = vm  # keep the view model alive with the dialog
         case = next(c for c in vm.project.analyses if c.type == case_type)
-        dlg._select_by_id(case.id)
+        dlg.select_by_id(case.id)
         return dlg
 
     return build

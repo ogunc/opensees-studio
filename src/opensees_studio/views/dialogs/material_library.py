@@ -113,7 +113,7 @@ class MaterialLibraryDialog(FittedDialog):
             item.setData(Qt.ItemDataRole.UserRole, m.id)
             self._list.addItem(item)
         if selected_id is not None:
-            self._select_by_id(selected_id)
+            self.select_by_id(selected_id)
         if self._list.currentRow() < 0 and self._list.count():
             self._list.setCurrentRow(0)
         if self._list.count() == 0:
@@ -177,7 +177,7 @@ class MaterialLibraryDialog(FittedDialog):
             QMessageBox.critical(self, "Could not create material", str(exc))
             return
         self._vm.apply_command(AddMaterialsCommand(self._vm, [new_material]))
-        self._select_by_id(new_id)
+        self.select_by_id(new_id)
 
     def _on_add_from_library(self) -> None:
         """Insert a typical construction material, converted to this project's units.
@@ -201,9 +201,10 @@ class MaterialLibraryDialog(FittedDialog):
         if material is None:
             return
         self._vm.apply_command(AddMaterialsCommand(self._vm, [material]))
-        self._select_by_id(material.id)
+        self.select_by_id(material.id)
 
-    def _select_by_id(self, target_id: int) -> None:
+    def select_by_id(self, target_id: int) -> None:
+        """Show the row of ``target_id`` (the Model Explorer opens the dialog on it)."""
         for i in range(self._list.count()):
             if self._list.item(i).data(Qt.ItemDataRole.UserRole) == target_id:
                 self._list.setCurrentRow(i)

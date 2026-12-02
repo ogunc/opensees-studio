@@ -41,9 +41,16 @@ class LibraryController(QObject):
         self.ground_motions_dialog: GroundMotionsDialog | None = None
 
     def material_library(self) -> None:
+        self.edit_material(None)
+
+    def edit_material(self, material_id: int | None) -> None:
+        """The Material Library, open on ``material_id`` (the Model Explorer's Edit)."""
         if self._vm.project is None:
             self._new_project()
-        MaterialLibraryDialog(self._vm, self._window).exec()
+        dialog = MaterialLibraryDialog(self._vm, self._window)
+        if material_id is not None:
+            dialog.select_by_id(material_id)
+        dialog.exec()
 
     def add_default_materials(self) -> None:
         """Define → Add Default Materials: the default steels, concretes and masonry it lacks."""
@@ -104,9 +111,16 @@ class LibraryController(QObject):
         self.ground_motions_dialog.activateWindow()
 
     def section_library(self) -> None:
+        self.edit_section(None)
+
+    def edit_section(self, section_id: int | None) -> None:
+        """The Section Library, open on ``section_id`` (the Model Explorer's Edit)."""
         if self._vm.project is None:
             self._new_project()
-        SectionLibraryDialog(self._vm, self._window).exec()
+        dialog = SectionLibraryDialog(self._vm, self._window)
+        if section_id is not None:
+            dialog.select_by_id(section_id)
+        dialog.exec()
 
     def concrete_section(self) -> None:
         """Define → Concrete Section Wizard: materials and sections in one undo step."""

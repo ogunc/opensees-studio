@@ -28,8 +28,8 @@ def test_the_window_feeds_both_providers(qtbot) -> None:
             AddElementsCommand(vm, [ElasticBeamColumn(id=1, nodes=(1, 2), section_id=1)])
         )
         assert window._canvas.node_tooltip is not None
-        assert window._canvas.node_tooltip(2).startswith("Joint 2")
-        assert window._canvas.element_tooltip(1).startswith("ElasticBeamColumn 1")
+        assert window._canvas.node_tooltip(2).startswith("Joint N2")
+        assert window._canvas.element_tooltip(1).startswith("B1  ElasticBeamColumn")
     finally:
         window._help_controller.uninstall()
 
