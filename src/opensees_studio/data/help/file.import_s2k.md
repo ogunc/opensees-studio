@@ -15,9 +15,16 @@ by CSI.
 
 # Units
 The file's `CurrUnits` (for example `"KN, m, C"`) say what its numbers are in.
-The project gets the nearest of the four systems (kN-m → m and N, kip-in → in
-and kip, N-mm → mm and N, …) and every value is **scaled** to it by its
-dimension. The log names both systems. A file without units is read as kN-m.
+The project gets the system with the file's force **and** length units (kN-m →
+SI m-kN, kip-in → US in-kip, lb-ft → US ft-lb, kgf-cm → Metric cm-kgf), so the
+numbers stay as they are. A pair no system has (kip and m, kN and in) gets the
+nearest one, and every value is **scaled** to it by its dimension. The log
+names both systems.
+
+- A file without units is read as `KN, m, C`, and the import summary says so.
+- The temperature unit (C or F) is kept as it is: a temperature load and the
+  thermal expansion of its material are both in it. Units that name no
+  temperature are said in the summary.
 
 # What comes across
 - **Joints** (global Cartesian, or with `GlobalX/Y/Z`) and their restraints.

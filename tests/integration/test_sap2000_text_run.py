@@ -17,6 +17,7 @@ import pytest
 
 pytest.importorskip("openseespy")
 
+from opensees_studio.core.units import UnitSystem
 from opensees_studio.services.opensees_runner import OpenSeesRunner
 from opensees_studio.services.sap2000_text import export_s2k, import_s2k
 
@@ -75,7 +76,7 @@ def test_lateral_tip_load_bends_about_local_2(tmp_path: Path) -> None:
 
 
 def test_the_portal_reactions_balance_its_loads() -> None:
-    project = import_s2k(FIXTURES / "portal_2d.s2k").project
+    project = import_s2k(FIXTURES / "portal_2d.s2k", units=UnitSystem.SI_M_N).project
     runner = OpenSeesRunner(project)
     live = next(c for c in project.analyses if c.name == "LIVE")
     wind = next(c for c in project.analyses if c.name == "WIND")
@@ -120,7 +121,7 @@ def test_imported_shear_areas_follow_each_static_case(tmp_path: Path) -> None:
         'TABLE:  "FRAME LOADS - POINT"\n'
         "   Frame=B1   LoadPat=P   Type=Force   Dir=Gravity   RelDist=0.5   Force=1\n"
     )
-    project = import_s2k(_cantilever(tmp_path, extra=extra)).project
+    project = import_s2k(_cantilever(tmp_path, extra=extra), units=UnitSystem.SI_M_N).project
     runner = OpenSeesRunner(project)
     cases = {case.name: case for case in project.analyses}
     point = runner.run(cases["P"], results_dir=tmp_path / "p")

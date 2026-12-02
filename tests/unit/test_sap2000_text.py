@@ -47,6 +47,7 @@ from opensees_studio.services.sap2000_text import (
     S2kFile,
     Sap2000Import,
     Sap2000TextError,
+    default_target,
     export_s2k,
     import_s2k,
     parse_tables,
@@ -54,11 +55,14 @@ from opensees_studio.services.sap2000_text import (
     read_s2k,
     s2k_to_project,
     sap_local_axes,
+    temperature_unit,
     unit_scale,
     writer_angle,
 )
 
 FIXTURES = Path(__file__).resolve().parents[1] / "fixtures" / "s2k"
+#: The values these tests check are in N and m: the conversion from the file's kN.
+N_M = UnitSystem.SI_M_N
 PORTAL = FIXTURES / "portal_2d.s2k"
 FRAME = FIXTURES / "frame_3d.s2k"
 
@@ -193,7 +197,7 @@ def test_writer_angle_puts_local_2_on_opensees_z() -> None:
 
 # ──────────────────────────── the 2D portal ────────────────────────────
 def test_portal_is_a_2d_frame_scaled_to_newtons() -> None:
-    imported = import_s2k(PORTAL)
+    imported = import_s2k(PORTAL, units=N_M)
     project = imported.project
     assert project.ndm == 2 and project.ndf == 3
     assert project.meta.units is UnitSystem.SI_M_N
@@ -216,7 +220,7 @@ def test_portal_is_a_2d_frame_scaled_to_newtons() -> None:
 
 
 def test_portal_loads_cases_and_combinations() -> None:
-    imported = import_s2k(PORTAL)
+    imported = import_s2k(PORTAL, units=N_M)
     project = imported.project
     dead, live, wind = project.load_patterns
     assert dead.self_weight == 1.0
@@ -318,7 +322,7 @@ def test_projected_and_local_loads(tmp_path: Path) -> None:
         '   Frame=B1   LoadPat=L   CoordSys=GLOBAL   Type=Force   Dir="Gravity Projected"   '
         "RelDistA=0   RelDistB=1   FOverLA=2   FOverLB=2\n"
     )
-    imported = import_s2k(_cantilever(tmp_path, x=3, z=4, extra=extra))
+    imported = import_s2k(_cantilever(tmp_path, x=3, z=4, extra=extra), units=N_M)
     (load,) = imported.project.load_patterns[0].element_loads
     # A 3-4-5 slope: 2 per horizontal metre is 2·3/5 per metre of member, pointing down.
     total = np.hypot(np.hypot(load.wx, load.wy), load.wz)
@@ -603,7 +607,7 @@ def test_a_nonprismatic_section_is_subdivided(tmp_path: Path) -> None:
     body = _CANTILEVER.format(units="KN, m, C", x=5, z=0, extra=extra).replace(
         "AnalSect=S", "AnalSect=VAR"
     )
-    imported = import_s2k(_write(tmp_path, body), nonprismatic_subdivisions=12)
+    imported = import_s2k(_write(tmp_path, body), nonprismatic_subdivisions=12, units=N_M)
     project = imported.project
     template = next(s for s in project.sections if isinstance(s, NonprismaticSection))
     assert template.name == "VAR (nonprismatic)"
@@ -667,7 +671,7 @@ def test_nonprismatic_rows_keep_the_sap2000_table_order(tmp_path: Path) -> None:
     body = _CANTILEVER.format(units="KN, m, C", x=5, z=0, extra=extra).replace(
         "AnalSect=S", "AnalSect=VAR"
     )
-    imported = import_s2k(_write(tmp_path, body), nonprismatic_subdivisions=12)
+    imported = import_s2k(_write(tmp_path, body), nonprismatic_subdivisions=12, units=N_M)
     sections = {s.name: s for s in imported.project.sections if isinstance(s, ElasticSection)}
     template = next(s for s in imported.project.sections if isinstance(s, NonprismaticSection))
     assert [
@@ -828,7 +832,7 @@ def test_a_uniform_temperature_load_expands_the_member(tmp_path: Path) -> None:
         'TABLE:  "FRAME LOADS - TEMPERATURE"\n'
         "   Frame=B1   LoadPat=T   Type=Temperature   Temp=20\n"
     )
-    imported = import_s2k(_temperature_file(tmp_path, rows))
+    imported = import_s2k(_temperature_file(tmp_path, rows), units=N_M)
     (pattern,) = imported.project.load_patterns
     (temperature,) = pattern.temperature_loads
     assert temperature.alpha == pytest.approx(1.2e-5)
@@ -842,7 +846,7 @@ def test_a_temperature_gradient_is_per_unit_length(tmp_path: Path) -> None:
         'TABLE:  "FRAME LOADS - TEMPERATURE"\n'
         "   Frame=B1   LoadPat=T   Type=Gradient2   TempGrad2=20\n"
     )
-    imported = import_s2k(_temperature_file(tmp_path, rows))
+    imported = import_s2k(_temperature_file(tmp_path, rows), units=N_M)
     (temperature,) = imported.project.load_patterns[0].temperature_loads
     assert temperature.uniform == 0
     # A member along +X has SAP's local 2 on OpenSees' local z.
@@ -858,7 +862,7 @@ def test_a_joint_pattern_temperature_uses_the_pattern_mean(tmp_path: Path) -> No
         'TABLE:  "FRAME LOADS - TEMPERATURE"\n'
         "   Frame=B1   LoadPat=T   Type=Temperature   Temp=1   JtPattern=GRAD1\n"
     )
-    imported = import_s2k(_temperature_file(tmp_path, rows))
+    imported = import_s2k(_temperature_file(tmp_path, rows), units=N_M)
     (temperature,) = imported.project.load_patterns[0].temperature_loads
     assert temperature.uniform == pytest.approx(10)  # the pattern's mean; Temp is the reference
     assert imported.dropped["temperature varying along the member (mean used)"] == 1
@@ -869,7 +873,7 @@ def test_a_ground_displacement_needs_a_restrained_dof(tmp_path: Path) -> None:
         'TABLE:  "JOINT LOADS - GROUND DISPLACEMENT"\n'
         "   Joint=A   LoadPat=T   CoordSys=GLOBAL   U3=-0.5\n"
     )
-    imported = import_s2k(_temperature_file(tmp_path, rows))
+    imported = import_s2k(_temperature_file(tmp_path, rows), units=N_M)
     (imposed,) = imported.project.load_patterns[0].imposed_displacements
     assert (imposed.node_id, imposed.dof) == (1, 3)  # node A, U3
     assert imposed.value == pytest.approx(-0.5)
@@ -880,14 +884,14 @@ def test_a_ground_displacement_on_a_free_dof_is_reported(tmp_path: Path) -> None
         'TABLE:  "JOINT LOADS - GROUND DISPLACEMENT"\n'
         "   Joint=B   LoadPat=T   CoordSys=GLOBAL   U3=-0.5\n"
     )
-    imported = import_s2k(_temperature_file(tmp_path, rows))
+    imported = import_s2k(_temperature_file(tmp_path, rows), units=N_M)
     assert not imported.project.load_patterns[0].imposed_displacements
     assert imported.dropped["ground displacement on a non-restrained DOF"] == 1
 
 
 def test_frame_added_mass_is_added_to_the_element_mass(tmp_path: Path) -> None:
     rows = 'TABLE:  "FRAME ADDED MASS ASSIGNMENTS"\n   Frame=B1   MassPerLen=2\n'
-    imported = import_s2k(_temperature_file(tmp_path, rows))
+    imported = import_s2k(_temperature_file(tmp_path, rows), units=N_M)
     (element,) = imported.project.elements
     assert isinstance(element, ElasticBeamColumn)
     # 2 kN.s2/m2 is 2000 kg/m in the project units; the material has no mass of its own.
@@ -1147,7 +1151,7 @@ def test_area_modifier_leaves_mass_and_weight_alone(tmp_path: Path) -> None:
         .replace("UnitWeight=0   UnitMass=0", "UnitWeight=78   UnitMass=7.8")
         .replace("Shape=General", "Shape=Channel   AMod=2")
     )
-    imported = import_s2k(_write(tmp_path, body))
+    imported = import_s2k(_write(tmp_path, body), units=N_M)
     section = imported.project.sections[0]
     member = imported.project.elements[0]
     assert isinstance(section, ElasticSection) and isinstance(member, ElasticBeamColumn)
@@ -1239,3 +1243,111 @@ def test_a_kgf_file_opens_in_its_own_system(tmp_path: Path) -> None:
     assert imported.project.meta.units is UnitSystem.MKS_M_KGF
     node_b = next(n for n in imported.project.nodes if n.mass[0])
     assert node_b.mass[0] == pytest.approx(1.0)  # kgf·s²/m, as written in the file
+
+
+# ──────────────────────────── units of an exported file ────────────────────────────
+def _units_frame(units: UnitSystem) -> Project:
+    """A 3D portal with a section, a material, nodal, uniform and point loads."""
+    from opensees_studio.core import (
+        ElasticBeamColumn,
+        ElasticSection,
+        LinearTimeSeries,
+        NodalLoad,
+        Node,
+        PlainLoadPattern,
+        PointElementLoad,
+        UniformElementLoad,
+    )
+
+    fixed = (True,) * 6
+    return Project(
+        meta=ProjectMeta(units=units),
+        ndm=3,
+        ndf=6,
+        nodes=[
+            Node(id=1, coords=(0.0, 0.0, 0.0), restraint=fixed),
+            Node(id=2, coords=(6.0, 0.0, 0.0), restraint=fixed),
+            Node(id=3, coords=(0.0, 0.0, 3.5)),
+            Node(id=4, coords=(6.0, 0.0, 3.5)),
+        ],
+        sections=[
+            ElasticSection(
+                id=1, name="C1", E=2.5e7, A=0.12, Iz=1.6e-3, Iy=9.0e-4, G=1.1e7, J=2.1e-3
+            )
+        ],
+        elements=[
+            ElasticBeamColumn(id=1, nodes=(1, 3), section_id=1),
+            ElasticBeamColumn(id=2, nodes=(2, 4), section_id=1),
+            ElasticBeamColumn(id=3, nodes=(3, 4), section_id=1),
+        ],
+        time_series=[LinearTimeSeries(id=1)],
+        load_patterns=[
+            PlainLoadPattern(
+                id=1,
+                name="LIVE",
+                time_series_id=1,
+                nodal_loads=[NodalLoad(node_id=3, forces=(7.5, 0.0, -12.0, 0.0, 0.0, 0.0))],
+                element_loads=[UniformElementLoad(element_id=3, wz=-4.25)],
+                point_loads=[PointElementLoad(element_id=3, pz=-9.0, x=0.25)],
+            )
+        ],
+    )
+
+
+@pytest.mark.parametrize("units", list(UnitSystem), ids=lambda u: u.name)
+def test_every_unit_system_comes_back_as_itself(units: UnitSystem, tmp_path: Path) -> None:
+    """Exported in a system and imported with no choice made: the same system and numbers.
+
+    The import used to choose from the length alone (and the kgf and tonf pairs), so
+    kN-m came back as N-m with every force a thousand times larger, lb as kip.
+    """
+    src = _units_frame(units)
+    export_s2k(src, tmp_path / "units.s2k")
+    imported = import_s2k(tmp_path / "units.s2k")
+    dst = imported.project
+
+    assert default_target(imported.source_units) is units
+    assert dst.meta.units is units
+    assert imported.assumed == []
+    assert imported.scale.force == 1.0 and imported.scale.length == 1.0
+    np.testing.assert_allclose(
+        sorted(n.coords for n in dst.nodes), sorted(n.coords for n in src.nodes), rtol=1e-12
+    )
+    (section,) = {
+        dst.section(e.section_id).name: dst.section(e.section_id) for e in dst.elements
+    }.values()
+    for key in ("E", "A", "Iz", "Iy", "G", "J"):
+        assert getattr(section, key) == pytest.approx(getattr(src.sections[0], key), rel=1e-12), key
+    (live,) = dst.load_patterns
+    assert sum(nl.forces[0] for nl in live.nodal_loads) == pytest.approx(7.5, rel=1e-12)
+    assert sum(nl.forces[2] for nl in live.nodal_loads) == pytest.approx(-12.0, rel=1e-12)
+    assert [ul.wz for ul in live.element_loads] == pytest.approx([-4.25], rel=1e-12)
+    (point,) = live.point_loads
+    assert (point.pz, point.x) == pytest.approx((-9.0, 0.25), rel=1e-12)
+
+
+def test_a_file_without_units_is_read_in_kn_m_and_says_so(tmp_path: Path) -> None:
+    body = _CANTILEVER.format(units="KN, m, C", x=5, z=0, extra="")
+    body = "\n".join(line for line in body.splitlines() if "CurrUnits" not in line)
+    imported = import_s2k(_write(tmp_path, body))
+
+    assert imported.project.meta.units is UnitSystem.SI_M_KN  # the documented KN, m, C
+    assert imported.assumed == ["KN, m, C (the file declares none)"]
+    assert "Units assumed: KN, m, C (the file declares none)." in imported.summary()
+
+
+def test_units_without_a_temperature_say_so(tmp_path: Path) -> None:
+    imported = import_s2k(_cantilever(tmp_path, units="Kip, in"))
+
+    assert imported.project.meta.units is UnitSystem.US_IN_KIP
+    assert temperature_unit(imported.source_units) is None
+    assert "Units assumed: temperatures in the file's own degrees" in imported.summary()
+    assert temperature_unit("KN, m, C") == "C" and temperature_unit("lb, ft, F") == "F"
+
+
+@pytest.mark.parametrize(
+    ("units", "system"),
+    [("Kip, m, F", UnitSystem.US_FT_KIP), ("KN, in, C", UnitSystem.SI_M_N)],
+)
+def test_a_pair_no_system_has_keeps_the_nearest(units: str, system: UnitSystem) -> None:
+    assert default_target(units) is system
