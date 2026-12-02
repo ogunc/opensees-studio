@@ -83,7 +83,7 @@ from opensees_studio.views.controllers.analysis import AnalysisController
 from opensees_studio.views.controllers.areas import AreasController
 from opensees_studio.views.controllers.building import BuildingController
 from opensees_studio.views.controllers.design import DesignController
-from opensees_studio.views.controllers.display import DisplayController
+from opensees_studio.views.controllers.display import FORCE_DIAGRAM_NEEDS, DisplayController
 from opensees_studio.views.controllers.drawing import DrawingController
 from opensees_studio.views.controllers.exports import ExportsController
 from opensees_studio.views.controllers.files import FilesController
@@ -359,6 +359,8 @@ class MainWindow(QMainWindow):
             show_results=lambda results: self.results_view.show(results),
             display_units=lambda: self.units.current(),
             set_display_units=lambda units: self.units.set_display(units),
+            step=lambda: self.results_view.step(),
+            follow_steps=lambda apply: self.results_view.follow(apply),
         )
         #: Options → Lock Model: results make an edit of the model ask first.
         self.model_lock: ModelLockController = ModelLockController(
@@ -2451,7 +2453,9 @@ class MainWindow(QMainWindow):
         self._act_load_combinations.setEnabled(True)
         self.action("display.show_deformed").setEnabled(has_static)
         self.action("display.show_mode_shape").setEnabled(has_modal)
-        self.action("display.show_force_diagram").setEnabled(has_static)
+        self.action("display.show_force_diagram").setEnabled(
+            self.results.force_results() is not None
+        )
         self.action("display.shell_contours").setEnabled(
             has_static and bool(shell_elements(self._vm.project)) if self._vm.project else False,
         )
@@ -2571,8 +2575,9 @@ class MainWindow(QMainWindow):
         ),
         (
             "Run a Static analysis or a load combination first.",
-            ("_act_show_deformed", "_act_show_force_diagram", "_act_shell_contours"),
+            ("_act_show_deformed", "_act_shell_contours"),
         ),
+        (FORCE_DIAGRAM_NEEDS, ("_act_show_force_diagram",)),
         ("Run a Modal analysis first.", ("_act_show_mode_shape",)),
         (
             "Run a Transient (time-history) analysis first.",

@@ -82,6 +82,14 @@ class _OpenView:
     mode: str | None = None
 
 
+#: Why there is no force diagram, said by the dialog and the greyed-out command.
+FORCE_DIAGRAM_NEEDS = (
+    "Run a static, staged, pushover or transient case, or show a load combination: a "
+    "force diagram draws the member forces of one step. Modal, response spectrum and "
+    "influence-line results have none to draw at a step."
+)
+
+
 class DisplayController(QObject):
     """The post-processing views and the dock each one opens.
 
@@ -102,7 +110,9 @@ class DisplayController(QObject):
     what a mechanism moves. A member diagram window can change the results on
     screen and the display units: ``results_for_key`` resolves its choice,
     ``show_results`` points the window at it, and ``display_units`` and
-    ``set_display_units`` are the window's.
+    ``set_display_units`` are the window's. ``step`` is the row of the case the
+    View toolbar's step arrows are on and ``follow_steps`` makes a layer the one
+    they re-draw (the force diagram does), or none.
     """
 
     def __init__(
@@ -120,6 +130,8 @@ class DisplayController(QObject):
         show_results: Callable[[object], None],
         display_units: Callable[[], UnitSystem],
         set_display_units: Callable[[UnitSystem], None],
+        step: Callable[[], int] = lambda: -1,
+        follow_steps: Callable[[Callable[[int], None] | None], None] = lambda apply: None,
     ) -> None:
         super().__init__(shell.window)
         self._shell = shell
@@ -136,6 +148,8 @@ class DisplayController(QObject):
         self._show_results = show_results
         self._display_units = display_units
         self._set_display_units = set_display_units
+        self._step = step
+        self._follow_steps = follow_steps
         #: The active post-processing dock, or None in the model view.
         self.dock: QDockWidget | None = None
         #: "force", "deformed" or "mode" while the canvas shows one of them.
@@ -458,13 +472,17 @@ class DisplayController(QObject):
             )
 
     def show_force_diagram(self) -> None:
-        """Display → Show Force Diagram: N, V, M or T along the line elements."""
-        if self._results.static() is None or self._vm.project is None:
+        """Display → Show Force Diagram: N, V, M or T along the line elements.
+
+        A static, staged, pushover or transient case is drawn at the row the step
+        arrows of the View toolbar are on (the last one when the diagram opens), and
+        the diagram follows them; a combination has one row.
+        """
+        if self._results.force_results() is None or self._vm.project is None:
             QMessageBox.information(
                 self._window,
                 "Force Diagram",
-                "Run a Static analysis or a load combination first; force diagrams visualise "
-                "its element-force output.",
+                FORCE_DIAGRAM_NEEDS,
             )
             return
         if self._results.is_envelope():
@@ -473,6 +491,8 @@ class DisplayController(QObject):
                 "minimum diagram, labelled at their extreme values."
             )
         self.tear_down()
+        # The diagram follows the step arrows, from the last row of the case.
+        self._follow_steps(lambda _step: _render(view.current_component(), view.current_scale))
 
         # Pick the component with the largest abs_max as the initial choice
         # so the user sees something even if N (the default) happens to be
@@ -496,10 +516,10 @@ class DisplayController(QObject):
         self.mode = "force"
 
         def _render(component: ForceComponent, scale: float) -> None:
-            if self._results.static() is None:
+            if self._results.force_results() is None:
                 return
             self.set_title(f"Force Diagram {component.name}")
-            data = self._results.diagram_data(self._vm.project, component)
+            data = self._results.diagram_data(self._vm.project, component, self._step())
             if data.element_ids.size == 0:
                 self._shell.log(
                     f"Nothing to draw for {component.name}: a force diagram runs "
@@ -512,7 +532,7 @@ class DisplayController(QObject):
         def _on_component_changed(component: ForceComponent) -> None:
             # Recompute the suggested scale for the new component and push
             # it back into the view, which will re-emit `changed`.
-            data = self._results.diagram_data(self._vm.project, component)
+            data = self._results.diagram_data(self._vm.project, component, self._step())
             new_scale = force_diagram_auto_scale(self._vm.project, data)
             view.set_scale_base(new_scale)
 
@@ -530,8 +550,10 @@ class DisplayController(QObject):
         self._open_view(
             "Force Diagram",
             view,
-            shows="static cases and load combinations",
-            supports=lambda results: isinstance(results, StaticResults | CombinationResults),
+            shows="static, staged, pushover and transient cases and load combinations",
+            supports=lambda results: isinstance(
+                results, StaticResults | CombinationResults | PushoverResults | TransientResults
+            ),
             refresh=lambda: _on_component_changed(view.current_component()),
         )
 
@@ -542,7 +564,7 @@ class DisplayController(QObject):
         diagram for cases where the default component happens to be zero.
         """
         best_comp = ForceComponent.N
-        best_data = self._results.diagram_data(self._vm.project, ForceComponent.N)
+        best_data = self._results.diagram_data(self._vm.project, ForceComponent.N, self._step())
         best_max = best_data.abs_max
         for comp in (
             ForceComponent.V2,
@@ -551,7 +573,7 @@ class DisplayController(QObject):
             ForceComponent.M3,
             ForceComponent.T,
         ):
-            d = self._results.diagram_data(self._vm.project, comp)
+            d = self._results.diagram_data(self._vm.project, comp, self._step())
             if d.abs_max > best_max:
                 best_max, best_comp, best_data = d.abs_max, comp, d
         return best_comp, best_data
@@ -1240,4 +1262,5 @@ class DisplayController(QObject):
         self._units_refresh = None
         self._view = None
         self._view_empty = False
+        self._follow_steps(None)
         self.close_member_windows()

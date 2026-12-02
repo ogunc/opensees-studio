@@ -178,6 +178,13 @@ def _transient_eigen_modes(case: Any, project: Project) -> int | None:
     return None
 
 
+#: Significant digits of a transient's recorder files: a double read back as itself.
+#: OpenSees writes 6 by default, which made a member's force at a time step differ
+#: from the same member split in pieces by up to 1e-4 (its span stations are built
+#: from those end forces).
+RECORDER_PRECISION = 17
+
+
 class OpenSeesRunner:
     """Translator + executor. Instantiate with a project, then ``run(case)``."""
 
@@ -2540,13 +2547,31 @@ class OpenSeesRunner:
         node_files = {kind: stage / f"nodes_{kind}.out" for kind in ("disp", "vel", "accel")}
         for kind, path in node_files.items():
             ops.recorder(
-                "Node", "-file", str(path), "-time", "-node", *node_ids, "-dof", *dofs, kind
+                "Node",
+                "-file",
+                str(path),
+                "-precision",
+                RECORDER_PRECISION,
+                "-time",
+                "-node",
+                *node_ids,
+                "-dof",
+                *dofs,
+                kind,
             )
         elem_ids = [el.id for el in self.project.elements]
         elem_file = stage / "elements_localForce.out"
         if elem_ids:
             ops.recorder(
-                "Element", "-file", str(elem_file), "-time", "-ele", *elem_ids, "localForce"
+                "Element",
+                "-file",
+                str(elem_file),
+                "-precision",
+                RECORDER_PRECISION,
+                "-time",
+                "-ele",
+                *elem_ids,
+                "localForce",
             )
 
         self._emit_patterns_for_case(case.pattern_ids)

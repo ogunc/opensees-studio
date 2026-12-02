@@ -9,6 +9,13 @@ Usage (from the repository root, with the ``gui`` and ``opensees`` extras, on a
 desktop: the 3D view needs OpenGL)::
 
     python tools/main_window_screenshot.py [OUT.png]
+    python tools/main_window_screenshot.py OUT.png --model M.osmodel --case Push \
+        --component M2 --step 6
+
+The options shoot another project's diagram the same way: ``--case`` is the start
+of the case's name in the Case list, ``--component`` the force component and
+``--step`` the row of the case to show (counted from 0; the last one by default),
+reached with the step arrows of the View toolbar.
 
 The window is driven through a real event loop (:func:`settle`), never through
 ``processEvents`` alone: Qt removes a dock tab bar it no longer needs with
@@ -41,7 +48,11 @@ def settle(seconds: float = 0.05) -> None:
     loop.exec()
 
 
-def _copy_model(folder: Path) -> Path:
+def _copy_model(folder: Path, model: Path | None = None) -> Path:
+    if model is not None:
+        folder.mkdir(parents=True)
+        shutil.copy(model, folder)
+        return folder / model.name
     (folder / "data").mkdir(parents=True)
     shutil.copy(REPO / "examples" / f"{NAME}.osmodel", folder)
     motion = "RC_space_frame_3storey_motion.txt"
@@ -61,17 +72,22 @@ def _solve(window: Any, timeout: float = 600.0) -> None:
     settle(1.0)
 
 
-def _show_moment_diagram(window: Any) -> None:
+def _show_moment_diagram(
+    window: Any, case: str = CASE, component: str = "M3", step: int | None = None
+) -> None:
     from opensees_studio.services.element_forces import ForceComponent
 
     combo = window.results_view.case_combo
-    index = next(i for i in range(combo.count()) if combo.itemText(i).startswith(CASE))
+    index = next(i for i in range(combo.count()) if combo.itemText(i).startswith(case))
     combo.setCurrentIndex(index)
     settle(0.5)
     window.display.show_force_diagram()
     view = window.display.dock.widget()
-    view._component.setCurrentIndex(view._component.findData(ForceComponent.M3))
-    settle(1.5)
+    view._component.setCurrentIndex(view._component.findData(ForceComponent[component]))
+    settle(1.0)
+    if step is not None:
+        window.results_view.shift_step(step - window.results_view.step())
+    settle(0.5)
     # The diagram's settings at their full height, as after dragging the splitter
     # between the Project panel and the Force Diagram.
     from PySide6.QtCore import Qt
@@ -101,7 +117,16 @@ def _console_without_paths(window: Any) -> None:
 
 
 def main(argv: list[str]) -> int:
-    out = Path(argv[0]) if argv else REPO / "docs" / "screenshots" / "main_window.png"
+    import argparse
+
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("out", nargs="?", type=Path)
+    parser.add_argument("--model", type=Path, help="the project to shoot (a copy is solved)")
+    parser.add_argument("--case", default=CASE, help="the start of the case's name")
+    parser.add_argument("--component", default="M3", choices=["N", "V2", "V3", "T", "M2", "M3"])
+    parser.add_argument("--step", type=int, help="the row of the case (0 first; last by default)")
+    args = parser.parse_args(argv)
+    out = args.out or REPO / "docs" / "screenshots" / "main_window.png"
     os.environ["QT_ENABLE_HIGHDPI_SCALING"] = "0"  # one device pixel per pixel
     os.environ["QT_FONT_DPI"] = "96"  # the interface font of a 100 % display
     os.environ.pop("QT_SCALE_FACTOR", None)
@@ -127,11 +152,11 @@ def main(argv: list[str]) -> int:
         window.show()
         window.setFixedSize(*SIZE)  # a screen narrower than the shot still gets it
         settle(0.5)
-        if not window.files.open_project(_copy_model(root / "model")):
+        if not window.files.open_project(_copy_model(root / "model", args.model)):
             return 1
         settle(0.5)
         _solve(window)
-        _show_moment_diagram(window)
+        _show_moment_diagram(window, args.case, args.component, args.step)
         window.grab().save(str(out))
         window.close()
         settle(0.5)

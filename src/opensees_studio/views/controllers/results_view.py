@@ -184,8 +184,9 @@ class ResultsViewController(QObject):
         return len(loaded)
 
     def show(self, results: object) -> None:
-        """Point the whole window at one results case."""
+        """Point the whole window at one results case, at its last row."""
         self._results.latest = results
+        self._step_index = max(self._results.steps() - 1, 0)
         self._lock()
         self.panel.show_results(results, self._vm.project)
         self.refresh_reactions()
@@ -312,6 +313,21 @@ class ResultsViewController(QObject):
         self._step_index = target
         self._refresh_step_buttons()
         self._apply_step()
+
+    def step(self) -> int:
+        """The row of the shown case the step arrows are on (0 first)."""
+        return self._step_index
+
+    def follow(self, apply: Callable[[int], None] | None) -> None:
+        """Make ``apply`` the layer the step arrows re-draw (None: no layer follows them).
+
+        A layer starts at the last row, the state a case ends in, which is what it
+        drew before it followed the arrows.
+        """
+        self.step_apply = apply
+        if apply is not None:
+            self._step_index = max(self._results.steps() - 1, 0)
+        self._refresh_step_buttons()
 
     def _apply_step(self) -> None:
         """Re-draw the step-based layer at the current step, if one is showing."""
