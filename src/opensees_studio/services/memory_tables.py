@@ -53,15 +53,33 @@ def fmt(value: float) -> str:
     return format_number(value)
 
 
+class Ids:
+    """How the tables name a joint and an element: by its label (``N4``, ``B12``).
+
+    Without a project (a report built alone in a test) the ids print as they are.
+    """
+
+    def __init__(self, project: Any = None) -> None:
+        from opensees_studio.core.labels import label_maps
+
+        self._nodes, self._elements = label_maps(project) if project is not None else ({}, {})
+
+    def node(self, node_id: int) -> str:
+        return self._nodes.get(node_id, str(node_id))
+
+    def element(self, element_id: int) -> str:
+        return self._elements.get(element_id, str(element_id))
+
+
 def _section(key: str, odt_name: str, columns: tuple[Column, ...], rows: list[list[str]]) -> Table:
     return Table((("label", key),), columns, rows, odt_name)
 
 
 # ─────────────────────────── rows ───────────────────────────
-def _joint_rows(report: Any) -> list[list[str]]:
+def _joint_rows(report: Any, ids: Ids) -> list[list[str]]:
     return [
         [
-            str(j.node_id),
+            ids.node(j.node_id),
             fmt(j.ratio),
             j.status,
             fmt(j.panel_ratio),
@@ -72,12 +90,12 @@ def _joint_rows(report: Any) -> list[list[str]]:
     ]
 
 
-def _connection_rows(report: Any) -> list[list[str]]:
+def _connection_rows(report: Any, ids: Ids) -> list[list[str]]:
     return [
         [
             str(c.connection_id),
-            str(c.beam_element_id),
-            str(c.column_element_id),
+            ids.element(c.beam_element_id),
+            ids.element(c.column_element_id),
             c.shape,
             fmt(c.sh),
             fmt(c.mpr),
@@ -91,7 +109,7 @@ def _connection_rows(report: Any) -> list[list[str]]:
     ]
 
 
-def _rbs_check_rows(report: Any) -> list[list[str]]:
+def _rbs_check_rows(report: Any, ids: Ids) -> list[list[str]]:
     return [
         [
             str(c.connection_id),
@@ -116,7 +134,7 @@ def _web_check_rows(connection: Any) -> list[list[str]]:
     ]
 
 
-def _chapter_j_rows(report: Any) -> list[list[str]]:
+def _chapter_j_rows(report: Any, ids: Ids) -> list[list[str]]:
     return [
         [
             str(item.check_id),
@@ -132,10 +150,10 @@ def _chapter_j_rows(report: Any) -> list[list[str]]:
     ]
 
 
-def _protected_rows(report: Any) -> list[list[str]]:
+def _protected_rows(report: Any, ids: Ids) -> list[list[str]]:
     return [
         [
-            str(zone.element_id),
+            ids.element(zone.element_id),
             ", ".join(f"{low:.2f}-{high:.2f}" for low, high in zone.ranges),
             "clear" if zone.zone_clear else "node inside",
         ]
@@ -143,11 +161,11 @@ def _protected_rows(report: Any) -> list[list[str]]:
     ]
 
 
-def _gusset_rows(report: Any) -> list[list[str]]:
+def _gusset_rows(report: Any, ids: Ids) -> list[list[str]]:
     return [
         [
             str(g.gusset_id),
-            str(g.brace_element_id),
+            ids.element(g.brace_element_id),
             g.shape,
             fmt(g.t),
             fmt(g.b),
@@ -161,11 +179,11 @@ def _gusset_rows(report: Any) -> list[list[str]]:
     ]
 
 
-def _brace_connection_rows(report: Any) -> list[list[str]]:
+def _brace_connection_rows(report: Any, ids: Ids) -> list[list[str]]:
     return [
         [
             str(g.gusset_id),
-            str(g.brace_element_id),
+            ids.element(g.brace_element_id),
             fmt(g.tension_demand),
             fmt(g.compression_demand),
             fmt(g.flexure_demand) if g.flexure_demand else "-",
@@ -178,13 +196,13 @@ def _brace_connection_rows(report: Any) -> list[list[str]]:
     ]
 
 
-def _scbf_joint_rows(report: Any) -> list[list[str]]:
+def _scbf_joint_rows(report: Any, ids: Ids) -> list[list[str]]:
     return [
         [
-            str(j.node_id),
+            ids.node(j.node_id),
             str(j.beam_element_id),
-            ", ".join(str(c) for c in j.column_element_ids),
-            str(j.brace_element_id),
+            ", ".join(ids.element(c) for c in j.column_element_ids),
+            ids.element(j.brace_element_id),
             fmt(j.beam_moment),
             fmt(j.column_moment),
             fmt(j.required_moment),
@@ -196,13 +214,13 @@ def _scbf_joint_rows(report: Any) -> list[list[str]]:
     ]
 
 
-def _column_splice_rows(report: Any) -> list[list[str]]:
+def _column_splice_rows(report: Any, ids: Ids) -> list[list[str]]:
     return [
         [
             str(s.splice_id),
-            str(s.node_id),
-            f"{s.top_element_id} ({s.shape_top})",
-            f"{s.bottom_element_id} ({s.shape_bottom})",
+            ids.node(s.node_id),
+            f"{ids.element(s.top_element_id)} ({s.shape_top})",
+            f"{ids.element(s.bottom_element_id)} ({s.shape_bottom})",
             fmt(s.clear_height),
             fmt(s.moment),
             fmt(s.shear),
@@ -212,11 +230,11 @@ def _column_splice_rows(report: Any) -> list[list[str]]:
     ]
 
 
-def _capacity_rows(report: Any) -> list[list[str]]:
+def _capacity_rows(report: Any, ids: Ids) -> list[list[str]]:
     return [
         [
             item.load_set,
-            str(item.brace_element_id),
+            ids.element(item.brace_element_id),
             item.shape,
             item.state,
             fmt(item.analysis_force),
@@ -228,14 +246,14 @@ def _capacity_rows(report: Any) -> list[list[str]]:
 
 
 # ─────────────────────────── the sections ───────────────────────────
-def _joints(report: Any) -> list[Table]:
+def _joints(report: Any, ids: Ids) -> list[Table]:
     if not report.joints:
         return []
     columns = ("joint", "scwb", "status", "panel", "panel_status", "load_set")
-    return [_section("joints", "Joints", columns, _joint_rows(report))]
+    return [_section("joints", "Joints", columns, _joint_rows(report, ids))]
 
 
-def _rbs_connections(report: Any) -> list[Table]:
+def _rbs_connections(report: Any, ids: Ids) -> list[Table]:
     if not report.connections:
         return []
     tables = [
@@ -254,7 +272,7 @@ def _rbs_connections(report: Any) -> list[Table]:
                 Raw("RBS"),
                 "status",
             ),
-            _connection_rows(report),
+            _connection_rows(report, ids),
         ),
         _section(
             "rbs_checks",
@@ -271,7 +289,7 @@ def _rbs_connections(report: Any) -> list[Table]:
                 "web_ratio",
                 "web_status",
             ),
-            _rbs_check_rows(report),
+            _rbs_check_rows(report, ids),
         ),
     ]
     for connection in report.connections:
@@ -288,14 +306,14 @@ def _rbs_connections(report: Any) -> list[Table]:
     return tables
 
 
-def _protected_zones(report: Any) -> list[Table]:
+def _protected_zones(report: Any, ids: Ids) -> list[Table]:
     if not report.protected_zones:
         return []
     columns = ("element", "zones_x", "status")
-    return [_section("zones", "Zones", columns, _protected_rows(report))]
+    return [_section("zones", "Zones", columns, _protected_rows(report, ids))]
 
 
-def _scbf_gussets(report: Any) -> list[Table]:
+def _scbf_gussets(report: Any, ids: Ids) -> list[Table]:
     if not report.gussets:
         return []
     return [
@@ -314,7 +332,7 @@ def _scbf_gussets(report: Any) -> list[Table]:
                 "ratio",
                 "status",
             ),
-            _gusset_rows(report),
+            _gusset_rows(report, ids),
         ),
         _section(
             "brace_connections",
@@ -330,12 +348,12 @@ def _scbf_gussets(report: Any) -> list[Table]:
                 "weld_ratio",
                 "weld_status",
             ),
-            _brace_connection_rows(report),
+            _brace_connection_rows(report, ids),
         ),
     ]
 
 
-def _scbf_joints(report: Any) -> list[Table]:
+def _scbf_joints(report: Any, ids: Ids) -> list[Table]:
     if not report.scbf_joints:
         return []
     columns = (
@@ -350,10 +368,10 @@ def _scbf_joints(report: Any) -> list[Table]:
         "ratio",
         "status",
     )
-    return [_section("scbf_joints", "ScbfJoints", columns, _scbf_joint_rows(report))]
+    return [_section("scbf_joints", "ScbfJoints", columns, _scbf_joint_rows(report, ids))]
 
 
-def _column_splices(report: Any) -> list[Table]:
+def _column_splices(report: Any, ids: Ids) -> list[Table]:
     if not report.column_splices:
         return []
     columns = (
@@ -366,14 +384,14 @@ def _column_splices(report: Any) -> list[Table]:
         "required_shear",
         "status",
     )
-    return [_section("column_splices", "ColumnSplices", columns, _column_splice_rows(report))]
+    return [_section("column_splices", "ColumnSplices", columns, _column_splice_rows(report, ids))]
 
 
-def _chapter_j(report: Any) -> list[Table]:
+def _chapter_j(report: Any, ids: Ids) -> list[Table]:
     if not report.chapter_j:
         return []
     columns = ("check", "name", "type", "demand", "nominal", "capacity", "ratio", "status")
-    tables = [_section("chapter_j", "ChapterJ", columns, _chapter_j_rows(report))]
+    tables = [_section("chapter_j", "ChapterJ", columns, _chapter_j_rows(report, ids))]
     for item in report.chapter_j:
         if not item.steps:
             continue
@@ -396,7 +414,7 @@ def _chapter_j(report: Any) -> list[Table]:
     return tables
 
 
-def _capacity_design(report: Any) -> list[Table]:
+def _capacity_design(report: Any, ids: Ids) -> list[Table]:
     if not report.capacity_design:
         return []
     columns = (
@@ -408,11 +426,11 @@ def _capacity_design(report: Any) -> list[Table]:
         "expected_strength",
         "factor",
     )
-    return [_section("capacity_design", "Capacity", columns, _capacity_rows(report))]
+    return [_section("capacity_design", "Capacity", columns, _capacity_rows(report, ids))]
 
 
 #: Every design check's tables, in the order the memory prints them.
-MEMORY_SECTIONS: list[tuple[str, Callable[[Any], list[Table]]]] = [
+MEMORY_SECTIONS: list[tuple[str, Callable[[Any, Ids], list[Table]]]] = [
     ("aisc341_joints", _joints),
     ("aisc358_rbs", _rbs_connections),
     ("scbf_protected_zones", _protected_zones),
@@ -424,9 +442,13 @@ MEMORY_SECTIONS: list[tuple[str, Callable[[Any], list[Table]]]] = [
 ]
 
 
-def memory_tables(report: Any) -> list[Table]:
-    """Every design check table of ``report``, in order (the member sheets excluded)."""
-    return [table for _key, section in MEMORY_SECTIONS for table in section(report)]
+def memory_tables(report: Any, project: Any = None) -> list[Table]:
+    """Every design check table of ``report``, in order (the member sheets excluded).
+
+    With ``project`` the joints and elements are named by their labels (``N4``, ``B12``).
+    """
+    ids = Ids(project)
+    return [table for _key, section in MEMORY_SECTIONS for table in section(report, ids)]
 
 
-__all__ = ["MEMORY_SECTIONS", "Column", "PartKind", "Raw", "Table", "fmt", "memory_tables"]
+__all__ = ["MEMORY_SECTIONS", "Column", "Ids", "PartKind", "Raw", "Table", "fmt", "memory_tables"]

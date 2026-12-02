@@ -67,7 +67,7 @@ def test_the_spanish_markdown_translates_the_labels() -> None:
     assert "Índice" in page
     assert "Estados límite" in page
     assert "Sustitución" in page
-    assert "| 7 | W18X50 | 0.620 | OK |" in page
+    assert "| E7 | W18X50 | 0.620 | OK |" in page
 
 
 def test_unknown_language_or_format_is_refused() -> None:
@@ -112,7 +112,7 @@ def test_the_memory_carries_the_joint_checks() -> None:
     assert "Joints (AISC 341-22)" in english
     assert "1.25" in english and "0.8" in english
     spanish = build_member_memory(_project(), report, language="es", fmt="markdown")
-    assert "Juntas (AISC 341-22)" in spanish
+    assert "Nodos (AISC 341-22)" in spanish
 
 
 def test_the_memory_carries_the_rbs_connections() -> None:
@@ -161,7 +161,7 @@ def test_the_memory_carries_the_rbs_connections() -> None:
     assert "Web connection (AISC 358-22 5.5)" in english
     spanish = build_member_memory(_project(), report, language="es", fmt="markdown")
     assert "Conexiones (AISC 358-22)" in spanish
-    assert "Chequeos de viga RBS" in spanish
+    assert "Verificaciones de viga RBS" in spanish
     assert "Conexión del alma (AISC 358-22 5.5)" in spanish
 
 
@@ -212,8 +212,8 @@ def test_the_memory_carries_the_scbf_gussets() -> None:
     assert "SCBF gusset plates" in english and "W18X50" in english
     assert "SCBF brace connections" in english and "Weld status" in english
     spanish = build_member_memory(_project(), report, language="es", fmt="markdown")
-    assert "Planchas de unión SCBF" in spanish
-    assert "Conexiones de arriostramiento SCBF" in spanish
+    assert "Cartelas SCBF" in spanish
+    assert "Conexiones de riostras SCBF" in spanish
 
 
 def test_the_memory_carries_the_scbf_capacity_design() -> None:
@@ -322,4 +322,4 @@ def test_the_memory_carries_the_chapter_j_checks() -> None:
     assert "Connection checks (AISC 360 Chapter J)" in english
     assert "Effective throat" in english
     spanish = build_member_memory(_project(), report, language="es", fmt="markdown")
-    assert "Chequeos de conexión (AISC 360 Capítulo J)" in spanish
+    assert "Verificaciones de conexiones (AISC 360 Capítulo J)" in spanish

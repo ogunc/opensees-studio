@@ -295,6 +295,8 @@ ACTION_TOPICS: dict[str, str] = {
     "_act_export_s2k": "file.export_s2k",
     "_act_export_report": "file.export_report",
     "_act_calc_memory": "file.calc_memory",
+    "_act_report_settings": "file.report_settings",
+    "_act_preview_report": "file.preview_report",
     "_act_project_info": "file.project_info",
     "_act_run_batch": "file.run_batch",
     "_act_quit": "file.quit",

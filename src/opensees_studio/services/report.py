@@ -30,8 +30,10 @@ from opensees_studio import __version__
 from opensees_studio.core import PlainLoadPattern, Project
 from opensees_studio.core.combinations import term_label
 from opensees_studio.core.design.ratio_bands import ratio_text
+from opensees_studio.core.labels import label_of
 from opensees_studio.core.number_format import format_number
 from opensees_studio.services.footings import all_footing_reports, footing_load_sets
+from opensees_studio.services.memory_tables import Ids
 from opensees_studio.services.result_tables import (
     ResultTable,
     display_text,
@@ -75,6 +77,7 @@ th, td { border: 1px solid #999; padding: 1px 4px; text-align: right; white-spac
 th { background: #e8e8e8; }
 td.text, th.text { text-align: left; }
 p.note { color: #555; font-style: italic; margin: 2px 0; }
+p.figure { text-align: center; margin: 6pt 0 12pt 0; }
 """
 
 
@@ -120,20 +123,30 @@ def _result_table(table: ResultTable) -> str:
     return "".join(out)
 
 
-def _peaks(table: ResultTable, title: str) -> ResultTable:
-    """One row per numeric column: the largest magnitude and the row (node) it is at."""
+def _peaks(table: ResultTable, title: str, project: Project | None = None) -> ResultTable:
+    """One row per numeric column: the largest magnitude and the row (node) it is at.
+
+    With ``project`` and a table keyed by node, the node is named by its label (``N4``).
+    """
+    by_node = project is not None and bool(table.columns) and table.columns[0] == "Node"
     peak = ResultTable(title, ["Component", "Peak", "At"])
     for c, column in enumerate(table.columns[1:], start=1):
         values = [(row[c], row[0]) for row in table.rows if isinstance(row[c], int | float)]
         if values:
             value, where = max(values, key=lambda v: abs(float(v[0])))
+            if by_node and isinstance(where, int) and project is not None:
+                where = label_of(project, "node", where)
             peak.rows.append([column, float(value), where])
     return peak
 
 
 def _supports_only(table: ResultTable, project: Project) -> ResultTable:
     restrained = {n.id for n in project.nodes if any(n.restraint)}
-    rows = [row for row in table.rows if row and row[0] in restrained]
+    rows = [
+        [label_of(project, "node", int(row[0])), *row[1:]]
+        for row in table.rows
+        if row and row[0] in restrained
+    ]
     sums = ["Sum"] + [
         float(sum(float(row[c]) for row in rows)) for c in range(1, len(table.columns))
     ]
@@ -253,6 +266,7 @@ def _design_section(project: Project, results: Mapping[int, Any]) -> str:
         ),
     ]
     report = steel_frame_check(project, results, settings)
+    ids = Ids(project)
     out.append(f"<p>{_e(report.summary())}</p>")
     out += [f"<p class='note'>{_e(note)}</p>" for note in report.notes]
     designed = sorted(
@@ -261,7 +275,7 @@ def _design_section(project: Project, results: Mapping[int, Any]) -> str:
     if designed:
         rows = [
             [
-                m.element_id,
+                ids.element(m.element_id),
                 m.shape,
                 ratio_text(m.ratio),
                 ratio_text(m.capacity_ratio) if m.capacity_ratio else "-",
@@ -295,7 +309,7 @@ def _design_section(project: Project, results: Mapping[int, Any]) -> str:
     if report.joints:
         joint_rows = [
             [
-                j.node_id,
+                ids.node(j.node_id),
                 j.ratio,
                 j.status,
                 j.panel_ratio,
@@ -330,8 +344,8 @@ def _design_section(project: Project, results: Mapping[int, Any]) -> str:
         connection_rows = [
             [
                 c.connection_id,
-                c.beam_element_id,
-                c.column_element_id,
+                ids.element(c.beam_element_id),
+                ids.element(c.column_element_id),
                 c.shape,
                 c.a,
                 c.b,
@@ -430,7 +444,7 @@ def _design_section(project: Project, results: Mapping[int, Any]) -> str:
     if report.protected_zones:
         zone_rows = [
             [
-                zone.element_id,
+                ids.element(zone.element_id),
                 ", ".join(f"{low:.2f}-{high:.2f}" for low, high in zone.ranges),
                 "clear" if zone.zone_clear else "node inside",
             ]
@@ -438,7 +452,7 @@ def _design_section(project: Project, results: Mapping[int, Any]) -> str:
         ]
         out.append("<h3>SCBF protected zones (AISC 341-22 F2.5c)</h3>")
         out += [
-            f"<p class='note'>Element {zone.element_id}: {_e(note)}</p>"
+            f"<p class='note'>{_e(ids.element(zone.element_id))}: {_e(note)}</p>"
             for zone in report.protected_zones
             for note in zone.notes
         ]
@@ -447,7 +461,7 @@ def _design_section(project: Project, results: Mapping[int, Any]) -> str:
         gusset_rows = [
             [
                 g.gusset_id,
-                g.brace_element_id,
+                ids.element(g.brace_element_id),
                 g.shape,
                 g.t,
                 g.b,
@@ -485,7 +499,7 @@ def _design_section(project: Project, results: Mapping[int, Any]) -> str:
         connection_rows = [
             [
                 g.gusset_id,
-                g.brace_element_id,
+                ids.element(g.brace_element_id),
                 g.tension_demand,
                 g.compression_demand,
                 g.flexure_demand if g.flexure_demand else "-",
@@ -517,7 +531,7 @@ def _design_section(project: Project, results: Mapping[int, Any]) -> str:
         capacity_rows = [
             [
                 item.load_set,
-                item.brace_element_id,
+                ids.element(item.brace_element_id),
                 item.shape,
                 item.state,
                 item.analysis_force,
@@ -528,7 +542,7 @@ def _design_section(project: Project, results: Mapping[int, Any]) -> str:
         ]
         out.append("<h3>SCBF capacity design (AISC 341-22 F2.3)</h3>")
         out += [
-            f"<p class='note'>Brace {item.brace_element_id}: {_e(note)}</p>"
+            f"<p class='note'>{_e(ids.element(item.brace_element_id))}: {_e(note)}</p>"
             for item in report.capacity_design
             for note in item.notes
         ]
@@ -554,10 +568,10 @@ def _design_section(project: Project, results: Mapping[int, Any]) -> str:
     if report.scbf_joints:
         joint_rows = [
             [
-                j.node_id,
-                j.beam_element_id,
-                ", ".join(str(c) for c in j.column_element_ids),
-                j.brace_element_id,
+                ids.node(j.node_id),
+                ids.element(j.beam_element_id),
+                ", ".join(ids.element(c) for c in j.column_element_ids),
+                ids.element(j.brace_element_id),
                 j.beam_moment,
                 j.column_moment,
                 j.required_moment,
@@ -569,7 +583,7 @@ def _design_section(project: Project, results: Mapping[int, Any]) -> str:
         ]
         out.append("<h3>SCBF beam-to-column connections (AISC 341-22 F2.6b)</h3>")
         out += [
-            f"<p class='note'>Joint {j.node_id}: {_e(note)}</p>"
+            f"<p class='note'>{_e(ids.node(j.node_id))}: {_e(note)}</p>"
             for j in report.scbf_joints
             for note in j.notes
         ]
@@ -594,9 +608,9 @@ def _design_section(project: Project, results: Mapping[int, Any]) -> str:
         splice_rows = [
             [
                 s.splice_id,
-                s.node_id,
-                f"{s.top_element_id} ({s.shape_top})",
-                f"{s.bottom_element_id} ({s.shape_bottom})",
+                ids.node(s.node_id),
+                f"{ids.element(s.top_element_id)} ({s.shape_top})",
+                f"{ids.element(s.bottom_element_id)} ({s.shape_bottom})",
                 s.clear_height,
                 s.moment,
                 s.shear,
@@ -741,17 +755,17 @@ def _results_section(results: Any, project: Project) -> str:
     if isinstance(results, StaticResults):
         disp, reactions, _forces = static_tables(results, project)
         tables += [
-            _peaks(disp, "Peak displacements (final step)"),
+            _peaks(disp, "Peak displacements (final step)", project),
             _supports_only(reactions, project),
         ]
     elif isinstance(results, PushoverResults):
         curve, disp, _forces = pushover_tables(results, project)
-        tables += [curve, _peaks(disp, "Peak displacements (final step)")]
+        tables += [curve, _peaks(disp, "Peak displacements (final step)", project)]
     elif isinstance(results, ModalResults):
         tables += modal_tables(results)
     elif isinstance(results, ResponseSpectrumResults):
         combined, *rest = response_spectrum_tables(results, project)
-        tables += [_peaks(combined, "Peak combined displacements"), rest[-1]]
+        tables += [_peaks(combined, "Peak combined displacements", project), rest[-1]]
     elif isinstance(results, TransientResults):
         out.append(
             f"<p>Transient: {_e(results.steps_summary())}, dt = {format_number(results.dt)} s.</p>"
@@ -765,12 +779,26 @@ def _results_section(results: Any, project: Project) -> str:
     return "".join(out)
 
 
-def _report_body(project: Project, items: Sequence[Any], stamp: str) -> str:
-    """The report inside ``<body>``: the project block, then one ``<h2>`` per chapter."""
+def _report_body(
+    project: Project,
+    items: Sequence[Any],
+    stamp: str,
+    *,
+    title: str = "",
+    views: Sequence[str] = (),
+) -> str:
+    """The report inside ``<body>``: the project block, then one ``<h2>`` per chapter.
+
+    ``title`` replaces the project's name on the cover; ``views`` are the drawings
+    of the Views chapter (:data:`services.report_layout.VIEWS`), after the model.
+    """
     meta = project.meta
     units = meta.units.value if hasattr(meta.units, "value") else str(meta.units)
+    shown = getattr(meta, "display_units", None)
+    if shown is not None and shown != meta.units:
+        units += f"; results in {shown.value if hasattr(shown, 'value') else shown}"
     parts = [
-        f"<h1>{_e(meta.name)}</h1>",
+        f"<h1>{_e(title or meta.name)}</h1>",
         f"<p>{_e(meta.description)}</p>" if meta.description else "",
         _table(
             ["Field", "Value"],
@@ -796,6 +824,7 @@ def _report_body(project: Project, items: Sequence[Any], stamp: str) -> str:
         ),
         "<h2>Model</h2>",
         _model_summary(project),
+        _views_chapter(project, views),
         "<h2>Materials</h2>",
         _properties(project.materials),
         "<h2>Sections</h2>",
@@ -846,15 +875,62 @@ def build_report(
     from opensees_studio.services.report_layout import ReportOptions, compose_report
 
     options = options or ReportOptions()
-    body = _report_body(project, _sorted_results(results), _stamp(now))
+    project = with_report_units(project, options.units)
+    body = _report_body(
+        project,
+        _sorted_results(results),
+        _stamp(now),
+        title=options.title,
+        views=options.views,
+    )
     return compose_report(
         body,
-        title=f"{project.meta.name} — report",
+        title=f"{options.title or project.meta.name} — report",
         style=_STYLE,
         options=options,
         paged=paged,
+        kind=options.subtitle,
         cover_figure=_cover_figure(project) if options.cover and options.cover_figure else "",
     )
+
+
+def with_report_units(project: Project, units: str) -> Project:
+    """``project`` with its display units set to ``units`` (unchanged when empty or unknown).
+
+    A shallow copy: the results tables read ``meta.display_units``; the model itself
+    is not touched.
+    """
+    from opensees_studio.core.units import UnitSystem
+
+    if not units:
+        return project
+    try:
+        system = UnitSystem(units)
+    except ValueError:
+        return project
+    meta = project.meta.model_copy(update={"display_units": system})
+    return project.model_copy(update={"meta": meta})
+
+
+def _views_chapter(project: Project, views: Sequence[str]) -> str:
+    """The Views chapter: one drawing per chosen view (none: no chapter)."""
+    from opensees_studio.services.report_figure import model_svg, svg_data_uri
+    from opensees_studio.services.report_layout import VIEWS
+
+    out: list[str] = []
+    width, height = 600, 400
+    for key in views:
+        heading = VIEWS.get(key)
+        if heading is None:
+            continue
+        svg = model_svg(project, width=width, height=height, view=key)
+        if svg is None:
+            continue
+        out.append(
+            f"<h3>{_e(heading)}</h3><p class='figure'><img src=\"{svg_data_uri(svg)}\" "
+            f'width="{width}" height="{height}" alt="{_e(heading)}"></p>'
+        )
+    return "<h2>Views</h2>" + "".join(out) if out else ""
 
 
 def _cover_figure(project: Project) -> str:
@@ -880,9 +956,10 @@ def report_sections(
     Keys and titles are the English ones whatever the report's language, so a
     choice made for one language holds for the other.
     """
-    from opensees_studio.services.report_layout import report_outline
+    from opensees_studio.services.report_layout import VIEWS, report_outline
 
-    return report_outline(_report_body(project, _sorted_results(results), _stamp(None)))
+    body = _report_body(project, _sorted_results(results), _stamp(None), views=tuple(VIEWS))
+    return report_outline(body)
 
 
 def running_text(
@@ -891,19 +968,44 @@ def running_text(
     now: _dt.datetime | None = None,
     skip_first_page: bool = True,
     language: str = "en",
+    options: ReportOptions | None = None,
 ) -> RunningText:
     """The PDF header (project, company, author) and footer (program and date).
 
-    ``skip_first_page`` leaves the cover page without them.
+    ``skip_first_page`` leaves the cover page without them. ``options`` may
+    replace each of the three texts and the page-number format; a text takes
+    ``{project}``, ``{company}``, ``{author}``, ``{date}`` and ``{program}``.
     """
     from opensees_studio.services.report_i18n import translate
     from opensees_studio.services.report_layout import RunningText
 
     meta = project.meta
+    date = meta.date or _stamp(now)
+    program = f"OpenSees Studio {__version__}"
+    fields = {
+        "project": meta.name,
+        "company": meta.company,
+        "author": meta.author,
+        "date": date,
+        "program": program,
+    }
+
+    def fill(template: str, default: str) -> str:
+        if not template:
+            return default
+        try:
+            return template.format(**fields)
+        except (KeyError, IndexError, ValueError):
+            return template
+
+    page_format = (options.page_format if options is not None else "") or "Page {page} of {pages}"
     return RunningText(
-        header_left=meta.name,
-        header_right=" · ".join(x for x in (meta.company, meta.author) if x),
-        footer_left=f"OpenSees Studio {__version__} — {meta.date or _stamp(now)}",
+        header_left=fill(options.header_left if options else "", meta.name),
+        header_right=fill(
+            options.header_right if options else "",
+            " · ".join(x for x in (meta.company, meta.author) if x),
+        ),
+        footer_left=fill(options.footer_left if options else "", f"{program} — {date}"),
         skip_first_page=skip_first_page,
-        page_format=translate("Page {page} of {pages}", "es" if language == "es" else "en"),
+        page_format=translate(page_format, "es" if language == "es" else "en"),
     )

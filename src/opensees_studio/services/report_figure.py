@@ -29,25 +29,45 @@ _AREA_EDGE = "#7a8a9a"
 _SUPPORT = "#b0402a"
 
 
-def _project(project: Project) -> tuple[dict[int, tuple[float, float]], dict[int, float]]:
-    """Screen position (x right, y up) and closeness to the viewer of every joint."""
+def _project(
+    project: Project, view: str = "auto"
+) -> tuple[dict[int, tuple[float, float]], dict[int, float]]:
+    """Screen position (x right, y up) and closeness to the viewer of every joint.
+
+    ``view`` is ``"auto"`` (isometric in 3D, elevation in 2D), ``"isometric"``,
+    ``"plan"`` (X right, Y up, seen from above), ``"front"`` (X-Z, seen from -Y)
+    or ``"side"`` (Y-Z, seen from +X).
+    """
     planar = project.ndm == 2
+    if view in ("auto", "isometric") and planar:
+        view = "front"
     screen: dict[int, tuple[float, float]] = {}
     depth: dict[int, float] = {}
     for node in project.nodes:
         x, y, z = (*node.coords, 0.0, 0.0, 0.0)[:3]
-        if planar:
+        if view == "front":
             screen[node.id] = (x, z)
             depth[node.id] = -y
+        elif view == "plan":
+            screen[node.id] = (x, y)
+            depth[node.id] = z
+        elif view == "side":
+            screen[node.id] = (y, z)
+            depth[node.id] = x
         else:
             screen[node.id] = ((x + y) * _COS30, z + (y - x) * _SIN30)
             depth[node.id] = x - y + z
     return screen, depth
 
 
-def model_svg(project: Project, *, width: int = 520, height: int = 340) -> str | None:
-    """The structure drawn to fit ``width`` × ``height`` pixels, or ``None`` with no element."""
-    screen, depth = _project(project)
+def model_svg(
+    project: Project, *, width: int = 520, height: int = 340, view: str = "auto"
+) -> str | None:
+    """The structure drawn to fit ``width`` × ``height`` pixels, or ``None`` with no element.
+
+    ``view`` chooses the projection (:func:`_project`).
+    """
+    screen, depth = _project(project, view)
     lines: list[tuple[int, int]] = []
     areas: list[Sequence[int]] = []
     for element in project.elements:

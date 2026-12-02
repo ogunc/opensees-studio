@@ -69,7 +69,7 @@ from opensees_studio.services.shell_fields import shell_elements
 from opensees_studio.viewmodels import AnalysisRunner, ProjectViewModel
 from opensees_studio.viewmodels.results_session import ResultsSession
 from opensees_studio.viewmodels.stability_checker import StabilityChecker
-from opensees_studio.views.actions import ALL_ACTIONS, ActionState
+from opensees_studio.views.actions import ALL_ACTIONS, REPORT_MENU, ActionState
 from opensees_studio.views.actions.registry import ActionRegistry
 from opensees_studio.views.canvas3d import ModelCanvas, SnapMode
 from opensees_studio.views.canvas3d.design_ratio_renderer import DesignRatioRenderer
@@ -1038,6 +1038,7 @@ class MainWindow(QMainWindow):
         ):
             menu.menuAction().setProperty(TOPIC_PROPERTY, topic_id)
 
+        mb.addMenu("&Report").addActions([self.action(a) for a in REPORT_MENU])
         m_view = mb.addMenu("&View")
         m_view.addAction(self._act_zoom_in)
         m_view.addAction(self._act_zoom_out)

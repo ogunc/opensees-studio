@@ -583,6 +583,12 @@ class MemberResult:
     """The physical member (its first element) the element belongs to."""
     unbraced: tuple[float, float, float] = (0.0, 0.0, 0.0)
     """``(Lx, Ly, Lb)`` the check used: from the bracing points, or the overrides."""
+    length: float = 0.0
+    """Length of the element between its two joints (offsets included)."""
+    member_length: float = 0.0
+    """Length of the physical member the element belongs to (equal to ``length`` alone)."""
+    k_factors: tuple[float, float] = (1.0, 1.0)
+    """``(Kx, Ky)`` the check used (1 with the direct analysis method)."""
 
 
 @dataclass
@@ -1500,6 +1506,9 @@ def steel_frame_check(
         ly = overrides.length_minor or auto_y
         lb = overrides.length_ltb or auto_b
         result.unbraced = (lx, ly, lb)
+        result.length = _length(project, element)
+        result.member_length = member.length if member is not None else result.length
+        result.k_factors = (k_major, k_minor)
         if not alternatives:
             result.notes.append("No load set with results.")
             continue

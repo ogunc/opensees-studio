@@ -2,7 +2,8 @@
 
 The tabs follow the order a model is built, SAP2000 style::
 
-    Home · Define · Draw · Select · Assign · Loads · Analyze · Results · Design · View · Help
+    Home · Define · Draw · Select · Assign · Loads · Analyze · Results · Design · Report · View ·
+    Help
 
 and Masonry last, the walls of a confined or reinforced masonry building.
 
@@ -356,6 +357,14 @@ RIBBON_LAYOUT: tuple[tuple[str, str, tuple[tuple[str, tuple[str, ...]], ...]], .
                 ),
             ),
             ("Concrete", ("*_act_concrete_check", "_act_footings", "_act_footing_pressures")),
+        ),
+    ),
+    (
+        "report",
+        "Report",
+        (
+            ("Settings", ("*_act_report_settings", "_act_preview_report")),
+            ("Export", ("*_act_export_report", "*_act_calc_memory")),
         ),
     ),
     (

@@ -80,7 +80,9 @@ def test_a_new_section_shows_in_every_format(monkeypatch: pytest.MonkeyPatch) ->
         rows=[["1", "2 & 3"]],
         odt_name="Extra",
     )
-    monkeypatch.setattr(memory_tables, "MEMORY_SECTIONS", [("extra", lambda _report: [table])])
+    monkeypatch.setattr(
+        memory_tables, "MEMORY_SECTIONS", [("extra", lambda _report, _ids: [table])]
+    )
     project, report = Project(), DesignReport()
 
     html = build_member_memory(project, report, fmt="html")
