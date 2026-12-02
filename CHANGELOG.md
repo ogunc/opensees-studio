@@ -9,6 +9,8 @@ refused instead of silently downgraded).
 
 ## [Unreleased]
 
+## [0.0.83] - 2026-12-02
+
 ### Added
 
 - **Example `rc_space_frame_3storey`.** Solved from the author's tutorial, with
