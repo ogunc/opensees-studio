@@ -127,6 +127,11 @@ _LABELS: dict[Language, dict[str, str]] = {
         ),
         "none": "-",
         "language": "en",
+        "sheet": "Member design calculation",
+        "rc_subtitle": "ACI 318-19 reinforced concrete member checks",
+        "section": "Section",
+        "clause": "Clause",
+        "detail": "Detail",
         "property": "Property",
         "unit": "Unit",
         "lengths": "Length and effective lengths",
@@ -238,6 +243,11 @@ _LABELS: dict[Language, dict[str, str]] = {
         ),
         "none": "-",
         "language": "es",
+        "sheet": "Cálculo de diseño del elemento",
+        "rc_subtitle": "Revisión de elementos de concreto reforzado ACI 318-19",
+        "section": "Sección",
+        "clause": "Cláusula",
+        "detail": "Detalle",
         "property": "Propiedad",
         "unit": "Unidad",
         "lengths": "Longitud y longitudes efectivas",
@@ -776,6 +786,81 @@ def build_member_memory(
     if fmt == "latex":
         return _latex(project, report, labels)
     raise ValueError(f"Unknown format {fmt!r}: use 'html', 'markdown' or 'latex'.")
+
+
+_SHEET_STYLE = (
+    "<style>body{font-family:Arial,sans-serif;font-size:9pt}"
+    "h1{font-size:14pt;margin:0}h2{font-size:12pt;border-bottom:1px solid #888}"
+    "h3{font-size:10pt}table{border-collapse:collapse;margin:4px 0 10px}"
+    "th,td{border:1px solid #999;padding:1px 4px;text-align:right}"
+    "th{background:#eee}td:first-child{text-align:left}"
+    "p.note{color:#555;font-style:italic}</style>"
+)
+
+
+def _rc_member_html(project: Any, member: Any, labels: dict[str, str]) -> list[str]:
+    """The sheet of one ACI 318-19 member: its governing check and every ratio."""
+    out = [
+        f"<h2>{labels['element']} "
+        f"{_e(label_of(project, 'element', member.element_id))} - {_e(member.section)}</h2>",
+        f"<p>{labels['governing']}: <b>{_e(_tr(labels, member.check))}</b> "
+        f"({_e(member.clause)}), "
+        f"{labels['ratio']} {ratio_text(member.ratio)}; "
+        f"{labels['load_set']} {_e(_tr(labels, member.load_set))}; "
+        f"{labels['station']} {member.station:.2f}.</p>",
+    ]
+    if member.detail:
+        out.append(f"<p>{labels['detail']}: {_e(member.detail)}</p>")
+    if member.ratios:
+        out.append(
+            f"<h3>{labels['limit_states']}</h3><table><tr>"
+            f"<th>{labels['check']}</th><th>{labels['ratio']}</th></tr>"
+            + "".join(
+                f"<tr><td>{_e(_tr(labels, name))}</td><td>{_fmt(value)}</td></tr>"
+                for name, value in member.ratios.items()
+            )
+            + "</table>"
+        )
+    if member.notes:
+        out.append(f"<h3>{labels['notes']}</h3><ul>")
+        out.extend(f"<li>{_e(_tr(labels, note))}</li>" for note in member.notes)
+        out.append("</ul>")
+    return out
+
+
+def member_sheet(project: Any, member: Any, *, language: Language = "en") -> str:
+    """One member's design calculation as an HTML page (the ratio view's right-click).
+
+    The same sheet the calculation memory prints for the member, under a short
+    heading of its own instead of the cover and the index: ``member`` is a
+    steel ``MemberResult`` (AISC 360 or AISI S100) or a concrete ``RcMemberResult``.
+    """
+    labels = _LABELS.get(language)
+    if labels is None:
+        raise ValueError(f"Unknown language {language!r}: use 'en' or 'es'.")
+    concrete = hasattr(member, "clause")
+    body = (
+        _rc_member_html(project, member, labels)
+        if concrete
+        else _member_html(project, member, labels)
+    )
+    meta = project.meta
+    rows = [
+        (labels["project"], meta.name),
+        (labels["date"], meta.date or labels["none"]),
+        (labels["program"], f"OpenSees Studio {__version__}"),
+    ]
+    head = "".join(f"<tr><td>{_e(k)}</td><td>{_e(v)}</td></tr>" for k, v in rows)
+    subtitle = labels["rc_subtitle"] if concrete else labels["subtitle"]
+    return (
+        "<!doctype html><html><head><meta charset='utf-8'>"
+        f"<title>{_e(meta.name)} - {labels['element']} "
+        f"{_e(label_of(project, 'element', member.element_id))}</title>"
+        f"{_SHEET_STYLE}</head><body>"
+        f"<h1>{_e(labels['sheet'])}</h1><p>{_e(subtitle)}</p><table>{head}</table>"
+        + "".join(body)
+        + f"<p class='note'>{_e(labels['disclaimer'])}</p></body></html>"
+    )
 
 
 def _tex_escape(value: object) -> str:

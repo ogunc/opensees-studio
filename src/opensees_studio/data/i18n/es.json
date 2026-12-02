@@ -2729,5 +2729,9 @@
  "Deselect": "Deseleccionar",
  "Isolate": "Aislar",
  "Show Loads": "Mostrar cargas",
- "Label": "Rótulo"
+ "Label": "Rótulo",
+ "Design calculation": "Cálculo de diseño",
+ "Print": "Imprimir",
+ "Export PDF": "Exportar PDF",
+ "Export JPG": "Exportar JPG"
 }

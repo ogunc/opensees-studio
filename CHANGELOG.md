@@ -32,6 +32,14 @@ refused instead of silently downgraded).
 - **View → Visibility → Section Labels.** The section of each frame member and
   shell, written at its centre (`B12: W10X30` with Element Labels on). Saved
   with the viewport only when ticked.
+- **Right-click a member with the design ratios on the model to preview its
+  design calculation.** With Design → Display Steel Ratios on Model (or the
+  concrete check's *Show ratios on model*) on screen, a right-click on a frame
+  member opens its sheet of the calculation memory on US Letter pages:
+  properties, every limit state and its steps (AISC 360, AISI S100), or every
+  ratio and clause (ACI 318), with a running header and page numbers, in English
+  or Spanish. **Print…**, **Export PDF…** and **Export JPG…** (one image per
+  page, `name.jpg`, `name-2.jpg`…) write what the preview shows.
 
 ### Changed
 

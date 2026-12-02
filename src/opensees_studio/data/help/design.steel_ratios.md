@@ -2,7 +2,7 @@
 title: Design → Display Steel Ratios on Model
 group: Design
 summary: Paint every frame member by its governing AISC 360-16 or AISI S100-16 ratio.
-see_also: design.steel_check, file.export_report
+see_also: design.steel_check, design.concrete_check, file.calc_memory, file.export_report
 order: 500
 ---
 
@@ -21,6 +21,17 @@ and the calculation memory print it:
 The panel on the right shows the legend, the summary and the notes (load sets
 skipped because a case has no result yet). **Select failing members** selects
 the red ones; **Back to model** (or Display → Back to Model) removes the colours.
+
+**Right-click a member** while the ratios are on the model to preview its design
+calculation: the member's sheet of the calculation memory (properties, every
+limit state with its formula, substitution and value, the notes) on US Letter
+pages with the project in the header and the page number in the footer. The
+concrete ratios (Design → Concrete Frame Check → *Show ratios on model*) open the
+same window with each ACI 318-19 ratio and its clause. Choose the language at the
+top; **Print…** sends it to a printer, **Export PDF…** writes the pages as a PDF
+and **Export JPG…** one image per page (`name.jpg`, then `name-2.jpg`…). A
+right-click on empty space keeps the usual menu. The sheets close with the
+ratio view.
 
 Nothing is stored: change the settings in Design → Steel Frame Check, then display
 the ratios again.

@@ -303,3 +303,46 @@ def test_the_dialog_button_shows_the_ratios(qtbot, monkeypatch) -> None:  # type
     monkeypatch.setattr(SteelDesignDialog, "exec", _show)
     mw._act_steel_check.trigger()
     assert mw._ratio_renderer.is_drawn
+
+
+@pytest.mark.gui
+def test_a_right_click_on_a_member_with_ratios_previews_its_design_sheet(  # type: ignore[no-untyped-def]
+    qtbot, tmp_path, monkeypatch
+) -> None:
+    from PySide6.QtCore import QPoint
+
+    from opensees_studio.views.main_window import MainWindow
+
+    mw = MainWindow()
+    qtbot.addWidget(mw)
+    project = _beam_project()
+    mw._vm.adopt(project)
+    for results in _results(project).values():
+        mw.results.cases.put(project, results)
+    canvas = mw._canvas
+    element_id = project.elements[0].id
+    monkeypatch.setattr(canvas, "frame_element_at", lambda _x, _y: element_id)
+    # Without the ratios on the model the right-click is the usual menu.
+    assert not mw.display.open_member_at(QPoint(5, 5), canvas)
+
+    mw._act_steel_ratios.trigger()
+    assert mw.display.open_member_at(QPoint(5, 5), canvas)
+    (sheet,) = mw.display.sheet_windows
+    assert sheet.element_id == element_id and sheet.label == f"B{element_id}"
+    assert f"Element B{element_id}" in sheet.page and "Limit states" in sheet.page
+    sheet._language.setCurrentIndex(1)
+    assert "Cálculo de diseño del elemento" in sheet.page
+    mw.display.show_design_sheet(element_id)  # the same member: the same window
+    assert len(mw.display.sheet_windows) == 1
+
+    pdf = sheet.export_pdf(tmp_path / "sheet.pdf")
+    assert pdf is not None and pdf.read_bytes().startswith(b"%PDF")
+    jpgs = sheet.export_jpg(tmp_path / "sheet.jpg", dpi=72)
+    assert jpgs and jpgs[0].name == "sheet.jpg"
+    from PySide6.QtGui import QImage
+
+    image = QImage(str(jpgs[0]))
+    assert (image.width(), image.height()) == (612, 792)  # US Letter at 72 dpi
+
+    mw.display.back_to_model()
+    assert mw.display.sheet_windows == []

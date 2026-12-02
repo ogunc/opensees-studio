@@ -13,6 +13,7 @@ from PySide6.QtWidgets import QDockWidget, QMessageBox
 
 from opensees_studio.core import UnitConverter, UnitSystem
 from opensees_studio.core.design.settings import DesignSettings
+from opensees_studio.core.labels import label_of
 from opensees_studio.core.model_check import Finding
 from opensees_studio.core.number_format import format_number
 from opensees_studio.services.deformation import (
@@ -48,6 +49,7 @@ from opensees_studio.views.canvas3d.model_renderer import RendererMode
 from opensees_studio.views.canvas3d.shell_contour_renderer import ShellContourRenderer
 from opensees_studio.views.controllers.shell import Shell
 from opensees_studio.views.dialogs import ElementDiagramWindow, InfluenceLineDialog
+from opensees_studio.views.dialogs.design_sheet import DesignSheetWindow
 from opensees_studio.views.docks import (
     DeformedShapeView,
     DesignRatioView,
@@ -59,7 +61,7 @@ from opensees_studio.views.docks import (
     ShellContourView,
     TimeHistoryView,
 )
-from opensees_studio.views.i18n import tr
+from opensees_studio.views.i18n import current_language, tr
 
 
 class DisplayController(QObject):
@@ -116,7 +118,7 @@ class DisplayController(QObject):
         self._set_display_units = set_display_units
         #: The active post-processing dock, or None in the model view.
         self.dock: QDockWidget | None = None
-        #: "force", "deformed" or "mode" while the canvas shows one of them.
+        #: "force", "deformed", "mode" or "ratios" while the canvas shows one of them.
         self.mode: str | None = None
         #: What the viewport is displaying ("Deformed Shape"), ahead of the case name.
         self.title: str | None = None
@@ -124,6 +126,10 @@ class DisplayController(QObject):
         #: The open member diagram windows (right-click on a member of a force
         #: diagram or a deformed shape); they close with the view they belong to.
         self.member_windows: list[ElementDiagramWindow] = []
+        #: The design report whose ratios are on the model (right-click a member
+        #: for its calculation sheet), and the sheets open.
+        self._ratio_report: Any = None
+        self.sheet_windows: list[DesignSheetWindow] = []
 
     def refresh_units(self) -> bool:
         """Re-show the open view in the display units; False when none re-shows itself."""
@@ -686,6 +692,8 @@ class DisplayController(QObject):
     ) -> None:
         """The ratio overlay and its legend dock; Back to model clears both."""
         self.back_to_model()
+        self.mode = "ratios"
+        self._ratio_report = report
         self._ratios.render(self._vm.project, report.members, limit=settings.ratio_limit)
         view = DesignRatioView()
         if concrete:
@@ -750,8 +758,13 @@ class DisplayController(QObject):
 
         The behaviour belongs to the post-processing views: without a force
         diagram or a deformed shape on screen the right-click stays what it
-        always was.
+        always was. With the design ratios on the model the member's design
+        calculation opens instead (:meth:`show_design_sheet`).
         """
+        if self.mode == "ratios" and canvas is next(iter(self._canvases())):
+            local = canvas.mapFromGlobal(pos)
+            element_id = canvas.frame_element_at(local.x(), local.y())
+            return element_id is not None and self.show_design_sheet(element_id) is not None
         if self.mode not in ("force", "deformed"):
             return False
         if canvas is not next(iter(self._canvases())):
@@ -767,6 +780,50 @@ class DisplayController(QObject):
             return False
         self.show_member(element_id)
         return True
+
+    def show_design_sheet(self, element_id: int) -> DesignSheetWindow | None:
+        """The design calculation of one member on Letter pages, or None if it was not checked."""
+        from opensees_studio.services.calc_memory import member_sheet
+
+        project = self._vm.project
+        report = self._ratio_report
+        member = next(
+            (m for m in getattr(report, "members", []) if m.element_id == element_id), None
+        )
+        if project is None or member is None:
+            return None
+
+        def build(language: str) -> str:
+            return member_sheet(project, member, language="es" if language == "es" else "en")
+
+        for window in self.sheet_windows:
+            if window.element_id == element_id:
+                window.set_builder(build)
+                window.show()
+                window.raise_()
+                window.activateWindow()
+                return window
+        window = DesignSheetWindow(
+            element_id,
+            build,
+            language=current_language(),
+            label=label_of(project, "element", element_id),
+            project_name=project.meta.name,
+            stem=self._vm.path.stem if self._vm.path is not None else "model",
+            parent=self._window,
+        )
+        window.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
+        self.sheet_windows.append(window)
+        window.destroyed.connect(
+            lambda _object=None, opened=window: self._forget_sheet_window(opened)
+        )
+        window.show()
+        self._shell.log(f"Element {element_id}: opened its design calculation.")
+        return window
+
+    def _forget_sheet_window(self, window: DesignSheetWindow) -> None:
+        if window in self.sheet_windows:
+            self.sheet_windows.remove(window)
 
     def show_member(self, element_id: int) -> None:
         """Build and show the diagram window of one frame member."""
@@ -876,6 +933,9 @@ class DisplayController(QObject):
         for window in list(self.member_windows):
             window.close()
         self.member_windows.clear()
+        for sheet in list(self.sheet_windows):
+            sheet.close()
+        self.sheet_windows.clear()
 
     # ── what the pointer is over ─────────────────────────────────────
     def element_tooltips_enabled(self) -> bool:
@@ -1033,6 +1093,7 @@ class DisplayController(QObject):
             self.dock.deleteLater()
             self.dock = None
         self.mode = None
+        self._ratio_report = None
         if self.title is not None:
             # The next view names itself; until then the caption is the case alone.
             self.set_title(None)
