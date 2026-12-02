@@ -283,7 +283,11 @@ def _case_member_loads(
         pattern = patterns.get(pid)
         if not isinstance(pattern, PlainLoadPattern):
             continue
-        uniform = [*pattern.element_loads, *self_weight_loads(project, pattern.self_weight)]
+        uniform = [
+            *pattern.element_loads,
+            *self_weight_loads(project, pattern.self_weight),
+            *_tendon_span_loads(project, pattern),
+        ]
         distributed = pattern_distributed_loads(project, pattern)
         if not (uniform or distributed or pattern.point_loads):
             continue
@@ -300,6 +304,24 @@ def _case_member_loads(
         for pl in pattern.point_loads:
             p = (scale * pl.px, scale * pl.py, scale * pl.pz)
             add(pl.element_id)[1].append((pl.x, p))
+    return out
+
+
+def _tendon_span_loads(project: Project, pattern: PlainLoadPattern) -> list[Any]:
+    """The pressure and friction of the pattern's tendons along their members (local).
+
+    A tendon reaches OpenSees as its anchorage forces at the member's joints and
+    this uniform load along it (``core.prestress``); the joints' forces are in
+    the end forces already, the uniform load is a span load like any other.
+    """
+    from opensees_studio.core.prestress import PrestressError, tendon_equivalent_loads
+
+    out = []
+    for tendon in pattern.tendon_loads:
+        try:
+            out.append(tendon_equivalent_loads(project, tendon)[4])
+        except PrestressError:
+            continue  # the runner refuses the case: nothing was solved with it
     return out
 
 
@@ -431,6 +453,38 @@ def internal_force_stations(
     values[0] = _station_value(component, ends, (np.zeros(3), np.zeros(3)), 0.0)
     values[-1] = value_j
     return np.asarray(s, dtype=float), np.asarray(values, dtype=float)
+
+
+def internal_forces_at(
+    component: ForceComponent,
+    end_i: Sequence[float],
+    value_j: float,
+    segments: Sequence[_Segment],
+    points: Sequence[_Point],
+    layout: Any,
+    fractions: Sequence[float],
+) -> np.ndarray:
+    """``component`` at each fraction of a member's flexible part, by the statics of the stations.
+
+    The same sums :func:`internal_force_stations` draws, at the positions asked
+    for; a point load exactly at a fraction counts as passed. End i is the
+    reported end force and end j ``value_j``, as on the diagram. Axial force and
+    torsion are those of end i (no distributed axial force or torque is drawn).
+    """
+    ends = np.asarray(end_i, dtype=float)
+    clear = layout.clear_length
+    split = split_member_loads(layout, segments, points)
+    out = []
+    for a in fractions:
+        if a <= 0.0:
+            out.append(_station_value(component, ends, (np.zeros(3), np.zeros(3)), 0.0))
+        elif a >= 1.0:
+            out.append(value_j)
+        else:
+            x = float(a) * clear
+            loads = _load_sums(split.pieces, split.points, clear, x, True)
+            out.append(_station_value(component, ends, loads, x))
+    return np.asarray(out, dtype=float)
 
 
 def _local_end_i(row: np.ndarray, n_components: int) -> list[float]:
@@ -600,6 +654,50 @@ def element_force_curve(
                 if found is not None:
                     return found
     return np.array([0.0, 1.0]), np.array([value_i, value_j])
+
+
+def element_force_at(
+    project: Project,
+    results: SpanResults,
+    element_id: int,
+    component: ForceComponent,
+    fractions: Sequence[float],
+    *,
+    step: int = -1,
+) -> np.ndarray | None:
+    """``component`` of one frame member at ``fractions`` of its span, None when not reported.
+
+    The values a force diagram draws through (:func:`element_force_curve`), at
+    the positions asked for: the end forces and the span loads acting at
+    ``step``. A member without span loads is linear between its ends.
+    """
+    element = next((el for el in project.elements if el.id == element_id), None)
+    if not isinstance(element, FrameMember):
+        return None
+    row = _force_rows(results, step).get(element_id)
+    if row is None or row.size == 0:
+        return None
+    n_components = row.size
+    idx_map = _INDEX_3D if n_components >= 12 else _INDEX_2D
+    idx_i = idx_map.get((component, "i"))
+    idx_j = idx_map.get((component, "j"))
+    if idx_i is None or idx_j is None or idx_j >= n_components:
+        return None
+    value_i, value_j = float(row[idx_i]), -float(row[idx_j])
+    loads = case_member_loads(project, results, step).get(element_id)
+    if loads is None or component is ForceComponent.N:
+        s = np.asarray(fractions, dtype=float)
+        return value_i + (value_j - value_i) * s
+    layout = member_layout(project, element)
+    return internal_forces_at(
+        component,
+        _local_end_i(row, n_components),
+        value_j,
+        loads[0],
+        loads[1],
+        layout,
+        fractions,
+    )
 
 
 def envelope_diagram_data(
