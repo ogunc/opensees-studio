@@ -44,12 +44,25 @@ from tests.ifc_samples import analytical_portal, physical_frame
 
 EXAMPLES = Path(__file__).resolve().parents[2] / "examples"
 
-#: Examples with nothing IFC has a member for (plane quads, a zero-length section).
-NOTHING_TO_EXPORT = {"beam_quad_2d", "moment_curvature"}
+#: Examples with nothing IFC has a member for (plane quads, a zero-length section,
+#: zero-length springs only).
+NOTHING_TO_EXPORT = {
+    "beam_quad_2d",
+    "moment_curvature",
+    "elastoplastic_sdof",
+    "bathe_model_problem",
+}
+#: Members that end on joints tied to coincident ones by zero-length hinges: IFC has no
+#: zero-length element, so the import puts both ends on the first joint at each point.
+COINCIDENT_JOINTS = {"steel_mrf_2storey"}
 #: Loads on a node no member touches (a diaphragm's retained node) are not exported.
 LOADS_LEFT_OUT = {"building_3storey_diaphragm", "building_office", "rc_space_frame_3storey"}
 
-ROUND_TRIP = sorted(p.stem for p in EXAMPLES.glob("*.osmodel") if p.stem not in NOTHING_TO_EXPORT)
+ROUND_TRIP = sorted(
+    p.stem
+    for p in EXAMPLES.glob("*.osmodel")
+    if p.stem not in NOTHING_TO_EXPORT | COINCIDENT_JOINTS
+)
 EXPORTED_TYPES = {
     "ElasticBeamColumn",
     "ForceBeamColumn",

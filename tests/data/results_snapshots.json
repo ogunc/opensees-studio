@@ -487,6 +487,48 @@
     "solver": "fullGenLapack"
    }
   },
+  "elastoplastic_sdof": {
+   "1": {
+    "final_disp_max": [
+     0.9353462427,
+     0.0,
+     0.0
+    ],
+    "final_disp_norm": 0.9353462427,
+    "kind": "TransientResults",
+    "n_steps": 100,
+    "n_steps_requested": 100,
+    "peak_disp_max": [
+     2.721384741,
+     0.0,
+     0.0
+    ],
+    "peak_disp_norm": 18.0602167,
+    "peak_force_max": 6.0,
+    "peak_force_norm": 42.75236353,
+    "time_final": 1.0
+   },
+   "2": {
+    "final_disp_max": [
+     1.043951759,
+     0.0,
+     0.0
+    ],
+    "final_disp_norm": 1.043951759,
+    "kind": "TransientResults",
+    "n_steps": 100,
+    "n_steps_requested": 100,
+    "peak_disp_max": [
+     2.113304894,
+     0.0,
+     0.0
+    ],
+    "peak_disp_norm": 12.0499809,
+    "peak_force_max": 10.56652447,
+    "peak_force_norm": 60.24990448,
+    "time_final": 1.0
+   }
+  },
   "ex1a_canti2d": {
    "1": {
     "disp_max": [

@@ -15,6 +15,7 @@ defining materials, sections, loads, and analysis cases.
 | `space_frame_3d.osmodel` | 12 | 16 | Static, Modal, Transient (5% damping) | Realistic 3D rendering, multiple modes, damped EQ time-history |
 | `building_3storey_diaphragm.osmodel` | 39 | 63 | Static × 2, Modal, Response spectrum (CQC) | Storeys from the Z grid, a rigid diaphragm per floor with its retained node at the centre of mass, mass source D + 0.3 L, the Storeys results tab (drift, storey and base shear) |
 | `rc_space_frame_3storey.osmodel` | 19 | 24 | Static × 3, Modal, Response spectrum (CQC), Transient EQ | Solved from the author's tutorial, with credit to Dr. Wahab: [Three-Dimensional-Structural-Analysis-with-OpenSeesPy](https://github.com/Dr-Wahab/Three-Dimensional-Structural-Analysis-with-OpenSeesPy). The model was rebuilt with our own API and the ground-motion record comes from the author's script. A 6.5 × 4.8 m, three-storey concrete frame in kN and m with rigid diaphragms and P-Delta columns, gravity 1.2D + 1.6L, the equivalent lateral force on top of it and a 30 s record matched to the ASCE 7 design spectrum. `tests/integration/test_rc_space_frame_3storey.py` checks it against the numbers the tutorial prints |
+| `elastoplastic_sdof.osmodel` | 4 | 2 | Transient × 2 | Solved from the example by Amir Hossein Namadchi ([OpenSeesPy-Examples](https://github.com/AmirHosseinNamadchi/OpenSeesPy-Examples), MIT License): the elastoplastic SDOF of Clough and Penzien under a pulse load, with an elastic twin; equal to the original script at every step (see below) |
 | `steel_frame_design.osmodel` | 9 | 10 | Static × 3, combinations × 3 | Design → Steel Frame Check (AISC 360-16) on W shapes from the Section Library, member overrides (Lb = 2 m on the beams), storeys for the drift check; walked through in [Tutorial 1](../docs/tutorials/01-steel-frame-design.md) |
 | `warehouse_gable.osmodel` | 138 | 261 | Static × 2, combinations × 3 | What Define → Create Warehouse builds: a 20 × 30 m gable warehouse of six pinned-base portal frames, purlins and girts at 1.5 m, X bracing in the end bays, groups per kind of member, the RNC-07 light-roof loads on the purlins and the unbraced lengths for the Steel Frame Check (every second purlin has a stabilising angle; the cold-formed purlins and girts, checked by AISI S100-16, have the sheeting screwed to their outer flange and the purlins a line of sag rods at mid-bay) |
 | `warehouse_wind.osmodel` | 239 | 454 | Static × 6, combinations × 11 | The Warehouse Wizard's wind page and end walls: a 24 × 36 m gable warehouse with end wall columns and their girts, stabilising angles on every second purlin and girt, and the four RNC-07 Título IV wind cases (zone 2, Group B, terrain R2) as pressures on the purlins, the girts and the end rafters, combined by RNC-07 Art. 15 with each wind in its own sign |
@@ -221,6 +222,30 @@ earthquake file. The fiber-section transient is intentionally retained
 as a strong nonlinear stress test and may stop early while still
 producing useful partial histories.
 
+## Solved from OpenSeesPy-Examples (Amir Hossein Namadchi)
+
+These examples are solved from the notebooks of the repository
+[AmirHosseinNamadchi/OpenSeesPy-Examples](https://github.com/AmirHosseinNamadchi/OpenSeesPy-Examples)
+by Amir Hossein Namadchi (MIT License, kept in
+[`data/namadchi/LICENSE`](data/namadchi/LICENSE)). Each was validated the same
+way:
+
+1. The original script runs in OpenSeesPy and writes its results with 17
+   significant digits (`tests/data/namadchi/<name>_reference.py` writes
+   `<name>.reference.json`).
+2. The model is built with this application's API (`examples/<name>.py`), and
+   `tests/gui/test_examples_command_layer.py` builds it again through the
+   commands the interface pushes, which must save the same bytes.
+3. `tests/integration/test_<name>.py` runs the committed `.osmodel` through the
+   analysis CLI and compares it with the reference.
+
+| Example | Analysis | Compared | Largest relative difference |
+|---|---|---|---|
+| `elastoplastic_sdof` | Transient, nonlinear (ElasticPP) and linear | Displacement of the mass at all 100 steps, both cases | 0 (identical) |
+
+The relative difference is the largest `|ours - reference|` over a history or a
+set of values, divided by the largest `|reference|` of it.
+
 ## Regenerating the .osmodel files
 
 If you change the Python scripts, run them to regenerate the saved models:
@@ -237,6 +262,7 @@ python examples/warehouse_eurocode.py
 python examples/building_office.py
 python examples/space_frame_3d.py
 python examples/rc_space_frame_3storey.py
+python examples/elastoplastic_sdof.py
 python examples/sdof_pushover.py
 python examples/portal_pushover.py
 python examples/ex1a_canti2d.py
