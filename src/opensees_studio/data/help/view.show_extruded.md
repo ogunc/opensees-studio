@@ -14,7 +14,7 @@ with the outline drawn at both ends and along every corner. What is drawn:
   round tube for HSS and Pipe, an angle for L. Fillets and corner radii are left
   out. A section added before this version has no profile stored: add the shape
   again to see it.
-- **Fibre sections** — their rectangular and circular patches as they are
+- **Fibre sections**: their rectangular, circular and quadrilateral patches as they are
   (a reinforced concrete column shows its cover and core).
 - **Rectangular concrete sections** from the wizard — the rectangle.
 - **Anything else** whose size is known — the rectangle with the same area and

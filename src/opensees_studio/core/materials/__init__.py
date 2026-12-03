@@ -29,6 +29,7 @@ from opensees_studio.core.materials.library import (
     ElasticOrthotropic,
     ElasticPPGap,
     FatigueMaterial,
+    IMKBilin,
     InitStrainMaterial,
     InitStressMaterial,
     J2Plasticity,
@@ -309,6 +310,7 @@ Material = Annotated[
     | TDConcreteMC10
     | ModIMKPeakOriented
     | ModIMKPinching
+    | IMKBilin
     | Bilin
     | Pinching4
     | ViscousDamper

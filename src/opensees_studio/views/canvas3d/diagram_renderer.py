@@ -196,8 +196,10 @@ class DiagramRenderer:
         mesh = pv.PolyData(all_pts, faces_arr)
         mesh.cell_data["value"] = np.asarray(scaled, dtype=float)
 
-        # Symmetric color range so zero stays at the colormap mid-point.
-        vmax = float(np.max(np.abs(scaled))) or 1.0
+        # Symmetric color range so zero stays at the colormap mid-point, reaching
+        # the largest end or station value (what the labels show), not only the
+        # largest polygon average: a member in double curvature averages near zero.
+        vmax = max(float(np.max(np.abs(scaled))), abs(data.abs_max * factor)) or 1.0
         # Defensive: accept either ForceComponent enum or its name string.
         comp_label = (
             data.component.value if hasattr(data.component, "value") else str(data.component)

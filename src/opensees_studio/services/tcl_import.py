@@ -64,6 +64,7 @@ from opensees_studio.core import (
     Project,
     ProjectMeta,
     QuadElement,
+    QuadPatch,
     RectangularPatch,
     RigidDiaphragm,
     RigidLink,
@@ -1250,6 +1251,23 @@ class _Interpreter:
                         z_j=float(values[7]),
                     )
                 )
+            elif kind == "quad" and len(values) >= 12:
+                c = [float(v) for v in values[4:12]]
+                section.patches.append(
+                    QuadPatch(
+                        material_id=int(values[1]),
+                        n_fib_ij=int(values[2]),
+                        n_fib_jk=int(values[3]),
+                        y_i=c[0],
+                        z_i=c[1],
+                        y_j=c[2],
+                        z_j=c[3],
+                        y_k=c[4],
+                        z_k=c[5],
+                        y_l=c[6],
+                        z_l=c[7],
+                    )
+                )
             elif kind == "circ" and len(values) >= 8:
                 section.patches.append(
                     CircularPatch(
@@ -1260,6 +1278,8 @@ class _Interpreter:
                         z_center=float(values[5]),
                         r_inner=float(values[6]),
                         r_outer=float(values[7]),
+                        start_angle=float(values[8]) if len(values) >= 10 else 0.0,
+                        end_angle=float(values[9]) if len(values) >= 10 else 360.0,
                     )
                 )
             else:
@@ -1763,8 +1783,14 @@ def _element(
             nodes = (int(values[0]), int(values[1]))
             area, material = float(values[2]), int(values[3])
             truss_cls: Any = TrussElement if name == "truss" else CorotTrussElement
+            options = values[4:]
+            mass: dict[str, Any] = {}
+            if "-rho" in options[:-1]:
+                mass["rho"] = float(options[options.index("-rho") + 1])
+            if "-cMass" in options[:-1]:
+                mass["consistent_mass"] = int(float(options[options.index("-cMass") + 1])) != 0
             return (
-                truss_cls(id=tag, nodes=nodes, area=area, material_id=material),
+                truss_cls(id=tag, nodes=nodes, area=area, material_id=material, **mass),
                 nodes,
             )
         if name == "elasticbeamcolumn":

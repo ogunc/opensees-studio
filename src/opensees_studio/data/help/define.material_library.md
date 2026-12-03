@@ -26,7 +26,12 @@ Materials are the constitutive laws the elements and fibre sections point at.
     cyclic rules for RC under earthquake loading; `-GapClose` 1 closes cracks more
     gradually);
   - deterioration (plastic hinges): `ModIMKPeakOriented`, `ModIMKPinching`,
-    `Bilin`, `Pinching4` (a symmetric envelope);
+    `IMKBilin`, `Bilin`, `Pinching4` (a symmetric envelope). `IMKBilin` takes
+    the backbone as deformations (pre-capping, post-capping, ultimate) and the
+    yield strength with its capping and residual ratios, for each direction;
+    both yield strengths are positive numbers. `Bilin` is deprecated in
+    OpenSeesPy 3.8: its form says so and points to `IMKBilin`; a project that
+    has one still opens and runs, and nothing is converted;
   - dampers and rate models: `ViscousDamper`, `BilinearOilDamper`, `Viscous`,
     `BoucWen`. A dashpot answers the strain rate, so it acts only in a
     transient case: put it in a zero-length or link element, in `Parallel`

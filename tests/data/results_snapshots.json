@@ -484,6 +484,40 @@
     "time_final": 15.0
    }
   },
+  "double_layer_dome": {
+   "1": {
+    "kind": "ModalResults",
+    "periods": [
+     0.07189215273,
+     0.06809579362,
+     0.06809577696,
+     0.0464839395,
+     0.04648388005,
+     0.03117021528
+    ],
+    "solver": "genBandArpack"
+   },
+   "2": {
+    "final_disp_max": [
+     0.02437890542,
+     0.02905077839,
+     0.1374916827
+    ],
+    "final_disp_norm": 2.116533704,
+    "kind": "TransientResults",
+    "n_steps": 800,
+    "n_steps_requested": 800,
+    "peak_disp_max": [
+     0.08638883797,
+     0.05918765792,
+     0.3802680411
+    ],
+    "peak_disp_norm": 57.92800714,
+    "peak_force_max": 3569.593729,
+    "peak_force_norm": 667891.9063,
+    "time_final": 0.2
+   }
+  },
   "eigen_two_storey_one_bay_frame": {
    "1": {
     "kind": "ModalResults",
@@ -1408,6 +1442,128 @@
      0.2428163304
     ],
     "solver": "fullGenLapack"
+   }
+  },
+  "rc_frame_3d": {
+   "1": {
+    "disp_max": [
+     9.268910401e-21,
+     2.975460936e-20,
+     6.624332823e-05,
+     1.740017867e-20,
+     5.718799763e-21,
+     3.340344571e-30
+    ],
+    "disp_norm": 0.0001324866565,
+    "force_max": 80.0,
+    "force_norm": 226.27417,
+    "kind": "StaticResults",
+    "n_steps": 10,
+    "reaction_sum": [
+     2.40741243e-35,
+     -9.629649722e-35,
+     320.0,
+     9.367723249e-31,
+     -4.314083075e-32,
+     2.350988702e-37
+    ]
+   },
+   "2": {
+    "kind": "ModalResults",
+    "periods": [
+     0.4907470008,
+     0.3988661838,
+     0.3668796746
+    ],
+    "solver": "fullGenLapack"
+   },
+   "3": {
+    "base_shear_final": 537.3303295,
+    "base_shear_max": 565.1201219,
+    "control_disp_final": 0.1,
+    "disp_max": [
+     0.100234608,
+     1.417310263e-15,
+     0.004149440583,
+     1.806477014e-16,
+     0.002124854819,
+     2.069148086e-19
+    ],
+    "disp_norm": 0.2003909932,
+    "force_max": 251.1088812,
+    "force_norm": 987.3813552,
+    "kind": "PushoverResults",
+    "n_steps": 10000
+   },
+   "4": {
+    "base_shear_final": 913.330112,
+    "base_shear_max": 913.330112,
+    "control_disp_final": 0.1,
+    "disp_max": [
+     1.956628544e-15,
+     0.1007785679,
+     0.00766782058,
+     0.004670506157,
+     3.551656775e-16,
+     1.079969645e-20
+    ],
+    "disp_norm": 0.2014501808,
+    "force_max": 424.4427304,
+    "force_norm": 1609.756096,
+    "kind": "PushoverResults",
+    "n_steps": 10000
+   },
+   "5": {
+    "final_disp_max": [
+     0.00080171613,
+     4.164075032e-18,
+     0.0007996209706,
+     6.270522085e-19,
+     6.186505379e-05,
+     6.939877689e-23
+    ],
+    "final_disp_norm": 0.002165986994,
+    "kind": "TransientResults",
+    "n_steps": 17537,
+    "n_steps_requested": 17537,
+    "peak_disp_max": [
+     0.05173486069,
+     8.895731972e-18,
+     0.002123317314,
+     2.887023512e-18,
+     0.001951406069,
+     5.217922612e-22
+    ],
+    "peak_disp_norm": 2.833236005,
+    "peak_force_max": 254.6749348,
+    "peak_force_norm": 43069.11723,
+    "time_final": 35.074
+   },
+   "6": {
+    "final_disp_max": [
+     3.46491661e-18,
+     0.0005380698392,
+     9.765469905e-05,
+     7.271551456e-05,
+     1.218384859e-18,
+     3.157476498e-23
+    ],
+    "final_disp_norm": 0.001095998989,
+    "kind": "TransientResults",
+    "n_steps": 17537,
+    "n_steps_requested": 17537,
+    "peak_disp_max": [
+     7.804860067e-18,
+     0.02015336645,
+     0.0006125404762,
+     0.002544250354,
+     1.856678662e-18,
+     1.761669151e-22
+    ],
+    "peak_disp_norm": 0.915966031,
+    "peak_force_max": 339.0589902,
+    "peak_force_norm": 40786.66623,
+    "time_final": 35.074
    }
   },
   "rc_frame_earthquake": {

@@ -141,6 +141,12 @@ from opensees_studio.services.section_emitters import (
     emit_section,
     fiber_torsion_materials,
 )
+from opensees_studio.services.truss_forces import (
+    axial_histories,
+    corot_truss_ids,
+    element_end_forces,
+    record_axial_forces,
+)
 
 # Derived-series tag block: the runner materialises the velocity companion of an
 # ImposedSupportMotion displacement record as its own Path series. The tag lives
@@ -248,6 +254,7 @@ class OpenSeesRunner:
         sync_material_links(self.project)
         pattern_ids = self._static_pattern_ids(case) if isinstance(case, StaticCase) else None
         plan = self._frame_plan = plan_frame_members(self.project, pattern_ids)
+        self._corot_ids = corot_truss_ids(self.project)
         if plan.shear_dropped:
             note = shear_dropped_note(plan.shear_dropped)
             if note not in self._model_notes:
@@ -1446,20 +1453,8 @@ class OpenSeesRunner:
         return values.reshape(-1, self.STRESS_RESULTANTS).mean(axis=0)
 
     def _element_local_force(self, element_id: int) -> Any:
-        """One element's end forces: ``localForce`` when it answers, else ``eleForce``.
-
-        ``localForce`` is ``[N, V_y, V_z, T, M_y, M_z]`` per end in the element's
-        local frame, which is what diagrams need; a zeroLength or truss element
-        may only have the global ``eleForce``.
-        """
-        ops = self._ops
-        try:
-            forces = ops.eleResponse(element_id, "localForce")
-        except Exception:
-            forces = []
-        if not forces:
-            forces = ops.eleForce(element_id)
-        return forces
+        """One element's end forces (``services.truss_forces.element_end_forces``)."""
+        return element_end_forces(self._ops, element_id, self._corot_ids, self.project.ndm)
 
     def _static_pattern_ids(self, case: StaticCase) -> set[int]:
         """The patterns a static case applies: its own and its preloads'."""
@@ -2578,6 +2573,9 @@ class OpenSeesRunner:
                 "localForce",
             )
 
+        corot = [eid for eid in elem_ids if eid in self._corot_ids]
+        axial_file = record_axial_forces(ops, stage, corot, RECORDER_PRECISION)
+
         self._emit_patterns_for_case(case.pattern_ids)
         self._setup_analysis(case)
         # If a mode-1 βK was computed, re-issue ``ops.rayleigh`` with the
@@ -2641,6 +2639,7 @@ class OpenSeesRunner:
         # A recorder that could not open its file leaves nothing behind and
         # OpenSees reports no error: never hand back a silently empty history.
         staged = [*node_files.values(), *([elem_file] if elem_ids else [])]
+        staged += [axial_file] if axial_file else []
         check_recorder_output(staged, steps_completed)
 
         # Column layout: time, then node by node (each with its ndf DOF), and
@@ -2654,6 +2653,15 @@ class OpenSeesRunner:
         widths = [len(ops.eleResponse(eid, "localForce") or []) for eid in elem_ids]
         elem_table = (
             load_recorder_table(elem_file, steps_completed, 1 + sum(widths)) if elem_ids else None
+        )
+        axial = (
+            axial_histories(
+                load_recorder_table(axial_file, steps_completed, 1 + len(corot)),
+                corot,
+                self.project.ndm,
+            )
+            if axial_file
+            else {}
         )
 
         # The raw recorder files keep their place next to the HDF5 file; they
@@ -2674,9 +2682,8 @@ class OpenSeesRunner:
                 if elem_table is not None:
                     start = 1
                     for eid, width in zip(elem_ids, widths, strict=True):
-                        f.create_dataset(
-                            f"elements/{eid}/forces", data=elem_table[:, start : start + width]
-                        )
+                        data = axial.get(eid, elem_table[:, start : start + width])
+                        f.create_dataset(f"elements/{eid}/forces", data=data)
                         start += width
             os.replace(tmp_h5, h5_path)
         except BaseException:
