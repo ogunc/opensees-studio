@@ -11,10 +11,21 @@ refused instead of silently downgraded).
 
 ### Added
 
+- **Quadrilateral fibre patches** (`patch quad`): a fibre section takes a patch of four corners, in the Fiber Section Editor with its preview, the file, the runner, the script export and the Tcl import; corners that turn clockwise, cross, enclose no area or make a re-entrant corner are refused with the reason.
+- **Consistent mass for truss and corotational truss elements**: a Consistent mass tick in the Properties panel (`-cMass` in OpenSees); old files read as lumped and stay byte-identical.
+- **IMKBilin**, the modified Ibarra-Medina-Krawinkler material with a bilinear hysteresis, in the Material Library, the runner, the script export and the Material Tester.
+- **Two examples solved from Amir Hossein Namadchi's OpenSeesPy-Examples**: `double_layer_dome` (1410 corotational bars with consistent mass, modal and transient; identical to the original script) and `rc_frame_3d` (fibre frame with quadrilateral cover patches, gravity, modal, two pushovers and two time histories; 9.7e-12 or better).
 - **The convergence test's norm can be chosen** (Analyze > Cases, under the test): the 2-norm (default), the max-norm or the 1-norm, for NormDispIncr, NormUnbalance and the three relative norm tests. `steel_mrf_2storey` now uses the max-norm its original script asks for, and its time history matches the script within 1.4e-14 instead of 2.6e-7.
+
+### Deprecated
+
+- **Bilin**: OpenSeesPy 3.8 replaces it by IMKBilin. Its form now says so; a project with a Bilin material still opens and runs unchanged, and nothing is converted.
 
 ### Fixed
 
+- **A corotational truss reports its axial force.** Its static results held the global X component (3 kN on a bar carrying 4.65 kN), and a time history recorded no force for it at all.
+- **The force diagram's colour bar reaches its largest value.** It took its range from the average of each member's ends, so a member in double curvature read about +-7.6 kN m beside labels of 251.
+- **The Tcl import keeps the angles of a circular patch** (a half ring came in as a full ring) and reads `-rho` and `-cMass` of truss elements.
 - **Run All keeps pace with the command line.** The window shows at most one progress update per 50 ms and reads the child's output once per chunk, so a case reporting 50 000 steps costs 4 updates instead of 50 000. The "more than ten minutes" of the steel frame example in 0.0.84 was the screenshot tool waiting on a run that had failed for a missing record file; it now copies the model's record files and stops on a failed run.
 - **Elastic frame members are written with their properties inline** (A, E, I), as scripts write them, instead of through a section, whose last digit rounds differently; the curved arch example moves from 1.3e-8 to 4.5e-9 of its original script, and no other result changes.
 - **An inline Path time series keeps its kind on load.** One that named the file its values came from turned into a ground-motion record when the project was opened, and the next save dropped its values.
