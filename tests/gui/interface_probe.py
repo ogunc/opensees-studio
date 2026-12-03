@@ -42,6 +42,7 @@ SKIPPED = {"MainWindow", "ModelCanvas", "StartupSplash", "ViewWindow"}
 
 #: What the probe cannot make up: each needs the results of an analysis.
 NEEDS_RESULTS = {
+    "DesignSheetWindow": "a member's design sheet, built from a solved case's steel check",
     "ElementDiagramWindow": "an ElementDiagramBundle, the forces of a solved case",
     "ExportAnimationDialog": "TransientShapes, the deformed shapes of a transient run",
     "InfluenceLineDialog": "InfluenceLineResults, a solved influence line case",
