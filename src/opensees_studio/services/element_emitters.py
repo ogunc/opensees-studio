@@ -110,12 +110,17 @@ def emit_element(el: Any, ctx: ElementContext) -> None:
 # ─────────────────────── trusses ───────────────────────
 @element_emitter(TrussElement)
 def _truss(el: TrussElement, ctx: ElementContext) -> None:
-    ctx.ops.element("truss", el.id, *el.nodes, el.area, el.material_id, "-rho", el.rho)
+    ctx.ops.element("truss", el.id, *el.nodes, el.area, el.material_id, *_truss_mass(el))
 
 
 @element_emitter(CorotTrussElement)
 def _corot_truss(el: CorotTrussElement, ctx: ElementContext) -> None:
-    ctx.ops.element("corotTruss", el.id, *el.nodes, el.area, el.material_id, "-rho", el.rho)
+    ctx.ops.element("corotTruss", el.id, *el.nodes, el.area, el.material_id, *_truss_mass(el))
+
+
+def _truss_mass(el: TrussElement | CorotTrussElement) -> list[Any]:
+    """``-rho`` and, for a consistent mass matrix, ``-cMass 1``."""
+    return ["-rho", el.rho, "-cMass", 1] if el.consistent_mass else ["-rho", el.rho]
 
 
 # ─────────────────────── frames ───────────────────────

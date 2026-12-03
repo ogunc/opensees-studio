@@ -2725,5 +2725,8 @@
  "Max-norm": "Norma máxima",
  "1-norm": "Norma 1",
  "The vector norm the convergence test measures (OpenSees nType). Only the norm tests take one; the others keep the 2-norm.": "La norma vectorial que mide el criterio de convergencia (nType de OpenSees). Solo los criterios de norma la admiten; los demás usan la norma 2.",
- "Corners I, J, K and L counter-clockwise in (y, z)": "Esquinas I, J, K y L en sentido antihorario en (y, z)"
+ "Corners I, J, K and L counter-clockwise in (y, z)": "Esquinas I, J, K y L en sentido antihorario en (y, z)",
+ "Mass per length": "Masa por longitud",
+ "Consistent mass": "Masa consistente",
+ "Consistent mass matrix (OpenSees -cMass 1) instead of the lumped default: the mass per length rho couples the two ends as in a linear bar (one third at each end, one sixth across). It changes the periods and the dynamic response, not the weight.": "Matriz de masa consistente (-cMass 1 de OpenSees) en lugar de la concentrada por defecto: la masa por longitud rho acopla los dos extremos como en una barra lineal (un tercio en cada extremo, un sexto cruzado). Cambia los periodos y la respuesta dinámica, no el peso."
 }

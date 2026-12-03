@@ -1781,8 +1781,14 @@ def _element(
             nodes = (int(values[0]), int(values[1]))
             area, material = float(values[2]), int(values[3])
             truss_cls: Any = TrussElement if name == "truss" else CorotTrussElement
+            options = values[4:]
+            mass: dict[str, Any] = {}
+            if "-rho" in options[:-1]:
+                mass["rho"] = float(options[options.index("-rho") + 1])
+            if "-cMass" in options[:-1]:
+                mass["consistent_mass"] = int(float(options[options.index("-cMass") + 1])) != 0
             return (
-                truss_cls(id=tag, nodes=nodes, area=area, material_id=material),
+                truss_cls(id=tag, nodes=nodes, area=area, material_id=material, **mass),
                 nodes,
             )
         if name == "elasticbeamcolumn":
