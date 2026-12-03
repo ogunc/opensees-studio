@@ -409,7 +409,10 @@ def test_the_2d_element_release_reaches_the_script() -> None:
     )
     project.nodes[2] = project.nodes[2].model_copy(update={"restraint": (True,) * 6})
     script = export_script(project, project.analyses[0])
-    assert "ops.element('elasticBeamColumn', 1, 1, 2, 1, 1, '-mass', 0.0, '-release', 2)" in script
+    assert (
+        "ops.element('elasticBeamColumn', 1, 1, 2, 0.02, 200000000.0, 0.0002, 1, '-mass', 0.0, "
+        "'-release', 2)"
+    ) in script
     assert script.count("ops.equalDOF") == 1
 
 
@@ -430,7 +433,11 @@ def test_the_script_carries_the_assignments() -> None:
     assert "ops.equalDOF(2, 3, 1, 2)" in script
     assert "ops.uniaxialMaterial('Elastic', 1, 9.0)" in script
     assert "ops.section('Elastic', 2, 200000000.0, 0.02, 0.0001)" in script
-    assert "ops.element('elasticBeamColumn', 1, 1, 3, 2, 1, '-mass', 0.0)" in script
+    # The modified properties go inline: Iz halved by the i33 modifier.
+    assert (
+        "ops.element('elasticBeamColumn', 1, 1, 3, 0.02, 200000000.0, 0.0001, 1, '-mass', 0.0)"
+        in script
+    )
     assert "'zeroLength', 2, 2, 3, '-mat', 1, '-dir', 6" in script
     # The load on the rigid zone goes to joint 1; the clear part as Gauss point loads.
     assert "ops.load(1, " in script

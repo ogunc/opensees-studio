@@ -21,9 +21,10 @@ The original gives the load as a Path series of its 150 000 samples, from 0 to
 and (14.9999, 8); past the last sample both give 0, so the load is gone on the
 last step, as in the original.
 
-The crown's displacement is the original's within 1.3e-8 relative: the element
-is written in its section form, whose last digit differs from the original's
-E, A, I form, and the snap-through amplifies it (the test shows it).
+The crown's displacement is the original's within 4.5e-9 relative and the
+sway of joint 6 within 1.3e-8: the last digit of some steps' load differs
+between the three-point ramp and the original's samples, and the snap-through
+amplifies it (the test shows it).
 
 ``tests/integration/test_curved_arch.py`` runs the case through the analysis CLI
 and compares the crown's displacement with the original script

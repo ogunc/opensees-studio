@@ -260,13 +260,31 @@ class TestElementEmission:
         ops = MagicMock()
         OpenSeesRunner(_portal_3d(), ops_module=ops).build()
         # geomTransf tag 1 was allocated for "Linear"; element should use it.
-        ops.element.assert_any_call("elasticBeamColumn", 1, 1, 2, 1, 1, "-mass", 0.0)
+        # A E G J Iy Iz inline, then the transformation tag.
+        ops.element.assert_any_call(
+            "elasticBeamColumn", 1, 1, 2, 0.01, 2e11, 8e10, 1e-06, 1e-4, 1e-4, 1, "-mass", 0.0
+        )
 
     def test_elastic_beam_column_cmass_appends_flag(self) -> None:
         ops = MagicMock()
         OpenSeesRunner(_isolator_3d(), ops_module=ops).build()
         # cMass=True ⇒ the consistent-mass flag trails the -mass density.
-        ops.element.assert_any_call("elasticBeamColumn", 2, 2, 3, 1, 1, "-mass", 0.00717, "-cMass")
+        ops.element.assert_any_call(
+            "elasticBeamColumn",
+            2,
+            2,
+            3,
+            0.000913,
+            2.1e8,
+            8.08e7,
+            2.494e-08,
+            7.373e-07,
+            7.373e-07,
+            1,
+            "-mass",
+            0.00717,
+            "-cMass",
+        )
 
     def test_zero_length_emits_mat_and_dir_lists(self) -> None:
         ops = MagicMock()
