@@ -12,7 +12,7 @@ enabled state, same dialog, same help page.
 
 # The tabs, left to right
 
-``Home · Define · Draw · Select · Assign · Loads · Analyze · Results · Design · View · Help · Masonry``
+``Home · Define · Draw · Select · Assign · Loads · Analyze · Results · Design · View · Masonry · Help``
 
 - **Home** - new model, open, save, undo, import and export, session options.
 - **Define** - grids and storeys, materials, sections, load patterns and time
@@ -29,6 +29,9 @@ enabled state, same dialog, same help page.
   time-history, pushover and spectrum plots.
 - **Design** - the steel design basis and checks, connections, concrete check.
 - **View** - zoom, standard views, rotation, visibility and colours, windows.
+- **Masonry** - the masonry walls, their check, selection and edits.
+- **Help** - help contents, shortcuts, performance, about. Help is always the
+  last tab, as it is the last menu.
 
 Each group shows its main command as a **large button** and the others as small
 ones, all with their label. A submenu (Import, Export, Open Recent, Time Series,
