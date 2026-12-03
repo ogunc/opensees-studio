@@ -1271,7 +1271,7 @@ class OpenSeesRunner:
         ops.system(case.system, *case.system_args)
         ops.numberer(case.numberer)
         self._constraints(case)
-        ops.test(case.test, *test_args(case.test, case.tolerance, case.max_iter))
+        ops.test(case.test, *test_args(case.test, case.tolerance, case.max_iter, case.test_norm))
         one_sided = [
             what
             for what, present in (
@@ -1796,7 +1796,7 @@ class OpenSeesRunner:
         ops.system(case.system, *case.system_args)
         ops.numberer(case.numberer)
         self._constraints(case)
-        ops.test(case.test, *test_args(case.test, case.tolerance, case.max_iter))
+        ops.test(case.test, *test_args(case.test, case.tolerance, case.max_iter, case.test_norm))
         ops.algorithm(case.algorithm, *case.algorithm_args)
         ops.integrator(case.integrator, increment)
         ops.analysis("Static")
@@ -2095,7 +2095,9 @@ class OpenSeesRunner:
                 ops.system(case.system, *case.system_args)
                 ops.numberer(case.numberer)
                 self._constraints(case)
-                ops.test(case.test, *test_args(case.test, case.tolerance, case.max_iter))
+                ops.test(
+                    case.test, *test_args(case.test, case.tolerance, case.max_iter, case.test_norm)
+                )
                 ops.algorithm(case.algorithm, *case.algorithm_args)
                 ops.integrator("LoadControl", 0.0)
                 ops.analysis("Static")
@@ -2117,7 +2119,7 @@ class OpenSeesRunner:
         ops.system(case.system, *case.system_args)
         ops.numberer(case.numberer)
         self._constraints(case)
-        ops.test(case.test, *test_args(case.test, case.tolerance, case.max_iter))
+        ops.test(case.test, *test_args(case.test, case.tolerance, case.max_iter, case.test_norm))
         ops.algorithm(case.algorithm, *case.algorithm_args)
         ops.integrator(
             "DisplacementControl",
@@ -2188,7 +2190,7 @@ class OpenSeesRunner:
                 # Convergence fallback mirrors the OpenSees portal-frame
                 # tutorials: initial-tangent Newton, then Broyden, then
                 # Newton with line search.
-                ops.test(case.test, *test_args(case.test, case.tolerance, 2000))
+                ops.test(case.test, *test_args(case.test, case.tolerance, 2000, case.test_norm))
                 ops.algorithm("Newton", "-initial")
                 status = ops.analyze(1)
                 if status != 0:
@@ -2197,7 +2199,9 @@ class OpenSeesRunner:
                 if status != 0:
                     ops.algorithm("NewtonLineSearch", 0.8)
                     status = ops.analyze(1)
-                ops.test(case.test, *test_args(case.test, case.tolerance, case.max_iter))
+                ops.test(
+                    case.test, *test_args(case.test, case.tolerance, case.max_iter, case.test_norm)
+                )
                 ops.algorithm(case.algorithm, *case.algorithm_args)
             if status != 0:
                 # Still failed — trim output to where we got, then stop.
@@ -2601,7 +2605,7 @@ class OpenSeesRunner:
         for _step in range(case.n_steps):
             status = ops.analyze(1, case.dt)
             if status != 0:
-                ops.test(case.test, *test_args(case.test, case.tolerance, 1000))
+                ops.test(case.test, *test_args(case.test, case.tolerance, 1000, case.test_norm))
                 ops.algorithm("Newton", "-initial")
                 status = ops.analyze(1, case.dt)
                 if status != 0:
@@ -2610,7 +2614,9 @@ class OpenSeesRunner:
                 if status != 0:
                     ops.algorithm("NewtonLineSearch", 0.8)
                     status = ops.analyze(1, case.dt)
-                ops.test(case.test, *test_args(case.test, case.tolerance, case.max_iter))
+                ops.test(
+                    case.test, *test_args(case.test, case.tolerance, case.max_iter, case.test_norm)
+                )
                 ops.algorithm(case.algorithm, *case.algorithm_args)
             if status != 0:
                 break

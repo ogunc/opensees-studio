@@ -74,6 +74,26 @@ TESTS: tuple[str, ...] = (
 )
 """Convergence tests offered; every one runs in OpenSeesPy 3.8.0."""
 
+TestNorm = Literal[0, 1, 2]
+"""The vector norm a convergence test measures with: OpenSees' ``nType`` (0 max, 1, 2)."""
+
+TEST_NORMS: dict[int, str] = {2: "2-norm", 0: "Max-norm", 1: "1-norm"}
+"""The norms offered, the default (2) first, with their labels."""
+
+NORM_TESTS: frozenset[str] = frozenset(
+    {
+        "NormDispIncr",
+        "NormUnbalance",
+        "RelativeNormDispIncr",
+        "RelativeNormUnbalance",
+        "RelativeTotalNormDispIncr",
+    }
+)
+"""The tests whose ``nType`` takes effect in OpenSeesPy 3.8.0 (each measured with every
+norm on the same step). The energy tests take a dot product, FixedNumIter measures
+nothing, and NormDispAndUnbalance and NormDispOrUnbalance report argument errors when
+given a norm: they keep the default."""
+
 ALGORITHMS: tuple[str, ...] = (
     "Linear",
     "Newton",
@@ -112,12 +132,18 @@ TRANSIENT_PARAMS: dict[str, tuple[tuple[str, float], ...]] = {
 """The ``integrator_params`` each transient integrator reads, with defaults (labels for the form)."""
 
 
-def test_args(test: str, tolerance: float, max_iter: int) -> tuple[float | int, ...]:
-    """The arguments of ``ops.test(test, ...)``: tolerances and iterations as the test reads them."""
+def test_args(test: str, tolerance: float, max_iter: int, norm: int = 2) -> tuple[float | int, ...]:
+    """The arguments of ``ops.test(test, ...)``: tolerances and iterations as the test reads them.
+
+    A norm other than the default 2-norm follows as ``pFlag 0 nType``; with the default
+    the call is the one earlier builds wrote.
+    """
     if test == "FixedNumIter":
         return (max_iter,)
     if test in ("NormDispAndUnbalance", "NormDispOrUnbalance"):
         return (tolerance, tolerance, max_iter)
+    if norm != 2 and test in NORM_TESTS:
+        return (tolerance, max_iter, 0, norm)
     return (tolerance, max_iter)
 
 
@@ -142,8 +168,27 @@ class _SolverOptions(Entity):
     numberer: Numberer = "RCM"
     system_args: tuple[str, ...] = ()
     algorithm_args: tuple[str, ...] = ()
+    test_norm: TestNorm = Field(
+        default=2,
+        description=(
+            "Norm of the convergence test (OpenSees nType): 2 the 2-norm, 0 the max-norm, "
+            "1 the 1-norm. Only the norm tests take it (NORM_TESTS)."
+        ),
+    )
 
-    serialize_without_defaults = omit_when_default("numberer", "system_args", "algorithm_args")
+    serialize_without_defaults = omit_when_default(
+        "numberer", "system_args", "algorithm_args", "test_norm"
+    )
+
+    @model_validator(mode="after")
+    def _norm_needs_a_norm_test(self) -> _SolverOptions:
+        test = getattr(self, "test", "")
+        if self.test_norm != 2 and test not in NORM_TESTS:
+            raise ValueError(
+                f"The {test} test takes no norm: choose the 2-norm, or a test that measures a "
+                f"norm ({', '.join(sorted(NORM_TESTS))})."
+            )
+        return self
 
     @model_validator(mode="before")
     @classmethod
@@ -279,6 +324,7 @@ class StaticCase(_SolverOptions):
         "numberer",
         "system_args",
         "algorithm_args",
+        "test_norm",
         "preload_case_ids",
         "pattern_factors",
         "p_delta",
@@ -402,7 +448,12 @@ class TransientCase(_SolverOptions):
     # Modal damping — OpenSees ``modalDamping`` over the first N modes. Additive:
     # a case without it saves byte-identical to before (both fields omitted).
     serialize_without_defaults = omit_when_default(
-        "numberer", "system_args", "algorithm_args", "modal_damping", "modal_damping_modes"
+        "numberer",
+        "system_args",
+        "algorithm_args",
+        "test_norm",
+        "modal_damping",
+        "modal_damping_modes",
     )
     modal_damping: float | None = Field(
         default=None,
@@ -676,7 +727,13 @@ class StagedCase(_SolverOptions):
     max_iter: PositiveInt = 25
 
     serialize_without_defaults = omit_when_default(
-        "numberer", "system_args", "algorithm_args", "new_joints", "time_dependent", "start_time"
+        "numberer",
+        "system_args",
+        "algorithm_args",
+        "test_norm",
+        "new_joints",
+        "time_dependent",
+        "start_time",
     )
 
     @property

@@ -13,10 +13,10 @@ OpenSeesPy (``tests/data/namadchi/steel_mrf_2storey.reference.json``):
 - time history: the floor displacements, base reactions and hinge moments at
   every 0.02 s of the record, and their peaks over all 60 471 steps.
 
-The time history differs by a few parts in 10^7, and only through its
-convergence test: the notebook asks ``test NormDispIncr 1e-6 5000 0 0``, the
-max-norm, and the application always uses the 2-norm. Run with the 2-norm, the
-notebook gives this example's displacements to 1e-14 (``history_disp_norm2``).
+The time history uses the max-norm in its convergence test, as the notebook asks
+(``test NormDispIncr 1e-6 5000 0 0``). Until the norm could be chosen it ran with
+the 2-norm and differed by 2.6e-7; the notebook run with the 2-norm
+(``history_disp_norm2``) shows that difference is the norm alone.
 """
 
 from __future__ import annotations
@@ -34,8 +34,8 @@ from tests.integration._namadchi import reference, relative_difference, run_cli
 
 EXACT = 1e-12
 """Linear and nonlinear static, modal: the same OpenSees calls, round-off apart."""
-NORM = 1e-6
-"""The time history, whose convergence test uses another norm (see the docstring)."""
+HISTORY = 1e-12
+"""The time history with the notebook's max-norm: 1.4e-14 on Linux, where the reference was written."""
 SIGN = np.array([1.0, 1.0, -1.0])
 """A 2D rotation or moment of the results is -1 times OpenSees' (core.plane)."""
 
@@ -107,23 +107,23 @@ def test_time_history(solved: dict[int, object], ref: dict) -> None:  # type: ig
     disp = np.array(expected["disp"])
     assert relative_difference(history.time()[rows], disp[:, 0]) < 1e-15  # type: ignore[attr-defined]
     floors = np.column_stack([history.node_disp_history(n)[:, 0] for n in (3, 5)])  # type: ignore[attr-defined]
-    assert relative_difference(floors[rows], disp[:, 1:]) < NORM
+    assert relative_difference(floors[rows], disp[:, 1:]) < HISTORY
     forces = {e: history.element_force_history(e) for e in example.HINGES}  # type: ignore[attr-defined]
     hinges = np.column_stack([forces[e][:, 0] for e in example.HINGES])
-    assert relative_difference(hinges[rows], np.array(expected["hinges"])[:, 1:]) < NORM
+    assert relative_difference(hinges[rows], np.array(expected["hinges"])[:, 1:]) < HISTORY
     peaks = np.abs(floors).max(axis=0)
-    assert relative_difference(peaks, expected["peaks"]["disp"]) < NORM
-    assert relative_difference(np.abs(hinges).max(axis=0), expected["peaks"]["hinges"]) < NORM
+    assert relative_difference(peaks, expected["peaks"]["disp"]) < HISTORY
+    assert relative_difference(np.abs(hinges).max(axis=0), expected["peaks"]["hinges"]) < HISTORY
 
 
 def test_the_time_history_difference_is_the_convergence_norm(
     solved: dict[int, object],
     ref: dict,  # type: ignore[type-arg]
 ) -> None:
-    """With the 2-norm the application uses, the notebook's time history is this one."""
+    """The norm matters: the notebook with the 2-norm is 2.6e-7 away from itself."""
     history = solved[example.HISTORY]
     every = ref["history_every"]
     rows = slice(every - 1, None, every)
     floors = np.column_stack([history.node_disp_history(n)[:, 0] for n in (3, 5)])  # type: ignore[attr-defined]
     norm2 = np.array(ref["history_disp_norm2"])[:, 1:]
-    assert relative_difference(floors[rows], norm2) < EXACT
+    assert relative_difference(floors[rows], norm2) > 1e-8

@@ -788,6 +788,7 @@
     {
       "id": 4,
       "name": "Time history",
+      "test_norm": 0,
       "type": "Transient",
       "pattern_ids": [
         3

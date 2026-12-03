@@ -2719,5 +2719,10 @@
  "No help": "Sin ayuda",
  "Profiling the next operation… Do the action you want to measure now": "Perfilando la próxima operación… Realiza ahora la acción que quieras medir",
  "Warning: {text}": "Advertencia: {text}",
- "This pushover result was stored before version 0.0.84, without the load factor of each step: the forces along members with span loads are not known and are drawn as straight lines between their ends. Run the case again for correct span forces.": "Este resultado de pushover se guardó antes de la versión 0.0.84, sin el factor de carga de cada paso: las fuerzas a lo largo de las barras con cargas en el vano no se conocen y se dibujan como rectas entre sus extremos. Vuelve a ejecutar el caso para obtener fuerzas correctas en el vano."
+ "This pushover result was stored before version 0.0.84, without the load factor of each step: the forces along members with span loads are not known and are drawn as straight lines between their ends. Run the case again for correct span forces.": "Este resultado de pushover se guardó antes de la versión 0.0.84, sin el factor de carga de cada paso: las fuerzas a lo largo de las barras con cargas en el vano no se conocen y se dibujan como rectas entre sus extremos. Vuelve a ejecutar el caso para obtener fuerzas correctas en el vano.",
+ "Convergence norm": "Norma de convergencia",
+ "2-norm": "Norma 2",
+ "Max-norm": "Norma máxima",
+ "1-norm": "Norma 1",
+ "The vector norm the convergence test measures (OpenSees nType). Only the norm tests take one; the others keep the 2-norm.": "La norma vectorial que mide el criterio de convergencia (nType de OpenSees). Solo los criterios de norma la admiten; los demás usan la norma 2."
 }
