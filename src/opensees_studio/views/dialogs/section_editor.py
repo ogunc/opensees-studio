@@ -32,6 +32,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from opensees_studio.core.number_format import format_number
 from opensees_studio.core.sections import (
     CircularPatch,
     FiberSection,
@@ -336,7 +337,7 @@ class FiberSectionEditor(FittedDialog):
             self._item_list.insertItem(
                 at + offset,
                 QListWidgetItem(
-                    f"W-shape {part}  mat={mid}  y {patch.y_i:.4g}→{patch.y_j:.4g}  "
+                    f"W-shape {part}  mat={mid}  y {format_number(patch.y_i)}→{format_number(patch.y_j)}  "
                     f"{patch.n_fib_y}×{patch.n_fib_z}"
                 ),
             )
@@ -536,7 +537,7 @@ class FiberSectionEditor(FittedDialog):
         self._layers.append(lay)
         self._item_list.addItem(
             QListWidgetItem(
-                f"Layer  mat={mid}  {lay.n_bars} bars  A={lay.bar_area:.4g}",
+                f"Layer  mat={mid}  {lay.n_bars} bars  A={format_number(lay.bar_area)}",
             )
         )
         self._refresh_preview()
@@ -619,9 +620,9 @@ class FiberSectionEditor(FittedDialog):
 
         self._props_label.setText(
             f"Fibres: {props.n_fibres}   "
-            f"A = {props.area:.4e} m²   "
-            f"Centroid = ({props.centroid_y:.4e}, {props.centroid_z:.4e})   "
-            f"Iy = {props.Iy:.4e} m⁴   Iz = {props.Iz:.4e} m⁴",
+            f"A = {format_number(props.area)} m²   "
+            f"Centroid = ({format_number(props.centroid_y)}, {format_number(props.centroid_z)})   "
+            f"Iy = {format_number(props.Iy)} m⁴   Iz = {format_number(props.Iz)} m⁴",
         )
 
     def _load_existing(self, sec: FiberSection) -> None:

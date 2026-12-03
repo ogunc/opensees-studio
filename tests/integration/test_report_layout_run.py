@@ -21,7 +21,9 @@ def test_sections_of_a_designed_frame_can_be_left_out() -> None:
     results = {case.id: OpenSeesRunner(project).run(case) for case in project.analyses}
     sections = report_sections(project, results)
     keys = [s.key for s in sections]
-    assert keys[:3] == ["model", "materials", "sections"]
+    chapters = [s.key for s in sections if s.level == 2]
+    # Views is listed for choosing even when no view is chosen (no chapter then).
+    assert chapters[:4] == ["model", "views", "materials", "sections"]
     assert "steel-frame-check-aisc-360-16" in keys
     peaks = next(k for k in keys if k.endswith("/peak-displacements-final-step"))
 

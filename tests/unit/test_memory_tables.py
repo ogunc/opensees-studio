@@ -64,12 +64,12 @@ def test_the_sections_print_in_a_fixed_order_and_an_empty_report_prints_none() -
     assert tables_of(DesignReport()) == []
 
 
-def test_numbers_keep_four_significant_digits() -> None:
+def test_numbers_show_at_most_three_decimals_or_scientific() -> None:
     assert [fmt(v) for v in (0.0, 1234.5678, 2e-4, 3.5e6)] == [
         "0",
-        "1235",
-        "2.0000e-04",
-        "3.5000e+06",
+        "1234.568",
+        "2e-4",
+        "3.5e6",
     ]
 
 
@@ -80,7 +80,9 @@ def test_a_new_section_shows_in_every_format(monkeypatch: pytest.MonkeyPatch) ->
         rows=[["1", "2 & 3"]],
         odt_name="Extra",
     )
-    monkeypatch.setattr(memory_tables, "MEMORY_SECTIONS", [("extra", lambda _report: [table])])
+    monkeypatch.setattr(
+        memory_tables, "MEMORY_SECTIONS", [("extra", lambda _report, _ids: [table])]
+    )
     project, report = Project(), DesignReport()
 
     html = build_member_memory(project, report, fmt="html")

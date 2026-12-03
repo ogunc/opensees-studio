@@ -15,6 +15,14 @@ F2.2):
   or truss element whose direction is within 60 degrees of that axis, a
   restraint of the translation along it, a rigid diaphragm whose plane contains
   it, or a shell whose plane contains it.
+* **A member that holds it up** — another frame element, more than 60 degrees
+  from the member, whose major-axis bending moves it within 60 degrees of that
+  axis, that does not release that moment at the joint (a girder under a
+  continuous beam, a rafter under a roof stiffener), and is stiffer that way
+  than the member itself: ``E I / L³`` of its own physical member
+  against the member's, both from elastic sections. The stiffer one holds the
+  other, never the other way round, since two members that bend together give
+  each other nothing.
 * **Unbraced length along an axis** — the distance between the two bracing
   points along that axis that enclose the element.
 
@@ -213,7 +221,7 @@ def design_members(project: Project, roles: Mapping[int, str] | None = None) -> 
                 return True
         return False
 
-    members: list[DesignMember] = []
+    chains: list[tuple[list[_Frame], list[int]]] = []
     seen: set[int] = set()
     for element_id in sorted(frames):
         if element_id in seen:
@@ -237,8 +245,65 @@ def design_members(project: Project, roles: Mapping[int, str] | None = None) -> 
             nodes.append(
                 following.nodes[1] if following.nodes[0] == nodes[-1] else following.nodes[0]
             )
+        seen.update(f.element.id for f in chain)
+        chains.append((chain, nodes))
+
+    sections = {s.id: s for s in getattr(project, "sections", ())}
+    span: dict[int, float] = {}
+    for chain, nodes in chains:
+        length = sum(
+            float(np.linalg.norm(coords[b] - coords[a])) for a, b in itertools.pairwise(nodes)
+        )
+        span.update((f.element.id, length) for f in chain)
+
+    def stiffness(frame: _Frame, along: np.ndarray) -> float:
+        """``E I / L³`` of ``frame``'s physical member against moving along ``along``."""
+        section = sections.get(section_key(frame.element))
+        modulus = getattr(section, "E", None)
+        # Moving along local y bends about local z (Iz); along local z, about y.
+        y_part = abs(float(frame.axes[1] @ along))
+        inertia = getattr(
+            section, "Iz" if y_part >= abs(float(frame.axes[2] @ along)) else "Iy", None
+        )
+        length = span.get(frame.element.id, 0.0)
+        if not modulus or not inertia or length <= 0.0:
+            return 0.0
+        return float(modulus) * float(inertia) / length**3
+
+    def holds_up(node: int, chain: list[_Frame], axis: np.ndarray) -> bool:
+        """Whether a stiffer frame element, moment-connected at ``node``, holds it along ``axis``."""
+        own = max((stiffness(f, axis) for f in chain if node in f.nodes), default=0.0)
+        if own <= 0.0:
+            return False
+        member_set = {f.element.id for f in chain}
+        direction = chain[0].axes[0]
+        for other in at_node.get(node, ()):
+            frame = frames.get(other.id)
+            if frame is None or other.id in member_set or getattr(other, "tension_only", False):
+                continue
+            if abs(float(frame.axes[0] @ direction)) > BRACING_COS:
+                continue  # along the member, not across it: it moves with it
+            releases = getattr(other, "releases", None)
+            released = (
+                releases.end("i" if frame.nodes[0] == node else "j").released if releases else ()
+            )
+            # Only its major-axis bending holds the member: M3 (about local z, moving
+            # along y) when Iz is the larger inertia, else M2.
+            section = sections.get(section_key(other))
+            iz = float(getattr(section, "Iz", 0.0) or 0.0)
+            iy = float(getattr(section, "Iy", 0.0) or 0.0)
+            name, local = ("M3", frame.axes[1]) if iz >= iy else ("M2", frame.axes[2])
+            if (
+                abs(float(local @ axis)) >= BRACING_COS
+                and name not in released
+                and stiffness(frame, axis) > own
+            ):
+                return True
+        return False
+
+    members: list[DesignMember] = []
+    for chain, nodes in chains:
         ids = tuple(f.element.id for f in chain)
-        seen.update(ids)
         stations = [0.0]
         for a, b in itertools.pairwise(nodes):
             stations.append(stations[-1] + float(np.linalg.norm(coords[b] - coords[a])))
@@ -247,10 +312,12 @@ def design_members(project: Project, roles: Mapping[int, str] | None = None) -> 
         member_set = set(ids)
         last = len(nodes) - 1
         braced_y = tuple(
-            k in (0, last) or braces(n, member_set, y_axis) for k, n in enumerate(nodes)
+            k in (0, last) or braces(n, member_set, y_axis) or holds_up(n, chain, y_axis)
+            for k, n in enumerate(nodes)
         )
         braced_z = tuple(
-            k in (0, last) or braces(n, member_set, z_axis) for k, n in enumerate(nodes)
+            k in (0, last) or braces(n, member_set, z_axis) or holds_up(n, chain, z_axis)
+            for k, n in enumerate(nodes)
         )
         chosen = next((roles[i] for i in ids if roles and i in roles), None)
         role: Role = (

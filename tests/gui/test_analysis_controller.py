@@ -67,7 +67,9 @@ def _project(*, cases: bool = True) -> Project:
     project.nodes.append(Node(id=1, coords=(0, 0, 0), restraint=(True,) * 6))
     if cases:
         project.time_series.append(LinearTimeSeries(id=1, name="Ramp"))
-        project.load_patterns.append(PlainLoadPattern(id=1, name="DEAD", time_series_id=1))
+        project.load_patterns.append(
+            PlainLoadPattern(id=1, name="DEAD", time_series_id=1, self_weight=1.0)
+        )
         project.analyses.extend(
             [
                 StaticCase(id=1, name="DEAD", pattern_ids=[1]),
@@ -185,6 +187,16 @@ def test_run_all_cases_hands_every_case_to_the_runner_once(qtbot) -> None:  # ty
     controller.run_all()
     controller.run_selected()
     assert len(runner.started) == 1
+
+
+def test_run_all_leaves_out_the_cases_without_loads(qtbot) -> None:  # type: ignore[no-untyped-def]
+    project = _project()
+    project.load_patterns.append(PlainLoadPattern(id=2, name="WIND", time_series_id=1))
+    project.analyses.append(StaticCase(id=3, name="WIND", pattern_ids=[2]))
+    controller, runner, _stability, log, _console, _parent = _controller(qtbot, project)
+    controller.run_all()
+    assert runner.started == [([1, 2], None)]
+    assert log == ["Left out case 'WIND': no loads.", "Running all 2 case(s)."]
 
 
 def test_a_failed_run_is_reported_without_blocking(qtbot) -> None:  # type: ignore[no-untyped-def]

@@ -27,6 +27,7 @@ from PySide6.QtWidgets import (
 
 from opensees_studio.core.analysis import Axle, InfluenceLineCase
 from opensees_studio.core.help import TOPIC_PROPERTY
+from opensees_studio.core.number_format import format_number
 from opensees_studio.core.units import labels_for
 from opensees_studio.services.influence import (
     FORCE_COMPONENTS,
@@ -198,8 +199,8 @@ class InfluenceLineDialog(FittedDialog):
         self._plot.plot(self._results.distances, self._line, symbol="o", symbolSize=4)
         self._plot.setLabel("left", f"{self._component.currentText()} per unit load")
         self._summary.show_message(
-            f"Largest {self._line.max():.6g} at {self._results.distances[self._line.argmax()]:g}, "
-            f"smallest {self._line.min():.6g} at {self._results.distances[self._line.argmin()]:g}."
+            f"Largest {format_number(self._line.max())} at {format_number(self._results.distances[self._line.argmax()])}, "
+            f"smallest {format_number(self._line.min())} at {format_number(self._results.distances[self._line.argmin()])}."
         )
 
     def envelope(self) -> Any:
@@ -212,9 +213,9 @@ class InfluenceLineDialog(FittedDialog):
         found = vehicle_envelope(self._results, self._line, axles)
         way = {False: "forward", True: "backward"}
         self._summary.show_message(
-            f"Vehicle of {len(axles)} axle(s): maximum {found.maximum:.6g} with the front axle "
-            f"at {found.front_at_maximum:g} ({way[found.reversed_at_maximum]}), minimum "
-            f"{found.minimum:.6g} at {found.front_at_minimum:g} "
+            f"Vehicle of {len(axles)} axle(s): maximum {format_number(found.maximum)} with the front axle "
+            f"at {format_number(found.front_at_maximum)} ({way[found.reversed_at_maximum]}), minimum "
+            f"{format_number(found.minimum)} at {format_number(found.front_at_minimum)} "
             f"({way[found.reversed_at_minimum]})."
         )
         return found

@@ -1,4 +1,4 @@
-"""File → Export: the model and its results for another program or for a reader."""
+"""File → Export and the Report menu: the model and its results for another program or a reader."""
 
 from __future__ import annotations
 
@@ -6,14 +6,17 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any, cast
 
-from PySide6.QtCore import QObject
+from PySide6.QtCore import QObject, Qt
 from PySide6.QtWidgets import QDialog, QFileDialog, QInputDialog, QMessageBox
 
 from opensees_studio import __version__
+from opensees_studio.services.design_cache import steel_frame_report
 from opensees_studio.services.opensees_script import case_label, export_script
-from opensees_studio.services.steel_design import DesignReport, steel_frame_check
+from opensees_studio.services.steel_design import CheckCancelledError, DesignReport
 from opensees_studio.views.controllers.shell import Shell
+from opensees_studio.views.design_progress import DesignProgress
 from opensees_studio.views.dialogs import CalculationMemoryDialog
+from opensees_studio.views.i18n import tr
 from opensees_studio.views.report_pdf import write_pdf
 
 #: First entry of the export dialog's case list: no analysis block in the script.
@@ -164,7 +167,11 @@ class ExportsController(QObject):
             return
         results = self._report_results()
         dialog = ReportOptionsDialog(
-            report_sections(project, results), load_options(), self._window
+            report_sections(project, results),
+            load_options(),
+            self._window,
+            project_name=project.meta.name,
+            preview=lambda options: build_report(project, results, options=options),
         )
         if dialog.exec() != QDialog.DialogCode.Accepted:
             return
@@ -193,7 +200,10 @@ class ExportsController(QObject):
         running = None
         if options.header_footer:
             running = running_text(
-                project, skip_first_page=options.cover, language=options.language
+                project,
+                skip_first_page=options.cover,
+                language=options.language,
+                options=options,
             )
         try:
             if fmt == "html":
@@ -224,6 +234,61 @@ class ExportsController(QObject):
             return
         self._shell.log(f"Report written: {path} ({len(results)} result set(s)).")
 
+    def report_settings(self) -> None:
+        """Report → Report Settings: the report's layout, saved for the next export."""
+        from opensees_studio.services.report import build_report, report_sections
+        from opensees_studio.views.dialogs.report_options import (
+            ReportOptionsDialog,
+            load_options,
+            save_options,
+        )
+
+        project = self._vm.project
+        if project is None:
+            QMessageBox.information(
+                self._window, "Report Settings", "Open or create a project first."
+            )
+            return
+        results = self._report_results()
+        dialog = ReportOptionsDialog(
+            report_sections(project, results),
+            load_options(),
+            self._window,
+            export=False,
+            project_name=project.meta.name,
+            preview=lambda options: build_report(project, results, options=options),
+        )
+        if dialog.exec() == QDialog.DialogCode.Accepted:
+            save_options(dialog.options())
+            self._shell.log("Report settings saved.")
+
+    def preview_report(self) -> None:
+        """Report → Preview Report: the report as it would export now, in a window."""
+        from PySide6.QtWidgets import QTextBrowser, QVBoxLayout
+
+        from opensees_studio.core.help import TOPIC_PROPERTY
+        from opensees_studio.services.report import build_report
+        from opensees_studio.views.dialogs.report_options import load_options
+
+        project = self._vm.project
+        if project is None:
+            QMessageBox.information(
+                self._window, "Report Preview", "Open or create a project first."
+            )
+            return
+        page = build_report(project, self._report_results(), options=load_options())
+        window = QDialog(self._window)
+        window.setWindowTitle("Report Preview")
+        window.setProperty(TOPIC_PROPERTY, "file.preview_report")
+        window.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
+        layout = QVBoxLayout(window)
+        browser = QTextBrowser()
+        browser.setHtml(page)
+        layout.addWidget(browser)
+        window.resize(820, 900)
+        window.show()
+        self._preview_window = window
+
     def calc_memory(self) -> None:
         """File → Export → Calculation Memory: member sheets in the chosen format."""
         from opensees_studio.services.calc_memory import (
@@ -242,7 +307,13 @@ class ExportsController(QObject):
         if dialog.exec() != QDialog.DialogCode.Accepted:
             return
         results = self._results()
-        report = steel_frame_check(project, results, project.design)
+        try:
+            with DesignProgress(
+                self._window, tr("Calculation memory"), tr("Checking members")
+            ) as bar:
+                report = steel_frame_report(project, results, project.design, progress=bar)
+        except CheckCancelledError:
+            return
         members = report.members
         chosen = dialog.member_filter()
         if chosen == "selected":
@@ -291,7 +362,7 @@ class ExportsController(QObject):
                     language=language,
                     fmt="html",
                 )
-                write_pdf(page, path)
+                write_pdf(page, path, running=self._memory_running_text(project, language))
             else:
                 text = build_member_memory(
                     project,
@@ -304,3 +375,14 @@ class ExportsController(QObject):
             QMessageBox.critical(self._window, "Calculation memory failed", str(exc))
             return
         self._shell.log(f"Calculation memory written: {path} ({len(members)} member(s)).")
+
+    @staticmethod
+    def _memory_running_text(project: Any, language: str) -> Any:
+        """The header and footer of the report settings, for the memory's PDF too."""
+        from opensees_studio.services.report import running_text
+        from opensees_studio.views.dialogs.report_options import load_options
+
+        options = load_options()
+        if not options.header_footer:
+            return None
+        return running_text(project, skip_first_page=False, language=language, options=options)

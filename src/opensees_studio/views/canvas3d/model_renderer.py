@@ -52,6 +52,7 @@ from opensees_studio.core.design.footing_solids import footing_solids
 from opensees_studio.core.diaphragms import constrained_node_ids
 from opensees_studio.core.frame_members import member_layout
 from opensees_studio.core.geometry.local_axes import frame_local_axes
+from opensees_studio.core.labels import element_label, node_label, section_label
 from opensees_studio.core.load_display import (
     KIND_COLORS,
     format_force,
@@ -2586,18 +2587,12 @@ class ModelRenderer:
             return
         if self._settings.show_node_labels:
             self._node_label_actor = self._add_node_labels(self._project)
-        if self._settings.show_element_labels:
+        if self._settings.show_element_labels or self._settings.show_section_labels:
             self._element_label_actor = self._add_element_labels(self._project)
 
-    def _add_node_labels(self, project: Project) -> Any:
-        if self._node_pd is None or len(project.nodes) == 0:
-            return None
-        pts = np.asarray(self._node_pd.points)
-        labels = [
-            (node.name.strip() if node.name.strip() else f"N{node.id}") for node in project.nodes
-        ]
+    def _point_labels(self, points: np.ndarray, labels: list[str]) -> Any:
         return self._plotter.add_point_labels(
-            pts,
+            points,
             labels,
             font_size=self._settings.label_size_px,
             shape_opacity=0.15,
@@ -2610,36 +2605,47 @@ class ModelRenderer:
             pickable=False,
         )
 
+    def _add_node_labels(self, project: Project) -> Any:
+        if self._node_pd is None or not self._node_ids_ordered:
+            return None
+        pts = np.asarray(self._node_pd.points)
+        by_id = {node.id: node for node in project.nodes}
+        labels = [
+            node_label(by_id[nid]) if nid in by_id else f"N{nid}" for nid in self._node_ids_ordered
+        ]
+        return self._point_labels(pts, labels)
+
     def _add_element_labels(self, project: Project) -> Any:
+        """The label (``B12``, ``S40``) and/or the section of each drawn element, at its centre."""
         if self._node_pd is None:
             return None
         pts = np.asarray(self._node_pd.points)
+        sections = {section.id: section for section in project.sections}
+        with_label = self._settings.show_element_labels
+        with_section = self._settings.show_section_labels
         centers: list[np.ndarray] = []
         labels: list[str] = []
         for el in project.elements:
-            if len(el.nodes) != 2:
+            if el.id in self._hidden_elements:
                 continue
-            i = self._node_id_to_row.get(el.nodes[0])
-            j = self._node_id_to_row.get(el.nodes[1])
-            if i is None or j is None:
+            found = [self._node_id_to_row.get(n) for n in el.nodes]
+            rows = [row for row in found if row is not None]
+            if not rows or len(rows) != len(found):
                 continue
-            centers.append((pts[i] + pts[j]) / 2.0)
-            labels.append(el.name.strip() if el.name.strip() else f"E{el.id}")
+            parts = []
+            if with_label:
+                parts.append(element_label(el))
+            if with_section:
+                section = sections.get(getattr(el, "section_id", None) or 0)
+                if section is not None:
+                    parts.append(section_label(section))
+            if not parts:
+                continue
+            centers.append(pts[rows].mean(axis=0))
+            labels.append(": ".join(parts))
         if not centers:
             return None
-        return self._plotter.add_point_labels(
-            np.asarray(centers),
-            labels,
-            font_size=self._settings.label_size_px,
-            shape_opacity=0.15,
-            shape_color=self._style.label_paper,
-            text_color=self._style.label_ink,
-            point_color="white",
-            point_size=1,
-            render_points_as_spheres=False,
-            always_visible=True,
-            pickable=False,
-        )
+        return self._point_labels(np.asarray(centers), labels)
 
     @staticmethod
     def _diag_of_points(pts: np.ndarray | None) -> float:

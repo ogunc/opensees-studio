@@ -480,7 +480,17 @@ def test_envelope_tables_give_local_force_max_and_min() -> None:
     out = combine_results(project, 1, {1: a, 2: b})
     tabs = dict(combination_tables(out, project))
     forces = tabs["Element forces"]
-    assert forces.columns == ["Element", "Type", "Component", "Unit", "Max", "Min"]
+    assert forces.columns == [
+        "Element",
+        "Type",
+        "Component",
+        "Unit",
+        "Max",
+        "Min",
+        "Max from",
+        "Min from",
+    ]
+    assert {r[6] for r in forces.rows} | {r[7] for r in forces.rows} <= {"DEAD", "LIVE"}
     raw_a, raw_b = 1.2 * a.element_forces[1][-1], 1.6 * b.element_forces[1][-1]
     np.testing.assert_allclose([r[4] for r in forces.rows], np.maximum(raw_a, raw_b))
     np.testing.assert_allclose([r[5] for r in forces.rows], np.minimum(raw_a, raw_b))

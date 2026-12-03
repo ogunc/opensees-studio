@@ -45,6 +45,7 @@ from opensees_studio.core.design.combined_footing import CombinedColumn, Combine
 from opensees_studio.core.design.footing import FootingDesign
 from opensees_studio.core.design.settings import DesignLoadSet, DesignSettings
 from opensees_studio.core.help import TOPIC_PROPERTY
+from opensees_studio.core.number_format import format_number
 from opensees_studio.core.units import labels_for
 from opensees_studio.services.footings import (
     STATUS_REQUIRES_VERIFICATION,
@@ -376,9 +377,9 @@ class FootingsDialog(FittedDialog):
                 "",
                 str(support.node_id),
                 support.column or "-",
-                f"{design.length_x:.4g} × {design.width_y:.4g} × {design.thickness:.4g}",
-                f"{design.bar_x_diameter:.3g}@{design.bar_x_spacing:.3g} / "
-                f"{design.bar_y_diameter:.3g}@{design.bar_y_spacing:.3g}",
+                f"{format_number(design.length_x)} × {format_number(design.width_y)} × {format_number(design.thickness)}",
+                f"{format_number(design.bar_x_diameter)}@{format_number(design.bar_x_spacing)} / "
+                f"{format_number(design.bar_y_diameter)}@{format_number(design.bar_y_spacing)}",
                 f"{report.ratio:.3f}" if report and report.governing else "-",
                 governing,
                 report.load_set if report else "",
@@ -411,7 +412,7 @@ class FootingsDialog(FittedDialog):
             values = [
                 combo.name,
                 ", ".join(map(str, combo.node_ids)),
-                f"{combo.length_x:.4g} × {combo.width_y:.4g} × {combo.thickness:.4g}",
+                f"{format_number(combo.length_x)} × {format_number(combo.width_y)} × {format_number(combo.thickness)}",
                 f"{report.ratio:.3f}" if report.governing else "-",
                 report.governing or report.status,
                 report.load_set,
@@ -538,9 +539,9 @@ class FootingsDialog(FittedDialog):
         for row, column in enumerate(design.columns):
             values = [
                 str(column.node_id),
-                f"{column.column_x:.6g}",
-                f"{column.column_y:.6g}",
-                f"{column.pedestal_height:.6g}",
+                f"{format_number(column.column_x)}",
+                f"{format_number(column.column_y)}",
+                f"{format_number(column.pedestal_height)}",
             ]
             for col, text in enumerate(values):
                 item = QTableWidgetItem(text)

@@ -93,6 +93,7 @@ def test_the_tabs_follow_the_modelling_flow(window: MainWindow) -> None:
         "Analyze",
         "Results",
         "Design",
+        "Report",
         "View",
         "Masonry",
         "Help",

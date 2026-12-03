@@ -41,6 +41,7 @@ from opensees_studio.core.geometry.grid import (
     make_grid_lines,
 )
 from opensees_studio.core.geometry.node import Node, Restraint6
+from opensees_studio.core.number_format import format_number
 from opensees_studio.core.units import UnitSystem, force_scale, length_scale
 from opensees_studio.core.warehouse import (
     CASE_SYSTEM,
@@ -586,7 +587,7 @@ def elf_parameters(
         source = (
             f"T = {given:g} s"
             if given > 0.0
-            else f"the empirical period Ta = {approximate:.3g} s ({ASCE_PERIOD_SYSTEMS[system][0]})"
+            else f"the empirical period Ta = {format_number(approximate)} s ({ASCE_PERIOD_SYSTEMS[system][0]})"
         )
     parameters = ElfParameters(
         code=code,
@@ -1089,8 +1090,8 @@ def _plan_lateral_and_combinations(
                 direction_of[plan.cases[-1].id] = direction
             plan.notes.append(
                 f"Earthquake along {direction} by {SEISMIC_METHODS[seismic.method]}, with "
-                f"{source}: {result.notes[0]} W = {result.total_weight:.6g}, base shear "
-                f"{result.base_shear:.6g}."
+                f"{source}: {result.notes[0]} W = {format_number(result.total_weight)}, base shear "
+                f"{format_number(result.base_shear)}."
                 + (
                     f" Accidental eccentricity {ratio:g} of the floor, to each side."
                     if eccentric

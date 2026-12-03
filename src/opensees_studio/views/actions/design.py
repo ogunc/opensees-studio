@@ -20,6 +20,7 @@ DESIGN_ACTIONS: tuple[ActionSpec, ...] = (
     # Steel frame.
     _design("steel_check", "&Steel Frame Check (AISC 360-16)…"),
     _design("steel_ratios", "Display Steel &Ratios on Model"),
+    _design("auto_select", "Auto Select Sec&tions…"),
     _design("drift_check", "Storey &Drift Check…"),
     # Connections.
     _design("joint_connections", "Connections by &Joint…"),

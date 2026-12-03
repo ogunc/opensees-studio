@@ -2,7 +2,7 @@
 
 The tabs follow the order a model is built, SAP2000 style::
 
-    Home · Define · Draw · Select · Assign · Loads · Analyze · Results · Design · View
+    Home · Define · Draw · Select · Assign · Loads · Analyze · Results · Design · Report · View
 
 then Masonry, the walls of a confined or reinforced masonry building, and Help
 last (``tests/gui/test_menu_order.py``).
@@ -347,7 +347,10 @@ RIBBON_LAYOUT: tuple[tuple[str, str, tuple[tuple[str, tuple[str, ...]], ...]], .
                     "_act_built_up",
                 ),
             ),
-            ("Steel Check", ("*_act_steel_check", "_act_steel_ratios", "_act_drift_check")),
+            (
+                "Steel Check",
+                ("*_act_steel_check", "_act_steel_ratios", "_act_auto_select", "_act_drift_check"),
+            ),
             (
                 "Connections",
                 (
@@ -357,6 +360,14 @@ RIBBON_LAYOUT: tuple[tuple[str, str, tuple[tuple[str, tuple[str, ...]], ...]], .
                 ),
             ),
             ("Concrete", ("*_act_concrete_check", "_act_footings", "_act_footing_pressures")),
+        ),
+    ),
+    (
+        "report",
+        "Report",
+        (
+            ("Settings", ("*_act_report_settings", "_act_preview_report")),
+            ("Export", ("*_act_export_report", "*_act_calc_memory")),
         ),
     ),
     (

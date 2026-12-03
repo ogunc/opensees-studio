@@ -19,6 +19,8 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any, NoReturn
 
+from opensees_studio.core.number_format import format_number
+
 if TYPE_CHECKING:
     from opensees_studio.core.units import UnitSystem
     from opensees_studio.core.warehouse import Warehouse, WarehouseSpec
@@ -253,13 +255,13 @@ def seismic_coefficient(
     if with_period:
         given = seismic.period_of(direction)
         if given > 0.0:
-            period, source = given, f"T = {given:.4g} s"
+            period, source = given, f"T = {format_number(given)} s"
         else:
             approximate = empirical_period(seismic, direction, height_m)
             period = approximate
             label = _period_systems()[seismic.system_of(direction)][0]
             symbol = "T1" if seismic.method == "en1998" else "Ta"
-            source = f"{symbol} = {approximate:.3g} s, {label.lower()}"
+            source = f"{symbol} = {format_number(approximate)} s, {label.lower()}"
         if seismic.method in ("nscm", "asce7") and approximate == 0.0 and height_m > 0.0:
             approximate = empirical_period(seismic, direction, height_m)
     try:
@@ -304,7 +306,7 @@ def seismic_coefficient(
                 )
             )
             if used < period:
-                source += f", capped at Cu Ta = {used:.3g} s"
+                source += f", capped at Cu Ta = {format_number(used)} s"
             return cs, _with(f"NSCM {why}", source)
         if seismic.method == "en1998":
             # λ = 1 in (4.5): a building of one storey (4.3.3.2.2), ag = γI agR.
@@ -318,14 +320,14 @@ def seismic_coefficient(
             ag = gamma * seismic.a0
             if not with_period:
                 return 2.5 * ag * soil_factor / r, (
-                    f"EN 1998-1 (3.14): Sd = 2.5 ag S / q, ag = {ag:.4g} g, "
+                    f"EN 1998-1 (3.14): Sd = 2.5 ag S / q, ag = {format_number(ag)} g, "
                     f"S = {soil_factor:g}, q = {r:g}"
                 )
             value, why = en1998_design_spectrum(
                 period, ag, soil_factor, r, EN1998_CORNER_PERIODS[seismic.soil]
             )
             return value, _with(
-                f"EN 1998-1 {why}: Sd(T), ag = {ag:.4g} g, S = {soil_factor:g}, q = {r:g}",
+                f"EN 1998-1 {why}: Sd(T), ag = {format_number(ag)} g, S = {soil_factor:g}, q = {r:g}",
                 source,
             )
         if seismic.sds <= 0.0:
@@ -337,7 +339,7 @@ def seismic_coefficient(
                 cap = _asce_cu(seismic.sd1) * approximate
                 if period > cap:
                     period = cap
-                    source += f", capped at Cu Ta = {cap:.3g} s"
+                    source += f", capped at Cu Ta = {format_number(cap)} s"
         cs, why = asce7_cs(
             ElfParameters(
                 code="asce7_16",

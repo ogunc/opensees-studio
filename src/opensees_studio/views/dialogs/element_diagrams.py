@@ -36,6 +36,7 @@ from PySide6.QtWidgets import (
 )
 
 from opensees_studio.core import UnitConverter, UnitSystem
+from opensees_studio.core.number_format import format_number
 from opensees_studio.services.element_diagrams import (
     ElementDiagramBundle,
     LoadSegment,
@@ -164,7 +165,7 @@ class _DiagramPanel(QWidget):
             xs = xs[order]
             ys = ys[order]
             value = float(np.interp(x_display, xs, ys))
-            parts.append(f"{label} = {value:.4g} {unit}")
+            parts.append(f"{label} = {format_number(value)} {unit}")
         self.value.setText("  |  ".join(parts))
 
 
@@ -239,7 +240,7 @@ def _plot_curve(
     anchor_y = 1.0 if above else 0.0
     offset = label_shift if above else -label_shift
     text = pg.TextItem(
-        f"{label} = {value:.4g} {unit}",
+        f"{label} = {format_number(value)} {unit}",
         color=color,
         anchor=(anchor_x, anchor_y),
         fill=pg.mkBrush(0, 0, 0, 160),
@@ -418,7 +419,7 @@ class ElementDiagramWindow(QWidget):
         bound = f" - {bundle.bound} bound" if bundle.bound else ""
         self._header.setText(
             f"<b>Element {bundle.element_id}</b>{name} - {bundle.element_type} - "
-            f"L = {length:.4g} {length_unit}{case}{bound}"
+            f"L = {format_number(length)} {length_unit}{case}{bound}"
         )
         self.setWindowTitle(f"Element {bundle.element_id} - Diagrams")
 
@@ -655,7 +656,7 @@ class ElementDiagramWindow(QWidget):
         def value_at(x_display: float) -> str:
             x_model = x_display / converter.length if converter.length else x_display
             parts = [
-                f"{name} = {_distributed_value(segments, index, x_model) * factor:.4g} {unit}"
+                f"{name} = {format_number(_distributed_value(segments, index, x_model) * factor)} {unit}"
                 for index, name in enumerate(names)
             ]
             return "  |  ".join(parts)
@@ -748,7 +749,7 @@ class ElementDiagramWindow(QWidget):
         for panel in self._panels:
             panel.set_query(x_display, length)
         self._query_label.setText(
-            f"x = {x_display:.4g} {length_unit} ({self._query_fraction * 100.0:.0f}%)"
+            f"x = {format_number(x_display)} {length_unit} ({self._query_fraction * 100.0:.0f}%)"
         )
 
 
@@ -783,7 +784,7 @@ def _point_value(
             if abs(point.p[index]) <= 0.0:
                 continue
             parts.append(
-                f"{name} = {point.p[index] * converter.force:.4g} {_unit_text(converter.labels.force)}"
+                f"{name} = {format_number(point.p[index] * converter.force)} {_unit_text(converter.labels.force)}"
             )
     return "  |  ".join(parts) if parts else "0"
 

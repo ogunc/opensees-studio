@@ -30,9 +30,9 @@ def test_site_form_derives_reference_sds_sd1_and_sets_target(qtbot, monkeypatch)
     dlg._site_class.setCurrentIndex(dlg._site_class.findData("ZC"))
     dlg._level.setCurrentIndex(dlg._level.findData("DD-2"))
     text = dlg.derived_text()
-    assert "SDS = 0.5850 g" in text and "SD1 = 0.1755 g" in text
+    assert "SDS = 0.585 g" in text and "SD1 = 0.176 g" in text
     assert "Fs = 1.3" in text and "F1 = 1.5" in text
-    assert "TA = 0.0600 s" in text and "TB = 0.3000 s" in text
+    assert "TA = 0.06 s" in text and "TB = 0.3 s" in text
 
     dlg._set_target_btn.click()
     target = mw._vm.project.target_spectra[0]
@@ -56,7 +56,7 @@ def test_site_form_derives_reference_sds_sd1_and_sets_target(qtbot, monkeypatch)
     # vertical option: derived line shows TAD, TBD and the target kind changes
     dlg._site_class.setCurrentIndex(dlg._site_class.findData("ZC"))
     dlg._vertical.setChecked(True)
-    assert "TAD = 0.0200 s" in dlg.derived_text() and "TBD = 0.1000 s" in dlg.derived_text()
+    assert "TAD = 0.02 s" in dlg.derived_text() and "TBD = 0.1 s" in dlg.derived_text()
     dlg._set_target_btn.click()
     vertical = mw._vm.project.target_spectra[0]
     assert vertical.kind == "tbdy2018_vertical" and vertical.id == target.id
@@ -69,9 +69,9 @@ def test_site_form_derives_reference_sds_sd1_and_sets_target(qtbot, monkeypatch)
     assert dlg._sds.isEnabled() and not dlg._ss.isEnabled()
     dlg._sds.setValue(1.0)
     dlg._sd1.setValue(0.4)
-    assert "TAD = 0.0267 s" in dlg.derived_text()
+    assert "TAD = 2.667e-2 s" in dlg.derived_text()
     dlg._vertical.setChecked(False)
-    assert "TA = 0.0800 s" in dlg.derived_text() and "TB = 0.4000 s" in dlg.derived_text()
+    assert "TA = 0.08 s" in dlg.derived_text() and "TB = 0.4 s" in dlg.derived_text()
     assert dlg.set_target_tbdy(1.0, 0.4)
     assert not mw._vm.project.target_spectra[0].from_site
 
@@ -170,9 +170,9 @@ def test_asce_form_derives_fa_fv_and_corners(qtbot, monkeypatch) -> None:  # typ
     dlg._tl.setValue(8.0)
 
     text = dlg.derived_text()
-    assert "SDS = 0.8000 g, SD1 = 0.4000 g" in text
+    assert "SDS = 0.8 g, SD1 = 0.4 g" in text
     assert "Fa = 1.2" in text and "Fv = 1.5" in text
-    assert "T0 = 0.1000 s" in text and "Ts = 0.5000 s" in text and "TL = 8 s" in text
+    assert "T0 = 0.1 s" in text and "Ts = 0.5 s" in text and "TL = 8 s" in text
 
     assert dlg.set_target_asce_site(ASCE_SS, ASCE_S1, "C", False, 8.0)
     target = _mw._vm.project.target_spectra[0]

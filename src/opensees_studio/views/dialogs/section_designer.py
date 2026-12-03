@@ -36,6 +36,7 @@ from PySide6.QtWidgets import (
 )
 
 from opensees_studio.core.materials.library import is_uniaxial
+from opensees_studio.core.number_format import format_number
 from opensees_studio.core.sections.drawing import (
     CommandError,
     describe,
@@ -392,12 +393,12 @@ class SectionDesignerDialog(FittedDialog):
             return "Draw a shape or import a DXF to start."
         u = labels_for(self._units).length
         lines = [
-            f"A = {props.A:.5g} {u}²; centroid y = {props.y_c:.5g}, z = {props.z_c:.5g} {u}",
-            f"Iz = {props.Iz:.5g}, Iy = {props.Iy:.5g}, Iyz = {props.Iyz:.4g} {u}⁴; "
-            f"I1 = {props.I1:.5g}, I2 = {props.I2:.5g} at {props.angle:.1f}°",
-            f"Sz = {props.Sz:.5g}, Sy = {props.Sy:.5g}, Zz = {props.Zz:.5g}, Zy = {props.Zy:.5g} "
-            f"{u}³; rz = {props.rz:.4g}, ry = {props.ry:.4g} {u}",
-            f"J = {self._torsion or 0.0:.5g} {u}⁴ (Saint-Venant, solved on a grid)",
+            f"A = {format_number(props.A)} {u}²; centroid y = {format_number(props.y_c)}, z = {format_number(props.z_c)} {u}",
+            f"Iz = {format_number(props.Iz)}, Iy = {format_number(props.Iy)}, Iyz = {format_number(props.Iyz)} {u}⁴; "
+            f"I1 = {format_number(props.I1)}, I2 = {format_number(props.I2)} at {props.angle:.1f}°",
+            f"Sz = {format_number(props.Sz)}, Sy = {format_number(props.Sy)}, Zz = {format_number(props.Zz)}, Zy = {format_number(props.Zy)} "
+            f"{u}³; rz = {format_number(props.rz)}, ry = {format_number(props.ry)} {u}",
+            f"J = {format_number(self._torsion or 0.0)} {u}⁴ (Saint-Venant, solved on a grid)",
         ]
         lines += list(props.notes)
         return "<br>".join(lines)

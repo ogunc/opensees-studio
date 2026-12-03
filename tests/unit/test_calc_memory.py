@@ -67,7 +67,7 @@ def test_the_spanish_markdown_translates_the_labels() -> None:
     assert "Índice" in page
     assert "Estados límite" in page
     assert "Sustitución" in page
-    assert "| 7 | W18X50 | 0.620 | OK |" in page
+    assert "| E7 | W18X50 | 0.620 | OK |" in page
 
 
 def test_unknown_language_or_format_is_refused() -> None:
@@ -112,7 +112,7 @@ def test_the_memory_carries_the_joint_checks() -> None:
     assert "Joints (AISC 341-22)" in english
     assert "1.25" in english and "0.8" in english
     spanish = build_member_memory(_project(), report, language="es", fmt="markdown")
-    assert "Juntas (AISC 341-22)" in spanish
+    assert "Nodos (AISC 341-22)" in spanish
 
 
 def test_the_memory_carries_the_rbs_connections() -> None:
@@ -161,7 +161,7 @@ def test_the_memory_carries_the_rbs_connections() -> None:
     assert "Web connection (AISC 358-22 5.5)" in english
     spanish = build_member_memory(_project(), report, language="es", fmt="markdown")
     assert "Conexiones (AISC 358-22)" in spanish
-    assert "Chequeos de viga RBS" in spanish
+    assert "Verificaciones de viga RBS" in spanish
     assert "Conexión del alma (AISC 358-22 5.5)" in spanish
 
 
@@ -212,8 +212,8 @@ def test_the_memory_carries_the_scbf_gussets() -> None:
     assert "SCBF gusset plates" in english and "W18X50" in english
     assert "SCBF brace connections" in english and "Weld status" in english
     spanish = build_member_memory(_project(), report, language="es", fmt="markdown")
-    assert "Planchas de unión SCBF" in spanish
-    assert "Conexiones de arriostramiento SCBF" in spanish
+    assert "Cartelas SCBF" in spanish
+    assert "Conexiones de riostras SCBF" in spanish
 
 
 def test_the_memory_carries_the_scbf_capacity_design() -> None:
@@ -322,4 +322,36 @@ def test_the_memory_carries_the_chapter_j_checks() -> None:
     assert "Connection checks (AISC 360 Chapter J)" in english
     assert "Effective throat" in english
     spanish = build_member_memory(_project(), report, language="es", fmt="markdown")
-    assert "Chequeos de conexión (AISC 360 Capítulo J)" in spanish
+    assert "Verificaciones de conexiones (AISC 360 Capítulo J)" in spanish
+
+
+def test_one_members_sheet_is_its_memory_page_without_the_index() -> None:
+    from opensees_studio.services.calc_memory import member_sheet
+
+    page = member_sheet(_project(), _report().members[0], language="es")
+    assert "Cálculo de diseño del elemento" in page
+    assert "Barra E7 - W18X50" in page and "Steel tower" in page
+    assert "Lp = 1.76 ry sqrt(E/Fy)" in page and "Propiedad" in page
+    assert "Índice" not in page and "ACME" not in page
+
+
+def test_a_concrete_members_sheet_lists_its_ratios() -> None:
+    from opensees_studio.services.calc_memory import member_sheet
+    from opensees_studio.services.concrete_design import RcMemberResult
+
+    member = RcMemberResult(
+        element_id=3,
+        status="OK",
+        ratio=0.71,
+        section="C40x40",
+        check="Axial-flexure",
+        clause="22.4",
+        load_set="Combination 1.2D+1.6L",
+        station=0.0,
+        ratios={"Axial-flexure": 0.71, "Shear V2": 0.32},
+    )
+    page = member_sheet(_project(), member, language="en")
+    assert "ACI 318-19" in page and "Element E3 - C40x40" in page
+    assert "Shear V2" in page and "22.4" in page
+    with pytest.raises(ValueError):
+        member_sheet(_project(), member, language="fr")  # type: ignore[arg-type]

@@ -34,6 +34,7 @@ from opensees_studio.core.design.built_up_model import BuiltUpShape
 from opensees_studio.core.design.settings import DesignSettings
 from opensees_studio.core.design.steel_grades import DEFAULT_GRADES, grade_stresses
 from opensees_studio.core.help import TOPIC_PROPERTY
+from opensees_studio.core.number_format import format_number
 from opensees_studio.core.section_materials import linked, shear_areas
 from opensees_studio.core.sections import ElasticSection, WideFlangeShape
 from opensees_studio.core.units import UnitSystem, labels_for, length_scale, stress_scale
@@ -66,7 +67,7 @@ class BuiltUpShapesDialog(FittedDialog):
                 "(or give it as a member's shape override) and the steel check uses it: Table "
                 "B4.1 with kc for the flanges, F2 to F5, and web shear with the stiffeners "
                 "(a = 0: none). Classes for Fy = {fy} (the BU grade)."
-            ).format(fy=f"{fy:.4g} {lab.stress}")
+            ).format(fy=f"{format_number(fy)} {lab.stress}")
         )
         intro.setWordWrap(True)
         layout.addWidget(intro)
@@ -151,11 +152,11 @@ class BuiltUpShapesDialog(FittedDialog):
             props = built_up_ishape(self._shape_at(r))
             classes = slenderness(props, self._steel)
             values = [
-                f"{props.A:.5g}",
-                f"{props.Ix:.5g}",
-                f"{props.Zx:.5g}",
-                f"{classes.flange_class} ({classes.flange:.3g})",
-                f"{classes.web_class} ({classes.web:.3g})",
+                f"{format_number(props.A)}",
+                f"{format_number(props.Ix)}",
+                f"{format_number(props.Zx)}",
+                f"{classes.flange_class} ({format_number(classes.flange)})",
+                f"{classes.web_class} ({format_number(classes.web)})",
             ]
         except (ValueError, ZeroDivisionError):
             values = ["-"] * len(_OUTPUTS)

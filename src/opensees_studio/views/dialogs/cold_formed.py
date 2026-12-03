@@ -32,6 +32,7 @@ from opensees_studio.core.cold_formed_sections import (
     in_units,
 )
 from opensees_studio.core.help import TOPIC_PROPERTY
+from opensees_studio.core.number_format import format_number
 from opensees_studio.core.section_materials import linkable_materials
 from opensees_studio.core.sections import ElasticSection
 from opensees_studio.core.sections.cold_formed import (
@@ -289,10 +290,10 @@ class ColdFormedDialog(FittedDialog):
             "Cw that of an I with the two webs acting as one.</i><br>",
         }
         self._props.setText(
-            notes.get(shape.assembly, "") + f"A = {p.A:.5g} {length}²<br>"
-            f"Ix = {p.Ix:.5g}, Iy = {p.Iy:.5g}, Ixy = {p.Ixy:.4g} {length}⁴<br>"
-            f"J = {p.J:.4g} {length}⁴, Cw = {p.Cw:.5g} {length}⁶<br>"
-            f"x₀ = {p.x0:.4g} {length} (shear centre from the centroid)<br>"
+            notes.get(shape.assembly, "") + f"A = {format_number(p.A)} {length}²<br>"
+            f"Ix = {format_number(p.Ix)}, Iy = {format_number(p.Iy)}, Ixy = {format_number(p.Ixy)} {length}⁴<br>"
+            f"J = {format_number(p.J)} {length}⁴, Cw = {format_number(p.Cw)} {length}⁶<br>"
+            f"x₀ = {format_number(p.x0)} {length} (shear centre from the centroid)<br>"
             "<i>Gross properties by the AISI linear method. The elastic section takes Ix, "
             "Iy and J; Ixy and Cw are listed for the design.</i>"
         )

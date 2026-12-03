@@ -39,6 +39,9 @@ _LISTS = {"setHorizontalHeaderLabels", "setVerticalHeaderLabels", "setHeaderLabe
 #: Symbols, units and OpenSees argument names: the same in English and Spanish.
 TECHNICAL = {
     "#",
+    "{project}",
+    "{company} · {author}",
+    "{program} — {date}",
     "-iter:",
     "A:",
     "Agv:",

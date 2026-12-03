@@ -18,6 +18,7 @@ from opensees_studio.core.design.stability import (
     storey_notional_loads,
 )
 from opensees_studio.core.help import TOPIC_PROPERTY
+from opensees_studio.core.number_format import format_number
 from opensees_studio.views.float_field import FloatField
 from opensees_studio.views.i18n import tr
 from opensees_studio.views.screen_fit import FittedDialog
@@ -100,8 +101,8 @@ class NotionalLoadsDialog(FittedDialog):
                 tr("{axis}: {n} storey(s), total {total} (weight {weight}).").format(
                     axis=axis,
                     n=len(levels),
-                    total=f"{total:.6g}",
-                    weight=f"{sum(level.weight for level in levels):.6g}",
+                    total=f"{format_number(total)}",
+                    weight=f"{format_number(sum(level.weight for level in levels))}",
                 )
             )
         self._summary.setText("\n".join(lines) if lines else "No storey carries gravity load.")

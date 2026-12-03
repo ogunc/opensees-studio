@@ -33,6 +33,7 @@ from opensees_studio.core.materials import (
     ElasticUniaxial,
     Steel02,
 )
+from opensees_studio.core.number_format import format_number
 from opensees_studio.core.units import (
     UnitSystem,
     density_scale,
@@ -398,8 +399,8 @@ def preview_rows(entry: TypicalMaterial, units: UnitSystem) -> list[tuple[str, s
         rows.append(
             (
                 label,
-                f"{published:.6g} {published_unit}".strip(),
-                f"{converted:.6g} {unit}".strip(),
+                f"{format_number(published)} {published_unit}".strip(),
+                f"{format_number(converted)} {unit}".strip(),
             )
         )
     return rows
@@ -416,19 +417,23 @@ def unit_note(entry: TypicalMaterial) -> str:
     return "Published: " + ", ".join(parts)
 
 
+def _shown(value: float | None) -> str:
+    return "-" if value is None else format_number(value)
+
+
 def field_summary(entry: TypicalMaterial) -> str:
     """A one-line, unit-free summary of the entry, for the picker's list."""
     if entry.model == "Concrete01":
-        return f"f'c = {entry.fpc_mpa:.4g} MPa, Ec ≈ {entry.ec_mpa:.4g} MPa"
+        return f"f'c = {_shown(entry.fpc_mpa)} MPa, Ec ≈ {_shown(entry.ec_mpa)} MPa"
     if entry.model == "Steel02":
-        fu = f", Fu = {entry.fu_mpa:.4g} MPa" if entry.fu_mpa else ""
-        return f"Fy = {entry.fy_mpa:.4g} MPa{fu}, E = {entry.e_mpa:.4g} MPa"
+        fu = f", Fu = {_shown(entry.fu_mpa)} MPa" if entry.fu_mpa else ""
+        return f"Fy = {_shown(entry.fy_mpa)} MPa{fu}, E = {_shown(entry.e_mpa)} MPa"
     if entry.model == "ElasticIsotropic":
         return (
-            f"f'm = {entry.fm_mpa:.4g} MPa, Em = {entry.em_mpa:.4g} MPa "
-            f"({entry.em_factor:.0f} f'm), ρ = {entry.rho_kg_m3:.4g} kg/m³"
+            f"f'm = {_shown(entry.fm_mpa)} MPa, Em = {_shown(entry.em_mpa)} MPa "
+            f"({entry.em_factor:.0f} f'm), ρ = {_shown(entry.rho_kg_m3)} kg/m³"
         )
-    return f"E = {entry.e_mpa:.4g} MPa"
+    return f"E = {_shown(entry.e_mpa)} MPa"
 
 
 __all__ = [

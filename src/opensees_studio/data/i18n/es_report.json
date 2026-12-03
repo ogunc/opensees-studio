@@ -4,6 +4,11 @@
   "Contents": "Índice",
   "Page {page} of {pages}": "Página {page} de {pages}",
   "Every section is left out of this report.": "Todas las secciones quedaron fuera del reporte.",
+  "Views": "Vistas",
+  "Isometric view": "Vista isométrica",
+  "Plan view (X-Y)": "Vista en planta (X-Y)",
+  "Front elevation (X-Z)": "Elevación frontal (X-Z)",
+  "Side elevation (Y-Z)": "Elevación lateral (Y-Z)",
   "Field": "Campo",
   "Value": "Valor",
   "Author": "Autor",
@@ -152,6 +157,10 @@
   [
    "^Results — (.+)$",
    "Resultados — \\1"
+  ],
+  [
+   "^(.+); results in (.+)$",
+   "\\1; resultados en \\2"
   ],
   [
    "^Elements: (.+)$",

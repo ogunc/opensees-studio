@@ -23,6 +23,7 @@ from PySide6.QtWidgets import (
 )
 
 from opensees_studio.core import PathTimeSeries
+from opensees_studio.core.number_format import format_number
 from opensees_studio.services.peer_record import (
     parse_peer_record,
     parse_plain_values,
@@ -161,7 +162,7 @@ class PathTimeSeriesDialog(FittedDialog):
         self._preview.setText(
             f"First 8: {head}\n"
             f"Last 4:  {tail}\n"
-            f"Peak |value|: {peak:.6g}   Count: {len(self._values)}"
+            f"Peak |value|: {format_number(peak)}   Count: {len(self._values)}"
         )
 
     # ── result ──────────────────────────────────────────────────────

@@ -46,6 +46,7 @@ from opensees_studio.core.masonry.simplified import (
     simplified_check,
 )
 from opensees_studio.core.masonry.simplified_report import build_simplified_report
+from opensees_studio.core.number_format import format_number
 from opensees_studio.core.seismic_codes import SEISMIC_CODES, ElfError, seismic_code
 from opensees_studio.core.units import labels_for
 from opensees_studio.views.float_field import FloatField, format_float, parse_float
@@ -354,10 +355,10 @@ class SimplifiedCheckDialog(FittedDialog):
         f = self._force
         self.summary.setText(
             tr("c = {c} ({note}); W = {w} {f}; c·W = {v} {f}.").format(
-                c=f"{result.coefficient:.4g}",
+                c=f"{format_number(result.coefficient)}",
                 note=result.code_note,
-                w=f"{result.total_weight:.4g}",
-                v=f"{result.base_shear:.4g}",
+                w=f"{format_number(result.total_weight)}",
+                v=f"{format_number(result.base_shear)}",
                 f=f,
             )
         )
@@ -366,9 +367,9 @@ class SimplifiedCheckDialog(FittedDialog):
             [
                 [
                     str(s.index),
-                    f"{s.floor:.4g}",
-                    f"{s.weight:.4g}",
-                    f"{s.shear:.4g}",
+                    f"{format_number(s.floor)}",
+                    f"{format_number(s.weight)}",
+                    f"{format_number(s.shear)}",
                     f"{s.ratio(0):.3f}",
                     f"{s.ratio(1):.3f}",
                 ]
@@ -380,14 +381,14 @@ class SimplifiedCheckDialog(FittedDialog):
                 str(s.index),
                 "XY"[w.direction],
                 w.name,
-                f"{w.length:.4g}",
-                f"{w.height:.4g}",
+                f"{format_number(w.length)}",
+                f"{format_number(w.height)}",
                 f"{w.fae:.3f}",
-                f"{w.ae:.4g}",
-                f"{w.p:.4g}",
-                f"{w.demand:.4g}",
-                f"{w.vmr:.4g}",
-                f"{w.vsr:.4g}",
+                f"{format_number(w.ae)}",
+                f"{format_number(w.p)}",
+                f"{format_number(w.demand)}",
+                f"{format_number(w.vmr)}",
+                f"{format_number(w.vsr)}",
                 f"{w.ratio:.3f}",
                 ""
                 if w.reinforcement is None

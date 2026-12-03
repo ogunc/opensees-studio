@@ -39,7 +39,6 @@ from PySide6.QtWidgets import (
 
 from opensees_studio import __version__
 from opensees_studio.commands import (
-    AddNodesCommand,
     SetRestraintCommand,
 )
 from opensees_studio.core import (
@@ -69,7 +68,7 @@ from opensees_studio.viewmodels import AnalysisRunner, ProjectViewModel
 from opensees_studio.viewmodels.results_session import ResultsSession
 from opensees_studio.viewmodels.stability_checker import StabilityChecker
 from opensees_studio.views import window_layout
-from opensees_studio.views.actions import ALL_ACTIONS, ActionState
+from opensees_studio.views.actions import ALL_ACTIONS, REPORT_MENU, ActionState
 from opensees_studio.views.actions.registry import ActionRegistry
 from opensees_studio.views.app_icon import application_icon
 from opensees_studio.views.canvas3d import ModelCanvas, SnapMode
@@ -85,6 +84,7 @@ from opensees_studio.views.controllers.building import BuildingController
 from opensees_studio.views.controllers.design import DesignController
 from opensees_studio.views.controllers.display import FORCE_DIAGRAM_NEEDS, DisplayController
 from opensees_studio.views.controllers.drawing import DrawingController
+from opensees_studio.views.controllers.explorer import ExplorerController
 from opensees_studio.views.controllers.exports import ExportsController
 from opensees_studio.views.controllers.files import FilesController
 from opensees_studio.views.controllers.generators import GeneratorsController
@@ -107,7 +107,6 @@ from opensees_studio.views.controllers.units import UnitsController
 from opensees_studio.views.controllers.viewport import ViewportController
 from opensees_studio.views.controllers.visibility import VisibilityController
 from opensees_studio.views.dialogs import (
-    AddNodeDialog,
     MoveDialog,
     PerformanceDialog,
     ReplicateDialog,
@@ -289,7 +288,7 @@ class MainWindow(QMainWindow):
             front_view=lambda: self.viewport.front(),
         )
         #: Assign → Frame: section, material, formulation, frame member options.
-        self.joints = JointsController(shell)
+        self.joints = JointsController(shell, new_project=lambda: self.files.new_blank())
         self.model_tools = ModelToolsController(
             shell,
             select_rows=lambda nodes, elements: self._select_report_row(nodes, elements),
@@ -405,6 +404,18 @@ class MainWindow(QMainWindow):
             show_ratios=lambda report, settings, concrete=False: self.display.design_ratios(
                 report, settings, concrete=concrete
             ),
+            run_all=lambda: self.action("analyze.run_all").trigger(),
+        )
+        #: The Model Explorer's right-click menu and double-click.
+        self.explorer = ExplorerController(
+            shell,
+            edit={
+                "Materials": self.library.edit_material,
+                "Sections": self.library.edit_section,
+                "Analyses": self.analysis.edit_case,
+            },
+            action=lambda action_id: self.action(action_id),
+            apply_view=lambda **changes: self.visibility.apply(**changes),
         )
 
         self._build_docks()
@@ -483,6 +494,8 @@ class MainWindow(QMainWindow):
         self._tree.picked.connect(
             lambda nodes, elements: self._canvas.selection.set_selection(nodes, elements)
         )
+        self._tree.menu_requested.connect(self.explorer.open_menu)
+        self._tree.edit_requested.connect(self.explorer.edit)
         tree_dock = QDockWidget("Model Explorer", self)
         tree_dock.setObjectName("modelExplorerDock")
         tree_dock.setWidget(self._tree)
@@ -733,6 +746,7 @@ class MainWindow(QMainWindow):
         # Labels are off by default, matching ViewSettings.
         self._act_vis_node_labels = QAction("Node Labels", self, checkable=True)
         self._act_vis_element_labels = QAction("Element Labels", self, checkable=True)
+        self._act_vis_section_labels = QAction("Section Labels", self, checkable=True)
         self._act_vis_extruded = QAction("Extruded Sections", self, checkable=True)
         self._act_vis_walls = QAction("Masonry Walls", self, checkable=True, checked=True)
         self._act_vis_wall_labels = QAction("Wall Labels", self, checkable=True, checked=True)
@@ -1000,13 +1014,8 @@ class MainWindow(QMainWindow):
             [self.action("design.member_classification"), self.action("design.built_up")]
         )
         m_design.addSeparator()
-        m_design.addActions(
-            [
-                self.action("design.steel_check"),
-                self.action("design.steel_ratios"),
-                self.action("design.drift_check"),
-            ]
-        )
+        steel = ("steel_check", "steel_ratios", "auto_select", "drift_check")
+        m_design.addActions([self.action(f"design.{name}") for name in steel])
         m_design.addSeparator()
         m_connections = m_design.addMenu("Steel &Connections")
         m_connections.addActions(
@@ -1031,6 +1040,7 @@ class MainWindow(QMainWindow):
         ):
             menu.menuAction().setProperty(TOPIC_PROPERTY, topic_id)
 
+        mb.addMenu("&Report").addActions([self.action(a) for a in REPORT_MENU])
         m_view = mb.addMenu("&View")
         m_view.addAction(self._act_zoom_in)
         m_view.addAction(self._act_zoom_out)
@@ -1086,6 +1096,7 @@ class MainWindow(QMainWindow):
                 self._act_show_local_axes,
                 self._act_vis_node_labels,
                 self._act_vis_element_labels,
+                self._act_vis_section_labels,
                 self._act_vis_extruded,
                 self._act_vis_walls,
                 self._act_vis_wall_labels,
@@ -1590,7 +1601,7 @@ class MainWindow(QMainWindow):
         self._canvas.cursorMoved.connect(self._on_cursor_moved)
         self._canvas.lineSelectFinished.connect(lambda: self._act_select_line.setChecked(False))
         self._act_select_line.toggled.connect(self._on_select_line)
-        self._act_add_node.triggered.connect(self._on_add_node)
+        self._act_add_node.triggered.connect(self.joints.add_node)
         self._act_load_combinations.triggered.connect(self._on_load_combinations)
 
         # Assign
@@ -1654,6 +1665,7 @@ class MainWindow(QMainWindow):
                 "show_local_axes": [self._act_show_local_axes],
                 "show_node_labels": [self._act_vis_node_labels],
                 "show_element_labels": [self._act_vis_element_labels],
+                "show_section_labels": [self._act_vis_section_labels],
                 "show_extruded": [self._act_vis_extruded, self._act_show_extruded],
                 "show_walls": [self._act_vis_walls],
                 "show_wall_labels": [self._act_vis_wall_labels],
@@ -2069,36 +2081,6 @@ class MainWindow(QMainWindow):
         menu.addAction(self.action("edit.delete"))
         menu.addAction(self._act_clear_selection)
         return menu
-
-    # ── View → Grid Line View ───────────────────────────────────────
-    def _on_add_node(self) -> None:
-        if self._vm.project is None:
-            self.files.new_blank()
-        proj = self._vm.project
-        assert proj is not None
-        dlg = AddNodeDialog(
-            next_node_id=proj.next_node_id(),
-            grid=proj.grid_system,
-            ndm=proj.ndm,
-            parent=self,
-        )
-        if dlg.exec() != QDialog.DialogCode.Accepted:
-            return
-        try:
-            node = dlg.node()
-            self._vm.apply_command(
-                AddNodesCommand(
-                    self._vm,
-                    [node],
-                    text=f"Add node {node.id}",
-                )
-            )
-            self._log(
-                f"Added node {node.id} at "
-                f"({node.coords[0]:g}, {node.coords[1]:g}, {node.coords[2]:g})."
-            )
-        except Exception as exc:
-            QMessageBox.critical(self, "Add Node failed", str(exc))
 
     # ── define and assign: groups, section cuts, custom commands ────
     def _on_custom_commands(self) -> None:

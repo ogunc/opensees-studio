@@ -40,6 +40,8 @@ from typing import Literal
 
 import numpy as np
 
+from opensees_studio.core.number_format import format_number
+
 Rnc07Zone = Literal["A", "B", "C"]
 Rnc07Soil = Literal["I", "II", "III"]
 Rnc07Group = Literal["A", "B", "C"]
@@ -191,7 +193,7 @@ def reduced_coefficient(
     if height_m > RNC07_SIMPLIFIED_MAX_HEIGHT_M + 1e-9:
         raise Rnc07Error(
             f"The simplified method of RNC-07 is for buildings up to 12 m (Art. 30 a); "
-            f"this one is {height_m:.3g} m."
+            f"this one is {format_number(height_m)} m."
         )
     if not rigid and height_m > 3.0 + 1e-9:
         if a0 is None:
@@ -304,15 +306,18 @@ def static_coefficient(
     if period is None:
         qp = ductility_reduction(q, None, regularity)
         c = s * RNC07_PLATEAU * a0 / (qp * RNC07_OMEGA)
-        why = f"Eq. 3: S·2.7a0/(Q'Ω) with Q' = {qp:.4g}"
+        why = f"Eq. 3: S·2.7a0/(Q'Ω) with Q' = {format_number(qp)}"
         if c < floor:
             c, why = floor, "Eq. 3 minimum S·a0"
     else:
         qp = ductility_reduction(q, period, regularity)
         a = float(elastic_spectrum(period, a0, s, "B")[0])
-        why = f"Eq. 13: a(T)/(ΩQ') with a = {a:.4g}, Q'(T) = {qp:.4g}"
+        why = f"Eq. 13: a(T)/(ΩQ') with a = {format_number(a)}, Q'(T) = {format_number(qp)}"
         if a < floor:
-            a, why = floor, f"Eq. 13 with a raised to S·a0 = {floor:.4g}, Q'(T) = {qp:.4g}"
+            a, why = (
+                floor,
+                f"Eq. 13 with a raised to S·a0 = {format_number(floor)}, Q'(T) = {format_number(qp)}",
+            )
         c = a / (RNC07_OMEGA * qp)
     if factor != 1.0:
         why += f"; Group {group} × {factor:g}"

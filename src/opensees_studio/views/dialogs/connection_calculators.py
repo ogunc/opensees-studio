@@ -28,6 +28,7 @@ from PySide6.QtWidgets import (
 from opensees_studio.core.design.base_plate import BasePlate, check_base_plate
 from opensees_studio.core.design.bolt_groups import eccentric_bolt_group, prying_action
 from opensees_studio.core.help import TOPIC_PROPERTY
+from opensees_studio.core.number_format import format_number
 from opensees_studio.core.units import (
     UnitSystem,
     force_scale,
@@ -190,15 +191,15 @@ class BasePlateDialog(FittedDialog):
         lines = [f"{c.name}: <b>{c.ratio:.3f}</b> ({c.reference}) {c.value}" for c in result.checks]
         if result.eccentricity:
             lines.append(
-                f"e = {result.eccentricity:.4g}, bearing length Y = {result.bearing_length:.4g}"
+                f"e = {format_number(result.eccentricity)}, bearing length Y = {format_number(result.bearing_length)}"
             )
         if result.anchor_tension:
-            lines.append(f"Anchor tension T = {result.anchor_tension:.4g}")
+            lines.append(f"Anchor tension T = {format_number(result.anchor_tension)}")
         if any(result.row_tension):
             plus, minus = result.row_tension
-            lines.append(f"Rod rows: T(+f) = {plus:.4g}, T(-f) = {minus:.4g}")
+            lines.append(f"Rod rows: T(+f) = {format_number(plus)}, T(-f) = {format_number(minus)}")
         if result.bearing_force:
-            lines.append(f"Concrete bearing C = {result.bearing_force:.4g}")
+            lines.append(f"Concrete bearing C = {format_number(result.bearing_force)}")
         self._summary.setText("<br>".join(lines) or "Enter the demands.")
         governing = result.governing
         if result.requires_verification:
@@ -311,9 +312,9 @@ class BoltedConnectionDialog(FittedDialog):
                 demand=self._demand.value(),
             )
             lines.append(
-                f"Prying: Q = {p.q:.3f}, available B·Q = {p.available:.4g}, ratio "
-                f"<b>{p.ratio(self._demand.value()):.3f}</b>; tc = {p.tc:.4g}, "
-                f"t for no prying = {p.t_no_prying:.4g}"
+                f"Prying: Q = {p.q:.3f}, available B·Q = {format_number(p.available)}, ratio "
+                f"<b>{p.ratio(self._demand.value()):.3f}</b>; tc = {format_number(p.tc)}, "
+                f"t for no prying = {format_number(p.t_no_prying)}"
             )
         except ValueError as exc:
             lines.append(f"Prying: {exc}")
@@ -326,7 +327,7 @@ class BoltedConnectionDialog(FittedDialog):
                 ey=self._ey.value(),
             )
             lines.append(
-                f"Bolt group: the most loaded bolt (#{g.governing + 1}) takes {g.max_force:.4g}, "
+                f"Bolt group: the most loaded bolt (#{g.governing + 1}) takes {format_number(g.max_force)}, "
                 f"ratio <b>{g.ratio(self._bolt_v.value()):.3f}</b>"
             )
         except ValueError as exc:

@@ -48,6 +48,7 @@ from opensees_studio.core.joint_patterns import (
     plane_values,
     restrict,
 )
+from opensees_studio.core.number_format import format_number
 from opensees_studio.views.float_field import FloatField
 from opensees_studio.views.i18n import tr
 from opensees_studio.views.screen_fit import FittedDialog, MessageArea
@@ -172,7 +173,7 @@ class JointPatternsDialog(FittedDialog):
                 node = QTableWidgetItem(str(node_id))
                 node.setFlags(node.flags() & ~Qt.ItemFlag.ItemIsEditable)
                 self._table.setItem(k, 0, node)
-                self._table.setItem(k, 1, QTableWidgetItem(f"{value:.6g}"))
+                self._table.setItem(k, 1, QTableWidgetItem(f"{format_number(value)}"))
             count = len(values)
             self._message.show_message(
                 f"{count} node(s) with a value; every other node counts as zero."
@@ -327,7 +328,9 @@ class AssignJointPatternDialog(FittedDialog):
             return
         self.preview.show_message(
             tr("Values from {low} to {high} on {n} joint(s).").format(
-                low=f"{min(values):.6g}", high=f"{max(values):.6g}", n=len(values)
+                low=f"{format_number(min(values))}",
+                high=f"{format_number(max(values))}",
+                n=len(values),
             )
         )
 

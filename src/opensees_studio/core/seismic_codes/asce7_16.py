@@ -14,6 +14,7 @@ from typing import ClassVar
 
 import numpy as np
 
+from opensees_studio.core.number_format import format_number
 from opensees_studio.core.seismic_codes.base import (
     BaseShear,
     ElfError,
@@ -87,7 +88,9 @@ class Asce716(SeismicCode):
         k = asce7_k(p.period)
         share = np.array([w * h**k for w, h in zip(weights, heights, strict=True)])
         forces = shear * share / share.sum()
-        return BaseShear(shear, forces, cs, f"Cs = {cs:.4g} by {why}; k = {k:.3g}.")
+        return BaseShear(
+            shear, forces, cs, f"Cs = {format_number(cs)} by {why}; k = {format_number(k)}."
+        )
 
 
 __all__ = ["ASCE_PERIOD_SYSTEMS", "Asce716", "asce7_cs", "asce7_k", "asce7_period"]

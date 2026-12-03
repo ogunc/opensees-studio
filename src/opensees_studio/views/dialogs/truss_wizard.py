@@ -28,6 +28,7 @@ from PySide6.QtWidgets import (
 
 from opensees_studio.core import DEFAULT_UNIT_WEIGHT, TRUSS_TYPE_LABELS, TrussError, TrussSpec
 from opensees_studio.core.help import TOPIC_PROPERTY
+from opensees_studio.core.number_format import format_number
 from opensees_studio.views.float_field import FloatField
 from opensees_studio.views.i18n import tr
 from opensees_studio.views.screen_fit import fit_to_available_screen
@@ -243,7 +244,9 @@ class TrussWizard(QWizard):
             return
         self._geometry_summary.setText(
             tr("Panels of <b>{panel} {unit}</b>, depth/span <b>1/{ratio}</b>.").format(
-                panel=f"{spec.panel:g}", unit=self._unit, ratio=f"{spec.span / spec.depth:.3g}"
+                panel=f"{spec.panel:g}",
+                unit=self._unit,
+                ratio=f"{format_number(spec.span / spec.depth)}",
             )
         )
 

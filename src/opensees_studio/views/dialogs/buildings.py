@@ -46,6 +46,7 @@ from opensees_studio.core.diaphragms import (
     diaphragms_supported,
 )
 from opensees_studio.core.mass_source import diaphragm_centre_of_mass, total_translational_mass
+from opensees_studio.core.number_format import format_number
 from opensees_studio.core.storeys import storeys_from_grid
 from opensees_studio.views.i18n import tr
 from opensees_studio.views.screen_fit import FittedDialog, MessageArea
@@ -278,7 +279,7 @@ class MassSourceDialog(FittedDialog):
         mx, my, mz = total_translational_mass(preview)
         self.total.setText(
             tr("Total mass: X {x}, Y {y}, Z {z}").format(
-                x=f"{mx:.6g}", y=f"{my:.6g}", z=f"{mz:.6g}"
+                x=f"{format_number(mx)}", y=f"{format_number(my)}", z=f"{format_number(mz)}"
             )
         )
         twice = (

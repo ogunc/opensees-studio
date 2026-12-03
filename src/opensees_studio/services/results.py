@@ -299,6 +299,15 @@ class CombinationResults:
     missing_fields: list[str] = field(default_factory=list)
     """Result fields left out because some included case does not provide them."""
     warnings: list[str] = field(default_factory=list)
+    governing: dict[str, dict[str, dict[int, list[str]]]] = field(default_factory=dict)
+    """An envelope's ``{"max"|"min": {field: {id: [name per component]}}}``: the case or
+    combination that gives each value of that bound, in the bound's own sign
+    convention (internal forces for element forces, like the bounds before the
+    tables turn them back). Empty for any other combination type."""
+
+    def governing_of(self, bound: str, field_name: str, key: int) -> list[str]:
+        """Names that give each component of ``bound`` of ``field_name`` at ``key`` (or ``[]``)."""
+        return list(self.governing.get(bound, {}).get(field_name, {}).get(key, []))
 
     @property
     def case_id(self) -> int:

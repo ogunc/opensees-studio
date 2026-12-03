@@ -18,6 +18,7 @@ from PySide6.QtCore import QRectF
 from PySide6.QtWidgets import QLabel, QVBoxLayout, QWidget
 
 from opensees_studio.core.help import TOPIC_PROPERTY
+from opensees_studio.core.number_format import format_number
 from opensees_studio.core.units import labels_for
 from opensees_studio.services.footings import FootingReport, pressure_grid
 from opensees_studio.views.dialogs.design_basis import _ok_cancel
@@ -81,7 +82,7 @@ class FootingPressuresDialog(FittedDialog):
                     )
                 )
             text = report.label + (
-                f"\nq,max = {report.q_max:.4g} {lab.stress}" if report.pressure is not None else
+                f"\nq,max = {format_number(report.q_max)} {lab.stress}" if report.pressure is not None else
                 "\nno service pressure"
             )  # fmt: skip
             label = pg.TextItem(text, color=(240, 240, 240), anchor=(0.5, 0.0))
@@ -93,7 +94,7 @@ class FootingPressuresDialog(FittedDialog):
             )
             bar.setImageItem(self.images, insert_in=self._plot.getPlotItem())
         summary = QLabel(
-            f"{len(reports)} footing(s); largest service pressure {top:.4g} {lab.stress}. "
+            f"{len(reports)} footing(s); largest service pressure {format_number(top)} {lab.stress}. "
             "Each footing shows the service alternative with its largest pressure."
             if reports
             else "No footing: define them in Design → Footings first."

@@ -35,6 +35,7 @@ import numpy as np
 from opensees_studio.child_cli import in_process_mode
 from opensees_studio.core import Project, labels_for
 from opensees_studio.core.materials.library import is_uniaxial
+from opensees_studio.core.number_format import format_number
 from opensees_studio.services.material_tester import (
     SUPPORTED_MATERIALS,
     CyclicSegment,
@@ -283,12 +284,14 @@ class MaterialTesterViewModel:
         unit = self.stress_unit()
         lines = [
             f"Points: {self.strain.size}",
-            f"Peak stress: {d.peak_stress:.6g} {unit} at strain {d.strain_at_peak:.6g}",
+            f"Peak stress: {format_number(d.peak_stress)} {unit} at strain {format_number(d.strain_at_peak)}",
         ]
         if d.secant_stiffness is not None:
-            lines.append(f"Secant stiffness at peak: {d.secant_stiffness:.6g} {unit}")
+            lines.append(f"Secant stiffness at peak: {format_number(d.secant_stiffness)} {unit}")
         for k, e in enumerate(d.energy_per_cycle, start=1):
-            lines.append(f"Energy dissipated, cycle {k}: {e:.6g} {unit} (per unit volume)")
+            lines.append(
+                f"Energy dissipated, cycle {k}: {format_number(e)} {unit} (per unit volume)"
+            )
         return "\n".join(lines)
 
     def export_csv(self, path: str | Path) -> Path:

@@ -33,6 +33,7 @@ import pyvista as pv
 
 from opensees_studio.core import Project, UnitConverter
 from opensees_studio.core.geometry.local_axes import frame_local_axes
+from opensees_studio.core.number_format import format_number
 from opensees_studio.services.element_forces import DiagramData, ForceComponent
 
 _LOG = logging.getLogger("opensees_studio.diagram")
@@ -305,7 +306,7 @@ class DiagramRenderer:
             return f"{v / 1e3:.2f}k"
         if absv >= 1.0:
             return f"{v:.2f}"
-        return f"{v:.2e}"
+        return f"{format_number(v)}"
 
     def clear(self) -> None:
         if self._actor is not None:

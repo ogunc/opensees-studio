@@ -49,6 +49,7 @@ from opensees_studio.core import (
     sliding_yield_displacement,
 )
 from opensees_studio.core.materials.library import is_uniaxial
+from opensees_studio.core.number_format import format_number
 from opensees_studio.views.float_field import FloatField
 from opensees_studio.views.i18n import tr
 from opensees_studio.views.screen_fit import FittedDialog, MessageArea, scroll_area
@@ -292,7 +293,7 @@ class AssignElastomericBearingDialog(FittedDialog):
         try:
             mu = fm.coefficient(0.0, w)
             self._slip_label.setText(
-                f"{sliding_yield_displacement(mu, w, k):.6g} (mu = {mu:.4g} at zero velocity)"
+                f"{format_number(sliding_yield_displacement(mu, w, k))} (mu = {format_number(mu)} at zero velocity)"
             )
         except ValueError as exc:
             self._slip_label.setText(str(exc))
@@ -302,9 +303,9 @@ class AssignElastomericBearingDialog(FittedDialog):
             return
         try:
             units = self._project.meta.units
-            self._k_r_label.setText(f"{pendulum_restoring_stiffness(w, r):.6g}")
+            self._k_r_label.setText(f"{format_number(pendulum_restoring_stiffness(w, r))}")
             self._period_label.setText(
-                f"{pendulum_period(r, gravity(units)):.6g} s (g = {gravity(units):g}, {units.value})"
+                f"{format_number(pendulum_period(r, gravity(units)))} s (g = {format_number(gravity(units))}, {units.value})"
             )
         except ValueError as exc:
             self._k_r_label.setText(str(exc))
@@ -326,9 +327,11 @@ class AssignElastomericBearingDialog(FittedDialog):
             self._f_y_label.setText("")
             self._k_eff_label.setText("")
             return
-        self._u_y_label.setText(f"{u_y:.6g}")
-        self._f_y_label.setText(f"{f_y:.6g}")
-        self._k_eff_label.setText(f"{k_eff:.6g} at u = {self._u_eff.value():g}")
+        self._u_y_label.setText(f"{format_number(u_y)}")
+        self._f_y_label.setText(f"{format_number(f_y)}")
+        self._k_eff_label.setText(
+            f"{format_number(k_eff)} at u = {format_number(self._u_eff.value())}"
+        )
 
     def error_text(self) -> str:
         return self._error.text()

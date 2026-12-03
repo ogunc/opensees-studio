@@ -103,7 +103,7 @@ class SectionLibraryDialog(FittedDialog):
             item.setData(Qt.ItemDataRole.UserRole, s.id)
             self._list.addItem(item)
         if selected_id is not None:
-            self._select_by_id(selected_id)
+            self.select_by_id(selected_id)
         if self._list.currentRow() < 0 and self._list.count():
             self._list.setCurrentRow(0)
         if self._list.count() == 0:
@@ -135,7 +135,7 @@ class SectionLibraryDialog(FittedDialog):
             return
         updated = dlg.result_section().model_copy(update={"id": sec.id})
         self._vm.apply_command(UpdateSectionCommand(self._vm, updated))
-        self._select_by_id(sec.id)
+        self.select_by_id(sec.id)
 
     def _on_row_changed(self, _row: int) -> None:
         section = self._selected_section()
@@ -200,7 +200,7 @@ class SectionLibraryDialog(FittedDialog):
             QMessageBox.critical(self, "Could not create section", str(exc))
             return
         self._vm.apply_command(AddSectionsCommand(self._vm, [new_section]))
-        self._select_by_id(new_id)
+        self.select_by_id(new_id)
 
     def _on_add_aisc(self) -> None:
         """Insert a section straight from the AISC v16 shape table."""
@@ -225,7 +225,7 @@ class SectionLibraryDialog(FittedDialog):
             QMessageBox.critical(self, "Could not create section", str(exc))
             return
         self._vm.apply_command(AddSectionsCommand(self._vm, [section]))
-        self._select_by_id(new_id)
+        self.select_by_id(new_id)
 
     def _on_add_cold_formed(self) -> None:
         """Insert a cold-formed AISI profile (purlin, track, zee, hat, angle)."""
@@ -243,7 +243,7 @@ class SectionLibraryDialog(FittedDialog):
             QMessageBox.critical(self, "Could not create section", str(exc))
             return
         self._vm.apply_command(AddSectionsCommand(self._vm, [section]))
-        self._select_by_id(new_id)
+        self.select_by_id(new_id)
 
     def _on_add_fiber(self) -> None:
         """Open the visual fiber section editor."""
@@ -258,9 +258,10 @@ class SectionLibraryDialog(FittedDialog):
             return
         sec = dlg.result_section().model_copy(update={"id": new_id})
         self._vm.apply_command(AddSectionsCommand(self._vm, [sec]))
-        self._select_by_id(new_id)
+        self.select_by_id(new_id)
 
-    def _select_by_id(self, target_id: int) -> None:
+    def select_by_id(self, target_id: int) -> None:
+        """Show the row of ``target_id`` (the Model Explorer opens the dialog on it)."""
         for i in range(self._list.count()):
             if self._list.item(i).data(Qt.ItemDataRole.UserRole) == target_id:
                 self._list.setCurrentRow(i)

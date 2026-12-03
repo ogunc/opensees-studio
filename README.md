@@ -160,13 +160,15 @@ script or Jupyter notebook — the GUI is one frontend, not the only one.
 - **Interactive table editing** — Edit → Interactive Table Editing (Ctrl+T):
   joints, elements and joint loads as spreadsheets, with Excel copy and paste,
   added and deleted rows, and one validated undo step.
-- **Calculation report** — File → Export → Report: model, loads, cases and the
+- **Calculation report** — the Report tab (or File → Export → Report): model, loads, cases and the
   current results as a PDF, a Word document or an HTML page, in English or
   Spanish, plus the steel frame check and the
   storey drifts when the project has design settings. Cover page with an
   isometric drawing of the structure, table of contents with page numbers,
   numbered chapters, header and footer with *Page N of M*, tables kept off page
-  breaks, and a tree to choose which chapters and tables go in.
+  breaks, and Report Settings to choose which chapters and tables go in and in
+  what order, the units of the results, views of the structure, the cover's
+  title and the header and footer texts.
 - **Section cuts** — Define → Section Cuts: the force and moment through a group
   (storey or pier shear, overturning moment), in the Results panel of static
   cases.
@@ -538,7 +540,10 @@ script or Jupyter notebook — the GUI is one frontend, not the only one.
   splices** (F2.6d) and the **AISC 360 Chapter J connection checks** (J2–J10).
   Assign → Frame → Local Axes rotates a 3D member's section about its axis;
   IFC export and import preserve it. Design → Display Steel Ratios paints every
-  member by its ratio; Design →
+  member by its ratio; Design → Auto Select Sections replaces the members that
+  fail with the lightest shape of an auto select list that passes the check and
+  the deflection limits (RNC-07 Arto. 7, NSCM, IBC Table 1604.3), members sharing a
+  section changing together, applied in one undo step; Design →
   Generate Notional Loads writes the AISC 360 C2-1 `0.002 α Yi` pattern
   (α = 1.0 LRFD, 1.6 ASD); Design → Storey Drift Check compares amplified
   storey drifts with ASCE 7, NCh433, Eurocode 8, RNC-07 or NSCM Managua. The report and the

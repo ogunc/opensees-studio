@@ -44,6 +44,7 @@ from opensees_studio.core.equivalent_lateral import (
     length_in_metres,
     nodal_forces,
 )
+from opensees_studio.core.number_format import format_number
 from opensees_studio.core.rnc07 import RNC07_REGULARITY_LABELS, RNC07_ZONE_A0
 from opensees_studio.core.seismic_codes import SEISMIC_CODES, SeismicCode
 from opensees_studio.core.target_spectrum import TBDY_TL
@@ -378,12 +379,17 @@ class SeismicLoadsDialog(FittedDialog):
                 row = self.table.rowCount()
                 self.table.insertRow(row)
                 for col, text in enumerate(
-                    (f"{name} ({axis})", f"{height:.4g}", f"{weight:.6g}", f"{force:.6g}")
+                    (
+                        f"{name} ({axis})",
+                        f"{format_number(height)}",
+                        f"{format_number(weight)}",
+                        f"{format_number(force)}",
+                    )
                 ):
                     self.table.setItem(row, col, QTableWidgetItem(text))
             lines.append(
-                f"{axis}: W = {result.total_weight:.6g}, V = {result.base_shear:.6g} "
-                f"(V/W = {result.coefficient:.4g}). " + " ".join(result.notes)
+                f"{axis}: W = {format_number(result.total_weight)}, V = {format_number(result.base_shear)} "
+                f"(V/W = {format_number(result.coefficient)}). " + " ".join(result.notes)
             )
         self.summary.setText("\n".join(lines))
 

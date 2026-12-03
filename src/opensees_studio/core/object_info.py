@@ -17,8 +17,10 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from opensees_studio.core.geometry.local_axes import frame_local_axes
+from opensees_studio.core.labels import element_label, label_of, node_label
 from opensees_studio.core.load_display import format_force, format_line_load, format_pressure
 from opensees_studio.core.loads import PlainLoadPattern
+from opensees_studio.core.number_format import format_number
 from opensees_studio.core.units import UnitConverter
 
 _DOFS = ("Ux", "Uy", "Uz", "Rx", "Ry", "Rz")
@@ -42,7 +44,7 @@ class ObjectInfo:
 
 
 def _num(value: float) -> str:
-    return f"{value:.6g}"
+    return f"{format_number(value)}"
 
 
 def _length(value: float, units: UnitConverter) -> str:
@@ -61,7 +63,7 @@ def _point(coords: Any, ndm: int, units: UnitConverter) -> str:
 
 def _vector(vector: Any) -> str:
     # Rounded first, and + 0.0, so a -1e-17 component reads 0.0000, not -0.0000.
-    return "(" + ", ".join(f"{round(float(v), 4) + 0.0:.4f}" for v in vector) + ")"
+    return "(" + ", ".join(f"{format_number(round(float(v), 4) + 0.0)}" for v in vector) + ")"
 
 
 def _groups(project: Any, *, node_id: int | None = None, element_id: int | None = None) -> str:
@@ -101,11 +103,12 @@ def node_info(project: Any, node_id: int) -> ObjectInfo | None:
     units = UnitConverter.of(project.meta)
     members = [e for e in project.elements if node_id in e.nodes]
     location = [
-        ("Joint", f"{node.id}" + (f"  {node.name}" if node.name else "")),
+        ("Label", node_label(node)),
+        ("Joint", f"{node.id}"),
         ("Coordinates", _point(node.coords, project.ndm, units)),
         (
             "Connected elements",
-            ", ".join(f"{e.id} ({e.type})" for e in members) or "none (loose joint)",
+            ", ".join(f"{element_label(e)} ({e.type})" for e in members) or "none (loose joint)",
         ),
     ]
     fixed = [d for d, on in zip(_DOFS, node.restraint, strict=False) if on]
@@ -125,7 +128,7 @@ def node_info(project: Any, node_id: int) -> ObjectInfo | None:
             parts = [text for text in (forces, moments) if text != "0"]
             loads.append((label, "Joint load: " + ("; ".join(parts) or "0")))
     return ObjectInfo(
-        title=f"Joint {node.id}",
+        title=f"Joint {node_label(node)}",
         tabs=[
             InfoTab("Location", location),
             InfoTab("Assignments", assignments),
@@ -212,13 +215,14 @@ def element_info(project: Any, element_id: int) -> ObjectInfo | None:
     units = UnitConverter.of(project.meta)
     coords = {n.id: n.coords for n in project.nodes}
     location = [
-        ("Element", f"{element.id}" + (f"  {element.name}" if element.name else "")),
+        ("Label", element_label(element)),
+        ("Element", f"{element.id}"),
         ("Type", element.type),
     ]
     for index, node_id in enumerate(element.nodes):
         end = ("i", "j")[index] if len(element.nodes) == 2 else str(index + 1)
         where = _point(coords[node_id], project.ndm, units) if node_id in coords else "missing"
-        location.append((f"Joint {end}", f"{node_id}  {where}"))
+        location.append((f"Joint {end}", f"{label_of(project, 'node', node_id)}  {where}"))
     span: float | None = None
     if len(element.nodes) == 2 and all(n in coords for n in element.nodes):
         pi, pj = coords[element.nodes[0]], coords[element.nodes[1]]
@@ -247,7 +251,7 @@ def element_info(project: Any, element_id: int) -> ObjectInfo | None:
 
     loads = _element_loads(project, element_id, span, units)
     return ObjectInfo(
-        title=f"{element.type} {element.id}",
+        title=f"{element_label(element)} ({element.type})",
         tabs=[
             InfoTab("Location", location),
             InfoTab("Assignments", assignments),

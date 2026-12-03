@@ -13,6 +13,10 @@ square HSS**, **round HSS** and **pipes**. The section's **name** says which sha
 (sections from Define → Section Library are named that way); type another shape
 in the overrides to check a member with it.
 
+While the members are checked a progress bar counts them; **Cancel** stops the
+check and keeps the table as it was. Display Steel Ratios and the calculation
+memory show the same bar.
+
 # What is checked
 - **Tension** D2-1 yielding of the gross section and, when you give a net area,
   D2-2 rupture of the effective net section `Ae = U An`.
@@ -140,13 +144,16 @@ checked with its whole unbraced length, not a quarter of it.
   in the project's stress unit); **ratio limit** above which a member is
   reported **NG**.
 - **Overrides for the selected members**: the AISC shape, K about each axis, the
-  unbraced length of the compression flange Lb (0 = between the lateral bracing
-  points), Cb (0 = from the diagram), the net area An (0 = D2-2 rupture
+  unbraced lengths **Lx** (major-axis buckling), **Ly** (minor-axis buckling)
+  and **Lb** (the compression flange, lateral-torsional buckling), each 0 =
+  between the bracing points, Cb (0 = from the diagram), the net area An (0 = D2-2 rupture
   unchecked) and the shear-lag factor U in `Ae = U An`. The buckling lengths are
   the unbraced lengths times K. **Sheeting on the flange** is for cold-formed
   members (see below); **Unchanged** leaves each member's as it is. Apply keeps
-  what the dialog does not show: a member's role, its grade and the major- and
-  minor-axis lengths a wizard wrote.
+  what the dialog does not show (a member's role and its grade), and a length
+  left as it was shown: with several members selected a length they do not
+  share shows 0, and each keeps its own (the one a wizard wrote) unless you
+  type another.
 - **Amplify P-δ (B1)**: multiplies the moments of members in compression by
   `B1 = 1 / (1 - α Pr / Pe1) >= 1` (AISC 360-16 C2.1b; A-8-3 in the 2022
   edition) with the conservative `Cm = 1.0` and `Pe1` on `0.8 τb EI` (C2.3).

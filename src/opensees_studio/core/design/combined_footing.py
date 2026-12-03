@@ -63,6 +63,7 @@ from opensees_studio.core.design.footing import (
     soil_checks,
     soil_pressure,
 )
+from opensees_studio.core.number_format import format_number
 
 STATIONS = 1200
 """Strips along the long axis the beam statics are summed on."""
@@ -357,7 +358,7 @@ def _longitudinal(
     out._keep(
         FootingCheck(
             f"Flexure, bottom ({label} bars)", sag / phi_mn, "ACI 318-19 13.2.7.1, 22.2",
-            f"Mu+ = {sag / 1e6:.4g} kN·m, φMn = {phi_mn / 1e6:.4g} kN·m (φ = {phi:.2f})",
+            f"Mu+ = {format_number(sag / 1e6)} kN·m, φMn = {format_number(phi_mn / 1e6)} kN·m (φ = {phi:.2f})",
             load.label,
         )
     )  # fmt: skip
@@ -365,10 +366,10 @@ def _longitudinal(
         if as_top > 0.0:
             phi_top, phi_t = flexural_strength(as_top, width, f.d_top, f.fc, f.fy)
             ratio = hog / phi_top
-            value = f"Mu- = {hog / 1e6:.4g} kN·m, φMn = {phi_top / 1e6:.4g} kN·m (φ = {phi_t:.2f})"
+            value = f"Mu- = {format_number(hog / 1e6)} kN·m, φMn = {format_number(phi_top / 1e6)} kN·m (φ = {phi_t:.2f})"
         else:
             ratio = math.inf
-            value = f"Mu- = {hog / 1e6:.4g} kN·m with no top bars: add them"
+            value = f"Mu- = {format_number(hog / 1e6)} kN·m with no top bars: add them"
         out._keep(
             FootingCheck(
                 f"Flexure, top ({label} bars)", ratio, "ACI 318-19 22.2", value, load.label
@@ -390,7 +391,7 @@ def _longitudinal(
         out._keep(
             FootingCheck(
                 f"One-way shear ({label} direction)", worst / capacity, "ACI 318-19 22.5.5.1",
-                f"Vu = {worst / 1e3:.4g} kN, φVc = {capacity / 1e3:.4g} kN", load.label,
+                f"Vu = {format_number(worst / 1e3)} kN, φVc = {format_number(capacity / 1e3)} kN", load.label,
             )
         )  # fmt: skip
 
@@ -420,8 +421,8 @@ def _transverse(
         FootingCheck(
             f"Transverse flexure under the columns ({cross_dir.upper()} bars)", mu / phi_mn,
             "ACI 318-19 13.3.3 (transverse beam)",
-            f"{column.label}: band {band:.0f} mm, Mu = {mu / 1e6:.4g} kN·m, "
-            f"φMn = {phi_mn / 1e6:.4g} kN·m (φ = {phi:.2f})",
+            f"{column.label}: band {band:.0f} mm, Mu = {format_number(mu / 1e6)} kN·m, "
+            f"φMn = {format_number(phi_mn / 1e6)} kN·m (φ = {phi:.2f})",
             label,
         )
     )  # fmt: skip
@@ -462,7 +463,7 @@ def _punching(
     out._keep(
         FootingCheck(
             "Two-way shear (punching)", vu / (PHI_SHEAR * vc), "ACI 318-19 22.6.5.2, 8.4.4.2",
-            f"{column.label}: vu = {vu:.3g} MPa, φvc = {PHI_SHEAR * vc:.3g} MPa "
+            f"{column.label}: vu = {format_number(vu)} MPa, φvc = {format_number(PHI_SHEAR * vc)} MPa "
             f"(b0 = {b0:.0f} mm, αs = {alpha_s:g})",
             label,
         )
@@ -485,7 +486,7 @@ def _bearing(
     out._keep(
         FootingCheck(
             "Bearing on the footing", pu / bearing, "ACI 318-19 22.8",
-            f"{column.label}: Pu = {pu / 1e3:.4g} kN, φBn = {bearing / 1e3:.4g} kN", label,
+            f"{column.label}: Pu = {format_number(pu / 1e3)} kN, φBn = {format_number(bearing / 1e3)} kN", label,
         )
     )  # fmt: skip
 

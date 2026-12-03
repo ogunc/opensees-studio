@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import pytest
 
+from opensees_studio.core.number_format import format_number
+
 pytest.importorskip("PySide6")
 pytest.importorskip("pyvistaqt")
 
@@ -49,10 +51,10 @@ def test_dialog_builds_both_bearings_with_derived_helpers(qtbot) -> None:  # typ
     dlg._mz_mat.setCurrentIndex(1)
     # derived helpers: u_y, F_y and K_eff at the given displacement
     dlg._u_eff.setValue(4.0 * U_Y)
-    assert f"{U_Y:.6g}" in dlg.derived_text()
-    assert f"{QD / (1.0 - ALPHA1):.6g}" in dlg.derived_text()
+    assert f"{format_number(U_Y)}" in dlg.derived_text()
+    assert f"{format_number(QD / (1.0 - ALPHA1))}" in dlg.derived_text()
     k_eff = (QD + ALPHA1 * K_INIT * 4.0 * U_Y) / (4.0 * U_Y)
-    assert f"{k_eff:.6g}" in dlg.derived_text()
+    assert f"{format_number(k_eff)}" in dlg.derived_text()
 
     plasticity = dlg.build_element(7)
     assert isinstance(plasticity, ElastomericBearingPlasticityElement)
@@ -148,14 +150,14 @@ def test_main_window_creates_renders_and_undoes_bearings(qtbot, monkeypatch) -> 
     assert renderer._frame_pd is not None and first.id in renderer._frame_ids_ordered
     # the tooltip provider describes the bearing, nothing for a missing element
     tip = mw.display.element_tooltip(first.id)
-    assert tip is not None and "Kinit = 1000" in tip and f"u_y = {U_Y:.6g}" in tip
+    assert tip is not None and "Kinit = 1000" in tip and f"u_y = {format_number(U_Y)}" in tip
     assert mw.display.element_tooltip(999) is None
     assert mw._canvas.element_tooltip == mw.display.element_tooltip
 
     # the property editor shows the derived yield values for the selection
     mw._canvas.selection.select_element(first.id)
     labels = [w.text() for w in mw._props.findChildren(type(mw._props._layout.itemAt(0).widget()))]
-    assert any(f"{U_Y:.6g}" == t for t in labels)
+    assert any(f"{format_number(U_Y)}" == t for t in labels)
 
     # second bearing: Bouc-Wen
     mw._canvas.selection.select_node(1)

@@ -20,7 +20,10 @@ from opensees_studio import __version__
 from opensees_studio.core.design.aisi_s100 import cold_formed_member
 from opensees_studio.core.design.ratio_bands import ratio_text
 from opensees_studio.core.i18n import resource
+from opensees_studio.core.labels import label_of
 from opensees_studio.core.sections.cold_formed import ColdFormedShape
+from opensees_studio.core.units import labels_for
+from opensees_studio.services.design_i18n import translate_design
 from opensees_studio.services.memory_tables import Column, Raw, Table, memory_tables
 from opensees_studio.services.memory_tables import fmt as _fmt
 from opensees_studio.services.steel_design import shape_in_units
@@ -124,32 +127,54 @@ _LABELS: dict[Language, dict[str, str]] = {
             "edition and the assumptions."
         ),
         "none": "-",
+        "language": "en",
+        "sheet": "Member design calculation",
+        "rc_subtitle": "ACI 318-19 reinforced concrete member checks",
+        "section": "Section",
+        "clause": "Clause",
+        "detail": "Detail",
+        "property": "Property",
+        "unit": "Unit",
+        "lengths": "Length and effective lengths",
+        "element_length": "Element length",
+        "member_length": "Physical member length",
+        "unbraced_x": "Unbraced length, major axis",
+        "unbraced_y": "Unbraced length, minor axis",
+        "unbraced_b": "Unbraced length of the compression flange",
+        "k_x": "Effective length factor, major axis",
+        "k_y": "Effective length factor, minor axis",
+        "kl_x": "Effective length, major axis",
+        "kl_y": "Effective length, minor axis",
+        "slender_x": "Slenderness, major axis",
+        "slender_y": "Slenderness, minor axis",
     },
     "es": resource("es_calc_memory"),
 }
 
-#: Attributes printed, in order, when the shape family has them.
+#: Attributes printed, in order, when the shape family has them, with the power of
+#: the length unit they carry (A is a length squared, Ix a length to the fourth…).
 _PROPERTIES = (
-    ("A", "A"),
-    ("d", "d"),
-    ("H", "H"),
-    ("B", "B"),
-    ("D", "D"),
-    ("bf", "bf"),
-    ("tf", "tf"),
-    ("tw", "tw"),
-    ("t", "t"),
-    ("Ix", "Ix"),
-    ("Iy", "Iy"),
-    ("Zx", "Zx"),
-    ("Zy", "Zy"),
-    ("Sx", "Sx"),
-    ("Sy", "Sy"),
-    ("rx", "rx"),
-    ("ry", "ry"),
-    ("J", "J"),
-    ("Cw", "Cw"),
+    ("A", 2),
+    ("d", 1),
+    ("H", 1),
+    ("B", 1),
+    ("D", 1),
+    ("bf", 1),
+    ("tf", 1),
+    ("tw", 1),
+    ("t", 1),
+    ("Ix", 4),
+    ("Iy", 4),
+    ("Zx", 3),
+    ("Zy", 3),
+    ("Sx", 3),
+    ("Sy", 3),
+    ("rx", 1),
+    ("ry", 1),
+    ("J", 4),
+    ("Cw", 6),
 )
+_POWER = {1: "", 2: "²", 3: "³", 4: "⁴", 6: "⁶"}
 
 
 @dataclass(frozen=True)
@@ -162,13 +187,87 @@ def _e(value: object) -> str:
     return html.escape(str(value))
 
 
-def _properties(shape: object) -> list[tuple[str, str]]:
-    out: list[tuple[str, str]] = []
-    for attribute, label in _PROPERTIES:
+def _length_unit(project: Any) -> str:
+    try:
+        return labels_for(project.meta.units).length
+    except (AttributeError, KeyError):
+        return ""
+
+
+def _properties(shape: object, length: str = "") -> list[tuple[str, str, str]]:
+    """``(name, value, unit)`` of every property the shape has."""
+    out: list[tuple[str, str, str]] = []
+    for attribute, power in _PROPERTIES:
         value = getattr(shape, attribute, None)
         if isinstance(value, int | float) and value:
-            out.append((label, _fmt(float(value))))
+            unit = f"{length}{_POWER[power]}" if length else ""
+            out.append((attribute, _fmt(float(value)), unit))
     return out
+
+
+def _length_rows(
+    project: Any, member: Any, shape: object | None, labels: dict[str, str]
+) -> list[list[str]]:
+    """The element's length, its unbraced lengths and how the effective lengths follow.
+
+    Rows of ``[quantity, symbol or formula, substitution, value, unit]``.
+    """
+    length = float(getattr(member, "length", 0.0) or 0.0)
+    if length <= 0.0:
+        return []
+    unit = _length_unit(project)
+    lx, ly, lb = (float(v) for v in getattr(member, "unbraced", (0.0, 0.0, 0.0)))
+    kx, ky = (float(v) for v in getattr(member, "k_factors", (1.0, 1.0)))
+    rows = [[labels["element_length"], "L", "", _fmt(length), unit]]
+    whole = float(getattr(member, "member_length", 0.0) or 0.0)
+    if whole > 0.0 and abs(whole - length) > 1e-9 * max(whole, 1.0):
+        rows.append([labels["member_length"], "Lm", "", _fmt(whole), unit])
+    rows += [
+        [labels["unbraced_x"], "Lx", "", _fmt(lx), unit],
+        [labels["unbraced_y"], "Ly", "", _fmt(ly), unit],
+        [labels["unbraced_b"], "Lb", "", _fmt(lb), unit],
+        [labels["k_x"], "Kx", "", _fmt(kx), "-"],
+        [labels["k_y"], "Ky", "", _fmt(ky), "-"],
+        [labels["kl_x"], "Kx Lx", f"{_fmt(kx)} × {_fmt(lx)}", _fmt(kx * lx), unit],
+        [labels["kl_y"], "Ky Ly", f"{_fmt(ky)} × {_fmt(ly)}", _fmt(ky * ly), unit],
+    ]
+    for key, symbol, k, span, radius in (
+        ("slender_x", "x", kx, lx, "rx"),
+        ("slender_y", "y", ky, ly, "ry"),
+    ):
+        r = getattr(shape, radius, None)
+        if isinstance(r, int | float) and r > 0:
+            kl = k * span
+            rows.append(
+                [
+                    labels[key],
+                    f"K{symbol} L{symbol} / {radius}",
+                    f"{_fmt(kl)} / {_fmt(float(r))}",
+                    _fmt(kl / float(r)),
+                    "-",
+                ]
+            )
+    return rows
+
+
+def _tr(labels: dict[str, str], text: object) -> str:
+    """A string of the design engine in the memory's language."""
+    return translate_design(str(text), labels.get("language", "en"))
+
+
+def _title(project: Any, member: Any, labels: dict[str, str]) -> str:
+    """``Barra B12 - W10X49``: the member by its label (plain text)."""
+    return f"{labels['element']} {label_of(project, 'element', member.element_id)} - {member.shape}"
+
+
+def _governing_parts(member: Any, labels: dict[str, str]) -> tuple[str, str, str]:
+    """The governing check, its equation and the rest of the line (plain text)."""
+    rest = (
+        f"{labels['ratio']} {ratio_text(member.ratio)}; "
+        f"{labels['load_set']} {_tr(labels, member.load_set)}; "
+        f"{labels['station']} {member.station:.2f}."
+    )
+    return _tr(labels, member.check), _tr(labels, member.equation), rest
 
 
 def _member_shape(project: Any, shape_name: str, element_id: int = 0) -> object | None:
@@ -200,67 +299,229 @@ def _cover(project: Any, labels: dict[str, str]) -> list[tuple[str, str]]:
     ]
 
 
-def _index_rows(report: Any) -> list[list[str]]:
+def _index_rows(project: Any, report: Any, labels: dict[str, str]) -> list[list[str]]:
     return [
-        [str(m.element_id), m.shape, ratio_text(m.ratio), m.status]
+        [
+            label_of(project, "element", m.element_id),
+            m.shape,
+            ratio_text(m.ratio),
+            _tr(labels, m.status),
+        ]
         for m in sorted(report.members, key=lambda item: item.element_id)
     ]
 
 
-def _member_html(project: Any, member: Any, labels: dict[str, str]) -> list[str]:
+@dataclass(frozen=True)
+class _Block:
+    """One piece of a member sheet, rendered by every format the same way.
+
+    ``kind`` is ``"heading"`` (``level`` 2 or 3, ``text``), ``"governing"`` (the
+    governing check: ``cells`` = check, equation, rest of the line), ``"table"``
+    (``header`` and ``rows``) or ``"list"`` (``rows`` of one cell).
+    """
+
+    kind: Literal["heading", "governing", "table", "list"]
+    text: str = ""
+    level: int = 3
+    header: tuple[str, ...] = ()
+    rows: tuple[tuple[str, ...], ...] = ()
+    name: str = "Table"
+    """The table's name in the OpenDocument file."""
+
+
+def _member_blocks(project: Any, member: Any, labels: dict[str, str]) -> list[_Block]:
+    """A member's sheet: title, governing check, properties, lengths, limit states, notes."""
     shape = _member_shape(project, member.shape, member.element_id)
-    out = [
-        f"<h2>{labels['element']} {member.element_id} - {_e(member.shape)}</h2>",
-        f"<p>{labels['governing']}: <b>{_e(member.check)}</b> "
-        f"({_e(member.equation)}), {labels['ratio']} {ratio_text(member.ratio)}; "
-        f"{labels['load_set']} {_e(member.load_set)}; "
-        f"{labels['station']} {member.station:.2f}.</p>",
+    blocks = [
+        _Block("heading", _title(project, member, labels), level=2),
+        _Block("governing", rows=(_governing_parts(member, labels),)),
     ]
-    if shape is not None:
-        rows = _properties(shape)
-        if rows:
-            out.append(f"<h3>{labels['properties']}</h3>")
-            out.append(
-                "<table><tr><th>Property</th><th>Value</th></tr>"
-                + "".join(f"<tr><td>{_e(k)}</td><td>{_e(v)}</td></tr>" for k, v in rows)
-                + "</table>"
-            )
+    if shape is not None and (props := _properties(shape, _length_unit(project))):
+        blocks += [
+            _Block("heading", labels["properties"]),
+            _Block(
+                "table",
+                header=(labels["property"], labels["value"], labels["unit"]),
+                rows=tuple(props),
+                name="Properties",
+            ),
+        ]
+    if lengths := _length_rows(project, member, shape, labels):
+        blocks += [
+            _Block("heading", labels["lengths"]),
+            _Block(
+                "table",
+                header=(
+                    labels["property"],
+                    labels["formula"],
+                    labels["substitution"],
+                    labels["value"],
+                    labels["unit"],
+                ),
+                rows=tuple(tuple(row) for row in lengths),
+                name="Lengths",
+            ),
+        ]
     if member.checks:
-        out.append(f"<h3>{labels['limit_states']}</h3>")
-        out.append(
-            "<table><tr>"
-            f"<th>{labels['check']}</th><th>{labels['equation']}</th>"
-            f"<th>{labels['demand']}</th><th>{labels['capacity']}</th>"
-            f"<th>{labels['ratio']}</th></tr>"
-            + "".join(
-                f"<tr><td>{_e(c.name)}</td><td>{_e(c.equation)}</td>"
-                f"<td>{_fmt(c.demand)}</td><td>{_fmt(c.capacity)}</td>"
-                f"<td>{_fmt(c.ratio)}</td></tr>"
-                for c in member.checks
-            )
-            + "</table>"
-        )
-        for check in member.checks:
-            if not check.steps:
+        blocks += [
+            _Block("heading", labels["limit_states"]),
+            _Block(
+                "table",
+                header=(
+                    labels["check"],
+                    labels["equation"],
+                    labels["demand"],
+                    labels["capacity"],
+                    labels["ratio"],
+                ),
+                rows=tuple(
+                    (
+                        _tr(labels, c.name),
+                        _tr(labels, c.equation),
+                        _fmt(c.demand),
+                        _fmt(c.capacity),
+                        _fmt(c.ratio),
+                    )
+                    for c in member.checks
+                ),
+                name="Checks",
+            ),
+        ]
+        for c in member.checks:
+            if not c.steps:
                 continue
-            out.append(f"<h3>{_e(check.name)} - {_e(check.equation)}</h3>")
+            blocks += [
+                _Block("heading", f"{_tr(labels, c.name)} - {_tr(labels, c.equation)}", level=4),
+                _Block(
+                    "table",
+                    header=(
+                        labels["label"],
+                        labels["formula"],
+                        labels["substitution"],
+                        labels["value"],
+                    ),
+                    rows=tuple(
+                        (
+                            _tr(labels, step.label),
+                            _tr(labels, step.formula),
+                            _tr(labels, step.substitution),
+                            _fmt(step.value) if step.value is not None else "",
+                        )
+                        for step in c.steps
+                    ),
+                    name="Steps",
+                ),
+            ]
+    if member.notes:
+        blocks += [
+            _Block("heading", labels["notes"]),
+            _Block("list", rows=tuple((_tr(labels, note),) for note in member.notes)),
+        ]
+    return blocks
+
+
+def _member_html(project: Any, member: Any, labels: dict[str, str]) -> list[str]:
+    out: list[str] = []
+    for block in _member_blocks(project, member, labels):
+        if block.kind == "heading":
+            level = min(block.level, 3)
+            out.append(f"<h{level}>{_e(block.text)}</h{level}>")
+        elif block.kind == "governing":
+            check, equation, rest = block.rows[0]
+            out.append(
+                f"<p>{labels['governing']}: <b>{_e(check)}</b> ({_e(equation)}), {_e(rest)}</p>"
+            )
+        elif block.kind == "table":
             out.append(
                 "<table><tr>"
-                f"<th>{labels['label']}</th><th>{labels['formula']}</th>"
-                f"<th>{labels['substitution']}</th><th>{labels['value']}</th></tr>"
+                + "".join(f"<th>{_e(h)}</th>" for h in block.header)
+                + "</tr>"
                 + "".join(
-                    f"<tr><td>{_e(s.label)}</td><td>{_e(s.formula)}</td>"
-                    f"<td>{_e(s.substitution)}</td>"
-                    f"<td>{_fmt(s.value) if s.value is not None else ''}</td></tr>"
-                    for s in check.steps
+                    "<tr>" + "".join(f"<td>{_e(c)}</td>" for c in row) + "</tr>"
+                    for row in block.rows
                 )
                 + "</table>"
             )
-    if member.notes:
-        out.append(f"<h3>{labels['notes']}</h3><ul>")
-        out.extend(f"<li>{_e(note)}</li>" for note in member.notes)
-        out.append("</ul>")
+        else:
+            out.append("<ul>" + "".join(f"<li>{_e(row[0])}</li>" for row in block.rows) + "</ul>")
     return out
+
+
+def _member_markdown(project: Any, member: Any, labels: dict[str, str]) -> list[str]:
+    lines: list[str] = []
+    for block in _member_blocks(project, member, labels):
+        if block.kind == "heading":
+            lines += ["", f"{'#' * block.level} {block.text}"]
+        elif block.kind == "governing":
+            check, equation, rest = block.rows[0]
+            lines += ["", f"**{labels['governing']}:** {check} ({equation}), {rest}"]
+        elif block.kind == "table":
+            lines += [
+                "",
+                "| " + " | ".join(block.header) + " |",
+                "|" + "---|" * len(block.header),
+            ]
+            lines += ["| " + " | ".join(row) + " |" for row in block.rows]
+        else:
+            lines += [""] + [f"- {row[0]}" for row in block.rows]
+    return lines
+
+
+def _member_latex(project: Any, member: Any, labels: dict[str, str]) -> list[str]:
+    lines: list[str] = []
+    for block in _member_blocks(project, member, labels):
+        if block.kind == "heading":
+            command = "subsection" if block.level == 2 else "subsubsection"
+            if block.level > 3:
+                lines += ["", rf"\paragraph*{{{_tex_escape(block.text)}}}"]
+            else:
+                lines += ["", rf"\{command}*{{{_tex_escape(block.text)}}}"]
+        elif block.kind == "governing":
+            check, equation, rest = block.rows[0]
+            lines.append(
+                rf"\textbf{{{_tex_escape(labels['governing'])}:}} {_tex_escape(check)} "
+                rf"({_tex_escape(equation)}), {_tex_escape(rest)}"
+            )
+        elif block.kind == "table":
+            lines.append(r"\begin{longtable}{" + "l" * len(block.header) + "}")
+            lines.append(" & ".join(_tex_escape(h) for h in block.header) + r" \\ \toprule")
+            lines += [" & ".join(_tex_escape(c) for c in row) + r" \\" for row in block.rows]
+            lines.append(r"\end{longtable}")
+        else:
+            lines.append(r"\begin{itemize}")
+            lines += [rf"\item {_tex_escape(row[0])}" for row in block.rows]
+            lines.append(r"\end{itemize}")
+    return lines
+
+
+def _member_odt(project: Any, member: Any, labels: dict[str, str]) -> list[str]:
+    body: list[str] = []
+    for block in _member_blocks(project, member, labels):
+        if block.kind == "heading":
+            body.append(
+                f"<text:h text:outline-level='{block.level}'>{_odt_text(block.text)}</text:h>"
+            )
+        elif block.kind == "governing":
+            check, equation, rest = block.rows[0]
+            body.append(
+                f"<text:p>{_odt_text(labels['governing'])}: {_odt_text(check)} "
+                f"({_odt_text(equation)}), {_odt_text(rest)}</text:p>"
+            )
+        elif block.kind == "table":
+            body.append(f"<table:table table:name='{block.name}'>")
+            body += [
+                "<table:table-row>"
+                + "".join(
+                    f"<table:table-cell><text:p>{_odt_text(c)}</text:p></table:table-cell>"
+                    for c in row
+                )
+                + "</table:table-row>"
+                for row in (block.header, *block.rows)
+            ]
+            body.append("</table:table>")
+        else:
+            body += [f"<text:p>• {_odt_text(row[0])}</text:p>" for row in block.rows]
+    return body
 
 
 def _heading(
@@ -293,7 +554,8 @@ def _html_table(table: Table, labels: dict[str, str]) -> str:
         + "".join(f"<th>{_header(column, labels)}</th>" for column in table.columns)
         + "</tr>"
         + "".join(
-            "<tr>" + "".join(f"<td>{_e(cell)}</td>" for cell in row) + "</tr>" for row in table.rows
+            "<tr>" + "".join(f"<td>{_e(_tr(labels, cell))}</td>" for cell in row) + "</tr>"
+            for row in table.rows
         )
         + "</table>"
     )
@@ -319,7 +581,7 @@ def _html(project: Any, report: Any, labels: dict[str, str]) -> str:
     index = "".join(
         f"<tr><td>{_e(row[0])}</td><td>{_e(row[1])}</td>"
         f"<td>{_e(row[2])}</td><td>{_e(row[3])}</td></tr>"
-        for row in _index_rows(report)
+        for row in _index_rows(project, report, labels)
     )
     members = []
     for member in sorted(report.members, key=lambda item: item.element_id):
@@ -339,7 +601,7 @@ def _html(project: Any, report: Any, labels: dict[str, str]) -> str:
         f"<h2>{labels['index']}</h2><table><tr>"
         f"<th>{labels['element']}</th><th>{labels['shape']}</th>"
         f"<th>{labels['ratio']}</th><th>{labels['status']}</th></tr>{index}</table>"
-        + "".join(_html_table(table, labels) for table in memory_tables(report))
+        + "".join(_html_table(table, labels) for table in memory_tables(report, project))
         + "".join(members)
         + f"<p class='note'>{_e(labels['disclaimer'])}</p></body></html>"
     )
@@ -353,7 +615,7 @@ def _markdown_table(table: Table, labels: dict[str, str]) -> list[str]:
         "",
         "| " + " | ".join(columns) + " |",
         "|" + "---|" * len(columns),
-        *("| " + " | ".join(row) + " |" for row in table.rows),
+        *("| " + " | ".join(_tr(labels, c) for c in row) + " |" for row in table.rows),
     ]
 
 
@@ -383,52 +645,11 @@ def _markdown(project: Any, report: Any, labels: dict[str, str]) -> str:
         f"| {labels['element']} | {labels['shape']} | {labels['ratio']} | {labels['status']} |",
         "|---|---|---|---|",
     ]
-    lines += ["| " + " | ".join(row) + " |" for row in _index_rows(report)]
-    for table in memory_tables(report):
+    lines += ["| " + " | ".join(row) + " |" for row in _index_rows(project, report, labels)]
+    for table in memory_tables(report, project):
         lines += _markdown_table(table, labels)
     for member in sorted(report.members, key=lambda item: item.element_id):
-        lines += [
-            "",
-            f"## {labels['element']} {member.element_id} - {member.shape}",
-            "",
-            f"**{labels['governing']}:** {member.check} ({member.equation}), "
-            f"{labels['ratio']} {ratio_text(member.ratio)}; {labels['load_set']} "
-            f"{member.load_set}; {labels['station']} {member.station:.2f}.",
-        ]
-        shape = _member_shape(project, member.shape, member.element_id)
-        if shape is not None and (props := _properties(shape)):
-            lines += ["", f"### {labels['properties']}", "", "| Property | Value |", "|---|---|"]
-            lines += [f"| {k} | {v} |" for k, v in props]
-        if member.checks:
-            lines += [
-                "",
-                f"### {labels['limit_states']}",
-                "",
-                f"| {labels['check']} | {labels['equation']} | {labels['demand']} | {labels['capacity']} | {labels['ratio']} |",
-                "|---|---|---|---|---|",
-            ]
-            lines += [
-                f"| {c.name} | {c.equation} | {_fmt(c.demand)} | {_fmt(c.capacity)} | {_fmt(c.ratio)} |"
-                for c in member.checks
-            ]
-            for check in member.checks:
-                if not check.steps:
-                    continue
-                lines += [
-                    "",
-                    f"#### {check.name} - {check.equation}",
-                    "",
-                    f"| {labels['label']} | {labels['formula']} | {labels['substitution']} | {labels['value']} |",
-                    "|---|---|---|---|",
-                ]
-                lines += [
-                    f"| {s.label} | {s.formula} | {s.substitution} | "
-                    f"{_fmt(s.value) if s.value is not None else ''} |"
-                    for s in check.steps
-                ]
-        if member.notes:
-            lines += ["", f"### {labels['notes']}"]
-            lines += [f"- {note}" for note in member.notes]
+        lines += _member_markdown(project, member, labels)
     lines += ["", "---", labels["disclaimer"], ""]
     return "\n".join(lines)
 
@@ -451,6 +672,81 @@ def build_member_memory(
     if fmt == "latex":
         return _latex(project, report, labels)
     raise ValueError(f"Unknown format {fmt!r}: use 'html', 'markdown' or 'latex'.")
+
+
+_SHEET_STYLE = (
+    "<style>body{font-family:Arial,sans-serif;font-size:9pt}"
+    "h1{font-size:14pt;margin:0}h2{font-size:12pt;border-bottom:1px solid #888}"
+    "h3{font-size:10pt}table{border-collapse:collapse;margin:4px 0 10px}"
+    "th,td{border:1px solid #999;padding:1px 4px;text-align:right}"
+    "th{background:#eee}td:first-child{text-align:left}"
+    "p.note{color:#555;font-style:italic}</style>"
+)
+
+
+def _rc_member_html(project: Any, member: Any, labels: dict[str, str]) -> list[str]:
+    """The sheet of one ACI 318-19 member: its governing check and every ratio."""
+    out = [
+        f"<h2>{labels['element']} "
+        f"{_e(label_of(project, 'element', member.element_id))} - {_e(member.section)}</h2>",
+        f"<p>{labels['governing']}: <b>{_e(_tr(labels, member.check))}</b> "
+        f"({_e(member.clause)}), "
+        f"{labels['ratio']} {ratio_text(member.ratio)}; "
+        f"{labels['load_set']} {_e(_tr(labels, member.load_set))}; "
+        f"{labels['station']} {member.station:.2f}.</p>",
+    ]
+    if member.detail:
+        out.append(f"<p>{labels['detail']}: {_e(member.detail)}</p>")
+    if member.ratios:
+        out.append(
+            f"<h3>{labels['limit_states']}</h3><table><tr>"
+            f"<th>{labels['check']}</th><th>{labels['ratio']}</th></tr>"
+            + "".join(
+                f"<tr><td>{_e(_tr(labels, name))}</td><td>{_fmt(value)}</td></tr>"
+                for name, value in member.ratios.items()
+            )
+            + "</table>"
+        )
+    if member.notes:
+        out.append(f"<h3>{labels['notes']}</h3><ul>")
+        out.extend(f"<li>{_e(_tr(labels, note))}</li>" for note in member.notes)
+        out.append("</ul>")
+    return out
+
+
+def member_sheet(project: Any, member: Any, *, language: Language = "en") -> str:
+    """One member's design calculation as an HTML page (the ratio view's right-click).
+
+    The same sheet the calculation memory prints for the member, under a short
+    heading of its own instead of the cover and the index: ``member`` is a
+    steel ``MemberResult`` (AISC 360 or AISI S100) or a concrete ``RcMemberResult``.
+    """
+    labels = _LABELS.get(language)
+    if labels is None:
+        raise ValueError(f"Unknown language {language!r}: use 'en' or 'es'.")
+    concrete = hasattr(member, "clause")
+    body = (
+        _rc_member_html(project, member, labels)
+        if concrete
+        else _member_html(project, member, labels)
+    )
+    meta = project.meta
+    rows = [
+        (labels["project"], meta.name),
+        (labels["date"], meta.date or labels["none"]),
+        (labels["program"], f"OpenSees Studio {__version__}"),
+    ]
+    head = "".join(f"<tr><td>{_e(k)}</td><td>{_e(v)}</td></tr>" for k, v in rows)
+    subtitle = labels["rc_subtitle"] if concrete else labels["subtitle"]
+    return (
+        "<!doctype html><html><head><meta charset='utf-8'>"
+        f"<title>{_e(meta.name)} - {labels['element']} "
+        f"{_e(label_of(project, 'element', member.element_id))}</title>"
+        f"{_SHEET_STYLE}</head><body>"
+        f"<h1>{_e(labels['sheet'])}</h1><p>{_e(subtitle)}</p><table>{head}</table>"
+        + "".join(body)
+        + f"<p class='note'>{_e(labels['disclaimer'])}</p></body></html>"
+    )
 
 
 def _tex_escape(value: object) -> str:
@@ -480,7 +776,7 @@ def _latex_table(table: Table, labels: dict[str, str]) -> list[str]:
         rf"\subsection*{{{_heading(table, labels, _tex_escape)}}}",
         r"\begin{longtable}{" + "l" * len(columns) + "}",
         " & ".join(columns) + r" \\ \toprule",
-        *(" & ".join(_tex_escape(cell) for cell in row) + r" \\" for row in table.rows),
+        *(" & ".join(_tex_escape(_tr(labels, c)) for c in row) + r" \\" for row in table.rows),
         r"\end{longtable}",
     ]
 
@@ -521,45 +817,15 @@ def _latex(project: Any, report: Any, labels: dict[str, str]) -> str:
         rf"{_tex_escape(labels['element'])} & {_tex_escape(labels['shape'])} & "
         rf"{_tex_escape(labels['ratio'])} & {_tex_escape(labels['status'])} \\ \toprule"
     )
-    lines += [" & ".join(_tex_escape(cell) for cell in row) + r" \\" for row in _index_rows(report)]
+    lines += [
+        " & ".join(_tex_escape(cell) for cell in row) + r" \\"
+        for row in _index_rows(project, report, labels)
+    ]
     lines.append(r"\end{longtable}")
-    for table in memory_tables(report):
+    for table in memory_tables(report, project):
         lines += _latex_table(table, labels)
     for member in sorted(report.members, key=lambda item: item.element_id):
-        lines += [
-            "",
-            rf"\subsection*{{{_tex_escape(labels['element'])} {member.element_id} - {_tex_escape(member.shape)}}}",
-            rf"\textbf{{{_tex_escape(labels['governing'])}:}} {_tex_escape(member.check)} "
-            rf"({_tex_escape(member.equation)}), {_tex_escape(labels['ratio'])} {ratio_text(member.ratio)}; "
-            rf"{_tex_escape(labels['load_set'])} {_tex_escape(member.load_set)}; "
-            rf"{_tex_escape(labels['station'])} {member.station:.2f}.",
-            "",
-        ]
-        shape = _member_shape(project, member.shape, member.element_id)
-        if shape is not None and (props := _properties(shape)):
-            lines += [rf"\textbf{{{_tex_escape(labels['properties'])}}}", r"\begin{longtable}{ll}"]
-            lines += [rf"{_tex_escape(k)} & {_tex_escape(v)} \\" for k, v in props]
-            lines.append(r"\end{longtable}")
-        for check in member.checks:
-            lines += [
-                rf"\textbf{{{_tex_escape(check.name)}}} ({_tex_escape(check.equation)}): "
-                rf"{_tex_escape(labels['demand'])} {_fmt(check.demand)}, "
-                rf"{_tex_escape(labels['capacity'])} {_fmt(check.capacity)}, "
-                rf"{_tex_escape(labels['ratio'])} {_fmt(check.ratio)}.",
-            ]
-            if check.steps:
-                lines += [r"\begin{longtable}{llll}"]
-                lines.append(
-                    rf"{_tex_escape(labels['label'])} & {_tex_escape(labels['formula'])} & "
-                    rf"{_tex_escape(labels['substitution'])} & {_tex_escape(labels['value'])} \\ \toprule"
-                )
-                lines += [
-                    rf"{_tex_escape(s.label)} & {_tex_escape(s.formula)} & "
-                    rf"{_tex_escape(s.substitution)} & "
-                    rf"{_fmt(s.value) if s.value is not None else ''} \\"
-                    for s in check.steps
-                ]
-                lines.append(r"\end{longtable}")
+        lines += _member_latex(project, member, labels)
     lines += ["", r"\emph{" + _tex_escape(labels["disclaimer"]) + "}", r"\end{document}", ""]
     return "\n".join(lines)
 
@@ -581,7 +847,7 @@ def _odt_table(table: Table, labels: dict[str, str]) -> list[str]:
                 f"<table:table-cell><text:p>{_odt_text(c)}</text:p></table:table-cell>" for c in row
             )
             + "</table:table-row>"
-            for row in [header, *table.rows]
+            for row in [header, *([_tr(labels, c) for c in r] for r in table.rows)]
         ),
         "</table:table>",
     ]
@@ -619,7 +885,7 @@ def odt_bytes(project: Any, report: Any, *, language: Language = "en") -> bytes:
     body.append(f"<text:h text:outline-level='2'>{_odt_text(labels['index'])}</text:h>")
     body.append("<table:table table:name='Index'>")
     index_rows = [[labels["element"], labels["shape"], labels["ratio"], labels["status"]]]
-    index_rows.extend(_index_rows(report))
+    index_rows.extend(_index_rows(project, report, labels))
     for row in index_rows:
         body.append(
             "<table:table-row>"
@@ -629,84 +895,10 @@ def odt_bytes(project: Any, report: Any, *, language: Language = "en") -> bytes:
             + "</table:table-row>"
         )
     body.append("</table:table>")
-    for table in memory_tables(report):
+    for table in memory_tables(report, project):
         body += _odt_table(table, labels)
     for member in sorted(report.members, key=lambda item: item.element_id):
-        body.append(
-            f"<text:h text:outline-level='2'>{_odt_text(labels['element'])} {member.element_id} - {_odt_text(member.shape)}</text:h>"
-        )
-        body.append(
-            f"<text:p>{_odt_text(labels['governing'])}: {_odt_text(member.check)} ({_odt_text(member.equation)}); {_odt_text(labels['ratio'])} {ratio_text(member.ratio)}</text:p>"
-        )
-        shape = _member_shape(project, member.shape, member.element_id)
-        if shape is not None and (props := _properties(shape)):
-            body.append(
-                f"<text:h text:outline-level='3'>{_odt_text(labels['properties'])}</text:h>"
-            )
-            body.append("<table:table table:name='Properties'>")
-            for key, value in props:
-                body.append(
-                    f"<table:table-row><table:table-cell><text:p>{_odt_text(key)}</text:p></table:table-cell><table:table-cell><text:p>{_odt_text(value)}</text:p></table:table-cell></table:table-row>"
-                )
-            body.append("</table:table>")
-        if member.checks:
-            body.append(
-                f"<text:h text:outline-level='3'>{_odt_text(labels['limit_states'])}</text:h>"
-            )
-            body.append("<table:table table:name='Checks'>")
-            header = [
-                labels["check"],
-                labels["equation"],
-                labels["demand"],
-                labels["capacity"],
-                labels["ratio"],
-            ]
-            rows = [header] + [
-                [c.name, c.equation, _fmt(c.demand), _fmt(c.capacity), _fmt(c.ratio)]
-                for c in member.checks
-            ]
-            for row in rows:
-                body.append(
-                    "<table:table-row>"
-                    + "".join(
-                        f"<table:table-cell><text:p>{_odt_text(c)}</text:p></table:table-cell>"
-                        for c in row
-                    )
-                    + "</table:table-row>"
-                )
-            body.append("</table:table>")
-            for check in member.checks:
-                if not check.steps:
-                    continue
-                body.append(
-                    f"<text:h text:outline-level='4'>{_odt_text(check.name)} - {_odt_text(check.equation)}</text:h>"
-                )
-                body.append("<table:table table:name='Steps'>")
-                header = [
-                    labels["label"],
-                    labels["formula"],
-                    labels["substitution"],
-                    labels["value"],
-                ]
-                rows = [header] + [
-                    [
-                        s.label,
-                        s.formula,
-                        s.substitution,
-                        _fmt(s.value) if s.value is not None else "",
-                    ]
-                    for s in check.steps
-                ]
-                for row in rows:
-                    body.append(
-                        "<table:table-row>"
-                        + "".join(
-                            f"<table:table-cell><text:p>{_odt_text(c)}</text:p></table:table-cell>"
-                            for c in row
-                        )
-                        + "</table:table-row>"
-                    )
-                body.append("</table:table>")
+        body += _member_odt(project, member, labels)
     body.append(
         f"<text:p><text:span text:style-name='Italic'>{_odt_text(labels['disclaimer'])}</text:span></text:p>"
     )

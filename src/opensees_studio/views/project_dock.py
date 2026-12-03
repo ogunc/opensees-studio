@@ -33,6 +33,7 @@ from PySide6.QtWidgets import (
 )
 
 from opensees_studio.core.help import TOPICS
+from opensees_studio.core.number_format import format_number
 from opensees_studio.views.i18n import tr
 
 #: category id → (label, project attribute, row builder); the label is translated when it shows
@@ -65,7 +66,7 @@ def _name(entity: Any) -> str:
 
 def _detail(entity: Any, category: str) -> str:
     if category == "nodes":
-        coords = ", ".join(f"{c:g}" for c in entity.coords)
+        coords = ", ".join(f"{format_number(c)}" for c in entity.coords)
         return f"{coords}  ·  {entity.type}" if hasattr(entity, "type") else coords
     if category == "elements":
         return str(getattr(entity, "type", ""))

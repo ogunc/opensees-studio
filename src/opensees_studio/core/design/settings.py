@@ -114,6 +114,7 @@ class SteelMemberDesign(BaseModel):
         "grade",
         "role",
         "sheeted_flange",
+        "auto_select",
     )
 
     element_id: PositiveInt
@@ -170,6 +171,67 @@ class SteelMemberDesign(BaseModel):
             "about its major axis (z in a 3D model). The sheeting braces that flange when "
             "it is in compression; None = no sheeting."
         ),
+    )
+    auto_select: str | None = Field(
+        default=None,
+        description=(
+            "Name of the auto select list (DesignSettings.auto_select_lists) the member's "
+            "section is chosen from when the design proposes sections; None = keep it."
+        ),
+    )
+
+
+class AutoSelectList(BaseModel):
+    """A named list of AISC shapes a member's section may be chosen from (Design → Auto Select)."""
+
+    model_config = ConfigDict(extra="forbid", validate_assignment=True)
+
+    name: str = Field(min_length=1)
+    shapes: list[str] = Field(
+        default_factory=list,
+        description="AISC v16 shape names; the design tries them from the lightest up.",
+    )
+
+
+#: Deflection limits by code: label → ``((condition, divisor, extra metres), ...)``. The
+#: allowable deflection is ``span / divisor + extra``; a cantilever doubles it (RNC-07 Arto. 7).
+DEFLECTION_PRESETS: dict[str, tuple[tuple[str, float, float], ...]] = {
+    "RNC-07 Arto. 7 (L/240 + 0.5 cm)": (("Service loads", 240.0, 0.005),),
+    "RNC-07 Arto. 7, fragile non-structural elements (L/480 + 0.3 cm)": (
+        ("Loads after placing them", 480.0, 0.003),
+    ),
+    # NSCM gives no beam deflection limit; Marcel's choice for it (2026-12-02).
+    "NSCM (L/240)": (("Service loads", 240.0, 0.0),),
+    "IBC Table 1604.3, floor members": (("Live (L)", 360.0, 0.0), ("Dead + live", 240.0, 0.0)),
+    "IBC Table 1604.3, roof supporting a plaster ceiling": (
+        ("Live, snow or wind", 360.0, 0.0),
+        ("Dead + live", 240.0, 0.0),
+    ),
+    "IBC Table 1604.3, roof supporting a non-plaster ceiling": (
+        ("Live, snow or wind", 240.0, 0.0),
+        ("Dead + live", 180.0, 0.0),
+    ),
+    "IBC Table 1604.3, roof not supporting a ceiling": (
+        ("Live, snow or wind", 180.0, 0.0),
+        ("Dead + live", 120.0, 0.0),
+    ),
+    "IBC Table 1604.3, exterior wall with brittle finishes": (("Wind (W)", 240.0, 0.0),),
+    "IBC Table 1604.3, exterior wall with flexible finishes": (("Wind (W)", 120.0, 0.0),),
+}
+
+
+class DeflectionLimit(BaseModel):
+    """One serviceability limit: a member under ``load set`` deflects at most span / divisor + extra."""
+
+    model_config = ConfigDict(extra="forbid", validate_assignment=True)
+    serialize_without_defaults = omit_when_default("label", "extra")
+
+    label: str = ""
+    source: Literal["case", "combination"]
+    ref_id: PositiveInt
+    divisor: PositiveFloat = 240.0
+    extra: float = Field(
+        default=0.0, ge=0.0, description="Length added to span / divisor, in metres."
     )
 
 
@@ -228,6 +290,9 @@ class DesignSettings(BaseModel):
         "combined_footings",
         "footing_service_sets",
         "footing_strength_sets",
+        "auto_select_lists",
+        "deflection_preset",
+        "deflection_limits",
     )
 
     code: Literal["AISC 360-16"] = "AISC 360-16"
@@ -333,6 +398,33 @@ class DesignSettings(BaseModel):
             "empty = the steel check's load sets without the service ones."
         ),
     )
+
+    auto_select_lists: list[AutoSelectList] = Field(
+        default_factory=list,
+        description=(
+            "Lists of candidate shapes (Design → Auto Select Lists); a member names one in "
+            "SteelMemberDesign.auto_select."
+        ),
+    )
+
+    deflection_preset: str = Field(
+        default="", description="Label of the DEFLECTION_PRESETS entry the limits came from."
+    )
+    deflection_limits: list[DeflectionLimit] = Field(
+        default_factory=list,
+        description=(
+            "Serviceability limits a shape must also meet when the design proposes "
+            "sections (Design → Auto Select Sections)."
+        ),
+    )
+
+    def auto_select_list(self, name: str) -> AutoSelectList | None:
+        """The list called ``name`` (case-blind), None when there is none."""
+        wanted = name.strip().upper()
+        for found in self.auto_select_lists:
+            if found.name.strip().upper() == wanted:
+                return found
+        return None
 
     def built_up_by_name(self) -> dict[str, BuiltUpShape]:
         """Built-up shapes by upper-case name (names are matched case-blind)."""

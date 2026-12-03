@@ -141,8 +141,14 @@ These are non-obvious things that are easy to break if you don't know:
   on a command: the cycle through the stack corrupts the heap when the GC
   frees many of them (`0xC0000374`).
 - Floating-point inputs use `views.float_field.FloatField` (full double,
-  scientific notation, shortest round-trip display); do not add a plain
-  `QDoubleSpinBox`, it rounds to its decimals.
+  scientific notation; shows `core.number_format.format_number` while not
+  edited, with a yellowish background when that text is rounded, and every digit
+  while edited); do not add a plain `QDoubleSpinBox`, it rounds to its decimals.
+- A number shown to the user (a label, a table cell, a panel, the calculation
+  memory or a report) goes through `core.number_format.format_number`: at most
+  three decimals, or scientific notation. Never `f"{x:.4g}"` or `.6g` for
+  display; text that is parsed back (an editable table, an export, a script)
+  keeps the full value (`format_float`, `repr`).
 - Unsaved-changes prompt. `MainWindow.closeEvent` confirms only a
   *user-initiated* close: one the window manager sent (`event.spontaneous()`)
   or `File → Quit`, which goes through `_on_quit`. A programmatic `close()`
@@ -219,7 +225,7 @@ These are non-obvious things that are easy to break if you don't know:
   gets `results` (the current case results) and `show_ratios` (the overlay the
   window still owns) and runs in a test with no `MainWindow`; `LoadsController`
   assigns and deletes loads, `MembersController` assigns what a member is
-  made of and its frame options, `JointsController` what holds a joint
+  made of and its frame options, `JointsController` adds a joint (Add Node) and what holds a joint
   and what joins two (`Needs.TWO_NODES` is "exactly two joints selected"), and
   `PatternsController` defines time series and load patterns
   (`Needs.TIME_SERIES`; it gets `new_project` as a hook). `LibraryController`
@@ -288,6 +294,25 @@ These are non-obvious things that are easy to break if you don't know:
 - A design check's tables in the calculation memory are one function in
   `services/memory_tables.py` (`MEMORY_SECTIONS`), rendered by
   `calc_memory` as HTML, Markdown, LaTeX and ODT; never a table per format.
+- The steel frame check is the slow part of the Design menu. A GUI command or
+  the report asks `services.design_cache.steel_frame_report` (the last checks,
+  kept against the project's JSON, the settings and the results objects;
+  `ResultsSession.clear` forgets them), never `steel_frame_check` directly. In
+  the check, `check_member` (AISC and AISI) takes one `StrengthMemo` per member
+  so a strength is computed once, not per station and load set, and every
+  station is compared with `records=False`; only the governing one is checked
+  again with its records. A new strength goes through `memoized`, and its key
+  must hold whatever besides the inputs of `bind_memo` it depends on (`Cb`,
+  the sign of the axial force, `sheeted`). Before that loop, a member without
+  AISC 341 ratios is screened whole: `steel_demands.plan_demands` sums every
+  load set at every station as arrays, `core.design.station_ratios` computes
+  every ratio with numpy, and `steel_stations.screen` checks the stations that
+  decide the result again with the scalar check. The arrays follow the scalar
+  formulas operation by operation so they are equal to the last bit; a change
+  to a ratio, a sum or `Cb` in the scalar check is made in the array version
+  too (`tests/unit/test_station_ratios.py`), or the screen gives up and the
+  member falls back to the slow loop. The diagrams of a case for design are
+  `element_forces.extract_diagram_set` (every component in one pass).
 - An unregistered material type is not a crash: `material_forms.form_for`
   returns a read-only placeholder, the same contract `section_forms` has.
 - Never hardcode how the analysis child is spawned. Every spawn site
@@ -395,6 +420,10 @@ These are non-obvious things that are easy to break if you don't know:
   within Table B4.1-1 (`aisi_s100.dsm_limits`); outside it compression,
   flexure and shear take those of A1.2 (c), so `check_member` needs `ksi` (one
   ksi in the project's stresses) as well as `inch`.
+- A node or element is shown and reported by its label, `core.labels`: its `name`
+  when set, otherwise a prefix and its id (`N` joints, `B` frames and trusses, `S`
+  shells and quads, `W` walls, `L` links and bearings). Never format `f"E{id}"`
+  for the user: call `node_label`/`element_label`/`label_of`.
 - `Entity.id` is `PositiveInt` (>0). The sentinel `999999` is reserved
   for in-flight / temporary objects that haven't been assigned a real id.
 - Eigen determinism rule. ARPACK keeps its random start vector across

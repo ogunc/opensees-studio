@@ -47,7 +47,7 @@ def test_the_overlay_report_and_memory_print_the_same_ratio() -> None:
 
     member = MemberResult(element_id=4, shape="W10X12", status="OK", ratio=0.28389)
     page = build_member_memory(Project(), DesignReport(members=[member]), fmt="markdown")
-    assert "| 4 | W10X12 | 0.284 | OK |" in page
+    assert "| E4 | W10X12 | 0.284 | OK |" in page
 
 
 def test_a_member_not_designed_is_grey_whatever_its_ratio() -> None:

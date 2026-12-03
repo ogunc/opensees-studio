@@ -24,6 +24,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from opensees_studio.core.number_format import format_number
 from opensees_studio.core.sections.concrete import (
     CRACKED_FACTOR,
     ConcreteSection,
@@ -374,16 +375,16 @@ class ConcreteSectionDialog(FittedDialog):
         props = result.properties
         assert props is not None
         parts = [
-            f"<b>{spec.bar_count} {spec.bar}</b>: As = {spec.steel_area:.4g} {labels.length}², "
-            f"ρ = {spec.steel_area / props.A:.2%} of Ag = {props.A:.4g} {labels.length}²",
-            f"Gross Iz = {props.Iz:.4g}, Iy = {props.Iy:.4g} {labels.length}⁴; "
-            f"Ec = {result.Ec:.4g} {labels.stress}",
+            f"<b>{spec.bar_count} {spec.bar}</b>: As = {format_number(spec.steel_area)} {labels.length}², "
+            f"ρ = {spec.steel_area / props.A:.2%} of Ag = {format_number(props.A)} {labels.length}²",
+            f"Gross Iz = {format_number(props.Iz)}, Iy = {format_number(props.Iy)} {labels.length}⁴; "
+            f"Ec = {format_number(result.Ec)} {labels.stress}",
         ]
         if result.confinement is not None:
             conf = result.confinement
             parts.append(
-                f"Core (Mander): ρs = {conf.rho_s:.2%}, f'cc = {conf.fcc:.4g} {labels.stress} "
-                f"({conf.fcc / spec.fc:.2f} f'c), εcc = {conf.eps_cc:.4f}, εcu = {conf.eps_cu:.4f}"
+                f"Core (Mander): ρs = {conf.rho_s:.2%}, f'cc = {format_number(conf.fcc)} {labels.stress} "
+                f"({conf.fcc / spec.fc:.2f} f'c), εcc = {format_number(conf.eps_cc)}, εcu = {format_number(conf.eps_cu)}"
             )
         added = [f"material #{m.id} {m.name}" for m in result.materials]  # type: ignore[attr-defined]
         for section in (result.fiber, result.elastic):

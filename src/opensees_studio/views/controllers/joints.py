@@ -1,6 +1,8 @@
-"""Assign → Joint: restraints, masses, springs, and what joins two joints."""
+"""Define → Add Node and Assign → Joint: restraints, masses, springs, what joins two joints."""
 
 from __future__ import annotations
+
+from collections.abc import Callable
 
 from PySide6.QtCore import QObject
 from PySide6.QtWidgets import QDialog, QMessageBox
@@ -8,14 +10,17 @@ from PySide6.QtWidgets import QDialog, QMessageBox
 from opensees_studio.commands import (
     AddElementsCommand,
     AddEqualDOFConstraintCommand,
+    AddNodesCommand,
     SetMassCommand,
     SetRestraintCommand,
     SetSpringCommand,
 )
 from opensees_studio.core import SLIDING_BEARING_CLASSES, ZeroLengthSectionElement, labels_for
 from opensees_studio.core.materials.library import is_uniaxial
+from opensees_studio.core.number_format import format_number
 from opensees_studio.views.controllers.shell import Shell
 from opensees_studio.views.dialogs import (
+    AddNodeDialog,
     AssignElastomericBearingDialog,
     AssignEqualDOFDialog,
     AssignMassesDialog,
@@ -35,11 +40,34 @@ class JointsController(QObject):
     It keeps no state.
     """
 
-    def __init__(self, shell: Shell) -> None:
+    def __init__(self, shell: Shell, *, new_project: Callable[[], None]) -> None:
         super().__init__(shell.window)
         self._shell = shell
         self._vm = shell.vm
         self._window = shell.window
+        self._new_project = new_project
+
+    def add_node(self) -> None:
+        """Define → Add Node: one joint at typed coordinates (a blank project when none)."""
+        if self._vm.project is None:
+            self._new_project()
+        proj = self._vm.project
+        assert proj is not None
+        dlg = AddNodeDialog(
+            next_node_id=proj.next_node_id(),
+            grid=proj.grid_system,
+            ndm=proj.ndm,
+            parent=self._window,
+        )
+        if dlg.exec() != QDialog.DialogCode.Accepted:
+            return
+        try:
+            node = dlg.node()
+            self._vm.apply_command(AddNodesCommand(self._vm, [node], text=f"Add node {node.id}"))
+            x, y, z = (format_number(c) for c in node.coords)
+            self._shell.log(f"Added node {node.id} at ({x}, {y}, {z}).")
+        except Exception as exc:
+            QMessageBox.critical(self._window, "Add Node failed", str(exc))
 
     def assign_support(self) -> None:
         sel_nodes = set(self._shell.canvas().selection.nodes)
@@ -269,11 +297,11 @@ class JointsController(QObject):
             QMessageBox.critical(self._window, "Assign Bearing failed", str(exc))
             return False
         if isinstance(elem, SLIDING_BEARING_CLASSES):
-            detail = f"Kinit {elem.k_init:g}, friction model {elem.friction_model_id}"
+            detail = f"Kinit {format_number(elem.k_init)}, friction model {elem.friction_model_id}"
             if elem.type == "SingleFPBearing":
-                detail += f", Reff {elem.r_eff:g}"
+                detail += f", Reff {format_number(elem.r_eff)}"
         else:
-            detail = f"Kinit {elem.k_init:g}, Qd {elem.qd:g}, alpha1 {elem.alpha1:g}"
+            detail = f"Kinit {format_number(elem.k_init)}, Qd {format_number(elem.qd)}, alpha1 {format_number(elem.alpha1)}"
         self._shell.log(
             f"Created {elem.type} {eid} between nodes {elem.nodes[0]}-{elem.nodes[1]} ({detail})."
         )

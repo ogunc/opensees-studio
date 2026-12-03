@@ -9,6 +9,8 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
+from opensees_studio.core.number_format import format_number
+
 pytest.importorskip("PySide6")
 pytest.importorskip("pyvistaqt")
 
@@ -150,7 +152,7 @@ def test_the_deformed_shape_reports_the_peak_displacement_in_display_units(qtbot
     assert view._peak_label.text() == "10 mm"
 
     mw.units.set_display(UnitSystem.US_IN_KIP)
-    assert view._peak_label.text() == pytest.approx(f"{0.01 / IN_M:.4g} in")
+    assert view._peak_label.text() == pytest.approx(f"{format_number(0.01 / IN_M)} in")
 
 
 @pytest.mark.gui
@@ -194,7 +196,7 @@ def test_a_solved_model_shows_converted_element_forces(qtbot) -> None:  # type: 
 @pytest.mark.gui
 def test_the_deformed_shape_tooltip_shows_the_joint_displacements(qtbot) -> None:  # type: ignore[no-untyped-def]
     mw = _window(qtbot)
-    assert mw.display.node_tooltip(2).startswith("Joint 2")  # the model's own summary
+    assert mw.display.node_tooltip(2).startswith("Joint N2")  # the model's own summary
     mw.display.show_deformed()
     text = mw.display.node_tooltip(2)
     assert text.startswith("<b>Joint 2</b>")
@@ -207,7 +209,7 @@ def test_the_deformed_shape_tooltip_shows_the_joint_displacements(qtbot) -> None
     assert "&nbsp;6<" in text and "&nbsp;-8<" in text and "&nbsp;mm<" in text
 
     mw.display.back_to_model()
-    assert mw.display.node_tooltip(2).startswith("Joint 2")
+    assert mw.display.node_tooltip(2).startswith("Joint N2")
 
 
 @pytest.mark.gui
@@ -228,4 +230,4 @@ def test_the_mode_shape_tooltip_shows_the_joint_components(qtbot) -> None:  # ty
     assert ">Uz<" in text and "&nbsp;1<" in text and "&nbsp;-0.25<" in text
 
     mw.display.back_to_model()
-    assert mw.display.node_tooltip(2).startswith("Joint 2")
+    assert mw.display.node_tooltip(2).startswith("Joint N2")

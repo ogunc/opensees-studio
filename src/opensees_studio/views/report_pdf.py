@@ -1,6 +1,7 @@
 """Print the report page to PDF with Qt's rich-text engine (no browser, no extra dependency).
 
-The page is laid out on A4 by :class:`QTextDocument` and painted page by page,
+The page is laid out on A4 (a member's design sheet on US Letter, also to a
+printer and to JPG images) by :class:`QTextDocument` and painted page by page,
 so the writer can:
 
 - keep a table that fits on one page off a page break, together with the
@@ -14,6 +15,7 @@ so the writer can:
 from __future__ import annotations
 
 import base64
+from collections.abc import Callable
 from pathlib import Path
 
 from PySide6.QtCore import (
@@ -32,6 +34,7 @@ from PySide6.QtGui import (
     QColor,
     QFont,
     QImage,
+    QPagedPaintDevice,
     QPageLayout,
     QPageSize,
     QPainter,
@@ -227,38 +230,69 @@ def _draw_running(
     painter.drawText(foot, align_r, running.page_format.format(page=page, pages=pages))
 
 
-def write_pdf(
-    page: str,
-    path: str | Path,
-    *,
-    running: RunningText | None = None,
-    keep_tables_together: bool = True,
-) -> Path:
-    """Lay ``page`` (HTML) out on A4 pages and write it to ``path``.
+#: The page sizes the writer lays out on: the report uses A4, a member's
+#: design sheet US Letter ("formato carta").
+A4 = QPageSize.PageSizeId.A4
+LETTER = QPageSize.PageSizeId.Letter
 
-    ``running`` adds the header and footer; ``keep_tables_together`` moves a
-    table that would be cut by a page break to the next page.
-    """
-    path = Path(path)
-    writer = QPdfWriter(str(path))
-    writer.setPageLayout(
-        QPageLayout(
-            QPageSize(QPageSize.PageSizeId.A4),
-            QPageLayout.Orientation.Portrait,
-            QMarginsF(0, 0, 0, 0),
-            QPageLayout.Unit.Millimeter,
-        )
+
+def _page_layout(page_size: QPageSize.PageSizeId) -> QPageLayout:
+    return QPageLayout(
+        QPageSize(page_size),
+        QPageLayout.Orientation.Portrait,
+        QMarginsF(0, 0, 0, 0),
+        QPageLayout.Unit.Millimeter,
     )
-    writer.setTitle(path.stem)
-    writer.setCreator("OpenSees Studio")
-    dpi = writer.resolution()
-    width, height = float(writer.width()), float(writer.height())
+
+
+def _paint_pages(
+    page: str,
+    painter: QPainter,
+    *,
+    device: object,
+    dpi: int,
+    width: float,
+    height: float,
+    running: RunningText | None,
+    keep_tables_together: bool,
+    new_page: Callable[[], object],
+) -> int:
+    """Lay ``page`` out on pages of ``width`` x ``height`` device pixels and paint them.
+
+    ``new_page`` starts the next page of the paged device. Returns the number of pages.
+    """
+    document, body, page_height = _layout(
+        page,
+        device=device,
+        dpi=dpi,
+        width=width,
+        height=height,
+        running=running,
+        keep_tables_together=keep_tables_together,
+    )
+    pages = document.pageCount()
+    for index in range(pages):
+        if index:
+            new_page()
+        _paint_one(painter, document, body, page_height, index, pages, running, width, height, dpi)
+    return pages
+
+
+def _layout(
+    page: str,
+    *,
+    device: object,
+    dpi: int,
+    width: float,
+    height: float,
+    running: RunningText | None,
+    keep_tables_together: bool,
+) -> tuple[_ReportDocument, QRectF, float]:
     side = _mm(_MARGIN_MM, dpi)
     top = bottom = _mm(_RUNNING_MM if running is not None else _MARGIN_MM, dpi)
     body = QRectF(side, top, width - 2 * side, height - top - bottom)
-
     document = _ReportDocument()
-    document.documentLayout().setPaintDevice(writer)
+    document.documentLayout().setPaintDevice(device)  # type: ignore[arg-type]
     document.setDocumentMargin(0)
     document.setHtml(page)
     document.setPageSize(QSizeF(body.width(), body.height()))
@@ -266,27 +300,147 @@ def write_pdf(
     if keep_tables_together:
         _keep_tables_together(document, page_height)
     _fill_page_numbers(document, page_height)
+    return document, body, page_height
 
-    pages = document.pageCount()
+
+def _paint_one(
+    painter: QPainter,
+    document: QTextDocument,
+    body: QRectF,
+    page_height: float,
+    index: int,
+    pages: int,
+    running: RunningText | None,
+    width: float,
+    height: float,
+    dpi: int,
+) -> None:
+    painter.save()
+    painter.translate(body.left(), body.top() - index * page_height)
+    document.drawContents(painter, QRectF(0, index * page_height, body.width(), page_height))
+    painter.restore()
+    if running is not None and not (running.skip_first_page and index == 0):
+        _draw_running(painter, running, index + 1, pages, width=width, height=height, dpi=dpi)
+
+
+def write_pdf(
+    page: str,
+    path: str | Path,
+    *,
+    running: RunningText | None = None,
+    keep_tables_together: bool = True,
+    page_size: QPageSize.PageSizeId = A4,
+) -> Path:
+    """Lay ``page`` (HTML) out on A4 (or ``page_size``) pages and write it to ``path``.
+
+    ``running`` adds the header and footer; ``keep_tables_together`` moves a
+    table that would be cut by a page break to the next page.
+    """
+    path = Path(path)
+    writer = QPdfWriter(str(path))
+    writer.setPageLayout(_page_layout(page_size))
+    writer.setTitle(path.stem)
+    writer.setCreator("OpenSees Studio")
     painter = QPainter()
     if not painter.begin(writer):
         raise OSError(f"Could not write {path}.")
     try:
-        for index in range(pages):
-            if index:
-                writer.newPage()
-            painter.save()
-            painter.translate(body.left(), body.top() - index * page_height)
-            document.drawContents(
-                painter, QRectF(0, index * page_height, body.width(), page_height)
-            )
-            painter.restore()
-            if running is not None and not (running.skip_first_page and index == 0):
-                _draw_running(
-                    painter, running, index + 1, pages, width=width, height=height, dpi=dpi
-                )
+        _paint_pages(
+            page,
+            painter,
+            device=writer,
+            dpi=writer.resolution(),
+            width=float(writer.width()),
+            height=float(writer.height()),
+            running=running,
+            keep_tables_together=keep_tables_together,
+            new_page=writer.newPage,
+        )
     finally:
         painter.end()
     if not path.exists():
         raise OSError(f"Could not write {path}.")
     return path
+
+
+def print_page(
+    page: str,
+    printer: QPagedPaintDevice,
+    *,
+    running: RunningText | None = None,
+    page_size: QPageSize.PageSizeId = LETTER,
+) -> int:
+    """Paint ``page`` on a printer (or a print preview's): the same pages as the PDF."""
+    printer.setPageLayout(_page_layout(page_size))
+    if hasattr(printer, "setFullPage"):
+        printer.setFullPage(True)
+    painter = QPainter()
+    if not painter.begin(printer):
+        raise OSError("Could not start printing.")
+    try:
+        return _paint_pages(
+            page,
+            painter,
+            device=printer,
+            dpi=printer.logicalDpiX(),
+            width=float(printer.width()),
+            height=float(printer.height()),
+            running=running,
+            keep_tables_together=True,
+            new_page=printer.newPage,
+        )
+    finally:
+        painter.end()
+
+
+def page_images(
+    page: str,
+    *,
+    running: RunningText | None = None,
+    page_size: QPageSize.PageSizeId = LETTER,
+    dpi: int = 150,
+) -> list[QImage]:
+    """``page`` as one white image per page at ``dpi`` (the JPG export)."""
+    size = QPageSize(page_size).size(QPageSize.Unit.Millimeter)
+    width, height = round(_mm(size.width(), dpi)), round(_mm(size.height(), dpi))
+    probe = _blank(width, height, dpi)
+    document, body, page_height = _layout(
+        page,
+        device=probe,
+        dpi=dpi,
+        width=float(width),
+        height=float(height),
+        running=running,
+        keep_tables_together=True,
+    )
+    pages = document.pageCount()
+    images = []
+    for index in range(pages):
+        image = _blank(width, height, dpi)
+        painter = QPainter(image)
+        try:
+            _paint_one(
+                painter,
+                document,
+                body,
+                page_height,
+                index,
+                pages,
+                running,
+                float(width),
+                float(height),
+                dpi,
+            )
+        finally:
+            painter.end()
+        images.append(image)
+    return images
+
+
+def _blank(width: int, height: int, dpi: int) -> QImage:
+    image = QImage(width, height, QImage.Format.Format_RGB32)
+    image.fill(QColor("white"))
+    per_metre = round(dpi / 0.0254)
+    image.setDotsPerMeterX(per_metre)
+    image.setDotsPerMeterY(per_metre)
+    return image

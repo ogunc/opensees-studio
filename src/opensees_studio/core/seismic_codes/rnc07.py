@@ -12,6 +12,7 @@ from collections.abc import Sequence
 import numpy as np
 
 from opensees_studio.core import rnc07
+from opensees_studio.core.number_format import format_number
 from opensees_studio.core.seismic_codes.base import (
     BaseShear,
     ElfError,
@@ -62,7 +63,7 @@ class Rnc07(SeismicCode):
         shear = found.c * float(sum(weights))
         share = np.array([w * h for w, h in zip(weights, heights, strict=True)])
         forces = shear * share / share.sum()
-        return BaseShear(shear, forces, found.c, f"c = {found.c:.4g} by {found.why}.")
+        return BaseShear(shear, forces, found.c, f"c = {format_number(found.c)} by {found.why}.")
 
     def height_limit(self, p: ElfParameters) -> tuple[float, str] | None:
         if p.regularity == "regular":

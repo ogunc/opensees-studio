@@ -50,3 +50,44 @@ def test_the_canvas_exposes_the_reaction_overlay(qtbot) -> None:  # type: ignore
     qtbot.addWidget(canvas)
 
     canvas.set_reactions([], show=False)
+
+
+@pytest.mark.gui
+def test_an_envelope_shows_its_bounds_and_what_gives_each_value(qtbot) -> None:  # type: ignore[no-untyped-def]
+    panel = ReactionsPanel()
+    qtbot.addWidget(panel)
+    names = ("1.2D+1.6L", "", "0.9D+E", "", "", "1.2D+E")
+    panel.set_rows(
+        [
+            ReactionRow(7, (1.0, 0.0, 3.0), (0.0, 0.0, 1.0), bound="Max", governing=names),
+            ReactionRow(7, (-1.0, 0.0, 1.0), (0.0, 0.0, -1.0), bound="Min", governing=names),
+        ]
+    )
+    table = panel._table
+    assert table.columnCount() == 8
+    assert table.horizontalHeaderItem(1).text() in ("Bound", "Límite")
+    assert table.item(0, 1).text() in ("Max", "Máx.")
+    assert "1.2D+1.6L" in panel.governing_at(0, 2)
+    assert "0.9D+E" in panel.governing_at(0, 4)
+    assert panel.governing_at(0, 3) == ""
+    # A plain case goes back to seven columns.
+    panel.set_rows([ReactionRow(node_id=7, forces=(1.0, 0.0, 0.0), moments=(0.0, 0.0, 0.0))])
+    assert table.columnCount() == 7
+
+
+@pytest.mark.gui
+def test_the_session_gives_an_envelope_two_rows_per_support(qtbot) -> None:  # type: ignore[no-untyped-def]
+    from opensees_studio.services.combination import combine_results
+    from opensees_studio.viewmodels.results_session import ResultsSession
+    from tests.unit.test_envelope_governing import _project, _results
+
+    project = _project()
+    session = ResultsSession()
+    session.latest = combine_results(project, 3, _results())
+    rows = session.reaction_rows(project)
+    assert [(r.node_id, r.bound) for r in rows] == [(1, "Max"), (1, "Min")]
+    assert rows[0].governing[0] == "1.2D"
+    # A single-valued combination has its own reactions, one row per support.
+    session.latest = combine_results(project, 1, _results())
+    rows = session.reaction_rows(project)
+    assert [(r.node_id, r.bound) for r in rows] == [(1, "")]

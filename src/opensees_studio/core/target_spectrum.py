@@ -49,6 +49,7 @@ from opensees_studio.core.asce7 import (
     asce7_design_values,
 )
 from opensees_studio.core.loads import ResponseSpectrum
+from opensees_studio.core.number_format import format_number
 from opensees_studio.core.response_spectrum import four_branch_spectrum
 from opensees_studio.core.tbdy_site import (
     EarthquakeLevel,
@@ -348,7 +349,7 @@ class TargetSpectrum(Entity):
             given = data.get(key)
             if given is not None and abs(float(given) - value) > 1e-9 * max(1.0, value):
                 raise ValueError(
-                    f"{key}={given} does not match the value {value:.6g} derived from "
+                    f"{key}={given} does not match the value {format_number(value)} derived from "
                     f"ss, s1 and site class {site_class}."
                 )
         return {**data, "fs": derived.fs, "f1": derived.f1, "sds": derived.sds, "sd1": derived.sd1}
@@ -377,7 +378,7 @@ class TargetSpectrum(Entity):
             given = data.get(key)
             if given is not None and abs(float(given) - value) > 1e-9 * max(1.0, value):
                 raise ValueError(
-                    f"{key}={given} does not match the value {value:.6g} derived from "
+                    f"{key}={given} does not match the value {format_number(value)} derived from "
                     f"Ss, S1 and ASCE 7-16 site class {site_class}."
                 )
         return {

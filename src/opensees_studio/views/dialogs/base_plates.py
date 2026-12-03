@@ -31,6 +31,7 @@ from opensees_studio.core.design.base_plate import ROD_GRADES, BasePlateDesign
 from opensees_studio.core.design.settings import DesignSettings
 from opensees_studio.core.design.steel_grades import STEEL_GRADES
 from opensees_studio.core.help import TOPIC_PROPERTY
+from opensees_studio.core.number_format import format_number
 from opensees_studio.core.units import labels_for
 from opensees_studio.services.base_plates import (
     STATUS_REQUIRES_VERIFICATION,
@@ -158,7 +159,7 @@ class BasePlatesDialog(FittedDialog):
                 str(base.node_id),
                 base.shape,
                 base.support,
-                f"{design.n_length:.4g} × {design.b_width:.4g} × {design.tp:.4g}",
+                f"{format_number(design.n_length)} × {format_number(design.b_width)} × {format_number(design.tp)}",
                 f"{result.ratio:.3f}" if result.governing else "-",
                 governing,
                 result.load_set,

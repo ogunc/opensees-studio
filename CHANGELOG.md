@@ -9,6 +9,11 @@ refused instead of silently downgraded).
 
 ## [Unreleased]
 
+This also brings in marcel1983's fork from its release 0.0.83 to 0.0.85 (fork PRs
+#329 to #342). Those numbers are the fork's own: its 0.0.83 and 0.0.84 are not the
+0.0.83 and 0.0.84 below. Their entries are listed after this repository's own in
+each group.
+
 ### Added
 
 - **Quadrilateral fibre patches** (`patch quad`): a fibre section takes a patch of four corners, in the Fiber Section Editor with its preview, the file, the runner, the script export and the Tcl import; corners that turn clockwise, cross, enclose no area or make a re-entrant corner are refused with the reason.
@@ -16,6 +21,141 @@ refused instead of silently downgraded).
 - **IMKBilin**, the modified Ibarra-Medina-Krawinkler material with a bilinear hysteresis, in the Material Library, the runner, the script export and the Material Tester.
 - **Two examples solved from Amir Hossein Namadchi's OpenSeesPy-Examples**: `double_layer_dome` (1410 corotational bars with consistent mass, modal and transient; identical to the original script) and `rc_frame_3d` (fibre frame with quadrilateral cover patches, gravity, modal, two pushovers and two time histories; 9.7e-12 or better).
 - **The convergence test's norm can be chosen** (Analyze > Cases, under the test): the 2-norm (default), the max-norm or the 1-norm, for NormDispIncr, NormUnbalance and the three relative norm tests. `steel_mrf_2storey` now uses the max-norm its original script asks for, and its time history matches the script within 1.4e-14 instead of 2.6e-7.
+
+- **Envelopes name what governs, and show their reactions.** For every
+  maximum and minimum of an envelope combination the Results panel names the
+  case or combination that gives it (*from* columns in the reactions, and *Max
+  from* / *Min from* in the element forces); an envelope of envelopes names the
+  combination underneath. The Reactions tab and Display → Reactions now work
+  for a combination too: an envelope lists a Max and a Min row per support, with
+  the governing combination in the tool tip of each value, and the arrows draw
+  the maximum.
+
+- **Design → Auto Select Sections.** Replaces the steel members that fail with
+  the lightest shape of an *auto select list* that passes, as SAP2000 does. The
+  window defines the lists (AISC shapes by family, tried lightest first), which
+  list each section's members are chosen from (members that share a section and
+  a list change together, so the model keeps as few sections), and
+  **deflection limits** by code: RNC-07 Arto. 7 (span/240 + 0.5 cm, span/480 +
+  0.3 cm with fragile non-structural elements, doubled for cantilevers), NSCM
+  (span/240) and IBC Table 1604.3. **Propose Sections** shows, per section, the current ratio and
+  deflection, the proposed shape with its ratio, deflection and change in
+  weight, behind a progress bar with Cancel; **Apply** adds and assigns the
+  ticked sections in one undo step and runs every case again so the next
+  proposal sees the new forces. Scripts get the same through
+  `services.auto_select.propose` and `auto_design`, which solves again until no
+  section changes. A project that uses none of this saves byte-identical.
+- **A progress bar with Cancel while the steel members are checked** (Steel
+  Frame Check, Display Steel Ratios, the calculation memory and the auto select
+  proposal).
+- **A Report tab for the calculation report.** The ribbon has a **Report** tab
+  (and the menu bar a Report menu) with Report Settings, Preview Report, Export
+  Report and Calculation Memory. Report Settings is one window with a tab per
+  concern: language and the **units of the results**; the chapters and tables
+  with **Move Up / Move Down** to change their order (a chapter the program adds
+  later keeps its place); a **Views** chapter with the structure in isometric,
+  plan and the two elevations; the cover with its own **title and subtitle**;
+  the **header and footer** texts, with `{project}`, `{company}`, `{author}`,
+  `{date}` and `{program}`; and the **numbering** (contents, numbered headings,
+  *Page 3 of 12*, *3 / 12* or *3*). The calculation memory's PDF takes the same
+  header and footer.
+- **Model Explorer right-click menu.** On joints and elements (or their whole
+  branch): Select, Deselect, Isolate, Hide and Show, acting on every selected
+  row of the branch together; hiding is per viewport, as View → Hide Selected.
+  On a material, a section or an analysis case, Edit… opens its dialog on that
+  row (Define… on the branch, and a double-click does the same); time series
+  and load patterns offer the Add commands of the Define menu, and a pattern
+  Show Loads.
+- **View → Visibility → Section Labels.** The section of each frame member and
+  shell, written at its centre (`B12: W10X30` with Element Labels on). Saved
+  with the viewport only when ticked.
+- **Right-click a member with the design ratios on the model to preview its
+  design calculation.** With Design → Display Steel Ratios on Model (or the
+  concrete check's *Show ratios on model*) on screen, a right-click on a frame
+  member opens its sheet of the calculation memory on US Letter pages:
+  properties, every limit state and its steps (AISC 360, AISI S100), or every
+  ratio and clause (ACI 318), with a running header and page numbers, in English
+  or Spanish. **Print…**, **Export PDF…** and **Export JPG…** (one image per
+  page, `name.jpg`, `name-2.jpg`…) write what the preview shows.
+
+### Changed
+
+- **Lx and Ly can be entered in Design → Steel Frame Check.** The member
+  overrides take the major- and minor-axis unbraced lengths besides Lb (0 =
+  between the bracing points, as Lb, whose tool tip said "the member length").
+  With several members selected, a length they do not share shows 0 and each
+  member keeps its own unless another is typed.
+- **Design → Member Classification shows the lengths the check uses.** A
+  length a wizard or the overrides entered for a member wins over the bracing
+  points there too, and is marked with an asterisk.
+- **A stiffer member framed in holds a member up in the steel check.** A
+  frame element that runs across a member, does not release its major-axis
+  moment at the joint and is stiffer that way (`E I / L³` over its own physical
+  member) is now a bracing point for the member's buckling along that
+  direction: a girder under a beam that continues over it, a rafter under a roof
+  stiffener. Before, only a member pointing along the direction (within 60
+  degrees) counted, so such a beam or stiffener was checked with Lx over the
+  whole run. Design → Member Classification shows the new lengths; a length
+  entered as an override is unchanged.
+
+- **Combinations of cases without loads are left out, not computed.** A
+  static case whose patterns carry no load adds nothing, so a combination that
+  uses it is either empty or, without it, the same as another one
+  (*1.2D+1.6W+L* with no wind is *1.2D+L*). Define → Load Combinations shows
+  such a combination in grey with the reason; Run All Cases does not run the
+  empty cases (nor a static case equal to another once its empty patterns are
+  left out, such as a direct analysis case whose wind is empty), and the design
+  checks leave the combination out of their default load sets. Nothing is
+  deleted: once the loads are assigned it counts again. Combinations that only
+  look smaller than another (±E, ±e, 0.9D next to 1.4D) and the same factors
+  under two limit states are all kept.
+- **Generate from a design code no longer repeats itself.** Generating again
+  adds only the combinations the project does not have, and **Create the
+  missing load cases** is now off by default.
+
+- **The report and the calculation memory name joints and members by their
+  labels** (N4, B12, or the name given to them) instead of bare numbers.
+- **The calculation memory's member sheet gives the lengths.** Next to the
+  geometric properties, now each with its unit, a table gives the element
+  length, the physical member length, the unbraced lengths Lx, Ly and Lb, Kx
+  and Ky, and the effective lengths Kx Lx and Ky Ly and slenderness K L / r with
+  the numbers that give them.
+- **The Spanish calculation memory is all in Spanish.** The limit states,
+  equation names, calculation steps and notes of the design checks are
+  translated (`services/design_i18n.py`), and the memory uses the report's
+  terms (Relación, Verificación, Nodo, Cartela, Riostra, Barra).
+- **One label per joint and element.** A joint or element is shown by its
+  name, or else by a letter for its kind and its id: N1 joints, B1 frame
+  members and trusses (barras), S1 shells and plane quads, W walls, L links and
+  bearings (`core.labels`). The viewport labels (frames used to read `E7`;
+  shells had none), the Model Explorer, the hover text and Object Information
+  all use it.
+
+- **Numbers show at most three decimals, or scientific notation.** Fields,
+  tables, panels, dialogs, the calculation memory and the reports print every
+  number with one rule (`core.number_format`): up to three decimals from 0.1 to
+  a million (`3.333`), scientific notation with three decimals in the mantissa
+  for smaller or larger values (`1.235e-4`, `2e8`), and a value that needs no
+  more digits as it is (`0.05`, `29000`). Only the text is shortened: the model
+  and every calculation keep the full value. A numeric field whose value is
+  rounded on show gets a slightly yellow background and a tool tip with the
+  exact value; clicking into it shows every digit again, and leaving it without
+  typing keeps the exact value. Described in the help page *Units and the
+  solver*, now also in Spanish, together with *Calculation Memory*.
+
+- **The steel frame check is several times faster, and runs once.** A
+  member's strengths are computed once instead of at every station of every
+  load set, the internal force diagrams of a case are read once for all
+  components, every station of every load combination of a member is screened
+  at once with arrays, and only the governing station writes the detailed
+  calculation. On the warehouse examples Design → Steel Frame Check goes from
+  35 s to 5 s (454 members), from 69 s to 8 s (1,067 members), from 62 s to
+  5 s (the seismic one) and from 9 minutes to 11 s (the Eurocode one, with
+  hundreds of combinations). Display Steel Ratios, the calculation memory and the report
+  reuse the check already done on the same model, results and settings instead
+  of running it again, and the calculation memory no longer recomputes the
+  finite strips of cold-formed sections (2.8 s to 0.1 s). The ratios, governing
+  checks and memory are the same as before, digit for digit.
 
 ### Deprecated
 
@@ -30,6 +170,17 @@ refused instead of silently downgraded).
 - **Elastic frame members are written with their properties inline** (A, E, I), as scripts write them, instead of through a section, whose last digit rounds differently; the curved arch example moves from 1.3e-8 to 4.5e-9 of its original script, and no other result changes.
 - **An inline Path time series keeps its kind on load.** One that named the file its values came from turned into a ground-motion record when the project was opened, and the next save dropped its values.
 - **Masonry comes before Help.** The Masonry menu and ribbon tab sat before Options and after Help; both now end with Masonry, Help, so Help is the last entry, also for existing users (nothing saves the order).
+
+- **Roof stiffeners brace the rafters in the steel check.** The Warehouse
+  Wizard wrote the rafters' minor-axis and lateral-torsional unbraced lengths
+  from the stabilising angles of the purlins only, so a warehouse with roof
+  stiffeners (framed into the rafters, with the roof X braces ending there) and
+  no angles was checked with Ly = Lb = the whole eave-to-ridge length. A
+  stiffener line is now a bracing point of the rafter. A warehouse generated
+  with 0.0.84 or earlier keeps its lengths: generate it again, or change them
+  in the Steel Frame Check overrides. The stiffeners themselves now take the
+  bay as their major-axis length (Lx): as one member from end wall to end wall
+  they were checked with Lx = the whole length of the building.
 
 ## [0.0.84] - 2026-12-02
 

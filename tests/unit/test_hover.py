@@ -43,9 +43,9 @@ def _project() -> Project:
 
 def test_a_joint_says_where_it_is_and_what_it_carries() -> None:
     text = node_summary(_project(), 1)
-    assert text.splitlines()[0] == "Joint 1  (0, 0, 0) m"
+    assert text.splitlines()[0] == "Joint N1  (0, 0, 0) m"
     assert "Restraint: fixed (Ux, Uy, Uz, Rx, Ry, Rz)" in text
-    assert "Elements: 7" in text
+    assert "Elements: B7" in text
     second = node_summary(_project(), 2)
     assert "Mass: 10, 10, 0, 0, 0, 0" in second
     assert "DEAD: Fz -5000 N" in second
@@ -56,8 +56,8 @@ def test_a_joint_says_where_it_is_and_what_it_carries() -> None:
 def test_a_member_says_its_section_length_and_loads() -> None:
     text = element_summary(_project(), 7)
     assert text.splitlines()[:3] == [
-        "ElasticBeamColumn 7",
-        "Joints 1-2, L = 3 m",
+        "B7  ElasticBeamColumn",
+        "Joints N1-N2, L = 3 m",
         "Section 1: W10X12",
     ]
     assert "DEAD: uniform wz -1000 N/m (local)" in text

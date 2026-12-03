@@ -57,6 +57,7 @@ from opensees_studio.core.building import (
 )
 from opensees_studio.core.code_combinations import CODES
 from opensees_studio.core.help import TOPIC_PROPERTY
+from opensees_studio.core.number_format import format_number
 from opensees_studio.core.rnc07 import RNC07_REGULARITY_LABELS
 from opensees_studio.core.units import UnitSystem, labels_for
 from opensees_studio.core.warehouse import (
@@ -755,10 +756,10 @@ class BuildingWizard(QWizard):
                     "base shear <b>{shear} {force}</b> ({c} of the weight)."
                 ).format(
                     direction=direction,
-                    weight=f"{result.total_weight:.5g}",
-                    shear=f"{result.base_shear:.5g}",
+                    weight=f"{format_number(result.total_weight)}",
+                    shear=f"{format_number(result.base_shear)}",
                     force=self._force,
-                    c=f"{result.coefficient:.4g}",
+                    c=f"{format_number(result.coefficient)}",
                 )
             )
         return "<br>".join(lines)

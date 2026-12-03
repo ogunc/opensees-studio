@@ -20,13 +20,17 @@ from opensees_studio.commands import (
 from opensees_studio.core import LinearTimeSeries
 from opensees_studio.core.design.settings import DesignSettings
 from opensees_studio.core.design.stability import notional_pattern
-from opensees_studio.services.steel_design import steel_frame_check
+from opensees_studio.core.number_format import format_number
+from opensees_studio.services.design_cache import steel_frame_report
+from opensees_studio.services.steel_design import CheckCancelledError
 from opensees_studio.views.controllers.shell import Shell
+from opensees_studio.views.design_progress import DesignProgress
 from opensees_studio.views.dialogs import DriftCheckDialog, NotionalLoadsDialog, SteelDesignDialog
 from opensees_studio.views.dialogs.chapter_j import ChapterJDialog
 from opensees_studio.views.dialogs.column_splices import ColumnSplicesDialog
 from opensees_studio.views.dialogs.connections import ConnectionsDialog
 from opensees_studio.views.dialogs.gussets import GussetsDialog
+from opensees_studio.views.i18n import tr
 
 
 class DesignController(QObject):
@@ -44,6 +48,7 @@ class DesignController(QObject):
         *,
         results: Callable[[], dict[int, Any]],
         show_ratios: Callable[..., None],
+        run_all: Callable[[], None] | None = None,
     ) -> None:
         super().__init__(shell.window)
         self._shell = shell
@@ -51,6 +56,7 @@ class DesignController(QObject):
         self._window = shell.window
         self._results = results
         self._show_ratios = show_ratios
+        self._run_all = run_all
 
     # ── basis and stability ───────────────────────────────────────────
     def design_basis(self) -> None:
@@ -143,7 +149,7 @@ class DesignController(QObject):
             load.forces[0] + load.forces[1] for pattern in patterns for load in pattern.nodal_loads
         )
         self._shell.log(
-            f"Added {len(patterns)} notional load pattern(s), total {total:.6g}; "
+            f"Added {len(patterns)} notional load pattern(s), total {format_number(total)}; "
             "use them in the cases of the Direct Analysis Method."
         )
 
@@ -234,6 +240,56 @@ class DesignController(QObject):
         if dialog.show_ratios_requested and report is not None:
             self._show_ratios(report, settings)
 
+    def auto_select(self) -> None:
+        """Design → Auto Select Sections: lists, deflection limits, and the ticked changes.
+
+        The settings and the new sections go in as one undo step; with "Run all
+        cases after applying" the cases run again so the next proposal sees the
+        forces of the new sections.
+        """
+        from opensees_studio.commands import AssignSectionCommand
+        from opensees_studio.core.auto_select import apply_changes
+        from opensees_studio.views.dialogs.auto_select import AutoSelectDialog
+
+        project = self._vm.project
+        if project is None:
+            return
+        dialog = AutoSelectDialog(project, self._results(), self._window)
+        if dialog.exec() != QDialog.DialogCode.Accepted:
+            return
+        settings = dialog.settings()
+        changes = dialog.chosen_changes()
+        if settings == (project.design or DesignSettings()) and not changes:
+            return
+        changed = apply_changes(project, changes) if changes else project
+        known = {s.id for s in project.sections}
+        sections = [s for s in changed.sections if s.id not in known]
+        before = {e.id: getattr(e, "section_id", None) for e in project.elements}
+        assign: dict[int, set[int]] = {}
+        for element in changed.elements:
+            section_id = getattr(element, "section_id", None)
+            if section_id is not None and section_id != before.get(element.id):
+                assign.setdefault(int(section_id), set()).add(element.id)
+        stack = self._vm.undo_stack
+        stack.beginMacro("Auto select sections")
+        try:
+            if settings != (project.design or DesignSettings()):
+                self._vm.apply_command(SetDesignSettingsCommand(self._vm, settings))
+            if sections:
+                self._vm.apply_command(AddSectionsCommand(self._vm, sections))
+            for section_id, element_ids in sorted(assign.items()):
+                self._vm.apply_command(AssignSectionCommand(self._vm, element_ids, section_id))
+        finally:
+            stack.endMacro()
+        for change in changes:
+            self._shell.log(
+                f"Auto select: {change.current} → {change.proposed} "
+                f"({len(change.element_ids)} member(s), list {change.list_name})."
+            )
+        if changes and dialog.run_after_apply() and self._run_all is not None:
+            self._shell.log("Auto select: running every case again with the new sections.")
+            self._run_all()
+
     def steel_ratios(self) -> None:
         """Design → Display Steel Ratios: paint the members by the stored check's ratios.
 
@@ -245,7 +301,12 @@ class DesignController(QObject):
         if project is None:
             return
         settings = project.design or DesignSettings()
-        report = steel_frame_check(project, self._results(), settings)
+        label = tr("Checking members")
+        try:
+            with DesignProgress(self._window, tr("Steel Frame Check"), label) as bar:
+                report = steel_frame_report(project, self._results(), settings, progress=bar)
+        except CheckCancelledError:
+            return
         if not any(m.status != "not designed" for m in report.members):
             reason = " ".join(report.notes) or (
                 "No frame member has an AISC section the check covers."

@@ -22,6 +22,7 @@ from dataclasses import dataclass, field
 from opensees_studio.core.design.aisc341 import alpha_s
 from opensees_studio.core.design.aisc360 import Method
 from opensees_studio.core.design.calc import CalcStep
+from opensees_studio.core.number_format import format_number
 
 #: F2.6b(b): the expected moment is multiplied by 1.1.
 MOMENT_FACTOR = 1.1
@@ -93,7 +94,7 @@ def scbf_beam_column_moment(
             CalcStep(
                 "Required moment",
                 "min(beam, columns)",
-                f"min({beam:.6g}, {column:.6g})",
+                f"min({format_number(beam)}, {format_number(column)})",
                 required,
             ),
         ),

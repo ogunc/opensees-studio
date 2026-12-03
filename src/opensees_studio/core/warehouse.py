@@ -39,8 +39,9 @@ The rules that are easy to get wrong, and that the tests pin:
   purlin sits on the top flange; without a fly brace (the angle from the purlin
   down to the bottom flange) it does not hold the compression flange against
   lateral-torsional buckling. So :func:`member_design_overrides` gives every
-  rafter element the unbraced length between *fly-braced* purlins, and the whole
-  eave-to-ridge length when there are none; the girts and the side columns
+  rafter element the unbraced length between *fly-braced* purlins and roof
+  stiffener lines (framed into the rafter, and where the roof X braces end), and
+  the whole eave-to-ridge length when there are none; the girts and the side columns
   follow the same rule. Without the overrides ``core.design.members`` would take
   every purlin as a bracing point.
 * **A purlin does brace the top chord of a truss**, because it is fixed to the
@@ -110,6 +111,7 @@ from opensees_studio.core.geometry.grid import (
 )
 from opensees_studio.core.geometry.local_axes import frame_local_axes
 from opensees_studio.core.geometry.node import Node, Restraint6
+from opensees_studio.core.number_format import format_number
 from opensees_studio.core.snow import (
     SnowCase,
     SnowError,
@@ -963,8 +965,11 @@ def build_warehouse(
     chord_nodes: list[list[int]] = []  # [frame][station], the bottom chord of a truss
     chord_zs = [spec.bottom_chord_height(s.x) for s in stations] if truss else []
     wall_nodes: list[dict[int, list[int]]] = []  # [frame][side line] -> base, girts..., eave
+    # A stiffener line is framed into the rafter and takes the roof X: it braces it.
+    stiffened = set(stiffener_stations(spec, stations))
     rafter_lengths = _unbraced_lengths(
-        _cumulative([(s.x, s.z) for s in stations]), [s.fly_braced for s in stations]
+        _cumulative([(s.x, s.z) for s in stations]),
+        [s.fly_braced or k in stiffened for k, s in enumerate(stations)],
     )
     end_wall = end_wall_layout(spec, stations)
     end_frames = (0, spec.n_frames - 1)
@@ -1105,7 +1110,7 @@ def build_warehouse(
 
     roof_bays = set(spec.bracing_bays()) if spec.roof_bracing else set()
     wall_bays = set(spec.wall_bracing_bays()) if spec.wall_bracing else set()
-    stiffeners = stiffener_stations(spec, stations)
+    stiffeners = sorted(stiffened)
     struts = set() if spec.model_purlins else roof_strut_stations(spec, stations)
     eaves = (station_at(column_xs[side_lines[0]]), station_at(column_xs[side_lines[1]]))
     for bay in range(spec.n_bays):
@@ -1460,8 +1465,8 @@ def member_design_overrides(warehouse: Warehouse) -> list[Any]:
 
     A purlin or girt is held at every frame it rests on, so its major-axis
     buckling length is its own span: as modelled, the line over all the bays
-    would count as one member. Sideways it is held by the sag rods, at equal
-    parts of the span. A screwed sheeting is on the outer flange
+    would count as one member; so is a roof stiffener. Sideways a purlin or
+    girt is held by the sag rods, at equal parts of the span. A screwed sheeting is on the outer flange
     (``sheeted_flange``, by the side of the member's local z it lies on): the
     check takes that flange as braced when it is in compression.
     """
@@ -1502,6 +1507,14 @@ def member_design_overrides(warehouse: Warehouse) -> list[Any]:
             if outward is not None and axes is not None:
                 values["sheeted_flange"] = "+" if float(np.dot(axes[2], outward)) > 0.0 else "-"
         overrides.append(SteelMemberDesign(element_id=element.id, **values))
+    # A roof stiffener beam rests on a rafter at every frame: held up there, its
+    # major-axis length is the bay, not the whole run of the building.
+    stiffeners = set(warehouse.members.get("roof_stiffeners", ()))
+    for element in warehouse.elements:
+        if element.id in stiffeners:
+            start, end = (coords[node_id] for node_id in element.nodes)
+            span = portable(float(np.linalg.norm(end - start)))
+            overrides.append(SteelMemberDesign(element_id=element.id, length_major=span))
     return overrides
 
 
@@ -2082,8 +2095,8 @@ def _plan_loads(
             peak = max(c.peak for c in snow_cases)
             plan.notes.append(
                 f"{len(snow_cases)} case(s) by {SNOW_METHODS[loads.snow.method]}: "
-                f"{snow_cases[0].points[0][1]:.6g} per area of plan on the whole roof"
-                + (f", up to {peak:.6g} where it drifts" if len(snow_cases) > 1 else "")
+                f"{format_number(snow_cases[0].points[0][1])} per area of plan on the whole roof"
+                + (f", up to {format_number(peak)} where it drifts" if len(snow_cases) > 1 else "")
                 + ". Build-up against parapets, taller walls and in gutters is not included."
             )
 
@@ -2126,16 +2139,16 @@ def _plan_loads(
             )
         total = sum(weights.values())
         each = "; ".join(
-            f"{d}: c = {c:.4g} ({clause}), base shear {c * total:.6g}"
+            f"{d}: c = {format_number(c)} ({clause}), base shear {format_number(c * total)}"
             for d, (c, clause) in coefficients.items()
         )
         plan.notes.append(
             f"{len(names)} earthquake case(s) by {SEISMIC_METHODS[seismic.method]}, seismic "
-            f"weight {total:.6g}. {each}. "
+            f"weight {format_number(total)}. {each}. "
             + (
                 "The period is not used. "
                 if seismic.period_method == "plateau"
-                else f"Mean roof height {height_m:.4g} m. "
+                else f"Mean roof height {format_number(height_m)} m. "
             )
             + "The accidental torsion is not included."
         )

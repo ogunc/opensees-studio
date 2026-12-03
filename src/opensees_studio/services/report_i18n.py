@@ -40,9 +40,19 @@ _NUMBERED = re.compile(r"^(\d+(?:\.\d+)?\xa0\xa0)(.+)$", re.DOTALL)
 _PAREN = re.compile(r"^(.+) \((supports)\)$")
 
 
+_CLAUSE = re.compile(r"^(AISI S100-16 )?[A-J]\d[\w.\-]*( |$)")
+"""An equation name of the design checks ("F2-1 yielding", "H1-1b")."""
+
+
 def _phrase(text: str) -> str:
+    from opensees_studio.services.design_i18n import SPANISH_DESIGN, translate_design
+
     if text in SPANISH:
         return SPANISH[text]
+    if text in SPANISH_DESIGN:
+        return SPANISH_DESIGN[text]
+    if _CLAUSE.match(text):
+        return translate_design(text, "es")
     for pattern, repl in _PATTERNS:
         if pattern.match(text):
             return pattern.sub(repl, text)

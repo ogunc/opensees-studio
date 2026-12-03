@@ -51,6 +51,7 @@ from opensees_studio.core.design.aisc360 import (
     tension,
 )
 from opensees_studio.core.design.calc import CalcStep
+from opensees_studio.core.number_format import format_number
 
 #: Families with a class here (the AISC table's family codes).
 CHANNEL_FAMILIES = frozenset({"C", "MC"})
@@ -93,7 +94,10 @@ def _cv2(ratio: float, kv: float, e: float, fy: float) -> float:
 
 def _steps(*items: tuple[str, str, float]) -> tuple[CalcStep, ...]:
     """CalcSteps from ``(label, formula, value)`` triples."""
-    return tuple(CalcStep(label, formula, f"{value:.6g}", value) for label, formula, value in items)
+    return tuple(
+        CalcStep(label, formula, f"{format_number(value)}", value)
+        for label, formula, value in items
+    )
 
 
 def _compression_strength(
@@ -109,24 +113,35 @@ def _compression_strength(
     steps = []
     if fe is not None and math.isfinite(fe):
         steps.append(
-            CalcStep("Elastic buckling", "Fe = pi^2 E / (KL/r)^2", f"{which}: {fe:.6g}", fe)
+            CalcStep(
+                "Elastic buckling", "Fe = pi^2 E / (KL/r)^2", f"{which}: {format_number(fe)}", fe
+            )
         )
         steps.append(
             CalcStep(
                 "Critical stress",
                 "Fcr = 0.658^(Fy/Fe) Fy" if fy / fe <= 2.25 else "Fcr = 0.877 Fe",
-                f"{fcr:.6g}",
+                f"{format_number(fcr)}",
                 fcr,
             )
         )
     else:
         steps.append(
-            CalcStep("Critical stress", "Fcr = Fy (no buckling length)", f"{fcr:.6g}", fcr)
+            CalcStep(
+                "Critical stress", "Fcr = Fy (no buckling length)", f"{format_number(fcr)}", fcr
+            )
         )
     if effective < area:
-        steps.append(CalcStep("Effective area", "Ae from E7", f"{effective:.6g}", effective))
+        steps.append(
+            CalcStep("Effective area", "Ae from E7", f"{format_number(effective)}", effective)
+        )
     steps.append(
-        CalcStep("Nominal strength", "Pn = Fcr Ae", f"{fcr:.6g} x {effective:.6g}", nominal)
+        CalcStep(
+            "Nominal strength",
+            "Pn = Fcr Ae",
+            f"{format_number(fcr)} x {format_number(effective)}",
+            nominal,
+        )
     )
     return Strength(
         nominal,
@@ -254,8 +269,8 @@ class Channel:
             (),
             (
                 CalcStep("Web area", "Aw = d tw", f"{self.d:g} x {self.tw:g}", self.d * self.tw),
-                CalcStep("Shear coefficient", "Cv1 from G2-2/G2-3", f"{cv1:.6g}", cv1),
-                CalcStep("G2-1", "Vn = 0.6 Fy Aw Cv1", f"{nominal:.6g}", nominal),
+                CalcStep("Shear coefficient", "Cv1 from G2-2/G2-3", f"{format_number(cv1)}", cv1),
+                CalcStep("G2-1", "Vn = 0.6 Fy Aw Cv1", f"{format_number(nominal)}", nominal),
             ),
         )
 
@@ -272,11 +287,13 @@ class Channel:
                 CalcStep(
                     "Flange area",
                     "Aw = 2 bf tf",
-                    f"{2.0 * self.bf * self.tf:.6g}",
+                    f"{format_number(2.0 * self.bf * self.tf)}",
                     2.0 * self.bf * self.tf,
                 ),
-                CalcStep("Shear coefficient", "Cv2 from G6-2 to G6-4", f"{cv2:.6g}", cv2),
-                CalcStep("G6-1", "Vn = 0.6 Fy Aw Cv2", f"{nominal:.6g}", nominal),
+                CalcStep(
+                    "Shear coefficient", "Cv2 from G6-2 to G6-4", f"{format_number(cv2)}", cv2
+                ),
+                CalcStep("G6-1", "Vn = 0.6 Fy Aw Cv2", f"{format_number(nominal)}", nominal),
             ),
         )
 

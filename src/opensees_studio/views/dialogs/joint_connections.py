@@ -32,6 +32,7 @@ from opensees_studio.core.design.settings import DesignSettings
 from opensees_studio.core.design.shear_tab import BOLT_GRADES, ShearTabDesign
 from opensees_studio.core.design.steel_grades import STEEL_GRADES
 from opensees_studio.core.help import TOPIC_PROPERTY
+from opensees_studio.core.number_format import format_number
 from opensees_studio.core.units import labels_for
 from opensees_studio.services.joint_connections import (
     ConnectionResult,
@@ -137,7 +138,7 @@ class JointConnectionsDialog(FittedDialog):
                 c.suggested,
                 result.status,
                 f"{result.ratio:.3f}" if result.status in ("OK", "NG") else "",
-                f"{result.vu:.4g}" if result.status in ("OK", "NG") else "",
+                f"{format_number(result.vu)}" if result.status in ("OK", "NG") else "",
                 result.governing,
             ]
             for col, text in enumerate(values):

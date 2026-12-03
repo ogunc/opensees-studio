@@ -22,6 +22,7 @@ from PySide6.QtWidgets import (
 )
 
 from opensees_studio.core import ResponseSpectrum, UnitConverter
+from opensees_studio.core.number_format import format_number
 from opensees_studio.services.results import ResponseSpectrumResults
 from opensees_studio.views.plot_style import add_legend, axis_label, readable_plot
 from opensees_studio.views.theme import set_text_tone, tone_span
@@ -122,7 +123,9 @@ class ResponseSpectrumView(QWidget):
 
         total_mass_ratio = sum(m.mass_ratio for m in results.modes)
         damping = (
-            f" (damping {results.damping_ratio:g})" if results.damping_ratio is not None else ""
+            f" (damping {format_number(results.damping_ratio)})"
+            if results.damping_ratio is not None
+            else ""
         )
         text = (
             f"Case '{results.case_name}' — "
@@ -139,12 +142,12 @@ class ResponseSpectrumView(QWidget):
         for row, m in enumerate(results.modes):
             cells = [
                 str(m.mode_number),
-                f"{m.period:.4g}",
-                f"{m.frequency:.4g}",
+                f"{format_number(m.period)}",
+                f"{format_number(m.frequency)}",
                 f"{m.participation_factor:+.4g}",
-                f"{m.effective_mass:.4g}",
+                f"{format_number(m.effective_mass)}",
                 f"{m.mass_ratio * 100:.2f}",
-                f"{m.sa_at_period * self._converter.length:.4g}",
+                f"{format_number(m.sa_at_period * self._converter.length)}",
             ]
             for col, txt in enumerate(cells):
                 item = QTableWidgetItem(txt)

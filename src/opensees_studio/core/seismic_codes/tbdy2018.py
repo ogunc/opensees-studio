@@ -13,6 +13,7 @@ from typing import ClassVar
 
 import numpy as np
 
+from opensees_studio.core.number_format import format_number
 from opensees_studio.core.response_spectrum import four_branch_spectrum
 from opensees_studio.core.seismic_codes.base import (
     BaseShear,
@@ -63,14 +64,14 @@ class Tbdy2018(SeismicCode):
         sar, ra = tbdy_sar(p)
         shear = sar * total
         minimum = 0.04 * p.importance * p.sds * total
-        why = f"SaR(T) = {sar:.4g} g with Ra(T) = {ra:.4g}"
+        why = f"SaR(T) = {format_number(sar)} g with Ra(T) = {format_number(ra)}"
         if shear < minimum:
             shear, why = minimum, "the minimum 0.04 I SDS (Eq. 4.19)"
         top = 0.0075 * len(weights) * shear
         share = np.array([w * h for w, h in zip(weights, heights, strict=True)])
         forces = (shear - top) * share / share.sum()
         forces[-1] += top
-        note = f"Vt by {why}; ΔFN = {top:.4g} at the top storey (Eq. 4.20)."
+        note = f"Vt by {why}; ΔFN = {format_number(top)} at the top storey (Eq. 4.20)."
         return BaseShear(shear, forces, shear / total, note)
 
 

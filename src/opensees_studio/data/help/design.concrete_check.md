@@ -33,6 +33,8 @@ combination or every static case).
 
 Not checked: slenderness (6.6.4: run P-Delta or a buckling analysis), crack
 control, development and splices, and the seismic detailing of special moment
-frames. **Show ratios on model** paints the members by their governing ratio.
+frames. **Show ratios on model** paints the members by their governing ratio;
+right-click a member there to preview, print or export its design calculation
+(see Display Steel Ratios on Model).
 Verified on a simply supported beam (flexure and shear by hand, Verification
 Manual D-12) and the balanced point of a column (unit tests).

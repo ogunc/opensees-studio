@@ -13,6 +13,8 @@ from pathlib import Path
 import numpy as np
 import pytest
 
+from opensees_studio.core.number_format import format_number
+
 pytest.importorskip("PySide6")
 pytest.importorskip("pyqtgraph")
 
@@ -196,5 +198,5 @@ def test_response_spectrum_converts_sa_and_labels_the_axis(qtbot) -> None:  # ty
     np.testing.assert_allclose(control, np.array([0.4, 0.5, 0.2]) / IN_M)
     # The marker sits on the converted Sa, and the table cell follows it.
     values = [view._table.item(0, col).text() for col in range(view._table.columnCount())]
-    assert values[-1] == f"{0.5 / IN_M:.4g}"
+    assert values[-1] == format_number(0.5 / IN_M)
     assert view._table.horizontalHeaderItem(6).text() == "Sa(T) [in/s²]"

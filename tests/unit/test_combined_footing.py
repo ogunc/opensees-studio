@@ -70,7 +70,7 @@ def test_beam_statics_by_hand() -> None:
     assert d.moment[1] == pytest.approx(w * 3000.0**2 / 2.0 - 1.0e6 * 2000.0, rel=1e-3)
     assert d.shear[1] == pytest.approx(0.0, abs=1e3)
     result = check_combined_footing(f, [], [_load()])
-    assert "Mu+ = 106.7" in _check("Flexure, bottom (X bars)", result).value
+    assert "Mu+ = 106.667" in _check("Flexure, bottom (X bars)", result).value
     assert "Mu- = 500" in _check("Flexure, top (X bars)", result).value
 
 

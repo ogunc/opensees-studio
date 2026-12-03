@@ -112,11 +112,13 @@ def test_in_3d_a_member_braces_only_along_its_own_direction() -> None:
         Node(id=3, coords=(0.0, 0.0, 288.0)),
         Node(id=4, coords=(240.0, 0.0, 144.0), restraint=FIX),
     ]
+    # The beam bends about its major axis vertically (Iy > Iz: local z is up).
+    beam = ElasticSection(id=2, E=29000.0, A=10.0, Iz=100.0, Iy=500.0, G=11200.0, J=2.0)
     project = Project(
         ndm=3,
         ndf=6,
         nodes=nodes,
-        sections=[_section(1), _section(2)],
+        sections=[_section(1), beam],
         elements=[_frame(1, 1, 2), _frame(2, 2, 3), _frame(3, 2, 4, section=2)],
     )
     from opensees_studio.core.geometry.local_axes import frame_local_axes
@@ -188,3 +190,48 @@ def test_a_role_set_by_hand_wins_over_the_direction() -> None:
     project = Project(ndm=3, ndf=6, nodes=nodes, sections=[_section()], elements=[_frame(1, 1, 2)])
     assert design_members(project)[0].role == "brace"
     assert design_members(project, {1: "beam"})[0].role == "beam"
+
+
+def _grillage(girder_inertia: float, released: bool = False) -> Project:
+    """A beam along X over three girders along Y; only the end girders sit on supports.
+
+    The beam (3 × 240 long, local z up) continues over the girders at x = 240
+    and 480, which span 300 between two fixed joints each.
+    """
+    from opensees_studio.core.geometry.frame_options import EndRelease, FrameReleases
+
+    beam = ElasticSection(id=1, E=29000.0, A=10.0, Iz=50.0, Iy=500.0, G=11200.0, J=2.0)
+    girder = ElasticSection(
+        id=2, E=29000.0, A=20.0, Iz=girder_inertia / 10, Iy=girder_inertia, G=11200.0, J=4.0
+    )
+    nodes = [Node(id=k + 1, coords=(240.0 * k, 0.0, 0.0)) for k in range(4)]
+    nodes[0] = nodes[0].model_copy(update={"restraint": FIX})
+    nodes[3] = nodes[3].model_copy(update={"restraint": FIX})
+    elements = [_frame(k + 1, k + 1, k + 2) for k in range(3)]
+    pinned = FrameReleases(j=EndRelease(released=("M2", "M3"))) if released else None
+    for n, x in ((2, 240.0), (3, 480.0)):
+        for side, y in ((0, -150.0), (1, 150.0)):
+            far = 10 + 2 * n + side
+            nodes.append(Node(id=far, coords=(x, y, 0.0), restraint=FIX))
+            extra = {"releases": pinned} if pinned else {}
+            elements.append(ElasticBeamColumn(id=far, nodes=(far, n), section_id=2, **extra))
+    return Project(ndm=3, ndf=6, nodes=nodes, sections=[beam, girder], elements=elements)
+
+
+def test_a_stiffer_girder_holds_up_the_beam_that_continues_over_it() -> None:
+    """Vertically (local z) the beam is held at each girder; sideways too, by its axis."""
+    beam = members_by_element(design_members(_grillage(2000.0)))[1]
+    assert beam.element_ids == (1, 2, 3)
+    assert beam.unbraced_length(2, "z") == pytest.approx(240.0)
+    assert beam.unbraced_length(2, "y") == pytest.approx(240.0)
+
+
+def test_a_weaker_or_pinned_girder_does_not_hold_the_beam_up() -> None:
+    """The stiffer one holds the other; a pin at the joint holds nothing by bending."""
+    weak = members_by_element(design_members(_grillage(5.0)))[1]
+    assert weak.unbraced_length(2, "z") == pytest.approx(720.0)
+    pinned = members_by_element(design_members(_grillage(2000.0, released=True)))[1]
+    assert pinned.unbraced_length(2, "z") == pytest.approx(720.0)
+    # And the beam never holds the girder up: it is the weaker of the two.
+    girder = members_by_element(design_members(_grillage(2000.0)))[14]
+    assert girder.unbraced_length(14, "z") == pytest.approx(girder.length)

@@ -65,6 +65,8 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, PositiveFloat, PositiveInt
 
+from opensees_studio.core.number_format import format_number
+
 PHI_BEARING = 0.65
 PHI_PLATE = 0.90
 
@@ -241,7 +243,7 @@ def check_base_plate(
                 "Plate thickness (bearing)",
                 required / plate.tp,
                 "DG1 3.1.2",
-                f"tp,req = {required:.4g}",
+                f"tp,req = {format_number(required)}",
             )
         )
         out.bearing_length = plate.n_length
@@ -283,7 +285,10 @@ def check_base_plate(
                 required = max(required, t_tension)
         out.checks.append(
             PlateCheck(
-                "Plate thickness", required / plate.tp, "DG1 3.3", f"tp,req = {required:.4g}"
+                "Plate thickness",
+                required / plate.tp,
+                "DG1 3.3",
+                f"tp,req = {format_number(required)}",
             )
         )
     _anchor_checks(plate, out, tension, vu, max(pu, 0.0))
@@ -355,7 +360,7 @@ def _uplift(
                     "Plate thickness (bearing side)",
                     required / plate.tp,
                     "DG1 3.3",
-                    f"tp,req = {required:.4g}",
+                    f"tp,req = {format_number(required)}",
                 )
             )
     out.row_tension = (t_near, t_far) if sign > 0 else (t_far, t_near)
@@ -368,7 +373,7 @@ def _uplift(
                 "Plate thickness (tension side)",
                 required / plate.tp,
                 "DG1 3.3.2 (tension side)",
-                f"tp,req = {required:.4g}",
+                f"tp,req = {format_number(required)}",
             )
         )
     return t_near

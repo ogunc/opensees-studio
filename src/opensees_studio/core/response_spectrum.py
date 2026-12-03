@@ -35,6 +35,8 @@ from typing import NamedTuple
 
 import numpy as np
 
+from opensees_studio.core.number_format import format_number
+
 #: Default damping ratio for response spectra.
 DEFAULT_DAMPING = 0.05
 
@@ -81,7 +83,7 @@ def four_branch_spectrum(
         raise ValueError(f"SDS and SD1 must be positive, got SDS={sds}, SD1={sd1}.")
     t0, ts = 0.2 * sd1 / sds, sd1 / sds
     if tl <= ts:
-        raise ValueError(f"TL={tl} must exceed Ts={ts:.4g} s.")
+        raise ValueError(f"TL={tl} must exceed Ts={format_number(ts)} s.")
     t = np.atleast_1d(np.asarray(periods, dtype=float))
     if np.any(t < 0.0):
         raise ValueError("periods must be >= 0.")

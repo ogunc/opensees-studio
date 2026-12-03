@@ -54,6 +54,7 @@ from opensees_studio.core.design.settings import DesignSettings
 from opensees_studio.core.design.steel_grades import grade_stresses
 from opensees_studio.core.geometry.elements import FRAME_ELEMENT_CLASSES
 from opensees_studio.core.geometry.local_axes import frame_local_axes
+from opensees_studio.core.number_format import format_number
 from opensees_studio.core.units import (
     UnitSystem,
     force_scale,
@@ -373,7 +374,7 @@ def check_bases(
                 f"{REQUIRES_VERIFICATION}: {len(result.unverified)} alternative(s) the check "
                 "cannot cover (see the notes), e.g. "
                 + "; ".join(
-                    f"{label} (Pu = {pu:.4g}, Mu = {mu:.4g})"
+                    f"{label} (Pu = {format_number(pu)}, Mu = {format_number(mu)})"
                     for label, (pu, mu, _vu) in result.unverified[:3]
                 )
                 + (" …" if len(result.unverified) > 3 else "")
@@ -381,7 +382,7 @@ def check_bases(
             )
         if base.support != "pinned" and result.minor_moment > 0.0:
             result.notes.append(
-                f"Moment about the column's minor axis up to {result.minor_moment:.4g} is not "
+                f"Moment about the column's minor axis up to {format_number(result.minor_moment)} is not "
                 "combined with the major one (DG1 has no biaxial method): check it apart."
             )
     return out

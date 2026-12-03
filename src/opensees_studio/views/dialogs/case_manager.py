@@ -164,7 +164,7 @@ class AnalysisCaseManagerDialog(FittedDialog):
             self._list.addItem(item)
         self._list.blockSignals(False)
         if selected_id is not None:
-            self._select_by_id(selected_id)
+            self.select_by_id(selected_id)
         if self._list.currentRow() < 0 and self._list.count():
             self._list.setCurrentRow(0)
         if self._list.count() == 0:
@@ -302,15 +302,16 @@ class AnalysisCaseManagerDialog(FittedDialog):
         if errors:
             self._draft_case = new_case
             self._refresh_list()
-            self._select_by_id(new_id)
+            self.select_by_id(new_id)
             self._message.show_message("New case not yet committed: " + "\n".join(errors), "error")
             return
         self._vm.apply_command(AddAnalysisCasesCommand(self._vm, [new_case]))
         # _refresh_list ran via modelMutated and restored the previous row.
         # Override that and select the freshly-added one.
-        self._select_by_id(new_id)
+        self.select_by_id(new_id)
 
-    def _select_by_id(self, target_id: int) -> None:
+    def select_by_id(self, target_id: int) -> None:
+        """Show the row of ``target_id`` (the Model Explorer opens the dialog on it)."""
         for i in range(self._list.count()):
             if self._list.item(i).data(Qt.ItemDataRole.UserRole) == target_id:
                 self._list.setCurrentRow(i)

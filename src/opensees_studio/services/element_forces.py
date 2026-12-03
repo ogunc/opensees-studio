@@ -496,13 +496,33 @@ def internal_force_stations(
     ``value_j`` the diagram value at end j, which pins the last station. The
     loads are given along the joint-to-joint length, as everywhere else.
     """
-    if component is ForceComponent.N or not (segments or points):
+    if component is ForceComponent.N:
+        return None
+    sums = _station_load_sums(segments, points, layout)
+    if sums is None:
+        return None
+    return _stations_from_sums(component, np.asarray(end_i, dtype=float), value_j, sums)
+
+
+_StationSums = tuple[list[float], list[float], list[tuple[np.ndarray, np.ndarray]]]
+"""``(s, x, (F, M1))`` of every station of a loaded member: what every component shares."""
+
+
+def _station_load_sums(
+    segments: Sequence[_Segment],
+    points: Sequence[_Point],
+    layout: Any,
+) -> _StationSums | None:
+    """The stations of a member under span loads and the load sums before each, None unloaded.
+
+    They do not depend on the component, so the diagrams of one member share them.
+    """
+    if not (segments or points):
         return None
     clear = layout.clear_length
     split = split_member_loads(layout, segments, points)
     if not split.pieces and not split.points:
         return None
-    ends = np.asarray(end_i, dtype=float)
     abscissae = {k / _STATION_INTERVALS for k in range(_STATION_INTERVALS + 1)}
     jumps = {pt.x for pt in split.points if 0.0 < pt.x < 1.0}
     for piece in split.pieces:
@@ -510,14 +530,26 @@ def internal_force_stations(
     abscissae.update(jumps)
     ordered = sorted(a for a in abscissae if 0.0 <= a <= 1.0)
     s: list[float] = []
-    values: list[float] = []
+    xs: list[float] = []
+    sums: list[tuple[np.ndarray, np.ndarray]] = []
     for a in ordered:
         sides = (False, True) if any(abs(a - j) < _EPS for j in jumps) else (True,)
         for inclusive in sides:
             x = a * clear
-            loads = _load_sums(split.pieces, split.points, clear, x, inclusive)
             s.append(a)
-            values.append(_station_value(component, ends, loads, x))
+            xs.append(x)
+            sums.append(_load_sums(split.pieces, split.points, clear, x, inclusive))
+    return s, xs, sums
+
+
+def _stations_from_sums(
+    component: ForceComponent,
+    ends: np.ndarray,
+    value_j: float,
+    sums: _StationSums,
+) -> tuple[np.ndarray, np.ndarray]:
+    s, xs, loads = sums
+    values = [_station_value(component, ends, load, x) for x, load in zip(xs, loads, strict=True)]
     values[0] = _station_value(component, ends, (np.zeros(3), np.zeros(3)), 0.0)
     values[-1] = value_j
     return np.asarray(s, dtype=float), np.asarray(values, dtype=float)
@@ -581,11 +613,35 @@ def extract_diagram_data(
     - Don't expose the requested component in their force vector
       (e.g. asking for V3 on a 2D element with only 6 components).
     """
-    ids: list[int] = []
-    vi: list[float] = []
-    vj: list[float] = []
-    ends: dict[int, tuple[np.ndarray, np.ndarray]] = {}
-    station_data: dict[int, tuple[np.ndarray, np.ndarray]] = {}
+    return extract_diagram_set(project, results, (component,), step=step, stations=stations)[
+        component
+    ]
+
+
+def extract_diagram_set(
+    project: Project,
+    results: SpanResults,
+    components: Sequence[ForceComponent],
+    *,
+    step: int = -1,
+    stations: bool = False,
+) -> dict[ForceComponent, DiagramData]:
+    """:func:`extract_diagram_data` of several components, sharing each member's work.
+
+    The layout of a member, the loads it carries and the load sums at its
+    stations are the same for every component, so a caller that needs every
+    diagram of a case (the design check) reads them once instead of once per
+    component.
+    """
+    ids: dict[ForceComponent, list[int]] = {c: [] for c in components}
+    vi: dict[ForceComponent, list[float]] = {c: [] for c in components}
+    vj: dict[ForceComponent, list[float]] = {c: [] for c in components}
+    ends: dict[ForceComponent, dict[int, tuple[np.ndarray, np.ndarray]]] = {
+        c: {} for c in components
+    }
+    station_data: dict[ForceComponent, dict[int, tuple[np.ndarray, np.ndarray]]] = {
+        c: {} for c in components
+    }
     member_loads = case_member_loads(project, results, step) if stations else {}
     rows = _force_rows(results, step)
 
@@ -612,52 +668,61 @@ def extract_diagram_data(
             idx_map = _INDEX_TRUSS_3D if n_components >= 6 else _INDEX_TRUSS_2D
         else:
             idx_map = _INDEX_3D if n_components >= 12 else _INDEX_2D
-        idx_i = idx_map.get((component, "i"))
-        idx_j = idx_map.get((component, "j"))
-        if idx_i is None or idx_j is None or idx_j >= n_components:
-            continue
-        ids.append(el.id)
-        if isinstance(el, FrameMember):
-            try:
-                layout = member_layout(project, el)
-            except ValueError:
-                layout = None
-            if layout is not None and (layout.has_offset("i") or layout.has_offset("j")):
-                ends[el.id] = (layout.face_i, layout.face_j)
-            loads = member_loads.get(el.id)
-            if layout is not None and loads is not None:
-                end_i = _local_end_i(row, n_components)
-                found = internal_force_stations(
-                    component, end_i, -float(row[idx_j]), loads[0], loads[1], layout
-                )
-                if found is not None:
-                    station_data[el.id] = found
-        # OpenSees localForce returns dual-sign end forces: at end-j the
-        # "internal" force is reported with the sign that points opposite
-        # to end-i (equilibrium convention). For drawing continuous
-        # shear/moment/axial diagrams we need a single sign convention
-        # along the element — so flip end-j's sign. This is the same
-        # transformation every FE post-processor does.
-        raw_i = float(row[idx_i])
-        raw_j = float(row[idx_j])
-        vi.append(raw_i)
-        vj.append(-raw_j)
+        # What every component of a frame member shares, worked out on first need.
+        prepared = False
+        layout: Any = None
+        sums: _StationSums | None = None
+        end_i: np.ndarray | None = None
+        for component in components:
+            idx_i = idx_map.get((component, "i"))
+            idx_j = idx_map.get((component, "j"))
+            if idx_i is None or idx_j is None or idx_j >= n_components:
+                continue
+            ids[component].append(el.id)
+            if isinstance(el, FrameMember):
+                if not prepared:
+                    prepared = True
+                    try:
+                        layout = member_layout(project, el)
+                    except ValueError:
+                        layout = None
+                    loads = member_loads.get(el.id)
+                    if layout is not None and loads is not None:
+                        sums = _station_load_sums(loads[0], loads[1], layout)
+                        end_i = np.asarray(_local_end_i(row, n_components), dtype=float)
+                if layout is not None and (layout.has_offset("i") or layout.has_offset("j")):
+                    ends[component][el.id] = (layout.face_i, layout.face_j)
+                if sums is not None and end_i is not None and component is not ForceComponent.N:
+                    station_data[component][el.id] = _stations_from_sums(
+                        component, end_i, -float(row[idx_j]), sums
+                    )
+            # OpenSees localForce returns dual-sign end forces: at end-j the
+            # "internal" force is reported with the sign that points opposite
+            # to end-i (equilibrium convention). For drawing continuous
+            # shear/moment/axial diagrams we need a single sign convention
+            # along the element — so flip end-j's sign. This is the same
+            # transformation every FE post-processor does.
+            vi[component].append(float(row[idx_i]))
+            vj[component].append(-float(row[idx_j]))
 
-    ids_arr = np.asarray(ids, dtype=int)
-    vi_arr = np.asarray(vi, dtype=float)
-    vj_arr = np.asarray(vj, dtype=float)
-    abs_max = float(np.max(np.abs(np.concatenate([vi_arr, vj_arr])))) if ids else 0.0
-    for _, values in station_data.values():
-        abs_max = max(abs_max, float(np.max(np.abs(values))))
-    return DiagramData(
-        component=component,
-        element_ids=ids_arr,
-        values_i=vi_arr,
-        values_j=vj_arr,
-        abs_max=abs_max,
-        ends=ends,
-        stations=station_data,
-    )
+    out: dict[ForceComponent, DiagramData] = {}
+    for component in components:
+        ids_arr = np.asarray(ids[component], dtype=int)
+        vi_arr = np.asarray(vi[component], dtype=float)
+        vj_arr = np.asarray(vj[component], dtype=float)
+        abs_max = float(np.max(np.abs(np.concatenate([vi_arr, vj_arr])))) if ids[component] else 0.0
+        for _, values in station_data[component].values():
+            abs_max = max(abs_max, float(np.max(np.abs(values))))
+        out[component] = DiagramData(
+            component=component,
+            element_ids=ids_arr,
+            values_i=vi_arr,
+            values_j=vj_arr,
+            abs_max=abs_max,
+            ends=ends[component],
+            stations=station_data[component],
+        )
+    return out
 
 
 def element_force_curve(

@@ -37,7 +37,32 @@ FILE_ACTIONS: tuple[ActionSpec, ...] = (
     ActionSpec(
         "file.calc_memory", "Calculation &Memory…", "exports.calc_memory", needs=Needs.PROJECT
     ),
+    ActionSpec(
+        "file.report_settings",
+        "Report &Settings…",
+        "exports.report_settings",
+        needs=Needs.PROJECT,
+        tooltip=(
+            "Language, units, sections and their order, views, cover, header, footer "
+            "and numbering of the report."
+        ),
+    ),
+    ActionSpec(
+        "file.preview_report",
+        "&Preview Report…",
+        "exports.preview_report",
+        needs=Needs.PROJECT,
+        tooltip="The report as it would export now, with the saved settings.",
+    ),
     # Enabled only with a solver (Options → Solver): the window sets it.
     ActionSpec("file.run_batch", "Run &Batch…", "files.run_batch", needs=None),
     ActionSpec("file.quit", "&Quit", "_on_quit", shortcut="std:Quit"),
+)
+
+#: The Report menu (and the Report tab of the ribbon), in order.
+REPORT_MENU = (
+    "file.report_settings",
+    "file.preview_report",
+    "file.export_report",
+    "file.calc_memory",
 )

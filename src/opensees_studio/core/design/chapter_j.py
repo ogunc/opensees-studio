@@ -38,6 +38,7 @@ from typing import Literal
 
 from opensees_studio.core.design.aisc360 import Method, Strength
 from opensees_studio.core.design.calc import CalcStep
+from opensees_studio.core.number_format import format_number
 
 #: AISC 360 J2.4: fillet-weld throat and factors.
 FILLET_THROAT = math.sqrt(0.5)
@@ -154,10 +155,10 @@ def fillet_weld_strength(
             CalcStep(
                 "Effective area",
                 "Awe = throat x l x sides",
-                f"{throat:.6g} x {length:g} x {sides:g}",
+                f"{format_number(throat)} x {length:g} x {sides:g}",
                 area,
             ),
-            CalcStep("Nominal strength", "0.60 Fexx Awe", f"{nominal:.6g}", nominal),
+            CalcStep("Nominal strength", "0.60 Fexx Awe", f"{format_number(nominal)}", nominal),
         ),
         notes,
     )
@@ -184,7 +185,7 @@ def bolt_shear_strength(
             filler_thickness, threshold=filler_threshold, slope=filler_slope
         )
         nominal *= factor
-        notes = (f"J5.2: filler factor {factor:.3g} on the bolt shear strength.",)
+        notes = (f"J5.2: filler factor {format_number(factor)} on the bolt shear strength.",)
     available = _available(nominal, BOLT_PHI, BOLT_OMEGA, method)
     return _strength(
         nominal,
@@ -195,7 +196,7 @@ def bolt_shear_strength(
             CalcStep(
                 "Nominal strength",
                 "n Fnv Ab",
-                f"{count} x {fnv:g} x {area:.6g}",
+                f"{count} x {fnv:g} x {format_number(area)}",
                 nominal,
             ),
         ),
@@ -225,7 +226,7 @@ def bolt_tension_strength(
             CalcStep(
                 "Nominal strength",
                 "n Fnt Ab",
-                f"{count} x {fnt:g} x {area:.6g}",
+                f"{count} x {fnt:g} x {format_number(area)}",
                 nominal,
             ),
         ),
@@ -274,13 +275,13 @@ def bolt_bearing_strength(
             CalcStep(
                 "Tearout",
                 f"{tearout_factor:g} lc t Fu",
-                f"{tearout_factor:g} x {clear:.6g} x {thickness:g} x {fu:g}",
+                f"{tearout_factor:g} x {format_number(clear)} x {thickness:g} x {fu:g}",
                 tearout,
             ),
             CalcStep(
                 "Nominal strength",
                 "n min(bearing, tearout)",
-                f"{count} x {min(bearing, tearout):.6g}",
+                f"{count} x {format_number(min(bearing, tearout))}",
                 nominal,
             ),
         ),
@@ -331,7 +332,7 @@ def plate_shear_yielding(*, fy: float, agv: float, method: Method = "LRFD") -> S
         "J4-3 shear yielding",
         (
             CalcStep("Gross shear area", "Agv", f"{agv:g}", agv),
-            CalcStep("Nominal strength", "0.60 Fy Agv", f"{nominal:.6g}", nominal),
+            CalcStep("Nominal strength", "0.60 Fy Agv", f"{format_number(nominal)}", nominal),
         ),
     )
 
@@ -348,7 +349,7 @@ def plate_shear_rupture(*, fu: float, anv: float, method: Method = "LRFD") -> St
         "J4-4 shear rupture",
         (
             CalcStep("Net shear area", "Anv", f"{anv:g}", anv),
-            CalcStep("Nominal strength", "0.60 Fu Anv", f"{nominal:.6g}", nominal),
+            CalcStep("Nominal strength", "0.60 Fu Anv", f"{format_number(nominal)}", nominal),
         ),
     )
 
@@ -391,7 +392,7 @@ def block_shear_strength(
             CalcStep(
                 "Nominal strength",
                 "min(rupture, yield)",
-                f"{nominal:.6g}",
+                f"{format_number(nominal)}",
                 nominal,
             ),
         ),
@@ -410,7 +411,7 @@ def bearing_strength(*, fy: float, apb: float, method: Method = "LRFD") -> Stren
         "J7-1 bearing",
         (
             CalcStep("Projected bearing area", "Apb", f"{apb:g}", apb),
-            CalcStep("Nominal strength", "1.8 Fy Apb", f"{nominal:.6g}", nominal),
+            CalcStep("Nominal strength", "1.8 Fy Apb", f"{format_number(nominal)}", nominal),
         ),
     )
 
@@ -431,7 +432,7 @@ def concrete_bearing_strength(
         equation = "J8-1 concrete bearing (full area)"
         steps = (
             CalcStep("Loaded area", "A1", f"{a1:g}", a1),
-            CalcStep("Nominal strength", "0.85 f'c A1", f"{nominal:.6g}", nominal),
+            CalcStep("Nominal strength", "0.85 f'c A1", f"{format_number(nominal)}", nominal),
         )
     else:
         ratio = math.sqrt(a2 / a1)
@@ -440,11 +441,11 @@ def concrete_bearing_strength(
         steps = (
             CalcStep("Loaded area", "A1", f"{a1:g}", a1),
             CalcStep("Support area", "A2", f"{a2:g}", a2),
-            CalcStep("Area ratio", "sqrt(A2/A1)", f"{ratio:.6g}", ratio),
+            CalcStep("Area ratio", "sqrt(A2/A1)", f"{format_number(ratio)}", ratio),
             CalcStep(
                 "Nominal strength",
                 "min(0.85 f'c A1 sqrt(A2/A1), 1.7 f'c A1)",
-                f"{nominal:.6g}",
+                f"{format_number(nominal)}",
                 nominal,
             ),
         )
@@ -503,7 +504,7 @@ def flange_local_bending(
         "J10-1 flange local bending",
         (
             CalcStep("Loaded flange thickness", "tf", f"{tf:g}", tf),
-            CalcStep("Nominal strength", "6.25 Fyf tf^2", f"{nominal:.6g}", nominal),
+            CalcStep("Nominal strength", "6.25 Fyf tf^2", f"{format_number(nominal)}", nominal),
         ),
         notes,
     )
@@ -538,7 +539,7 @@ def web_local_yielding(
             CalcStep(
                 "Nominal strength",
                 "Fyw tw (5k + lb) or Fyw tw (2.5k + lb)",
-                f"{nominal:.6g}",
+                f"{format_number(nominal)}",
                 nominal,
             ),
         ),
@@ -578,12 +579,12 @@ def web_local_crippling(
         available,
         equation,
         (
-            CalcStep("lb / d", "lb / d", f"{ratio:.6g}", ratio),
-            CalcStep("tw / tf", "tw / tf", f"{thickness:.6g}", thickness),
+            CalcStep("lb / d", "lb / d", f"{format_number(ratio)}", ratio),
+            CalcStep("tw / tf", "tw / tf", f"{format_number(thickness)}", thickness),
             CalcStep(
                 "Nominal strength",
                 "0.80 or 0.40 tw^2 [..] sqrt(E Fyw tf/tw) Qf",
-                f"{nominal:.6g}",
+                f"{format_number(nominal)}",
                 nominal,
             ),
         ),
@@ -626,7 +627,7 @@ def web_sidesway_buckling(
             "J10-6/7 not applicable",
             (),
             (
-                f"J10.4: (h/tw)/(Lb/bf) = {ratio:.6g} exceeds {limit:g}; "
+                f"J10.4: (h/tw)/(Lb/bf) = {format_number(ratio)} exceeds {limit:g}; "
                 "the sidesway buckling limit state does not apply.",
             ),
         )
@@ -638,12 +639,12 @@ def web_sidesway_buckling(
         available,
         "J10-6 web sidesway buckling" if restrained else "J10-7 web sidesway buckling",
         (
-            CalcStep("(h/tw)/(Lb/bf)", "(h/tw)/(Lb/bf)", f"{ratio:.6g}", ratio),
+            CalcStep("(h/tw)/(Lb/bf)", "(h/tw)/(Lb/bf)", f"{format_number(ratio)}", ratio),
             CalcStep("Cr", "960,000 or 480,000 ksi", f"{cr:g}", cr),
             CalcStep(
                 "Nominal strength",
                 "Cr tw^3 tf/h^2 [1 + 0.4 ((h/tw)/(Lb/bf))^3]",
-                f"{nominal:.6g}",
+                f"{format_number(nominal)}",
                 nominal,
             ),
         ),
@@ -674,6 +675,10 @@ def web_compression_buckling(
         nominal,
         available,
         "J10-8 web compression buckling",
-        (CalcStep("Nominal strength", "24 tw^3 sqrt(E Fyw)/h Qf", f"{nominal:.6g}", nominal),),
+        (
+            CalcStep(
+                "Nominal strength", "24 tw^3 sqrt(E Fyw)/h Qf", f"{format_number(nominal)}", nominal
+            ),
+        ),
         notes,
     )

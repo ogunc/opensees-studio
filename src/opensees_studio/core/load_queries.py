@@ -24,6 +24,7 @@ from opensees_studio.core.loads import (
     TrapezoidalElementLoad,
     UniformElementLoad,
 )
+from opensees_studio.core.number_format import format_number
 
 
 @dataclass(frozen=True)
@@ -41,7 +42,7 @@ class LoadRow:
 
 
 def _fmt(value: float) -> str:
-    return f"{value:.4g}"
+    return f"{format_number(value)}"
 
 
 def _patterns(project: Any) -> list[PlainLoadPattern]:

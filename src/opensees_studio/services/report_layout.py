@@ -52,6 +52,39 @@ class ReportOptions:
     """"en" or "es" (:mod:`services.report_i18n`)."""
     excluded: frozenset[str] = field(default_factory=frozenset)
     """Keys (:attr:`ReportSection.key`) of the chapters and subsections left out."""
+    order: tuple[str, ...] = ()
+    """Keys in the order the user put them; a key not listed keeps its place after the
+    listed one that precedes it in the report (so a new chapter is never lost)."""
+    title: str = ""
+    """The cover's title; empty takes the project's name."""
+    subtitle: str = ""
+    """The line under the cover's title; empty is "Calculation report"."""
+    header_left: str = ""
+    """Running header, left; empty is the project's name. Takes ``{project}``,
+    ``{company}``, ``{author}``, ``{date}`` and ``{program}``."""
+    header_right: str = ""
+    """Running header, right; empty is the company and the author."""
+    footer_left: str = ""
+    """Running footer, left; empty is the program and the date."""
+    page_format: str = ""
+    """The page number in the footer: ``{page}`` and ``{pages}``; empty is "Page {page} of {pages}"."""
+    units: str = ""
+    """The unit system of the results tables (a ``UnitSystem`` value); empty is the
+    project's display units."""
+    views: tuple[str, ...] = ()
+    """The drawings of the Views chapter, of :data:`VIEWS` (none: no chapter)."""
+
+
+VIEWS: dict[str, str] = {
+    "isometric": "Isometric view",
+    "plan": "Plan view (X-Y)",
+    "front": "Front elevation (X-Z)",
+    "side": "Side elevation (Y-Z)",
+}
+"""The drawings the report can carry, by key, with their English heading."""
+
+PAGE_FORMATS: tuple[str, ...] = ("Page {page} of {pages}", "{page} / {pages}", "{page}")
+"""The page-number formats the report settings offer."""
 
 
 @dataclass(frozen=True)
@@ -148,6 +181,54 @@ def report_outline(body: str) -> list[ReportSection]:
     ]
 
 
+def _rank(keys: list[str], order: tuple[str, ...]) -> list[float]:
+    """Sort keys for ``keys``: their place in ``order``, or just after the one before them."""
+    position = {key: i for i, key in enumerate(order)}
+    ranks: list[float] = []
+    last = -1.0
+    for n, key in enumerate(keys):
+        if key in position:
+            last = float(position[key])
+            ranks.append(last)
+        else:
+            ranks.append(last + (n + 1) * 1e-6)
+    return ranks
+
+
+def ordered(chunks: list[_Chunk], order: tuple[str, ...]) -> list[_Chunk]:
+    """The chapters in ``order``, each with its subsections in ``order`` (stable)."""
+    if not order:
+        return list(chunks)
+    chapters: list[tuple[_Chunk | None, list[_Chunk]]] = []
+    for c in chunks:
+        if c.level == 2 or not chapters:
+            chapters.append((c if c.level == 2 else None, [] if c.level == 2 else [c]))
+        else:
+            chapters[-1][1].append(c)
+    heads = [head.key if head is not None else "" for head, _subs in chapters]
+    out: list[_Chunk] = []
+    for _rank_value, (head, subs) in sorted(
+        zip(_rank(heads, order), chapters, strict=True), key=lambda pair: pair[0]
+    ):
+        if head is not None:
+            out.append(head)
+        ranks = _rank([c.key for c in subs], order)
+        out += [c for _r, c in sorted(zip(ranks, subs, strict=True), key=lambda pair: pair[0])]
+    return out
+
+
+def ordered_outline(sections: list[ReportSection], order: tuple[str, ...]) -> list[ReportSection]:
+    """:func:`report_outline`'s sections in the user's ``order`` (the same rule as the report)."""
+    by_key = {s.key: s for s in sections}
+    chunks = [
+        _Chunk(
+            level=s.level, attrs="", inner="", title=s.title, key=s.key, parent=s.parent, content=""
+        )
+        for s in sections
+    ]
+    return [by_key[c.key] for c in ordered(chunks, order)]
+
+
 def page_placeholder(anchor: str) -> str:
     """The text a paged contents row carries until the PDF writer knows the page."""
     return f"@@{anchor}@@"
@@ -208,7 +289,7 @@ def compose_report(
     excluded = options.excluded
     kept = [
         c
-        for c in chunks
+        for c in ordered(chunks, options.order)
         if c.key not in excluded and (c.parent is None or c.parent not in excluded)
     ]
     rows: list[str] = []

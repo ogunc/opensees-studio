@@ -38,7 +38,8 @@ def test_form_populates_an_existing_material(qtbot) -> None:  # type: ignore[no-
     mat = Hardening(id=2, name="A36", E=29000.0, sigmaY=36.0, H_iso=10.0, H_kin=H_KIN, eta=0.25)
     form = form_for(mat)
     qtbot.addWidget(form)
-    assert form._h_kin.text() == "1526.3157894736842"
+    assert form._h_kin.text() == "1526.316"
+    assert form._h_kin.value() == H_KIN
     assert form.read() == mat
 
 
