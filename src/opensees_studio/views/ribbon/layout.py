@@ -2,9 +2,10 @@
 
 The tabs follow the order a model is built, SAP2000 style::
 
-    Home · Define · Draw · Select · Assign · Loads · Analyze · Results · Design · View · Help
+    Home · Define · Draw · Select · Assign · Loads · Analyze · Results · Design · View
 
-and Masonry last, the walls of a confined or reinforced masonry building.
+then Masonry, the walls of a confined or reinforced masonry building, and Help
+last (``tests/gui/test_menu_order.py``).
 
 An entry names its action by the ``MainWindow`` attribute (``"_act_run"``), so a
 renamed menu label never moves a button. ``"*"`` in front marks the group's
@@ -412,16 +413,6 @@ RIBBON_LAYOUT: tuple[tuple[str, str, tuple[tuple[str, tuple[str, ...]], ...]], .
         ),
     ),
     (
-        "help",
-        "Help",
-        (
-            (
-                "Help",
-                ("*_act_help_contents", "_act_shortcuts", "_act_performance", "_act_about"),
-            ),
-        ),
-    ),
-    (
         "masonry",
         "Masonry",
         (
@@ -431,6 +422,16 @@ RIBBON_LAYOUT: tuple[tuple[str, str, tuple[tuple[str, tuple[str, ...]], ...]], .
             ("Selection", ("_act_select_all_walls", "_act_clear_wall_selection")),
             ("Edit", ("_act_move_walls", "_act_replicate_walls", "_act_delete_walls")),
             ("Display", ("_act_vis_walls", "_act_vis_wall_labels")),
+        ),
+    ),
+    (
+        "help",
+        "Help",
+        (
+            (
+                "Help",
+                ("*_act_help_contents", "_act_shortcuts", "_act_performance", "_act_about"),
+            ),
         ),
     ),
 )
