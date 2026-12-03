@@ -31,6 +31,14 @@ draws, so the diagram of the maximum is the upper envelope of the case diagrams.
 The results table lists each end force as OpenSees reports it (localForce), with
 its maximum and minimum.
 
+# Which combination governs
+An envelope records, for every value, which of its terms gives the maximum and
+which the minimum. The Results panel shows it in the *from* columns of the
+reactions and element forces of an envelope (*Max from*, *Min from*), and the
+Reactions tab in the tool tip of each value. When a term is itself an envelope
+its own term is named, so an envelope of the generated envelopes still names the
+combination (*1.2D+1.6L*), not the inner envelope.
+
 # What a combination contains
 Only what every included case provides. A response spectrum case provides
 displacements, reactions, element forces and shell resultants: each is the SRSS

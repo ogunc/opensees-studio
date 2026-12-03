@@ -20,7 +20,7 @@ import numpy as np
 
 from opensees_studio.core import Project
 from opensees_studio.core.combinations import model_fingerprint
-from opensees_studio.core.reactions import ReactionRow, reaction_rows
+from opensees_studio.core.reactions import ReactionRow, envelope_reaction_rows, reaction_rows
 from opensees_studio.services import design_cache
 from opensees_studio.services.element_forces import (
     DiagramData,
@@ -181,8 +181,22 @@ class ResultsSession:
         )
 
     def reaction_rows(self, project: Project | None) -> list[ReactionRow]:
-        """The reactions of the case on screen, or none when there are no results."""
+        """The reactions of the case on screen, or none when there are no results.
+
+        A combination gives its own; an envelope two rows per node, its maximum
+        and its minimum, each value with the case or combination that gives it.
+        """
         results = self.latest
         if project is None or results is None:
             return []
+        if isinstance(results, CombinationResults):
+            if results.single_valued:
+                return reaction_rows(project, results.max.node_reaction)
+            return envelope_reaction_rows(
+                project,
+                results.max.node_reaction,
+                results.min.node_reaction,
+                results.governing.get("max", {}).get("node_reaction"),
+                results.governing.get("min", {}).get("node_reaction"),
+            )
         return reaction_rows(project, getattr(results, "node_reaction", None))

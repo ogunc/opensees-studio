@@ -9,6 +9,7 @@ from PySide6.QtCore import QObject
 from PySide6.QtGui import QAction
 from PySide6.QtWidgets import QComboBox, QInputDialog, QLabel, QMessageBox, QToolButton
 
+from opensees_studio.core.reactions import ReactionRow
 from opensees_studio.services.batch import StoredResults, stored_results
 from opensees_studio.services.combination import MissingCaseResultsError
 from opensees_studio.services.result_store import load_results
@@ -312,7 +313,7 @@ class ResultsViewController(QObject):
         rows = self._results.reaction_rows(self._vm.project)
         self.reactions_panel.set_rows(rows)
         overlay = self._action("display.show_reactions")
-        self._shell.canvas().set_reactions(rows, show=overlay.isChecked())
+        self._shell.canvas().set_reactions(_arrows(rows), show=overlay.isChecked())
         enabled = bool(rows)
         overlay.setEnabled(enabled)
         self._action("display.reactions_table").setEnabled(enabled)
@@ -324,7 +325,7 @@ class ResultsViewController(QObject):
     def show_reactions(self, checked: bool) -> None:
         """Display → Show Reactions: the arrows and values at the supports."""
         self._shell.canvas().set_reactions(
-            self._results.reaction_rows(self._vm.project), show=checked
+            _arrows(self._results.reaction_rows(self._vm.project)), show=checked
         )
 
     def reactions_dialog(self) -> None:
@@ -369,3 +370,8 @@ class ResultsViewController(QObject):
         self.refresh_case_combo()
         self._back_to_model()
         self.panel.show_results(None, self._vm.project)
+
+
+def _arrows(rows: list[ReactionRow]) -> list[ReactionRow]:
+    """The rows the viewport draws: an envelope's maximum only, one arrow per support."""
+    return [row for row in rows if row.bound != "Min"]

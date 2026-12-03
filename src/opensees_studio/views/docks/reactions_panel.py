@@ -24,8 +24,10 @@ from PySide6.QtWidgets import (
 from opensees_studio.core.number_format import format_number
 from opensees_studio.core.project import Project
 from opensees_studio.core.reactions import ReactionRow, reaction_rows
+from opensees_studio.views.i18n import tr
 
 HEADERS = ("Node", "Fx", "Fy", "Fz", "Mx", "My", "Mz")
+ENVELOPE_HEADERS = ("Node", "Bound", "Fx", "Fy", "Fz", "Mx", "My", "Mz")
 
 
 def _cell(value: float) -> QTableWidgetItem:
@@ -65,17 +67,43 @@ class ReactionsPanel(QWidget):
 
     def set_rows(self, rows: list[ReactionRow]) -> None:
         self._table.setRowCount(0)
+        envelope = any(row.bound for row in rows)
+        headers = ENVELOPE_HEADERS if envelope else HEADERS
+        self._table.setColumnCount(len(headers))
+        self._table.setHorizontalHeaderLabels([tr(header) for header in headers])
         if not rows:
             self._title.setText("<i>(no reactions in this case)</i>")
             return
-        self._title.setText(
-            f"{len(rows)} restrained node(s) · global units · final step of the case"
-        )
+        if envelope:
+            self._title.setText(
+                tr(
+                    "{n} restrained node(s) · global units · envelope maximum and minimum; "
+                    "hover a value to see the combination that gives it"
+                ).format(n=len({row.node_id for row in rows}))
+            )
+        else:
+            self._title.setText(
+                f"{len(rows)} restrained node(s) · global units · final step of the case"
+            )
         self._table.setRowCount(len(rows))
+        first = 2 if envelope else 1
         for index, row in enumerate(rows):
             self._table.setItem(index, 0, _cell(float(row.node_id)))
-            for column, value in enumerate((*row.forces, *row.moments), start=1):
-                self._table.setItem(index, column, _cell(float(value)))
+            if envelope:
+                bound = QTableWidgetItem(tr(row.bound))
+                bound.setFlags(bound.flags() & ~Qt.ItemFlag.ItemIsEditable)
+                self._table.setItem(index, 1, bound)
+            for column, value in enumerate((*row.forces, *row.moments)):
+                item = _cell(float(value))
+                name = row.governing[column] if column < len(row.governing) else ""
+                if name:
+                    item.setToolTip(tr("Given by {name}").format(name=name))
+                self._table.setItem(index, first + column, item)
+
+    def governing_at(self, row: int, column: int) -> str:
+        """The tool tip of a value cell (used by the tests)."""
+        item = self._table.item(row, column)
+        return item.toolTip() if item is not None else ""
 
     @property
     def rows(self) -> int:

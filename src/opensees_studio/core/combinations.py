@@ -348,6 +348,10 @@ class CombinedResponse:
     bounds: ResponseBounds
     missing_fields: list[str] = field(default_factory=list)
     """Fields some term does not provide, so the combination has none."""
+    governing_upper: dict[str, dict[int, np.ndarray]] = field(default_factory=dict)
+    """Envelope only: per field and id, the index of the term that gives each upper value."""
+    governing_lower: dict[str, dict[int, np.ndarray]] = field(default_factory=dict)
+    """Envelope only: the same for each lower value."""
 
 
 def _scaled(factor: float, upper: np.ndarray, lower: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
@@ -377,6 +381,8 @@ def combine(
     upper: dict[str, FieldValues] = {}
     lower: dict[str, FieldValues] = {}
     missing: list[str] = []
+    governing_upper: dict[str, dict[int, np.ndarray]] = {}
+    governing_lower: dict[str, dict[int, np.ndarray]] = {}
 
     for name in RESULT_FIELDS:
         if not all(name in b.upper for _, b in terms):
@@ -405,6 +411,9 @@ def combine(
                 up, down = hi.sum(axis=0), lo.sum(axis=0)
             elif combination_type == "Envelope":
                 up, down = hi.max(axis=0), lo.min(axis=0)
+                # The first term reaching the bound governs a tie.
+                governing_upper.setdefault(name, {})[key] = hi.argmax(axis=0)
+                governing_lower.setdefault(name, {})[key] = lo.argmin(axis=0)
             else:
                 magnitude = np.maximum(np.abs(hi), np.abs(lo))
                 if combination_type == "AbsoluteAdd":
@@ -420,6 +429,8 @@ def combine(
     return CombinedResponse(
         bounds=ResponseBounds(upper=upper, lower=upper if single else lower, single_valued=single),
         missing_fields=missing,
+        governing_upper=governing_upper,
+        governing_lower=governing_lower,
     )
 
 

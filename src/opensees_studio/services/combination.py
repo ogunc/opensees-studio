@@ -22,6 +22,7 @@ from opensees_studio.core.combinations import (
     FIELD_LABELS,
     RESULT_FIELDS,
     CombinedResponse,
+    LoadCombination,
     ResponseBounds,
     combination_order,
     combination_problems,
@@ -133,6 +134,67 @@ def _static_bound(
     )
 
 
+Governing = tuple[dict[str, dict[int, np.ndarray]], dict[str, dict[int, np.ndarray]]]
+"""Per bound (upper, lower), field and id: the name that gives each value (object arrays)."""
+
+
+def _governing_names(
+    project: Project,
+    combo: LoadCombination,
+    response: CombinedResponse,
+    nested: Mapping[int, Governing],
+) -> Governing:
+    """The case or combination that gives each value of envelope ``combo``.
+
+    A term that is itself an envelope hands down its own governing names, so an
+    envelope of envelopes names the combination underneath. A negative factor
+    swaps the bounds of the term it scales, so its names swap too.
+    """
+    names = []
+    for term in combo.terms:
+        if term.source == "case":
+            case = next((c for c in project.analyses if c.id == term.ref_id), None)
+            names.append((case.name if case is not None else "") or f"case {term.ref_id}")
+        else:
+            sub = next((c for c in project.combinations if c.id == term.ref_id), None)
+            names.append((sub.name if sub is not None else "") or f"combination {term.ref_id}")
+
+    def names_of(i: int, field_name: str, key: int, width: int, upper: bool) -> np.ndarray:
+        term = combo.terms[i]
+        sub = nested.get(term.ref_id) if term.source == "combination" else None
+        if sub is not None:
+            side = sub[0] if (term.factor >= 0) == upper else sub[1]
+            values = side.get(field_name, {}).get(key)
+            if values is not None and values.size >= width:
+                return values[:width]
+        return np.full(width, names[i], dtype=object)
+
+    out: Governing = ({}, {})
+    for side, indices in ((0, response.governing_upper), (1, response.governing_lower)):
+        for field_name, per_id in indices.items():
+            target = out[side].setdefault(field_name, {})
+            for key, index in per_id.items():
+                width = int(index.size)
+                choices = np.stack(
+                    [names_of(i, field_name, key, width, side == 0) for i in range(len(names))]
+                )
+                target[key] = choices[index, np.arange(width)]
+    return out
+
+
+def _governing_by_bound(governing: Governing | None) -> dict[str, dict[str, dict[int, list[str]]]]:
+    """``{"max"|"min": {field: {id: [name per component]}}}``, empty for no envelope."""
+    if governing is None:
+        return {}
+    return {
+        bound: {
+            field_name: {key: [str(n) for n in values] for key, values in per_id.items()}
+            for field_name, per_id in side.items()
+        }
+        for bound, side in zip(("max", "min"), governing, strict=True)
+    }
+
+
 def combine_results(
     project: Project,
     combination_id: int,
@@ -169,6 +231,7 @@ def combine_results(
 
     case_bound = {cid: case_bounds(project, case_results[cid]) for cid in needed}
     combo_response: dict[int, CombinedResponse] = {}
+    governing: dict[int, Governing] = {}
     warnings: list[str] = []
     for cid in order:
         combo = project.combination(cid)
@@ -183,6 +246,8 @@ def combine_results(
         ]
         response = combine(combo.combination_type, terms)
         combo_response[cid] = response
+        if combo.combination_type == "Envelope":
+            governing[cid] = _governing_names(project, combo, response, governing)
         warnings.extend(superposition_warnings(project, combo))
         if response.missing_fields:
             listed = ", ".join(FIELD_LABELS[f] for f in response.missing_fields)
@@ -207,4 +272,5 @@ def combine_results(
         case_ids=needed,
         missing_fields=list(final.missing_fields),
         warnings=list(dict.fromkeys(warnings)),
+        governing=_governing_by_bound(governing.get(combination_id)),
     )

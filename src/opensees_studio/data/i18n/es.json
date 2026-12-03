@@ -2777,5 +2777,7 @@
  "Steel Frame Check": "Chequeo de pórticos de acero",
  "(left out: same as {name})": "(se omite: igual a {name})",
  "(left out: only cases without loads)": "(se omite: solo casos sin cargas)",
- "Run All and the design checks leave this combination out until the cases it uses have loads.": "Ejecutar todos los casos y los chequeos de diseño omiten esta combinación hasta que sus casos tengan cargas."
+ "Run All and the design checks leave this combination out until the cases it uses have loads.": "Ejecutar todos los casos y los chequeos de diseño omiten esta combinación hasta que sus casos tengan cargas.",
+ "Given by {name}": "Lo da {name}",
+ "{n} restrained node(s) · global units · envelope maximum and minimum; hover a value to see the combination that gives it": "{n} nudo(s) restringido(s) · unidades globales · máximo y mínimo de la envolvente; pase el cursor sobre un valor para ver la combinación que lo da"
 }

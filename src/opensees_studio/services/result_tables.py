@@ -240,25 +240,62 @@ def static_tables(r: StaticResults, project: Project | None = None) -> list[Resu
     ]
 
 
+def _governing_pair(
+    a: np.ndarray, b: np.ndarray, from_max: list[str], from_min: list[str]
+) -> tuple[list[str], list[str]]:
+    """What gives each table maximum and minimum, from the names of the two bounds.
+
+    The table orders each component itself (an end-j force swaps its bounds when
+    it is turned back into ``localForce``), so a component whose ``max`` bound
+    is the smaller one takes its names from the ``min`` bound and the other way.
+    """
+    width = len(a)
+    if len(from_max) < width or len(from_min) < width:
+        return [], []
+    take_max = a >= b
+    hi = [from_max[i] if take_max[i] else from_min[i] for i in range(width)]
+    lo = [from_min[i] if take_max[i] else from_max[i] for i in range(width)]
+    return hi, lo
+
+
 def _bounded_node_table(
     title: str,
     upper: dict[int, np.ndarray],
     lower: dict[int, np.ndarray],
     layout: Layout,
     column: str,
+    governing: tuple[dict[int, list[str]], dict[int, list[str]]] | None = None,
 ) -> ResultTable:
-    """Two rows per node, ``Max`` then ``Min``."""
+    """Two rows per node, ``Max`` then ``Min``.
+
+    With ``governing`` (an envelope's names per bound) each component gets a
+    column naming the case or combination that gives it.
+    """
     nodes = sorted(set(upper) & set(lower))
     ndf = int(np.atleast_2d(upper[nodes[0]]).shape[-1]) if nodes else layout.ndf
     is_force = column == "force"
     name = layout.force_column if is_force else layout.disp_column
     factor = layout.force_dof_factor if is_force else layout.dof_factor
     factors = np.array([factor(d) for d in range(1, ndf + 1)])
-    table = ResultTable(title, ["Node", "Bound"] + [name(d) for d in range(1, ndf + 1)])
+    columns = [name(d) for d in range(1, ndf + 1)]
+    if governing is not None:
+        columns += [f"{name(d).split(' [')[0]} from" for d in range(1, ndf + 1)]
+    table = ResultTable(title, ["Node", "Bound", *columns])
     for nid in nodes:
         a, b = np.atleast_2d(upper[nid])[-1], np.atleast_2d(lower[nid])[-1]
-        for bound, values in (("Max", np.maximum(a, b)), ("Min", np.minimum(a, b))):
-            table.rows.append([nid, bound, *(float(v) for v in values * factors)])
+        hi_from, lo_from = (
+            _governing_pair(a, b, governing[0].get(nid, []), governing[1].get(nid, []))
+            if governing is not None
+            else ([], [])
+        )
+        for bound, values, names in (
+            ("Max", np.maximum(a, b), hi_from),
+            ("Min", np.minimum(a, b), lo_from),
+        ):
+            row: list[Cell] = [nid, bound, *(float(v) for v in values * factors)]
+            if governing is not None:
+                row += names or [""] * len(values)
+            table.rows.append(row)
     return table
 
 
@@ -268,21 +305,39 @@ def _bounded_element_force_table(
     lower: dict[int, np.ndarray],
     project: Project | None,
     layout: Layout,
+    governing: tuple[dict[int, list[str]], dict[int, list[str]]] | None = None,
 ) -> ResultTable:
-    """One row per component with its ``localForce`` maximum and minimum."""
+    """One row per component with its ``localForce`` maximum and minimum.
+
+    With ``governing`` (an envelope's names per bound) each bound gets a column
+    naming the case or combination that gives it.
+    """
     by_id = {el.id: el for el in project.elements} if project is not None else {}
-    table = ResultTable(title, ["Element", "Type", "Component", "Unit", "Max", "Min"])
+    columns = ["Element", "Type", "Component", "Unit", "Max", "Min"]
+    if governing is not None:
+        columns += ["Max from", "Min from"]
+    table = ResultTable(title, columns)
     for eid in sorted(set(upper) & set(lower)):
         a, b = np.atleast_2d(upper[eid])[-1], np.atleast_2d(lower[eid])[-1]
         element = by_id.get(eid)
         kind = type(element).__name__ if element is not None else ""
-        for (component, unit, factor), hi, lo in zip(
-            _component_names(element, len(a), layout),
-            np.maximum(a, b),
-            np.minimum(a, b),
-            strict=True,
+        hi_from, lo_from = (
+            _governing_pair(a, b, governing[0].get(eid, []), governing[1].get(eid, []))
+            if governing is not None
+            else ([], [])
+        )
+        for i, ((component, unit, factor), hi, lo) in enumerate(
+            zip(
+                _component_names(element, len(a), layout),
+                np.maximum(a, b),
+                np.minimum(a, b),
+                strict=True,
+            )
         ):
-            table.rows.append([eid, kind, component, unit, float(hi) * factor, float(lo) * factor])
+            row: list[Cell] = [eid, kind, component, unit, float(hi) * factor, float(lo) * factor]
+            if governing is not None:
+                row += [hi_from[i], lo_from[i]] if hi_from else ["", ""]
+            table.rows.append(row)
     return table
 
 
@@ -310,16 +365,21 @@ def combination_tables(
             continue
         upper, lower = getattr(r.max, name), getattr(r.min, name)
         title = f"Combination '{r.combination_name}' {what}"
+        governing = (
+            (r.governing["max"].get(name, {}), r.governing["min"].get(name, {}))
+            if r.governing and name in r.governing.get("max", {}) and name != "node_disp"
+            else None
+        )
         if name == "element_forces":
             table = (
                 element_force_table(title, upper, project, layout)
                 if r.single_valued
-                else _bounded_element_force_table(title, upper, lower, project, layout)
+                else _bounded_element_force_table(title, upper, lower, project, layout, governing)
             )
         elif r.single_valued:
             table = _node_table(title, upper, layout, column)
         else:
-            table = _bounded_node_table(title, upper, lower, layout, column)
+            table = _bounded_node_table(title, upper, lower, layout, column, governing)
         table.notes = list(notes)
         tabs.append((tab, table))
     return tabs

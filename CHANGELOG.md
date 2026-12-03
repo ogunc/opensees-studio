@@ -9,6 +9,17 @@ refused instead of silently downgraded).
 
 ## [Unreleased]
 
+### Added
+
+- **Envelopes name what governs, and show their reactions.** For every
+  maximum and minimum of an envelope combination the Results panel names the
+  case or combination that gives it (*from* columns in the reactions, and *Max
+  from* / *Min from* in the element forces); an envelope of envelopes names the
+  combination underneath. The Reactions tab and Display → Reactions now work
+  for a combination too: an envelope lists a Max and a Min row per support, with
+  the governing combination in the tool tip of each value, and the arrows draw
+  the maximum.
+
 ### Changed
 
 - **Combinations of cases without loads are left out, not computed.** A

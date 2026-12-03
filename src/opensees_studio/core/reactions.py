@@ -26,6 +26,10 @@ class ReactionRow:
     node_id: int
     forces: tuple[float, float, float]
     moments: tuple[float, float, float]
+    bound: str = ""
+    """``"Max"`` or ``"Min"`` for a row of an envelope, empty otherwise."""
+    governing: tuple[str, ...] = ()
+    """An envelope's: the case or combination that gives Fx, Fy, Fz, Mx, My and Mz."""
 
     @property
     def magnitude(self) -> float:
@@ -59,12 +63,29 @@ def _split(values: object) -> tuple[tuple[float, float, float], tuple[float, flo
     return None
 
 
-def reaction_rows(project: Project, reactions: object) -> list[ReactionRow]:
+def _split_names(names: list[str]) -> tuple[str, ...]:
+    """Governing names in the same order :func:`_split` puts the values."""
+    if len(names) >= 6:
+        return tuple(names[:6])
+    if len(names) == 3:
+        return (names[0], "", names[1], "", "", names[2])
+    return ()
+
+
+def reaction_rows(
+    project: Project,
+    reactions: object,
+    *,
+    bound: str = "",
+    governing: dict[int, list[str]] | None = None,
+) -> list[ReactionRow]:
     """Every node that carries a reaction, in project order.
 
     ``reactions`` is the results object's ``node_reaction`` mapping; a node with
     no entry (free joints report none) is skipped rather than shown as a row of
     zeros. The final step is the one read when the array carries a time axis.
+    ``bound`` and ``governing`` (node id → name per stored component) label the
+    rows of one bound of an envelope.
     """
     if not isinstance(reactions, dict):
         return []
@@ -76,7 +97,38 @@ def reaction_rows(project: Project, reactions: object) -> list[ReactionRow]:
         split = _split(values)
         if split is None:
             continue
-        rows.append(ReactionRow(node_id=node.id, forces=split[0], moments=split[1]))
+        names = _split_names(list((governing or {}).get(node.id, [])))
+        rows.append(
+            ReactionRow(
+                node_id=node.id,
+                forces=split[0],
+                moments=split[1],
+                bound=bound,
+                governing=names,
+            )
+        )
+    return rows
+
+
+def envelope_reaction_rows(
+    project: Project,
+    upper: object,
+    lower: object,
+    governing_max: dict[int, list[str]] | None = None,
+    governing_min: dict[int, list[str]] | None = None,
+) -> list[ReactionRow]:
+    """Two rows per node of an envelope, ``Max`` then ``Min``, with what governs each value."""
+    highs = {
+        r.node_id: r for r in reaction_rows(project, upper, bound="Max", governing=governing_max)
+    }
+    lows = {
+        r.node_id: r for r in reaction_rows(project, lower, bound="Min", governing=governing_min)
+    }
+    rows: list[ReactionRow] = []
+    for node in project.nodes:
+        for row in (highs.get(node.id), lows.get(node.id)):
+            if row is not None:
+                rows.append(row)
     return rows
 
 
