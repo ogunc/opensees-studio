@@ -7,6 +7,25 @@ that this is pre-alpha: minor and patch releases may change the `.osmodel`
 schema (it carries a `schema_version`, and a file from a newer build is now
 refused instead of silently downgraded).
 
+## [Unreleased]
+
+### Changed
+
+- **Combinations of cases without loads are left out, not computed.** A
+  static case whose patterns carry no load adds nothing, so a combination that
+  uses it is either empty or, without it, the same as another one
+  (*1.2D+1.6W+L* with no wind is *1.2D+L*). Define → Load Combinations shows
+  such a combination in grey with the reason; Run All Cases does not run the
+  empty cases (nor a static case equal to another once its empty patterns are
+  left out, such as a direct analysis case whose wind is empty), and the design
+  checks leave the combination out of their default load sets. Nothing is
+  deleted: once the loads are assigned it counts again. Combinations that only
+  look smaller than another (±E, ±e, 0.9D next to 1.4D) and the same factors
+  under two limit states are all kept.
+- **Generate from a design code no longer repeats itself.** Generating again
+  adds only the combinations the project does not have, and **Create the
+  missing load cases** is now off by default.
+
 ## [0.0.83] - 2026-12-02
 
 ### Added

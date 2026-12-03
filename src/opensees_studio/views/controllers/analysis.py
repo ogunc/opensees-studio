@@ -10,6 +10,7 @@ from PySide6.QtCore import QObject, Qt
 from PySide6.QtWidgets import QDialog, QMessageBox, QWidget
 
 from opensees_studio.commands import MeshCommand
+from opensees_studio.core.combination_pruning import describe_skip, prune, skip_reason
 from opensees_studio.core.mesh import pre_run_auto_mesh
 from opensees_studio.core.model_check import Finding, check_model
 from opensees_studio.services.stability import StabilityReport
@@ -241,15 +242,31 @@ class AnalysisController(QObject):
         dlg.deleteLater()
 
     def run_all(self) -> None:
-        """Analyze → Run All Cases: every case, in one child process."""
+        """Analyze → Run All Cases: every case, in one child process.
+
+        A static case without loads, or equal to another once its empty
+        patterns are left out (:mod:`core.combination_pruning`), is not run and
+        the log says so; the combinations read the other one.
+        """
         project = self._vm.project
         if project is None or self._runner.is_running:
             return
         if not project.analyses:
             self._shell.log("No analysis cases. Define one in Analyze → Cases…")
             return
-        self._shell.log(f"Running all {len(project.analyses)} case(s).")
-        self._start_batch(list(project.analyses))
+        pruning = prune(project)
+        cases = [c for c in project.analyses if c.id not in pruning.skipped_cases]
+        for case in project.analyses:
+            reason = skip_reason(project, pruning, "case", case.id)
+            if reason is not None:
+                self._shell.log(
+                    f"Left out case '{case.name or case.id}': {describe_skip(reason, 'case')}."
+                )
+        if not cases:
+            self._shell.log("Every case was left out: none has loads.")
+            return
+        self._shell.log(f"Running all {len(cases)} case(s).")
+        self._start_batch(cases)
 
     def run_selected(self) -> None:
         """Analyze → Run Selected Cases: tick the cases, then run them together."""

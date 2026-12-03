@@ -63,7 +63,7 @@ envelope over each generated group is added too (one per group, so the ultimate
 and serviceability limit states of EN 1990 do not mix). Roles a code does not use
 are named after the run.
 
-**Create the missing load cases** (on by default) gives every load the code uses
+**Create the missing load cases** (off by default) gives every load the code uses
 that no case is tagged with an empty load case of its own before generating:
 LIVE, ROOF LIVE, SNOW, RAIN, WIND X and WIND Y, EQ X and EQ Y (one wind and one
 earthquake case along X in a 2D model), and DEAD with the self weight if there is
@@ -71,6 +71,30 @@ no dead case. Each is a Plain pattern with a linear time series and a linear
 static case, all named after the load; the dialog lists what it would create.
 Their patterns start empty: assign the loads before running. Undo removes the
 cases and the combinations together.
+
+Generating again adds only what the project does not have yet: a combination
+with the same terms as one already there is left out, and the message says how
+many.
+
+# Combinations left out
+A case whose patterns carry no load (no self weight and every load zero) adds
+nothing, so a combination that uses it is either empty or, without it, the same
+as another one: *1.2D+1.6W+L* with no wind is *1.2D+L*, *ULS 1.35G+1.5Q+0.9W*
+with no wind is *ULS 1.35G+1.5Q*. The list shows such a combination in grey,
+with *(left out: only cases without loads)* or *(left out: same as …)*. It is not
+deleted: once its cases get loads it counts again. Meanwhile **Run All Cases**
+does not run the empty cases (nor a static case that, without its empty
+patterns, is the same as another, like a direct analysis case of a combination
+whose wind is empty), the design checks leave the combination out of their
+default load sets, and any combination that includes it (an envelope) reads the
+one it equals instead.
+
+Only these two are left out. Two combinations written with the same factors
+(*ULS G* and *SLS quasi G*) both stay, and so does every combination that only
+*looks* smaller than another: +E and −E, the +e and −e torsion cases, 0.9D next
+to 1.4D. A design check is not linear in the forces (less axial force can govern
+a concrete column, Cb depends on the shape of the moment diagram) and P-Delta or
+tension-only members do not superpose, so none of those is safe to drop.
 
 The factors are the code's. Judgement stays yours: the occupancy-dependent
 live-load reduction, favourable versus unfavourable permanent action, the

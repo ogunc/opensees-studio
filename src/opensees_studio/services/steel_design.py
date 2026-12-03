@@ -48,6 +48,7 @@ import numpy as np
 
 from opensees_studio.core.aisc import SOURCE_UNITS, get_shape, load_shapes
 from opensees_studio.core.analysis import ResponseSpectrumCase, StaticCase
+from opensees_studio.core.combination_pruning import Pruning, effective_project, prune
 from opensees_studio.core.combinations import guess_load_role
 from opensees_studio.core.design import aisi_s100
 from opensees_studio.core.design.aisc341 import (
@@ -143,6 +144,7 @@ from opensees_studio.core.design.settings import (
 from opensees_studio.core.design.steel_grades import STEEL_GRADES, grade_stresses
 from opensees_studio.core.geometry.elements import FRAME_ELEMENT_CLASSES
 from opensees_studio.core.number_format import format_number
+from opensees_studio.core.project import Project
 from opensees_studio.core.sections import ElasticSection
 from opensees_studio.core.sections.cold_formed import ColdFormedShape
 from opensees_studio.core.units import UnitSystem, labels_for, length_scale, stress_scale
@@ -203,21 +205,29 @@ def default_load_sets(project: Any) -> list[DesignLoadSet]:
     """The direct analysis strength cases, else every combination, else every static case.
 
     A direct analysis case is a whole combination solved to second order, so when
-    they exist they are the demands; their first-order twins are left out.
+    they exist they are the demands; their first-order twins are left out. So is
+    every case or combination a run leaves out (:mod:`core.combination_pruning`:
+    no loads, or the same as another).
     """
     direct = [
         DesignLoadSet(source="case", ref_id=c.id)
         for c in project.analyses
         if is_direct_analysis_case(c) and c.direct_analysis.order == "second"
     ]
+    pruning = prune(project) if isinstance(project, Project) else Pruning()
+    direct = [s for s in direct if s.ref_id not in pruning.skipped_cases]
     if direct:
         return direct
     if project.combinations:
-        return [DesignLoadSet(source="combination", ref_id=c.id) for c in project.combinations]
+        return [
+            DesignLoadSet(source="combination", ref_id=c.id)
+            for c in project.combinations
+            if c.id not in pruning.skipped_combinations
+        ]
     return [
         DesignLoadSet(source="case", ref_id=c.id)
         for c in project.analyses
-        if isinstance(c, StaticCase)
+        if isinstance(c, StaticCase) and c.id not in pruning.skipped_cases
     ]
 
 
@@ -231,7 +241,20 @@ def load_set_label(project: Any, load_set: DesignLoadSet) -> str:
 def expand(
     project: Any, source: str, ref_id: int, _seen: frozenset[int] = frozenset()
 ) -> list[Alternative]:
-    """The linear sums of cases a case or a combination stands for."""
+    """The linear sums of cases a case or a combination stands for.
+
+    Read on :func:`~opensees_studio.core.combination_pruning.effective_project`:
+    a case without loads adds nothing and a case equal to another reads that
+    one, as the run computes only the other.
+    """
+    if not _seen and isinstance(project, Project):
+        pruning = prune(project)
+        if pruning:
+            if source == "case":
+                if ref_id in pruning.empty_cases:
+                    return [{}]
+                ref_id = pruning.case_twins.get(ref_id, ref_id)
+            project = effective_project(project, pruning)
     if source == "case":
         case = next((c for c in project.analyses if c.id == ref_id), None)
         if isinstance(case, StaticCase):

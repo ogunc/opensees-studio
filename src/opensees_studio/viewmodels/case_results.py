@@ -7,6 +7,11 @@ with the fingerprint of the model it was computed on
 as current only while the project still has that fingerprint, so an edit to the
 model makes every stored result stale at once while adding or editing a
 combination does not.
+
+A combination reads the cases through
+:func:`~opensees_studio.core.combination_pruning.effective_project`: a case
+without loads adds nothing and a case equal to another reads that one, so
+neither has to be run. A case that has results anyway is read as it is.
 """
 
 from __future__ import annotations
@@ -14,6 +19,7 @@ from __future__ import annotations
 from typing import Any
 
 from opensees_studio.core import Project
+from opensees_studio.core.combination_pruning import effective_project, prune
 from opensees_studio.core.combinations import model_fingerprint, required_case_ids
 from opensees_studio.services.combination import combine_results
 from opensees_studio.services.results import (
@@ -51,11 +57,15 @@ class CaseResultsCache:
     def missing_cases(self, project: Project, combination_id: int) -> list[int]:
         """Cases ``combination_id`` needs that have no current result (in run order)."""
         have = self.current(project)
-        return [cid for cid in required_case_ids(project, combination_id) if cid not in have]
+        needed = required_case_ids(effective_project(project, prune(project, have)), combination_id)
+        return [cid for cid in needed if cid not in have]
 
     def combine(self, project: Project, combination_id: int) -> CombinationResults:
         """Evaluate ``combination_id`` from the current results.
 
         Raises the errors of :func:`~opensees_studio.services.combination.combine_results`.
         """
-        return combine_results(project, combination_id, self.current(project))
+        have = self.current(project)
+        return combine_results(
+            effective_project(project, prune(project, have)), combination_id, have
+        )

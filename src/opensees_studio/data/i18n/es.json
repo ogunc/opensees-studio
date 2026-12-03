@@ -2774,5 +2774,8 @@
  "Only elastic sections named after an AISC shape are auto selected.": "Solo se autoseleccionan secciones elásticas con nombre de perfil AISC.",
  "The current section was not checked; nothing proposed.": "La sección actual no se chequeó; no se propone nada.",
  "Checking members": "Chequeando barras",
- "Steel Frame Check": "Chequeo de pórticos de acero"
+ "Steel Frame Check": "Chequeo de pórticos de acero",
+ "(left out: same as {name})": "(se omite: igual a {name})",
+ "(left out: only cases without loads)": "(se omite: solo casos sin cargas)",
+ "Run All and the design checks leave this combination out until the cases it uses have loads.": "Ejecutar todos los casos y los chequeos de diseño omiten esta combinación hasta que sus casos tengan cargas."
 }

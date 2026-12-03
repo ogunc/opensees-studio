@@ -515,7 +515,8 @@ def test_generator_creates_the_missing_load_cases_in_one_undo_step(qtbot) -> Non
 
     gen = CodeGeneratorDialog([c for c in project.analyses if c.type == "Static"], ndm=project.ndm)
     qtbot.addWidget(gen)
-    assert gen.create_missing_wanted()
+    # Off by default: the empty cases would only add combinations that runs skip.
+    assert not gen.create_missing_wanted()
     assert gen.missing_names() == [
         "LIVE",
         "ROOF LIVE",
@@ -576,3 +577,36 @@ def test_generator_leaves_cases_alone_when_asked_not_to_create(qtbot) -> None:  
     qtbot.addWidget(dlg)
     dlg.generate("asce7_lrfd", {"D": [1], "L": [2]}, create_missing=False)
     assert len(project.analyses) == n_cases
+
+
+@pytest.mark.gui
+def test_generating_twice_adds_nothing_the_second_time(qtbot) -> None:  # type: ignore[no-untyped-def]
+    vm = _vm()
+    project = vm.project
+    assert project is not None
+    dlg = LoadCombinationsDialog(vm)
+    qtbot.addWidget(dlg)
+    first = dlg.generate("asce7_lrfd", {"D": [1], "L": [2]})
+    assert first > 0
+    n = len(project.combinations)
+    assert dlg.generate("asce7_lrfd", {"D": [1], "L": [2]}) == 0
+    assert len(project.combinations) == n
+    assert "already has every" in dlg.message_text()
+
+
+@pytest.mark.gui
+def test_the_list_marks_combinations_of_cases_without_loads(qtbot) -> None:  # type: ignore[no-untyped-def]
+    vm = ProjectViewModel()
+    vm.new_project(dead_case=True)
+    project = vm.project
+    assert project is not None
+    dead = next(c for c in project.analyses if c.name == "DEAD")
+    dlg = LoadCombinationsDialog(vm)
+    qtbot.addWidget(dlg)
+    dlg.generate("rnc07", {"D": [dead.id]}, create_missing=True)
+    labels = [dlg._list.item(i).text() for i in range(dlg._list.count())]
+    left_out = [t for t in labels if "(left out" in t]
+    assert left_out and len(left_out) < len(labels)
+    assert any("(left out: only cases without loads)" in t for t in left_out) or any(
+        "(left out: same as" in t for t in left_out
+    )

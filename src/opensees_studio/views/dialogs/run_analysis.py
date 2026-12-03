@@ -26,6 +26,12 @@ from PySide6.QtWidgets import (
 )
 
 from opensees_studio.core import COMBINATION_LABELS
+from opensees_studio.core.combination_pruning import (
+    describe_skip,
+    effective_project,
+    prune,
+    skip_reason,
+)
 from opensees_studio.core.combinations import combination_problems, required_case_ids
 from opensees_studio.services.combination import MissingCaseResultsError
 from opensees_studio.viewmodels import AnalysisRunner, ProjectViewModel
@@ -268,9 +274,18 @@ class RunAnalysisDialog(FittedDialog):
             for problem in problems:
                 self._log.appendPlainText(problem)
             return
+        pruning = prune(project)
+        reason = skip_reason(project, pruning, "combination", combination_id)
+        if reason is not None:
+            self._log.appendPlainText(
+                f"'{combo.name}' is left out of runs and design: "
+                f"{describe_skip(reason, 'combination')}."
+            )
+            if reason[0] == "empty":
+                return
         missing = self._case_results.missing_cases(project, combination_id)
         if not missing:
-            n = len(required_case_ids(project, combination_id))
+            n = len(required_case_ids(effective_project(project, pruning), combination_id))
             self._log.appendPlainText(
                 f"All {n} case(s) of '{combo.name}' have current results: combining without "
                 "running."

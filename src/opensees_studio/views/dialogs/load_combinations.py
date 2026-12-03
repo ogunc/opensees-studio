@@ -14,6 +14,7 @@ from typing import Any
 
 from pydantic import ValidationError
 from PySide6.QtCore import Qt
+from PySide6.QtGui import QPalette
 from PySide6.QtWidgets import (
     QAbstractItemView,
     QCheckBox,
@@ -59,6 +60,7 @@ from opensees_studio.core.code_combinations import (
     missing_load_cases,
     unused_roles,
 )
+from opensees_studio.core.combination_pruning import prune, skip_reason
 from opensees_studio.core.combinations import (
     COMBINABLE_CASE_TYPES,
     LOAD_ROLE_LABELS,
@@ -203,10 +205,30 @@ class LoadCombinationsDialog(FittedDialog):
         self._list.blockSignals(True)
         self._list.clear()
         project = self._vm.project
+        pruning = prune(project) if project is not None else None
         for combo in project.combinations if project is not None else []:
             label = f"{combo.name or '(unnamed)'}  [{COMBINATION_LABELS[combo.combination_type]}]"
+            reason = (
+                skip_reason(project, pruning, "combination", combo.id)
+                if project is not None and pruning is not None
+                else None
+            )
+            if reason is not None:
+                label += "  " + (
+                    tr("(left out: same as {name})").format(name=reason[1])
+                    if reason[0] == "twin"
+                    else tr("(left out: only cases without loads)")
+                )
             item = QListWidgetItem(label)
             item.setData(Qt.ItemDataRole.UserRole, combo.id)
+            if reason is not None:
+                item.setForeground(self.palette().color(QPalette.ColorRole.PlaceholderText))
+                item.setToolTip(
+                    tr(
+                        "Run All and the design checks leave this combination out "
+                        "until the cases it uses have loads."
+                    )
+                )
             self._list.addItem(item)
         self._list.blockSignals(False)
         if selected is not None:
@@ -506,6 +528,14 @@ class LoadCombinationsDialog(FittedDialog):
                 "error",
             )
             return 0
+        existing = {_terms_key(c.combination_type, c.terms) for c in project.combinations}
+        repeated = [c for c in generated if _terms_key("LinearAdd", c.terms) in existing]
+        generated = [c for c in generated if _terms_key("LinearAdd", c.terms) not in existing]
+        if not generated:
+            self._message.show_message(
+                f"Nothing added: the project already has every {spec.label} combination."
+            )
+            return 0
         next_id = project.next_combination_id()
         combos: list[LoadCombination] = []
         group_ids: dict[str, list[int]] = {g: [] for g in envelope_groups(generated)}
@@ -531,6 +561,8 @@ class LoadCombinationsDialog(FittedDialog):
         )
         self.select(combos[-1].id)
         text = f"Added {len(combos)} {spec.label} combination(s)."
+        if repeated:
+            text += f" Left out {len(repeated)} the project already has."
         if created:
             text += (
                 " Created the load case(s) " + ", ".join(created) + ": their patterns are "
@@ -544,6 +576,14 @@ class LoadCombinationsDialog(FittedDialog):
             )
         self._message.show_message(text)
         return len(combos)
+
+
+def _terms_key(combination_type: str, terms: list[CombinationTerm]) -> tuple[Any, ...]:
+    """What makes two combinations the same: their type and their terms, in any order."""
+    return (
+        combination_type,
+        tuple(sorted((t.source, t.ref_id, round(t.factor, 9)) for t in terms)),
+    )
 
 
 class CodeGeneratorDialog(FittedDialog):
@@ -588,7 +628,7 @@ class CodeGeneratorDialog(FittedDialog):
             box.currentIndexChanged.connect(self._update_missing)
         layout.addLayout(form)
         self._create_missing = QCheckBox("Create the missing load cases")
-        self._create_missing.setChecked(True)
+        self._create_missing.setChecked(False)
         self._create_missing.setToolTip(
             "Every load the code uses that no case is tagged with gets an empty "
             "pattern and a static case of its own (wind and earthquake one per "
