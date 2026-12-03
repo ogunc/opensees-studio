@@ -184,10 +184,27 @@ class SteelDesignDialog(FittedDialog):
         self._k_minor.setValue(1.0)
         over.addRow("K, minor axis:", self._k_minor)
         length = labels_for(self._project.meta.units).length
+        self._lx = FloatField()
+        self._lx.setRange(0.0, 1e9)
+        self._lx.setToolTip(
+            "Unbraced length for major-axis buckling; 0 = between the bracing points "
+            "(Design → Member Classification)."
+        )
+        over.addRow(f"Lx, major axis [{length}]:", self._lx)
+        self._ly = FloatField()
+        self._ly.setRange(0.0, 1e9)
+        self._ly.setToolTip(
+            "Unbraced length for minor-axis buckling; 0 = between the bracing points "
+            "(Design → Member Classification)."
+        )
+        over.addRow(f"Ly, minor axis [{length}]:", self._ly)
         self._lb = FloatField()
         self._lb.setRange(0.0, 1e9)
-        self._lb.setToolTip("Unbraced length of the compression flange; 0 = the member length.")
-        over.addRow(f"Lb (LTB) [{length}], 0 = member:", self._lb)
+        self._lb.setToolTip(
+            "Unbraced length of the compression flange; 0 = between the bracing points."
+        )
+        over.addRow(f"Lb (LTB) [{length}]:", self._lb)
+        self._shown_lengths: dict[str, float] = {}
         self._cb = FloatField()
         self._cb.setRange(0.0, 3.0)
         self._cb.setToolTip("0 = from the moment diagram (F1-1). Use 1.0 for a cantilever.")
@@ -286,32 +303,49 @@ class SteelDesignDialog(FittedDialog):
             self._shape.setText(member.shape or "")
             self._k_major.setValue(member.k_major)
             self._k_minor.setValue(member.k_minor)
-            self._lb.setValue(member.length_ltb or 0.0)
             self._cb.setValue(member.cb or 0.0)
             self._net_area.setValue(member.net_area or 0.0)
             self._shear_lag.setValue(member.shear_lag)
             values = [value for _label, value in _SHEETED_CHOICES]
             self._sheeted.setCurrentIndex(values.index(member.sheeted_flange))
+        # The lengths the selection shares; 0 (automatic) where the members differ.
+        for name, field in self._length_fields().items():
+            own = {
+                getattr(self._members.get(e) or SteelMemberDesign(element_id=e), name)
+                for e in self._selected
+            }
+            shown = (own.pop() or 0.0) if len(own) == 1 else 0.0
+            field.setValue(shown)
+            self._shown_lengths[name] = shown
+
+    def _length_fields(self) -> dict[str, FloatField]:
+        return {"length_major": self._lx, "length_minor": self._ly, "length_ltb": self._lb}
 
     def _apply_overrides(self) -> None:
         shape = self._shape.text().strip() or None
         sheeted = _SHEETED_CHOICES[self._sheeted.currentIndex()][1]
         for element_id in self._selected:
-            # What this dialog does not edit (the role, the grade, the lengths about
-            # the two axes a wizard wrote) stays as it is.
+            # What this dialog does not edit (the role, the grade) stays as it is, and
+            # so does a length left as shown (each member keeps the one a wizard wrote).
+            lengths = {
+                name: field.value() or None
+                for name, field in self._length_fields().items()
+                if field.value() != self._shown_lengths.get(name, 0.0)
+            }
             current = self._members.get(element_id) or SteelMemberDesign(element_id=element_id)
             self._members[element_id] = current.model_copy(
                 update={
                     "shape": shape,
                     "k_major": self._k_major.value(),
                     "k_minor": self._k_minor.value(),
-                    "length_ltb": self._lb.value() or None,
                     "cb": self._cb.value() or None,
                     "net_area": self._net_area.value() or None,
                     "shear_lag": self._shear_lag.value(),
                 }
+                | lengths
                 | ({} if sheeted == _KEEP else {"sheeted_flange": sheeted})
             )
+        self._shown_lengths = {n: f.value() for n, f in self._length_fields().items()}
         self._summary.show_message(f"Overrides set on {len(self._selected)} member(s).")
 
     # ── what the caller needs ───────────────────────────────────────

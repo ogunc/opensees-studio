@@ -7,6 +7,32 @@ that this is pre-alpha: minor and patch releases may change the `.osmodel`
 schema (it carries a `schema_version`, and a file from a newer build is now
 refused instead of silently downgraded).
 
+## [Unreleased]
+
+### Fixed
+
+- **Roof stiffeners brace the rafters in the steel check.** The Warehouse
+  Wizard wrote the rafters' minor-axis and lateral-torsional unbraced lengths
+  from the stabilising angles of the purlins only, so a warehouse with roof
+  stiffeners (framed into the rafters, with the roof X braces ending there) and
+  no angles was checked with Ly = Lb = the whole eave-to-ridge length. A
+  stiffener line is now a bracing point of the rafter. A warehouse generated
+  with 0.0.84 or earlier keeps its lengths: generate it again, or change them
+  in the Steel Frame Check overrides. The stiffeners themselves now take the
+  bay as their major-axis length (Lx): as one member from end wall to end wall
+  they were checked with Lx = the whole length of the building.
+
+### Changed
+
+- **Lx and Ly can be entered in Design → Steel Frame Check.** The member
+  overrides take the major- and minor-axis unbraced lengths besides Lb (0 =
+  between the bracing points, as Lb, whose tool tip said "the member length").
+  With several members selected, a length they do not share shows 0 and each
+  member keeps its own unless another is typed.
+- **Design → Member Classification shows the lengths the check uses.** A
+  length a wizard or the overrides entered for a member wins over the bracing
+  points there too, and is marked with an asterisk.
+
 ## [0.0.84] - 2026-12-03
 
 ### Added

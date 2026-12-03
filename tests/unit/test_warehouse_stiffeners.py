@@ -84,6 +84,48 @@ def test_the_roof_x_braces_lie_within_the_spaces_between_stiffeners() -> None:
     assert len(two.members["roof_bracing"]) == 2 * 2 * 2 * 2  # bays × spaces × panels × diagonals
 
 
+@pytest.mark.parametrize("model_purlins", [True, False])
+def test_a_stiffener_line_braces_the_rafter(model_purlins: bool) -> None:
+    """Framed into the rafter, with the roof X ending there: a bracing point for Ly and Lb."""
+    from opensees_studio.core.warehouse import member_design_overrides
+
+    plain = _build(model_purlins=model_purlins)
+    warehouse = _build(roof_stiffeners="beam", stiffener_lines=1, model_purlins=model_purlins)
+    nodes = {n.id: n for n in warehouse.nodes}
+    by_id = {e.id: e for e in warehouse.elements}
+    slope = (20.0 - 0.0) / 2.0  # eave to ridge in plan; the roof is shallow
+    first = plain.rafter_elements[0][0]
+    assert plain.unbraced[first] == pytest.approx(
+        max(plain.unbraced[i] for i in plain.rafter_elements[0])
+    )
+    assert plain.unbraced[first] > slope  # no fly brace: eave to ridge on the slope
+    cuts = [0.0, 50 / 11, 10.0, 160 / 11, 20.0]
+    overrides = {o.element_id: o for o in member_design_overrides(warehouse)}
+    for element_id in warehouse.rafter_elements[0]:
+        a, b = (nodes[n].coords for n in by_id[element_id].nodes)
+        x0, x1 = sorted((a[0], b[0]))
+        start, end = next(
+            (c0, c1) for c0, c1 in itertools.pairwise(cuts) if c0 - 1e-9 <= x0 and x1 <= c1 + 1e-9
+        )
+        expected = warehouse.unbraced[element_id]
+        assert expected < plain.unbraced[element_id]
+        # Between the two cuts, measured on the slope.
+        assert expected == pytest.approx((end - start) * plain.unbraced[first] / slope, rel=1e-6)
+        assert overrides[element_id].length_minor == pytest.approx(expected)
+        assert overrides[element_id].length_ltb == pytest.approx(expected)
+
+
+def test_a_stiffener_takes_the_bay_as_its_major_axis_length() -> None:
+    """It rests on a rafter at every frame: not one member over the whole building."""
+    from opensees_studio.core.warehouse import member_design_overrides
+
+    warehouse = _build(roof_stiffeners="beam", stiffener_lines=1)
+    overrides = {o.element_id: o for o in member_design_overrides(warehouse)}
+    for element_id in warehouse.members["roof_stiffeners"]:
+        assert overrides[element_id].length_major == pytest.approx(6.0)
+        assert overrides[element_id].length_minor is None  # the rafters hold it sideways
+
+
 def test_a_stiffening_truss_hangs_under_its_line_with_a_web() -> None:
     warehouse = _build(roof_stiffeners="truss", stiffener_depth=0.8)
     nodes = {n.id: n for n in warehouse.nodes}

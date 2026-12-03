@@ -2,9 +2,10 @@
 
 Lists every physical member the steel check sees (a chain of collinear elements
 of one section, :mod:`core.design.members`): its elements, its role, its length
-and the unbraced lengths Lx, Ly and Lb the bracing points give. The role can be
-set by hand; the lengths are entered as overrides in the Steel Frame Check when
-the automatic ones do not fit.
+and the unbraced lengths Lx, Ly and Lb the Steel Frame Check uses: those the
+bracing points give, or the ones entered for the member (by a wizard or in the
+Steel Frame Check), which are marked with an asterisk. The role can be set by
+hand; the lengths are entered as overrides in the Steel Frame Check.
 
 Nothing runs here and nothing changes until OK: the window stores the roles with
 one undoable command.
@@ -34,6 +35,7 @@ from opensees_studio.views.i18n import tr
 from opensees_studio.views.screen_fit import FittedDialog
 
 _COLUMNS = ["Member", "Elements", "Role", "Length", "Lx", "Ly", "Lb"]
+_OVERRIDES = ("length_major", "length_minor", "length_ltb")
 
 
 class MemberClassificationDialog(FittedDialog):
@@ -49,13 +51,16 @@ class MemberClassificationDialog(FittedDialog):
         intro = QLabel(
             "Collinear elements of one section form one member. Lx and Ly run between the "
             "joints that hold the member along each axis (a member framing in, a support, "
-            "a diaphragm, a slab); Lb is the minor-axis one. The largest value over the "
-            "member's elements is shown. Change the role where the direction misleads; "
-            "enter other lengths as overrides in the Steel Frame Check."
+            "a diaphragm, a slab); Lb is the minor-axis one. A value marked * was entered "
+            "for the member (by a wizard or in the Steel Frame Check) and is the one the "
+            "check uses. The largest value over the member's elements is shown. Change the "
+            "role where the direction misleads; enter other lengths as overrides in the "
+            "Steel Frame Check."
         )
         intro.setWordWrap(True)
         layout.addWidget(intro)
 
+        self._entered = {m.element_id: m for m in self._base.members}
         rows: dict[int, list[MemberLengths]] = {}
         for item in member_lengths(project, self._base):
             rows.setdefault(item.member_id, []).append(item)
@@ -81,7 +86,7 @@ class MemberClassificationDialog(FittedDialog):
                 " ".join(str(e) for e in first.element_ids),
                 None,
                 f"{format_number(first.length)}",
-                *(f"{format_number(max(i.unbraced[k] for i in items))}" for k in range(3)),
+                *(self._length_text(items, k) for k in range(3)),
             ]
             for col, text in enumerate(values):
                 if text is None:
@@ -91,6 +96,18 @@ class MemberClassificationDialog(FittedDialog):
         self._table.resizeColumnsToContents()
         layout.addWidget(self._table)
         layout.addWidget(_ok_cancel(self))
+
+    def _length_text(self, items: list[MemberLengths], k: int) -> str:
+        """The largest length about axis ``k`` the check uses, with ``*`` when entered."""
+        name = _OVERRIDES[k]
+        used = []
+        entered = False
+        for item in items:
+            entry = self._entered.get(item.element_id)
+            value = getattr(entry, name) if entry is not None else None
+            entered = entered or value is not None
+            used.append(value if value is not None else item.unbraced[k])
+        return format_number(max(used)) + (" *" if entered else "")
 
     def member_count(self) -> int:
         return len(self._members)

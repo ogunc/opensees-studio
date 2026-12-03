@@ -26,7 +26,9 @@ that joint:
 **Lx** and **Ly** are the distances between the bracing points along the axes
 that major- and minor-axis buckling move the member along; **Lb** (lateral-
 torsional buckling) is the minor-axis one. The table shows, per member, the
-largest value over its elements.
+largest value over its elements, as the steel check uses it: a length entered
+for the member (by a wizard, or in the Steel Frame Check overrides) wins over
+the bracing points and is marked with an **\***.
 
 A **2D model** has no out-of-plane information: there every joint where another
 element frames in, or a support, braces the member out of its plane too (the
@@ -39,4 +41,5 @@ direction misleads (a sloped rafter is a beam, not a brace). The role decides
 which AISC 341 provisions a member gets.
 
 Lengths that do not fit (a beam braced by a deck the model does not have) are
-entered as overrides in Design → Steel Frame Check; they win over these.
+entered as overrides (Lx, Ly, Lb) in Design → Steel Frame Check; they win over
+these.

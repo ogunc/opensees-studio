@@ -346,3 +346,21 @@ def test_a_right_click_on_a_member_with_ratios_previews_its_design_sheet(  # typ
 
     mw.display.back_to_model()
     assert mw.display.sheet_windows == []
+
+
+@pytest.mark.gui
+def test_lx_and_ly_are_entered_as_overrides(qtbot) -> None:  # type: ignore[no-untyped-def]
+    from opensees_studio.core.design.settings import SteelMemberDesign
+
+    project = _beam_project()
+    project.design = DesignSettings(
+        members=[SteelMemberDesign(element_id=2, length_minor=3.0, length_ltb=3.0)]
+    )
+    one = SteelDesignDialog(project, _results(project), selected_elements=frozenset({2}))
+    qtbot.addWidget(one)
+    assert (one._lx.value(), one._ly.value(), one._lb.value()) == (0.0, 3.0, 3.0)
+    one._lx.setValue(4.0)
+    one._ly.setValue(0.0)  # back to the bracing points
+    one._apply_overrides()
+    member = {m.element_id: m for m in one.settings().members}[2]
+    assert (member.length_major, member.length_minor, member.length_ltb) == (4.0, None, 3.0)

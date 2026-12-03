@@ -57,3 +57,19 @@ def test_the_menu_stores_the_roles_in_one_undo_step(qtbot, monkeypatch) -> None:
     assert "Member classification: 3 member(s)" in mw._console.toPlainText()
     mw._vm.undo_stack.undo()
     assert project.design is None
+
+
+@pytest.mark.gui
+def test_an_entered_length_is_shown_and_marked(qtbot) -> None:  # type: ignore[no-untyped-def]
+    """The lengths the check uses: an override wins over the bracing points."""
+    from opensees_studio.core.design.settings import DesignSettings, SteelMemberDesign
+
+    project = _portal()
+    auto = MemberClassificationDialog(project)
+    qtbot.addWidget(auto)
+    assert not auto._table.item(2, 5).text().endswith("*")
+    project.design = DesignSettings(members=[SteelMemberDesign(element_id=3, length_minor=1.5)])
+    dialog = MemberClassificationDialog(project)
+    qtbot.addWidget(dialog)
+    assert dialog._table.item(2, 5).text() == "1.5 *"
+    assert dialog._table.item(2, 4).text() == auto._table.item(2, 4).text()
