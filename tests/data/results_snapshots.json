@@ -484,6 +484,40 @@
     "time_final": 15.0
    }
   },
+  "double_layer_dome": {
+   "1": {
+    "kind": "ModalResults",
+    "periods": [
+     0.07189215273,
+     0.06809579362,
+     0.06809577696,
+     0.0464839395,
+     0.04648388005,
+     0.03117021528
+    ],
+    "solver": "genBandArpack"
+   },
+   "2": {
+    "final_disp_max": [
+     0.02437890542,
+     0.02905077839,
+     0.1374916827
+    ],
+    "final_disp_norm": 2.116533704,
+    "kind": "TransientResults",
+    "n_steps": 800,
+    "n_steps_requested": 800,
+    "peak_disp_max": [
+     0.08638883797,
+     0.05918765792,
+     0.3802680411
+    ],
+    "peak_disp_norm": 57.92800714,
+    "peak_force_max": 3569.593729,
+    "peak_force_norm": 667891.9063,
+    "time_final": 0.2
+   }
+  },
   "eigen_two_storey_one_bay_frame": {
    "1": {
     "kind": "ModalResults",
