@@ -1278,6 +1278,8 @@ class _Interpreter:
                         z_center=float(values[5]),
                         r_inner=float(values[6]),
                         r_outer=float(values[7]),
+                        start_angle=float(values[8]) if len(values) >= 10 else 0.0,
+                        end_angle=float(values[9]) if len(values) >= 10 else 360.0,
                     )
                 )
             else:
