@@ -30,6 +30,8 @@ class SignatureMaterial(Entity):
 
     #: The OpenSees command that defines it.
     command: ClassVar[str] = "uniaxialMaterial"
+    #: Why a material should no longer be used, shown on its form ("" when it may).
+    deprecation: ClassVar[str] = ""
 
     if TYPE_CHECKING:
         type: str  # each subclass's Literal discriminator
@@ -215,14 +217,65 @@ class ModIMKPinching(_IMK):
         return [*_head(self), self.FprPos, self.FprNeg, self.A_pinch, *_tail(self)]
 
 
+BILIN_DEPRECATED = (
+    'Bilin is deprecated in OpenSeesPy 3.8: it prints "DO NOT USE THE Bilin MATERIAL, '
+    'IT HAS BEEN REPLACED". It still loads and runs; a new model should use IMKBilin, '
+    "whose parameters are deformations and strength ratios. Nothing is converted."
+)
+
+
 class Bilin(_IMK):
-    """Modified IMK deterioration model with a bilinear hysteresis (``Bilin``)."""
+    """Modified IMK deterioration model with a bilinear hysteresis (``Bilin``).
+
+    Deprecated in OpenSeesPy 3.8 (see :data:`BILIN_DEPRECATED`); :class:`IMKBilin`
+    replaces it.
+    """
 
     type: Literal["Bilin"] = "Bilin"
+    deprecation: ClassVar[str] = BILIN_DEPRECATED
     nFactor: float = Field(0.0, ge=0, description="Elastic stiffness amplification factor")
 
     def opensees_args(self) -> list[Any]:
         return [*_head(self), *_tail(self), self.nFactor]
+
+
+class IMKBilin(SignatureMaterial):
+    """Modified IMK deterioration model with a bilinear hysteresis (``IMKBilin``).
+
+    The replacement of ``Bilin`` in OpenSees (Lignos, Elkady): the backbone is
+    given by deformations (pre-capping ``theta_p``, post-capping ``theta_pc``,
+    ultimate ``theta_u``) and by the yield strength with two ratios to it (the
+    capping strength ``MmaxMy`` and the residual ``ResM``), separately in the
+    positive and the negative direction; cyclic deterioration of the strength
+    (``LamdaS``, ``Cs``), the post-capping strength (``LamdaC``, ``Cc``) and the
+    unloading stiffness (``LamdaK``, ``Ck``). Both yield strengths are positive
+    numbers. The fields are in the order OpenSees reads them.
+    """
+
+    type: Literal["IMKBilin"] = "IMKBilin"
+    Ke: PositiveFloat = Field(1e8, description="Elastic stiffness")
+    theta_p_Plus: PositiveFloat = Field(0.025, description="Pre-capping deformation, positive")
+    theta_pc_Plus: PositiveFloat = Field(0.2, description="Post-capping deformation, positive")
+    theta_u_Plus: PositiveFloat = Field(0.4, description="Ultimate deformation, positive")
+    My_Plus: PositiveFloat = Field(1e6, description="Effective yield strength, positive")
+    MmaxMy_Plus: PositiveFloat = Field(1.1, description="Capping to yield strength ratio, positive")
+    ResM_Plus: float = Field(0.4, ge=0, description="Residual to yield strength ratio, positive")
+    theta_p_Neg: PositiveFloat = Field(0.025, description="Pre-capping deformation, negative")
+    theta_pc_Neg: PositiveFloat = Field(0.2, description="Post-capping deformation, negative")
+    theta_u_Neg: PositiveFloat = Field(0.4, description="Ultimate deformation, negative")
+    My_Neg: PositiveFloat = Field(
+        1e6, description="Effective yield strength, negative (a positive number)"
+    )
+    MmaxMy_Neg: PositiveFloat = Field(1.1, description="Capping to yield strength ratio, negative")
+    ResM_Neg: float = Field(0.4, ge=0, description="Residual to yield strength ratio, negative")
+    LamdaS: float = Field(1000.0, ge=0, description="Cyclic deterioration, strength")
+    LamdaC: float = Field(1000.0, ge=0, description="Cyclic deterioration, post-capping")
+    LamdaK: float = Field(1000.0, ge=0, description="Cyclic deterioration, unloading stiffness")
+    Cs: float = Field(1.0, description="Rate of strength deterioration")
+    Cc: float = Field(1.0, description="Rate of post-capping deterioration")
+    Ck: float = Field(1.0, description="Rate of unloading stiffness deterioration")
+    D_Plus: PositiveFloat = Field(1.0, description="Cyclic deterioration rate, positive")
+    D_Neg: PositiveFloat = Field(1.0, description="Cyclic deterioration rate, negative")
 
 
 _IMK_FIELDS = [name for name in _IMK.model_fields if name not in _SKIP]
@@ -555,6 +608,7 @@ SIGNATURE_MATERIALS: tuple[type[SignatureMaterial], ...] = (
     TDConcreteMC10,
     ModIMKPeakOriented,
     ModIMKPinching,
+    IMKBilin,
     Bilin,
     Pinching4,
     ViscousDamper,

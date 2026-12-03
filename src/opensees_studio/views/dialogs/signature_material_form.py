@@ -16,6 +16,7 @@ from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
     QComboBox,
     QHeaderView,
+    QLabel,
     QLineEdit,
     QListWidget,
     QListWidgetItem,
@@ -29,6 +30,8 @@ from opensees_studio.core import Project
 from opensees_studio.core.materials.library import SignatureMaterial
 from opensees_studio.views.dialogs.material_forms import MaterialFormBase
 from opensees_studio.views.float_field import FloatField
+from opensees_studio.views.i18n import tr
+from opensees_studio.views.theme import set_text_tone
 
 _SKIP = ("id", "name", "type")
 
@@ -50,6 +53,15 @@ class SignatureMaterialForm(MaterialFormBase):
         self._project = project
         self.widgets: dict[str, QWidget] = {}
         defaults = self._defaults()
+        deprecation = getattr(self.model, "deprecation", "")
+        if deprecation:
+            note = QLabel(f"<b>{tr('Deprecated')}</b>: {tr(deprecation)}")
+            note.setWordWrap(True)
+            set_text_tone(note, "warning")
+            self._layout.addRow(note)
+            self.deprecation_note: QLabel | None = note
+        else:
+            self.deprecation_note = None
         for name, info in self.model.model_fields.items():
             if name in _SKIP:
                 continue

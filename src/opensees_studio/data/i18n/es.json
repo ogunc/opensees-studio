@@ -2728,5 +2728,7 @@
  "Corners I, J, K and L counter-clockwise in (y, z)": "Esquinas I, J, K y L en sentido antihorario en (y, z)",
  "Mass per length": "Masa por longitud",
  "Consistent mass": "Masa consistente",
- "Consistent mass matrix (OpenSees -cMass 1) instead of the lumped default: the mass per length rho couples the two ends as in a linear bar (one third at each end, one sixth across). It changes the periods and the dynamic response, not the weight.": "Matriz de masa consistente (-cMass 1 de OpenSees) en lugar de la concentrada por defecto: la masa por longitud rho acopla los dos extremos como en una barra lineal (un tercio en cada extremo, un sexto cruzado). Cambia los periodos y la respuesta dinámica, no el peso."
+ "Consistent mass matrix (OpenSees -cMass 1) instead of the lumped default: the mass per length rho couples the two ends as in a linear bar (one third at each end, one sixth across). It changes the periods and the dynamic response, not the weight.": "Matriz de masa consistente (-cMass 1 de OpenSees) en lugar de la concentrada por defecto: la masa por longitud rho acopla los dos extremos como en una barra lineal (un tercio en cada extremo, un sexto cruzado). Cambia los periodos y la respuesta dinámica, no el peso.",
+ "Deprecated": "Obsoleto",
+ "Bilin is deprecated in OpenSeesPy 3.8: it prints \"DO NOT USE THE Bilin MATERIAL, IT HAS BEEN REPLACED\". It still loads and runs; a new model should use IMKBilin, whose parameters are deformations and strength ratios. Nothing is converted.": "Bilin está obsoleto en OpenSeesPy 3.8: imprime \"DO NOT USE THE Bilin MATERIAL, IT HAS BEEN REPLACED\". Sigue cargando y calculando; un modelo nuevo debería usar IMKBilin, cuyos parámetros son deformaciones y relaciones de resistencia. No se convierte nada."
 }
