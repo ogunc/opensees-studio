@@ -52,6 +52,12 @@ def _copy_model(folder: Path, model: Path | None = None) -> Path:
     if model is not None:
         folder.mkdir(parents=True)
         shutil.copy(model, folder)
+        # A record-backed series reads its file beside the project: without it the case
+        # that uses it is refused and the run fails.
+        for source in _record_paths(model):
+            target = folder / source
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy(model.parent / source, target)
         return folder / model.name
     (folder / "data").mkdir(parents=True)
     shutil.copy(REPO / "examples" / f"{NAME}.osmodel", folder)
@@ -60,12 +66,25 @@ def _copy_model(folder: Path, model: Path | None = None) -> Path:
     return folder / f"{NAME}.osmodel"
 
 
+def _record_paths(model: Path) -> list[str]:
+    """The ground-motion record files ``model`` refers to, relative to its folder."""
+    import json
+
+    payload = json.loads(model.read_text(encoding="utf-8"))
+    return [str(gm["source_path"]) for gm in payload.get("ground_motions", [])]
+
+
 def _solve(window: Any, timeout: float = 600.0) -> None:
+    """Run every case; stop at once when the run fails instead of waiting for a finish."""
     done: list[bool] = []
+    failures: list[str] = []
     window._runner.finished.connect(lambda *_args: done.append(True))
+    window._runner.failed.connect(failures.append)
     window.analysis.run_all()
     start = time.monotonic()
     while not done:
+        if failures:
+            raise RuntimeError(f"the analysis failed:\n{failures[-1]}")
         if time.monotonic() - start > timeout:
             raise TimeoutError("the analysis did not finish")
         settle(0.1)
