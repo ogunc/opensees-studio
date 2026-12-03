@@ -1129,11 +1129,6 @@ class MainWindow(QMainWindow):
             ]
         )
 
-        self.masonry.build_menu(
-            mb.addMenu("&Masonry"),
-            tools=[self._act_tool_draw_wall, self._act_tool_select_walls],
-            toggles=[self._act_vis_walls, self._act_vis_wall_labels],
-        )
         m_options = mb.addMenu("&Options")
         m_options.addAction(self.action("options.set_units"))
         m_options.addAction(self._act_solver_settings)
@@ -1175,6 +1170,12 @@ class MainWindow(QMainWindow):
             m_shortcuts.addAction(action)
             self._shortcut_profile_actions[profile] = action
 
+        # Masonry comes right before Help, and Help is the last menu.
+        self.masonry.build_menu(
+            mb.addMenu("&Masonry"),
+            tools=[self._act_tool_draw_wall, self._act_tool_select_walls],
+            toggles=[self._act_vis_walls, self._act_vis_wall_labels],
+        )
         m_help = mb.addMenu("&Help")
         m_help.addAction(self._act_help_contents)
         m_help.addAction(self._act_shortcuts)

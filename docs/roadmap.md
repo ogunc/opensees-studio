@@ -762,7 +762,7 @@ Status legend: ✅ done · 🟡 partial · ⬜ planned · ✂️ deferred / out-
 - ⬜ The results database is written on the GUI thread when a run ends: 3.0 to 3.6 s of the 13 to 15 s Run All of `steel_mrf_2storey` (mostly `results_db._padded`, 705 050 calls). Move it off the GUI thread or vectorise the rows (slice 12).
 - ⬜ The 3D view redraws about five times a second while the window is idle (pyvistaqt's `auto_update`), 36 ms per redraw under software OpenGL: 81 redraws during the steel frame's Run All. Check whether the canvas still needs the timer now that it renders on demand (slice 12).
 - ⬜ NormDispAndUnbalance and NormDispOrUnbalance print argument errors in OpenSeesPy 3.8.0 when given a print flag and a norm, so they keep the 2-norm; check the parser of a later OpenSeesPy (slice 12).
-- ⬜ OPEN: Menu order: Masonry before Help (next local Windows session).
+- ✅ Menu order: Masonry before Help (slice 11): the menu bar and the ribbon tabs end with Masonry, Help, from `_build_menu_bar` and `RIBBON_LAYOUT`; nothing saves the order, so existing users get it too (`tests/gui/test_menu_order.py`).
 - ✅ Release 0.0.84 (2026-12-02): slices 7 to 10.
 
 ## Maintenance / debt
