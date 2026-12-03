@@ -35,6 +35,7 @@ from opensees_studio.core.sections import (
     ElasticSection,
     FiberSection,
     PipeShape,
+    QuadPatch,
     RectangularPatch,
     RectShape,
     SectionAggregator,
@@ -115,6 +116,9 @@ def section_extents(project: Project, section_id: int) -> SectionExtents | None:
             if isinstance(patch, RectangularPatch):
                 ys += [patch.y_i, patch.y_j]
                 zs += [patch.z_i, patch.z_j]
+            elif isinstance(patch, QuadPatch):
+                ys += [y for y, _ in patch.corners]
+                zs += [z for _, z in patch.corners]
             elif isinstance(patch, CircularPatch):
                 ys += [patch.y_center - patch.r_outer, patch.y_center + patch.r_outer]
                 zs += [patch.z_center - patch.r_outer, patch.z_center + patch.r_outer]

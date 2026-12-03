@@ -42,9 +42,9 @@ from typing import Literal
 from opensees_studio.core.materials import Concrete02, Steel02
 from opensees_studio.core.materials.library import ConcreteCM
 from opensees_studio.core.sections import (
-    CircularPatch,
     ElasticSection,
     FiberSection,
+    Patch,
     RectangularPatch,
     RectShape,
     StraightLayer,
@@ -494,9 +494,7 @@ def _torsion(spec: ConcreteSectionSpec, props: SectionProperties) -> float:
     return total
 
 
-def _patches(
-    spec: ConcreteSectionSpec, cover_id: int, core_id: int
-) -> list[RectangularPatch | CircularPatch]:
+def _patches(spec: ConcreteSectionSpec, cover_id: int, core_id: int) -> list[Patch]:
     c = spec.cover_to_bars
     if spec.shape == "circ":
         rings, _ = rc_circular_fibres(
@@ -521,7 +519,7 @@ def _patches(
         n_side=0,
         bar_area=1.0,
     )
-    out: list[RectangularPatch | CircularPatch] = [*patches]
+    out: list[Patch] = [*patches]
     if spec.shape in ("tee", "ell"):
         top, bottom = spec.h / 2.0, spec.h / 2.0 - spec.hf
         n_y = max(2, round(8 * spec.hf / spec.h))

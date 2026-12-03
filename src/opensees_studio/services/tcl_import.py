@@ -64,6 +64,7 @@ from opensees_studio.core import (
     Project,
     ProjectMeta,
     QuadElement,
+    QuadPatch,
     RectangularPatch,
     RigidDiaphragm,
     RigidLink,
@@ -1248,6 +1249,23 @@ class _Interpreter:
                         z_i=float(values[5]),
                         y_j=float(values[6]),
                         z_j=float(values[7]),
+                    )
+                )
+            elif kind == "quad" and len(values) >= 12:
+                c = [float(v) for v in values[4:12]]
+                section.patches.append(
+                    QuadPatch(
+                        material_id=int(values[1]),
+                        n_fib_ij=int(values[2]),
+                        n_fib_jk=int(values[3]),
+                        y_i=c[0],
+                        z_i=c[1],
+                        y_j=c[2],
+                        z_j=c[3],
+                        y_k=c[4],
+                        z_k=c[5],
+                        y_l=c[6],
+                        z_l=c[7],
                     )
                 )
             elif kind == "circ" and len(values) >= 8:
