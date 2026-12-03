@@ -272,9 +272,16 @@ def span_cb() -> float:
 
 def test_a_brace_at_midspan_halves_the_unbraced_length() -> None:
     """A member framing in at midspan, across the beam, holds it laterally there."""
+    from opensees_studio.core.geometry.frame_options import EndRelease, FrameReleases
+
     project = _beam(3)
     project.nodes.append(Node(id=99, coords=(SPAN / 2, 120.0, 0.0), restraint=(True,) * 6))
-    project.elements.append(project.elements[0].model_copy(update={"id": 99, "nodes": (3, 99)}))
+    # Pinned to the beam, so it holds it only along its own axis (a moment-connected
+    # stub that stiff would hold it up too).
+    pinned = FrameReleases(i=EndRelease(released=("M2", "M3")))
+    project.elements.append(
+        project.elements[0].model_copy(update={"id": 99, "nodes": (3, 99), "releases": pinned})
+    )
     report = steel_frame_check(project, _results(project), DesignSettings())
     middle = next(m for m in report.members if m.element_id == 2)
     lx, ly, lb = middle.unbraced

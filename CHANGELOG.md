@@ -32,6 +32,15 @@ refused instead of silently downgraded).
 - **Design → Member Classification shows the lengths the check uses.** A
   length a wizard or the overrides entered for a member wins over the bracing
   points there too, and is marked with an asterisk.
+- **A stiffer member framed in holds a member up in the steel check.** A
+  frame element that runs across a member, does not release its major-axis
+  moment at the joint and is stiffer that way (`E I / L³` over its own physical
+  member) is now a bracing point for the member's buckling along that
+  direction: a girder under a beam that continues over it, a rafter under a roof
+  stiffener. Before, only a member pointing along the direction (within 60
+  degrees) counted, so such a beam or stiffener was checked with Lx over the
+  whole run. Design → Member Classification shows the new lengths; a length
+  entered as an override is unchanged.
 
 ## [0.0.84] - 2026-12-03
 

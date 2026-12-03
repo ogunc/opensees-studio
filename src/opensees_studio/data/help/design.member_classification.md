@@ -20,8 +20,17 @@ An interior joint holds the member along one of its local axes (y or z) when, at
 that joint:
 - another frame or truss element runs within 60 degrees of that axis,
 - a support restrains the translation along it,
-- a rigid diaphragm's plane contains it, or
-- a shell's plane contains it (a slab braces a beam laterally).
+- a rigid diaphragm's plane contains it,
+- a shell's plane contains it (a slab braces a beam laterally), or
+- another frame element **holds it up** by bending: it runs more than 60
+  degrees from the member, its major-axis bending moves it within 60 degrees of
+  that axis, it does not release that moment at the joint, and it is stiffer
+  that way than the member (`E I / L³`, each over its own physical member, from
+  elastic sections). A girder holds up a beam that continues over it, a rafter
+  a roof stiffener or a purlin line framed into it. The stiffer of the two holds
+  the other, never both ways: two members that bend together give each other
+  nothing, so a stiffener does not shorten the rafter's in-plane length. A
+  pinned secondary member (released moments) holds nothing this way.
 
 **Lx** and **Ly** are the distances between the bracing points along the axes
 that major- and minor-axis buckling move the member along; **Lb** (lateral-
