@@ -542,7 +542,8 @@ def test_the_element_releases_reach_the_element_command() -> None:
     from opensees_studio.services.opensees_script import export_script
 
     script = export_script(_released(j=EndRelease(released=("M3",))))
-    assert "ops.element('elasticBeamColumn', 5, 5, 6, 1, " in script
+    # A E G J Iy Iz inline, then the transformation.
+    assert "ops.element('elasticBeamColumn', 5, 5, 6, 0.25, 30000000000.0, " in script
     assert "'-mass', 0.0, '-releasez', 2)" in script
     assert "equalDOF" not in script
 

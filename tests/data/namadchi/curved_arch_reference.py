@@ -11,11 +11,9 @@ step at which it passes -15 mm, over every step), and the horizontal
 displacement and rotation of node 6 every 100th step, are written to
 ``curved_arch.reference.json`` with 17 significant digits.
 
-One run is not the notebook's (``section_form_crown_uy``): the same arch with the
-element written in its section form (``section Elastic``, then
-``elasticBeamColumn`` with the section tag, OpenSees then holding E = 1,
-A = EA, I = EI) and the load as a three-point Path, as this application writes
-them, to show where the difference of the example comes from.
+One run is not the notebook's (``three_point_load_crown_uy``): the same arch with
+the load as the three-point Path the example gives instead of the notebook's
+150 000 samples, to show where the difference of the example comes from.
 
 Copyright (c) 2020 Amir Hossein Namadchi. Used under the MIT License: see
 examples/data/namadchi/LICENSE.
@@ -63,31 +61,23 @@ A, I_1 = (12.7 * 0.6096 * mm * mm, (1 / 12) * (12.7 * (0.6096**3)) * mm**4)
 
 
 def main() -> None:
-    out = run(section_form=False)
-    # Not the notebook: the same arch with the element in its section form (section
-    # Elastic, then elasticBeamColumn with the section tag), as this application
-    # writes it, and the load as the example's three-point ramp.
-    variant = run(section_form=True)
-    out["section_form_crown_uy"] = variant["crown_uy"]
+    out = run(three_point_load=False)
+    # Not the notebook: the same arch with the load as the example's three-point ramp
+    # (0, 0), (8, 8), (14.9999, 8) instead of 150 000 samples.
+    variant = run(three_point_load=True)
+    out["three_point_load_crown_uy"] = variant["crown_uy"]
     path = Path(__file__).with_name("curved_arch.reference.json")
     path.write_text(json.dumps(out) + "\n", encoding="utf-8")
 
 
-def run(section_form: bool) -> dict[str, object]:
+def run(three_point_load: bool) -> dict[str, object]:
     ops.wipe()
     ops.model("basic", "-ndm", 2, "-ndf", 3)
     [ops.node(n + 1, *node_coords[n]) for n in range(nn)]
     [ops.fix(B_C[n][0], *B_C[n][1:]) for n in range(len(B_C))]
     ops.geomTransf("Corotational", 1)
-    if section_form:
-        ops.section("Elastic", 1, E, A, I_1)
-        for e in range(nel):
-            ops.element(
-                "elasticBeamColumn", e + 1, *connectivity[e], 1, 1, "-mass", rho * A, "-cMass"
-            )
-    else:
-        [
-            ops.element("elasticBeamColumn", e + 1, *connectivity[e], A, E, I_1, 1, "-mass", rho * A, "-cMass", 1)
+    [
+        ops.element("elasticBeamColumn", e + 1, *connectivity[e], A, E, I_1, 1, "-mass", rho * A, "-cMass", 1)
         for e in range(nel)
     ]  # fmt: skip
 
@@ -97,7 +87,7 @@ def run(section_form: bool) -> dict[str, object]:
     dt = 0.0001
     time = 15
     time_domain = np.arange(0, time, dt)
-    if section_form:
+    if three_point_load:
         last = time_domain[-1]
         ops.timeSeries("Path", 1, "-values", 0.0, 8.0, 8.0, "-time", 0.0, 8.0, last)
     else:

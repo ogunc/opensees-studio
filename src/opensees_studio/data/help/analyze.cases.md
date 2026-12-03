@@ -58,6 +58,12 @@ case, a modal case and a pushover, for instance — each with its own settings.
     NormDispAndUnbalance and NormDispOrUnbalance (the tolerance is used for both
     norms) and FixedNumIter (exactly the max iterations; do not pair it with
     SecantNewton, which divides by zero once converged);
+  - **Convergence norm** under the test: the vector norm the test measures with
+    (OpenSees nType), the 2-norm by default, the max-norm or the 1-norm. Only
+    NormDispIncr, NormUnbalance, RelativeNormDispIncr, RelativeNormUnbalance and
+    RelativeTotalNormDispIncr take one; for the other tests the row is greyed and
+    keeps the 2-norm. A script that writes `test NormDispIncr 1e-6 100 0 0` uses
+    the max-norm: choose it here to get the script's numbers;
   - static integrators LoadControl, DisplacementControl, ArcLength,
     MinUnbalDispNorm; transient Newmark (γ, β), HHT (α), GeneralizedAlpha (αM, αF),
     CentralDifference and TRBDF2 (no parameters). The parameter rows follow the

@@ -33,7 +33,8 @@ Cases, as the notebook runs them:
 4. Time history after the gravity: the record through 60 471 steps of 0.002 s
    (the notebook's loop runs until it passes the end of the record), Rayleigh
    damping of 3 % in the first two modes on the current stiffness (the
-   coefficients the notebook computes from its own period file).
+   coefficients the notebook computes from its own period file), and the
+   max-norm in its convergence test, as the notebook asks.
 
 ``tests/integration/test_steel_mrf_2storey.py`` runs every case through the
 analysis CLI and compares it with the original script
@@ -312,6 +313,7 @@ def build_steel_mrf_2storey() -> Project:
                 test="NormDispIncr",
                 tolerance=1e-6,
                 max_iter=5000,
+                test_norm=0,
                 algorithm="NewtonLineSearch",
                 integrator="Newmark",
                 integrator_params=(0.5, 0.25),

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+from typing import Any
 from unittest.mock import MagicMock, call
 
 import pytest
@@ -46,6 +47,16 @@ def _choose(monkeypatch, transf: str) -> None:  # type: ignore[no-untyped-def]
     monkeypatch.setattr(AssignGeomTransfDialog, "exec", _fake_exec)
 
 
+def _transf_tag(command: Any) -> Any:
+    """The geomTransf tag of an emitted 2D frame element.
+
+    An elastic member has A, E, Iz inline before it; the others have a section or
+    integration tag there.
+    """
+    elastic_inline = command.args[0] == "elasticBeamColumn" and isinstance(command.args[4], float)
+    return command.args[7] if elastic_inline else command.args[4]
+
+
 @pytest.mark.gui
 def test_pdelta_on_the_columns_is_emitted_for_those_elements_only(qtbot) -> None:  # type: ignore[no-untyped-def]
     mw = _window(qtbot)
@@ -55,7 +66,7 @@ def test_pdelta_on_the_columns_is_emitted_for_those_elements_only(qtbot) -> None
 
     ops = _emitted(vm.project)
     assert ops.geomTransf.call_args_list == [call("PDelta", 1), call("Linear", 2)]
-    transf_tag = {c.args[1]: c.args[4] for c in ops.element.call_args_list}
+    transf_tag = {c.args[1]: _transf_tag(c) for c in ops.element.call_args_list}
     assert transf_tag == {1: 1, 2: 1, BEAM: 2}
 
     vm.undo_stack.undo()
