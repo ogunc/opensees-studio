@@ -29,6 +29,7 @@ SOLVED_FROM_SCRIPTS = [
     "curved_arch",
     "steel_mrf_leaning_column",
     "double_layer_dome",
+    "rc_frame_3d",
 ]
 
 
