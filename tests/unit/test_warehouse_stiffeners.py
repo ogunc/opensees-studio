@@ -138,7 +138,12 @@ def test_a_stiffening_truss_hangs_under_its_line_with_a_web() -> None:
     assert {round(nodes[n].coords[2], 9) for n in bottom} == {round(7.0 - 0.8, 9)}
     assert {by_id[i].section_id for i in chords} == {SECTIONS["stiffener_chord"]}
     assert {by_id[i].section_id for i in webs} == {SECTIONS["stiffener_web"]}
-    assert all(by_id[i].releases.any for i in webs)
+    verticals = [i for i in webs if len({nodes[n].coords[1] for n in by_id[i].nodes}) == 1]
+    assert len(verticals) == 4
+    # The verticals are posts framed in at both ends (they hold the bottom chord
+    # across the building); the diagonals are pinned.
+    assert not any(by_id[i].releases.any for i in verticals)
+    assert all(by_id[i].releases.any for i in webs if i not in verticals)
 
 
 def test_a_double_x_has_a_strut_at_mid_height() -> None:

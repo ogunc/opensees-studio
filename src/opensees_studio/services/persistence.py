@@ -13,7 +13,7 @@ Ground-motion records (schema v2)
 Records are referenced from the project by relative path plus a content
 hash, never embedded in ``.osmodel``:
 
-* **On load**, a legacy (v1) embedded ``PathTimeSeries`` that carries a
+* **On load of a schema 1 file**, a legacy embedded ``PathTimeSeries`` that carries a
   ``file_path`` is migrated into a ``ground_motions`` catalog entry —
   but only when its source can be identified with certainty: the file
   resolves next to the project (or in its ``data/`` folder) AND parses
@@ -92,6 +92,23 @@ def _resolve_legacy_source(base_dir: Path, file_path: str) -> Path | None:
         if candidate.is_file():
             return candidate
     return None
+
+
+RECORDS_SCHEMA = 2
+"""The schema that brought the ground-motion catalog."""
+
+
+def _before_the_catalog(payload: dict[str, Any]) -> bool:
+    """A file written before the catalog (schema 1, or no version at all).
+
+    Only such a file can hold a record as an embedded series that names its file:
+    from schema 2 on, an inline series that names a file was defined inline and
+    stays so (``file_path`` is then only where its values came from).
+    """
+    version = payload.get("schema_version")
+    if not isinstance(version, int) or isinstance(version, bool):
+        return True
+    return version < RECORDS_SCHEMA
 
 
 def _migrate_embedded_records(
@@ -596,13 +613,16 @@ def load_project(path: str | Path, on_notice: Notice | None = None) -> Project:
     with perf.span("persistence.migrate"):
         if isinstance(payload, dict):
             _reject_future_schema(payload, src)
+            # Read before the 2D migration, which writes the current schema into the payload.
+            legacy_records = _before_the_catalog(payload)
             if migrate_2d_payload_to_xz(payload) and on_notice is not None:
                 on_notice(
                     "2D model moved from the X-Y plane to the X-Z plane: Z is now the "
                     "elevation axis of every model. Saving writes the new layout."
                 )
             _normalize_record_paths(payload)
-            _migrate_embedded_records(payload, src.parent, src.stem, on_notice)
+            if legacy_records:
+                _migrate_embedded_records(payload, src.parent, src.stem, on_notice)
             _hydrate_record_backed_series(payload, src.parent, on_notice)
     with warnings.catch_warnings(record=True) as caught:
         warnings.simplefilter("always", UserWarning)

@@ -357,3 +357,24 @@ def test_a_member_with_stations_is_drawn_as_a_strip_of_trapezoids(  # type: igno
     strip = mesh.points[: 4 * 10]
     assert np.max(np.abs(strip[:, 1])) == pytest.approx(0.05, rel=1e-6)
     assert r._add_value_labels(project_3d, data, 0.05) is not None
+
+
+def test_the_colour_bar_reaches_the_largest_end_value_not_the_largest_average() -> None:
+    """A beam bent in double curvature: 1000 at one end, -800 at the other.
+
+    Each polygon is coloured by the average of its two ends (100 here); the colour
+    bar took its range from those averages, so it read +-100 next to labels of 1000
+    and -800 (the RC 3D frame's pushover: +-7.59 against 251 and -236 kN m).
+    """
+    project = Project(
+        nodes=[Node(id=1, coords=(0.0, 0.0, 0.0)), Node(id=2, coords=(3.0, 0.0, 0.0))],
+        sections=[ElasticSection(id=1, E=200e9, A=0.01, Iz=1e-5, Iy=1e-5)],
+        elements=[ElasticBeamColumn(id=10, nodes=(1, 2), section_id=1)],
+    )
+    forces = np.array([[0.0, 0.0, 0.0, 0.0, 0.0, 1000.0, 0.0, 0.0, 0.0, 0.0, 0.0, 800.0]])
+    results = StaticResults(case_id=1, case_name="t", n_steps=1, element_forces={10: forces})
+    recorded = _RecordingPlotter()
+    data = extract_diagram_data(project, results, ForceComponent.M3)
+    DiagramRenderer(recorded).render(project, data, scale=0.01)
+    assert recorded.mesh.cell_data["value"][0] == pytest.approx(100.0)
+    assert recorded.mesh_kwargs["clim"] == pytest.approx((-1000.0, 1000.0))

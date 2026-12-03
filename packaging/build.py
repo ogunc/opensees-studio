@@ -53,12 +53,11 @@ DIST = ROOT / "dist"
 BUILD = ROOT / "build"
 
 LINUX_DIR = PACKAGING_DIR / "linux"
+BRANDING = ROOT / "src" / "opensees_studio" / "data" / "branding"
 APPDIR = BUILD / f"{APP_NAME}.AppDir"
 
-#: macOS: the application bundle the spec wraps the folder in, and the icon
-#: build.py renders for it before PyInstaller runs.
+#: macOS: the application bundle the spec wraps the folder in.
 MAC_APP = DIST / f"{APP_NAME}.app"
-MAC_ICNS = BUILD / "macos" / f"{APP_NAME}.icns"
 
 #: Set by ``desktop.yml`` on a tag build to the tag (``v0.0.65``); it puts the
 #: version into every published file name.
@@ -148,55 +147,9 @@ def build(clean: bool) -> None:
     if clean:
         for target in (BUILD, DIST / APP_NAME, MAC_APP):
             shutil.rmtree(target, ignore_errors=True)
-    if sys.platform == "darwin":
-        make_icns()
     cmd = [sys.executable, "-m", "PyInstaller", "--noconfirm", str(SPEC)]
     print(f"[build] {' '.join(cmd)}")
     subprocess.run(cmd, cwd=ROOT, check=True)
-
-
-def make_icns() -> Path | None:
-    """Render ``packaging/linux/opensees-studio.svg`` into the ``.app`` icon.
-
-    Qt (already installed for the GUI) draws the SVG at every size an
-    ``.iconset`` needs and ``iconutil`` (part of macOS) packs them. A failure
-    only costs the icon, so it is reported and the build goes on.
-    """
-    try:
-        from PySide6.QtCore import Qt
-        from PySide6.QtGui import QGuiApplication, QImage, QPainter
-        from PySide6.QtSvg import QSvgRenderer
-    except ImportError as exc:
-        print(f"[build] no Qt to render the macOS icon ({exc}); using the default icon")
-        return None
-    os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
-    # QSvgRenderer and QImage need a QGuiApplication; keep it alive below.
-    app = QGuiApplication.instance() or QGuiApplication([])
-    renderer = QSvgRenderer(str(LINUX_DIR / "opensees-studio.svg"))
-    iconset = MAC_ICNS.with_suffix(".iconset")
-    shutil.rmtree(iconset, ignore_errors=True)
-    iconset.mkdir(parents=True)
-    for size in (16, 32, 128, 256, 512):
-        for scale in (1, 2):
-            px = size * scale
-            image = QImage(px, px, QImage.Format.Format_ARGB32)
-            image.fill(Qt.GlobalColor.transparent)
-            painter = QPainter(image)
-            renderer.render(painter)
-            painter.end()
-            suffix = "@2x" if scale == 2 else ""
-            image.save(str(iconset / f"icon_{size}x{size}{suffix}.png"))
-    proc = subprocess.run(
-        ["iconutil", "-c", "icns", str(iconset), "-o", str(MAC_ICNS)],
-        capture_output=True,
-        text=True,
-    )
-    del app
-    if proc.returncode != 0:
-        print(f"[build] iconutil failed ({proc.stderr.strip()}); using the default icon")
-        return None
-    print(f"[build] macOS icon: {MAC_ICNS}")
-    return MAC_ICNS
 
 
 def _run_cli(exe: Path, out_dir: Path, engine_dir: Path | None) -> subprocess.CompletedProcess[str]:
@@ -359,8 +312,8 @@ def make_appimage(tool: Path, runtime: Path) -> Path:
     """Wrap the bundle in ``dist/OpenSeesStudio[-<version>]-x86_64.AppImage``.
 
     The AppDir holds the PyInstaller folder unchanged under
-    ``usr/lib/OpenSeesStudio``, plus ``AppRun``, the ``.desktop`` file and the
-    icon from ``packaging/linux``. ``tool`` is ``appimagetool`` and ``runtime``
+    ``usr/lib/OpenSeesStudio``, plus ``AppRun`` and the ``.desktop`` file from
+    ``packaging/linux`` and the icon of ``data/branding``. ``tool`` is ``appimagetool`` and ``runtime``
     the type 2 runtime it embeds, both pinned by the caller; passing the
     runtime keeps appimagetool from downloading whatever is newest.
     """
@@ -371,8 +324,8 @@ def make_appimage(tool: Path, runtime: Path) -> Path:
     shutil.copyfile(LINUX_DIR / "AppRun", app_run)
     app_run.chmod(0o755)
     shutil.copyfile(LINUX_DIR / "opensees-studio.desktop", APPDIR / "opensees-studio.desktop")
-    shutil.copyfile(LINUX_DIR / "opensees-studio.svg", APPDIR / "opensees-studio.svg")
-    (APPDIR / ".DirIcon").symlink_to("opensees-studio.svg")
+    shutil.copyfile(BRANDING / "icon_256.png", APPDIR / "opensees-studio.png")
+    (APPDIR / ".DirIcon").symlink_to("opensees-studio.png")
     image = appimage_path()
     image.unlink(missing_ok=True)
     # appimagetool is itself an AppImage; extracting it instead of mounting
@@ -459,4 +412,7 @@ def main(argv: list[str] | None = None) -> int:
 
 
 if __name__ == "__main__":
+    from opensees_studio.console import use_utf8_streams
+
+    use_utf8_streams()
     raise SystemExit(main())

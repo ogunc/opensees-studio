@@ -90,6 +90,11 @@ class PushoverResults:
     element_stresses: dict[int, np.ndarray] = field(default_factory=dict)
     """element_id → shape (n_steps + 1, 8) shell stress resultants, as in
     :attr:`StaticResults.element_stresses`."""
+    load_factor: np.ndarray | None = None
+    """shape (n_steps + 1,): the pseudo-time of the displacement control at each step
+    (0 at step 0), the load factor of a reference pattern on a Linear series of
+    factor 1; each reference pattern acts with its series at this time. None in a
+    result stored before 0.0.84: its reference patterns' span loads are not known."""
 
 
 @dataclass
@@ -191,6 +196,19 @@ class TransientResults:
 
         with h5py.File(self.h5_path, "r") as f:
             return f[f"elements/{element_id}/forces"][:]
+
+    def element_forces_at(self, step: int = -1) -> dict[int, np.ndarray]:
+        """Element id → force vector at one recorded step (``-1`` is the last one)."""
+        import h5py
+
+        row = step % max(self.n_steps, 1)
+        with h5py.File(self.h5_path, "r") as f:
+            if "elements" not in f:
+                return {}
+            return {
+                int(eid): np.asarray(group["forces"][row], dtype=float)
+                for eid, group in f["elements"].items()
+            }
 
 
 @dataclass

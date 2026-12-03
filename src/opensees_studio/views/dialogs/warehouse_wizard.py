@@ -636,7 +636,7 @@ class WarehouseWizard(QWizard):
                 )
         self._wind_zone.addItem(tr("Other velocity"), userData=None)
         self._wind_zone.setToolTip(
-            "RNC-07 Tabla 5: regional velocity per wind zone (Figura 7), 50 years of return "
+            "RNC-07 Table 5: regional velocity per wind zone (Figure 7), 50 years of return "
             "period for Group B and 200 years for Group A."
         )
         self._wind_speed = _field(45.0, minimum=0.0, maximum=200.0, step=1.0, suffix="m/s")
@@ -725,25 +725,25 @@ class WarehouseWizard(QWizard):
         self._seismic_a0 = _field(0.3, minimum=0.0, maximum=2.0, step=0.05, suffix="g")
         self._seismic_a0.setToolTip(
             "Peak ground acceleration a0. RNC-07 Art. 24: zone A 0.1, B 0.2, C 0.3 g, or the "
-            "value of the map of Anexo C. NSCM Tabla 14.2 per municipality: Managua 0.36667 g. "
+            "value of the map of Annex C. NSCM Table 14.2 per municipality: Managua 0.36667 g. "
             "EN 1998-1 3.2.1: the reference acceleration agR on type A ground, from the "
             "National Annex."
         )
         self._seismic_soil = QComboBox()
         self._seismic_soil.setToolTip(
-            "RNC-07 Art. 25: soil type I (rock) to III (soft). NSCM Tabla 6.4.1: site class "
+            "RNC-07 Art. 25: soil type I (rock) to III (soft). NSCM Table 6.4.1: site class "
             "A to D. EN 1998-1 Table 3.1: ground type A to E, with the soil factor S of the "
             "Type 1 spectrum. A softer soil needs a site study."
         )
         self._seismic_class = QComboBox()
         self._seismic_class.setToolTip(
-            "RNC-07 Art. 20: group A (essential, forces times 1.5), B or C. NSCM Tabla 5.2.1: "
+            "RNC-07 Art. 20: group A (essential, forces times 1.5), B or C. NSCM Table 5.2.1: "
             "risk category I to IV. EN 1998-1 Table 4.3: importance class I to IV (0.8, 1.0, "
             "1.2, 1.4)."
         )
         self._seismic_reduction = _field(2.0, minimum=0.01, maximum=20.0, step=0.5)
         self._seismic_reduction.setToolTip(
-            "Q of RNC-07 Art. 21, Ro of NSCM (Ec. 6.6-1), R of ASCE 7-16 Table 12.2-1 or the "
+            "Q of RNC-07 Art. 21, Ro of NSCM (Eq. 6.6-1), R of ASCE 7-16 Table 12.2-1 or the "
             "behaviour factor q of EN 1998-1 6.3.2, for the lateral system across the "
             "building: the portal frames."
         )

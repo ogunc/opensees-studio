@@ -65,14 +65,15 @@ class ReactionsPanel(QWidget):
             else []
         )
 
-    def set_rows(self, rows: list[ReactionRow]) -> None:
+    def set_rows(self, rows: list[ReactionRow], *, why_none: str = "") -> None:
+        """Fill the table; ``why_none`` is the line an empty one shows."""
         self._table.setRowCount(0)
         envelope = any(row.bound for row in rows)
         headers = ENVELOPE_HEADERS if envelope else HEADERS
         self._table.setColumnCount(len(headers))
         self._table.setHorizontalHeaderLabels([tr(header) for header in headers])
         if not rows:
-            self._title.setText("<i>(no reactions in this case)</i>")
+            self._title.setText(f"<i>({why_none or tr('no reactions in this case')})</i>")
             return
         if envelope:
             self._title.setText(

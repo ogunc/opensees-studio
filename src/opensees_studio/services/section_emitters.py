@@ -126,7 +126,7 @@ def _fiber(sec: FiberSection, ctx: SectionContext) -> None:
             )
     else:
         ops.section("Fiber", sec.id)
-    # Patches: rectangular / circular.
+    # Patches: rectangular / quadrilateral / circular.
     for patch in sec.patches:
         if patch.kind == "rect":
             ops.patch(
@@ -138,6 +138,21 @@ def _fiber(sec: FiberSection, ctx: SectionContext) -> None:
                 patch.z_i,
                 patch.y_j,
                 patch.z_j,
+            )
+        elif patch.kind == "quad":
+            ops.patch(
+                "quad",
+                patch.material_id,
+                patch.n_fib_ij,
+                patch.n_fib_jk,
+                patch.y_i,
+                patch.z_i,
+                patch.y_j,
+                patch.z_j,
+                patch.y_k,
+                patch.z_k,
+                patch.y_l,
+                patch.z_l,
             )
         elif patch.kind == "circ":
             ops.patch(

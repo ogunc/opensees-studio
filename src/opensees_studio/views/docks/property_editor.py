@@ -270,6 +270,7 @@ class PropertyEditorDock(QScrollArea):
         # ── Inline-editable Area (truss-style elements) and unit weight. ──
         for field, label, minimum in (
             ("area", "Area:", 1e-12),
+            ("rho", "Mass per length:", 0.0),
             ("unit_weight", "Unit weight γ:", 0.0),
         ):
             if not hasattr(el, field):
@@ -304,6 +305,9 @@ class PropertyEditorDock(QScrollArea):
             spin.editingFinished.connect(_on_edited)
             form.addRow(label, spin)
 
+        if isinstance(getattr(el, "consistent_mass", None), bool):
+            self._add_consistent_mass_row(form, el)
+
         if hasattr(el, "geom_transf") and self.on_change_element_fields is not None:
             transf_cb = QComboBox()
             transf_cb.addItems(list(GEOM_TRANSF_TYPES))
@@ -335,6 +339,22 @@ class PropertyEditorDock(QScrollArea):
         self._layout.addLayout(form)
         self._add_loads_group("elements", el.id)
         self._layout.addStretch(1)
+
+    def _add_consistent_mass_row(self, form: QFormLayout, el: Any) -> None:
+        """A tick for ``-cMass``: the consistent mass matrix instead of the lumped one."""
+        box = QCheckBox()
+        box.setChecked(bool(el.consistent_mass))
+        box.setToolTip(type(el).model_fields["consistent_mass"].description or "")
+        if self.on_change_element_fields is None:
+            box.setEnabled(False)
+        else:
+
+            def _toggled(checked: bool, _eid: int = el.id) -> None:
+                if self.on_change_element_fields is not None:
+                    self.on_change_element_fields(_eid, {"consistent_mass": checked})
+
+            box.toggled.connect(_toggled)
+        form.addRow("Consistent mass:", box)
 
     # ── applied loads ────────────────────────────────────────────────
     def _add_loads_group(self, kind: str, entity_id: int) -> None:

@@ -8,7 +8,7 @@ is drawn is what OpenSees bends:
   gives the true profile, about its centroid. A hint stands with its depth
   along local z in a 3D model (``core.aisc.shape_to_elastic_section`` swaps Iz
   and Iy there) and along local y in a 2D one, as ``core.frame_members`` reads it.
-* A fibre section draws its rectangular and circular patches as they are.
+* A fibre section draws its rectangular, quadrilateral and circular patches as they are.
 * Anything else whose size is known (an elastic section without a hint, a
   fibre section of single fibres, a beam with hinges, an aggregator's base
   section) draws the rectangle of :func:`core.frame_members.member_extents`.
@@ -30,6 +30,7 @@ from opensees_studio.core.sections import (
     ElasticSection,
     FiberSection,
     PipeShape,
+    QuadPatch,
     RectangularPatch,
     RectShape,
     SectionAggregator,
@@ -104,7 +105,7 @@ def _transformed(region: Region, dy: float, dz: float, *, turn: bool) -> Region:
 
 
 def patch_regions(section: FiberSection) -> list[Region]:
-    """The rectangular and circular patches of a fibre section, as regions."""
+    """The rectangular, quadrilateral and circular patches of a fibre section, as regions."""
     regions: list[Region] = []
     for patch in section.patches:
         if isinstance(patch, RectangularPatch):
@@ -112,6 +113,8 @@ def patch_regions(section: FiberSection) -> list[Region]:
             z0, z1 = sorted((patch.z_i, patch.z_j))
             if y1 > y0 and z1 > z0:
                 regions.append(rectangle(z1 - z0, y1 - y0, (y0 + y1) / 2.0, (z0 + z1) / 2.0))
+        elif isinstance(patch, QuadPatch):
+            regions.append(PolygonRegion(patch.corners))
         elif isinstance(patch, CircularPatch):
             regions += _circular_patch(patch)
     return regions

@@ -5,7 +5,9 @@ one at mid-span of each nave and ``spec.stiffener_lines`` more on each side,
 evenly between mid-span and the column lines. A *beam* is continuous and
 framed into the rafters; a *truss* has that beam as its top chord, a bottom
 chord ``spec.stiffener_depth`` below it, a vertical at every frame and one
-diagonal per bay. Either takes the place of the purlin on its line, and its
+diagonal per bay. The verticals are framed into the rafter and the bottom
+chord, so they hold that chord across the building; the diagonals are pinned.
+Either takes the place of the purlin on its line, and its
 load. With stiffeners the roof X braces are cut at their lines, so each X lies
 within a space between two of them.
 
@@ -183,13 +185,11 @@ def build_stiffener_truss(
         for a, b in itertools.pairwise(bottoms):
             add_element("roof_stiffeners", a, b, "stiffener_chord")
         for frame, bottom in enumerate(bottoms):
-            add_element(
-                "stiffener_webs",
-                bottom,
-                roof_nodes[frame][k],
-                "stiffener_web",
-                releases=brace_releases,
-            )
+            # The vertical at a frame is a post framed into the rafter and the
+            # chord: its bending is what holds the bottom chord across the
+            # building. Pinned at both ends, nothing does, and the chord and its
+            # webs swing about the top chord as a mechanism.
+            add_element("stiffener_webs", bottom, roof_nodes[frame][k], "stiffener_web")
         for bay in range(spec.n_bays):
             # Alternating diagonals: a Warren web with verticals along the building.
             a, b = (

@@ -32,6 +32,13 @@ frame member that has a span load (uniform, point, trapezoidal, self weight):
 the internal forces follow from the end forces and the loads by statics, so
 the moment diagram is parabolic under a uniform load and piecewise under point
 loads. The values are those of ``values_i`` / ``values_j`` at the two ends.
+
+The span loads are the ones that act at the step drawn: the case's own patterns
+and those of its preload cases, which ``loadConst`` holds. ``step`` is a row of the
+results: a load step of a static case, a row of a pushover (0 is the preloaded
+state before the push) and a recorded time step of a transient. ``-1``, the
+default, is the last one; for a transient that is the last recorded time step,
+not an envelope over the history.
 """
 
 from __future__ import annotations
@@ -49,7 +56,9 @@ from opensees_studio.core import (
     LinearTimeSeries,
     PlainLoadPattern,
     Project,
+    PushoverCase,
     StaticCase,
+    TransientCase,
 )
 from opensees_studio.core.area_loads import pattern_distributed_loads
 from opensees_studio.core.frame_members import (
@@ -59,7 +68,14 @@ from opensees_studio.core.frame_members import (
     split_member_loads,
 )
 from opensees_studio.core.self_weight import self_weight_loads
-from opensees_studio.services.results import StaticResults
+from opensees_studio.services.results import (
+    PushoverResults,
+    StaticResults,
+    TransientResults,
+)
+
+#: Results whose member forces can be drawn between the ends, step by step.
+SpanResults = StaticResults | PushoverResults | TransientResults
 
 
 class ForceComponent(Enum):
@@ -166,44 +182,168 @@ _Segment = tuple[float, float, tuple[float, ...], tuple[float, ...]]
 _Point = tuple[float, tuple[float, float, float]]
 
 
+def _series_scale(project: Project, pattern: Any, time: float) -> float | None:
+    """The pattern's series at ``time``, None when it is not a plain ramp or constant."""
+    series = next(
+        (ts for ts in project.time_series if ts.id == getattr(pattern, "time_series_id", None)),
+        None,
+    )
+    if isinstance(series, LinearTimeSeries):
+        return float(series.factor) * time
+    if isinstance(series, ConstantTimeSeries):
+        return float(series.factor)
+    return None
+
+
+def _preload_scales(project: Project, preload_ids: Sequence[int]) -> list[tuple[int, float | None]]:
+    """``(pattern id, scale)`` of every pattern ``loadConst`` holds after the preload cases.
+
+    Every preload pattern keeps ramping until the whole sequence is done, so a
+    linear series is held at the pseudo-time of the last step of the last preload.
+    """
+    cases = {c.id: c for c in project.analyses}
+    patterns = {p.id: p for p in project.load_patterns}
+    preloads = [c for c in (cases.get(i) for i in preload_ids) if isinstance(c, StaticCase)]
+    time = sum(c.n_steps * c.load_factor_increment for c in preloads)
+    out: list[tuple[int, float | None]] = []
+    for case in preloads:
+        for position, pid in enumerate(case.pattern_ids):
+            scale = _series_scale(project, patterns.get(pid), time)
+            out.append((pid, None if scale is None else scale * case.factor_of(position)))
+    return out
+
+
+def _own_scales(
+    project: Project,
+    case: StaticCase | PushoverCase | TransientCase,
+    row: int,
+    load_factor: np.ndarray | None = None,
+) -> list[tuple[int, float | None]]:
+    """``(pattern id, scale)`` of the case's own patterns at a row of its results.
+
+    A pushover's reference pattern acts with its series at the pseudo-time of the
+    displacement control, ``load_factor[row]`` of the results. A result stored
+    before that was recorded has none: None, except at row 0 where it is 0.
+    """
+    patterns = {p.id: p for p in project.load_patterns}
+    out: list[tuple[int, float | None]] = []
+    for position, pid in enumerate(case.pattern_ids):
+        pattern = patterns.get(pid)
+        scale: float | None
+        if isinstance(case, StaticCase):
+            time = (row + 1) * case.load_factor_increment
+            scale = _series_scale(project, pattern, time)
+            scale = None if scale is None else scale * case.factor_of(position)
+        elif isinstance(case, TransientCase):
+            scale = _series_scale(project, pattern, (row + 1) * case.dt)
+        else:
+            # A constant pattern without preload cases is the legacy gravity step: it is
+            # on before row 0. Everything else starts with the push.
+            at_start = _series_scale(project, pattern, 0.0)
+            constant = at_start is not None and at_start == _series_scale(project, pattern, 1.0)
+            if constant and (row > 0 or not case.preload_case_ids):
+                scale = at_start
+            elif load_factor is not None and row < len(load_factor):
+                scale = _series_scale(project, pattern, float(load_factor[row]))
+            else:
+                scale = 0.0 if row == 0 else None
+        out.append((pid, scale))
+    return out
+
+
+def _acting_scales(
+    project: Project, results: SpanResults, step: int
+) -> list[tuple[int, float | None]] | None:
+    """``(pattern id, scale)`` of every pattern acting at ``step``; None for an unknown case."""
+    case = next((c for c in project.analyses if c.id == results.case_id), None)
+    if not isinstance(case, (StaticCase, PushoverCase, TransientCase)):
+        return None
+    rows = results.n_steps + (1 if isinstance(case, PushoverCase) else 0)
+    held = _preload_scales(project, case.preload_case_ids)
+    if isinstance(case, TransientCase):
+        held = [(pid, scale) for pid, scale in held if pid not in case.remove_patterns]
+    load_factor = getattr(results, "load_factor", None)
+    return [*held, *_own_scales(project, case, step % max(rows, 1), load_factor)]
+
+
+def _staged_scales(
+    project: Project, results: SpanResults, step: int
+) -> list[tuple[int, float | None, set[int] | None]] | None:
+    """``(pattern id, scale, weighed elements)`` acting at the end of stage ``step``.
+
+    None when ``results`` is not a staged case's. A stage applies the patterns
+    no earlier stage applied, ramped to the end of their series (``n_steps`` of
+    ``1 / n_steps``, then ``loadConst``; at once on a constant series when the
+    case is time-dependent), so at stage ``k`` every pattern of stages ``0..k``
+    acts in full. Its self weight weighs only the elements the stage builds (the
+    initial ones with the first stage), as the runner does: a member built later
+    carries none of an earlier stage's self weight. Loads on a member that is not
+    there when they are applied are refused by the stage plan.
+    """
+    from opensees_studio.core import StagedCase
+    from opensees_studio.core.staging import stage_plan
+
+    case = next((c for c in project.analyses if c.id == results.case_id), None)
+    if not isinstance(case, StagedCase):
+        return None
+    plan = stage_plan(project, case)
+    patterns = {p.id: p for p in project.load_patterns}
+    last = step % max(len(case.stages), 1)
+    out: list[tuple[int, float | None, set[int] | None]] = []
+    done: set[int] = set()
+    for k, stage in enumerate(case.stages[: last + 1]):
+        built = set(plan.added[k]) | (set(plan.initial) if k == 0 else set())
+        for pid in stage.pattern_ids:
+            if pid in done:
+                continue
+            done.add(pid)
+            scale = 1.0 if case.time_dependent else _series_scale(project, patterns.get(pid), 1.0)
+            out.append((pid, scale, built))
+    return out
+
+
 def _case_member_loads(
-    project: Project, results: StaticResults, step: int
-) -> dict[int, tuple[list[_Segment], list[_Point]]]:
+    project: Project, results: SpanResults, step: int
+) -> dict[int, tuple[list[_Segment], list[_Point]]] | None:
     """Span loads each member carries at ``step`` of the case behind ``results``.
 
     ``{element id: (segments, points)}`` as :func:`split_member_loads` takes
-    them, scaled by each pattern's time series at that step. Empty when the
-    case is unknown or a pattern uses a time series that is not a plain ramp
-    or constant, so the caller falls back to straight lines.
+    them, scaled by each pattern's time series at that step and by its factor in
+    the case, the patterns of the preload cases included. None when the case is
+    unknown or a pattern with span loads uses a time series that is not a plain
+    ramp or constant, so the caller falls back to straight lines.
     """
-    case = next((c for c in project.analyses if c.id == results.case_id), None)
-    if not isinstance(case, StaticCase):
-        return {}
-    series = {ts.id: ts for ts in project.time_series}
+    staged = _staged_scales(project, results, step)
+    scales = staged if staged is not None else _acting_scales(project, results, step)
+    if scales is None:
+        return None
     patterns = {p.id: p for p in project.load_patterns}
-    index = step % max(results.n_steps, 1)
-    ramp = (index + 1) * case.load_factor_increment
     out: dict[int, tuple[list[_Segment], list[_Point]]] = {}
 
     def add(eid: int) -> tuple[list[_Segment], list[_Point]]:
         return out.setdefault(eid, ([], []))
 
-    for pid in case.pattern_ids:
+    for entry in scales:
+        pid, factor = entry[0], entry[1]
+        weighed = entry[2] if len(entry) > 2 else None
         pattern = patterns.get(pid)
         if not isinstance(pattern, PlainLoadPattern):
             continue
-        ts = series.get(pattern.time_series_id)
-        if isinstance(ts, LinearTimeSeries):
-            scale = ts.factor * ramp
-        elif isinstance(ts, ConstantTimeSeries):
-            scale = ts.factor
-        else:
-            return {}
-        uniform = [*pattern.element_loads, *self_weight_loads(project, pattern.self_weight)]
+        uniform = [
+            *pattern.element_loads,
+            *self_weight_loads(project, pattern.self_weight, weighed),
+            *_tendon_span_loads(project, pattern),
+        ]
+        distributed = pattern_distributed_loads(project, pattern)
+        if not (uniform or distributed or pattern.point_loads):
+            continue
+        if factor is None:
+            return None
+        scale = factor
         for ul in uniform:
             w = (scale * ul.wx, scale * ul.wy, scale * ul.wz)
             add(ul.element_id)[0].append((0.0, 1.0, w, w))
-        for dl in pattern_distributed_loads(project, pattern):
+        for dl in distributed:
             w0 = tuple(scale * v for v in dl.start())
             w1 = tuple(scale * v for v in dl.end())
             add(dl.element_id)[0].append((dl.x_start, dl.x_end, w0, w1))
@@ -213,15 +353,72 @@ def _case_member_loads(
     return out
 
 
+def _tendon_span_loads(project: Project, pattern: PlainLoadPattern) -> list[Any]:
+    """The pressure and friction of the pattern's tendons along their members (local).
+
+    A tendon reaches OpenSees as its anchorage forces at the member's joints and
+    this uniform load along it (``core.prestress``); the joints' forces are in
+    the end forces already, the uniform load is a span load like any other.
+    """
+    from opensees_studio.core.prestress import PrestressError, tendon_equivalent_loads
+
+    out = []
+    for tendon in pattern.tendon_loads:
+        try:
+            out.append(tendon_equivalent_loads(project, tendon)[4])
+        except PrestressError:
+            continue  # the runner refuses the case: nothing was solved with it
+    return out
+
+
 def case_member_loads(
-    project: Project, results: StaticResults, step: int = -1
+    project: Project, results: SpanResults, step: int = -1
 ) -> dict[int, tuple[list[_Segment], list[_Point]]]:
     """Public view of :func:`_case_member_loads`: the span loads a case carries.
 
     The element diagram window reads the same scaled loads the force diagram
     uses, so a self-weight or a time-series factor cannot be counted twice.
+    Empty when they are not known (:func:`span_loads_known`).
     """
-    return _case_member_loads(project, results, step)
+    return _case_member_loads(project, results, step) or {}
+
+
+def span_loads_known(project: Project, results: SpanResults, step: int = -1) -> bool:
+    """False when the case, or the scale of one of its span loads, cannot be read back."""
+    return _case_member_loads(project, results, step) is not None
+
+
+STALE_PUSHOVER_NOTE = (
+    "This pushover result was stored before version 0.0.84, without the load factor of "
+    "each step: the forces along members with span loads are not known and are drawn "
+    "as straight lines between their ends. Run the case again for correct span forces."
+)
+"""What the results view and the force diagram say about an old pushover result."""
+
+
+def stale_pushover_note(project: Project | None, results: object) -> str:
+    """:data:`STALE_PUSHOVER_NOTE` for a pushover result stored without its load factor.
+
+    Only when it matters: the result has no per-step load factor (a file written
+    before 0.0.84) and a reference pattern of the case puts a span load on a
+    member, so its span forces cannot be read back. "" otherwise.
+    """
+    if project is None or not isinstance(results, PushoverResults):
+        return ""
+    if results.load_factor is not None or span_loads_known(project, results, -1):
+        return ""
+    return STALE_PUSHOVER_NOTE
+
+
+def _force_rows(results: SpanResults, step: int) -> dict[int, np.ndarray]:
+    """Element id → its ``localForce`` vector at ``step``."""
+    if isinstance(results, TransientResults):
+        return results.element_forces_at(step)
+    return {
+        eid: np.asarray(forces[step], dtype=float)
+        for eid, forces in results.element_forces.items()
+        if forces.size
+    }
 
 
 def _load_sums(
@@ -358,6 +555,38 @@ def _stations_from_sums(
     return np.asarray(s, dtype=float), np.asarray(values, dtype=float)
 
 
+def internal_forces_at(
+    component: ForceComponent,
+    end_i: Sequence[float],
+    value_j: float,
+    segments: Sequence[_Segment],
+    points: Sequence[_Point],
+    layout: Any,
+    fractions: Sequence[float],
+) -> np.ndarray:
+    """``component`` at each fraction of a member's flexible part, by the statics of the stations.
+
+    The same sums :func:`internal_force_stations` draws, at the positions asked
+    for; a point load exactly at a fraction counts as passed. End i is the
+    reported end force and end j ``value_j``, as on the diagram. Axial force and
+    torsion are those of end i (no distributed axial force or torque is drawn).
+    """
+    ends = np.asarray(end_i, dtype=float)
+    clear = layout.clear_length
+    split = split_member_loads(layout, segments, points)
+    out = []
+    for a in fractions:
+        if a <= 0.0:
+            out.append(_station_value(component, ends, (np.zeros(3), np.zeros(3)), 0.0))
+        elif a >= 1.0:
+            out.append(value_j)
+        else:
+            x = float(a) * clear
+            loads = _load_sums(split.pieces, split.points, clear, x, True)
+            out.append(_station_value(component, ends, loads, x))
+    return np.asarray(out, dtype=float)
+
+
 def _local_end_i(row: np.ndarray, n_components: int) -> list[float]:
     """``(N, Vy, Vz, T, My, Mz)`` at end i from a 6- or 12-component ``localForce`` row."""
     if n_components >= 12:
@@ -367,7 +596,7 @@ def _local_end_i(row: np.ndarray, n_components: int) -> list[float]:
 
 def extract_diagram_data(
     project: Project,
-    results: StaticResults,
+    results: SpanResults,
     component: ForceComponent,
     *,
     step: int = -1,
@@ -376,8 +605,8 @@ def extract_diagram_data(
     """Build a :class:`DiagramData` for a given component and analysis step.
 
     ``stations`` adds the intermediate stations of loaded members (see the
-    module docstring). It needs ``results`` to be the results of a static case
-    of ``project`` (not a combination), whose loads it reads back.
+    module docstring). It needs ``results`` to be the results of a static, pushover
+    or transient case of ``project`` (not a combination), whose loads it reads back.
 
     Skips elements that:
     - Have no entry in ``results.element_forces`` (e.g. didn't return forces).
@@ -391,7 +620,7 @@ def extract_diagram_data(
 
 def extract_diagram_set(
     project: Project,
-    results: StaticResults,
+    results: SpanResults,
     components: Sequence[ForceComponent],
     *,
     step: int = -1,
@@ -413,7 +642,8 @@ def extract_diagram_set(
     station_data: dict[ForceComponent, dict[int, tuple[np.ndarray, np.ndarray]]] = {
         c: {} for c in components
     }
-    member_loads = _case_member_loads(project, results, step) if stations else {}
+    member_loads = case_member_loads(project, results, step) if stations else {}
+    rows = _force_rows(results, step)
 
     # Local import to avoid a cycle (element classes live in core.geometry).
     from opensees_studio.core import CorotTrussElement, TrussElement
@@ -428,10 +658,10 @@ def extract_diagram_set(
         # `n_i, n_j = el.nodes`.
         if len(el.nodes) != 2:
             continue
-        forces = results.element_forces.get(el.id)
-        if forces is None or forces.size == 0:
+        row = rows.get(el.id)
+        if row is None or row.size == 0:
             continue
-        n_components = forces.shape[1]
+        n_components = row.size
 
         if isinstance(el, truss_types):
             # Truss elements only carry axial — shears/moments not defined.
@@ -459,12 +689,12 @@ def extract_diagram_set(
                     loads = member_loads.get(el.id)
                     if layout is not None and loads is not None:
                         sums = _station_load_sums(loads[0], loads[1], layout)
-                        end_i = np.asarray(_local_end_i(forces[step], n_components), dtype=float)
+                        end_i = np.asarray(_local_end_i(row, n_components), dtype=float)
                 if layout is not None and (layout.has_offset("i") or layout.has_offset("j")):
                     ends[component][el.id] = (layout.face_i, layout.face_j)
                 if sums is not None and end_i is not None and component is not ForceComponent.N:
                     station_data[component][el.id] = _stations_from_sums(
-                        component, end_i, -float(forces[step, idx_j]), sums
+                        component, end_i, -float(row[idx_j]), sums
                     )
             # OpenSees localForce returns dual-sign end forces: at end-j the
             # "internal" force is reported with the sign that points opposite
@@ -472,8 +702,8 @@ def extract_diagram_set(
             # shear/moment/axial diagrams we need a single sign convention
             # along the element — so flip end-j's sign. This is the same
             # transformation every FE post-processor does.
-            vi[component].append(float(forces[step, idx_i]))
-            vj[component].append(-float(forces[step, idx_j]))
+            vi[component].append(float(row[idx_i]))
+            vj[component].append(-float(row[idx_j]))
 
     out: dict[ForceComponent, DiagramData] = {}
     for component in components:
@@ -497,7 +727,7 @@ def extract_diagram_set(
 
 def element_force_curve(
     project: Project,
-    results: StaticResults,
+    results: SpanResults,
     element_id: int,
     component: ForceComponent,
     *,
@@ -510,8 +740,8 @@ def element_force_curve(
     jump under a point load) and ``values`` uses the same sign as
     :class:`DiagramData`'s ``values_i`` / ``values_j``. ``stations`` adds the
     intermediate stations of a loaded member exactly as
-    :func:`extract_diagram_data` does; it needs the results of a static case,
-    whose loads are read back.
+    :func:`extract_diagram_data` does; it needs the results of a static, pushover
+    or transient case, whose loads are read back.
 
     This is the single-element path of the force diagram: the element window
     asks for one member instead of rebuilding every diagram.
@@ -519,10 +749,10 @@ def element_force_curve(
     element = next((el for el in project.elements if el.id == element_id), None)
     if element is None or len(element.nodes) != 2:
         return None
-    forces = results.element_forces.get(element_id)
-    if forces is None or forces.size == 0:
+    row = _force_rows(results, step).get(element_id)
+    if row is None or row.size == 0:
         return None
-    n_components = forces.shape[1]
+    n_components = row.size
 
     # Local import to avoid a cycle (element classes live in core.geometry).
     from opensees_studio.core import CorotTrussElement, TrussElement
@@ -536,7 +766,6 @@ def element_force_curve(
     if idx_i is None or idx_j is None or idx_j >= n_components:
         return None
 
-    row = np.asarray(forces[step], dtype=float)
     value_i = float(row[idx_i])
     value_j = -float(row[idx_j])
     if stations and isinstance(element, FrameMember):
@@ -545,7 +774,7 @@ def element_force_curve(
         except ValueError:
             layout = None
         if layout is not None:
-            loads = _case_member_loads(project, results, step).get(element_id)
+            loads = case_member_loads(project, results, step).get(element_id)
             if loads is not None:
                 found = internal_force_stations(
                     component,
@@ -558,6 +787,50 @@ def element_force_curve(
                 if found is not None:
                     return found
     return np.array([0.0, 1.0]), np.array([value_i, value_j])
+
+
+def element_force_at(
+    project: Project,
+    results: SpanResults,
+    element_id: int,
+    component: ForceComponent,
+    fractions: Sequence[float],
+    *,
+    step: int = -1,
+) -> np.ndarray | None:
+    """``component`` of one frame member at ``fractions`` of its span, None when not reported.
+
+    The values a force diagram draws through (:func:`element_force_curve`), at
+    the positions asked for: the end forces and the span loads acting at
+    ``step``. A member without span loads is linear between its ends.
+    """
+    element = next((el for el in project.elements if el.id == element_id), None)
+    if not isinstance(element, FrameMember):
+        return None
+    row = _force_rows(results, step).get(element_id)
+    if row is None or row.size == 0:
+        return None
+    n_components = row.size
+    idx_map = _INDEX_3D if n_components >= 12 else _INDEX_2D
+    idx_i = idx_map.get((component, "i"))
+    idx_j = idx_map.get((component, "j"))
+    if idx_i is None or idx_j is None or idx_j >= n_components:
+        return None
+    value_i, value_j = float(row[idx_i]), -float(row[idx_j])
+    loads = case_member_loads(project, results, step).get(element_id)
+    if loads is None or component is ForceComponent.N:
+        s = np.asarray(fractions, dtype=float)
+        return value_i + (value_j - value_i) * s
+    layout = member_layout(project, element)
+    return internal_forces_at(
+        component,
+        _local_end_i(row, n_components),
+        value_j,
+        loads[0],
+        loads[1],
+        layout,
+        fractions,
+    )
 
 
 def envelope_diagram_data(

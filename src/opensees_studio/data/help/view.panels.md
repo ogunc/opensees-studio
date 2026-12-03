@@ -26,7 +26,7 @@ animator, …) belong to that view and are not part of the saved layout.
 The tree lists what the project holds, one branch per kind. Joints and elements
 are listed by their **label**: the name you gave them, or else a letter for
 their kind followed by their id: **N** joints (N1, N2…), **B** frame members
-and trusses (barras: B1, B2…), **S** shells and plane quads (S1, S2…), **W**
+and trusses (B1, B2…), **S** shells and plane quads (S1, S2…), **W**
 walls, **L** links, zero-length elements and bearings. The id is the OpenSees
 tag, so a label does not change when something else is deleted. The same label
 is shown in the viewport (View → Visibility → Element Labels), the hover text,

@@ -5,7 +5,8 @@ Three things, which used to be three attributes of the window:
 - ``latest``: the results on screen (any kind), or ``None``;
 - ``cases``: every static or response spectrum result of the session, for the
   load combinations (:class:`~opensees_studio.viewmodels.case_results.CaseResultsCache`);
-- ``extra``: modal, pushover and transient results, kept for the report only.
+- ``extra``: the results no combination takes (modal, pushover, transient,
+  influence line), shown by the Case list and written to the report.
 
 Nothing here is a widget: the session answers questions about the results (which
 ones are current, what the caption says, the diagram of a component) and the
@@ -28,7 +29,12 @@ from opensees_studio.services.element_forces import (
     envelope_diagram_data,
     extract_diagram_data,
 )
-from opensees_studio.services.results import CombinationResults, StaticResults
+from opensees_studio.services.results import (
+    CombinationResults,
+    PushoverResults,
+    StaticResults,
+    TransientResults,
+)
 from opensees_studio.viewmodels.case_results import CaseResultsCache
 
 
@@ -40,7 +46,7 @@ def case_names(project: Project | None) -> dict[int, str]:
 
 
 class ResultsSession:
-    """The results on screen, the case results of the session and the report's extras."""
+    """The results on screen, the case results of the session and those no combination takes."""
 
     def __init__(self) -> None:
         self.latest: object = None  # last analysis output (any kind)
@@ -49,10 +55,10 @@ class ResultsSession:
 
     # ── keeping and forgetting ───────────────────────────────────────
     def keep(self, project: Project | None, results: object) -> None:
-        """Keep one case's results: for the combinations, or for the report only."""
+        """Keep one case's results until the model changes."""
         if project is None or self.cases.put(project, results):
             return
-        # Modal, pushover and transient results: kept for the report only.
+        # Modal, pushover and transient results: no combination takes them.
         case_id = getattr(results, "case_id", None)
         if case_id is not None:
             self.extra[case_id] = (model_fingerprint(project), results)
@@ -66,8 +72,20 @@ class ResultsSession:
 
     # ── what is there ────────────────────────────────────────────────
     def current(self, project: Project | None) -> dict[int, Any]:
-        """The results computed on the project as it is now, by case id."""
+        """The static and response spectrum results of the project as it is now, by case id."""
         return dict(self.cases.current(project)) if project is not None else {}
+
+    def solved(self, project: Project | None) -> dict[int, Any]:
+        """Every case solved on the project as it is now, of any kind, by case id."""
+        if project is None:
+            return {}
+        solved = dict(self.cases.current(project))
+        if self.extra:
+            fingerprint = model_fingerprint(project)
+            for case_id, (fp, results) in self.extra.items():
+                if fp == fingerprint:
+                    solved.setdefault(case_id, results)
+        return dict(sorted(solved.items()))
 
     def has_stored(self, project: Project | None) -> bool:
         """True when a case result is kept, whether or not one is on screen."""
@@ -80,15 +98,8 @@ class ResultsSession:
         )
 
     def for_report(self, project: Project | None) -> list[Any]:
-        """The results the report includes: every current case, plus the report's extras."""
-        if project is None:
-            return []
-        current = dict(self.cases.current(project))
-        fingerprint = model_fingerprint(project)
-        for case_id, (fp, results) in self.extra.items():
-            if fp == fingerprint:
-                current.setdefault(case_id, results)
-        return list(current.values())
+        """The results the report includes: every case solved on the model as it is now."""
+        return list(self.solved(project).values())
 
     def choices(self, project: Project | None) -> list[tuple[str, str]]:
         """``(label, key)`` for every result Display can show without running anything.
@@ -98,11 +109,10 @@ class ResultsSession:
         """
         if project is None:
             return []
-        current = self.cases.current(project)
         names = case_names(project)
         choices = [
             (f"Case: {names.get(cid, cid)}  [{type(r).__name__}]", f"case:{cid}")
-            for cid, r in sorted(current.items())
+            for cid, r in self.solved(project).items()
         ]
         choices += [(f"Combination: {c.name}", f"combination:{c.id}") for c in project.combinations]
         return choices
@@ -164,20 +174,46 @@ class ResultsSession:
         return isinstance(results, CombinationResults) and not results.single_valued
 
     def steps(self) -> int:
-        """How many steps the shown result has (1 for a result without steps)."""
-        return int(getattr(self.latest, "n_steps", 1) or 1)
+        """How many rows of results the shown case has (1 for a result without steps).
 
-    def diagram_data(self, project: Project | None, component: ForceComponent) -> DiagramData:
-        """Diagram data of the shown result; an envelope draws its max and min together."""
+        A pushover has one more than its steps: row 0 is the state before the push.
+        """
+        results = self.latest
+        rows = int(getattr(results, "n_steps", 1) or 1)
+        return rows + 1 if isinstance(results, PushoverResults) else rows
+
+    def force_results(self) -> StaticResults | PushoverResults | TransientResults | None:
+        """The result a force diagram is drawn from, None when it has no member forces per step.
+
+        A static or staged case (one row per load step or stage), a pushover (per
+        step), a transient (per recorded time step), or one bound of a combination.
+        Modal, response spectrum and influence-line results have none to draw at a
+        step: a mode shape has no forces, a spectrum's are peaks of no common sign.
+        """
+        results = self.latest
+        if isinstance(results, StaticResults | PushoverResults | TransientResults):
+            return results
+        if isinstance(results, CombinationResults):
+            return results.bound("max")
+        return None
+
+    def diagram_data(
+        self, project: Project | None, component: ForceComponent, step: int = -1
+    ) -> DiagramData:
+        """Diagram data of the shown result at row ``step``; an envelope draws its max and min.
+
+        ``-1`` is the last row. A combination has one row, so ``step`` does not apply.
+        """
         results = self.latest
         if project is not None and isinstance(results, CombinationResults) and self.is_envelope():
             return envelope_diagram_data(project, results.max, results.min, component)
-        static = self.static()
-        if project is None or static is None:
+        shown = self.force_results()
+        if project is None or shown is None:
             return DiagramData(component, np.zeros(0, dtype=int), np.zeros(0), np.zeros(0), 0.0)
         # Stations read the case's loads back: only for a case's own results, not a combination's.
+        own = not isinstance(results, CombinationResults)
         return extract_diagram_data(
-            project, static, component, stations=isinstance(results, StaticResults)
+            project, shown, component, step=step if own else -1, stations=own
         )
 
     def reaction_rows(self, project: Project | None) -> list[ReactionRow]:

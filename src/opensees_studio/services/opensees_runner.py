@@ -78,7 +78,7 @@ from opensees_studio.core import (
     VelNormalFrcDepFriction,
     ZeroLengthSectionElement,
 )
-from opensees_studio.core.analysis import test_args, transient_integrator_args
+from opensees_studio.core.analysis import pushover_steps, test_args, transient_integrator_args
 from opensees_studio.core.area_loads import pattern_distributed_loads, surface_nodal_loads
 from opensees_studio.core.custom_commands import block_tag_base
 from opensees_studio.core.design.direct_analysis import analysis_model, case_notional_loads
@@ -142,6 +142,12 @@ from opensees_studio.services.section_emitters import (
     emit_section,
     fiber_torsion_materials,
 )
+from opensees_studio.services.truss_forces import (
+    axial_histories,
+    corot_truss_ids,
+    element_end_forces,
+    record_axial_forces,
+)
 
 # Derived-series tag block: the runner materialises the velocity companion of an
 # ImposedSupportMotion displacement record as its own Path series. The tag lives
@@ -177,6 +183,12 @@ def _transient_eigen_modes(case: Any, project: Project) -> int | None:
     if getattr(case, "rayleigh_mode1_damping", None) is not None:
         return 1
     return None
+
+
+#: Significant digits of a transient's recorder files, so a double reads back as itself.
+#: OpenSees writes 6 by default, which made a member's force at a time step differ from the
+#: same member split in pieces by up to 1e-4 (its span stations come from those end forces).
+RECORDER_PRECISION = 17
 
 
 class OpenSeesRunner:
@@ -242,6 +254,7 @@ class OpenSeesRunner:
         sync_material_links(self.project)
         pattern_ids = self._static_pattern_ids(case) if isinstance(case, StaticCase) else None
         plan = self._frame_plan = plan_frame_members(self.project, pattern_ids)
+        self._corot_ids = corot_truss_ids(self.project)
         if plan.shear_dropped:
             note = shear_dropped_note(plan.shear_dropped)
             if note not in self._model_notes:
@@ -1265,7 +1278,7 @@ class OpenSeesRunner:
         ops.system(case.system, *case.system_args)
         ops.numberer(case.numberer)
         self._constraints(case)
-        ops.test(case.test, *test_args(case.test, case.tolerance, case.max_iter))
+        ops.test(case.test, *test_args(case.test, case.tolerance, case.max_iter, case.test_norm))
         one_sided = [
             what
             for what, present in (
@@ -1440,20 +1453,8 @@ class OpenSeesRunner:
         return values.reshape(-1, self.STRESS_RESULTANTS).mean(axis=0)
 
     def _element_local_force(self, element_id: int) -> Any:
-        """One element's end forces: ``localForce`` when it answers, else ``eleForce``.
-
-        ``localForce`` is ``[N, V_y, V_z, T, M_y, M_z]`` per end in the element's
-        local frame, which is what diagrams need; a zeroLength or truss element
-        may only have the global ``eleForce``.
-        """
-        ops = self._ops
-        try:
-            forces = ops.eleResponse(element_id, "localForce")
-        except Exception:
-            forces = []
-        if not forces:
-            forces = ops.eleForce(element_id)
-        return forces
+        """One element's end forces (``services.truss_forces.element_end_forces``)."""
+        return element_end_forces(self._ops, element_id, self._corot_ids, self.project.ndm)
 
     def _static_pattern_ids(self, case: StaticCase) -> set[int]:
         """The patterns a static case applies: its own and its preloads'."""
@@ -1790,7 +1791,7 @@ class OpenSeesRunner:
         ops.system(case.system, *case.system_args)
         ops.numberer(case.numberer)
         self._constraints(case)
-        ops.test(case.test, *test_args(case.test, case.tolerance, case.max_iter))
+        ops.test(case.test, *test_args(case.test, case.tolerance, case.max_iter, case.test_norm))
         ops.algorithm(case.algorithm, *case.algorithm_args)
         ops.integrator(case.integrator, increment)
         ops.analysis("Static")
@@ -2053,7 +2054,7 @@ class OpenSeesRunner:
         # Number of analysis steps — sign-aware increment.
         sign = 1.0 if case.target_disp >= 0.0 else -1.0
         dU = sign * case.step_size
-        n_steps = int(abs(case.target_disp) / case.step_size)
+        n_steps = pushover_steps(case.target_disp, case.step_size)
         if n_steps == 0:
             raise ValueError(
                 f"Pushover step_size ({case.step_size}) larger than target "
@@ -2089,7 +2090,9 @@ class OpenSeesRunner:
                 ops.system(case.system, *case.system_args)
                 ops.numberer(case.numberer)
                 self._constraints(case)
-                ops.test(case.test, *test_args(case.test, case.tolerance, case.max_iter))
+                ops.test(
+                    case.test, *test_args(case.test, case.tolerance, case.max_iter, case.test_norm)
+                )
                 ops.algorithm(case.algorithm, *case.algorithm_args)
                 ops.integrator("LoadControl", 0.0)
                 ops.analysis("Static")
@@ -2111,7 +2114,7 @@ class OpenSeesRunner:
         ops.system(case.system, *case.system_args)
         ops.numberer(case.numberer)
         self._constraints(case)
-        ops.test(case.test, *test_args(case.test, case.tolerance, case.max_iter))
+        ops.test(case.test, *test_args(case.test, case.tolerance, case.max_iter, case.test_norm))
         ops.algorithm(case.algorithm, *case.algorithm_args)
         ops.integrator(
             "DisplacementControl",
@@ -2124,6 +2127,9 @@ class OpenSeesRunner:
         # Allocate output arrays, including step 0 (initial state).
         control_disp = np.zeros(n_steps + 1)
         base_shear = np.zeros(n_steps + 1)
+        # The reference patterns act with their series at the integrator's pseudo-time:
+        # the span forces need it per step (services.element_forces).
+        load_factor = np.zeros(n_steps + 1)
         node_disp = {n.id: np.zeros((n_steps + 1, ndf)) for n in self.project.nodes}
         element_forces: dict[int, np.ndarray] = {}
         element_stresses: dict[int, np.ndarray] = {}
@@ -2137,6 +2143,7 @@ class OpenSeesRunner:
             for nid in base_nodes:
                 bs += float(self._node_reactions(nid, ndf)[case.control_dof - 1]) * control_sign
             base_shear[step] = -bs
+            load_factor[step] = float(ops.getTime())
             control_disp[step] = control_sign * float(
                 ops.nodeDisp(case.control_node, case.control_dof),
             )
@@ -2178,7 +2185,7 @@ class OpenSeesRunner:
                 # Convergence fallback mirrors the OpenSees portal-frame
                 # tutorials: initial-tangent Newton, then Broyden, then
                 # Newton with line search.
-                ops.test(case.test, *test_args(case.test, case.tolerance, 2000))
+                ops.test(case.test, *test_args(case.test, case.tolerance, 2000, case.test_norm))
                 ops.algorithm("Newton", "-initial")
                 status = ops.analyze(1)
                 if status != 0:
@@ -2187,12 +2194,15 @@ class OpenSeesRunner:
                 if status != 0:
                     ops.algorithm("NewtonLineSearch", 0.8)
                     status = ops.analyze(1)
-                ops.test(case.test, *test_args(case.test, case.tolerance, case.max_iter))
+                ops.test(
+                    case.test, *test_args(case.test, case.tolerance, case.max_iter, case.test_norm)
+                )
                 ops.algorithm(case.algorithm, *case.algorithm_args)
             if status != 0:
                 # Still failed — trim output to where we got, then stop.
                 control_disp = control_disp[:step]
                 base_shear = base_shear[:step]
+                load_factor = load_factor[:step]
                 for nid in node_disp:
                     node_disp[nid] = node_disp[nid][:step]
                 for eid in element_forces:
@@ -2214,6 +2224,7 @@ class OpenSeesRunner:
             node_disp=node_disp,
             element_forces=element_forces,
             element_stresses=element_stresses,
+            load_factor=load_factor,
         )
 
     def _run_response_spectrum(self, case: ResponseSpectrumCase) -> ResponseSpectrumResults:
@@ -2535,14 +2546,35 @@ class OpenSeesRunner:
         node_files = {kind: stage / f"nodes_{kind}.out" for kind in ("disp", "vel", "accel")}
         for kind, path in node_files.items():
             ops.recorder(
-                "Node", "-file", str(path), "-time", "-node", *node_ids, "-dof", *dofs, kind
+                "Node",
+                "-file",
+                str(path),
+                "-precision",
+                RECORDER_PRECISION,
+                "-time",
+                "-node",
+                *node_ids,
+                "-dof",
+                *dofs,
+                kind,
             )
         elem_ids = [el.id for el in self.project.elements]
         elem_file = stage / "elements_localForce.out"
         if elem_ids:
             ops.recorder(
-                "Element", "-file", str(elem_file), "-time", "-ele", *elem_ids, "localForce"
+                "Element",
+                "-file",
+                str(elem_file),
+                "-precision",
+                RECORDER_PRECISION,
+                "-time",
+                "-ele",
+                *elem_ids,
+                "localForce",
             )
+
+        corot = [eid for eid in elem_ids if eid in self._corot_ids]
+        axial_file = record_axial_forces(ops, stage, corot, RECORDER_PRECISION)
 
         self._emit_patterns_for_case(case.pattern_ids)
         self._setup_analysis(case)
@@ -2571,7 +2603,7 @@ class OpenSeesRunner:
         for _step in range(case.n_steps):
             status = ops.analyze(1, case.dt)
             if status != 0:
-                ops.test(case.test, *test_args(case.test, case.tolerance, 1000))
+                ops.test(case.test, *test_args(case.test, case.tolerance, 1000, case.test_norm))
                 ops.algorithm("Newton", "-initial")
                 status = ops.analyze(1, case.dt)
                 if status != 0:
@@ -2580,7 +2612,9 @@ class OpenSeesRunner:
                 if status != 0:
                     ops.algorithm("NewtonLineSearch", 0.8)
                     status = ops.analyze(1, case.dt)
-                ops.test(case.test, *test_args(case.test, case.tolerance, case.max_iter))
+                ops.test(
+                    case.test, *test_args(case.test, case.tolerance, case.max_iter, case.test_norm)
+                )
                 ops.algorithm(case.algorithm, *case.algorithm_args)
             if status != 0:
                 break
@@ -2605,6 +2639,7 @@ class OpenSeesRunner:
         # A recorder that could not open its file leaves nothing behind and
         # OpenSees reports no error: never hand back a silently empty history.
         staged = [*node_files.values(), *([elem_file] if elem_ids else [])]
+        staged += [axial_file] if axial_file else []
         check_recorder_output(staged, steps_completed)
 
         # Column layout: time, then node by node (each with its ndf DOF), and
@@ -2618,6 +2653,15 @@ class OpenSeesRunner:
         widths = [len(ops.eleResponse(eid, "localForce") or []) for eid in elem_ids]
         elem_table = (
             load_recorder_table(elem_file, steps_completed, 1 + sum(widths)) if elem_ids else None
+        )
+        axial = (
+            axial_histories(
+                load_recorder_table(axial_file, steps_completed, 1 + len(corot)),
+                corot,
+                self.project.ndm,
+            )
+            if axial_file
+            else {}
         )
 
         # The raw recorder files keep their place next to the HDF5 file; they
@@ -2638,9 +2682,8 @@ class OpenSeesRunner:
                 if elem_table is not None:
                     start = 1
                     for eid, width in zip(elem_ids, widths, strict=True):
-                        f.create_dataset(
-                            f"elements/{eid}/forces", data=elem_table[:, start : start + width]
-                        )
+                        data = axial.get(eid, elem_table[:, start : start + width])
+                        f.create_dataset(f"elements/{eid}/forces", data=data)
                         start += width
             os.replace(tmp_h5, h5_path)
         except BaseException:

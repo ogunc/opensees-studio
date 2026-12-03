@@ -30,12 +30,11 @@ from typing import Any
 import numpy as np
 
 from opensees_studio.core import (
-    ConstantTimeSeries,
     ElasticSection,
-    LinearTimeSeries,
-    PlainLoadPattern,
     Project,
+    PushoverCase,
     StaticCase,
+    TransientCase,
 )
 from opensees_studio.core.frame_members import MemberLayout, member_layout
 from opensees_studio.core.plane import dof_indices
@@ -43,6 +42,8 @@ from opensees_studio.services.element_forces import (
     ForceComponent,
     case_member_loads,
     element_force_curve,
+    span_loads_known,
+    stale_pushover_note,
 )
 from opensees_studio.services.results import StaticResults
 
@@ -317,8 +318,8 @@ def element_applied_loads(
     """``(segments, points, note)`` of the span loads the element carries.
 
     The loads are in the member's local axes and scaled by the active case's
-    time series, including self weight, exactly as the force diagram reads
-    them. A combination bound has no single load pattern, so it returns no
+    time series and pattern factors, including self weight and the preload cases,
+    exactly as the force diagram reads them. A combination bound has no single load pattern, so it returns no
     loads and a note saying so.
     """
     case = next((c for c in project.analyses if c.id == results.case_id), None)
@@ -334,17 +335,19 @@ def element_applied_loads(
             (),
             "Applied loads are not available: the result's static case is not in the project.",
         )
-    if not isinstance(case, StaticCase):
+    if not isinstance(case, (StaticCase, PushoverCase, TransientCase)):
         return (
             (),
             (),
             "Applied loads are shown for a static case; this result is a combination bound.",
         )
-    if not _loads_are_scalable(project, case):
+    if not span_loads_known(project, results, step):
+        stale = stale_pushover_note(project, results)
         return (
             (),
             (),
-            "A load pattern uses a time series this view cannot scale, so its span "
+            stale
+            or "A load pattern uses a time series this view cannot scale, so its span "
             "loads are not drawn.",
         )
 
@@ -562,19 +565,6 @@ def _global_dofs(row: np.ndarray, ndm: int, ndf: int) -> np.ndarray:
     for slot, value in zip(dof_indices(ndm, ndf), row, strict=False):
         out[slot] = float(value)
     return out
-
-
-def _loads_are_scalable(project: Project, case: StaticCase) -> bool:
-    series = {ts.id: ts for ts in project.time_series}
-    patterns = {p.id: p for p in project.load_patterns}
-    for pattern_id in case.pattern_ids:
-        pattern = patterns.get(pattern_id)
-        if not isinstance(pattern, PlainLoadPattern):
-            continue
-        series_value = series.get(pattern.time_series_id)
-        if not isinstance(series_value, (LinearTimeSeries, ConstantTimeSeries)):
-            return False
-    return True
 
 
 __all__ = [

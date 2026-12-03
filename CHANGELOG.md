@@ -7,44 +7,20 @@ that this is pre-alpha: minor and patch releases may change the `.osmodel`
 schema (it carries a `schema_version`, and a file from a newer build is now
 refused instead of silently downgraded).
 
-## [0.0.85] - 2026-12-03
+## [Unreleased]
 
-### Fixed
-
-- **Roof stiffeners brace the rafters in the steel check.** The Warehouse
-  Wizard wrote the rafters' minor-axis and lateral-torsional unbraced lengths
-  from the stabilising angles of the purlins only, so a warehouse with roof
-  stiffeners (framed into the rafters, with the roof X braces ending there) and
-  no angles was checked with Ly = Lb = the whole eave-to-ridge length. A
-  stiffener line is now a bracing point of the rafter. A warehouse generated
-  with 0.0.84 or earlier keeps its lengths: generate it again, or change them
-  in the Steel Frame Check overrides. The stiffeners themselves now take the
-  bay as their major-axis length (Lx): as one member from end wall to end wall
-  they were checked with Lx = the whole length of the building.
-
-### Changed
-
-- **Lx and Ly can be entered in Design → Steel Frame Check.** The member
-  overrides take the major- and minor-axis unbraced lengths besides Lb (0 =
-  between the bracing points, as Lb, whose tool tip said "the member length").
-  With several members selected, a length they do not share shows 0 and each
-  member keeps its own unless another is typed.
-- **Design → Member Classification shows the lengths the check uses.** A
-  length a wizard or the overrides entered for a member wins over the bracing
-  points there too, and is marked with an asterisk.
-- **A stiffer member framed in holds a member up in the steel check.** A
-  frame element that runs across a member, does not release its major-axis
-  moment at the joint and is stiffer that way (`E I / L³` over its own physical
-  member) is now a bracing point for the member's buckling along that
-  direction: a girder under a beam that continues over it, a rafter under a roof
-  stiffener. Before, only a member pointing along the direction (within 60
-  degrees) counted, so such a beam or stiffener was checked with Lx over the
-  whole run. Design → Member Classification shows the new lengths; a length
-  entered as an override is unchanged.
-
-## [0.0.84] - 2026-12-03
+This also brings in marcel1983's fork from its release 0.0.83 to 0.0.85 (fork PRs
+#329 to #342). Those numbers are the fork's own: its 0.0.83 and 0.0.84 are not the
+0.0.83 and 0.0.84 below. Their entries are listed after this repository's own in
+each group.
 
 ### Added
+
+- **Quadrilateral fibre patches** (`patch quad`): a fibre section takes a patch of four corners, in the Fiber Section Editor with its preview, the file, the runner, the script export and the Tcl import; corners that turn clockwise, cross, enclose no area or make a re-entrant corner are refused with the reason.
+- **Consistent mass for truss and corotational truss elements**: a Consistent mass tick in the Properties panel (`-cMass` in OpenSees); old files read as lumped and stay byte-identical.
+- **IMKBilin**, the modified Ibarra-Medina-Krawinkler material with a bilinear hysteresis, in the Material Library, the runner, the script export and the Material Tester.
+- **Two examples solved from Amir Hossein Namadchi's OpenSeesPy-Examples**: `double_layer_dome` (1410 corotational bars with consistent mass, modal and transient; identical to the original script) and `rc_frame_3d` (fibre frame with quadrilateral cover patches, gravity, modal, two pushovers and two time histories; 9.7e-12 or better).
+- **The convergence test's norm can be chosen** (Analyze > Cases, under the test): the 2-norm (default), the max-norm or the 1-norm, for NormDispIncr, NormUnbalance and the three relative norm tests. `steel_mrf_2storey` now uses the max-norm its original script asks for, and its time history matches the script within 1.4e-14 instead of 2.6e-7.
 
 - **Envelopes name what governs, and show their reactions.** For every
   maximum and minimum of an envelope combination the Results panel names the
@@ -54,27 +30,6 @@ refused instead of silently downgraded).
   for a combination too: an envelope lists a Max and a Min row per support, with
   the governing combination in the tool tip of each value, and the arrows draw
   the maximum.
-
-### Changed
-
-- **Combinations of cases without loads are left out, not computed.** A
-  static case whose patterns carry no load adds nothing, so a combination that
-  uses it is either empty or, without it, the same as another one
-  (*1.2D+1.6W+L* with no wind is *1.2D+L*). Define → Load Combinations shows
-  such a combination in grey with the reason; Run All Cases does not run the
-  empty cases (nor a static case equal to another once its empty patterns are
-  left out, such as a direct analysis case whose wind is empty), and the design
-  checks leave the combination out of their default load sets. Nothing is
-  deleted: once the loads are assigned it counts again. Combinations that only
-  look smaller than another (±E, ±e, 0.9D next to 1.4D) and the same factors
-  under two limit states are all kept.
-- **Generate from a design code no longer repeats itself.** Generating again
-  adds only the combinations the project does not have, and **Create the
-  missing load cases** is now off by default.
-
-## [0.0.83] - 2026-12-02
-
-### Added
 
 - **Design → Auto Select Sections.** Replaces the steel members that fail with
   the lightest shape of an *auto select list* that passes, as SAP2000 does. The
@@ -125,6 +80,39 @@ refused instead of silently downgraded).
 
 ### Changed
 
+- **Lx and Ly can be entered in Design → Steel Frame Check.** The member
+  overrides take the major- and minor-axis unbraced lengths besides Lb (0 =
+  between the bracing points, as Lb, whose tool tip said "the member length").
+  With several members selected, a length they do not share shows 0 and each
+  member keeps its own unless another is typed.
+- **Design → Member Classification shows the lengths the check uses.** A
+  length a wizard or the overrides entered for a member wins over the bracing
+  points there too, and is marked with an asterisk.
+- **A stiffer member framed in holds a member up in the steel check.** A
+  frame element that runs across a member, does not release its major-axis
+  moment at the joint and is stiffer that way (`E I / L³` over its own physical
+  member) is now a bracing point for the member's buckling along that
+  direction: a girder under a beam that continues over it, a rafter under a roof
+  stiffener. Before, only a member pointing along the direction (within 60
+  degrees) counted, so such a beam or stiffener was checked with Lx over the
+  whole run. Design → Member Classification shows the new lengths; a length
+  entered as an override is unchanged.
+
+- **Combinations of cases without loads are left out, not computed.** A
+  static case whose patterns carry no load adds nothing, so a combination that
+  uses it is either empty or, without it, the same as another one
+  (*1.2D+1.6W+L* with no wind is *1.2D+L*). Define → Load Combinations shows
+  such a combination in grey with the reason; Run All Cases does not run the
+  empty cases (nor a static case equal to another once its empty patterns are
+  left out, such as a direct analysis case whose wind is empty), and the design
+  checks leave the combination out of their default load sets. Nothing is
+  deleted: once the loads are assigned it counts again. Combinations that only
+  look smaller than another (±E, ±e, 0.9D next to 1.4D) and the same factors
+  under two limit states are all kept.
+- **Generate from a design code no longer repeats itself.** Generating again
+  adds only the combinations the project does not have, and **Create the
+  missing load cases** is now off by default.
+
 - **The report and the calculation memory name joints and members by their
   labels** (N4, B12, or the name given to them) instead of bare numbers.
 - **The calculation memory's member sheet gives the lengths.** Next to the
@@ -168,6 +156,247 @@ refused instead of silently downgraded).
   of running it again, and the calculation memory no longer recomputes the
   finite strips of cold-formed sections (2.8 s to 0.1 s). The ratios, governing
   checks and memory are the same as before, digit for digit.
+
+### Deprecated
+
+- **Bilin**: OpenSeesPy 3.8 replaces it by IMKBilin. Its form now says so; a project with a Bilin material still opens and runs unchanged, and nothing is converted.
+
+### Fixed
+
+- **A corotational truss reports its axial force.** Its static results held the global X component (3 kN on a bar carrying 4.65 kN), and a time history recorded no force for it at all.
+- **The force diagram's colour bar reaches its largest value.** It took its range from the average of each member's ends, so a member in double curvature read about +-7.6 kN m beside labels of 251.
+- **The Tcl import keeps the angles of a circular patch** (a half ring came in as a full ring) and reads `-rho` and `-cMass` of truss elements.
+- **Run All keeps pace with the command line.** The window shows at most one progress update per 50 ms and reads the child's output once per chunk, so a case reporting 50 000 steps costs 4 updates instead of 50 000. The "more than ten minutes" of the steel frame example in 0.0.84 was the screenshot tool waiting on a run that had failed for a missing record file; it now copies the model's record files and stops on a failed run.
+- **Elastic frame members are written with their properties inline** (A, E, I), as scripts write them, instead of through a section, whose last digit rounds differently; the curved arch example moves from 1.3e-8 to 4.5e-9 of its original script, and no other result changes.
+- **An inline Path time series keeps its kind on load.** One that named the file its values came from turned into a ground-motion record when the project was opened, and the next save dropped its values.
+- **Masonry comes before Help.** The Masonry menu and ribbon tab sat before Options and after Help; both now end with Masonry, Help, so Help is the last entry, also for existing users (nothing saves the order).
+
+- **Roof stiffeners brace the rafters in the steel check.** The Warehouse
+  Wizard wrote the rafters' minor-axis and lateral-torsional unbraced lengths
+  from the stabilising angles of the purlins only, so a warehouse with roof
+  stiffeners (framed into the rafters, with the roof X braces ending there) and
+  no angles was checked with Ly = Lb = the whole eave-to-ridge length. A
+  stiffener line is now a bracing point of the rafter. A warehouse generated
+  with 0.0.84 or earlier keeps its lengths: generate it again, or change them
+  in the Steel Frame Check overrides. The stiffeners themselves now take the
+  bay as their major-axis length (Lx): as one member from end wall to end wall
+  they were checked with Lx = the whole length of the building.
+
+## [0.0.84] - 2026-12-02
+
+### Results changed
+
+- **Span forces of members with span loads in tendon, staged and pushover cases were
+  wrong before this version and must be recomputed.** The forces between a member's
+  ends left out the tendon's pressure and friction, the loads of a construction
+  stage, and the reference load of a pushover at each step; diagrams and reports of
+  those cases made before 0.0.84 drew such members straight between their end forces.
+  Run those cases again. A pushover result stored by an earlier version keeps
+  opening, and now says so (see Fixed).
+
+### Fixed
+
+- **An old pushover result asks to be run again.** A pushover result stored before
+  this version has no load factor per step, so its members with span loads were drawn
+  straight with no hint. Opening such a result now puts a warning in the Results
+  panel and once in the console, and the force diagram and the member diagram window
+  say that the case must be run again for correct span forces.
+- **A pushover reaches its target.** The number of steps was the target divided by the
+  step, rounded down, so a push to 0.3 m in steps of 0.1 m (2.9999999999999996 steps)
+  stopped at 0.2 m. A quotient within 1e-9 of a whole number now gives that number of
+  steps. No example changes.
+- **A model whose joints are all at one point is framed.** Springs between coincident
+  joints have no size, and the view zoomed into the axis triad; it now fits one unit
+  of length around them.
+- **A warehouse stiffening truss stands on every platform.** Its verticals were
+  pinned at both ends, so nothing held the bottom chord across the building: the
+  chord and its webs could swing about the top chord, and the drift of a generated
+  warehouse with a stiffening truss was whatever the solver's round-off made of it
+  (0.13 m on Windows, 0.45 m on macOS for the same model). The vertical at each
+  frame is now a post framed into the rafter and the chord. A member along global Y
+  also keeps its local axes when round-off tilts it: such a member could turn a
+  quarter turn about its axis after a change of its coordinates of 1e-9.
+- **The ribbon tabs start at the left edge on macOS.** The macOS style centres a tab
+  bar's tabs, and the ribbon's tab bar took the whole row, so the tabs sat 66 to
+  134 px from the edge. The bar is now as wide as its tabs on every platform.
+- **IFC import keeps the file's force unit.** The unit system was chosen from the
+  length unit alone, so a model exported in kN and m came back as N and m with every
+  force a thousand times larger in number, and kgf, tonf and lb came back as N or
+  kip. The import now reads the length, force, mass, time and temperature units and
+  picks the system with the file's length and force; a file with a mass unit and no
+  force unit takes the force of that mass. Units the file does not declare (newtons,
+  metres) are named in the dialog and in the import summary.
+- **Example scripts and the analysis process no longer stop on the console
+  encoding.** On a Turkish (cp1254), western (cp1252) or ASCII console, two example
+  scripts stopped with `UnicodeEncodeError` on the Greek beta of a seismic summary,
+  and under ASCII twelve more on a dash or a unit label. Every example script, the
+  analysis child, the batch command and the tools now write UTF-8 to the console,
+  and the text the analysis child prints reaches the application intact.
+
+- **SAP2000 text import keeps the file's force unit.** A file in `KN, m` opened as SI
+  (m, N) with every force a thousand times larger in number, and `KN, mm`, `lb, in`
+  and `lb, ft` likewise opened in the N or kip system of their length. The project
+  now gets the system with the file's force and length units; a pair no system has
+  keeps the nearest one. A file without units (read as `KN, m, C`) and units that name
+  no temperature are said in the import summary.
+- **Span forces include tendon loads.** The pressure and friction of a post-tensioning
+  tendon were left out of the forces between a member's ends, so its moment diagram
+  was a straight line between the end moments. **Span forces of members with tendons
+  shown or reported before this version were wrong (static, staged, pushover and
+  transient cases); read them again from a new run.**
+- **Span forces follow the loads of each stage.** A staged case drew every loaded
+  member straight between its end forces; at each stage the loads of every stage up
+  to it now act, and a stage's self weight weighs only what that stage builds. **Span
+  forces of staged cases shown or reported before this version were wrong; read them
+  again from a new run.**
+- **Pushover span forces use the step's load factor.** The load factor of the
+  reference patterns was not stored, so a pushover whose reference load sits on a span
+  drew its members straight. Pushover results now store it per step. **Span forces of
+  such pushover cases shown or reported before this version were wrong; run the case
+  again.** A pushover result saved before keeps opening, with straight members,
+  and says that the case must be run again.
+
+### Added
+
+- **Five examples solved from OpenSeesPy-Examples by Amir Hossein Namadchi** (MIT
+  License): `elastoplastic_sdof` (Clough and Penzien), `bathe_model_problem` (Newmark
+  and TRBDF2 under an imposed motion), `steel_mrf_2storey` (fibre columns, Bilin
+  hinges, gravity, modal, pushover and a time history), `curved_arch` (corotational
+  snap-through over 150 000 steps) and `steel_mrf_leaning_column` (fibre frame,
+  leaning column, Northridge). Each is built again through the interface's commands
+  and solved through the analysis command line against the original script: four
+  match within 2.2e-13 or exactly; the steel frame's time history differs by 2.6e-7
+  because the script's convergence test uses the max-norm, and the arch by 1.3e-8,
+  round-off of the element's section form amplified by the snap-through. The
+  comparison is in `examples/README.md`.
+- **Force diagrams of pushover, staged and transient cases, step by step.** Display >
+  Show Force Diagram draws them at the step of the View toolbar's step arrows and
+  follows the arrows; it opens at the last step. Modal, response spectrum and
+  influence-line results keep the command greyed out, with a tool tip that says why.
+  A transient's recorder files keep 17 significant digits (6 before), so its member
+  forces read back exactly.
+
+### Changed
+
+- **`rc_frame_earthquake` pins its peak.** Its test checks the peak roof
+  displacement (1.644 in) and reruns the record changed by one part in 10^9, which
+  must still run to the end with the same peak. No result changes.
+
+## [0.0.83] - 2026-12-02
+
+### Added
+
+- **Example `rc_space_frame_3storey`.** Solved from the author's tutorial, with
+  credit to Dr. Wahab
+  ([Three-Dimensional-Structural-Analysis-with-OpenSeesPy](https://github.com/Dr-Wahab/Three-Dimensional-Structural-Analysis-with-OpenSeesPy));
+  the model was rebuilt with our own API and the ground-motion record comes from
+  the author's script. A three-storey concrete space frame in kN and m with rigid
+  diaphragms and P-Delta columns, solved for gravity, modes, equivalent lateral
+  force, response spectrum and a 30 s time history. An integration test compares it
+  with the numbers the tutorial prints.
+- **Application icon and logo.** The windows, the Windows taskbar (a group of its own
+  instead of Python's), the splash, the About box and the packaged builds (`.ico`,
+  `.icns`, AppImage) carry the new logo, and it replaces the old one in the README.
+  `python tools/make_icons.py` regenerates every file from `docs/branding/LOGO.jpeg`.
+- **The load pattern key is a small dropdown.** The top-left corner of the canvas reads
+  `Patterns (3)` on one short line. Click it for the list of the patterns drawn, each
+  with the colour of its arrows and a box that shows or hides its loads, with All and
+  None at the top; a click outside or Escape closes it, and the canvas around it keeps
+  its mouse wheel and drags. Hidden patterns are remembered per project for the
+  session, and the others keep their colours.
+
+### Fixed
+
+- **Closing a window no longer leaves its 3D view to be destroyed later.** A closed
+  main window or View window left its render window to Qt's deferred delete, which
+  could run while another viewport was drawing and end the application with a
+  segmentation fault. It is the crash of the Linux GUI test job. The render window is
+  now released when the window closes.
+- **The Project panel's Edit button works.** It did nothing (an error in the log). It
+  now selects the joint or element of the row, so Properties shows it, and for the
+  other categories opens their editor: Material Library, Section Library, Interactive
+  Table Editing for load patterns, Analyze > Cases, Load Combinations and Connections
+  by Joint.
+
+- **The ribbon has the first row to itself.** The View toolbar shared its row and
+  pushed the ribbon to the right half of the window, at any display scaling; only a
+  layout where somebody had dragged the View toolbar down looked right. A window layout
+  saved by an older build is ignored instead of restored half-way.
+- **The interface is English until you pick another language.** The Project panel, its
+  log lines and the profiler message had Spanish literals, and tool tips, results notes
+  and help pages cited "Tabla", "Anexo" or "Tablo". The Spanish of the reports moved
+  from the source to `data/i18n`, and two tests keep the source and the windows English.
+- **Forces between the ends of a member with span loads.** They ignored the case's
+  load factors and dropped the member loads of preload cases. Force diagrams, the
+  member window, deformed span curves, Steel Frame Check and Concrete Design were
+  affected, for members with span loads. Results of earlier versions for such members
+  must be recomputed (details under Results changed).
+- **The case name on the canvas is a small corner label.** One line in the interface
+  font, the same size at any zoom, model size and display scaling: `Case: <name>`
+  while results are on screen (otherwise the load pattern key shows there). The Color
+  By key shares its style. View > Visibility > Show Case Label hides both, and the
+  choice is remembered.
+- **Every solved case stays selectable after Run All.** The Case list and Show Results
+  Of left out modal, transient, pushover and influence line cases. Choosing a case now
+  switches the panels and the open view; a view that cannot show that kind of case says
+  so in one line instead of keeping the previous case's data.
+- **Exported videos have one deformation scale.** The time-history export rescaled
+  every frame, so amplitudes could not be compared. It now takes one scale from the
+  largest response of the exported range, or the one typed in, and writes scale and time
+  in every frame; the time range can be chosen. Mode shape animation and export, and the
+  mechanisms of Check Model, jumped between two shapes for the same reason.
+- **Tests leave `examples/` alone.** A full GUI run left
+  `examples/cantilever_results.sqlite` behind: the report export tests opened the
+  bundled cantilever in place, and a finished case records its results beside the
+  project. They work on a copy under the test's temporary folder, and a guard in
+  `tests/conftest.py` fails any test (unit, integration, tools or GUI) that adds,
+  changes or removes a file in `examples/`.
+
+### Changed
+
+- **Questions go to this repository's Issues.** The README (English, Spanish),
+  `CONTRIBUTING.md` and the issue chooser sent questions to the Discussions of another
+  repository; they point to the Issues of ogunc/opensees-studio. The READMEs and
+  `CONTRIBUTING.md` no longer describe this repository as a development lane merged
+  into another one.
+- **The macOS bundle id is `io.github.ogunc.opensees-studio`.** macOS treats a build
+  with the new id as a new application: permissions granted to an older build are
+  asked again.
+- **The README screenshot is taken by a tool.** `tools/main_window_screenshot.py`
+  retakes `docs/screenshots/main_window.png` (the same model and case) through a real
+  event loop, so no stale "Properties | Project" tab bar shows over the Console; that
+  bar was never in the application, only in screenshots taken by scripts.
+- **The README screenshot shows a solved model.** The old image had the large "Load
+  patterns" text over the canvas. The new one is the current ribbon with
+  `examples/rc_space_frame_3storey.osmodel` solved and the bending moment diagram of
+  1.2D + 1.6L + EQX on screen.
+
+### Removed
+
+- **Links to a contributor's personal website.** The "Step-by-step guide" link of the
+  English and Spanish READMEs and the same entry of the issue chooser pointed to a
+  personal site. The project's pages link only to the project's own GitHub pages,
+  official documentation, dependencies and credited sources.
+
+### Results changed
+
+- **Forces between the ends of a member in a factored case.** A static case with
+  pattern factors (1.2D + 1.6L) rebuilt the moments and shears inside a member from
+  the unfactored span loads, while its end forces were right: a beam of the RC space
+  frame read 65.01 kNm at midspan (70.97 kNm at its peak) instead of 42.95 kNm. The
+  force diagram, the member window (forces, loads and deflection) and the deformed
+  shape are corrected, and so are the two checks that read the demands along the
+  member, Steel Frame Check and Concrete Design. The second-order cases of the
+  direct analysis method carry pattern factors, so check their utilisations again.
+  End forces, reactions, joint connections, tables and exports do not change.
+- **Forces between the ends of a member in a preloaded case.** A static case with
+  preload cases (EQX on top of 1.2D + 1.6L) dropped the span loads of the preload, so
+  its diagrams were straight lines between the right end forces: the beam of the RC
+  space frame read -60.26 kNm at midspan instead of 42.95 kNm. The preload stays on
+  the member, as `loadConst` holds it, in the same views and checks as above: check
+  the utilisations of preloaded cases again. The services do the same for pushover
+  and transient cases with preloads, at any step of the results (the last recorded
+  one unless told otherwise).
 
 ## [0.0.82] - 2026-12-01
 

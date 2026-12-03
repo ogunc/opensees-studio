@@ -19,7 +19,7 @@ structure's modes, and combines them into a design response.
   when modes are close, which is the usual case for a 3D building.
 - **Scale factor** — multiplies the spectrum's accelerations for this case
   (Analyze → Cases, default 1). Use it for the base-shear scaling a code asks
-  for: NSCM Ec. 8.2-14 (Vb / Vt when the modal base shear Vt is below the ELF
+  for: NSCM Eq. 8.2-14 (Vb / Vt when the modal base shear Vt is below the ELF
   Vb), ASCE 7 §12.9.1.4, or RNC-07 Art. 33 a (0.8 a W0 / (Ω Q')). Divide the
   required base shear by the case's base shear and type the ratio.
 - **Modes** — every mode used must be orthogonalised and sign-normalised; the

@@ -409,7 +409,10 @@ def test_the_2d_element_release_reaches_the_script() -> None:
     )
     project.nodes[2] = project.nodes[2].model_copy(update={"restraint": (True,) * 6})
     script = export_script(project, project.analyses[0])
-    assert "ops.element('elasticBeamColumn', 1, 1, 2, 1, 1, '-mass', 0.0, '-release', 2)" in script
+    assert (
+        "ops.element('elasticBeamColumn', 1, 1, 2, 0.02, 200000000.0, 0.0002, 1, '-mass', 0.0, "
+        "'-release', 2)"
+    ) in script
     assert script.count("ops.equalDOF") == 1
 
 
@@ -430,7 +433,11 @@ def test_the_script_carries_the_assignments() -> None:
     assert "ops.equalDOF(2, 3, 1, 2)" in script
     assert "ops.uniaxialMaterial('Elastic', 1, 9.0)" in script
     assert "ops.section('Elastic', 2, 200000000.0, 0.02, 0.0001)" in script
-    assert "ops.element('elasticBeamColumn', 1, 1, 3, 2, 1, '-mass', 0.0)" in script
+    # The modified properties go inline: Iz halved by the i33 modifier.
+    assert (
+        "ops.element('elasticBeamColumn', 1, 1, 3, 0.02, 200000000.0, 0.0001, 1, '-mass', 0.0)"
+        in script
+    )
     assert "'zeroLength', 2, 2, 3, '-mat', 1, '-dir', 6" in script
     # The load on the rigid zone goes to joint 1; the clear part as Gauss point loads.
     assert "ops.load(1, " in script
@@ -633,6 +640,21 @@ def test_local_axis_rotation_turns_the_local_axes() -> None:
     assert np.allclose(x0, [1.0, 0.0, 0.0])
     assert np.allclose(y0, [0.0, 1.0, 0.0])
     assert np.allclose(z0, [0.0, 0.0, 1.0])
+
+
+@pytest.mark.parametrize(
+    "tilt", [(0.0, 0.0), (1e-9, 3e-9), (3e-9, 1e-9), (-2e-9, 5e-9), (5e-9, -2e-9)]
+)
+def test_round_off_does_not_turn_a_member_along_y(tilt: tuple[float, float]) -> None:
+    # Along global Y the x and z components are both zero: a tie that round-off
+    # in the coordinates must not break, or a purlin turns a quarter turn.
+    from opensees_studio.core.geometry.local_axes import frame_vecxz
+
+    dx, dz = tilt
+    assert frame_vecxz((0.0, 0.0, 5.0), (dx, 6.0, 5.0 + dz)) == (0.0, 0.0, 1.0)
+    # A column and a member clearly closer to Z than to X still take the X vector.
+    assert frame_vecxz((0.0, 0.0, 0.0), (dx, dz, 5.0)) == (1.0, 0.0, 0.0)
+    assert frame_vecxz((0.0, 0.0, 0.0), (0.0, 6.0, 0.8)) == (1.0, 0.0, 0.0)
 
 
 def test_a_2d_model_refuses_a_local_axis_rotation() -> None:

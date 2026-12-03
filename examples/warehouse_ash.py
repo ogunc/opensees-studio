@@ -26,6 +26,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from opensees_studio.console import use_utf8_streams
 from opensees_studio.core import Project, ProjectMeta
 from opensees_studio.core.default_materials import default_materials
 from opensees_studio.core.snow import ASH_LOAD_KPA
@@ -93,4 +94,7 @@ def main() -> None:
 
 
 if __name__ == "__main__":
+    # The summary and the notes are the application's text (a Greek beta, a
+    # times sign): a cp1254 or ASCII console must not stop the script on them.
+    use_utf8_streams()
     main()

@@ -45,7 +45,9 @@ from opensees_studio.core import (
 )
 from opensees_studio.core.analysis import (
     ALGORITHMS,
+    NORM_TESTS,
     STATIC_INTEGRATORS,
+    TEST_NORMS,
     TESTS,
     TRANSIENT_INTEGRATORS,
     TRANSIENT_PARAMS,
@@ -224,15 +226,45 @@ class _SolverRows:
         layout.addRow("Numberer:", self.numberer)
         layout.addRow("System:", self.system)
 
+    def add_norm(self, layout: QFormLayout, test: QComboBox) -> None:
+        """The convergence norm row, under ``test``: enabled for the tests that take a norm."""
+        self.norm = QComboBox()
+        for value, label in TEST_NORMS.items():
+            self.norm.addItem(tr(label), value)
+        self.norm.setToolTip(
+            tr(
+                "The vector norm the convergence test measures (OpenSees nType). Only the "
+                "norm tests take one; the others keep the 2-norm."
+            )
+        )
+        self._test = test
+        test.currentTextChanged.connect(self._update_norm)
+        layout.addRow("Convergence norm:", self.norm)
+        self._update_norm()
+
+    def _update_norm(self) -> None:
+        takes = self._test.currentText() in NORM_TESTS
+        if not takes:
+            self.norm.setCurrentIndex(0)
+        self.norm.setEnabled(takes)
+
     def populate(self, case: StaticCase | TransientCase | PushoverCase) -> None:
         self.numberer.setCurrentText(case.numberer)
+        if hasattr(self, "norm"):
+            self.norm.setCurrentIndex(max(self.norm.findData(case.test_norm), 0))
         if self.system.findText(case.system) < 0:
             # A solver a file names but this build does not offer: show it as stored.
             self.system.addItem(case.system)
         self.system.setCurrentText(case.system)
 
     def values(self) -> dict[str, object]:
-        return {"numberer": self.numberer.currentText(), "system": self.system.currentText()}
+        out: dict[str, object] = {
+            "numberer": self.numberer.currentText(),
+            "system": self.system.currentText(),
+        }
+        if hasattr(self, "norm"):
+            out["test_norm"] = int(self.norm.currentData())
+        return out
 
 
 _CONSTRAINTS = ["Plain", "Lagrange", "Penalty", "Transformation"]
@@ -277,6 +309,7 @@ class StaticCaseForm(CaseFormBase):
         algorithm_row.addWidget(self._algorithm_args)
         self._layout.addRow("Algorithm:", algorithm_row)
         self._layout.addRow("Test:", self._test)
+        self._solver.add_norm(self._layout, self._test)
         self._layout.addRow("Tolerance:", self._tol)
         self._layout.addRow("Max iterations:", self._max_iter)
         #: The case being edited: what the form does not show is kept from it.
@@ -476,6 +509,7 @@ class TransientCaseForm(CaseFormBase):
         algorithm_row.addWidget(self._algorithm_args)
         self._layout.addRow("Algorithm:", algorithm_row)
         self._layout.addRow("Test:", self._test)
+        self._solver.add_norm(self._layout, self._test)
         self._layout.addRow("Tolerance:", self._tol)
         self._layout.addRow("Max iterations:", self._max_iter)
         self._layout.addRow("Rayleigh αM:", self._alpha_m)
@@ -630,6 +664,7 @@ class PushoverCaseForm(CaseFormBase):
         algorithm_row.addWidget(self._algorithm_args)
         self._layout.addRow("Algorithm:", algorithm_row)
         self._layout.addRow("Test:", self._test)
+        self._solver.add_norm(self._layout, self._test)
         self._layout.addRow("Tolerance:", self._tol)
         self._layout.addRow("Max iterations:", self._max_iter)
 
@@ -693,7 +728,7 @@ class ResponseSpectrumCaseForm(CaseFormBase):
         self._scale = _spin(1.0, minimum=1e-6, maximum=1e6, step=0.05)
         self._scale.setToolTip(
             "Multiplies the spectrum for this case: the base-shear correction of the code "
-            "(RNC-07 Art. 33 a, NSCM Ec. 8.2-14 Vb / Vt, ASCE 7 §12.9.1.4)."
+            "(RNC-07 Art. 33 a, NSCM Eq. 8.2-14 Vb / Vt, ASCE 7 §12.9.1.4)."
         )
 
         self._layout.addRow("Modal case ID:", self._modal_case)

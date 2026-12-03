@@ -13,7 +13,7 @@ Wall Labels). A change is **per viewport** - the model keeps every entity, so th
 tree, the analysis and the other views are unaffected.
 
 **Node Labels** and **Element Labels** write each object's label: its name, or
-N1, N2… for joints, B1, B2… for frame members and trusses (barras) and S1, S2…
+N1, N2… for joints, B1, B2… for frame members and trusses and S1, S2…
 for shells, with the object's id as the number (see the Model Explorer in View →
 Panels). **Section Labels** writes the section of each frame member and shell
 at its centre; with Element Labels on as well the two read together, `B12: W10X30`.
@@ -22,6 +22,17 @@ at its centre; with Element Labels on as well the two read together, `B12: W10X3
 torsion, orange for M2, red for M3, and yellow for partial fixity. A release
 with more than one action shows one staggered dot per action. It is separate
 from **Frame Assignments**, which draws the rigid end-offset bars.
+
+**Show Case Label** is the one line in the top left corner of every viewport:
+`Case: <name>` while results are on screen, otherwise the load pattern key, a
+small **Patterns (n)** button. Click it for the list of the patterns drawn, each
+with the colour of its arrows and a box that shows or hides its loads, and
+**All** and **None** at the top; a click outside the list or Escape closes it.
+While some are hidden the button reads **Patterns (shown/n)**. What is hidden is
+kept for each project until the application closes, and it is not saved in the
+file. The label keeps the size of the interface text at any zoom, a long name
+ends in an ellipsis, and the choice of Show Case Label is remembered for every
+project.
 
 - **Hide Selected** (Ctrl+H) hides what is selected now, adding it to what is
   already hidden.

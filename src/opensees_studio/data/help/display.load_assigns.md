@@ -10,12 +10,13 @@ The canvas draws the loads of the model view (View → Visibility → Loads must
 on; OK here switches it on). This dialog says which ones:
 
 - **Load pattern** — *All load patterns* draws every pattern, each in its own
-  colour, named in the key at the top left. Loads that share a member, the
+  colour, listed in the **Patterns** key at the top left, where each one can be
+  hidden for the session. Loads that share a member, the
   same point of a member or a joint are **stacked**: the second is drawn above the
   first instead of on top of it, so a partial load is not hidden under a uniform
   one. Choosing one pattern draws that pattern only, in the colours of the kinds
   of load (green joint loads, magenta frame point loads, orange frame
-  distributed loads, sky-blue shell loads), with a legend of the kinds it has.
+  distributed loads, sky-blue shell loads), and the key lists it alone.
 - **Kinds of load** — joint loads, frame point loads, frame distributed loads
   (uniform, trapezoidal, partial, and the frame loads an area load becomes) and
   shell loads can each be hidden, to read a dense model one kind at a time.

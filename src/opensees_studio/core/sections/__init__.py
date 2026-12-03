@@ -31,6 +31,7 @@ from pydantic import (
 
 from opensees_studio.core._base import Entity, omit_when_default
 from opensees_studio.core.sections.cold_formed import ColdFormedShape
+from opensees_studio.core.sections.quad import quad_problem
 
 
 # ──────────────────────────── Section shape hint ────────────────────────────
@@ -244,6 +245,64 @@ class CircularPatch(BaseModel):
     end_angle: float = Field(default=360.0, description="Ending angle (degrees).")
 
 
+class QuadPatch(BaseModel):
+    """``patch quad`` - a quadrilateral grid of fibres.
+
+    Corners I, J, K and L counter-clockwise in the local (y, z) plane, as OpenSees
+    reads them. The patch is mapped bilinearly from a square: ``n_fib_ij`` fibres
+    along I-J (and L-K), ``n_fib_jk`` along J-K (and I-L), all of ``material_id``.
+    A trapezoid (the cover of a rectangular RC section between the core and the
+    faces) is the case rectangular patches cannot draw.
+
+    The corners must turn counter-clockwise (OpenSees gives a clockwise patch
+    fibres of negative area), enclose a positive area, and form a convex outline:
+    a crossing or a re-entrant corner folds the bilinear map and some fibres turn
+    inside out.
+    """
+
+    model_config = ConfigDict(extra="forbid", validate_assignment=True)
+    kind: Literal["quad"] = "quad"
+
+    material_id: PositiveInt
+    n_fib_ij: PositiveInt = Field(..., description="Fibre subdivisions along I-J.")
+    n_fib_jk: PositiveInt = Field(..., description="Fibre subdivisions along J-K.")
+    y_i: float
+    z_i: float
+    y_j: float
+    z_j: float
+    y_k: float
+    z_k: float
+    y_l: float
+    z_l: float
+
+    @property
+    def corners(self) -> tuple[tuple[float, float], ...]:
+        """``(y, z)`` of I, J, K and L, in that order."""
+        return (
+            (self.y_i, self.z_i),
+            (self.y_j, self.z_j),
+            (self.y_k, self.z_k),
+            (self.y_l, self.z_l),
+        )
+
+    @property
+    def signed_area(self) -> float:
+        """Area by the shoelace formula: positive counter-clockwise in (y, z)."""
+        pts = self.corners
+        total = 0.0
+        for a in range(4):
+            (y0, z0), (y1, z1) = pts[a], pts[(a + 1) % 4]
+            total += y0 * z1 - y1 * z0
+        return 0.5 * total
+
+    @model_validator(mode="after")
+    def _check_outline(self) -> QuadPatch:
+        problem = quad_problem(self.corners)
+        if problem:
+            raise ValueError(problem)
+        return self
+
+
 class StraightLayer(BaseModel):
     """``layer straight`` — a line of equally-spaced rebar fibres.
 
@@ -264,7 +323,7 @@ class StraightLayer(BaseModel):
 
 
 Patch = Annotated[
-    RectangularPatch | CircularPatch,
+    RectangularPatch | CircularPatch | QuadPatch,
     Field(discriminator="kind"),
 ]
 
@@ -279,7 +338,7 @@ class FiberSection(Entity):
     """Discretised section — ``section Fiber``.
 
     Composed of:
-    - ``patches``: rectangular or circular filled regions
+    - ``patches``: rectangular, circular or quadrilateral filled regions
     - ``layers``: rebar straight layers
     - ``fibres``: individual point fibres (legacy / custom)
 
@@ -314,6 +373,8 @@ class FiberSection(Entity):
         for patch in self.patches:
             if isinstance(patch, RectangularPatch):
                 area += abs(patch.y_j - patch.y_i) * abs(patch.z_j - patch.z_i)
+            elif isinstance(patch, QuadPatch):
+                area += patch.signed_area
             else:
                 sweep = min(abs(patch.end_angle - patch.start_angle), 360.0) / 360.0
                 area += math.pi * (patch.r_outer**2 - patch.r_inner**2) * sweep

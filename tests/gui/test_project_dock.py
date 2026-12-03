@@ -55,12 +55,12 @@ def test_the_tree_lists_the_categories_with_counts(window: MainWindow) -> None: 
 
     labels = {tree.topLevelItem(i).text(0) for i in range(tree.topLevelItemCount())}
 
-    assert "Nudos" in labels
-    assert "Elementos" in labels
+    assert "Nodes" in labels
+    assert "Elements" in labels
     nodes = next(
         tree.topLevelItem(i)
         for i in range(tree.topLevelItemCount())
-        if tree.topLevelItem(i).text(0) == "Nudos"
+        if tree.topLevelItem(i).text(0) == "Nodes"
     )
     assert nodes.childCount() == 2
 

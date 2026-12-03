@@ -18,6 +18,48 @@
     ]
    }
   },
+  "bathe_model_problem": {
+   "1": {
+    "final_disp_max": [
+     1.063325994,
+     0.0,
+     0.0
+    ],
+    "final_disp_norm": 1.063325997,
+    "kind": "TransientResults",
+    "n_steps": 39,
+    "n_steps_requested": 39,
+    "peak_disp_max": [
+     3.675130788,
+     0.0,
+     0.0
+    ],
+    "peak_disp_norm": 12.85973279,
+    "peak_force_max": 736.2773107,
+    "peak_force_norm": 2645.20477,
+    "time_final": 10.2102
+   },
+   "2": {
+    "final_disp_max": [
+     0.9322179091,
+     0.0,
+     0.0
+    ],
+    "final_disp_norm": 0.9322179091,
+    "kind": "TransientResults",
+    "n_steps": 39,
+    "n_steps_requested": 39,
+    "peak_disp_max": [
+     3.576668917,
+     0.0,
+     0.0
+    ],
+    "peak_disp_norm": 12.61911997,
+    "peak_force_max": 19.02269419,
+    "peak_force_norm": 34.98986225,
+    "time_final": 10.2102
+   }
+  },
   "beam_quad_2d": {
    "1": {
     "disp_max": [
@@ -420,6 +462,62 @@
     "n_steps": 50
    }
   },
+  "curved_arch": {
+   "1": {
+    "final_disp_max": [
+     0.5262037772,
+     23.50490619,
+     0.2414090594
+    ],
+    "final_disp_norm": 61.62267863,
+    "kind": "TransientResults",
+    "n_steps": 150000,
+    "n_steps_requested": 150000,
+    "peak_disp_max": [
+     0.5861282975,
+     29.36359527,
+     0.3014341285
+    ],
+    "peak_disp_norm": 16963.70589,
+    "peak_force_max": 821.5612344,
+    "peak_force_norm": 354595.6869,
+    "time_final": 15.0
+   }
+  },
+  "double_layer_dome": {
+   "1": {
+    "kind": "ModalResults",
+    "periods": [
+     0.07189215273,
+     0.06809579362,
+     0.06809577696,
+     0.0464839395,
+     0.04648388005,
+     0.03117021528
+    ],
+    "solver": "genBandArpack"
+   },
+   "2": {
+    "final_disp_max": [
+     0.02437890542,
+     0.02905077839,
+     0.1374916827
+    ],
+    "final_disp_norm": 2.116533704,
+    "kind": "TransientResults",
+    "n_steps": 800,
+    "n_steps_requested": 800,
+    "peak_disp_max": [
+     0.08638883797,
+     0.05918765792,
+     0.3802680411
+    ],
+    "peak_disp_norm": 57.92800714,
+    "peak_force_max": 3569.593729,
+    "peak_force_norm": 667891.9063,
+    "time_final": 0.2
+   }
+  },
   "eigen_two_storey_one_bay_frame": {
    "1": {
     "kind": "ModalResults",
@@ -485,6 +583,48 @@
      0.1307096838
     ],
     "solver": "fullGenLapack"
+   }
+  },
+  "elastoplastic_sdof": {
+   "1": {
+    "final_disp_max": [
+     0.9353462427,
+     0.0,
+     0.0
+    ],
+    "final_disp_norm": 0.9353462427,
+    "kind": "TransientResults",
+    "n_steps": 100,
+    "n_steps_requested": 100,
+    "peak_disp_max": [
+     2.721384741,
+     0.0,
+     0.0
+    ],
+    "peak_disp_norm": 18.0602167,
+    "peak_force_max": 6.0,
+    "peak_force_norm": 42.75236353,
+    "time_final": 1.0
+   },
+   "2": {
+    "final_disp_max": [
+     1.043951759,
+     0.0,
+     0.0
+    ],
+    "final_disp_norm": 1.043951759,
+    "kind": "TransientResults",
+    "n_steps": 100,
+    "n_steps_requested": 100,
+    "peak_disp_max": [
+     2.113304894,
+     0.0,
+     0.0
+    ],
+    "peak_disp_norm": 12.0499809,
+    "peak_force_max": 10.56652447,
+    "peak_force_norm": 60.24990448,
+    "time_final": 1.0
    }
   },
   "ex1a_canti2d": {
@@ -1304,6 +1444,128 @@
     "solver": "fullGenLapack"
    }
   },
+  "rc_frame_3d": {
+   "1": {
+    "disp_max": [
+     9.268910401e-21,
+     2.975460936e-20,
+     6.624332823e-05,
+     1.740017867e-20,
+     5.718799763e-21,
+     3.340344571e-30
+    ],
+    "disp_norm": 0.0001324866565,
+    "force_max": 80.0,
+    "force_norm": 226.27417,
+    "kind": "StaticResults",
+    "n_steps": 10,
+    "reaction_sum": [
+     2.40741243e-35,
+     -9.629649722e-35,
+     320.0,
+     9.367723249e-31,
+     -4.314083075e-32,
+     2.350988702e-37
+    ]
+   },
+   "2": {
+    "kind": "ModalResults",
+    "periods": [
+     0.4907470008,
+     0.3988661838,
+     0.3668796746
+    ],
+    "solver": "fullGenLapack"
+   },
+   "3": {
+    "base_shear_final": 537.3303295,
+    "base_shear_max": 565.1201219,
+    "control_disp_final": 0.1,
+    "disp_max": [
+     0.100234608,
+     1.417310263e-15,
+     0.004149440583,
+     1.806477014e-16,
+     0.002124854819,
+     2.069148086e-19
+    ],
+    "disp_norm": 0.2003909932,
+    "force_max": 251.1088812,
+    "force_norm": 987.3813552,
+    "kind": "PushoverResults",
+    "n_steps": 10000
+   },
+   "4": {
+    "base_shear_final": 913.330112,
+    "base_shear_max": 913.330112,
+    "control_disp_final": 0.1,
+    "disp_max": [
+     1.956628544e-15,
+     0.1007785679,
+     0.00766782058,
+     0.004670506157,
+     3.551656775e-16,
+     1.079969645e-20
+    ],
+    "disp_norm": 0.2014501808,
+    "force_max": 424.4427304,
+    "force_norm": 1609.756096,
+    "kind": "PushoverResults",
+    "n_steps": 10000
+   },
+   "5": {
+    "final_disp_max": [
+     0.00080171613,
+     4.164075032e-18,
+     0.0007996209706,
+     6.270522085e-19,
+     6.186505379e-05,
+     6.939877689e-23
+    ],
+    "final_disp_norm": 0.002165986994,
+    "kind": "TransientResults",
+    "n_steps": 17537,
+    "n_steps_requested": 17537,
+    "peak_disp_max": [
+     0.05173486069,
+     8.895731972e-18,
+     0.002123317314,
+     2.887023512e-18,
+     0.001951406069,
+     5.217922612e-22
+    ],
+    "peak_disp_norm": 2.833236005,
+    "peak_force_max": 254.6749348,
+    "peak_force_norm": 43069.11723,
+    "time_final": 35.074
+   },
+   "6": {
+    "final_disp_max": [
+     3.46491661e-18,
+     0.0005380698392,
+     9.765469905e-05,
+     7.271551456e-05,
+     1.218384859e-18,
+     3.157476498e-23
+    ],
+    "final_disp_norm": 0.001095998989,
+    "kind": "TransientResults",
+    "n_steps": 17537,
+    "n_steps_requested": 17537,
+    "peak_disp_max": [
+     7.804860067e-18,
+     0.02015336645,
+     0.0006125404762,
+     0.002544250354,
+     1.856678662e-18,
+     1.761669151e-22
+    ],
+    "peak_disp_norm": 0.915966031,
+    "peak_force_max": 339.0589902,
+    "peak_force_norm": 40786.66623,
+    "time_final": 35.074
+   }
+  },
   "rc_frame_earthquake": {
    "1": {
     "final_disp_max": [
@@ -1377,6 +1639,150 @@
      360.0,
      -5.511174033e-14
     ]
+   }
+  },
+  "rc_space_frame_3storey": {
+   "1": {
+    "disp_max": [
+     2.650366621e-19,
+     4.612728093e-20,
+     0.0004134046,
+     0.0001626688579,
+     0.0003246284528,
+     6.538127026e-21
+    ],
+    "disp_norm": 0.001518045505,
+    "force_max": 356.628,
+    "force_norm": 1267.395801,
+    "kind": "StaticResults",
+    "n_steps": 10,
+    "reaction_sum": [
+     0.0,
+     -1.776356839e-15,
+     1426.512,
+     3.129421705e-14,
+     5.516823346e-15,
+     2.740983497e-30
+    ]
+   },
+   "2": {
+    "disp_max": [
+     3.306029679e-20,
+     5.266366744e-20,
+     0.0003300178798,
+     0.0001315571501,
+     0.0002626222232,
+     2.379314622e-21
+    ],
+    "disp_norm": 0.001211105137,
+    "force_max": 284.19,
+    "force_norm": 1009.594102,
+    "kind": "StaticResults",
+    "n_steps": 10,
+    "reaction_sum": [
+     0.0,
+     0.0,
+     1136.76,
+     1.065814104e-14,
+     -1.037651179e-14,
+     -1.540743956e-30
+    ]
+   },
+   "3": {
+    "disp_max": [
+     0.003754146162,
+     2.453563159e-19,
+     0.0004489265882,
+     0.0001626688579,
+     0.000685169514,
+     7.289766313e-20
+    ],
+    "disp_norm": 0.01087305918,
+    "force_max": 389.5055028,
+    "force_norm": 1289.979944,
+    "kind": "StaticResults",
+    "n_steps": 1,
+    "reaction_sum": [
+     -99.3516,
+     -1.776356839e-15,
+     1426.512,
+     1.522464622e-14,
+     -183.5849934,
+     2.291411312e-14
+    ]
+   },
+   "4": {
+    "kind": "ModalResults",
+    "periods": [
+     0.3152888651,
+     0.2932108643,
+     0.1629067724,
+     0.09606103048,
+     0.09161035003,
+     0.05386420264,
+     0.05312402111,
+     0.05149207223,
+     0.03162307665
+    ],
+    "solver": "fullGenLapack"
+   },
+   "5": {
+    "combination": "CQC",
+    "disp_max": [
+     0.03173615506,
+     1.25215503e-15,
+     0.0003037166577
+    ],
+    "disp_norm": 0.09052736499,
+    "force_max": 401.0817946,
+    "force_norm": 2047.052119,
+    "kind": "ResponseSpectrumResults",
+    "periods": [
+     0.3152888651,
+     0.2932108643,
+     0.1629067724,
+     0.09606103048,
+     0.09161035003,
+     0.05386420264,
+     0.05312402111,
+     0.05149207223,
+     0.03162307665
+    ],
+    "reaction_max": [
+     382.033595,
+     1.67874726e-11,
+     280.4968306,
+     1.682610408e-11,
+     389.0401621,
+     2.795885858e-13
+    ],
+    "reaction_norm": 1215.112684
+   },
+   "6": {
+    "final_disp_max": [
+     0.000143422,
+     1.17753e-18,
+     0.000331307,
+     0.000131557,
+     0.000269095,
+     3.60303e-19
+    ],
+    "final_disp_norm": 0.001281548912,
+    "kind": "TransientResults",
+    "n_steps": 3000,
+    "n_steps_requested": 3000,
+    "peak_disp_max": [
+     0.0307103,
+     3.8119e-18,
+     0.000620866,
+     0.000131557,
+     0.00387681,
+     1.14234e-18
+    ],
+    "peak_disp_norm": 1.174148476,
+    "peak_force_max": 554.434,
+    "peak_force_norm": 61213.82905,
+    "time_final": 30.0
    }
   },
   "sdof_pushover": {
@@ -1674,6 +2080,115 @@
      3.694822226e-13,
      -233579.41
     ]
+   }
+  },
+  "steel_mrf_2storey": {
+   "1": {
+    "disp_max": [
+     0.0001059297105,
+     0.0008686039166,
+     0.005439431951
+    ],
+    "disp_norm": 0.01139952855,
+    "force_max": 220.0,
+    "force_norm": 539.4751871,
+    "kind": "StaticResults",
+    "n_steps": 10,
+    "reaction_sum": [
+     -3.552713679e-15,
+     440.0,
+     4.263256415e-14
+    ]
+   },
+   "2": {
+    "kind": "ModalResults",
+    "periods": [
+     2.317208455,
+     0.6210907355
+    ],
+    "solver": "fullGenLapack"
+   },
+   "3": {
+    "base_shear_final": 103.8966117,
+    "base_shear_max": 106.5806816,
+    "control_disp_final": 0.5001059297,
+    "disp_max": [
+     0.5001116191,
+     0.002783757275,
+     0.07409150182
+    ],
+    "disp_norm": 1.123181073,
+    "force_max": 291.5495711,
+    "force_norm": 708.2891552,
+    "kind": "PushoverResults",
+    "n_steps": 5000
+   },
+   "4": {
+    "final_disp_max": [
+     0.08101328413,
+     0.002423956816,
+     0.030881525
+    ],
+    "final_disp_norm": 0.1919864482,
+    "kind": "TransientResults",
+    "n_steps": 60471,
+    "n_steps_requested": 60471,
+    "peak_disp_max": [
+     0.230657186,
+     0.002673540391,
+     0.04648096087
+    ],
+    "peak_disp_norm": 42.24650412,
+    "peak_force_max": 287.828891,
+    "peak_force_norm": 129059.2592,
+    "time_final": 120.942
+   }
+  },
+  "steel_mrf_leaning_column": {
+   "1": {
+    "kind": "ModalResults",
+    "periods": [
+     0.6168825101,
+     0.1174194503
+    ],
+    "solver": "fullGenLapack"
+   },
+   "2": {
+    "disp_max": [
+     0.0,
+     0.0002305327869,
+     0.0
+    ],
+    "disp_norm": 0.0002770659279,
+    "force_max": 1000.0,
+    "force_norm": 1581.13883,
+    "kind": "StaticResults",
+    "n_steps": 10,
+    "reaction_sum": [
+     0.0,
+     1000.0,
+     0.0
+    ]
+   },
+   "3": {
+    "final_disp_max": [
+     0.1844554892,
+     0.006257317179,
+     0.03142155491
+    ],
+    "final_disp_norm": 0.7340801054,
+    "kind": "TransientResults",
+    "n_steps": 2000,
+    "n_steps_requested": 2000,
+    "peak_disp_max": [
+     0.3215625109,
+     0.01075333533,
+     0.06112516882
+    ],
+    "peak_disp_norm": 28.66041646,
+    "peak_force_max": 1000.0,
+    "peak_force_norm": 129551.9732,
+    "time_final": 20.0
    }
   },
   "warehouse_ash": {

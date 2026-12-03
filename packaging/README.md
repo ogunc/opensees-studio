@@ -34,9 +34,8 @@ into Applications.
   (`Contents/MacOS/OpenSeesStudio`), both the CLI one and, in `desktop.yml`,
   the GUI start: the `.app` layout moves data files to `Contents/Resources`
   and links them back, and only a run from there shows that they are found.
-- **The icon** is `packaging/linux/opensees-studio.svg`, drawn by Qt at every
-  `.iconset` size and packed by `iconutil` into `build/macos/OpenSeesStudio.icns`
-  before PyInstaller runs. If that fails the build goes on with the default icon.
+- **The icon** is `data/branding/icon.icns` (Windows: `icon.ico`), written by
+  `python tools/make_icons.py` from `docs/branding/LOGO.jpeg` and committed.
 - **The zip is written by `ditto`, not `zipfile`.** The `.app` links
   `Contents/Resources` and `Contents/Frameworks` with symlinks, which
   `zipfile` would store as copies (breaking a signature), and `ditto` keeps the
@@ -51,8 +50,8 @@ into Applications.
 
 The AppImage is the Linux bundle unchanged, wrapped in an AppDir
 (`build/OpenSeesStudio.AppDir`): the PyInstaller folder under
-`usr/lib/OpenSeesStudio`, plus `AppRun`, `opensees-studio.desktop` and the
-icon from `packaging/linux/`. It is built from an existing `dist/OpenSeesStudio`
+`usr/lib/OpenSeesStudio`, plus `AppRun` and `opensees-studio.desktop` from
+`packaging/linux/` and the icon of `data/branding`. It is built from an existing `dist/OpenSeesStudio`
 and then smoke-tested as a file, the way a user runs it:
 
 ```bash

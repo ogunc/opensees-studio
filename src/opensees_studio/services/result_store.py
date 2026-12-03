@@ -142,6 +142,8 @@ def write_results(results: AnyResults, out_dir: str | Path) -> dict[str, Any]:
             entry["control_dof"] = results.control_dof
             f.create_dataset("control_disp", data=np.asarray(results.control_disp, dtype=float))
             f.create_dataset("base_shear", data=np.asarray(results.base_shear, dtype=float))
+            if results.load_factor is not None:
+                f.create_dataset("load_factor", data=np.asarray(results.load_factor, dtype=float))
             _write_int_dict(f, "node_disp", results.node_disp)
             _write_int_dict(f, "element_forces", results.element_forces)
             _write_int_dict(f, "element_stresses", results.element_stresses)
@@ -247,6 +249,8 @@ def load_results(entry: dict[str, Any], out_dir: str | Path) -> AnyResults:
                 node_disp=_read_int_dict(f, "node_disp"),
                 element_forces=_read_int_dict(f, "element_forces"),
                 element_stresses=_read_int_dict(f, "element_stresses"),
+                # Written since 0.0.84; an older file opens without it.
+                load_factor=f["load_factor"][()] if "load_factor" in f else None,
             )
         if kind == "ModalResults":
             shapes = f["mode_shapes"]

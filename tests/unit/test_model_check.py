@@ -108,12 +108,19 @@ def test_a_sound_frame_passes_and_says_it_was_checked() -> None:
     assert "passed" in report.summary()
 
 
+#: Warnings an example has on purpose: the elastoplastic SDOF and its elastic twin
+#: are two systems that nothing connects, one loaded by each case.
+EXPECTED_WARNINGS = {"elastoplastic_sdof": {"disconnected_parts"}}
+
+
 @pytest.mark.parametrize("path", EXAMPLES, ids=lambda p: p.stem)
 def test_every_shipped_example_passes(path: Path) -> None:
     """The examples all solve, so any error here is the check being wrong."""
     report = check_model(load_project(path))
     assert not report.has_errors, [f.summary() for f in report.errors]
-    assert report.is_clean, [f.summary() for f in report.warnings]
+    expected = EXPECTED_WARNINGS.get(path.stem, set())
+    unexpected = [f.summary() for f in report.warnings if f.code not in expected]
+    assert not unexpected, unexpected
 
 
 def test_an_empty_project_is_an_error_not_a_crash() -> None:

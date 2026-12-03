@@ -185,7 +185,7 @@ def reduced_coefficient(
     4 m or 7 m takes the higher band. Group A is times 1.5.
     """
     if soil == "IV":
-        raise Rnc07Error("Tabla 3 has no soil type IV (Art. 25 needs a site spectrum).")
+        raise Rnc07Error("Table 3 has no soil type IV (Art. 25 needs a site spectrum).")
     if zone not in RNC07_REDUCED_COEFFICIENTS:
         raise Rnc07Error(f"Unknown RNC-07 zone {zone!r}; use A, B or C.")
     if soil not in RNC07_REDUCED_COEFFICIENTS[zone]:
@@ -199,16 +199,16 @@ def reduced_coefficient(
         if a0 is None:
             raise Rnc07Error("Without a rigid diaphragm above 3 m, c_R = a0 S needs a0.")
         c = a0 * soil_factor(zone, soil)
-        note = f"RNC-07 Ec. 8, c_R = a0 S without a rigid diaphragm, zone {zone}, soil {soil}"
+        note = f"RNC-07 Eq. 8, c_R = a0 S without a rigid diaphragm, zone {zone}, soil {soil}"
     elif not rigid:
         c = RNC07_REDUCED_COEFFICIENTS[zone][soil][6]
-        note = f"RNC-07 Tabla 3, zone {zone}, soil {soil}, no rigid diaphragm"
+        note = f"RNC-07 Table 3, zone {zone}, soil {soil}, no rigid diaphragm"
     else:
         band = 0 if height_m < 4.0 - 1e-9 else 1 if height_m < 7.0 - 1e-9 else 2
         c = RNC07_REDUCED_COEFFICIENTS[zone][soil][band + (3 if hollow else 0)]
         heights = ("less than 4 m", "4 to 7 m", "7 to 13 m")[band]
         pieces = "hollow pieces" if hollow else "solid pieces"
-        note = f"RNC-07 Tabla 3, zone {zone}, soil {soil}, {heights}, {pieces}"
+        note = f"RNC-07 Table 3, zone {zone}, soil {soil}, {heights}, {pieces}"
     if group == "A":
         c *= 1.5
     if group == "A":
@@ -306,17 +306,17 @@ def static_coefficient(
     if period is None:
         qp = ductility_reduction(q, None, regularity)
         c = s * RNC07_PLATEAU * a0 / (qp * RNC07_OMEGA)
-        why = f"Ec. 3: S·2.7a0/(Q'Ω) with Q' = {format_number(qp)}"
+        why = f"Eq. 3: S·2.7a0/(Q'Ω) with Q' = {format_number(qp)}"
         if c < floor:
-            c, why = floor, "Ec. 3 minimum S·a0"
+            c, why = floor, "Eq. 3 minimum S·a0"
     else:
         qp = ductility_reduction(q, period, regularity)
         a = float(elastic_spectrum(period, a0, s, "B")[0])
-        why = f"Ec. 13: a(T)/(ΩQ') with a = {format_number(a)}, Q'(T) = {format_number(qp)}"
+        why = f"Eq. 13: a(T)/(ΩQ') with a = {format_number(a)}, Q'(T) = {format_number(qp)}"
         if a < floor:
             a, why = (
                 floor,
-                f"Ec. 13 with a raised to S·a0 = {format_number(floor)}, Q'(T) = {format_number(qp)}",
+                f"Eq. 13 with a raised to S·a0 = {format_number(floor)}, Q'(T) = {format_number(qp)}",
             )
         c = a / (RNC07_OMEGA * qp)
     if factor != 1.0:

@@ -32,8 +32,12 @@ opened as an empty project, and every failure reaches the caller as
 :class:`Sap2000TextError`: a damaged file must not take the window down.
 
 Units. A file is in its ``CurrUnits`` (``"KN, m, C"``); the project gets the
-nearest of our systems (or the one the caller picks) and every number is scaled
-by its dimension with :class:`~opensees_studio.services.s3d_import.UnitScale`.
+system with the file's force and length units (:func:`default_target`, the same
+match the IFC import uses), the nearest one for a pair no system has, or the
+one the caller picks, and every number is scaled by its dimension with
+:class:`~opensees_studio.services.s3d_import.UnitScale`. The temperature unit is
+reported, not converted. Units the file does not declare are named in the
+import summary.
 
 Local axes. SAP2000 gives a frame's local 2 the upward direction in the vertical
 plane of the member (global +X for a vertical one), turned by the member's
@@ -108,7 +112,13 @@ from opensees_studio.core.sections import (
     WideFlangeShape,
 )
 from opensees_studio.core.support_springs import AreaSpring, LineSpring
-from opensees_studio.core.units import UnitSystem, gravity, metres_per_unit, newtons_per_unit
+from opensees_studio.core.units import (
+    UnitSystem,
+    gravity,
+    metres_per_unit,
+    newtons_per_unit,
+    system_of,
+)
 from opensees_studio.diagnostics.performance import perf
 from opensees_studio.services.nonprismatic import materialize_nonprismatic
 from opensees_studio.services.s3d_import import UnitScale
@@ -158,14 +168,6 @@ _WRITE_UNITS: dict[UnitSystem, str] = {
     UnitSystem.MKS_M_TONF: "Tonf, m, C",
     UnitSystem.US_IN_LB: "lb, in, F",
     UnitSystem.US_FT_LB: "lb, ft, F",
-}
-
-#: A kgf or tonf file opens in its own system (before 0.0.71 it was converted to
-#: N); the other files keep the system they always opened in.
-_NATIVE_TARGET: dict[tuple[str, str], UnitSystem] = {
-    ("kgf", "m"): UnitSystem.MKS_M_KGF,
-    ("kgf", "cm"): UnitSystem.MKS_CM_KGF,
-    ("tonf", "m"): UnitSystem.MKS_M_TONF,
 }
 
 #: What a file without a ``PROGRAM CONTROL`` table is taken to be in.
@@ -271,6 +273,16 @@ def parse_units(text: str) -> tuple[str, str]:
     return parts[0], parts[1]
 
 
+def temperature_unit(units: str) -> str | None:
+    """The temperature unit of ``CurrUnits`` (``"C"`` or ``"F"``), None when it has none.
+
+    Nothing is converted: a temperature load and the thermal expansion of its
+    material are both read in it, so the strain they make is the file's.
+    """
+    parts = [p.strip().upper() for p in units.split(",")]
+    return parts[2] if len(parts) > 2 and parts[2] in ("C", "F") else None
+
+
 def unit_scale(units: str, target: UnitSystem) -> UnitScale:
     """Factors from the file's ``CurrUnits`` to the project system ``target``."""
     force, length = parse_units(units)
@@ -281,11 +293,16 @@ def unit_scale(units: str, target: UnitSystem) -> UnitScale:
 
 
 def default_target(units: str) -> UnitSystem:
-    """The project system closest to the file's units: its own when the program has it."""
+    """The project system with the file's force and length units, else the closest one.
+
+    ``"KN, m, C"`` opens in SI (m, kN): before 0.0.84 the system was chosen from
+    the length alone (SI m-N, every force a thousand times larger in number). A
+    pair no system has (kip and m, kN and in) keeps the rule it always had.
+    """
     force, length = parse_units(units)
-    native = _NATIVE_TARGET.get((force, length))
-    if native is not None:
-        return native
+    own = system_of(LENGTH_UNITS[length], FORCE_UNITS[force])
+    if own is not None:
+        return own
     if length in ("m", "cm") and force in ("lb", "kip"):
         return UnitSystem.US_FT_KIP
     if length in ("in", "ft") and force not in ("lb", "kip"):
@@ -595,6 +612,8 @@ class Sap2000Import:
     notes: list[str] = field(default_factory=list)
     dropped: Counter[str] = field(default_factory=Counter)
     unsupported_tables: dict[str, int] = field(default_factory=dict)
+    assumed: list[str] = field(default_factory=list)
+    """Units the file does not declare, and what was taken for them."""
 
     def summary(self) -> str:
         project = self.project
@@ -613,6 +632,8 @@ class Sap2000Import:
                 f"{name} ({rows})" for name, rows in sorted(self.unsupported_tables.items())
             )
             text += f" Tables not read: {tables}."
+        if self.assumed:
+            text += f" Units assumed: {'; '.join(self.assumed)}."
         return text
 
 
@@ -2445,8 +2466,12 @@ def s2k_to_project(
         source,
         subdivisions=nonprismatic_subdivisions or 12,
     )
+    assumed: list[str] = []
     if not s2k.has_units and source_units is None:
         translator.notes.append(f"The file declares no units: read as {DEFAULT_UNITS!r}.")
+        assumed.append(f"{DEFAULT_UNITS} (the file declares none)")
+    elif temperature_unit(source) is None:
+        assumed.append("temperatures in the file's own degrees (its units name none)")
     if s2k.malformed:
         first_line, first_text = s2k.malformed[0]
         translator.notes.append(
@@ -2543,6 +2568,7 @@ def s2k_to_project(
         notes=translator.notes,
         dropped=translator.dropped,
         unsupported_tables=s2k.unsupported(),
+        assumed=assumed,
     )
 
 

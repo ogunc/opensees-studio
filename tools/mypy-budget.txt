@@ -65,4 +65,7 @@
 # Back to Model View is declared too (`shortcut="Ctrl+Shift+B"` matched no overload): Linux 162 -> 161.
 # Cases, Run and Run All Cases are declared too (`shortcut="F5"` matched no overload): Linux 161 -> 159.
 # The Model Explorer is a widget of its own (its untyped `_fill(items: list, label_fn)` went with it): Linux 159 -> 158.
-158
+# The old-pushover note takes an optional project, so its two callers need no guard: 158 -> 157.
+# The fibre section editor's circular patch has a variable of its own (the rectangle's
+# narrowed `p` made five errors): 157 -> 152.
+152

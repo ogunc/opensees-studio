@@ -39,7 +39,6 @@ from PySide6.QtWidgets import (
 
 from opensees_studio import __version__
 from opensees_studio.commands import (
-    AddNodesCommand,
     SetRestraintCommand,
 )
 from opensees_studio.core import (
@@ -50,7 +49,6 @@ from opensees_studio.core import (
 )
 from opensees_studio.core.help import ACTION_TOPICS, TOPIC_PROPERTY
 from opensees_studio.core.i18n import LANGUAGES
-from opensees_studio.core.number_format import format_number
 from opensees_studio.core.object_info import element_info, node_info
 from opensees_studio.core.view_settings import ViewSettings
 from opensees_studio.services import (
@@ -69,9 +67,12 @@ from opensees_studio.services.shell_fields import shell_elements
 from opensees_studio.viewmodels import AnalysisRunner, ProjectViewModel
 from opensees_studio.viewmodels.results_session import ResultsSession
 from opensees_studio.viewmodels.stability_checker import StabilityChecker
+from opensees_studio.views import window_layout
 from opensees_studio.views.actions import ALL_ACTIONS, REPORT_MENU, ActionState
 from opensees_studio.views.actions.registry import ActionRegistry
+from opensees_studio.views.app_icon import application_icon
 from opensees_studio.views.canvas3d import ModelCanvas, SnapMode
+from opensees_studio.views.canvas3d.corner_overlay import case_label_enabled
 from opensees_studio.views.canvas3d.design_ratio_renderer import DesignRatioRenderer
 from opensees_studio.views.canvas3d.diagram_renderer import DiagramRenderer
 from opensees_studio.views.canvas3d.model_renderer import RendererMode
@@ -81,7 +82,7 @@ from opensees_studio.views.controllers.analysis import AnalysisController
 from opensees_studio.views.controllers.areas import AreasController
 from opensees_studio.views.controllers.building import BuildingController
 from opensees_studio.views.controllers.design import DesignController
-from opensees_studio.views.controllers.display import DisplayController
+from opensees_studio.views.controllers.display import FORCE_DIAGRAM_NEEDS, DisplayController
 from opensees_studio.views.controllers.drawing import DrawingController
 from opensees_studio.views.controllers.explorer import ExplorerController
 from opensees_studio.views.controllers.exports import ExportsController
@@ -106,7 +107,6 @@ from opensees_studio.views.controllers.units import UnitsController
 from opensees_studio.views.controllers.viewport import ViewportController
 from opensees_studio.views.controllers.visibility import VisibilityController
 from opensees_studio.views.dialogs import (
-    AddNodeDialog,
     MoveDialog,
     PerformanceDialog,
     ReplicateDialog,
@@ -120,7 +120,7 @@ from opensees_studio.views.docks import (
 )
 from opensees_studio.views.help_window import HelpController
 from opensees_studio.views.i18n import stored_language, tr
-from opensees_studio.views.project_dock import ProjectDock
+from opensees_studio.views.project_dock import EDIT_COMMANDS, ProjectDock
 from opensees_studio.views.ribbon import RibbonBar, build_ribbon_tabs
 from opensees_studio.views.ribbon.icons import apply_command_icons
 from opensees_studio.views.run_status import RunStatusWidget
@@ -288,7 +288,7 @@ class MainWindow(QMainWindow):
             front_view=lambda: self.viewport.front(),
         )
         #: Assign → Frame: section, material, formulation, frame member options.
-        self.joints = JointsController(shell)
+        self.joints = JointsController(shell, new_project=lambda: self.files.new_blank())
         self.model_tools = ModelToolsController(
             shell,
             select_rows=lambda nodes, elements: self._select_report_row(nodes, elements),
@@ -324,7 +324,9 @@ class MainWindow(QMainWindow):
         self.viewport = ViewportController(shell, action=lambda action_id: self.action(action_id))
         #: What a viewport draws: the visibility ticks, the colours, the display options.
         self.visibility: VisibilityController = VisibilityController(
-            shell, main_canvas=self._main_canvas
+            shell,
+            main_canvas=self._main_canvas,
+            canvases=lambda: [self._main_canvas, *(w.canvas for w in self._view_windows)],
         )
         #: The results on screen: the case shown, its panels, its reactions.
         self.results_view: ResultsViewController = ResultsViewController(
@@ -333,6 +335,7 @@ class MainWindow(QMainWindow):
             lock=lambda: self.model_lock.lock_for_results(),
             unlock=lambda: self.model_lock.set_locked(False),
             set_caption=lambda text: self.display.set_caption(text),
+            results_changed=lambda: self.display.results_changed(),
             back_to_model=lambda: self.display.back_to_model(),
             show_reactions_dock=lambda: self._show_reactions_dock(),
             action=lambda action_id: self.action(action_id),
@@ -355,6 +358,8 @@ class MainWindow(QMainWindow):
             show_results=lambda results: self.results_view.show(results),
             display_units=lambda: self.units.current(),
             set_display_units=lambda units: self.units.set_display(units),
+            step=lambda: self.results_view.step(),
+            follow_steps=lambda apply: self.results_view.follow(apply),
         )
         #: Options → Lock Model: results make an edit of the model ask first.
         self.model_lock: ModelLockController = ModelLockController(
@@ -444,6 +449,7 @@ class MainWindow(QMainWindow):
     # ── construction ─────────────────────────────────────────────────
     def _build_central_canvas(self) -> None:
         self._main_canvas = ModelCanvas(self)
+        self._main_canvas.project_key = self._project_key
         #: The viewport the menus and the tools act on. It starts as the main
         #: one and follows focus to a secondary ViewWindow when one is active.
         self._active_canvas: ModelCanvas = self._main_canvas
@@ -1094,8 +1100,10 @@ class MainWindow(QMainWindow):
                 self._act_vis_extruded,
                 self._act_vis_walls,
                 self._act_vis_wall_labels,
+                self.action("view.case_label"),
             ]
         )
+        self.action("view.case_label").setChecked(case_label_enabled())
         m_view.addSeparator()
         m_view.addAction(self.action("view.hide_selected"))
         m_view.addAction(self.action("view.isolate_selected"))
@@ -1132,11 +1140,6 @@ class MainWindow(QMainWindow):
             ]
         )
 
-        self.masonry.build_menu(
-            mb.addMenu("&Masonry"),
-            tools=[self._act_tool_draw_wall, self._act_tool_select_walls],
-            toggles=[self._act_vis_walls, self._act_vis_wall_labels],
-        )
         m_options = mb.addMenu("&Options")
         m_options.addAction(self.action("options.set_units"))
         m_options.addAction(self._act_solver_settings)
@@ -1178,6 +1181,12 @@ class MainWindow(QMainWindow):
             m_shortcuts.addAction(action)
             self._shortcut_profile_actions[profile] = action
 
+        # Masonry comes right before Help, and Help is the last menu.
+        self.masonry.build_menu(
+            mb.addMenu("&Masonry"),
+            tools=[self._act_tool_draw_wall, self._act_tool_select_walls],
+            toggles=[self._act_vis_walls, self._act_vis_wall_labels],
+        )
         m_help = mb.addMenu("&Help")
         m_help.addAction(self._act_help_contents)
         m_help.addAction(self._act_shortcuts)
@@ -1208,6 +1217,7 @@ class MainWindow(QMainWindow):
         tb.setObjectName("viewToolbar")
         tb.setMovable(True)
         self.addToolBar(Qt.ToolBarArea.TopToolBarArea, tb)
+        self._view_toolbar = tb
         tb.addAction(self._act_zoom_extents)
         tb.addAction(self._act_zoom_window)
         tb.addSeparator()
@@ -1404,7 +1414,7 @@ class MainWindow(QMainWindow):
         self.statusBar().addPermanentWidget(self.units.combo)
 
     # ── ribbon ────────────────────────────────────────────────────
-    #: ribbon tab → the help page the Ayuda panel shows.
+    #: ribbon tab → the help page the Help panel shows.
     RIBBON_HELP: ClassVar[dict[str, str]] = {
         "home": "file.new_model",
         "define": "define.grid",
@@ -1437,8 +1447,8 @@ class MainWindow(QMainWindow):
         bar.setObjectName("ribbonToolbar")
         bar.setMovable(False)
         bar.addWidget(self._ribbon)
-        self.addToolBar(Qt.ToolBarArea.TopToolBarArea, bar)
         self._ribbon_toolbar = bar
+        self._place_ribbon()
 
         dock = QDockWidget(tr("Project"), self)
         dock.setObjectName("projectDock")
@@ -1462,6 +1472,9 @@ class MainWindow(QMainWindow):
         self._vm.modelMutated.connect(self._on_model_mutated_for_ribbon)
 
         self._apply_interface_mode(self._stored_use_ribbon())
+
+    def _place_ribbon(self) -> None:
+        window_layout.place_ribbon(self, self._ribbon_toolbar, self._view_toolbar)
 
     # ── ribbon state ──────────────────────────────────────────────
     def _stored_use_ribbon(self) -> bool:
@@ -1493,7 +1506,7 @@ class MainWindow(QMainWindow):
             )
 
     def _show_menu_bar(self) -> None:
-        """The ribbon's **Menús** button: toggle the classic menu bar."""
+        """The ribbon's **Menus** button: toggle the classic menu bar."""
         visible = not self._menus_visible
         self.menuBar().setVisible(visible)
         self._menus_visible = visible
@@ -1534,17 +1547,14 @@ class MainWindow(QMainWindow):
         self._project_dock.set_project(self._vm.project)
 
     def _on_project_edit(self, category: str, entity_id: int) -> None:
-        """Editar: select the row's entity and show it in Properties."""
-        if category == "nodes":
-            self._canvas.selection.set_selection({entity_id}, set())
-        elif category == "elements":
-            self._canvas.selection.set_selection(set(), {entity_id})
-        else:
-            self._log(f"Editar: {category} #{entity_id}")
-            return
-        self._log(f"Editar: {category} #{entity_id}")
-
-        self.statusBar().showMessage(tr("Ready"))
+        """Edit: select a joint or element (Properties shows it), else open the category's editor."""
+        if category in ("nodes", "elements"):
+            if entity_id > 0:
+                ids = ({entity_id}, set()) if category == "nodes" else (set(), {entity_id})
+                self._canvas.selection.set_selection(*ids)
+        elif category in EDIT_COMMANDS:
+            getattr(self, EDIT_COMMANDS[category]).trigger()
+        self._log(f"Edit: {category} #{entity_id}")
 
     def _wire(self) -> None:
         # File and every other declared command (views/actions).
@@ -1591,7 +1601,7 @@ class MainWindow(QMainWindow):
         self._canvas.cursorMoved.connect(self._on_cursor_moved)
         self._canvas.lineSelectFinished.connect(lambda: self._act_select_line.setChecked(False))
         self._act_select_line.toggled.connect(self._on_select_line)
-        self._act_add_node.triggered.connect(self._on_add_node)
+        self._act_add_node.triggered.connect(self.joints.add_node)
         self._act_load_combinations.triggered.connect(self._on_load_combinations)
 
         # Assign
@@ -1704,6 +1714,7 @@ class MainWindow(QMainWindow):
             window.close()
         self._view_windows.clear()
         super().closeEvent(event)
+        self._main_canvas.release()
 
     def changeEvent(self, event: QEvent) -> None:
         """Give the menus back to the main canvas when this window is activated."""
@@ -1829,6 +1840,7 @@ class MainWindow(QMainWindow):
     def _on_new_view_window(self) -> None:
         """Open another viewport on the same project, in its own window."""
         window = ViewWindow(self._main_canvas.selection, self._active_canvas.view_settings, self)
+        window.canvas.project_key = self._project_key
         window.activated.connect(self._on_view_window_activated)
         window.closed.connect(self._on_view_window_closed)
         # The right-click menu is the main window's, so every viewport gets the
@@ -1862,6 +1874,10 @@ class MainWindow(QMainWindow):
         self.visibility.sync_actions()
         self._refresh_action_enablement()
 
+    def _project_key(self) -> str:
+        """Names the project for the pattern key's memory: its file, else the open one."""
+        return str(self._vm.path or f"unsaved:{id(self._vm.project)}")
+
     def _on_view_window_closed(self, window: object) -> None:
         """Forget a closed window and hand the menus back to the main canvas."""
         if not isinstance(window, ViewWindow):
@@ -1881,24 +1897,15 @@ class MainWindow(QMainWindow):
 
     # ── View settings that live in the project file ─────────────────
     # ── display state that outlives the process ─────────────────────
-    #: Bumped when the set of panels or toolbars changes, so a layout saved by an
-    #: older build is ignored instead of restored half-way.
-    LAYOUT_VERSION = 3  # 2: the Restraints toolbar; 3: the Selection toolbar
+    LAYOUT_VERSION = window_layout.LAYOUT_VERSION
 
     def _restore_session_state(self) -> None:
         """Restore last session's geometry, panel layout and default viewport."""
         # The layout as built, for View → Reset Window Layout.
         self._default_layout = self.saveState(self.LAYOUT_VERSION)
-        settings = QSettings()
-        geometry = settings.value("window/geometry")
-        if geometry is not None:
-            with contextlib.suppress(Exception):  # a corrupt stored value
-                self.restoreGeometry(geometry)
-        state = settings.value("window/state")
-        if state is not None:
-            with contextlib.suppress(Exception):
-                self.restoreState(state, self.LAYOUT_VERSION)
-        raw = settings.value("view/default")
+        window_layout.restore(self, self._default_layout)
+        self._place_ribbon()
+        raw = QSettings().value("view/default")
         if isinstance(raw, str) and raw:
             with contextlib.suppress(Exception):  # a settings format change
                 self._main_canvas.set_view_settings(ViewSettings.model_validate_json(raw))
@@ -1908,14 +1915,13 @@ class MainWindow(QMainWindow):
         # A result dock (force diagram, steel ratios, …) belongs to this session
         # only; drop it first so the saved layout holds the permanent panels.
         self.display.tear_down()
-        settings = QSettings()
-        settings.setValue("window/geometry", self.saveGeometry())
-        settings.setValue("window/state", self.saveState(self.LAYOUT_VERSION))
-        settings.setValue("view/default", self._main_canvas.view_settings.model_dump_json())
+        window_layout.save(self)
+        QSettings().setValue("view/default", self._main_canvas.view_settings.model_dump_json())
 
     def _on_reset_layout(self) -> None:
         """View → Reset Window Layout: every panel and toolbar back where it started."""
         self.restoreState(self._default_layout, self.LAYOUT_VERSION)
+        self._place_ribbon()
         for dock in self._layout_docks:
             dock.setFloating(False)
             dock.show()
@@ -2075,36 +2081,6 @@ class MainWindow(QMainWindow):
         menu.addAction(self.action("edit.delete"))
         menu.addAction(self._act_clear_selection)
         return menu
-
-    # ── View → Grid Line View ───────────────────────────────────────
-    def _on_add_node(self) -> None:
-        if self._vm.project is None:
-            self.files.new_blank()
-        proj = self._vm.project
-        assert proj is not None
-        dlg = AddNodeDialog(
-            next_node_id=proj.next_node_id(),
-            grid=proj.grid_system,
-            ndm=proj.ndm,
-            parent=self,
-        )
-        if dlg.exec() != QDialog.DialogCode.Accepted:
-            return
-        try:
-            node = dlg.node()
-            self._vm.apply_command(
-                AddNodesCommand(
-                    self._vm,
-                    [node],
-                    text=f"Add node {node.id}",
-                )
-            )
-            self._log(
-                f"Added node {node.id} at "
-                f"({format_number(node.coords[0])}, {format_number(node.coords[1])}, {format_number(node.coords[2])})."
-            )
-        except Exception as exc:
-            QMessageBox.critical(self, "Add Node failed", str(exc))
 
     # ── define and assign: groups, section cuts, custom commands ────
     def _on_custom_commands(self) -> None:
@@ -2320,13 +2296,15 @@ class MainWindow(QMainWindow):
         dialog.activateWindow()
 
     def _on_about(self) -> None:
-        QMessageBox.about(
-            self,
-            "About OpenSees Studio",
+        box = QMessageBox(self)
+        box.setWindowTitle("About OpenSees Studio")
+        box.setIconPixmap(application_icon().pixmap(96, 96))
+        box.setText(
             f"<h3>OpenSees Studio {__version__}</h3>"
             "<p>A modern desktop GUI for OpenSeesPy.</p>"
-            "<p>GNU Affero General Public License v3.0 — see LICENSE.</p>",
+            "<p>GNU Affero General Public License v3.0 (see LICENSE).</p>"
         )
+        box.exec()
 
     def _log_solver_status(self) -> None:
         if self._solver.available:
@@ -2458,7 +2436,9 @@ class MainWindow(QMainWindow):
         self._act_load_combinations.setEnabled(True)
         self.action("display.show_deformed").setEnabled(has_static)
         self.action("display.show_mode_shape").setEnabled(has_modal)
-        self.action("display.show_force_diagram").setEnabled(has_static)
+        self.action("display.show_force_diagram").setEnabled(
+            self.results.force_results() is not None
+        )
         self.action("display.shell_contours").setEnabled(
             has_static and bool(shell_elements(self._vm.project)) if self._vm.project else False,
         )
@@ -2578,8 +2558,9 @@ class MainWindow(QMainWindow):
         ),
         (
             "Run a Static analysis or a load combination first.",
-            ("_act_show_deformed", "_act_show_force_diagram", "_act_shell_contours"),
+            ("_act_show_deformed", "_act_shell_contours"),
         ),
+        (FORCE_DIAGRAM_NEEDS, ("_act_show_force_diagram",)),
         ("Run a Modal analysis first.", ("_act_show_mode_shape",)),
         (
             "Run a Transient (time-history) analysis first.",

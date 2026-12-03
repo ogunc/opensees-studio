@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/logo.svg" alt="OpenSees Studio" width="640">
+  <img src="docs/branding/logo.png" alt="OpenSees Studio" width="160">
 </p>
 
 <p align="center">
@@ -14,10 +14,9 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/marcel1983/opensees-studio/releases/latest"><strong>Download</strong></a> ·
+  <a href="https://github.com/ogunc/opensees-studio/releases/latest"><strong>Download</strong></a> ·
   <a href="#were-looking-for-collaborators">Get involved</a> ·
-  <a href="https://github.com/marcel1983/opensees-studio/issues/new/choose">Report a problem</a> ·
-  <a href="https://marcel1983.github.io/en/#guide">Step-by-step guide</a>
+  <a href="https://github.com/ogunc/opensees-studio/issues/new/choose">Report a problem</a>
 </p>
 
 <p align="center">
@@ -29,11 +28,11 @@
 
 ---
 
-![OpenSees Studio main window: ribbon, dark mode, a three-storey building with extruded sections and its dead, live and seismic loads](docs/screenshots/main_window.png)
+![OpenSees Studio main window: the ribbon, a solved three-storey reinforced concrete space frame and its bending moment diagram](docs/screenshots/main_window.png)
 
-<p align="center"><sub>The ribbon in dark mode, with
-<code>examples/building_3storey_diaphragm.osmodel</code> open: extruded sections
-and the DEAD, LIVE and EQX load patterns.</sub></p>
+<p align="center"><sub><code>examples/rc_space_frame_3storey.osmodel</code> after
+Run All Cases: the M3 bending moment diagram of the 1.2D + 1.6L + EQX
+combination.</sub></p>
 
 ## Why
 
@@ -464,7 +463,8 @@ script or Jupyter notebook — the GUI is one frontend, not the only one.
   toolbars. The **Proyecto** dock
   adds the tree (Árbol), the entity table (Editar) and the help page (Ayuda).
   Turn the ribbon off to work with the classic menus; the choice is remembered.
-- **Interface language** — Options → Language: English or Spanish (menus,
+- **Interface language**: English on every machine, whatever the language of the
+  operating system; Options → Language switches to Spanish (menus,
   dialogs, buttons, panels, table headers, tool tips, the choices of the
   drop-down lists, the model explorer, the status bar and the fixed text of
   every message box; the help pages, the Console, OpenSees command and
@@ -724,7 +724,7 @@ of that history:
 ## Install (no Python needed)
 
 Prebuilt desktop bundles are attached to the
-[releases](https://github.com/marcel1983/opensees-studio/releases): download the
+[releases](https://github.com/ogunc/opensees-studio/releases): download the
 archive for your system, unpack it anywhere and run `OpenSeesStudio` (or
 `OpenSeesStudio.exe`; on macOS the zip unpacks to `OpenSeesStudio.app`). The bundle carries its own Python, Qt and VTK. The
 OpenSees solver has its own license and is not inside it: install it once from
@@ -774,17 +774,14 @@ traps in it.
 
 ## Install (development)
 
-This repository is the development lane of OpenSees Studio: new features land
-here first, are tested in the releases published here, and are then merged into
-the main repository, [ogunc/opensees-studio](https://github.com/ogunc/opensees-studio),
-which is open to everyone. On Windows use
+OpenSees Studio is developed in this repository. On Windows use
 Python 3.12: the OpenSeesPy 3.8.0.0 wheel loads on no other version, and
 Options → Solver says so when the application runs on another one.
 
 **Desktop GUI** (includes Qt, PyVista, pyqtgraph, imageio):
 
 ```bash
-git clone https://github.com/marcel1983/opensees-studio.git
+git clone https://github.com/ogunc/opensees-studio.git
 cd opensees-studio
 
 python -m venv .venv
@@ -1218,7 +1215,7 @@ say hi:
 
 Open issues, bug reports, and reproducible test cases are just as
 valuable as code, and none of them needs programming. The
-[issue templates](https://github.com/marcel1983/opensees-studio/issues/new/choose)
+[issue templates](https://github.com/ogunc/opensees-studio/issues/new/choose)
 (in English and Spanish) cover each one:
 
 - **Validation case**: an example with a known answer (a textbook, a paper, a
@@ -1226,14 +1223,10 @@ valuable as code, and none of them needs programming. The
 - **Calculation error**: a number or a design check that is wrong.
 - **Bug report** and **Feature request**.
 
-Questions go to
-[Discussions](https://github.com/marcel1983/opensees-studio/discussions).
+Questions go to the
+[Issues](https://github.com/ogunc/opensees-studio/issues) of this repository.
 
-**Which repository?** This one is the development lane: the newest features and
-releases are here, and they are merged into the main repository,
-[ogunc/opensees-studio](https://github.com/ogunc/opensees-studio). Issues and
-pull requests are welcome in either; open them here when they concern a release
-downloaded from here or a feature the main repository does not have yet. Pull requests target `main`; `develop` is the
+Pull requests target `main`; `develop` is the
 maintainer's experimental branch, not the integration target. See
 [`CONTRIBUTING.md`](CONTRIBUTING.md) for the dev setup and the architectural
 rules enforced in review.
@@ -1259,5 +1252,3 @@ but commercial forks and proprietary derivatives must contribute their
 changes back to the community. If your use case needs a different
 arrangement (e.g. a closed-source commercial license), please open an
 issue to discuss.
-
-Copyright © 2026 Ozan and contributors.

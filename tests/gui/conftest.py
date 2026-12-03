@@ -37,6 +37,16 @@ def _fresh_load_pattern_memory() -> Iterator[None]:
 
 
 @pytest.fixture(autouse=True)
+def _fresh_pattern_key_memory() -> Iterator[None]:
+    """The load patterns hidden from the canvas key are kept per session; not between tests."""
+    from opensees_studio.views.canvas3d.pattern_key import forget_hidden
+
+    forget_hidden()
+    yield
+    forget_hidden()
+
+
+@pytest.fixture(autouse=True)
 def _unlock_without_asking(monkeypatch: pytest.MonkeyPatch) -> None:
     """A locked model unlocks as if the user said Yes.
 
@@ -47,6 +57,19 @@ def _unlock_without_asking(monkeypatch: pytest.MonkeyPatch) -> None:
     from opensees_studio.views.controllers.model_lock import ModelLockController
 
     monkeypatch.setattr(ModelLockController, "confirm_unlock", lambda self: True)
+
+
+@pytest.fixture
+def no_old_windows(qapp) -> None:  # type: ignore[no-untyped-def]
+    """Destroy the windows of earlier tests now.
+
+    A render window still waiting to be collected leaves the next one without its
+    gradient and text, so a test that reads pixels would read a broken frame.
+    """
+    from PySide6.QtCore import QCoreApplication, QEvent
+
+    QCoreApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
+    gc.collect()
 
 
 @pytest.fixture(scope="session", autouse=True)

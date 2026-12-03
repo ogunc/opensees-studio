@@ -58,6 +58,13 @@ TENSION_ONLY_DESCRIPTION = (
 )
 
 
+CONSISTENT_MASS_DESCRIPTION = (
+    "Consistent mass matrix (OpenSees -cMass 1) instead of the lumped default: the mass "
+    "per length rho couples the two ends as in a linear bar (one third at each end, one "
+    "sixth across). It changes the periods and the dynamic response, not the weight."
+)
+
+
 class TrussElement(Entity):
     """Two-node truss with axial stiffness only — ``element truss``."""
 
@@ -66,6 +73,7 @@ class TrussElement(Entity):
     area: PositiveFloat
     material_id: PositiveInt
     rho: float = Field(default=0.0, ge=0.0, description="Mass per unit length.")
+    consistent_mass: bool = Field(default=False, description=CONSISTENT_MASS_DESCRIPTION)
     unit_weight: float = Field(
         default=0.0,
         ge=0.0,
@@ -76,7 +84,7 @@ class TrussElement(Entity):
     )
     auto_mesh: bool = Field(default=True, description=AUTO_MESH_DESCRIPTION)
 
-    serialize_without_defaults = omit_when_default("unit_weight", "auto_mesh")
+    serialize_without_defaults = omit_when_default("unit_weight", "auto_mesh", "consistent_mass")
 
 
 class CorotTrussElement(Entity):
@@ -86,7 +94,8 @@ class CorotTrussElement(Entity):
     nodes: tuple[PositiveInt, PositiveInt]
     area: PositiveFloat
     material_id: PositiveInt
-    rho: float = Field(default=0.0, ge=0.0)
+    rho: float = Field(default=0.0, ge=0.0, description="Mass per unit length.")
+    consistent_mass: bool = Field(default=False, description=CONSISTENT_MASS_DESCRIPTION)
     unit_weight: float = Field(
         default=0.0,
         ge=0.0,
@@ -97,7 +106,7 @@ class CorotTrussElement(Entity):
     )
     auto_mesh: bool = Field(default=True, description=AUTO_MESH_DESCRIPTION)
 
-    serialize_without_defaults = omit_when_default("unit_weight", "auto_mesh")
+    serialize_without_defaults = omit_when_default("unit_weight", "auto_mesh", "consistent_mass")
 
 
 class FrameMember(Entity):

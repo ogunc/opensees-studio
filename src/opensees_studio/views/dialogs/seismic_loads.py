@@ -184,7 +184,7 @@ class SeismicLoadsDialog(FittedDialog):
     def _build_nicaragua_rows(self, form: QFormLayout) -> None:
         """a0, soil, group / category, zone, regularity rows of RNC-07 and NSCM."""
         self.a0 = _field(0.3, 0.0, 2.0)
-        self.a0.setToolTip("RNC-07 zone or Anexo C value; NSCM Tabla 14.2 (Managua 0.36667).")
+        self.a0.setToolTip("RNC-07 zone or Annex C value; NSCM Table 14.2 (Managua 0.36667).")
         self._a0_label = QLabel("a0 (g):")
         form.addRow(self._a0_label, self.a0)
         self.soil = QComboBox()
@@ -208,10 +208,10 @@ class SeismicLoadsDialog(FittedDialog):
         )
         self._regularity_label = QLabel("Regularity:")
         form.addRow(self._regularity_label, self.regularity)
-        self.use_period = QCheckBox("Reduce with the period (Art. 32 b, Ec. 13)")
+        self.use_period = QCheckBox("Reduce with the period (Art. 32 b, Eq. 13)")
         form.addRow("", self.use_period)
         self.ta = _field(0.0, 0.0, 100.0)
-        self.ta.setToolTip("Approximate period Ta (Ec. 8.2-4): T is capped at Cu·Ta; 0 = no cap.")
+        self.ta.setToolTip("Approximate period Ta (Eq. 8.2-4): T is capped at Cu·Ta; 0 = no cap.")
         self._ta_label = QLabel("Ta for Cu·Ta (s):")
         form.addRow(self._ta_label, self.ta)
         self._nicaragua_code = ""

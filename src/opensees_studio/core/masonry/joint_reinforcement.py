@@ -16,7 +16,7 @@ this follows the NTC-Mampostería 2023, the same code as the check:
 * **Spacing** (6.5.3.2): at most six courses and 450 mm.
 * **Ratio** (6.5.3.3): ``ph fyh ≥ 0.3 MPa``, ``ph = Ash / (sh t)``; and at most
   5 % of the joint, ``Ash ≤ 0.05 hj t``.
-* **Anchorage** (4.2.6.2): 90° hooks inside the castillos.
+* **Anchorage** (4.2.6.2): 90° hooks inside the confining columns.
 
 :func:`joint_layout` picks the bars per joint and the courses between
 reinforced joints with the least steel per metre of height that meets the

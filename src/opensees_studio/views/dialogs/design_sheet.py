@@ -26,6 +26,7 @@ from PySide6.QtWidgets import (
 )
 
 from opensees_studio.core.help import TOPIC_PROPERTY
+from opensees_studio.services.report_i18n import translate as report_translate
 from opensees_studio.services.report_layout import RunningText
 from opensees_studio.views.i18n import tr
 from opensees_studio.views.report_pdf import LETTER, page_images, print_page, write_pdf
@@ -104,13 +105,12 @@ class DesignSheetWindow(QDialog):
         self.preview.updatePreview()
 
     def _running(self) -> RunningText:
-        spanish = self.language() == "es"
         return RunningText(
             header_left=self._project_name,
             header_right=self.label,
             footer_left="OpenSees Studio",
             skip_first_page=False,
-            page_format="Página {page} de {pages}" if spanish else "Page {page} of {pages}",
+            page_format=report_translate("Page {page} of {pages}", self.language()),
         )
 
     def _paint(self, printer: QPrinter) -> None:

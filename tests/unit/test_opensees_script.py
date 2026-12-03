@@ -58,7 +58,7 @@ def test_the_script_builds_the_model_the_runner_builds() -> None:
     assert "ops.wipe()" in source
     assert "ops.model('basic', '-ndm', 2, '-ndf', 3)" in source
     assert "ops.node(1, 0.0, 0.0)" in source  # ndm=2: two coordinates
-    assert "ops.element('elasticBeamColumn', 1, 1, 2, 1, 1" in source
+    assert "ops.element('elasticBeamColumn', 1, 1, 2, 0.01, 200000000000.0, 8.333e-06, 1" in source
 
 
 def test_the_header_names_what_was_exported() -> None:

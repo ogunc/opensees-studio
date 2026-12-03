@@ -287,7 +287,7 @@ def tank_wall(tmp_path: Path) -> Path:
 def test_sap2000_joint_patterns_and_area_loads_are_read(tank_wall: Path) -> None:
     from opensees_studio.services.sap2000_text import import_s2k
 
-    imported = import_s2k(tank_wall)
+    imported = import_s2k(tank_wall, units=UnitSystem.SI_M_N)  # values checked in N
     project = imported.project
     assert project.meta.units is UnitSystem.SI_M_N
     (water,) = project.joint_patterns  # "Default" has no value and no load: left out

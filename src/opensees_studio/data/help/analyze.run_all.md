@@ -24,6 +24,14 @@ names it, and the combinations read the case it equals (Define → Load
 Combinations explains which). Run it by itself from
 Analyze → Run or **Run Selected Cases** if you want its zero results.
 
+# After it
+Every case that was solved stays in the **Case** list of the View toolbar,
+whatever its kind: static, modal, response spectrum, pushover, transient or
+influence line. Choosing one points the Results and Reactions panels, the Display
+commands and the open view at it. A view that cannot show that kind of case says
+so in one line. A model change drops the results of every case, as it does for a
+single run.
+
 Use it before a report, or after changing something that invalidates every case
 (a section, a material, the mass source). To run only some of them, use
 **Run Selected Cases**.

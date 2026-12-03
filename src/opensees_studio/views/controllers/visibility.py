@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from functools import partial
 
 from PySide6.QtCore import QObject
@@ -11,6 +11,7 @@ from PySide6.QtWidgets import QDialog
 
 from opensees_studio.core.view_settings import ViewSettings
 from opensees_studio.views.canvas3d import ModelCanvas
+from opensees_studio.views.canvas3d.corner_overlay import remember_case_label
 from opensees_studio.views.controllers.shell import Shell
 from opensees_studio.views.dialogs import DisplayOptionsDialog
 from opensees_studio.views.dialogs.load_display import LoadDisplayDialog
@@ -29,15 +30,23 @@ class VisibilityController(QObject):
     The ticks are the window's actions: it hands them over once they exist
     (:meth:`attach`), one or more per ``ViewSettings`` field, and
     :meth:`sync_actions` keeps them truthful after any change, whichever path
-    made it. ``main_canvas`` is the primary viewport.
+    made it. ``main_canvas`` is the primary viewport and ``canvases`` lists every
+    one of them, for Show Case Label.
     """
 
-    def __init__(self, shell: Shell, *, main_canvas: ModelCanvas) -> None:
+    def __init__(
+        self,
+        shell: Shell,
+        *,
+        main_canvas: ModelCanvas,
+        canvases: Callable[[], Iterable[ModelCanvas]] | None = None,
+    ) -> None:
         super().__init__(shell.window)
         self._shell = shell
         self._vm = shell.vm
         self._window = shell.window
         self._main_canvas = main_canvas
+        self._canvases = canvases or (lambda: (main_canvas,))
         self._toggles: dict[str, tuple[QAction, ...]] = {}
         self._color_by: dict[str, QAction] = {}
         #: The two label boxes of the Display Options dialog, as last set.
@@ -136,6 +145,12 @@ class VisibilityController(QObject):
             + ("every load pattern" if pattern is None else f"load pattern '{pattern.name}'")
             + "."
         )
+
+    def toggle_case_label(self, checked: bool) -> None:
+        """View → Show Case Label: the corner label of every viewport, kept for next time."""
+        remember_case_label(checked)
+        for canvas in self._canvases():
+            canvas.set_case_label_visible(checked)
 
     def restore_from_project(self) -> None:
         """Adopt the display settings the project carries."""

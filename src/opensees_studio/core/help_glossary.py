@@ -306,7 +306,16 @@ _PAGES: dict[str, tuple[str, str, str, tuple[tuple[str, str, str], ...]]] = {
             ("Damper (wrapper)", "Turns a material into a damper of the strain rate.", CUSTOM),
             ("ViscousDamper", "Maxwell spring-dashpot damper.", MAT),
             ("BilinearOilDamper", "Oil damper with a relief valve.", MAT),
-            ("Bilin", "Modified Ibarra-Medina-Krawinkler, bilinear hysteresis.", MAT),
+            (
+                "Bilin",
+                "Modified Ibarra-Medina-Krawinkler, bilinear hysteresis (deprecated in OpenSeesPy 3.8: use IMKBilin).",
+                MAT,
+            ),
+            (
+                "IMKBilin",
+                "Modified Ibarra-Medina-Krawinkler, bilinear hysteresis, by deformations and strength ratios; replaces Bilin.",
+                MAT,
+            ),
             ("ModIMKPeakOriented", "Modified IMK, peak-oriented hysteresis.", MAT),
             ("ModIMKPinching", "Modified IMK, pinched hysteresis.", MAT),
             ("SAWS", "Wood shear wall hysteresis.", CUSTOM),
