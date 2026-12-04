@@ -9,6 +9,15 @@ refused instead of silently downgraded).
 
 ## [Unreleased]
 
+### Fixed
+
+- **Copy takes every digit where a table's text is built in the model code.** Object Information, Typical Materials (list and preview), the applied loads of the Properties panel, the masonry conditions and joint reinforcement, the Check Model messages, and the lists of the Fiber Section Editor, the Section Designer and Constant time series showed three decimals and Ctrl+C copied them; it now copies every digit.
+- **The influence line's axles keep every digit.** The case form wrote them with six significant digits into a field that is read back on OK, so an axle load of 123.456789 was saved as 123.457 when the case was edited.
+- **HHT cases use their alpha.** OpenSeesPy 3.8 refused `integrator HHT alpha gamma` and the case ran as Newmark average acceleration; alpha is now sent alone and takes effect. A new case defaults to alpha 1.0 (the response such cases had). Recheck every transient case set to HHT: its results change unless alpha is 1.0, and alpha below 2/3 is outside HHT's range.
+- **A static case no longer offers DisplacementControl or ArcLength, and no case offers the Penalty handler.** OpenSees refused them in the form a case could send them and ran LoadControl, or its default handler, instead. A file that still holds one stops at Run with that message: recheck such cases (switch to LoadControl, a Pushover case, Lagrange or Transformation); their earlier results were those of LoadControl or the default handler.
+- **Every preload case gets the constraint handler it asks for.** With two or more preload cases OpenSees refused the second one's handler and kept the first one's. Recheck a case whose preload cases name different handlers.
+- **A command OpenSees refuses stops the run and names it.** OpenSees prints a warning and goes on for a malformed test, algorithm, integrator or handler; the run, Check Stability and the Material Tester now stop with "OpenSees refused the command '...'" and what OpenSees printed. No example is affected.
+
 ## [0.0.86] - 2026-12-04
 
 **Action needed.** This release fixes two defects that change results:
@@ -26,12 +35,6 @@ refused instead of silently downgraded).
 - **Table cells that are typed in keep every digit.** The footings' column sizes, the built-up shapes' plates, the pile soil layers, the influence line's axles, the stage durations and the joint pattern values showed three decimals or six significant digits, and that rounded text went back into the model when the dialog was accepted.
 - **The batch runner and the stability check read a child's output in time proportional to its length.** They cut it one line at a time, which copies the rest once per line: 200 000 lines took 113 s here (229 s on Windows) and now take under a second, as Run All already did.
 - **NormDispAndUnbalance and NormDispOrUnbalance are used as chosen.** OpenSeesPy 3.8 refuses them without a print flag ("failed to get max iter and print flag", "insufficient arguments") and the analysis ran with its default test, whatever the case's tolerance. They are now sent with the print flag.
-- **Copy takes every digit where a table's text is built in the model code.** Object Information, Typical Materials (list and preview), the applied loads of the Properties panel, the masonry conditions and joint reinforcement, the Check Model messages, and the lists of the Fiber Section Editor, the Section Designer and Constant time series showed three decimals and Ctrl+C copied them; it now copies every digit.
-- **The influence line's axles keep every digit.** The case form wrote them with six significant digits into a field that is read back on OK, so an axle load of 123.456789 was saved as 123.457 when the case was edited.
-- **HHT cases use their alpha.** OpenSeesPy 3.8 refused `integrator HHT alpha gamma` and the case ran as Newmark average acceleration; alpha is now sent alone and takes effect. A new case defaults to alpha 1.0 (the response such cases had). Recheck every transient case set to HHT: its results change unless alpha is 1.0, and alpha below 2/3 is outside HHT's range.
-- **A static case no longer offers DisplacementControl or ArcLength, and no case offers the Penalty handler.** OpenSees refused them in the form a case could send them and ran LoadControl, or its default handler, instead. A file that still holds one stops at Run with that message: recheck such cases (switch to LoadControl, a Pushover case, Lagrange or Transformation); their earlier results were those of LoadControl or the default handler.
-- **Every preload case gets the constraint handler it asks for.** With two or more preload cases OpenSees refused the second one's handler and kept the first one's. Recheck a case whose preload cases name different handlers.
-- **A command OpenSees refuses stops the run and names it.** OpenSees prints a warning and goes on for a malformed test, algorithm, integrator or handler; the run, Check Stability and the Material Tester now stop with "OpenSees refused the command '...'" and what OpenSees printed. No example is affected.
 
 ## [0.0.85] - 2026-12-04
 
