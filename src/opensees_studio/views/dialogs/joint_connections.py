@@ -22,7 +22,6 @@ from PySide6.QtWidgets import (
     QPushButton,
     QSpinBox,
     QTableWidget,
-    QTableWidgetItem,
     QVBoxLayout,
     QWidget,
 )
@@ -32,7 +31,6 @@ from opensees_studio.core.design.settings import DesignSettings
 from opensees_studio.core.design.shear_tab import BOLT_GRADES, ShearTabDesign
 from opensees_studio.core.design.steel_grades import STEEL_GRADES
 from opensees_studio.core.help import TOPIC_PROPERTY
-from opensees_studio.core.number_format import format_number
 from opensees_studio.core.units import labels_for
 from opensees_studio.services.joint_connections import (
     ConnectionResult,
@@ -44,6 +42,7 @@ from opensees_studio.views.dialogs.design_basis import _ok_cancel
 from opensees_studio.views.float_field import FloatField
 from opensees_studio.views.i18n import tr
 from opensees_studio.views.screen_fit import FittedDialog
+from opensees_studio.views.table_copy import enable_full_copy, rounded, table_item
 from opensees_studio.views.theme import tone
 
 _COLUMNS = ["Node", "End", "Member", "Topology", "Connection", "Status", "Ratio", "Vu", "Governing"]
@@ -128,6 +127,7 @@ class JointConnectionsDialog(FittedDialog):
             self._project, self._results, self._settings, tabs=self._tabs
         )
         self._table.setRowCount(len(self._rows))
+        enable_full_copy(self._table)
         for r, result in enumerate(self._rows):
             c = result.connection
             values = [
@@ -137,12 +137,12 @@ class JointConnectionsDialog(FittedDialog):
                 c.topology + (" (simple)" if c.simple else ""),
                 c.suggested,
                 result.status,
-                f"{result.ratio:.3f}" if result.status in ("OK", "NG") else "",
-                f"{format_number(result.vu)}" if result.status in ("OK", "NG") else "",
+                rounded("{:.3f}", result.ratio) if result.status in ("OK", "NG") else "",
+                rounded("{}", result.vu) if result.status in ("OK", "NG") else "",
                 result.governing,
             ]
             for col, text in enumerate(values):
-                item = QTableWidgetItem(text)
+                item = table_item(text)
                 if result.status == "NG":
                     item.setForeground(QBrush(QColor(tone("error"))))
                 if result.notes:

@@ -57,7 +57,8 @@ def test_the_offered_norms_start_with_the_default() -> None:
         ("NormUnbalance", 1, (1e-6, 25, 0, 1)),
         ("RelativeTotalNormDispIncr", 0, (1e-6, 25, 0, 0)),
         ("EnergyIncr", 2, (1e-6, 25)),
-        ("NormDispAndUnbalance", 2, (1e-6, 1e-6, 25)),
+        ("NormDispAndUnbalance", 2, (1e-6, 1e-6, 25, 0)),  # print flag: refused without it
+        ("NormDispOrUnbalance", 2, (1e-6, 1e-6, 25, 0)),
         ("FixedNumIter", 2, (25,)),
     ],
 )

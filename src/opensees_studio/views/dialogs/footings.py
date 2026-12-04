@@ -45,7 +45,6 @@ from opensees_studio.core.design.combined_footing import CombinedColumn, Combine
 from opensees_studio.core.design.footing import FootingDesign
 from opensees_studio.core.design.settings import DesignLoadSet, DesignSettings
 from opensees_studio.core.help import TOPIC_PROPERTY
-from opensees_studio.core.number_format import format_number
 from opensees_studio.core.units import labels_for
 from opensees_studio.services.footings import (
     STATUS_REQUIRES_VERIFICATION,
@@ -62,8 +61,9 @@ from opensees_studio.services.footings import (
 )
 from opensees_studio.services.steel_design import load_set_label
 from opensees_studio.views.dialogs.design_basis import _ok_cancel
-from opensees_studio.views.float_field import FloatField
+from opensees_studio.views.float_field import FloatField, format_float
 from opensees_studio.views.screen_fit import FittedDialog
+from opensees_studio.views.table_copy import enable_full_copy, rounded, table_item
 from opensees_studio.views.theme import tone
 
 _COLUMNS = [
@@ -377,15 +377,20 @@ class FootingsDialog(FittedDialog):
                 "",
                 str(support.node_id),
                 support.column or "-",
-                f"{format_number(design.length_x)} × {format_number(design.width_y)} × {format_number(design.thickness)}",
-                f"{format_number(design.bar_x_diameter)}@{format_number(design.bar_x_spacing)} / "
-                f"{format_number(design.bar_y_diameter)}@{format_number(design.bar_y_spacing)}",
-                f"{report.ratio:.3f}" if report and report.governing else "-",
+                rounded("{} × {} × {}", design.length_x, design.width_y, design.thickness),
+                rounded(
+                    "{}@{} / {}@{}",
+                    design.bar_x_diameter,
+                    design.bar_x_spacing,
+                    design.bar_y_diameter,
+                    design.bar_y_spacing,
+                ),
+                rounded("{:.3f}", report.ratio) if report and report.governing else "-",
                 governing,
                 report.load_set if report else "",
             ]
             for col, text in enumerate(values):
-                item = QTableWidgetItem(text)
+                item = table_item(text)
                 if col == 0:
                     if combined:
                         item.setFlags(item.flags() & ~Qt.ItemFlag.ItemIsUserCheckable)
@@ -406,19 +411,21 @@ class FootingsDialog(FittedDialog):
         selected = self._combined_index()
         self._combined_table.blockSignals(True)
         self._combined_table.setRowCount(len(self._combined))
+        enable_full_copy(self._combined_table)
+        enable_full_copy(self._table)
         for row, (combo, report) in enumerate(
             zip(self._combined, self._combined_reports, strict=True)
         ):
             values = [
                 combo.name,
                 ", ".join(map(str, combo.node_ids)),
-                f"{format_number(combo.length_x)} × {format_number(combo.width_y)} × {format_number(combo.thickness)}",
-                f"{report.ratio:.3f}" if report.governing else "-",
+                rounded("{} × {} × {}", combo.length_x, combo.width_y, combo.thickness),
+                rounded("{:.3f}", report.ratio) if report.governing else "-",
                 report.governing or report.status,
                 report.load_set,
             ]
             for col, text in enumerate(values):
-                item = QTableWidgetItem(text)
+                item = table_item(text)
                 item.setFlags(item.flags() & ~Qt.ItemFlag.ItemIsEditable)
                 self._paint(item, report)
                 self._combined_table.setItem(row, col, item)
@@ -539,9 +546,9 @@ class FootingsDialog(FittedDialog):
         for row, column in enumerate(design.columns):
             values = [
                 str(column.node_id),
-                f"{format_number(column.column_x)}",
-                f"{format_number(column.column_y)}",
-                f"{format_number(column.pedestal_height)}",
+                format_float(column.column_x),
+                format_float(column.column_y),
+                format_float(column.pedestal_height),
             ]
             for col, text in enumerate(values):
                 item = QTableWidgetItem(text)

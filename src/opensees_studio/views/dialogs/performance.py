@@ -20,7 +20,6 @@ from PySide6.QtWidgets import (
     QPlainTextEdit,
     QPushButton,
     QTableWidget,
-    QTableWidgetItem,
     QVBoxLayout,
     QWidget,
 )
@@ -29,6 +28,7 @@ from opensees_studio import __version__
 from opensees_studio.diagnostics.performance import perf
 from opensees_studio.views.i18n import tr
 from opensees_studio.views.screen_fit import FittedDialog
+from opensees_studio.views.table_copy import enable_full_copy, rounded, table_item
 
 
 class PerformanceDialog(FittedDialog):
@@ -133,17 +133,18 @@ class PerformanceDialog(FittedDialog):
         rows = sorted(metrics.items(), key=lambda item: item[1].get("total_ms", 0.0), reverse=True)
         self._table.setSortingEnabled(False)
         self._table.setRowCount(len(rows))
+        enable_full_copy(self._table)
         for row, (name, values) in enumerate(rows):
             cells = (
                 name,
-                f"{values.get('last_ms', 0.0):.2f}",
-                f"{values.get('total_ms', 0.0):.2f}",
+                rounded("{:.2f}", values.get("last_ms", 0.0)),
+                rounded("{:.2f}", values.get("total_ms", 0.0)),
                 str(values.get("count", 0)),
-                f"{values.get('p95_ms', 0.0):.2f}",
-                f"{values.get('max_ms', 0.0):.2f}",
+                rounded("{:.2f}", values.get("p95_ms", 0.0)),
+                rounded("{:.2f}", values.get("max_ms", 0.0)),
             )
             for column, text in enumerate(cells):
-                item = QTableWidgetItem(text)
+                item = table_item(text)
                 if column:
                     item.setTextAlignment(
                         Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter

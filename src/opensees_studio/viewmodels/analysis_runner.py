@@ -30,6 +30,7 @@ from PySide6.QtCore import QObject, QProcess, QProcessEnvironment, QThread, QTim
 
 from opensees_studio.child_cli import (
     ALLOW_CUSTOM_COMMANDS_FLAG,
+    LineSplitter,
     analysis_cli_command,
     in_process_mode,
     is_frozen,
@@ -137,7 +138,7 @@ class AnalysisRunner(QObject):
         self._process: QProcess | None = None
         self._is_running = False
         self._cancel_requested = False
-        self._stdout_buffer = ""
+        self._stdout_lines = LineSplitter()
         self._stderr = ""
         self._last_error: dict[str, str] | None = None
         self._finished_entries: list[dict[str, Any]] = []
@@ -253,7 +254,7 @@ class AnalysisRunner(QObject):
         override = _write_case_overrides(out_dir, cases)
 
         self._out_dir = out_dir
-        self._stdout_buffer = ""
+        self._stdout_lines = LineSplitter()
         self._pending_progress = None
         self._progress_shown_at = float("-inf")
         self._stderr = ""
@@ -308,11 +309,7 @@ class AnalysisRunner(QObject):
     def _on_stdout(self) -> None:
         if self._process is None:
             return
-        chunk = bytes(self._process.readAllStandardOutput()).decode("utf-8", errors="replace")
-        # One split per chunk: splitting the rest of the buffer again after each line
-        # copies it once per line, which grows with the square of the chunk.
-        *lines, self._stdout_buffer = (self._stdout_buffer + chunk).split("\n")
-        for line in lines:
+        for line in self._stdout_lines.feed(bytes(self._process.readAllStandardOutput().data())):
             self._handle_line(line.strip())
 
     def _on_stderr(self) -> None:
@@ -395,9 +392,7 @@ class AnalysisRunner(QObject):
             return
         self._on_stdout()
         self._on_stderr()
-        if self._stdout_buffer.strip():
-            self._handle_line(self._stdout_buffer.strip())
-            self._stdout_buffer = ""
+        self._handle_line(self._stdout_lines.flush().strip())
         self._flush_progress()
         crashed = exit_status == QProcess.ExitStatus.CrashExit
         self.last_exit_code = exit_code if not crashed else (exit_code or -2)

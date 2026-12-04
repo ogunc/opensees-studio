@@ -95,5 +95,23 @@ def test_transient_integrators_run(integrator: str, tmp_path: Path) -> None:
 
 def test_test_args() -> None:
     assert convergence_test_args("FixedNumIter", 1e-6, 7) == (7,)
-    assert convergence_test_args("NormDispOrUnbalance", 1e-6, 7) == (1e-6, 1e-6, 7)
+    assert convergence_test_args("NormDispOrUnbalance", 1e-6, 7) == (1e-6, 1e-6, 7, 0)
     assert convergence_test_args("NormDispIncr", 1e-6, 7) == (1e-6, 7)
+
+
+@pytest.mark.parametrize("test", ["NormDispAndUnbalance", "NormDispOrUnbalance"])
+def test_the_combined_tests_are_created_with_their_print_flag(
+    test: str, capfd: pytest.CaptureFixture[str]
+) -> None:
+    """OpenSeesPy 3.8.0 refuses both tests without the print flag and runs its default test.
+
+    Without it OpenSees prints "failed to get max iter and print flag" (And) or
+    "insufficient arguments" (Or) and the case's tolerance is never used.
+    """
+    capfd.readouterr()
+    case = StaticCase(id=1, name="s", pattern_ids=[1], algorithm="Newton", test=test)
+    results = OpenSeesRunner(_cantilever(case)).run(case)
+    printed = "".join(capfd.readouterr())
+    assert "failed to get" not in printed
+    assert "insufficient arguments" not in printed
+    assert float(results.node_disp[2][-1][0]) == pytest.approx(P * L**3 / (3 * E * I), rel=1e-6)

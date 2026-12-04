@@ -90,9 +90,10 @@ NORM_TESTS: frozenset[str] = frozenset(
     }
 )
 """The tests whose ``nType`` takes effect in OpenSeesPy 3.8.0 (each measured with every
-norm on the same step). The energy tests take a dot product, FixedNumIter measures
-nothing, and NormDispAndUnbalance and NormDispOrUnbalance report argument errors when
-given a norm: they keep the default."""
+norm on the same step). The energy tests take a dot product and FixedNumIter measures
+nothing. NormDispAndUnbalance and NormDispOrUnbalance accept a norm after their print
+flag in OpenSeesPy 3.8.0, but whether it takes effect has not been measured: they keep
+the default."""
 
 ALGORITHMS: tuple[str, ...] = (
     "Linear",
@@ -136,12 +137,15 @@ def test_args(test: str, tolerance: float, max_iter: int, norm: int = 2) -> tupl
     """The arguments of ``ops.test(test, ...)``: tolerances and iterations as the test reads them.
 
     A norm other than the default 2-norm follows as ``pFlag 0 nType``; with the default
-    the call is the one earlier builds wrote.
+    the call is the one earlier builds wrote. NormDispAndUnbalance and
+    NormDispOrUnbalance always get the print flag: OpenSeesPy 3.8.0 refuses them
+    without it ("failed to get max iter and print flag", "insufficient arguments")
+    and analyses with its default test instead, whatever the tolerance.
     """
     if test == "FixedNumIter":
         return (max_iter,)
     if test in ("NormDispAndUnbalance", "NormDispOrUnbalance"):
-        return (tolerance, tolerance, max_iter)
+        return (tolerance, tolerance, max_iter, 0)
     if norm != 2 and test in NORM_TESTS:
         return (tolerance, max_iter, 0, norm)
     return (tolerance, max_iter)

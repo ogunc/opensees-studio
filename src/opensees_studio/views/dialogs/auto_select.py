@@ -43,7 +43,6 @@ from opensees_studio.core.design.settings import (
 )
 from opensees_studio.core.geometry.elements import FRAME_ELEMENT_CLASSES
 from opensees_studio.core.help import TOPIC_PROPERTY
-from opensees_studio.core.number_format import format_number
 from opensees_studio.core.units import UnitSystem, labels_for, length_scale
 from opensees_studio.services.auto_select import AutoSelectProposal, propose
 from opensees_studio.services.steel_design import CheckCancelledError, load_set_label
@@ -51,6 +50,7 @@ from opensees_studio.views.design_progress import DesignProgress
 from opensees_studio.views.float_field import FloatField
 from opensees_studio.views.i18n import tr
 from opensees_studio.views.screen_fit import FittedDialog, MessageArea
+from opensees_studio.views.table_copy import enable_full_copy, rounded, table_item
 
 _NONE = "(none)"
 _FAIL = QColor("#f8d7da")
@@ -505,6 +505,7 @@ class AutoSelectDialog(FittedDialog):
 
     def _show_proposal(self, proposal: AutoSelectProposal) -> None:
         self._table.setRowCount(len(proposal.changes))
+        enable_full_copy(self._table)
         for k, change in enumerate(proposal.changes):
             tick = QTableWidgetItem()
             if change.changes:
@@ -516,16 +517,16 @@ class AutoSelectDialog(FittedDialog):
             weight = ""
             if change.changes and change.current_weight:
                 delta = change.proposed_weight / change.current_weight - 1.0
-                weight = f"{'+' if delta >= 0 else ''}{format_number(100.0 * delta)} %"
+                weight = rounded("{}{} %", "+" if delta >= 0 else "", 100.0 * delta)
             cells = [
                 change.current,
                 change.list_name,
                 str(len(change.element_ids)),
-                format_number(change.current_ratio),
-                format_number(change.current_deflection) if self._has_limits() else "—",
+                rounded("{}", change.current_ratio),
+                rounded("{}", change.current_deflection) if self._has_limits() else "—",
                 change.proposed or "—",
-                format_number(change.proposed_ratio) if change.proposed else "—",
-                format_number(change.proposed_deflection)
+                rounded("{}", change.proposed_ratio) if change.proposed else "—",
+                rounded("{}", change.proposed_deflection)
                 if change.proposed and self._has_limits()
                 else "—",
                 weight,
@@ -533,7 +534,7 @@ class AutoSelectDialog(FittedDialog):
             ]
             failing = change.current_ratio > self._target.value() or change.current_deflection > 1.0
             for column, text in enumerate(cells, start=1):
-                item = QTableWidgetItem(text)
+                item = table_item(text)
                 if column in (4, 5) and failing:
                     item.setBackground(QBrush(_FAIL))
                     item.setForeground(QBrush(_ON_TINT))

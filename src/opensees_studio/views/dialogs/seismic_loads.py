@@ -22,7 +22,6 @@ from PySide6.QtWidgets import (
     QLabel,
     QPushButton,
     QTableWidget,
-    QTableWidgetItem,
     QVBoxLayout,
     QWidget,
 )
@@ -52,6 +51,7 @@ from opensees_studio.viewmodels import ProjectViewModel
 from opensees_studio.views.float_field import FloatField
 from opensees_studio.views.i18n import tr
 from opensees_studio.views.screen_fit import FittedDialog, MessageArea
+from opensees_studio.views.table_copy import enable_full_copy, rounded, table_item
 
 AXES = ("X", "Y")
 
@@ -374,6 +374,7 @@ class SeismicLoadsDialog(FittedDialog):
         self.message.show_message("")
         self._ok.setEnabled(True)
         lines: list[str] = []
+        enable_full_copy(self.table)
         for axis, result in results.items():
             for name, height, weight, force in result.table():
                 row = self.table.rowCount()
@@ -381,12 +382,12 @@ class SeismicLoadsDialog(FittedDialog):
                 for col, text in enumerate(
                     (
                         f"{name} ({axis})",
-                        f"{format_number(height)}",
-                        f"{format_number(weight)}",
-                        f"{format_number(force)}",
+                        rounded("{}", height),
+                        rounded("{}", weight),
+                        rounded("{}", force),
                     )
                 ):
-                    self.table.setItem(row, col, QTableWidgetItem(text))
+                    self.table.setItem(row, col, table_item(text))
             lines.append(
                 f"{axis}: W = {format_number(result.total_weight)}, V = {format_number(result.base_shear)} "
                 f"(V/W = {format_number(result.coefficient)}). " + " ".join(result.notes)

@@ -39,7 +39,6 @@ from PySide6.QtWidgets import (
     QPushButton,
     QSplitter,
     QTableWidget,
-    QTableWidgetItem,
     QVBoxLayout,
     QWidget,
 )
@@ -89,6 +88,7 @@ from opensees_studio.views.float_field import FloatField
 from opensees_studio.views.i18n import tr
 from opensees_studio.views.plot_style import TARGET_PEN, add_legend, axis_label, readable_plot
 from opensees_studio.views.screen_fit import FittedDialog, MessageArea, scroll_area
+from opensees_studio.views.table_copy import enable_full_copy, rounded, table_item
 
 _COLUMNS = ("Name", "dt [s]", "npts", "PGA", "D5-95 [s]", "Units", "Status")
 
@@ -666,19 +666,20 @@ class GroundMotionsDialog(FittedDialog):
         selected = self._table.currentRow()
         records = self._catalog.records()
         self._table.setRowCount(len(records))
+        enable_full_copy(self._table)
         for row, rec in enumerate(records):
             md = self._catalog.metadata_for(rec)
             cells = (
                 rec.name or str(rec.id),
-                f"{rec.dt:g}",
+                rounded("{:g}", rec.dt),
                 str(rec.npts),
-                f"{format_number(md.pga)}" if md else "-",
-                f"{format_number(md.d5_95)}" if md else "-",
+                rounded("{}", md.pga) if md else "-",
+                rounded("{}", md.d5_95) if md else "-",
                 rec.accel_units,
                 rec.status,
             )
             for col, text in enumerate(cells):
-                item = QTableWidgetItem(text)
+                item = table_item(text)
                 if col > 0:
                     item.setTextAlignment(
                         Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter

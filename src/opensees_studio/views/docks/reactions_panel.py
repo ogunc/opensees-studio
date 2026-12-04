@@ -21,18 +21,18 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from opensees_studio.core.number_format import format_number
 from opensees_studio.core.project import Project
 from opensees_studio.core.reactions import ReactionRow, reaction_rows
 from opensees_studio.views.i18n import tr
+from opensees_studio.views.table_copy import enable_full_copy, rounded, table_item
 
 HEADERS = ("Node", "Fx", "Fy", "Fz", "Mx", "My", "Mz")
 ENVELOPE_HEADERS = ("Node", "Bound", "Fx", "Fy", "Fz", "Mx", "My", "Mz")
 
 
 def _cell(value: float) -> QTableWidgetItem:
-    """A read-only number, right aligned, short enough to read."""
-    item = QTableWidgetItem(f"{format_number(value)}")
+    """A read-only number, right aligned, short enough to read; Copy takes every digit."""
+    item = table_item(rounded("{}", value))
     item.setTextAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
     item.setFlags(item.flags() & ~Qt.ItemFlag.ItemIsEditable)
     return item
@@ -54,6 +54,7 @@ class ReactionsPanel(QWidget):
         self._table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
         self._table.verticalHeader().setVisible(False)
         self._table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.ResizeToContents)
+        enable_full_copy(self._table)
         layout.addWidget(self._table, 1)
 
     # ── data ────────────────────────────────────────────────────────
@@ -89,7 +90,7 @@ class ReactionsPanel(QWidget):
         self._table.setRowCount(len(rows))
         first = 2 if envelope else 1
         for index, row in enumerate(rows):
-            self._table.setItem(index, 0, _cell(float(row.node_id)))
+            self._table.setItem(index, 0, _cell(int(row.node_id)))
             if envelope:
                 bound = QTableWidgetItem(tr(row.bound))
                 bound.setFlags(bound.flags() & ~Qt.ItemFlag.ItemIsEditable)

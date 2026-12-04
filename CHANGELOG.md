@@ -9,6 +9,17 @@ refused instead of silently downgraded).
 
 ## [Unreleased]
 
+### Changed
+
+- **The mouse wheel zooms towards the pointer**, as in SAP2000 and ETABS: the joint, member or working-plane point under the pointer stays where it is, in perspective and parallel projection, in every view and at every display scale. It zoomed towards the centre of the view. Zoom In, Zoom Out, Zoom Window and Zoom Extents are unchanged.
+
+### Fixed
+
+- **Every table copies full precision.** Ctrl+C in the Reactions panel, the design dialogs (steel, drift, concrete, footings, base plates, joint connections, design basis, auto select, member classification, built-up shapes), Seismic Loads, Masonry, Ground Motions, the response spectrum's modal table, the Project panel, Duplicates, the AISC library, Batch Run and Performance put the rounded text on the clipboard; each now copies the selected cells with every digit, as the Results panel does.
+- **Table cells that are typed in keep every digit.** The footings' column sizes, the built-up shapes' plates, the pile soil layers, the influence line's axles, the stage durations and the joint pattern values showed three decimals or six significant digits, and that rounded text went back into the model when the dialog was accepted.
+- **The batch runner and the stability check read a child's output in time proportional to its length.** They cut it one line at a time, which copies the rest once per line: 200 000 lines took 113 s here (229 s on Windows) and now take under a second, as Run All already did.
+- **NormDispAndUnbalance and NormDispOrUnbalance are used as chosen.** OpenSeesPy 3.8 refuses them without a print flag ("failed to get max iter and print flag", "insufficient arguments") and the analysis ran with its default test, whatever the case's tolerance. They are now sent with the print flag.
+
 ## [0.0.85] - 2026-12-04
 
 This also brings in marcel1983's fork from its release 0.0.83 to 0.0.85 (fork PRs

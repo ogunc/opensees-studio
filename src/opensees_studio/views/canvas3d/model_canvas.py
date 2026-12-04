@@ -18,7 +18,7 @@ from typing import Any
 
 import numpy as np
 from PySide6.QtCore import QPoint, QPointF, QRectF, Qt, QTimer, Signal
-from PySide6.QtGui import QColor, QMouseEvent, QPainter, QPen, QResizeEvent
+from PySide6.QtGui import QColor, QMouseEvent, QPainter, QPen, QResizeEvent, QWheelEvent
 from PySide6.QtWidgets import QToolTip, QWidget
 from pyvistaqt import QtInteractor
 
@@ -26,6 +26,7 @@ from opensees_studio.core import Project
 from opensees_studio.core.reactions import ReactionRow
 from opensees_studio.core.selection import box_selection, line_selection
 from opensees_studio.core.view_settings import ViewSettings
+from opensees_studio.views.canvas3d import camera_zoom
 from opensees_studio.views.canvas3d.corner_overlay import CornerOverlay, Run, case_label_enabled
 from opensees_studio.views.canvas3d.model_renderer import ModelRenderer
 from opensees_studio.views.canvas3d.pattern_key import (
@@ -698,31 +699,21 @@ class ModelCanvas(QtInteractor):
         rectangle fits in the viewport (the tighter of width and height), so
         everything inside the rectangle stays in view.
         """
-        camera = self.camera
-        renderer = self.renderer
-        if camera is None or renderer is None or rect.width() <= 0 or rect.height() <= 0:
+        if self.camera is None or self.renderer is None:
             return
-        center_x, center_y, dpr = self._to_device(rect.center().x(), rect.center().y())
-        width, height = renderer.GetSize()
-        if width <= 0 or height <= 0:
-            return
-        focal = np.asarray(camera.GetFocalPoint(), dtype=float)
-        renderer.SetWorldPoint(float(focal[0]), float(focal[1]), float(focal[2]), 1.0)
-        renderer.WorldToDisplay()
-        depth = float(renderer.GetDisplayPoint()[2])
-        renderer.SetDisplayPoint(center_x, center_y, depth)
-        renderer.DisplayToWorld()
-        world = np.asarray(renderer.GetWorldPoint(), dtype=float)
-        if abs(world[3]) < 1e-300:
-            return
-        shift = world[:3] / world[3] - focal
-        position = np.asarray(camera.GetPosition(), dtype=float)
-        camera.SetFocalPoint(*(focal + shift))
-        camera.SetPosition(*(position + shift))
-        factor = min(width / (rect.width() * dpr), height / (rect.height() * dpr))
-        camera.Zoom(factor)
-        renderer.ResetCameraClippingRange()
+        centre_x, centre_y, dpr = self._to_device(rect.center().x(), rect.center().y())
+        size = (rect.width() * dpr, rect.height() * dpr)
+        camera_zoom.zoom_window(self.camera, self.renderer, (centre_x, centre_y), size)
         self.render()
+
+    def wheelEvent(self, event: QWheelEvent) -> None:
+        """One wheel notch zooms one step towards the point under the pointer (``camera_zoom``)."""
+        self._wheel_delta += event.angleDelta().y()
+        notches = int(self._wheel_delta / camera_zoom.WHEEL_NOTCH)
+        if notches:
+            self._wheel_delta = 0
+            camera_zoom.wheel_zoom(self, event.position().x(), event.position().y(), notches)
+        event.accept()
 
     def _screen_positions(self, project: Project) -> dict[int, tuple[float, float]] | None:
         """Each joint's position on screen, in device pixels from the bottom-left."""

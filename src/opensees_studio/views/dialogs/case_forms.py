@@ -59,7 +59,7 @@ from opensees_studio.core.modal import (
     SOLVER_DENSE,
     dense_eigen_max_free_dof,
 )
-from opensees_studio.views.float_field import FloatField
+from opensees_studio.views.float_field import FloatField, format_float
 from opensees_studio.views.i18n import tr
 
 
@@ -903,7 +903,7 @@ class StagedCaseForm(CaseFormBase):
             ", ".join(map(str, stage.remove_group_ids)),
             ", ".join(map(str, stage.pattern_ids)),
             str(stage.n_steps),
-            f"{stage.duration:g}",
+            format_float(stage.duration),
             str(stage.time_steps),
         )
         for column, value in enumerate(values):

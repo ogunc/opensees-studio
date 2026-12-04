@@ -19,7 +19,6 @@ from PySide6.QtWidgets import (
     QComboBox,
     QLabel,
     QTableWidget,
-    QTableWidgetItem,
     QVBoxLayout,
     QWidget,
 )
@@ -27,12 +26,12 @@ from PySide6.QtWidgets import (
 from opensees_studio.core.design.members import ROLE_LABELS
 from opensees_studio.core.design.settings import DesignSettings, SteelMemberDesign
 from opensees_studio.core.help import TOPIC_PROPERTY
-from opensees_studio.core.number_format import format_number
 from opensees_studio.core.units import labels_for
 from opensees_studio.services.steel_design import MemberLengths, member_lengths
 from opensees_studio.views.dialogs.design_basis import _ok_cancel
 from opensees_studio.views.i18n import tr
 from opensees_studio.views.screen_fit import FittedDialog
+from opensees_studio.views.table_copy import enable_full_copy, rounded, table_item
 
 _COLUMNS = ["Member", "Elements", "Role", "Length", "Lx", "Ly", "Lb"]
 _OVERRIDES = ("length_major", "length_minor", "length_ltb")
@@ -85,15 +84,16 @@ class MemberClassificationDialog(FittedDialog):
                 str(member_id),
                 " ".join(str(e) for e in first.element_ids),
                 None,
-                f"{format_number(first.length)}",
+                rounded("{}", first.length),
                 *(self._length_text(items, k) for k in range(3)),
             ]
             for col, text in enumerate(values):
                 if text is None:
                     self._table.setCellWidget(row, col, combo)
                 else:
-                    self._table.setItem(row, col, QTableWidgetItem(text))
+                    self._table.setItem(row, col, table_item(text))
         self._table.resizeColumnsToContents()
+        enable_full_copy(self._table)
         layout.addWidget(self._table)
         layout.addWidget(_ok_cancel(self))
 
@@ -107,7 +107,7 @@ class MemberClassificationDialog(FittedDialog):
             value = getattr(entry, name) if entry is not None else None
             entered = entered or value is not None
             used.append(value if value is not None else item.unbraced[k])
-        return format_number(max(used)) + (" *" if entered else "")
+        return rounded("{}{}", max(used), " *" if entered else "")
 
     def member_count(self) -> int:
         return len(self._members)

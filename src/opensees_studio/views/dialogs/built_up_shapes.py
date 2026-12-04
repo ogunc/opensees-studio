@@ -39,8 +39,10 @@ from opensees_studio.core.section_materials import linked, shear_areas
 from opensees_studio.core.sections import ElasticSection, WideFlangeShape
 from opensees_studio.core.units import UnitSystem, labels_for, length_scale, stress_scale
 from opensees_studio.views.dialogs.design_basis import _ok_cancel
+from opensees_studio.views.float_field import format_float
 from opensees_studio.views.i18n import tr
 from opensees_studio.views.screen_fit import FittedDialog
+from opensees_studio.views.table_copy import enable_full_copy, rounded, table_item
 
 _INPUTS = ("name", "d", "bf", "tf", "tw", "stiffener_spacing")
 _OUTPUTS = ("A", "Ix", "Zx", "Flange", "Web")
@@ -124,7 +126,7 @@ class BuiltUpShapesDialog(FittedDialog):
         self._table.insertRow(r)
         for col, key in enumerate(_INPUTS):
             value = getattr(shape, key)
-            text = value if key == "name" else f"{value or 0:g}"
+            text = value if key == "name" else format_float(value or 0)
             self._table.setItem(r, col, QTableWidgetItem(str(text)))
         self._table.blockSignals(False)
         self._refresh_row(self._table.item(r, 0))
@@ -148,20 +150,21 @@ class BuiltUpShapesDialog(FittedDialog):
             return
         r = item.row()
         self._table.blockSignals(True)
+        enable_full_copy(self._table)
         try:
             props = built_up_ishape(self._shape_at(r))
             classes = slenderness(props, self._steel)
-            values = [
-                f"{format_number(props.A)}",
-                f"{format_number(props.Ix)}",
-                f"{format_number(props.Zx)}",
-                f"{classes.flange_class} ({format_number(classes.flange)})",
-                f"{classes.web_class} ({format_number(classes.web)})",
+            values: list[str] = [
+                rounded("{}", props.A),
+                rounded("{}", props.Ix),
+                rounded("{}", props.Zx),
+                rounded("{} ({})", classes.flange_class, classes.flange),
+                rounded("{} ({})", classes.web_class, classes.web),
             ]
         except (ValueError, ZeroDivisionError):
             values = ["-"] * len(_OUTPUTS)
         for k, text in enumerate(values):
-            cell = QTableWidgetItem(text)
+            cell = table_item(text)
             cell.setFlags(cell.flags() & ~Qt.ItemFlag.ItemIsEditable)
             self._table.setItem(r, len(_INPUTS) + k, cell)
         self._table.blockSignals(False)

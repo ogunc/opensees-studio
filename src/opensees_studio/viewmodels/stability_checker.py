@@ -20,6 +20,7 @@ from PySide6.QtCore import QObject, QProcess, QProcessEnvironment, QTimer, Signa
 
 from opensees_studio.child_cli import (
     ALLOW_CUSTOM_COMMANDS_FLAG,
+    LineSplitter,
     analysis_cli_command,
     in_process_mode,
     is_frozen,
@@ -51,7 +52,7 @@ class StabilityChecker(QObject):
     def __init__(self, parent: QObject | None = None) -> None:
         super().__init__(parent)
         self._process: QProcess | None = None
-        self._stdout = ""
+        self._stdout = LineSplitter()
         self._stderr = ""
         self._report: StabilityReport | None = None
         self._error: str | None = None
@@ -92,7 +93,8 @@ class StabilityChecker(QObject):
             self.finished.emit(report)
             return
 
-        self._stdout = self._stderr = ""
+        self._stdout = LineSplitter()
+        self._stderr = ""
         self._report = None
         self._error = None
         process = QProcess(self)
@@ -175,11 +177,7 @@ class StabilityChecker(QObject):
     def _on_stdout(self) -> None:
         if self._process is None:
             return
-        self._stdout += bytes(self._process.readAllStandardOutput().data()).decode(
-            "utf-8", "replace"
-        )
-        while "\n" in self._stdout:
-            line, self._stdout = self._stdout.split("\n", 1)
+        for line in self._stdout.feed(bytes(self._process.readAllStandardOutput().data())):
             self._handle(line.strip())
 
     def _on_stderr(self) -> None:
@@ -211,6 +209,7 @@ class StabilityChecker(QObject):
 
     def _on_finished(self, exit_code: int, exit_status: QProcess.ExitStatus) -> None:
         self._on_stdout()
+        self._handle(self._stdout.flush().strip())
         if self._cancel_requested:
             self._finish(self._cancelled_report(), None)
             return

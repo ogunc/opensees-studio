@@ -28,7 +28,6 @@ from PySide6.QtWidgets import (
     QListWidgetItem,
     QPushButton,
     QTableWidget,
-    QTableWidgetItem,
     QVBoxLayout,
     QWidget,
 )
@@ -42,7 +41,6 @@ from opensees_studio.core.design.settings import (
     SteelMemberDesign,
 )
 from opensees_studio.core.help import TOPIC_PROPERTY
-from opensees_studio.core.number_format import format_number
 from opensees_studio.core.units import labels_for
 from opensees_studio.services.design_cache import steel_frame_report
 from opensees_studio.services.steel_design import (
@@ -58,6 +56,7 @@ from opensees_studio.views.design_progress import DesignProgress
 from opensees_studio.views.float_field import FloatField
 from opensees_studio.views.i18n import tr
 from opensees_studio.views.screen_fit import FittedDialog, MessageArea
+from opensees_studio.views.table_copy import enable_full_copy, rounded, table_item
 
 _RESULT_COLUMNS = [
     "Element",
@@ -407,20 +406,21 @@ class SteelDesignDialog(FittedDialog):
             return self._report or DesignReport()
         self._report = report
         self._table.setRowCount(len(report.members))
+        enable_full_copy(self._table)
         for row, member in enumerate(sorted(report.members, key=lambda m: -m.ratio)):
             cells = [
                 str(member.element_id),
                 member.shape or "—",
-                f"{member.ratio:.3f}" if member.status != "not designed" else "",
+                rounded("{:.3f}", member.ratio) if member.status != "not designed" else "",
                 member.status,
                 member.check,
                 member.equation,
                 member.load_set,
-                f"{member.station:.2f}",
+                rounded("{:.2f}", member.station),
                 " ".join(member.notes),
             ]
             for column, text in enumerate(cells):
-                item = QTableWidgetItem(text)
+                item = table_item(text)
                 if member.status == "NG":
                     item.setBackground(QBrush(_FAIL))
                     item.setForeground(QBrush(_ON_TINT))
@@ -516,17 +516,18 @@ class DriftCheckDialog(FittedDialog):
                 reports.append(found)
         rows = [(report, row) for report in reports for row in report.rows]
         self._table.setRowCount(len(rows))
+        enable_full_copy(self._table)
         for k, (report, row) in enumerate(rows):
             drift = [*row.drift, 0.0][:2]
             cells = [
                 report.load_set,
                 row.storey,
-                f"{format_number(drift[0])}",
-                f"{format_number(drift[1])}" if len(row.drift) > 1 else "—",
-                f"{row.ratio:.3f}",
+                rounded("{}", drift[0]),
+                rounded("{}", drift[1]) if len(row.drift) > 1 else "—",
+                rounded("{:.3f}", row.ratio),
             ]
             for column, text in enumerate(cells):
-                item = QTableWidgetItem(text)
+                item = table_item(text)
                 if row.ratio > 1.0:
                     item.setBackground(QBrush(_FAIL))
                     item.setForeground(QBrush(_ON_TINT))
