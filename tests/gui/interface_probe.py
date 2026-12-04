@@ -110,9 +110,14 @@ def _arguments(project: Any) -> dict[str, Any]:
     }
 
 
+def _reach(node: Any) -> float:
+    return sum(abs(c) for c in node.coords)
+
+
 def _class_arguments(project: Any) -> dict[str, dict[str, Any]]:
     """Values for the parameters whose name means something else in another class."""
     from opensees_studio.core.model_tables import joint_table
+    from opensees_studio.core.number_format import with_copy_text
     from opensees_studio.core.object_info import node_info
     from opensees_studio.core.units import UnitSystem
     from opensees_studio.core.view_settings import ViewSettings
@@ -144,7 +149,10 @@ def _class_arguments(project: Any) -> dict[str, dict[str, Any]]:
         },
         "LoadDisplayDialog": {"view_settings": ViewSettings()},
         "LoadTargetBox": {"patterns": named},
-        "ObjectInfoDialog": {"info": node_info(project, project.nodes[0].id)},
+        # The joint farthest from the origin: its coordinates are not all zero.
+        "ObjectInfoDialog": {
+            "info": with_copy_text(lambda: node_info(project, max(project.nodes, key=_reach).id))
+        },
         "ReportOptionsDialog": {"sections": report_sections(project)},
         "RunAnalysisDialog": {"runner": runner},
         "RunStatusWidget": {"runner": runner},
@@ -187,9 +195,9 @@ def _widget_classes() -> Iterator[type[QWidget]]:
                 yield cls
 
 
-def build_every_widget() -> tuple[list[QWidget], list[tuple[str, str]]]:
-    """What could be built, and ``(class, why)`` for what could not."""
-    project = sample_project()
+def build_every_widget(project: Any = None) -> tuple[list[QWidget], list[tuple[str, str]]]:
+    """What could be built from ``project`` (the sample), and ``(class, why)`` for what could not."""
+    project = sample_project() if project is None else project
     known = _arguments(project)
     by_class = _class_arguments(project)
     built: list[QWidget] = []
