@@ -397,9 +397,7 @@ class ModelCanvas(QtInteractor):
         if self.element_tooltip is not None or self.node_tooltip is not None:
             self._update_element_tooltip(event.position().x(), event.position().y())
         pos = event.position()
-        dpr = float(self.devicePixelRatioF()) if hasattr(self, "devicePixelRatioF") else 1.0
-        cx = pos.x() * dpr
-        cy = (self.height() - pos.y()) * dpr
+        cx, cy, dpr = self._to_device(pos.x(), pos.y())
         if not self._snap_preview_enabled:
             # No tool to snap for: report where the pointer meets the working plane.
             free = self.world_on_working_plane(cx, cy)
@@ -456,9 +454,19 @@ class ModelCanvas(QtInteractor):
         super().leaveEvent(event)  # type: ignore[no-untyped-call]
 
     def _to_device(self, qt_x: float, qt_y: float) -> tuple[float, float, float]:
-        """Qt logical (top-left) position to VTK device pixels (bottom-up) plus the DPR."""
+        """Qt logical (top-left) position to VTK device pixels (bottom-up) plus the DPR.
+
+        Flipped against the render window's whole rows, not ``height() * dpr``
+        (601 logical rows are 751.25 at 125 percent): see ``_device_height``.
+        """
         dpr = float(self.devicePixelRatioF()) if hasattr(self, "devicePixelRatioF") else 1.0
-        return qt_x * dpr, (self.height() - qt_y) * dpr, dpr
+        return qt_x * dpr, self._device_height(dpr) - qt_y * dpr, dpr
+
+    def _device_height(self, dpr: float) -> float:
+        """VTK's display height in device pixels: the render window's, else ``height() * dpr``."""
+        window = getattr(self, "render_window", None)
+        height = int(window.GetSize()[1]) if window is not None else 0
+        return float(height) if height > 0 else self.height() * dpr
 
     def _nearest_frame(self, qt_x: float, qt_y: float) -> tuple[int, float, float] | None:
         """The frame-style element nearest the pointer: id, distance and on-screen length.
@@ -770,7 +778,7 @@ class ModelCanvas(QtInteractor):
         out = np.empty((len(coords), 2), dtype=float)
         for row, point in enumerate(coords):
             coord.SetValue(float(point[0]), float(point[1]), float(point[2]))
-            display_value = coord.GetComputedDisplayValue(renderer)
+            display_value = coord.GetComputedDoubleDisplayValue(renderer)
             out[row] = (float(display_value[0]), float(display_value[1]))
         return out
 
@@ -865,15 +873,11 @@ class ModelCanvas(QtInteractor):
     def _handle_click(self, qt_x: float, qt_y: float) -> None:
         """Run our screen-space picking from Qt-coordinate (top-left origin).
 
-        Qt gives us *logical* pixels (DPI-aware). VTK works in *device*
-        pixels (physical). On HiDPI displays (typical Windows scaling
-        125-200%) these differ — we must scale by devicePixelRatio.
+        Qt gives logical pixels, VTK works in device pixels (bottom-up); on a
+        scaled display they differ, and ``_to_device`` converts.
         """
-        dpr = float(self.devicePixelRatioF()) if hasattr(self, "devicePixelRatioF") else 1.0
-        # Qt's Y axis is top-down; VTK display coords are bottom-up.
         h_logical = self.height()
-        cx = qt_x * dpr
-        cy = (h_logical - qt_y) * dpr
+        cx, cy, dpr = self._to_device(qt_x, qt_y)
         self._last_snap_kind = "plane"
         # Where the click was, in logical pixels, for Select Walls.
         self.last_click_pos = (qt_x, qt_y)
@@ -1344,7 +1348,7 @@ class ModelCanvas(QtInteractor):
         if screen is None:
             return None
         dpr = float(self.devicePixelRatioF()) if hasattr(self, "devicePixelRatioF") else 1.0
-        return np.column_stack([screen[:, 0] / dpr, self.height() - screen[:, 1] / dpr])
+        return np.column_stack([screen[:, 0], self._device_height(dpr) - screen[:, 1]]) / dpr
 
     def set_masonry_selection(self, ids: Collection[int]) -> None:
         """Draw the masonry walls in ``ids`` as selected."""
@@ -1571,7 +1575,7 @@ class ModelCanvas(QtInteractor):
             out = np.empty((points.shape[0], 2), dtype=float)
             for i, p in enumerate(points):
                 coord.SetValue(float(p[0]), float(p[1]), float(p[2]))
-                px = coord.GetComputedDisplayValue(renderer)
+                px = coord.GetComputedDoubleDisplayValue(renderer)  # not rounded to a pixel
                 out[i, 0] = float(px[0])
                 out[i, 1] = float(px[1])
             return out
