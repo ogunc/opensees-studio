@@ -80,6 +80,8 @@ each group.
 
 ### Changed
 
+- **The mouse wheel zooms towards the pointer**, as in SAP2000 and ETABS: the joint, member or working-plane point under the pointer stays where it is, in perspective and parallel projection, in every view and at every display scale. It zoomed towards the centre of the view. Zoom In, Zoom Out, Zoom Window and Zoom Extents are unchanged.
+
 - **Lx and Ly can be entered in Design → Steel Frame Check.** The member
   overrides take the major- and minor-axis unbraced lengths besides Lb (0 =
   between the bracing points, as Lb, whose tool tip said "the member length").
@@ -174,6 +176,10 @@ each group.
 - **An envelope keeps the zero of a case without loads.** Run All leaves an empty case out; an envelope that read one (directly or through a combination of empty cases) lost its zero bound, so the envelope of D and a wind case with no wind gave D as both its maximum and its minimum. Such a case is computed again.
 - **Copying from a results table keeps every digit.** Ctrl+C in the Results panel put the rounded text on the clipboard (three decimals by default); it now copies the selected cells at full precision, as Export CSV does.
 - **Auto Select offers a passing member only a lighter shape.** With *Also offer a lighter shape to members that pass*, a group that passed and whose list had no lighter shape that passes was offered a heavier one (W16X31 to W14X90 on `steel_frame_design`).
+- **Every table copies full precision.** Ctrl+C in the Reactions panel, the design dialogs (steel, drift, concrete, footings, base plates, joint connections, design basis, auto select, member classification, built-up shapes), Seismic Loads, Masonry, Ground Motions, the response spectrum's modal table, the Project panel, Duplicates, the AISC library, Batch Run and Performance put the rounded text on the clipboard; each now copies the selected cells with every digit, as the Results panel does.
+- **Table cells that are typed in keep every digit.** The footings' column sizes, the built-up shapes' plates, the pile soil layers, the influence line's axles, the stage durations and the joint pattern values showed three decimals or six significant digits, and that rounded text went back into the model when the dialog was accepted.
+- **The batch runner and the stability check read a child's output in time proportional to its length.** They cut it one line at a time, which copies the rest once per line: 200 000 lines took 113 s here (229 s on Windows) and now take under a second, as Run All already did.
+- **NormDispAndUnbalance and NormDispOrUnbalance are used as chosen.** OpenSeesPy 3.8 refuses them without a print flag ("failed to get max iter and print flag", "insufficient arguments") and the analysis ran with its default test, whatever the case's tolerance. They are now sent with the print flag.
 
 - **Roof stiffeners brace the rafters in the steel check.** The Warehouse
   Wizard wrote the rafters' minor-axis and lateral-torsional unbraced lengths
