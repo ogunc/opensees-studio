@@ -25,6 +25,7 @@ from opensees_studio.core import ResponseSpectrum, UnitConverter
 from opensees_studio.core.number_format import format_number
 from opensees_studio.services.results import ResponseSpectrumResults
 from opensees_studio.views.plot_style import add_legend, axis_label, readable_plot
+from opensees_studio.views.table_copy import enable_full_copy, rounded, table_item
 from opensees_studio.views.theme import set_text_tone, tone_span
 
 
@@ -139,18 +140,19 @@ class ResponseSpectrumView(QWidget):
 
         # ── Mass participation table ──
         self._table.setRowCount(len(results.modes))
+        enable_full_copy(self._table)
         for row, m in enumerate(results.modes):
             cells = [
                 str(m.mode_number),
-                f"{format_number(m.period)}",
-                f"{format_number(m.frequency)}",
-                f"{m.participation_factor:+.4g}",
-                f"{format_number(m.effective_mass)}",
-                f"{m.mass_ratio * 100:.2f}",
-                f"{format_number(m.sa_at_period * self._converter.length)}",
+                rounded("{}", m.period),
+                rounded("{}", m.frequency),
+                rounded("{:+.4g}", m.participation_factor),
+                rounded("{}", m.effective_mass),
+                rounded("{:.2f}", m.mass_ratio * 100),
+                rounded("{}", m.sa_at_period * self._converter.length),
             ]
             for col, txt in enumerate(cells):
-                item = QTableWidgetItem(txt)
+                item = table_item(txt)
                 item.setFlags(item.flags() & ~Qt.ItemFlag.ItemIsEditable)
                 self._table.setItem(row, col, item)
 

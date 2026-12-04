@@ -49,7 +49,7 @@ from opensees_studio.core.joint_patterns import (
     restrict,
 )
 from opensees_studio.core.number_format import format_number
-from opensees_studio.views.float_field import FloatField
+from opensees_studio.views.float_field import FloatField, format_float
 from opensees_studio.views.i18n import tr
 from opensees_studio.views.screen_fit import FittedDialog, MessageArea
 
@@ -173,7 +173,7 @@ class JointPatternsDialog(FittedDialog):
                 node = QTableWidgetItem(str(node_id))
                 node.setFlags(node.flags() & ~Qt.ItemFlag.ItemIsEditable)
                 self._table.setItem(k, 0, node)
-                self._table.setItem(k, 1, QTableWidgetItem(f"{format_number(value)}"))
+                self._table.setItem(k, 1, QTableWidgetItem(format_float(value)))
             count = len(values)
             self._message.show_message(
                 f"{count} node(s) with a value; every other node counts as zero."

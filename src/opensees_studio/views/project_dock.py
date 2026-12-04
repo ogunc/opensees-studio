@@ -33,8 +33,8 @@ from PySide6.QtWidgets import (
 )
 
 from opensees_studio.core.help import TOPICS
-from opensees_studio.core.number_format import format_number
 from opensees_studio.views.i18n import tr
+from opensees_studio.views.table_copy import enable_full_copy, rounded, set_copy_text, table_item
 
 #: category id → (label, project attribute, row builder); the label is translated when it shows
 CATEGORIES: tuple[tuple[str, str, str], ...] = (
@@ -66,8 +66,10 @@ def _name(entity: Any) -> str:
 
 def _detail(entity: Any, category: str) -> str:
     if category == "nodes":
-        coords = ", ".join(f"{format_number(c)}" for c in entity.coords)
-        return f"{coords}  ·  {entity.type}" if hasattr(entity, "type") else coords
+        template = ", ".join("{}" for _ in entity.coords)
+        if hasattr(entity, "type"):
+            return rounded(template + "  ·  {}", *entity.coords, entity.type)
+        return rounded(template, *entity.coords)
     if category == "elements":
         return str(getattr(entity, "type", ""))
     return str(getattr(entity, "type", ""))
@@ -176,9 +178,9 @@ class ProjectDock(QWidget):
             parent = QTreeWidgetItem([tr(label), str(len(items))])
             self._tree.addTopLevelItem(parent)
             for entity in items:
-                child = QTreeWidgetItem(
-                    [f"#{entity.id}  {_name(entity)}", _detail(entity, category)]
-                )
+                detail = _detail(entity, category)
+                child = QTreeWidgetItem([f"#{entity.id}  {_name(entity)}", detail])
+                set_copy_text(child, detail, 1)
                 child.setData(0, Qt.ItemDataRole.UserRole, (category, entity.id))
                 parent.addChild(child)
             parent.setExpanded(True)
@@ -199,12 +201,14 @@ class ProjectDock(QWidget):
     def _fill_rows(self) -> None:
         items = self._entities(self._category)
         self._rows.setRowCount(0)
+        enable_full_copy(self._rows)
+        enable_full_copy(self._tree)
         for entity in items:
             row = self._rows.rowCount()
             self._rows.insertRow(row)
             self._rows.setItem(row, 0, QTableWidgetItem(str(entity.id)))
             self._rows.setItem(row, 1, QTableWidgetItem(_name(entity)))
-            self._rows.setItem(row, 2, QTableWidgetItem(_detail(entity, self._category)))
+            self._rows.setItem(row, 2, table_item(_detail(entity, self._category)))
             row_item = self._rows.item(row, 0)
             if row_item is not None:
                 row_item.setData(Qt.ItemDataRole.UserRole, entity.id)

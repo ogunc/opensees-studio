@@ -31,7 +31,6 @@ from PySide6.QtWidgets import (
     QRadioButton,
     QSpinBox,
     QTableWidget,
-    QTableWidgetItem,
     QVBoxLayout,
     QWidget,
 )
@@ -42,6 +41,7 @@ from opensees_studio.services.batch import BatchOutcome
 from opensees_studio.services.persistence import PROJECT_FILE_SUFFIX
 from opensees_studio.viewmodels.batch_runner import BatchRunner
 from opensees_studio.views.screen_fit import FittedDialog
+from opensees_studio.views.table_copy import enable_full_copy, rounded, table_item
 
 SUMMARY_STEM = "batch_summary"
 
@@ -260,7 +260,7 @@ class BatchRunDialog(FittedDialog):
         self._set_cell(index, 1, _STATUS_LABELS.get(outcome.status, outcome.status))
         if outcome.status == batch.OK:
             self._set_cell(index, 2, ", ".join(outcome.cases))
-        self._set_cell(index, 3, f"{outcome.seconds:.2f}")
+        self._set_cell(index, 3, rounded("{:.2f}", outcome.seconds))
         self._set_cell(index, 4, outcome.message, tooltip=outcome.message)
 
     def _on_finished(self, outcomes: list[BatchOutcome]) -> None:
@@ -283,7 +283,8 @@ class BatchRunDialog(FittedDialog):
     def _set_cell(self, row: int, column: int, text: str, tooltip: str = "") -> None:
         if row >= self._table.rowCount():
             return
-        item = QTableWidgetItem(text)
+        enable_full_copy(self._table)
+        item = table_item(text)
         if tooltip:
             item.setToolTip(tooltip)
         self._table.setItem(row, column, item)

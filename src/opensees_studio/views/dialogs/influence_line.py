@@ -36,6 +36,7 @@ from opensees_studio.services.influence import (
     vehicle_envelope,
 )
 from opensees_studio.services.results import InfluenceLineResults
+from opensees_studio.views.float_field import format_float
 from opensees_studio.views.i18n import tr
 from opensees_studio.views.plot_style import axis_label, readable_plot
 from opensees_studio.views.screen_fit import FittedDialog, MessageArea
@@ -158,8 +159,8 @@ class InfluenceLineDialog(FittedDialog):
     def _add_axle(self, load: float, offset: float) -> None:
         row = self._axles.rowCount()
         self._axles.insertRow(row)
-        self._axles.setItem(row, 0, QTableWidgetItem(f"{load:g}"))
-        self._axles.setItem(row, 1, QTableWidgetItem(f"{offset:g}"))
+        self._axles.setItem(row, 0, QTableWidgetItem(format_float(load)))
+        self._axles.setItem(row, 1, QTableWidgetItem(format_float(offset)))
 
     def _remove_axle(self) -> None:
         if self._axles.rowCount() > 1:

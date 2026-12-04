@@ -17,7 +17,6 @@ from PySide6.QtWidgets import (
     QLabel,
     QPushButton,
     QTableWidget,
-    QTableWidgetItem,
     QVBoxLayout,
     QWidget,
 )
@@ -29,6 +28,7 @@ from opensees_studio.services.concrete_design import ConcreteReport, concrete_fr
 from opensees_studio.views.float_field import FloatField
 from opensees_studio.views.i18n import tr
 from opensees_studio.views.screen_fit import FittedDialog, MessageArea
+from opensees_studio.views.table_copy import enable_full_copy, rounded, table_item
 
 COLUMNS = ("Member", "Section", "Ratio", "Governing check", "ACI 318-19", "Load set", "Station")
 
@@ -124,18 +124,19 @@ class ConcreteDesignDialog(FittedDialog):
         self._report = report = concrete_frame_check(self._project, self._results, settings)
         designed = [m for m in report.members if m.status != "not designed"]
         self._table.setRowCount(len(report.members))
+        enable_full_copy(self._table)
         for row, member in enumerate(sorted(report.members, key=lambda m: -m.ratio)):
             cells = (
                 str(member.element_id),
                 member.section,
-                f"{member.ratio:.3f}" if member.status != "not designed" else "—",
+                rounded("{:.3f}", member.ratio) if member.status != "not designed" else "—",
                 member.check or "; ".join(member.notes),
                 member.clause,
                 member.load_set,
-                f"{member.station:.2f}",
+                rounded("{:.2f}", member.station),
             )
             for column, text in enumerate(cells):
-                self._table.setItem(row, column, QTableWidgetItem(text))
+                self._table.setItem(row, column, table_item(text))
         level = "error" if report.failing else "info" if designed else "warning"
         self._message.show_message(" ".join([report.summary(), *report.notes]), level)
         self._ratios.setEnabled(bool(designed))

@@ -15,7 +15,6 @@ from pathlib import Path
 from typing import Any
 
 from PySide6.QtCore import QAbstractTableModel, QModelIndex, QPersistentModelIndex, Qt
-from PySide6.QtGui import QGuiApplication, QKeyEvent, QKeySequence
 from PySide6.QtWidgets import (
     QComboBox,
     QFileDialog,
@@ -59,6 +58,7 @@ from opensees_studio.services.results import (
     TransientResults,
 )
 from opensees_studio.views.i18n import tr
+from opensees_studio.views.table_copy import COPY_ROLE, copy_selection, enable_full_copy
 from opensees_studio.views.theme import set_text_tone
 
 DEFAULT_DECIMALS = DECIMALS
@@ -95,6 +95,8 @@ class ResultTableModel(QAbstractTableModel):
             return display_text(value, self._decimals)
         if role == Qt.ItemDataRole.UserRole:
             return value
+        if role == COPY_ROLE:
+            return full_text(value)
         if role == Qt.ItemDataRole.TextAlignmentRole and not isinstance(value, str):
             return Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter
         return None
@@ -108,36 +110,15 @@ class ResultTableModel(QAbstractTableModel):
 
 
 class ResultTableView(QTableView):
-    """A results table whose Copy puts every digit on the clipboard, not the rounded text."""
+    """A results table whose Copy puts every digit on the clipboard (``views.table_copy``)."""
+
+    def __init__(self, parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        enable_full_copy(self)
 
     def copy_selection(self) -> str:
         """The selected cells at full precision, tab-separated, one line per row."""
-        model = self.model()
-        indexes = self.selectionModel().selectedIndexes() if model is not None else []
-        if not indexes:
-            return ""
-        rows = sorted({i.row() for i in indexes})
-        columns = sorted({i.column() for i in indexes})
-        chosen = {(i.row(), i.column()) for i in indexes}
-        lines = [
-            "\t".join(
-                full_text(model.index(r, c).data(Qt.ItemDataRole.UserRole))
-                if (r, c) in chosen
-                else ""
-                for c in columns
-            )
-            for r in rows
-        ]
-        text = "\n".join(lines)
-        QGuiApplication.clipboard().setText(text)
-        return text
-
-    def keyPressEvent(self, event: QKeyEvent) -> None:
-        if event.matches(QKeySequence.StandardKey.Copy):
-            self.copy_selection()
-            event.accept()
-            return
-        super().keyPressEvent(event)
+        return copy_selection(self)
 
 
 class ResultsPanel(QWidget):
