@@ -9,6 +9,8 @@ refused instead of silently downgraded).
 
 ## [Unreleased]
 
+## [0.0.85] - 2026-12-04
+
 This also brings in marcel1983's fork from its release 0.0.83 to 0.0.85 (fork PRs
 #329 to #342). Those numbers are the fork's own: its 0.0.83 and 0.0.84 are not the
 0.0.83 and 0.0.84 below. Their entries are listed after this repository's own in
