@@ -16,11 +16,16 @@ What the script contains:
 Everything that only *reads* results (``nodeDisp``, ``eleForce``, …) is left
 out: the script builds and runs the model, it does not harvest diagrams.
 
-The transient case is the one that cannot be dry-run: its run writes recorder
-files and reads them back, which a recorder standing in for OpenSees cannot
-produce. Its setup is recorded the same way and its step loop is written from
-the case's own ``n_steps``; ``tests/integration/test_script_parity.py`` runs
-the generated script and compares the numbers with the runner's.
+Three parts cannot be dry-run and are written as source instead, in the
+runner's order: a transient's step loop (its run writes recorder files and reads
+them back) and the eigen call its mode-1 Rayleigh damping takes its stiffness
+coefficient from; and the fallback of a pushover or transient step that does not
+converge (``OpenSeesRunner._step_with_fallback``), which a dry run, where every
+step converges, never reaches. A response spectrum case exports its eigen call;
+the spectrum, the modal combination and the static solve under each mode's load
+are computed by the application from the modes. ``tests/integration/
+test_exported_scripts.py`` runs every example's script for every case and
+compares it with the results the analysis CLI stored.
 """
 
 from __future__ import annotations
@@ -30,8 +35,22 @@ from typing import Any
 import numpy as np
 
 from opensees_studio.core import Project
-from opensees_studio.core.analysis import TransientCase
-from opensees_studio.services.opensees_runner import OpenSeesRunner
+from opensees_studio.core.analysis import (
+    ModalCase,
+    PushoverCase,
+    ResponseSpectrumCase,
+    TransientCase,
+    pushover_steps,
+    test_args,
+)
+from opensees_studio.core.modal import SOLVER_AUTO, free_dof_count, resolve_modal_solver
+from opensees_studio.services.opensees_runner import (
+    FALLBACK_ALGORITHMS,
+    PUSHOVER_FALLBACK_ITER,
+    TRANSIENT_FALLBACK_ITER,
+    OpenSeesRunner,
+    _transient_eigen_modes,
+)
 
 #: Calls that read results. They are part of a run, not of a model script, and
 #: the recorder answers them with benign values so the runner's extraction code
@@ -62,6 +81,8 @@ This is plain OpenSeesPy: ``python {filename}`` builds the model{and_runs}.
 It is the same command sequence the application gives the solver, with the
 result extraction removed.
 """
+
+import math
 
 import openseespy.opensees as ops
 
@@ -120,37 +141,137 @@ def _return_value(name: str, args: tuple[Any, ...]) -> Any:
     return None
 
 
-def _analysis_block(project: Project, case: Any) -> list[str]:
-    """The recorded analysis commands for ``case``, transient included."""
+def fallback_source(
+    case: Any, analyze_args: str, fallback_iter: int, indent: str = "    "
+) -> list[str]:
+    """The source of one step with the runner's fallback (``_step_with_fallback``).
+
+    The analyze call is made with ``analyze_args`` (source text); on failure the
+    test gets ``fallback_iter`` iterations and each of
+    :data:`~services.opensees_runner.FALLBACK_ALGORITHMS` is tried in turn, then
+    the case's own test and algorithm are restored, exactly as the runner does.
+    """
+    loosened = test_args(case.test, case.tolerance, fallback_iter, case.test_norm)
+    restored = test_args(case.test, case.tolerance, case.max_iter, case.test_norm)
+    i2 = indent * 2
+    lines = [
+        f"{indent}_status = ops.analyze({analyze_args})",
+        f"{indent}if _status != 0:",
+        f"{i2}ops.test({_args(case.test, *loosened)})",
+    ]
+    for k, algorithm in enumerate(FALLBACK_ALGORITHMS):
+        body = [f"ops.algorithm({_args(*algorithm)})", f"_status = ops.analyze({analyze_args})"]
+        if k == 0:
+            lines += [f"{i2}{line}" for line in body]
+        else:
+            lines += [f"{i2}if _status != 0:", *(f"{i2}{indent}{line}" for line in body)]
+    lines += [
+        f"{i2}ops.test({_args(case.test, *restored)})",
+        f"{i2}ops.algorithm({_args(case.algorithm, *case.algorithm_args)})",
+        f"{indent}if _status != 0:",
+        f"{i2}break",
+    ]
+    return lines
+
+
+def _args(*values: Any) -> str:
+    return ", ".join(_literal(v) for v in values)
+
+
+def _transient_block(runner: OpenSeesRunner, recorder: _CallRecorder, case: TransientCase) -> None:
+    """A transient case as ``_run_transient_staged`` runs it, recorders and reads left out.
+
+    Its run cannot be dry-run (see the module docstring), and the damping that
+    needs eigenvalues cannot be either: the dry run has no eigenvalue to put in
+    ``rayleigh``. So the preload, the patterns and the setup are recorded, and
+    the eigen call, the mode-1 stiffness coefficient and the step loop (with the
+    runner's fallback) are written as source in the runner's order.
+    """
+    project = runner.project
+    lines = recorder.lines
+    runner._run_preload_sequence(list(case.preload_case_ids or []), case.id)
+    n_eigen = _transient_eigen_modes(case, project)
+    if n_eigen is not None:
+        solver, _reason = resolve_modal_solver(SOLVER_AUTO, free_dof_count(project), n_eigen)
+        lines.append(f"_eigenvalues = ops.eigen({_args(f'-{solver}', n_eigen)})")
+        if case.rayleigh_mode1_damping is not None:
+            lines.append(
+                f"_beta_k = 2.0 * {_literal(float(case.rayleigh_mode1_damping))}"
+                " / math.sqrt(float(_eigenvalues[0]))"
+            )
+        if case.modal_damping is not None:
+            recorder.modalDamping(float(case.modal_damping))
+    for pid in case.remove_patterns or []:
+        recorder.remove("loadPattern", pid)
+    runner._emit_patterns_for_case(case.pattern_ids)
+    runner._setup_analysis(case)
+    if n_eigen is not None and case.rayleigh_mode1_damping is not None:
+        # On the committed stiffness, as the runner re-issues it.
+        lines.append(f"ops.rayleigh({_literal(float(case.rayleigh_alpha_m))}, 0.0, 0.0, _beta_k)")
+    # ``analyze(1)`` alone is ambiguous for a transient analysis: OpenSees rejects
+    # it with "insufficient args: analyze numIncr deltaT", so the step carries dt.
+    lines += [
+        f"for _step in range({case.n_steps}):",
+        *fallback_source(case, f"1, {_literal(case.dt)}", TRANSIENT_FALLBACK_ITER),
+    ]
+
+
+def _recorded(project: Project, case: Any | None) -> tuple[list[str], list[str]]:
+    """The model commands and the analysis commands of ``case``, from one dry run.
+
+    The model is what ``build()`` emits *in the run*: a static case with P-Delta
+    or a stiffness factor builds the analysis model (``OpenSeesRunner._run``
+    swaps it in), so the split is made where ``build`` returns, not by building
+    the project a second time.
+    """
     recorder = _CallRecorder()
     runner = OpenSeesRunner(project, ops_module=recorder)
+    if case is None:
+        runner.build(None)
+        return recorder.lines, []
+    marks: list[int] = []
+    build = runner.build
 
+    def _build(built_case: Any | None = None) -> None:
+        build(built_case)
+        marks.append(len(recorder.lines))
+
+    runner.build = _build  # type: ignore[method-assign, assignment]
     if isinstance(case, TransientCase):
-        # Cannot be dry-run (see the module docstring): record the setup and
-        # write the step loop from the case's own numbers.
-        runner._emit_patterns_for_case(case.pattern_ids)
-        runner._setup_analysis(case)
-        # ``analyze(1)`` alone is ambiguous for a transient analysis — OpenSees
-        # rejects it with "insufficient args: analyze numIncr deltaT" — so the
-        # step carries the case's dt, exactly as ``_run_transient_staged`` does.
-        return [
-            *recorder.lines,
-            f"for _step in range({case.n_steps}):",
-            f"    ops.analyze(1, {_literal(case.dt)})",
+        runner.build(case)
+        _transient_block(runner, recorder, case)
+    elif isinstance(case, ResponseSpectrumCase):
+        # The eigen call is the analysis; the spectrum, the combination and the
+        # static solve under each mode's load are computed by the application
+        # from its modes. A dry run has no modes, so those solves would carry no
+        # load: they are left out instead of written wrong.
+        runner.build(case)
+        modal = next(c for c in project.analyses if c.id == case.modal_case_id)
+        assert isinstance(modal, ModalCase)  # validate_case_references refuses another kind
+        runner._run_modal(modal)
+        recorder.lines += [
+            "# The spectrum, the modal combination and the static solve under each",
+            "# mode's equivalent load are computed by the application from these modes.",
         ]
-
-    # ``run`` builds the model first, so the analysis part is everything after
-    # the model's own line count (the build is deterministic).
-    model_lines = len(_record_model(project, case))
-    runner.run(case)
-    return recorder.lines[model_lines:]
-
-
-def _record_model(project: Project, case: Any | None = None) -> list[str]:
-    """The model commands, exactly what ``build()`` emits."""
-    recorder = _CallRecorder()
-    OpenSeesRunner(project, ops_module=recorder).build(case)
-    return recorder.lines
+    else:
+        runner.run(case)
+    model, block = recorder.lines[: marks[0]], recorder.lines[marks[0] :]
+    if isinstance(case, PushoverCase):
+        # The dry run unrolls the steps as if each converged; the runner falls
+        # back on a failed step and stops where the fallback fails too. Each
+        # step is followed by the ``reactions()`` its snapshot asks for.
+        step = ["ops.analyze(1)", "ops.reactions()"]
+        steps = pushover_steps(case.target_disp, case.step_size)
+        first = len(block) - len(step) * steps
+        if block[first:] != step * steps:
+            raise RuntimeError("the pushover's dry run does not end in its step loop")
+        block = [
+            *block[:first],
+            f"for _step in range({steps}):",
+            *fallback_source(case, "1", PUSHOVER_FALLBACK_ITER),
+            "    ops.reactions()",
+        ]
+    return model, block
 
 
 def case_label(case: Any) -> str:
@@ -176,11 +297,9 @@ def export_script(
     Returns:
         The script source, ending in a newline.
     """
-    model_lines = _record_model(project, case)
-    lines = list(model_lines)
+    lines, block = _recorded(project, case)
 
     if case is not None:
-        block = _analysis_block(project, case)
         lines += [
             "",
             # ASCII only: the script is downloaded, opened in whatever editor

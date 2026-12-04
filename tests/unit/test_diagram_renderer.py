@@ -267,7 +267,7 @@ def test_a_moment_diagram_reads_in_kip_in_when_the_display_is_us() -> None:
     # 1000 N·m = 1000 · (1/4448.2216) kip · 39.3701 in = 8.8507 kip·in
     expected = 1000.0 * N_PER_KIP / IN_M
     assert recorded.mesh_kwargs["scalar_bar_args"]["title"] == "M3 [kip·in]"
-    assert recorded.mesh.cell_data["value"][0] == pytest.approx(expected)
+    assert recorded.mesh.point_data["value"][0] == pytest.approx(expected)
     assert recorded.mesh_kwargs["clim"] == pytest.approx((-expected, expected))
     assert recorded.label_texts[0] == "8.85"
     assert all("kip" not in text for text in recorded.label_texts)  # the title carries it
@@ -288,7 +288,7 @@ def test_an_axial_diagram_converts_as_a_force_not_a_moment() -> None:
     DiagramRenderer(recorded).render(project, data, scale=1e-4)
 
     assert recorded.mesh_kwargs["scalar_bar_args"]["title"] == "N [kip]"
-    assert recorded.mesh.cell_data["value"][0] == pytest.approx(1e6 * N_PER_KIP)
+    assert recorded.mesh.point_data["value"][0] == pytest.approx(1e6 * N_PER_KIP)
 
 
 def test_the_drawn_geometry_does_not_move_when_the_display_units_change() -> None:
@@ -319,8 +319,8 @@ def test_the_drawn_geometry_does_not_move_when_the_display_units_change() -> Non
 
     assert np.allclose(plain.mesh.points, converted.mesh.points)
     # ...while the number the user reads did change, by the moment factor.
-    assert converted.mesh.cell_data["value"][0] == pytest.approx(
-        plain.mesh.cell_data["value"][0] * N_PER_KIP / IN_M,
+    assert converted.mesh.point_data["value"][0] == pytest.approx(
+        plain.mesh.point_data["value"][0] * N_PER_KIP / IN_M,
     )
 
 
@@ -362,9 +362,9 @@ def test_a_member_with_stations_is_drawn_as_a_strip_of_trapezoids(  # type: igno
 def test_the_colour_bar_reaches_the_largest_end_value_not_the_largest_average() -> None:
     """A beam bent in double curvature: 1000 at one end, -800 at the other.
 
-    Each polygon is coloured by the average of its two ends (100 here); the colour
-    bar took its range from those averages, so it read +-100 next to labels of 1000
-    and -800 (the RC 3D frame's pushover: +-7.59 against 251 and -236 kN m).
+    The colour bar took its range from the polygons' averages (100 here), so it read
+    +-100 next to labels of 1000 and -800 (the RC 3D frame's pushover: +-7.59
+    against 251 and -236 kN m).
     """
     project = Project(
         nodes=[Node(id=1, coords=(0.0, 0.0, 0.0)), Node(id=2, coords=(3.0, 0.0, 0.0))],
@@ -376,5 +376,28 @@ def test_the_colour_bar_reaches_the_largest_end_value_not_the_largest_average() 
     recorded = _RecordingPlotter()
     data = extract_diagram_data(project, results, ForceComponent.M3)
     DiagramRenderer(recorded).render(project, data, scale=0.01)
-    assert recorded.mesh.cell_data["value"][0] == pytest.approx(100.0)
     assert recorded.mesh_kwargs["clim"] == pytest.approx((-1000.0, 1000.0))
+
+
+def test_a_member_in_double_curvature_is_coloured_by_its_end_values() -> None:
+    """+1000 at end i, -800 at end j: each vertex takes its station's value.
+
+    Each polygon was coloured by the average of its two ends, so a member in double
+    curvature came out near the neutral colour of the map (100 against +-1000).
+    """
+    project = Project(
+        nodes=[Node(id=1, coords=(0.0, 0.0, 0.0)), Node(id=2, coords=(3.0, 0.0, 0.0))],
+        sections=[ElasticSection(id=1, E=200e9, A=0.01, Iz=1e-5, Iy=1e-5)],
+        elements=[ElasticBeamColumn(id=10, nodes=(1, 2), section_id=1)],
+    )
+    forces = np.array([[0.0, 0.0, 0.0, 0.0, 0.0, 1000.0, 0.0, 0.0, 0.0, 0.0, 0.0, 800.0]])
+    results = StaticResults(case_id=1, case_name="t", n_steps=1, element_forces={10: forces})
+    recorded = _RecordingPlotter()
+    data = extract_diagram_data(project, results, ForceComponent.M3)
+    DiagramRenderer(recorded).render(project, data, scale=0.01)
+    values = np.asarray(recorded.mesh.point_data["value"])
+    assert values.size == recorded.mesh.n_points
+    ends = sorted({float(data.values_i[0]), float(data.values_j[0])})
+    assert sorted({float(v) for v in values}) == pytest.approx(ends)
+    assert abs(ends[0]) > 700.0 and abs(ends[1]) > 700.0 and ends[0] * ends[1] < 0.0
+    assert "value" not in recorded.mesh.cell_data

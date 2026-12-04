@@ -143,6 +143,13 @@ from opensees_studio.services.section_emitters import (
     emit_section,
     fiber_torsion_materials,
 )
+from opensees_studio.services.support_reactions import (
+    node_reactions,
+    reaction_nodes,
+    record_reactions,
+    recorded_columns,
+    write_reactions,
+)
 from opensees_studio.services.truss_forces import (
     axial_histories,
     corot_truss_ids,
@@ -184,6 +191,16 @@ def _transient_eigen_modes(case: Any, project: Project) -> int | None:
     if getattr(case, "rayleigh_mode1_damping", None) is not None:
         return 1
     return None
+
+
+#: What a pushover or transient step tries in turn when the case's own algorithm fails
+#: (as the OpenSees portal-frame tutorials do), and the test's iteration limit meanwhile.
+FALLBACK_ALGORITHMS: tuple[tuple[Any, ...], ...] = (
+    ("Newton", "-initial"),
+    ("Broyden", 8),
+    ("NewtonLineSearch", 0.8),
+)
+PUSHOVER_FALLBACK_ITER, TRANSIENT_FALLBACK_ITER = 2000, 1000
 
 
 #: Significant digits of a transient's recorder files, so a double reads back as itself.
@@ -1246,33 +1263,8 @@ class OpenSeesRunner:
         self._ops.constraints(self._constraints_handler(case))
 
     def _node_reactions(self, node_id: int, ndf: int) -> list[float]:
-        """``nodeReaction`` of every DOF, plus what reaches the node through its hidden nodes.
-
-        A released member end hangs off a hidden node tied to the joint by
-        ``equalDOF`` (or ``rigidLink``), and OpenSees reports the force that
-        crosses such a constraint at the hidden node, not at the joint. Each
-        hidden node's reaction is added back, moved to the joint (plus the
-        moment of its force about the joint for a face node).
-        """
-        ops = self._ops
-        total = [ops.nodeReaction(node_id, dof) for dof in range(1, ndf + 1)]
-        attached = self._frame_plan.attached.get(node_id)
-        if not attached:
-            return total
-        ndm = self.project.ndm
-        joint = np.asarray(to_solver_coords(self.project.node(node_id).coords, ndm), dtype=float)
-        for extra in attached:
-            r = [float(ops.nodeReaction(extra.tag, dof)) for dof in range(1, ndf + 1)]
-            arm = np.asarray(extra.coords, dtype=float) - joint
-            for k in range(ndm):
-                total[k] += r[k]
-            if ndm == 2 and ndf == 3:
-                total[2] += r[2] + arm[0] * r[1] - arm[1] * r[0]
-            elif ndm == 3 and ndf == 6:
-                moment = np.cross(arm, r[:3])
-                for k in range(3):
-                    total[3 + k] += r[3 + k] + float(moment[k])
-        return total
+        """``nodeReaction`` of every DOF with its hidden nodes' (``support_reactions``)."""
+        return node_reactions(self._ops, self.project, self._frame_plan.attached, node_id, ndf)
 
     def _setup_analysis(self, case: Any) -> None:
         ops = self._ops
@@ -2180,24 +2172,7 @@ class OpenSeesRunner:
         _snapshot(0)
 
         for step in range(1, n_steps + 1):
-            status = ops.analyze(1)
-            if status != 0:
-                # Convergence fallback mirrors the OpenSees portal-frame
-                # tutorials: initial-tangent Newton, then Broyden, then
-                # Newton with line search.
-                ops.test(case.test, *test_args(case.test, case.tolerance, 2000, case.test_norm))
-                ops.algorithm("Newton", "-initial")
-                status = ops.analyze(1)
-                if status != 0:
-                    ops.algorithm("Broyden", 8)
-                    status = ops.analyze(1)
-                if status != 0:
-                    ops.algorithm("NewtonLineSearch", 0.8)
-                    status = ops.analyze(1)
-                ops.test(
-                    case.test, *test_args(case.test, case.tolerance, case.max_iter, case.test_norm)
-                )
-                ops.algorithm(case.algorithm, *case.algorithm_args)
+            status = self._step_with_fallback(case, (1,), PUSHOVER_FALLBACK_ITER)
             if status != 0:
                 # Still failed — trim output to where we got, then stop.
                 control_disp = control_disp[:step]
@@ -2226,6 +2201,24 @@ class OpenSeesRunner:
             element_stresses=element_stresses,
             load_factor=load_factor,
         )
+
+    def _step_with_fallback(self, case: Any, args: tuple[Any, ...], fallback_iter: int) -> int:
+        """One ``analyze(*args)``; on failure each of :data:`FALLBACK_ALGORITHMS` in turn,
+        the test allowed ``fallback_iter`` iterations, then the case's own test and
+        algorithm again. ``opensees_script.fallback_source`` writes the same steps."""
+        ops = self._ops
+        status = int(ops.analyze(*args))
+        if status == 0:
+            return status
+        ops.test(case.test, *test_args(case.test, case.tolerance, fallback_iter, case.test_norm))
+        for algorithm in FALLBACK_ALGORITHMS:
+            ops.algorithm(*algorithm)
+            status = int(ops.analyze(*args))
+            if status == 0:
+                break
+        ops.test(case.test, *test_args(case.test, case.tolerance, case.max_iter, case.test_norm))
+        ops.algorithm(case.algorithm, *case.algorithm_args)
+        return status
 
     def _run_response_spectrum(self, case: ResponseSpectrumCase) -> ResponseSpectrumResults:
         """Re-run the referenced modal case, then combine via SRSS/CQC.
@@ -2558,6 +2551,12 @@ class OpenSeesRunner:
                 *dofs,
                 kind,
             )
+        # The supports' reactions, each joint followed by its hidden nodes.
+        attached = self._frame_plan.attached
+        reaction_ids = reaction_nodes(self.project, attached)
+        reaction_file = record_reactions(
+            ops, stage, reaction_ids, attached, dofs, RECORDER_PRECISION
+        )
         elem_ids = [el.id for el in self.project.elements]
         elem_file = stage / "elements_localForce.out"
         if elem_ids:
@@ -2592,30 +2591,11 @@ class OpenSeesRunner:
                 beta_k_override,
             )
 
-        # Step-by-step with a ModifiedNewton -initial fallback on any
-        # step the configured Newton-type algorithm fails to converge.
-        # Matches the OpenSees RC Portal Earthquake example's while-
-        # loop retry. If the fallback also fails we stop the transient
-        # where we got — the recorders already hold the partial
-        # history, which is still useful (shows collapse / divergence
-        # point) just like the Tcl reference does.
+        # Step by step with the fallback; where it fails too the transient stops, and
+        # the recorders keep the partial history (the collapse), as the Tcl examples do.
         steps_completed = 0
         for _step in range(case.n_steps):
-            status = ops.analyze(1, case.dt)
-            if status != 0:
-                ops.test(case.test, *test_args(case.test, case.tolerance, 1000, case.test_norm))
-                ops.algorithm("Newton", "-initial")
-                status = ops.analyze(1, case.dt)
-                if status != 0:
-                    ops.algorithm("Broyden", 8)
-                    status = ops.analyze(1, case.dt)
-                if status != 0:
-                    ops.algorithm("NewtonLineSearch", 0.8)
-                    status = ops.analyze(1, case.dt)
-                ops.test(
-                    case.test, *test_args(case.test, case.tolerance, case.max_iter, case.test_norm)
-                )
-                ops.algorithm(case.algorithm, *case.algorithm_args)
+            status = self._step_with_fallback(case, (1, case.dt), TRANSIENT_FALLBACK_ITER)
             if status != 0:
                 break
             # Counts successful steps only, so enumerate() would be wrong here.
@@ -2639,6 +2619,7 @@ class OpenSeesRunner:
         # A recorder that could not open its file leaves nothing behind and
         # OpenSees reports no error: never hand back a silently empty history.
         staged = [*node_files.values(), *([elem_file] if elem_ids else [])]
+        staged += [reaction_file] if reaction_file else []
         staged += [axial_file] if axial_file else []
         check_recorder_output(staged, steps_completed)
 
@@ -2650,6 +2631,15 @@ class OpenSeesRunner:
             kind: load_recorder_table(path, steps_completed, 1 + ndof * len(node_ids))
             for kind, path in node_files.items()
         }
+        reaction_table = (
+            load_recorder_table(
+                reaction_file,
+                steps_completed,
+                1 + ndof * recorded_columns(reaction_ids, attached),
+            )
+            if reaction_file
+            else None
+        )
         widths = [len(ops.eleResponse(eid, "localForce") or []) for eid in elem_ids]
         elem_table = (
             load_recorder_table(elem_file, steps_completed, 1 + sum(widths)) if elem_ids else None
@@ -2679,6 +2669,15 @@ class OpenSeesRunner:
                         # Recorders write OpenSees' signs; results carry the global ones.
                         data = table[:, cols] * self._dof_sign[:ndof]
                         f.create_dataset(f"nodes/{nid}/{kind}", data=data)
+                if reaction_table is not None:
+                    write_reactions(
+                        f,
+                        reaction_table,
+                        self.project,
+                        reaction_ids,
+                        attached,
+                        self._dof_sign[:ndof],
+                    )
                 if elem_table is not None:
                     start = 1
                     for eid, width in zip(elem_ids, widths, strict=True):

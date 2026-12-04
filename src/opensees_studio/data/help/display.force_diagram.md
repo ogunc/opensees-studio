@@ -19,6 +19,11 @@ along each member, at the analysis step you pick.
   draw at a step, so the command stays greyed out; its tool tip says why.
 
 # Reading it
+- The signs are those of the force on the member at its end i, in its local
+  axes: **N is positive in compression** (a bar in tension draws negative), and
+  V2, V3, T, M2 and M3 are positive along and about the local axes at end i.
+  The Results table lists OpenSees' own end forces, so its N i has the diagram's
+  sign and its N j the opposite one.
 - The end-j sign is flipped internally so a diagram is continuous across an
   element: a jump at a joint means a real discontinuity (a hinge, a point load,
   or two members with different sections).

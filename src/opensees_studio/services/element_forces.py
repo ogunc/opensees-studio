@@ -6,13 +6,13 @@ component. The 3D beam local-force convention (matches OpenSees
 ``forceBeamColumn``/``elasticBeamColumn`` ``localForce`` response):
 
     index   component   description
-    0       N1          axial force at node i (- = compression)
+    0       N1          axial force on the member at node i (- = tension)
     1       Vy1         shear in local y at node i
     2       Vz1         shear in local z at node i
     3       T1          torsion at node i
     4       My1         moment about local y at node i
     5       Mz1         moment about local z at node i
-    6       N2          axial force at node j
+    6       N2          axial force on the member at node j (+ = tension)
     7       Vy2         shear in local y at node j
     8       Vz2         shear in local z at node j
     9       T2          torsion at node j
@@ -149,8 +149,10 @@ class DiagramData:
         Length-N array of element IDs (parallel to the value arrays).
     values_i, values_j:
         Length-N arrays of the component's value at each element's i/j end.
-        Sign convention is OpenSees local: positive axial = tension,
-        positive shear/moment follows the right-hand rule about local axes.
+        Each value is the force on the member at end i as OpenSees reports it,
+        end j's sign flipped so the diagram is continuous: positive axial =
+        compression (a bar in tension draws negative), positive shear and moment
+        along and about the local axes at end i, by the right-hand rule.
     abs_max:
         Largest absolute value across all elements; used to normalize
         diagram heights so the largest force draws at the requested scale.

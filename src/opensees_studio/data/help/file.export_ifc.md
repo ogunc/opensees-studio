@@ -40,7 +40,12 @@ way BIM tools and structural programs exchange a model.
 - Elements IFC has no member for (bearings, zero-length elements, plane quads)
   are left out, and so is a node no frame, truss or shell touches (a diaphragm's
   retained node) with its loads. The export says what it left out.
-- Masses, analysis cases and results are not part of the file.
+- IFC's analysis model has no place for masses (joint, member, consistent mass
+  and the mass source), analyses other than the static load cases, ground motions,
+  temperature and tendon loads, rigid diaphragms, joint constraints and rigid
+  links; inelastic members are written as elastic ones and corotational bars as
+  bars. The summary at the end of the export names each of them with its count
+  ("Not carried by IFC: …"). Results are not part of the file.
 - Each section's exact values (E, G, A, I, J, unit weight) are written on its
   material in the `OpenSeesStudio_Section` property set, so File → Import → IFC
   brings the file back to the model it came from.

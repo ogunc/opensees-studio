@@ -99,7 +99,10 @@ class DiagramRenderer:
         axis_id = _LOCAL_AXIS.get(data.component, 2)
 
         polys: list[np.ndarray] = []  # vertex arrays for each polygon
-        scalars: list[float] = []  # one value per polygon (avg of end values)
+        # One value per vertex: the value at its station, so the colour follows the
+        # diagram along the member (an average per polygon put a member in double
+        # curvature, +M at one end and -M at the other, at the neutral colour).
+        scalars: list[float] = []
         for k, eid in enumerate(data.element_ids):
             elem = elem_lookup.get(int(eid))
             if elem is None:
@@ -142,12 +145,14 @@ class DiagramRenderer:
                                 ]
                             )
                         )
-                        scalars.append(0.5 * float(v_arr[n] + v_arr[n + 1]))
+                        v0, v1 = float(v_arr[n]), float(v_arr[n + 1])
+                        scalars += [v0, v1, v1, v0]
                     continue
                 # Trapezoid: i, j, j+perp*v_j, i+perp*v_i
                 quad = np.vstack([pi, pj, pj + perp * v_j, pi + perp * v_i])
                 polys.append(quad)
-                scalars.append(0.5 * (data.values_i[k] + data.values_j[k]))
+                ends = (float(data.values_i[k]), float(data.values_j[k]))
+                scalars += [ends[0], ends[1], ends[1], ends[0]]
             else:
                 # Axial: thin perpendicular rectangle (constant width visualises
                 # sign via color); use local-y axis for the perpendicular.
@@ -168,7 +173,8 @@ class DiagramRenderer:
                     ]
                 )
                 polys.append(quad)
-                scalars.append(0.5 * (data.values_i[k] + data.values_j[k]))
+                ends = (float(data.values_i[k]), float(data.values_j[k]))
+                scalars += [ends[0], ends[1], ends[1], ends[0]]
 
         if not polys:
             return
@@ -195,11 +201,10 @@ class DiagramRenderer:
             offset += n
         faces_arr = np.asarray(faces, dtype=np.int64)
         mesh = pv.PolyData(all_pts, faces_arr)
-        mesh.cell_data["value"] = np.asarray(scaled, dtype=float)
+        mesh.point_data["value"] = np.asarray(scaled, dtype=float)
 
         # Symmetric color range so zero stays at the colormap mid-point, reaching
-        # the largest end or station value (what the labels show), not only the
-        # largest polygon average: a member in double curvature averages near zero.
+        # the largest end or station value (what the labels show).
         vmax = max(float(np.max(np.abs(scaled))), abs(data.abs_max * factor)) or 1.0
         # Defensive: accept either ForceComponent enum or its name string.
         comp_label = (

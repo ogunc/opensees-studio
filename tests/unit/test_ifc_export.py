@@ -302,6 +302,42 @@ def test_what_is_left_out_is_reported(tmp_path: Path) -> None:
     assert "ElastomericBearingPlasticity" in text and "not in the analytical model" in text
 
 
+@pytest.mark.parametrize(
+    ("example", "named"),
+    [
+        ("cantilever", ["5 joint mass(es)", "1 Modal analysis case(s)"]),
+        (
+            "double_layer_dome",
+            [
+                "1410 member mass(es) per length",
+                "1410 consistent mass flag(s)",
+                "1410 CorotTruss member(s) written as trusses",
+                "1 Transient analysis case(s)",
+            ],
+        ),
+        ("building_office", ["the mass source", "3 rigid diaphragm(s)"]),
+        (
+            "steel_mrf_2storey",
+            [
+                "4 ForceBeamColumn member(s) written as elastic members",
+                "1 Pushover analysis case(s)",
+                "1 UniformExcitation load pattern(s)",
+                "4 joint constraint(s)",
+            ],
+        ),
+    ],
+)
+def test_what_ifc_cannot_carry_is_named(example: str, named: list[str], tmp_path: Path) -> None:
+    """Masses, analyses other than the static load cases, ground motions, joint
+    constraints and inelastic members have no place in IFC's analysis model; they
+    were left out with nothing said."""
+    report = export_ifc(load_project(EXAMPLES / f"{example}.osmodel"), tmp_path / "m.ifc")
+    text = report.summary()
+    assert "Not carried by IFC: " in text
+    for item in named:
+        assert item in text
+
+
 def test_support_springs_are_stiffness_values(tmp_path: Path) -> None:
     project = load_project(EXAMPLES / "cantilever.osmodel")
     base = project.nodes[0]
