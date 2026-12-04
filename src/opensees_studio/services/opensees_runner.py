@@ -186,6 +186,16 @@ def _transient_eigen_modes(case: Any, project: Project) -> int | None:
     return None
 
 
+#: What a pushover or transient step tries in turn when the case's own algorithm fails
+#: (as the OpenSees portal-frame tutorials do), and the test's iteration limit meanwhile.
+FALLBACK_ALGORITHMS: tuple[tuple[Any, ...], ...] = (
+    ("Newton", "-initial"),
+    ("Broyden", 8),
+    ("NewtonLineSearch", 0.8),
+)
+PUSHOVER_FALLBACK_ITER, TRANSIENT_FALLBACK_ITER = 2000, 1000
+
+
 #: Significant digits of a transient's recorder files, so a double reads back as itself.
 #: OpenSees writes 6 by default, which made a member's force at a time step differ from the
 #: same member split in pieces by up to 1e-4 (its span stations come from those end forces).
@@ -2180,24 +2190,7 @@ class OpenSeesRunner:
         _snapshot(0)
 
         for step in range(1, n_steps + 1):
-            status = ops.analyze(1)
-            if status != 0:
-                # Convergence fallback mirrors the OpenSees portal-frame
-                # tutorials: initial-tangent Newton, then Broyden, then
-                # Newton with line search.
-                ops.test(case.test, *test_args(case.test, case.tolerance, 2000, case.test_norm))
-                ops.algorithm("Newton", "-initial")
-                status = ops.analyze(1)
-                if status != 0:
-                    ops.algorithm("Broyden", 8)
-                    status = ops.analyze(1)
-                if status != 0:
-                    ops.algorithm("NewtonLineSearch", 0.8)
-                    status = ops.analyze(1)
-                ops.test(
-                    case.test, *test_args(case.test, case.tolerance, case.max_iter, case.test_norm)
-                )
-                ops.algorithm(case.algorithm, *case.algorithm_args)
+            status = self._step_with_fallback(case, (1,), PUSHOVER_FALLBACK_ITER)
             if status != 0:
                 # Still failed — trim output to where we got, then stop.
                 control_disp = control_disp[:step]
@@ -2226,6 +2219,24 @@ class OpenSeesRunner:
             element_stresses=element_stresses,
             load_factor=load_factor,
         )
+
+    def _step_with_fallback(self, case: Any, args: tuple[Any, ...], fallback_iter: int) -> int:
+        """One ``analyze(*args)``; on failure each of :data:`FALLBACK_ALGORITHMS` in turn,
+        the test allowed ``fallback_iter`` iterations, then the case's own test and
+        algorithm again. ``opensees_script.fallback_source`` writes the same steps."""
+        ops = self._ops
+        status = ops.analyze(*args)
+        if status == 0:
+            return status
+        ops.test(case.test, *test_args(case.test, case.tolerance, fallback_iter, case.test_norm))
+        for algorithm in FALLBACK_ALGORITHMS:
+            ops.algorithm(*algorithm)
+            status = ops.analyze(*args)
+            if status == 0:
+                break
+        ops.test(case.test, *test_args(case.test, case.tolerance, case.max_iter, case.test_norm))
+        ops.algorithm(case.algorithm, *case.algorithm_args)
+        return status
 
     def _run_response_spectrum(self, case: ResponseSpectrumCase) -> ResponseSpectrumResults:
         """Re-run the referenced modal case, then combine via SRSS/CQC.
@@ -2592,30 +2603,11 @@ class OpenSeesRunner:
                 beta_k_override,
             )
 
-        # Step-by-step with a ModifiedNewton -initial fallback on any
-        # step the configured Newton-type algorithm fails to converge.
-        # Matches the OpenSees RC Portal Earthquake example's while-
-        # loop retry. If the fallback also fails we stop the transient
-        # where we got — the recorders already hold the partial
-        # history, which is still useful (shows collapse / divergence
-        # point) just like the Tcl reference does.
+        # Step by step with the fallback; where it fails too the transient stops, and
+        # the recorders keep the partial history (the collapse), as the Tcl examples do.
         steps_completed = 0
         for _step in range(case.n_steps):
-            status = ops.analyze(1, case.dt)
-            if status != 0:
-                ops.test(case.test, *test_args(case.test, case.tolerance, 1000, case.test_norm))
-                ops.algorithm("Newton", "-initial")
-                status = ops.analyze(1, case.dt)
-                if status != 0:
-                    ops.algorithm("Broyden", 8)
-                    status = ops.analyze(1, case.dt)
-                if status != 0:
-                    ops.algorithm("NewtonLineSearch", 0.8)
-                    status = ops.analyze(1, case.dt)
-                ops.test(
-                    case.test, *test_args(case.test, case.tolerance, case.max_iter, case.test_norm)
-                )
-                ops.algorithm(case.algorithm, *case.algorithm_args)
+            status = self._step_with_fallback(case, (1, case.dt), TRANSIENT_FALLBACK_ITER)
             if status != 0:
                 break
             # Counts successful steps only, so enumerate() would be wrong here.

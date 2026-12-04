@@ -220,3 +220,37 @@ def test_a_response_spectrum_script_writes_no_mode_solve_without_its_load() -> N
 
     assert block[1] == "ops.eigen('-fullGenLapack', 2)"
     assert not [line for line in block if line.startswith(("ops.analyze", "ops.load("))]
+
+
+def test_a_failed_step_falls_back_as_the_runner_does() -> None:
+    """The dry run unrolls every step as converged; the runner retries a failed one
+    with Newton -initial, Broyden and NewtonLineSearch and stops where they fail too.
+    The script's loop does the same (a pushover of ``concrete04_cantilever`` that
+    needs it was 42 % off)."""
+    from opensees_studio.core import PushoverCase
+
+    project = _cantilever()
+    push = PushoverCase(
+        id=2,
+        name="Push",
+        pattern_ids=[1],
+        control_node=2,
+        control_dof=2,
+        target_disp=-0.01,
+        step_size=0.005,
+    )
+    shake = TransientCase(id=3, name="EQ", dt=0.01, n_steps=3, pattern_ids=[1])
+    project = project.model_copy(update={"analyses": [push, shake]})
+
+    pushover = export_script(project, push).splitlines()
+    assert "for _step in range(2):" in pushover
+    assert pushover[-1] == "    ops.reactions()"
+    assert pushover.count("ops.analyze(1)") == 0  # every step is in the loop
+    transient = export_script(project, shake).splitlines()
+    for source, retries in ((pushover, 2000), (transient, 1000)):
+        text = "\n".join(source)
+        assert f"ops.test('NormDispIncr', 1e-06, {retries})" in text
+        assert "ops.algorithm('Newton', '-initial')" in text
+        assert "ops.algorithm('Broyden', 8)" in text
+        assert "ops.algorithm('NewtonLineSearch', 0.8)" in text
+        assert text.rstrip().endswith("break") or source[-1] == "    ops.reactions()"
