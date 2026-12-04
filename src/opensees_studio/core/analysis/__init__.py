@@ -115,6 +115,12 @@ STATIC_INTEGRATORS: tuple[str, ...] = (
     "ArcLength",
     "MinUnbalDispNorm",
 )
+CONSTRAINT_HANDLERS: tuple[str, ...] = ("Plain", "Lagrange", "Transformation")
+"""Constraint handlers offered; each is created by its name alone in OpenSeesPy 3.8.0.
+
+Penalty is not offered: it needs its two penalty factors (alphaS, alphaMP), and
+OpenSeesPy 3.8.0 refuses it without them ("insufficient number of args").
+"""
 TRANSIENT_INTEGRATORS: tuple[str, ...] = (
     "Newmark",
     "HHT",

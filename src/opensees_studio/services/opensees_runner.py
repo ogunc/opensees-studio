@@ -2104,6 +2104,9 @@ class OpenSeesRunner:
                         "axial magnitude.",
                     )
                 ops.loadConst("-time", 0.0)
+                # OpenSees refuses a constraints handler once an analysis exists
+                # ("can't set handler after analysis is created"): start afresh.
+                ops.wipeAnalysis()
 
         # Emit Linear reference patterns (after preload so they don't
         # accumulate into the locked baseline).

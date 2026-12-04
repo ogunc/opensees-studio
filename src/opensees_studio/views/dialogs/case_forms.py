@@ -45,6 +45,7 @@ from opensees_studio.core import (
 )
 from opensees_studio.core.analysis import (
     ALGORITHMS,
+    CONSTRAINT_HANDLERS,
     NORM_TESTS,
     STATIC_INTEGRATORS,
     TEST_NORMS,
@@ -267,7 +268,7 @@ class _SolverRows:
         return out
 
 
-_CONSTRAINTS = ["Plain", "Lagrange", "Penalty", "Transformation"]
+_CONSTRAINTS = list(CONSTRAINT_HANDLERS)
 _INTEGRATORS_STATIC = list(STATIC_INTEGRATORS)
 _ALGORITHMS = list(ALGORITHMS)
 _TESTS = list(TESTS)
