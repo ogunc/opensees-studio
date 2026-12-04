@@ -1128,8 +1128,7 @@ class OpenSeesRunner:
         ops = self._ops
         if not preload_ids:
             return
-        # Every preload pattern keeps ramping through the later preload cases.
-        applied_ids: list[int] = []
+        applied_ids: list[int] = []  # every preload pattern ramps on through the later cases
         for preload_id in preload_ids:
             preload_case = next(
                 (c for c in self.project.analyses if c.id == preload_id),
@@ -1148,6 +1147,7 @@ class OpenSeesRunner:
                 )
             self._emit_patterns_for_case(preload_case.pattern_ids, preload_case.pattern_factors)
             applied_ids.extend(preload_case.pattern_ids)
+            ops.wipeAnalysis()  # OpenSees keeps the first preload's handler otherwise
             self._setup_analysis(preload_case)
             correct = self._needs_correction_solve(preload_case, applied_ids)
             for step in range(preload_case.n_steps):
