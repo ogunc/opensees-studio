@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import math
+
 import pytest
 
 from opensees_studio.core import (
@@ -190,3 +192,37 @@ def test_a_tfp_in_2d_is_refused() -> None:
     )
     with pytest.raises(ValueError, match="needs a 3D model"):
         project.validate_references()
+
+
+@pytest.mark.parametrize("ndm", [2, 3])
+def test_a_zero_length_link_without_orientation_takes_the_global_axes(ndm: int) -> None:
+    """OpenSees takes a coincident twoNodeLink without -orient, then every step is NaN."""
+    ndf = 6 if ndm == 3 else 3
+    held = (False, False, False, True, True, True) if ndm == 3 else (False,) * 4 + (True, False)
+    dirs = (1, 2, 3) if ndm == 3 else (1, 2)
+
+    def tip(orient):  # type: ignore[no-untyped-def]
+        link = TwoNodeLinkElement(
+            id=1, nodes=(1, 2), material_ids=(1, 2, 3)[: len(dirs)], dirs=dirs, orient=orient
+        )
+        project = _loaded(
+            [
+                Node(id=1, coords=(0.0, 0.0, 0.0), restraint=(True,) * 6),
+                Node(id=2, coords=(0.0, 0.0, 0.0), restraint=held),
+            ],
+            [
+                ElasticUniaxial(id=1, E=1e3),
+                ElasticUniaxial(id=2, E=2e3),
+                ElasticUniaxial(id=3, E=4e3),
+            ],
+            link,
+            (10.0, 10.0, -10.0, 0.0, 0.0, 0.0),
+            ndm=ndm,
+            ndf=ndf,
+        )
+        return [float(v) for v in _run(project).node_disp[2][-1]]
+
+    default = tip(None)
+    assert all(math.isfinite(v) for v in default)
+    assert default == pytest.approx(tip((1.0, 0.0, 0.0, 0.0, 1.0, 0.0)), rel=1e-12)
+    assert default[0] == pytest.approx(10.0 / 1e3, rel=1e-9)  # x along global X
