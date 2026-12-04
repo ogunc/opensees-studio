@@ -179,3 +179,20 @@ def test_response_spectrum_panel_has_reaction_and_force_tabs_exported_in_full(  
     assert _cell(panel, 0, 1) == "12345.7"
     exported = panel.export_current(tmp_path / "reactions.csv").read_text(encoding="utf-8")
     assert repr(reaction) in exported
+
+
+@pytest.mark.gui
+def test_copy_from_the_table_keeps_every_digit(qtbot) -> None:  # type: ignore[no-untyped-def]
+    from PySide6.QtGui import QGuiApplication
+
+    from opensees_studio.views.docks.results_panel import ResultTableView
+
+    panel = _panel(qtbot)
+    panel.show_results(_static(), _project())
+    view = panel._tabs.currentWidget().findChild(ResultTableView)
+    assert view is not None
+    view.selectRow(0)
+    assert _cell(panel, 0, 1) == "0.333"  # what the cell shows
+    qtbot.keyClick(view, Qt.Key.Key_C, Qt.KeyboardModifier.ControlModifier)
+    copied = QGuiApplication.clipboard().text()
+    assert copied.split("\t") == ["1", repr(THIRD), "1e-10", "-2.0322856141383964e-06"]

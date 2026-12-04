@@ -15,6 +15,7 @@ from pathlib import Path
 from typing import Any
 
 from PySide6.QtCore import QAbstractTableModel, QModelIndex, QPersistentModelIndex, Qt
+from PySide6.QtGui import QGuiApplication, QKeyEvent, QKeySequence
 from PySide6.QtWidgets import (
     QComboBox,
     QFileDialog,
@@ -37,6 +38,7 @@ from opensees_studio.services.result_tables import (
     ResultTable,
     combination_tables,
     display_text,
+    full_text,
     influence_stops_table,
     modal_tables,
     node_history_table,
@@ -103,6 +105,39 @@ class ResultTableModel(QAbstractTableModel):
         if role == Qt.ItemDataRole.DisplayRole and orientation == Qt.Orientation.Horizontal:
             return self.table.columns[section]
         return None
+
+
+class ResultTableView(QTableView):
+    """A results table whose Copy puts every digit on the clipboard, not the rounded text."""
+
+    def copy_selection(self) -> str:
+        """The selected cells at full precision, tab-separated, one line per row."""
+        model = self.model()
+        indexes = self.selectionModel().selectedIndexes() if model is not None else []
+        if not indexes:
+            return ""
+        rows = sorted({i.row() for i in indexes})
+        columns = sorted({i.column() for i in indexes})
+        chosen = {(i.row(), i.column()) for i in indexes}
+        lines = [
+            "\t".join(
+                full_text(model.index(r, c).data(Qt.ItemDataRole.UserRole))
+                if (r, c) in chosen
+                else ""
+                for c in columns
+            )
+            for r in rows
+        ]
+        text = "\n".join(lines)
+        QGuiApplication.clipboard().setText(text)
+        return text
+
+    def keyPressEvent(self, event: QKeyEvent) -> None:
+        if event.matches(QKeySequence.StandardKey.Copy):
+            self.copy_selection()
+            event.accept()
+            return
+        super().keyPressEvent(event)
 
 
 class ResultsPanel(QWidget):
@@ -303,7 +338,7 @@ class ResultsPanel(QWidget):
     def _table_view(self, table: ResultTable) -> QTableView:
         model = ResultTableModel(table, self._decimals.value())
         self._models.append(model)
-        view = QTableView()
+        view = ResultTableView()
         view.setModel(model)
         view.verticalHeader().setVisible(False)
         view.setSelectionBehavior(QTableView.SelectionBehavior.SelectRows)
@@ -363,7 +398,7 @@ class ResultsPanel(QWidget):
         layout.addLayout(pick)
         self._history_caption = QLabel("")
         layout.addWidget(self._history_caption)
-        self._history_view = QTableView()
+        self._history_view = ResultTableView()
         self._history_view.verticalHeader().setVisible(False)
         self._history_view.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
         layout.addWidget(self._history_view)
