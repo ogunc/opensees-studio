@@ -38,6 +38,7 @@ from __future__ import annotations
 from collections.abc import Sequence
 from dataclasses import dataclass, replace
 
+from opensees_studio.core.number_format import fill, shown_number
 from opensees_studio.core.sections import ElasticSection, FiberSection, Fibre
 from opensees_studio.core.sections.geometry import (
     CircleRegion,
@@ -275,10 +276,16 @@ def run_command(text: str, regions: Sequence[Region]) -> CommandResult:
 
 
 def describe(region: Region) -> str:
-    """One line for the region list."""
+    """One line for the region list (a :class:`~opensees_studio.core.number_format.Shown` with numbers)."""
     kind = "hole" if region.hole else "solid"
     if isinstance(region, CircleRegion):
-        return f"{kind} circle D={2 * region.radius:g} at ({region.y:g}, {region.z:g})"
+        return fill(
+            "{} circle D={} at ({}, {})",
+            kind,
+            shown_number(2 * region.radius),
+            shown_number(region.y),
+            shown_number(region.z),
+        )
     return f"{kind} polygon, {len(region.points)} vertices"
 
 
