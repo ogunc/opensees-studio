@@ -163,6 +163,7 @@ each group.
 
 ### Fixed
 
+- **Pick, snap and Zoom Window are exact on a scaled display.** At 125 or 150 percent the canvas flipped the pointer with the logical height times the scale (601 rows are 751.25 device pixels, the window has 751) and projected points rounded to a whole device pixel, so a snap marker or a picked point could sit up to half a device pixel off the pointer. Both now use the render window's own size and the unrounded projection; the six mouse-position GUI tests that failed at 125 percent mixed device and logical pixels and now pass at any scale.
 - **A corotational truss reports its axial force.** Its static results held the global X component (3 kN on a bar carrying 4.65 kN), and a time history recorded no force for it at all.
 - **The force diagram's colour bar reaches its largest value.** It took its range from the average of each member's ends, so a member in double curvature read about +-7.6 kN m beside labels of 251.
 - **The Tcl import keeps the angles of a circular patch** (a half ring came in as a full ring) and reads `-rho` and `-cMass` of truss elements.
