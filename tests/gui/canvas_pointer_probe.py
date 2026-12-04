@@ -54,7 +54,10 @@ def main() -> None:
     from opensees_studio.views.canvas3d import ModelCanvas, SnapMode
 
     canvas = ModelCanvas()
-    canvas.resize(801, 601)  # odd: the device size is not a whole multiple at 1.25 or 1.5
+    # Odd, so the device size is fractional at 1.25 and 1.5 (451.25, 541.5 rows),
+    # and small: a CI runner's 1024 x 768 screen at 150 percent is 683 x 512
+    # logical pixels, and a larger window is cut to fit.
+    canvas.resize(601, 361)
     canvas.show()
     QTest.qWaitForWindowExposed(canvas)
     canvas.show_project(_project())

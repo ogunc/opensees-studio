@@ -2,7 +2,7 @@
 
 Qt hands the canvas logical pixels; VTK works in device pixels. On a scaled
 display the two differ, and an odd logical size is a fractional number of
-device pixels (601 at 1.25 is 751.25) while the render window has whole rows.
+device pixels (361 at 1.25 is 451.25) while the render window has whole rows.
 Each scale runs in its own process (`canvas_pointer_probe.py`), because the
 device pixel ratio is fixed for a process: ``QT_ENABLE_HIGHDPI_SCALING=0``
 leaves the real display out and ``QT_SCALE_FACTOR`` sets the ratio.
@@ -45,7 +45,7 @@ def test_pick_snap_and_zoom_land_under_the_pointer(scale) -> None:  # type: igno
     assert len(lines) == 1, run.stdout + run.stderr
     probe = json.loads(lines[0])
     assert probe["scale"] == pytest.approx(scale)
-    assert probe["logical"] == [801, 601]
+    assert probe["logical"] == [601, 361], "the screen cut the window: the sizes are not fractional"
 
     # A click on the joint picks the joint; 3 px beside the member picks the member.
     assert probe["pick_joint"] == [2]
