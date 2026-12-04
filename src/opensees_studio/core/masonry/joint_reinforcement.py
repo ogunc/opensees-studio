@@ -28,6 +28,8 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass
 
+from opensees_studio.core.number_format import fill, shown_number
+
 #: 6.5.3.3.1: the minimum ph fyh, MPa.
 MIN_PH_FYH_MPA = 0.3
 #: 6.5.3.2.1: at most six courses and 450 mm between reinforced joints.
@@ -101,9 +103,14 @@ class JointLayout:
 
     def describe(self, every: str = "every", course: str = "course(s)") -> str:
         """``2 Ø6.35 mm every 2 course(s) (400 mm)``; the words can be translated."""
-        return (
-            f"{self.bars} Ø{self.diameter_mm:g} mm {every} {self.courses} {course} "
-            f"({self.spacing_mm:g} mm)"
+        return fill(
+            "{} Ø{} mm {} {} {} ({} mm)",
+            self.bars,
+            shown_number(self.diameter_mm),
+            every,
+            self.courses,
+            course,
+            shown_number(self.spacing_mm),
         )
 
 

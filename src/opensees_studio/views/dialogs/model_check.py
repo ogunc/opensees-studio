@@ -24,7 +24,6 @@ from PySide6.QtWidgets import (
     QLabel,
     QPushButton,
     QTableWidget,
-    QTableWidgetItem,
     QVBoxLayout,
     QWidget,
 )
@@ -32,6 +31,7 @@ from PySide6.QtWidgets import (
 from opensees_studio.core import Project
 from opensees_studio.core.model_check import Finding, ModelCheckReport, Severity, check_model
 from opensees_studio.views.screen_fit import FittedDialog, MessageArea
+from opensees_studio.views.table_copy import enable_full_copy, table_item
 from opensees_studio.views.theme import tone
 
 SelectEntities = Callable[[Sequence[int], Sequence[int]], None]
@@ -101,6 +101,7 @@ class ModelCheckDialog(FittedDialog):
         self._table.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
         self._table.setWordWrap(True)
         self._table.setMinimumHeight(220)
+        enable_full_copy(self._table)
         header = self._table.horizontalHeader()
         header.setSectionResizeMode(0, QHeaderView.ResizeMode.ResizeToContents)
         header.setSectionResizeMode(1, QHeaderView.ResizeMode.Stretch)
@@ -151,7 +152,7 @@ class ModelCheckDialog(FittedDialog):
                 finding.hint,
             ]
             for column, text in enumerate(cells):
-                item = QTableWidgetItem(text)
+                item = table_item(text)
                 if column == 0:
                     item.setForeground(QBrush(colour))
                     font = item.font()

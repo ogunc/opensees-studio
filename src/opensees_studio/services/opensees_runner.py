@@ -129,6 +129,7 @@ from opensees_studio.services.opensees_io import (
     place_files,
     staging_dir,
 )
+from opensees_studio.services.ops_guard import GuardedOps
 from opensees_studio.services.results import (
     InfluenceLineResults,
     ModalResults,
@@ -203,9 +204,9 @@ class OpenSeesRunner:
         """
         Args:
             project: The model to translate.
-            ops_module: ``openseespy.opensees`` by default; override with a
-                mock in tests to verify the emitted command sequence
-                without invoking the real solver.
+            ops_module: ``openseespy.opensees`` by default, behind ``services.ops_guard``
+                (a refused command stops the run); a mock in tests checks the emitted
+                command sequence without invoking the real solver.
             on_progress: Called as ``(completed_steps, total_steps)`` after
                 every converged step of a stepped analysis (static,
                 pushover, transient). The analysis CLI turns these into
@@ -214,7 +215,7 @@ class OpenSeesRunner:
         if ops_module is None:
             import openseespy.opensees as _default_ops  # local import for testability
 
-            ops_module = _default_ops
+            ops_module = GuardedOps(_default_ops)
         # The solver module is duck-typed at runtime (and a mock in the tests):
         # `Any` is the honest type, and `None` never survives this line.
         self._ops: Any = ops_module
@@ -261,10 +262,10 @@ class OpenSeesRunner:
                 self._model_notes.append(note)
 
         ops = self._ops
-        # Only the solver itself has the state; a recorder (script export) or a mock must not
-        # see the commands.
+        # Only the solver itself (guarded or not) has the state; a recorder (script export) or
+        # a mock must not see the commands.
         if (
-            isinstance(ops, ModuleType)
+            isinstance(ops.module if isinstance(ops, GuardedOps) else ops, ModuleType)
             and (self.project.ndm, self.project.ndf) == (2, 3)
             and any(
                 isinstance(el, TrussElement) or getattr(el, "tension_only", False)
@@ -1127,8 +1128,7 @@ class OpenSeesRunner:
         ops = self._ops
         if not preload_ids:
             return
-        # Every preload pattern keeps ramping through the later preload cases.
-        applied_ids: list[int] = []
+        applied_ids: list[int] = []  # every preload pattern ramps on through the later cases
         for preload_id in preload_ids:
             preload_case = next(
                 (c for c in self.project.analyses if c.id == preload_id),
@@ -1147,6 +1147,7 @@ class OpenSeesRunner:
                 )
             self._emit_patterns_for_case(preload_case.pattern_ids, preload_case.pattern_factors)
             applied_ids.extend(preload_case.pattern_ids)
+            ops.wipeAnalysis()  # OpenSees keeps the first preload's handler otherwise
             self._setup_analysis(preload_case)
             correct = self._needs_correction_solve(preload_case, applied_ids)
             for step in range(preload_case.n_steps):
@@ -2099,14 +2100,13 @@ class OpenSeesRunner:
                 status = ops.analyze(1)
                 if status != 0:
                     raise RuntimeError(
-                        "Pushover preload step (constant patterns) failed "
-                        "to converge. Loosen test tolerance or check the "
-                        "axial magnitude.",
+                        "Pushover preload step (constant patterns) failed to converge. "
+                        "Loosen test tolerance or check the axial magnitude.",
                     )
                 ops.loadConst("-time", 0.0)
+                ops.wipeAnalysis()  # OpenSees refuses a new constraints handler otherwise
 
-        # Emit Linear reference patterns (after preload so they don't
-        # accumulate into the locked baseline).
+        # Linear reference patterns after the preload, outside its locked baseline.
         if linear_ids:
             self._emit_patterns_for_case(linear_ids)
 

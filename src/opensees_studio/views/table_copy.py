@@ -21,9 +21,9 @@ from typing import Any
 
 from PySide6.QtCore import QEvent, QModelIndex, QObject, Qt
 from PySide6.QtGui import QGuiApplication, QKeyEvent, QKeySequence, QStandardItem
-from PySide6.QtWidgets import QAbstractItemView, QTableWidgetItem, QTreeWidgetItem
+from PySide6.QtWidgets import QAbstractItemView, QListWidgetItem, QTableWidgetItem, QTreeWidgetItem
 
-from opensees_studio.core.number_format import format_number
+from opensees_studio.core.number_format import Shown, format_number
 
 __all__ = [
     "COPY_ROLE",
@@ -31,6 +31,7 @@ __all__ = [
     "copy_selection",
     "enable_full_copy",
     "full_number",
+    "list_item",
     "rounded",
     "selection_text",
     "set_copy_text",
@@ -48,17 +49,6 @@ def full_number(value: Any) -> str:
     if isinstance(value, int):
         return str(value)
     return repr(float(value))
-
-
-class Shown(str):
-    """The text a cell shows, carrying in :attr:`full` the text Copy puts on the clipboard."""
-
-    full: str
-
-    def __new__(cls, shown: str, full: str) -> Shown:
-        text = super().__new__(cls, shown)
-        text.full = full
-        return text
 
 
 def _is_number(value: Any) -> bool:
@@ -102,7 +92,9 @@ def _copy_text_of(text: str) -> str | None:
 
 
 def set_copy_text(
-    item: QTableWidgetItem | QTreeWidgetItem | QStandardItem, text: str, column: int = 0
+    item: QTableWidgetItem | QListWidgetItem | QTreeWidgetItem | QStandardItem,
+    text: str,
+    column: int = 0,
 ) -> None:
     """Give ``item`` (``column`` of a tree item) the Copy text of ``text``, if it differs."""
     full = _copy_text_of(text)
@@ -119,6 +111,13 @@ def set_copy_text(
 def table_item(text: str) -> QTableWidgetItem:
     """A table cell showing ``text``; a :class:`Shown` text also gives it its Copy text."""
     item = QTableWidgetItem(str(text))
+    set_copy_text(item, text)
+    return item
+
+
+def list_item(text: str) -> QListWidgetItem:
+    """A list line showing ``text``; a :class:`Shown` text also gives it its Copy text."""
+    item = QListWidgetItem(str(text))
     set_copy_text(item, text)
     return item
 

@@ -8,7 +8,6 @@ from PySide6.QtWidgets import (
     QHBoxLayout,
     QLineEdit,
     QListWidget,
-    QListWidgetItem,
     QPushButton,
     QVBoxLayout,
     QWidget,
@@ -23,6 +22,7 @@ from opensees_studio.core import ConstantTimeSeries, Project
 from opensees_studio.viewmodels import ProjectViewModel
 from opensees_studio.views.float_field import FloatField
 from opensees_studio.views.screen_fit import FittedDialog, MessageArea
+from opensees_studio.views.table_copy import enable_full_copy, list_item, rounded
 
 
 class ConstantTimeSeriesDialog(FittedDialog):
@@ -32,6 +32,7 @@ class ConstantTimeSeriesDialog(FittedDialog):
         self.setWindowTitle("Constant Time Series")
         layout = QVBoxLayout(self)
         self._list = QListWidget()
+        enable_full_copy(self._list)
         layout.addWidget(self._list)
         self._name = QLineEdit("Constant")
         self._factor = FloatField()
@@ -68,7 +69,9 @@ class ConstantTimeSeriesDialog(FittedDialog):
         self._list.clear()
         for series in self._project().time_series:
             if isinstance(series, ConstantTimeSeries):
-                item = QListWidgetItem(f"#{series.id} {series.name} (factor {series.factor:g})")
+                item = list_item(
+                    rounded("#{} {} (factor {})", series.id, series.name, series.factor)
+                )
                 item.setData(Qt.ItemDataRole.UserRole, series.id)
                 self._list.addItem(item)
 

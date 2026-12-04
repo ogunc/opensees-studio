@@ -64,10 +64,11 @@ case, a modal case and a pushover, for instance — each with its own settings.
     RelativeTotalNormDispIncr take one; for the other tests the row is greyed and
     keeps the 2-norm. A script that writes `test NormDispIncr 1e-6 100 0 0` uses
     the max-norm: choose it here to get the script's numbers;
-  - static integrators LoadControl, DisplacementControl, ArcLength,
-    MinUnbalDispNorm; transient Newmark (γ, β), HHT (α), GeneralizedAlpha (αM, αF),
-    CentralDifference and TRBDF2 (no parameters). The parameter rows follow the
-    integrator. Diagonal and ExplicitDifference are not offered: they need mass on
+  - static integrators LoadControl and MinUnbalDispNorm (both take the case's
+    load increment; a displacement-controlled analysis is a Pushover case);
+    transient Newmark (γ, β), HHT (α, from 2/3 to 1; 1 is Newmark's average
+    acceleration), GeneralizedAlpha (αM, αF), CentralDifference and TRBDF2 (no
+    parameters). The parameter rows follow the integrator. Diagonal and ExplicitDifference are not offered: they need mass on
     every DOF.
 - **Patterns** — which load patterns take part, and in what order.
 - **Recorders** — what to save (node displacements, reactions, element forces).

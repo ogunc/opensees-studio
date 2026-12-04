@@ -49,6 +49,7 @@ from opensees_studio.core import (
 )
 from opensees_studio.core.help import ACTION_TOPICS, TOPIC_PROPERTY
 from opensees_studio.core.i18n import LANGUAGES
+from opensees_studio.core.number_format import with_copy_text
 from opensees_studio.core.object_info import element_info, node_info
 from opensees_studio.core.view_settings import ViewSettings
 from opensees_studio.services import (
@@ -1981,7 +1982,13 @@ class MainWindow(QMainWindow):
         project = self._vm.project
         if project is None:
             return None
-        info = node_info(project, object_id) if kind == "node" else element_info(project, object_id)
+        info = with_copy_text(  # Copy takes every digit of the values on show
+            lambda: (
+                node_info(project, object_id)
+                if kind == "node"
+                else element_info(project, object_id)
+            )
+        )
         if info is None:
             return None
         dialog = ObjectInfoDialog(info, self)

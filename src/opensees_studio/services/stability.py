@@ -1275,7 +1275,9 @@ def check_stability(
     if ops_module is None:
         import openseespy.opensees as default_ops
 
-        ops_module = default_ops
+        from opensees_studio.services.ops_guard import GuardedOps
+
+        ops_module = GuardedOps(default_ops)
     started = time.perf_counter()
     deadline = None if timeout_s is None or timeout_s <= 0 else started + timeout_s
     fingerprint = model_fingerprint(project)

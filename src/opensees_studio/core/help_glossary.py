@@ -495,9 +495,14 @@ _PAGES: dict[str, tuple[str, str, str, tuple[tuple[str, str, str], ...]]] = {
         "These commands configure and run a solve. In the application an analysis case holds the choices and the runner emits them.",
         (
             (
-                "constraints Plain / Lagrange / Penalty / Transformation",
+                "constraints Plain / Lagrange / Transformation",
                 "How constraints and imposed values are enforced.",
                 CASE,
+            ),
+            (
+                "constraints Penalty",
+                "Penalty constraint handler; needs alphaS and alphaMP.",
+                "not offered (OpenSees refuses it without its two factors); " + CUSTOM,
             ),
             ("numberer Plain / RCM / AMD", "Order of the equations.", CASE),
             (
@@ -526,9 +531,19 @@ _PAGES: dict[str, tuple[str, str, str, tuple[tuple[str, str, str], ...]]] = {
                 CASE,
             ),
             (
-                "integrator LoadControl / DisplacementControl / ArcLength / MinUnbalDispNorm",
-                "Static integrators.",
-                CASE + " (DisplacementControl: Pushover cases)",
+                "integrator LoadControl / MinUnbalDispNorm",
+                "Static integrators driven by the load increment.",
+                CASE,
+            ),
+            (
+                "integrator DisplacementControl",
+                "Displacement-controlled static integrator.",
+                "Pushover cases",
+            ),
+            (
+                "integrator ArcLength",
+                "Arc-length static integrator; needs the arc length and alpha.",
+                "not offered (a static case holds no arc length); " + CUSTOM,
             ),
             ("integrator ParallelDisplacementControl", "Parallel static integrator.", OUT),
             (

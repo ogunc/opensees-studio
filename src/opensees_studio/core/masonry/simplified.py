@@ -60,7 +60,7 @@ from opensees_studio.core.masonry.joint_reinforcement import (
     vsr_stress_mpa,
 )
 from opensees_studio.core.masonry.walls import MasonryWall
-from opensees_studio.core.number_format import format_number
+from opensees_studio.core.number_format import fill, format_number, shown_number
 from opensees_studio.core.seismic_codes import ElfError, ElfParameters, seismic_code
 from opensees_studio.core.units import UnitSystem, metres_per_unit, newtons_per_unit
 
@@ -281,7 +281,7 @@ TEMPLATES = {
 
 
 def _g(value: float) -> str:
-    return f"{format_number(0.0 if abs(value) < 1e-9 else value)}"
+    return shown_number(0.0 if abs(value) < 1e-9 else value)
 
 
 @dataclass(frozen=True)
@@ -299,7 +299,7 @@ class Condition:
 
     @property
     def message(self) -> str:
-        return self.template.format(**dict(self.values))
+        return fill(self.template, **dict(self.values))
 
     @property
     def clause(self) -> str:
@@ -603,10 +603,10 @@ def _conditions(
         ratio <= MAX_PLAN_RATIO + 1e-9,
         a=_g(large * m),
         b=_g(small * m),
-        r=f"{format_number(ratio)}",
+        r=shown_number(ratio),
     )
     slender = heights[-1] / small if small > 0.0 else math.inf
-    check("slenderness", slender <= MAX_SLENDERNESS + 1e-9, r=f"{format_number(slender)}")
+    check("slenderness", slender <= MAX_SLENDERNESS + 1e-9, r=shown_number(slender))
     for storey, group in zip(storeys, groups, strict=True):
         bearing = [w for w in group if w.load_bearing]
         for direction, label in ((0, "X"), (1, "Y")):
