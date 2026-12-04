@@ -9,6 +9,10 @@ refused instead of silently downgraded).
 
 ## [Unreleased]
 
+## [0.0.87] - 2026-12-04
+
+**Action needed: recheck four kinds of analysis case; versions 0.0.1 to 0.0.86 did not run them as the case showed.** A transient case set to HHT ran as plain Newmark average acceleration, whatever its alpha. A static case set to DisplacementControl or ArcLength ran as LoadControl; those options are removed, such a model stops at Run, and the case is rebuilt as a Pushover case or with LoadControl. A model whose case uses the Penalty constraint handler, which ran with OpenSees' default handler, stops at Run; choose Lagrange or Transformation. In a case with two or more preload cases that name different constraint handlers, the preload cases after the first did not use their own handler.
+
 ### Fixed
 
 - **Copy takes every digit where a table's text is built in the model code.** Object Information, Typical Materials (list and preview), the applied loads of the Properties panel, the masonry conditions and joint reinforcement, the Check Model messages, and the lists of the Fiber Section Editor, the Section Designer and Constant time series showed three decimals and Ctrl+C copied them; it now copies every digit.
