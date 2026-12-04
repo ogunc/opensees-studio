@@ -190,6 +190,32 @@ class TransientResults:
                 )
             return f[key][:]
 
+    def node_reaction_history(self, node_id: int) -> np.ndarray:
+        """Return shape-(n_steps, ndf) reaction history of a support ``node_id``.
+
+        The force the support carries in the dynamic state: the static reaction
+        plus the damping and inertia forces of the members (and of the joint's own
+        mass) at the support, OpenSees' ``reactionIncInertia``.
+        """
+        return self._node_history(node_id, "reaction")
+
+    @property
+    def node_reaction(self) -> dict[int, np.ndarray]:
+        """Support node id → its reaction history (see :meth:`node_reaction_history`).
+
+        Empty for a result stored before 0.0.88, which recorded no reactions.
+        """
+        import h5py
+
+        with h5py.File(self.h5_path, "r") as f:
+            if "nodes" not in f:
+                return {}
+            return {
+                int(nid): np.asarray(group["reaction"][:], dtype=float)
+                for nid, group in f["nodes"].items()
+                if "reaction" in group
+            }
+
     def element_force_history(self, element_id: int) -> np.ndarray:
         """Return shape-(n_steps, n_force_components) force history."""
         import h5py

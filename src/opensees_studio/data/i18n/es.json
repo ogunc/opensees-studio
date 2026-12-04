@@ -2206,7 +2206,7 @@
  "Show or hide the loads of each load pattern": "Mostrar u ocultar las cargas de cada patrón de carga",
  "All": "Todos",
  "{view} shows {what}, not {case}.": "{view} muestra {what}, no {case}.",
- "{case} has no reactions: static, spectrum and combination results do.": "{case} no tiene reacciones: las tienen los resultados estáticos, espectrales y de combinación.",
+ "{case} has no reactions: static, time history, spectrum and combination results do.": "{case} no tiene reacciones: las tienen los resultados estáticos, de historia en el tiempo, espectrales y de combinación.",
  "no reactions in this case": "sin reacciones en este caso",
  "static cases and load combinations": "casos estáticos y combinaciones de carga",
  "static, staged, pushover and transient cases and load combinations": "casos estáticos, por etapas, pushover y transitorios y combinaciones de carga",

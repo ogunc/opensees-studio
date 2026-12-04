@@ -358,9 +358,9 @@ class ResultsViewController(QObject):
         if latest is None or getattr(latest, "node_reaction", None):
             return ""
         name = self._results.caption_for(self._vm.project, latest).split("  ·  ")[0]
-        return tr("{case} has no reactions: static, spectrum and combination results do.").format(
-            case=name
-        )
+        return tr(
+            "{case} has no reactions: static, time history, spectrum and combination results do."
+        ).format(case=name)
 
     def show_reactions(self, checked: bool) -> None:
         """Display → Show Reactions: the arrows and values at the supports."""
