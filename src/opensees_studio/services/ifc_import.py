@@ -580,6 +580,18 @@ class _Material:
     studio: dict[str, float] = field(default_factory=dict)
 
 
+def _studio_weight(studio: dict[str, float], default: float) -> float:
+    """The unit weight of a section or bar from this application's own set, else ``default``.
+
+    The export writes ``UnitWeight`` only when it is not zero, so in a set this
+    application wrote (it always names its ``Units``) a missing one is zero: a
+    weightless member must not come back weighing its material's density.
+    """
+    if studio:
+        return float(studio.get("UnitWeight", 0.0))
+    return default
+
+
 def _kind_of(material: Any) -> tuple[Literal["steel", "concrete"], bool]:
     text = " ".join(
         str(getattr(material, a, "") or "") for a in ("Category", "Name", "Description")
@@ -846,7 +858,7 @@ class _Reader:
             Iy=iy if ndm == 3 else None,
             J=max(props.J, 1e-30) if ndm == 3 else None,
             shape=props.hint if not rotated else None,
-            unit_weight=material.studio.get("UnitWeight", material.unit_weight),
+            unit_weight=_studio_weight(material.studio, material.unit_weight),
         )
         self.section_list.append(section)
         self.sections[key] = (section_id, props.A)
@@ -932,7 +944,7 @@ class _Reader:
                 nu=studio.get("nu", material.nu),
                 h=h,
                 rho=studio.get("rho", 0.0),
-                unit_weight=studio.get("UnitWeight", material.unit_weight),
+                unit_weight=_studio_weight(studio, material.unit_weight),
             )
         )
         self.sections[key] = (section_id, 0.0)
@@ -2069,7 +2081,7 @@ def _build_analytical(reader: _Reader, path: Path) -> Project:
                 nodes=(m.i, m.j),
                 area=area,
                 material_id=section_id,
-                unit_weight=material.studio.get("UnitWeight", material.unit_weight),
+                unit_weight=_studio_weight(material.studio, material.unit_weight),
             )
         else:
             ends: dict[str, EndRelease] = {}

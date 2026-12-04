@@ -549,3 +549,18 @@ def test_a_local_axis_rotation_round_trips_in_both_models(tmp_path: Path) -> Non
         section = imported.sections[0]
         assert section.Iz == pytest.approx(2.0e-4), source
         assert section.Iy == pytest.approx(1.0e-4), source
+
+
+def test_a_weightless_bar_comes_back_weightless(tmp_path: Path) -> None:
+    """The export writes a bar's unit weight only when it is not zero; the import
+    took a missing one as the material's, so a weightless truss came back weighing
+    its steel (basic_truss: 0 against 76 982 N/m3)."""
+    source = load_project(EXAMPLES / "basic_truss.osmodel")
+    assert all(e.unit_weight == 0.0 for e in source.elements)
+    export_ifc(source, tmp_path / "truss.ifc")
+
+    imported = import_ifc(tmp_path / "truss.ifc", IfcImportOptions(units=source.meta.units))
+
+    bars = [e for e in imported.project.elements if e.type == "Truss"]
+    assert len(bars) == len(source.elements)
+    assert all(e.unit_weight == 0.0 for e in bars)
