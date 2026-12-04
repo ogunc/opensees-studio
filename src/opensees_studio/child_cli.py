@@ -53,3 +53,29 @@ def analysis_cli_command() -> list[str]:
     if is_frozen():
         return [sys.executable, CLI_FLAG]
     return [sys.executable, "-u", "-m", "opensees_studio.run"]
+
+
+class LineSplitter:
+    """The child's stdout cut into lines, one split per read.
+
+    Every reader of a child process's output (the Run All runner, the batch
+    runner, the stability check) feeds each read to :meth:`feed` and gets the
+    whole lines it completed. The rest stays in the buffer until the next read.
+    Splitting the buffer again after each line copies what is left once per
+    line, which grows with the square of a read: 200 000 lines took 229 s that
+    way on Windows and under a second split once per read. The buffer holds
+    bytes, so a UTF-8 character cut between two reads is decoded whole.
+    """
+
+    def __init__(self) -> None:
+        self._rest = b""
+
+    def feed(self, data: bytes) -> list[str]:
+        """The lines ``data`` completes, decoded, without their line ends."""
+        *lines, self._rest = (self._rest + bytes(data)).split(b"\n")
+        return [line.decode("utf-8", errors="replace").rstrip("\r") for line in lines]
+
+    def flush(self) -> str:
+        """What is left after the last line end (the child exited without one)."""
+        rest, self._rest = self._rest, b""
+        return rest.decode("utf-8", errors="replace").rstrip("\r")

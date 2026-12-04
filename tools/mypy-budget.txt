@@ -68,4 +68,6 @@
 # The old-pushover note takes an optional project, so its two callers need no guard: 158 -> 157.
 # The fibre section editor's circular patch has a variable of its own (the rectangle's
 # narrowed `p` made five errors): 157 -> 152.
-152
+# The Run All runner reads its child through `QByteArray.data()` like the other readers
+# (`bytes(QByteArray)` matched no overload): 152 -> 151.
+151
