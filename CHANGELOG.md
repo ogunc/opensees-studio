@@ -170,6 +170,9 @@ each group.
 - **Elastic frame members are written with their properties inline** (A, E, I), as scripts write them, instead of through a section, whose last digit rounds differently; the curved arch example moves from 1.3e-8 to 4.5e-9 of its original script, and no other result changes.
 - **An inline Path time series keeps its kind on load.** One that named the file its values came from turned into a ground-motion record when the project was opened, and the next save dropped its values.
 - **Masonry comes before Help.** The Masonry menu and ribbon tab sat before Options and after Help; both now end with Masonry, Help, so Help is the last entry, also for existing users (nothing saves the order).
+- **An envelope keeps the zero of a case without loads.** Run All leaves an empty case out; an envelope that read one (directly or through a combination of empty cases) lost its zero bound, so the envelope of D and a wind case with no wind gave D as both its maximum and its minimum. Such a case is computed again.
+- **Copying from a results table keeps every digit.** Ctrl+C in the Results panel put the rounded text on the clipboard (three decimals by default); it now copies the selected cells at full precision, as Export CSV does.
+- **Auto Select offers a passing member only a lighter shape.** With *Also offer a lighter shape to members that pass*, a group that passed and whose list had no lighter shape that passes was offered a heavier one (W16X31 to W14X90 on `steel_frame_design`).
 
 - **Roof stiffeners brace the rafters in the steel check.** The Warehouse
   Wizard wrote the rafters' minor-axis and lateral-torsional unbraced lengths

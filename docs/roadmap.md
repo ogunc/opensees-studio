@@ -772,6 +772,13 @@ Status legend: ✅ done · 🟡 partial · ⬜ planned · ✂️ deferred / out-
 - ⬜ NormDispAndUnbalance and NormDispOrUnbalance print argument errors in OpenSeesPy 3.8.0 when given a print flag and a norm, so they keep the 2-norm; check the parser of a later OpenSeesPy (slice 12).
 - ✅ Menu order: Masonry before Help (slice 11): the menu bar and the ribbon tabs end with Masonry, Help, from `_build_menu_bar` and `RIBBON_LAYOUT`; nothing saves the order, so existing users get it too (`tests/gui/test_menu_order.py`).
 - ✅ Release 0.0.84 (2026-12-02): slices 7 to 10.
+- ✅ Fork sync 0.0.83 to 0.0.85 (pull request 53, merged at e61cf5a6; reviewed in slice 14): Design > Auto Select Sections, the steel check's design cache, strength memo and numpy station screen, the Report tab and Report Settings, the single member design sheet, one label per joint and element (`core.labels`), numbers shown with at most three decimals (`core.number_format`), envelopes that name what governs, empty cases and their twin combinations left out of a run (`core.combination_pruning`), Lx and Ly overrides, roof stiffeners and stiffer members framed in as bracing points. Checked after the merge:
+  - ✅ Steel check speed: warehouse_eurocode 371 s to 10.6 s, warehouse_seismic 37.7 s to 1.9 s, warehouse_truss 42.9 s to 4.4 s; every member's ratio, status and unbraced lengths of the seven steel examples equal to main's to the last bit (0.0).
+  - ✅ Every example regenerates byte-identical and every `.osmodel` in `examples/` round-trips byte-identical: labels and number display change no stored file.
+  - ✅ Pruning keeps the load: with both EQ X patterns of `building_office` emptied, 48 of 68 combinations are twins, each with the same factored cases as the one it reads; none of the examples has a case or combination left out.
+  - ✅ Fixed in review: an envelope kept no zero bound for a case without loads; Ctrl+C in the Results panel copied the rounded text; Auto Select offered a heavier shape to a passing member; the English guard now builds the member design sheet.
+- ⬜ The Reactions panel and the design dialogs' tables (QTableWidget) still copy the shown text, now three decimals, with Ctrl+C; give them the Results panel's full-precision copy (slice 14).
+- ⬜ OPEN: Release 0.0.85 (tag from the local Windows session). `__version__` is still 0.0.84 and the fork's entries sit under Unreleased.
 
 ## Maintenance / debt
 - ⬜ Canonical float serialization in `.osmodel` (platform last-digit noise
