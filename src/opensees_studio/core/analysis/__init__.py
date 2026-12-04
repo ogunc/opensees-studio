@@ -92,8 +92,9 @@ NORM_TESTS: frozenset[str] = frozenset(
 """The tests whose ``nType`` takes effect in OpenSeesPy 3.8.0 (each measured with every
 norm on the same step). The energy tests take a dot product and FixedNumIter measures
 nothing. NormDispAndUnbalance and NormDispOrUnbalance accept a norm after their print
-flag in OpenSeesPy 3.8.0, but whether it takes effect has not been measured: they keep
-the default."""
+flag in OpenSeesPy 3.8.0 but ignore it: the same step gives the same ``testNorm`` with
+nType 0, 1 and 2 (``tests/integration/test_every_command_form.py``), so they keep the
+default."""
 
 ALGORITHMS: tuple[str, ...] = (
     "Linear",
