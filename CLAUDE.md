@@ -641,5 +641,8 @@ user-visible features:
   `desktop.yml` builds the three bundles, writes `SHA256SUMS.txt` and the
   `publish` job creates the release with the notes taken from `CHANGELOG.md`.
   Do not write the release body by hand — the workflow overwrites it.
+  Where a tag cannot be pushed (a cloud session), Actions → Release with the
+  version creates the tag on `main` and calls `desktop.yml` (CONTRIBUTING.md,
+  Releases).
 - Conventional commit style: `feat:`, `fix:`, `refactor:`, `docs:`,
   `test:`, `chore:`, `ci:`.

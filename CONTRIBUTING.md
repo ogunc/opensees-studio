@@ -108,6 +108,44 @@ Conventional Commits — `feat:`, `fix:`, `refactor:`, `docs:`, `test:`,
 
 ## Releases
 
-Tag `v*` on the branch that should ship. `.github/workflows/desktop.yml`
-builds the Linux, Windows and macOS bundles, smoke-tests each one and
-attaches the archives to the GitHub release.
+A release is a tag `v<version>` on `main`, and pushing the tag is what
+publishes: `.github/workflows/desktop.yml` builds the Linux, Windows and macOS
+bundles, smoke-tests each one, writes `SHA256SUMS.txt` and publishes the
+GitHub release with the version's `CHANGELOG.md` section as its body. Prepare
+it the same way either way: a pull request that sets `__version__` in
+`src/opensees_studio/__init__.py`, moves `Unreleased` under the new version
+and opens a fresh `Unreleased`, merged into `main`.
+
+**From a workstation**, tag the merge commit and push the tag:
+
+```bash
+git tag -a v0.0.87 -m "OpenSees Studio 0.0.87" -m "<one line summary>"
+git push origin v0.0.87
+```
+
+**From the cloud** (or anywhere a tag cannot be pushed), run the Release
+workflow on `main`: Actions → Release → Run workflow, version `0.0.87`, or
+through the REST API:
+
+```bash
+gh api repos/ogunc/opensees-studio/actions/workflows/release.yml/dispatches \
+  -f ref=main -f inputs[version]=0.0.87
+```
+
+`.github/workflows/release.yml` refuses unless `__version__` on `main` is that
+version, the newest CI run on `main` is for `main`'s head commit and green,
+and the tag does not exist yet. Wait for the full CI run of the merge commit
+to finish before dispatching. It then creates the annotated tag on that commit
+(the title line `OpenSees Studio <version>` and a summary line taken from the
+changelog section by `tools/release_notes.py --summary`), pushes it with the
+workflow token and calls `desktop.yml` with the tag, which builds and
+publishes. Its permissions are `contents: write` (the tag and the release) and
+`actions: read` (main's CI runs).
+
+If a check fails before the tag is created, fix the cause through a pull
+request and dispatch again. Once the tag exists a new dispatch stops at it: a
+job that failed for a passing cause (no runner, a network error) is re-run
+from that run ("Re-run failed jobs"). A re-run uses the workflow files of the
+run, so when the workflow itself needs a fix, merge it, delete the tag (a
+maintainer, from a workstation or the Tags page; nothing is published before
+the publish job succeeds) and dispatch again.
