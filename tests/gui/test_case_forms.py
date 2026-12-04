@@ -283,3 +283,35 @@ def test_transient_case_form_refuses_hht_alpha_outside_its_range(qtbot) -> None:
     assert form.read().integrator_params[0] == pytest.approx(2.0 / 3.0)
     form._gamma.setValue(1.0)
     assert form.read().integrator_params[0] == 1.0
+
+
+@pytest.mark.gui
+def test_transient_case_form_runs_central_difference_with_linear_only(qtbot) -> None:  # type: ignore[no-untyped-def]
+    form = TransientCaseForm(_patterns(), [])
+    qtbot.addWidget(form)
+    form.populate(
+        TransientCase(id=6, name="Blast", pattern_ids=[2], dt=1e-4, n_steps=10, algorithm="Newton")
+    )
+    form._integrator.setCurrentText("CentralDifference")
+    assert form._algorithm.currentText() == "Linear"  # choosing it picks the one it runs with
+    assert form.read().algorithm == "Linear"
+
+    form._algorithm.setCurrentText("Newton")
+    with pytest.raises(ValueError, match="'Blast': CentralDifference is explicit"):
+        form.read()
+
+    # A stored pair is shown as stored, then refused, never rewritten on its own.
+    form.populate(
+        TransientCase(
+            id=6,
+            name="Blast",
+            pattern_ids=[2],
+            dt=1e-4,
+            n_steps=10,
+            integrator="CentralDifference",
+            algorithm="KrylovNewton",
+        )
+    )
+    assert form._algorithm.currentText() == "KrylovNewton"
+    with pytest.raises(ValueError, match="Linear algorithm only"):
+        form.read()

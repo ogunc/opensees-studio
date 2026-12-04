@@ -155,6 +155,16 @@ OpenSees (``HHT α γ`` was refused and the case ran as Newmark), so a file may 
 """
 
 
+EXPLICIT_INTEGRATORS: frozenset[str] = frozenset({"CentralDifference"})
+"""Transient integrators that take the Linear algorithm only.
+
+CentralDifference solves each step once: OpenSees refuses a second ``update`` in a step
+("CentralDifference integration scheme requires a LINEAR solution algorithm"). An
+iterating algorithm passes the first step, where the displacement is still zero, and
+fails the second.
+"""
+
+
 def _case_label(case: TransientCase) -> str:
     return f"'{case.name}'" if case.name else f"#{case.id}"
 
@@ -175,6 +185,13 @@ def transient_case_problem(case: TransientCase) -> str | None:
                 "outside its range, 2/3 to 1 (1 is Newmark average acceleration). "
                 "Set α from 2/3 to 1 in Analyze → Cases."
             )
+    if case.integrator in EXPLICIT_INTEGRATORS and case.algorithm != "Linear":
+        return (
+            f"Transient case {_case_label(case)}: {case.integrator} is explicit and takes "
+            f"the Linear algorithm only; with {case.algorithm} OpenSees stops after the "
+            "first step. Choose Linear, or an implicit integrator (Newmark, HHT) to "
+            f"iterate with {case.algorithm}."
+        )
     return None
 
 

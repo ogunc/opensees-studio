@@ -70,7 +70,11 @@ case, a modal case and a pushover, for instance — each with its own settings.
     acceleration), GeneralizedAlpha (αM, αF), CentralDifference and TRBDF2 (no
     parameters). The parameter rows follow the integrator. An HHT α outside 2/3
     to 1 is refused on Apply; a file that holds one (0.5 was the default before
-    0.0.87, and never took effect) is named when it opens and stops at Run. Diagonal and ExplicitDifference are not offered: they need mass on
+    0.0.87, and never took effect) is named when it opens and stops at Run.
+    CentralDifference is explicit: it takes the Linear algorithm only (choosing
+    it sets Linear), because OpenSees stops it after the first step with an
+    iterating algorithm; a case that pairs it with another algorithm is refused
+    on Apply, named when the file opens and stops at Run. Diagonal and ExplicitDifference are not offered: they need mass on
     every DOF.
 - **Patterns** — which load patterns take part, and in what order.
 - **Recorders** — what to save (node displacements, reactions, element forces).

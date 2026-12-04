@@ -46,6 +46,7 @@ from opensees_studio.core import (
 from opensees_studio.core.analysis import (
     ALGORITHMS,
     CONSTRAINT_HANDLERS,
+    EXPLICIT_INTEGRATORS,
     NORM_TESTS,
     STATIC_INTEGRATORS,
     TEST_NORMS,
@@ -560,6 +561,8 @@ class TransientCaseForm(CaseFormBase):
                 (self._gamma, self._beta), TRANSIENT_PARAMS.get(integrator, ()), strict=False
             ):
                 field.setValue(default)
+            if integrator in EXPLICIT_INTEGRATORS:  # the one algorithm it runs with
+                self._algorithm.setCurrentText("Linear")
 
     def _populate_specific(self, c: TransientCase) -> None:
         _select_pattern_ids(self._patterns_picker, c.pattern_ids)
