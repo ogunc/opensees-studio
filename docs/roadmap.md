@@ -718,7 +718,7 @@ Status legend: ✅ done · 🟡 partial · ⬜ planned · ✂️ deferred / out-
   - ✅ Staged cases (3741ae5f): each stage carries the loads of every stage up to it, its self weight weighs what it builds; midspan M2 of the beam built in stage 2 -11.10 before, 9.48 now, reference 9.48.
   - ✅ Pushover with its reference load on a span (cbe3225f): the load factor is stored per step (`PushoverResults.load_factor`, an older file opens without it); midspan M2 at the last step -89.19 before, 77.96 now, reference 77.96.
   - ✅ Diagrams for pushover, staged and transient steps in the GUI (356df55c), following the View toolbar's step arrows; modal and spectrum results keep the command greyed out with the reason. Transient recorders keep 17 digits (6 put a member 1e-4 off the reference).
-- ⬜ A member built in a construction stage on joints that have already moved is not exactly stress-free in OpenSees: beam B built after beam A was loaded carries 0.0046 of 16.7 from its joints' earlier displacement (0.015 as ten elements), against a plain static solve of its own loads. Found in slice 9, not fixed: check how OpenSees records the initial displacement of a newly added element (`services/opensees_runner.py::_run_staged`).
+- ⬜ A member built in a construction stage on joints that have already moved is not exactly stress-free in OpenSees: beam B built after beam A was loaded carries 0.0046 of 16.7 from its joints' earlier displacement (0.015 as ten elements), against a plain static solve of its own loads. Found in slice 9, not fixed: check how OpenSees records the initial displacement of a newly added element (`services/opensees_runner.py::_run_staged`). Slice 21: the same force shows in the global balance of `staged_frame`: from the stage that builds storey 2 on, the reactions miss the loads by 0.22 N (vertical) and 1.31 N m of 1.15 MN (1.9e-7); the equilibrium test lists those two steps in `OUT_OF_BALANCE` until this is fixed.
 - ✅ IFC import picks units from length alone (slice 8, ec9a2227). A kN-m model came back as N-m, and 7 of the 11 systems changed on an export and import. The import reads the length, force, mass, time and temperature units (`services/ifc_units.py`) and picks the system with the file's length and force; a mass unit without a force unit gives the force of that mass; undeclared units (newtons, metres) are named in the dialog and the import summary. Every system now round-trips with its coordinates, section properties, material values and loads.
 - ✅ SAP2000 `.s2k` import picks units from length alone (slice 9, 9b279688). `KN, m` opened as SI (m, N), and 4 of the 11 systems changed on an export and import. The import takes the system with the file's force and length units (`core.units.system_of`, shared with the IFC import), keeps the temperature unit, and names what it assumed in the summary; every system now round-trips.
 - ✅ Example scripts and the analysis child stop on the console encoding (slice 8, bd6955fd). building_office and warehouse_seismic raised `UnicodeEncodeError` on a Greek beta under cp1254, and 12 more under ASCII; the child wrote stderr in the console code page while its parents decode UTF-8. `opensees_studio.console.use_utf8_streams` is called first by every example, the child CLI, the batch CLI, `__main__` and the tools; `test_console_encoding.py` runs them under cp1254, cp1252 and ascii.
@@ -756,9 +756,13 @@ Status legend: ✅ done · 🟡 partial · ⬜ planned · ✂️ deferred / out-
 - ✅ Corotational truss forces (slice 13, 2f1ec7b7): `corotTruss` answers no `localForce`; static results held the global `eleForce` (the N diagram read the global X component) and a time history recorded nothing. Both now hold its `axialForce` in the truss layout (`services/truss_forces.py`).
 - ✅ Force diagram colour bar (slice 13, 64b912e8): its range came from the polygons' averages, so a member in double curvature read +-7.59 beside labels of 251; it now reaches the largest end or station value.
 - ✅ Tcl import of `patch circ` keeps its start and end angles (slice 13, 4170fb13).
-- ⬜ A time history records no reactions: the dome's and the RC frame's reference reactions are kept but not compared (slice 13). Record the restrained joints' reactions with the other node histories.
-- ⬜ A force diagram colours each polygon by the average of its ends, so a member in double curvature looks neutral; colour by vertex so the gradient follows the values (slice 13).
-- ⬜ The SAP2000 export does not carry a truss's `consistent_mass` (S2K has no consistent mass for a frame member); say so in the export report (slice 13).
+- ✅ A time history records its supports' reactions (slice 21, a549a2bf): every joint that can carry one, with its hidden nodes, as OpenSees' `reactionIncInertia` (static reaction plus member damping and inertia at the support), in `nodes/<id>/reaction`; the Reactions panel shows the last step. They balance the loads, the inertia and the mass-proportional damping at every step of every example (`tests/integration/test_equilibrium.py`).
+- ⬜ Compare the double layer dome's and the RC frame's stored reactions with their scripts' reference reactions (slice 13 kept them); the references were recorded as OpenSees' static `reaction`, so the comparison needs the damping and inertia part taken out or the reference recorded with inertia.
+- ✅ A force diagram is coloured by the value at each vertex (slice 21, 813d6c41): a member in double curvature shows both signs.
+- ✅ The SAP2000 export names what it does not carry (slice 21, 23860b8b): a truss is not written at all and the summary names it ("N Truss element"), a frame's consistent mass is named ("consistent mass flag"); `tests/integration/test_round_trips.py` fails on any difference after an export and an import that neither summary names.
+- ⬜ The SAP2000 export writes only elastic frames and elastic shells: trusses (frames with both ends released), floor loads (area loads to frames) and the mass source have counterparts in S2K and are named but not written (slice 21, round trips; a feature).
+- ⬜ IFC carries no mass, no analysis other than the static load cases, no ground motion, no diaphragm or joint constraint, and writes inelastic members as elastic: the summary names them (944fe51a); the application's own property sets could carry them back (slice 21; a feature).
+- ⬜ The application writes no Tcl file (File → Export has the OpenSeesPy script only) and this container has no Tcl interpreter, so the Tcl export of the slice 21 audit has nothing to run; a Tcl writer is a feature.
 - ⬜ Example source to solve next: the official OpenSees examples not yet in `examples/`.
 - ✅ Convergence test norm type (slice 12, 7493d982): the stepped cases carry `test_norm` (2-norm default, max-norm, 1-norm), left out of the file at the default; only the five tests whose nType takes effect in OpenSeesPy 3.8.0 take one (NormDispIncr, NormUnbalance, RelativeNormDispIncr, RelativeNormUnbalance, RelativeTotalNormDispIncr). `steel_mrf_2storey`'s time history uses the max-norm of its script: 2.6e-7 before, 1.4e-14 now.
 - ✅ `Bilin` is deprecated in OpenSeesPy 3.8.0; IMKBilin is offered (slice 13, 884e8c09): its 21 parameters in the model, the file, the Material Library, the runner, the script export and the Material Tester. Bilin still loads and runs; its form marks it deprecated and points to IMKBilin; nothing is converted. A cyclic test through the Material Tester matches a direct script with a difference of 0.0.
@@ -794,6 +798,41 @@ Status legend: ✅ done · 🟡 partial · ⬜ planned · ✂️ deferred / out-
 - ✅ `ex4_portal2d_inelastic_section` flake closed, not reproduced (slice 20): its pushover and sine tests and its snapshot check passed 30 times out of 30 alone and 10 out of 10 with four CPU-bound processes beside them, on Linux with OpenSeesPy 3.8.0. Reopen with the failing log if it returns.
 - ✅ Release 0.0.85 (2026-12-04, tag from the local Windows session): the fork sync 0.0.83 to 0.0.85, pull requests 54 to 56 and the fixes since 0.0.84.
 - ✅ Release 0.0.86 (2026-12-04, patch, tag from the local Windows session): pull request 58, which fixes the six editable tables that saved rounded values and the NormDispAndUnbalance and NormDispOrUnbalance tests that were sent without the print flag since 0.0.13.
+
+- ✅ Slice 21, results audit (what comes out): every example's exported script for every case reproduces the stored results to 0.0 (158 cases), the reactions balance the loads in every case type, every frame and bar class balances its own loads, and every example comes back from S2K and IFC or the summaries name what was lost (tests 3ef55e92, 6425ad7c, 23860b8b). Fixed: the transient script's preload, damping eigen call and removals (e0fe0dbf); the pushover and transient step fallback in the script (b3abeb97); a P-Delta case's script model (7f5ca64a); a response spectrum script's empty mode solves (cc7f35c2); transient reactions (a549a2bf); the force diagram's colours (813d6c41) and stated signs (6f9c9156); S2K frames turned by any angle (2d2cc21f); what IFC cannot carry, named, and weightless bars (944fe51a).
+- ⬜ `portal_pushover` step 100 is accepted by its `NormDispIncr 1e-6` test 18.1 kN out of balance at 217 kN (8.3 %): OpenSees' own unbalance, the next step is in balance. A force test (NormUnbalance) or a tighter tolerance in the example would hold it; the equilibrium test lists the step (slice 21).
+- ⬜ A pushover stores its base shear but no reactions, so its supports cannot be shown or balanced joint by joint (slice 21; the base shear balances the reference load at every step).
+- ⬜ The force diagram draws the axial force positive in compression (the force on the member at end i); SAP2000 and most texts draw tension positive. Changing it touches the steel check, which reads it so: an owner's decision (slice 21).
+- ⬜ An inelastic time history balances only to 3.2 % of its largest force (`rc_frame_3d` case 5 and `ex4_portal2d_inelastic_fiber_section`; 1.6 % in `rc_frame_earthquake` at step 148) where an elastic one balances to 1e-8, more than its convergence test explains; its exported script matches the run to 0.0, so the solve is the application's own. Find which force the check leaves out or which the recorder adds (the equilibrium test holds such histories to 5e-2 meanwhile; slice 21).
+- ⬜ A time history with modal damping is not checked for balance: its damping forces are not Rayleigh forces at the joints (slice 21; no example has one).
+- ⬜ The results database (`--record-db`) does not store a time history's reactions (slice 21).
+
+## Defect phase
+
+From slice 19 the work finds and fixes defects before any new feature. The audits
+that are now permanent tests, each over every example so a new example is covered
+by being in `examples/`:
+
+- Inputs: every numeric input keeps 15 significant digits
+  (`tests/gui/test_input_precision.py`, slice 19).
+- Command forms: every OpenSees command form the application sends is created and
+  acts, every element, section and pattern class is built and run
+  (`tests/integration/test_every_command_form.py`, slices 19 and 20).
+- Exported script: every case's script reproduces the stored results to 1e-9
+  (`tests/integration/test_exported_scripts.py`, slice 21).
+- Equilibrium: the reactions balance the loads (and the inertia and damping of a
+  time history) at every step of every case type, and every frame and bar class
+  balances its own loads with diagrams that follow its end forces
+  (`tests/integration/test_equilibrium.py`, `test_element_equilibrium.py`, slice 21).
+- Round trips: every example comes back from S2K and IFC, or the summaries name
+  what was lost (`tests/integration/test_round_trips.py`, slice 21).
+
+Defect boxes still open: the member built on moved joints in a staged case, the
+Material Tester's `0xC000041D` (once in 26 runs), the canvas that loses its overlays
+after another window closes, the runner's fallbacks not shown to act by a test, the
+performance monitor's three decimals, `portal_pushover`'s step 100, the balance of
+inelastic time histories, the dome's and RC frame's reference reactions, and the
+tolerance 1e-12 of four examples' cases.
 
 ## Maintenance / debt
 - ⬜ Canonical float serialization in `.osmodel` (platform last-digit noise
