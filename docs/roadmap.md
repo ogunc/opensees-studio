@@ -778,7 +778,7 @@ Status legend: ✅ done · 🟡 partial · ⬜ planned · ✂️ deferred / out-
   - ✅ Pruning keeps the load: with both EQ X patterns of `building_office` emptied, 48 of 68 combinations are twins, each with the same factored cases as the one it reads; none of the examples has a case or combination left out.
   - ✅ Fixed in review: an envelope kept no zero bound for a case without loads; Ctrl+C in the Results panel copied the rounded text; Auto Select offered a heavier shape to a passing member; the English guard now builds the member design sheet.
 - ⬜ The Reactions panel and the design dialogs' tables (QTableWidget) still copy the shown text, now three decimals, with Ctrl+C; give them the Results panel's full-precision copy (slice 14).
-- ⬜ OPEN: Release 0.0.85 (tag from the local Windows session). `__version__` is still 0.0.84 and the fork's entries sit under Unreleased.
+- ✅ Release 0.0.85 (2026-12-04, tag from the local Windows session): the fork sync 0.0.83 to 0.0.85, pull requests 54 to 56 and the fixes since 0.0.84.
 
 ## Maintenance / debt
 - ⬜ Canonical float serialization in `.osmodel` (platform last-digit noise
