@@ -199,6 +199,27 @@ def test_exit_2_for_python_side_analysis_error(tmp_path: Path) -> None:
     assert load_manifest(out)["cases"] == []
 
 
+def test_exit_2_names_a_command_opensees_refuses(tmp_path: Path) -> None:
+    """A case saved with a form OpenSees 3.8 refuses stops the run, naming the command.
+
+    ``constraints Penalty`` without its two factors prints "insufficient number of
+    args" and leaves OpenSees' default handler in place; the run used to go on with
+    it. Earlier versions offered Penalty, so a file can still hold it.
+    """
+    path = _cantilever(tmp_path)
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    payload["analyses"][0]["constraints"] = "Penalty"
+    path.write_text(json.dumps(payload), encoding="utf-8")
+    out = tmp_path / "out"
+    proc = _run_cli("--project", str(path), "--cases", "1", "--out", str(out))
+    assert proc.returncode == 2, proc.stderr[-2000:]
+    error = _lines(proc)[-1]
+    assert error["type"] == "error"
+    assert "OpenSees refused the command 'constraints Penalty'" in error["message"]
+    assert "insufficient" in error["message"]
+    assert load_manifest(out)["cases"] == []
+
+
 def test_hard_exit_hook_leaves_exit_code_255(tmp_path: Path) -> None:
     out = tmp_path / "out"
     proc = _run_cli(

@@ -242,7 +242,9 @@ def test_uniaxial_material(
     if ops_module is None:
         import openseespy.opensees as _ops_default
 
-        ops_module = _ops_default
+        from opensees_studio.services.ops_guard import GuardedOps
+
+        ops_module = GuardedOps(_ops_default)
 
     ops = ops_module
     mat_name = getattr(material, "name", None) or str(

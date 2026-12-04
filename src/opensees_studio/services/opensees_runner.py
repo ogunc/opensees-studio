@@ -129,6 +129,7 @@ from opensees_studio.services.opensees_io import (
     place_files,
     staging_dir,
 )
+from opensees_studio.services.ops_guard import GuardedOps
 from opensees_studio.services.results import (
     InfluenceLineResults,
     ModalResults,
@@ -214,7 +215,8 @@ class OpenSeesRunner:
         if ops_module is None:
             import openseespy.opensees as _default_ops  # local import for testability
 
-            ops_module = _default_ops
+            # A command OpenSees refuses stops the run, naming it (services.ops_guard).
+            ops_module = GuardedOps(_default_ops)
         # The solver module is duck-typed at runtime (and a mock in the tests):
         # `Any` is the honest type, and `None` never survives this line.
         self._ops: Any = ops_module
