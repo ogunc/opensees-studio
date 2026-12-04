@@ -5,6 +5,10 @@ whatever body the release action defaulted to, which was nothing — 0.0.4
 shipped with an empty page while its notes sat in `CHANGELOG.md`. Taking them
 from the changelog keeps the two in step, and a tag whose section is missing
 fails the step instead of publishing a blank release.
+
+The release workflow also takes the one-line summary of the annotated tag's
+message from here (``--summary``): the section's first paragraph, without its
+Markdown, so the tag and the release page say the same thing.
 """
 
 from __future__ import annotations
@@ -36,13 +40,52 @@ def release_notes(tag: str, *, changelog: Path = CHANGELOG) -> str:
     return match.group(1).strip() + "\n"
 
 
+SUMMARY_LIMIT = 200
+"""Longest summary line, in characters; a longer first paragraph is cut at a word."""
+
+
+def summary_line(tag: str, *, changelog: Path = CHANGELOG) -> str:
+    """Return one plain-text line that sums up the release of ``tag``.
+
+    It is the first paragraph of the version's section (a heading is skipped, a
+    list item loses its bullet), with bold, code and link markup removed, on one
+    line, at most :data:`SUMMARY_LIMIT` characters. A trailing colon, which
+    introduces a list in the notes, becomes a full stop.
+
+    Raises:
+        LookupError: as :func:`release_notes`.
+    """
+    paragraph: list[str] = []
+    bullet = re.compile(r"^[-*+]\s+")
+    for line in release_notes(tag, changelog=changelog).splitlines():
+        text = line.strip()
+        if text.startswith("#"):
+            continue
+        if paragraph and (not text or bullet.match(text)):
+            break
+        if text:
+            paragraph.append(bullet.sub("", text))
+    plain = " ".join(paragraph)
+    plain = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", plain)
+    plain = re.sub(r"(\*\*|__|`)", "", plain)
+    plain = re.sub(r"\s+", " ", plain).strip()
+    if len(plain) > SUMMARY_LIMIT:
+        plain = plain[: SUMMARY_LIMIT - 3].rsplit(" ", 1)[0].rstrip(",;:") + "..."
+    elif plain.endswith(":"):
+        plain = plain[:-1] + "."
+    return plain
+
+
 def main(argv: list[str] | None = None) -> int:
     args = sys.argv[1:] if argv is None else argv
+    summary = args[:1] == ["--summary"]
+    if summary:
+        args = args[1:]
     if len(args) != 1:
-        print("usage: release_notes.py <tag>", file=sys.stderr)
+        print("usage: release_notes.py [--summary] <tag>", file=sys.stderr)
         return 2
     try:
-        sys.stdout.write(release_notes(args[0]))
+        sys.stdout.write(summary_line(args[0]) + "\n" if summary else release_notes(args[0]))
     except LookupError as exc:
         print(exc, file=sys.stderr)
         return 1
