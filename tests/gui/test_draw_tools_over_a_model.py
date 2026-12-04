@@ -52,14 +52,14 @@ def window(qtbot):  # type: ignore[no-untyped-def]
 
 def _click_on_member(window, dx: int = 0, dy: int = 0) -> None:  # type: ignore[no-untyped-def]
     canvas = window._canvas
-    screen = canvas._project_world_to_screen(MIDPOINT, canvas.renderer)
+    screen = canvas.to_logical_pixels(MIDPOINT)  # Qt's pixels, at any display scale
     assert screen is not None
-    x, y = float(screen[0][0]) + dx, canvas.height() - float(screen[0][1]) + dy
+    x, y = float(screen[0][0]) + dx, float(screen[0][1]) + dy
     QTest.mouseClick(
         canvas,
         Qt.MouseButton.LeftButton,
         Qt.KeyboardModifier.NoModifier,
-        QPoint(int(x), int(y)),
+        QPoint(round(x), round(y)),
     )
 
 
@@ -104,15 +104,15 @@ def test_a_node_on_the_member_is_still_reused(qtbot, window) -> None:  # type: i
     """The node at (0, 0, 0) is a target: clicking it must not create a duplicate."""
     canvas = window._canvas
     window.drawing.draw_frame()
-    screen = canvas._project_world_to_screen(np.array([[0.0, 0.0, 0.0]]), canvas.renderer)
+    screen = canvas.to_logical_pixels(np.array([[0.0, 0.0, 0.0]]))
     assert screen is not None
-    x, y = float(screen[0][0]), canvas.height() - float(screen[0][1])
+    x, y = float(screen[0][0]), float(screen[0][1])
 
     QTest.mouseClick(
         canvas,
         Qt.MouseButton.LeftButton,
         Qt.KeyboardModifier.NoModifier,
-        QPoint(int(x), int(y)),
+        QPoint(round(x), round(y)),
     )
 
     assert len(window._vm.project.nodes) == 2  # reused, not duplicated
