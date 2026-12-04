@@ -785,6 +785,7 @@ Status legend: ✅ done · 🟡 partial · ⬜ planned · ✂️ deferred / out-
 - ⬜ The Influence Line case form writes the axles with six significant digits (`load:g@offset:g`) into a text field that is read back on OK, so an axle load like 123.456789 is saved as 123.457 (slice 17).
 - ⬜ The performance monitor keeps three decimals of each time (`MetricSnapshot.as_dict`), so its table cannot copy more than that (slice 17).
 - ✅ Release 0.0.85 (2026-12-04, tag from the local Windows session): the fork sync 0.0.83 to 0.0.85, pull requests 54 to 56 and the fixes since 0.0.84.
+- ✅ Release 0.0.86 (2026-12-04, patch, tag from the local Windows session): pull request 58, which fixes the six editable tables that saved rounded values and the NormDispAndUnbalance and NormDispOrUnbalance tests that were sent without the print flag since 0.0.13.
 
 ## Maintenance / debt
 - ⬜ Canonical float serialization in `.osmodel` (platform last-digit noise
