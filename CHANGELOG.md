@@ -9,6 +9,10 @@ refused instead of silently downgraded).
 
 ## [Unreleased]
 
+## [0.0.88] - 2026-12-04
+
+**Action needed: run some analyses again, import some files again and export some scripts again.** An Imposed Support Motion case whose constraint handler was Plain (the default) did not move the support at all in versions before this one; run those analyses again. A model imported from a SAP2000 `.s2k` file whose frames are turned by an angle other than a quarter turn (purlins and girts on a sloping roof) had those frames turned to the nearest quarter turn, with the strong axis on the wrong side; import the file again. A model imported from an IFC file written by this application gave its weightless trusses the weight of their material, which a pattern with self weight then loaded; import the file again. An OpenSeesPy script exported for a time history with a preload, mode-1 Rayleigh damping or removed patterns, for a pushover or time history that needed a retried step, or for a static case with P-Delta or a stiffness factor did not run the analysis the application runs; export it again. A time history run before this version has no support reactions; run it again to see them.
+
 ### Fixed
 
 - **An HHT alpha outside 2/3 to 1 is refused.** HHT is defined only for alpha from 2/3 to 1 (1 is Newmark average acceleration). The case form does not accept another value, a file that holds one says so when it opens, and such a case stops at Run with that message; set alpha in Analyze → Cases. A case saved with the earlier default 0.5 is one of them.
