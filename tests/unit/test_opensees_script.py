@@ -166,3 +166,35 @@ def test_a_p_delta_case_exports_the_model_it_runs() -> None:
     assert "ops.geomTransf('Linear'" not in source
     assert "160000000000.0" in source  # 0.8 * E
     assert "200000000000.0" not in source
+
+
+def test_a_transient_case_runs_its_preload_its_damping_eigen_and_its_removals() -> None:
+    """The script of a transient case left out its preload, the eigen call its
+    mode-1 Rayleigh damping takes its coefficient from, and the patterns it removes:
+    a free vibration after a static push (``beam_quad_2d``) moved nothing."""
+    project = _cantilever()
+    preload = project.analyses[0]
+    case = TransientCase(
+        id=2,
+        name="Free",
+        dt=0.01,
+        n_steps=3,
+        preload_case_ids=[1],
+        remove_patterns=[1],
+        rayleigh_mode1_damping=0.02,
+    )
+    project = project.model_copy(update={"analyses": [preload, case]})
+
+    lines = export_script(project, case).splitlines()
+    block = lines[lines.index("# Setup and step protocol as the application runs them.") :]
+
+    preload_steps = [k for k, line in enumerate(block) if line == "ops.analyze(1)"]
+    assert len(preload_steps) == preload.n_steps
+    eigen = block.index("_eigenvalues = ops.eigen('-fullGenLapack', 1)")
+    assert "ops.loadConst('-time', 0.0)" in block[preload_steps[-1] : eigen]
+    assert block[eigen + 1] == "_beta_k = 2.0 * 0.02 / math.sqrt(float(_eigenvalues[0]))"
+    assert block.index("ops.remove('loadPattern', 1)") > eigen
+    assert block.index("ops.rayleigh(0.0, 0.0, 0.0, _beta_k)") > block.index(
+        "ops.analysis('Transient')"
+    )
+    assert "import math" in lines
