@@ -9,6 +9,13 @@ refused instead of silently downgraded).
 
 ## [Unreleased]
 
+## [0.0.86] - 2026-12-04
+
+**Action needed.** This release fixes two defects that change results:
+
+- Models saved with 0.0.85 after editing values in the footings' column sizes, the built-up shapes' plates, the pile soil layers, the influence line's axles, the stage durations or the joint pattern values may hold those values rounded (three decimals or six significant digits). Open those tables and check the values.
+- Analyses that used the NormDispAndUnbalance or NormDispOrUnbalance convergence test in any version from 0.0.13 to 0.0.85 did not use that test: OpenSees refused it and checked convergence with its default test instead (NormUnbalance, tolerance 1e-6, 25 iterations), whatever tolerance and iterations the case set. Run those analyses again.
+
 ### Changed
 
 - **The mouse wheel zooms towards the pointer**, as in SAP2000 and ETABS: the joint, member or working-plane point under the pointer stays where it is, in perspective and parallel projection, in every view and at every display scale. It zoomed towards the centre of the view. Zoom In, Zoom Out, Zoom Window and Zoom Extents are unchanged.

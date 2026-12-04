@@ -790,6 +790,7 @@ Status legend: ✅ done · 🟡 partial · ⬜ planned · ✂️ deferred / out-
 - ⬜ The runner's fallbacks send `algorithm NewtonLineSearch 0.8`, `algorithm Broyden 8` and `system BandGen`; they are created (the guard would stop them otherwise) but not shown to act by a test (slice 19).
 - ⬜ A transient case saved with HHT and alpha 0.5 (the earlier default) now runs with it, which is outside HHT's range (2/3 to 1); the form does not limit alpha (slice 19).
 - ✅ Release 0.0.85 (2026-12-04, tag from the local Windows session): the fork sync 0.0.83 to 0.0.85, pull requests 54 to 56 and the fixes since 0.0.84.
+- ✅ Release 0.0.86 (2026-12-04, patch, tag from the local Windows session): pull request 58, which fixes the six editable tables that saved rounded values and the NormDispAndUnbalance and NormDispOrUnbalance tests that were sent without the print flag since 0.0.13.
 
 ## Maintenance / debt
 - ⬜ Canonical float serialization in `.osmodel` (platform last-digit noise
