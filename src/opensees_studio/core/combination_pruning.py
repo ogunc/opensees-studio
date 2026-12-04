@@ -27,6 +27,8 @@ The rules are deliberately narrow, so the result never changes:
   out and twins replaced, it is the same type with the same terms. Again only a
   combination that lost or replaced a term can be a twin, so the same factors
   under two limit states (ULS ``G`` and SLS quasi-permanent ``G``) both stay.
+- An envelope's zero counts: an empty case an envelope reads, directly or
+  through an empty combination, is computed, because ``max(D, 0)`` is not ``D``.
 - A combination is never compared with another after a change of sign or
   scale: ``+E`` and ``-E``, the ``+e`` and ``-e`` torsion cases and a combination
   that only looks dominated by another are all kept, because a design check is
@@ -267,16 +269,53 @@ def _prune_combinations(project: Project, pruning: Pruning) -> None:
                 seen[key] = combo.id
 
 
+def _cases_under(project: Project, source: str, ref_id: int, seen: set[int]) -> set[int]:
+    """The case ids a term reads, through nested combinations."""
+    if source == "case":
+        return {ref_id}
+    combo = next((c for c in project.combinations if c.id == ref_id), None)
+    if combo is None or ref_id in seen:
+        return set()
+    seen.add(ref_id)
+    found: set[int] = set()
+    for term in combo.terms:
+        found |= _cases_under(project, term.source, term.ref_id, seen)
+    return found
+
+
+def _envelope_zeros(project: Project, pruning: Pruning) -> set[int]:
+    """The empty cases an envelope reads as a zero bound.
+
+    An envelope of ``D`` and an empty case is ``max(D, 0)`` and ``min(D, 0)``:
+    leaving the empty term out would change it, so its cases are computed.
+    """
+    needed: set[int] = set()
+    for combo in project.combinations:
+        if combo.combination_type != "Envelope" or combo.id in pruning.skipped_combinations:
+            continue
+        for term in combo.terms:
+            empty = pruning.empty_cases if term.source == "case" else pruning.empty_combinations
+            if term.ref_id in empty and term.factor != 0.0:
+                needed |= _cases_under(project, term.source, term.ref_id, set())
+    return needed & pruning.empty_cases
+
+
 def prune(project: Project, keep_cases: Iterable[int] = ()) -> Pruning:
     """The empty cases and combinations of ``project`` and the ones equal to another.
 
     A case in ``keep_cases`` (one that has results already) is never left out:
-    its own results are read.
+    its own results are read. Nor is an empty case an envelope reads, directly or
+    through an empty combination: its zero is one of the envelope's bounds.
     """
-    pruning = Pruning()
-    _prune_cases(project, pruning, frozenset(keep_cases))
-    _prune_combinations(project, pruning)
-    return pruning
+    keep = frozenset(keep_cases)
+    while True:
+        pruning = Pruning()
+        _prune_cases(project, pruning, keep)
+        _prune_combinations(project, pruning)
+        zeros = _envelope_zeros(project, pruning) - keep
+        if not zeros:
+            return pruning
+        keep |= zeros
 
 
 def effective_project(project: Project, pruning: Pruning | None = None) -> Project:

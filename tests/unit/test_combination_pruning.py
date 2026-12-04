@@ -219,3 +219,35 @@ def test_en1990_wind_row_with_no_wind_equals_the_row_without_it() -> None:
     twin = pruning.combination_twins[by_name["SLS char G+Q+0.6W"]]
     assert project.combination(twin).name == "SLS char G+Q"
     assert by_name["SLS char G+Q"] not in pruning.skipped_combinations
+
+
+def test_an_envelope_keeps_the_zero_of_an_empty_case() -> None:
+    """``Envelope(D, W)`` with no wind is ``max(D, 0)``, ``min(D, 0)``: W is computed."""
+    project = _project()
+    wind_only = LoadCombination(id=1, name="W", terms=[CombinationTerm(source="case", ref_id=WIND)])
+    direct = LoadCombination(
+        id=2,
+        name="env direct",
+        combination_type="Envelope",
+        terms=[
+            CombinationTerm(source="case", ref_id=DEAD),
+            CombinationTerm(source="case", ref_id=EQ),
+        ],
+    )
+    nested = LoadCombination(
+        id=3,
+        name="env nested",
+        combination_type="Envelope",
+        terms=[
+            CombinationTerm(source="case", ref_id=DEAD),
+            CombinationTerm(source="combination", ref_id=1),
+        ],
+    )
+    pruning = prune(project.model_copy(update={"combinations": [wind_only, direct, nested]}))
+    assert pruning.empty_cases == set()
+    assert not pruning.skipped_combinations
+    # Without an envelope reading them, the same empty cases are still left out.
+    linear = LoadCombination(
+        id=4, name="D+W", terms=[CombinationTerm(source="case", ref_id=DEAD), *wind_only.terms]
+    )
+    assert prune(project.model_copy(update={"combinations": [linear]})).empty_cases == {WIND, EQ}
