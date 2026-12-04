@@ -256,3 +256,30 @@ def test_the_convergence_norm_follows_the_test(qtbot, form_class) -> None:  # ty
     form._test.setCurrentText("NormDispIncr")
     norm.setCurrentIndex(norm.findData(1))
     assert form.read().test_norm == 1
+
+
+@pytest.mark.gui
+def test_transient_case_form_refuses_hht_alpha_outside_its_range(qtbot) -> None:  # type: ignore[no-untyped-def]
+    """The α row shows its range; a stored 0.5 (the old default) shows as stored and is refused."""
+    form = TransientCaseForm(_patterns(), [])
+    qtbot.addWidget(form)
+    form.populate(
+        TransientCase(
+            id=5,
+            name="Shake",
+            pattern_ids=[2],
+            dt=0.01,
+            n_steps=10,
+            integrator="HHT",
+            integrator_params=(0.5, 0.25),
+        )
+    )
+    assert "2/3 to 1" in form._layout.labelForField(form._gamma).text()
+    assert form._gamma.value() == 0.5  # not clamped into the range behind the user's back
+    with pytest.raises(ValueError, match=r"'Shake': HHT α = 0\.5 is outside its range"):
+        form.read()
+
+    form._gamma.setValue(2.0 / 3.0)
+    assert form.read().integrator_params[0] == pytest.approx(2.0 / 3.0)
+    form._gamma.setValue(1.0)
+    assert form.read().integrator_params[0] == 1.0

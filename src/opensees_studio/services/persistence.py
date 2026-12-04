@@ -47,7 +47,8 @@ from typing import Any
 
 import numpy as np
 
-from opensees_studio.core import PathTimeSeries, Project
+from opensees_studio.core import PathTimeSeries, Project, TransientCase
+from opensees_studio.core.analysis import transient_case_problem
 from opensees_studio.core.ground_motion import (
     content_hash_of_bytes,
     content_hash_of_file,
@@ -635,4 +636,12 @@ def load_project(path: str | Path, on_notice: Notice | None = None) -> Project:
             on_notice(str(w.message))
         else:
             warnings.warn(w.message, w.category, stacklevel=2)
+    # A case that loads but cannot run as stored (an HHT α out of its range) is
+    # named now, not only when Run stops on it.
+    for case in project.analyses:
+        problem = transient_case_problem(case) if isinstance(case, TransientCase) else None
+        if problem is not None and on_notice is not None:
+            on_notice(problem)
+        elif problem is not None:
+            warnings.warn(problem, UserWarning, stacklevel=2)
     return project

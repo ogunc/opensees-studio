@@ -53,6 +53,7 @@ from opensees_studio.core.analysis import (
     TRANSIENT_INTEGRATORS,
     TRANSIENT_PARAMS,
     Axle,
+    transient_case_problem,
 )
 from opensees_studio.core.modal import (
     SOLVER_ARPACK,
@@ -588,6 +589,13 @@ class TransientCaseForm(CaseFormBase):
         self._modal_damping_modes.setValue(c.modal_damping_modes)
 
     def _read_specific(self, cid: int) -> TransientCase:
+        case = self._read_case(cid)
+        problem = transient_case_problem(case)
+        if problem is not None:
+            raise ValueError(problem)
+        return case
+
+    def _read_case(self, cid: int) -> TransientCase:
         mode1_damping = self._mode1_damping.value()
         return TransientCase(
             id=cid,
