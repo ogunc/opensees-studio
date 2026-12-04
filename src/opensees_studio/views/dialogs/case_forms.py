@@ -811,7 +811,9 @@ class InfluenceLineCaseForm(CaseFormBase):
         self._stations.setValue(c.stations)
         self._direction.setCurrentText(c.direction)
         self._load.setValue(c.load)
-        self._axles.setText(", ".join(f"{a.load:g}@{a.offset:g}" for a in c.axles))
+        self._axles.setText(
+            ", ".join(f"{format_float(a.load)}@{format_float(a.offset)}" for a in c.axles)
+        )
 
     def _read_specific(self, cid: int) -> InfluenceLineCase:
         path = [int(x) for x in self._path.text().replace(",", " ").split() if x]
