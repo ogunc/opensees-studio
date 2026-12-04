@@ -168,13 +168,20 @@ def propose(
             continue
         change.current_ratio = ratio
         change.current_deflection = deflection(key, None)
-        if ratio <= limit and change.current_deflection <= 1.0 and not optimize_all:
+        passes = ratio <= limit and change.current_deflection <= 1.0
+        if passes and not optimize_all:
             continue
         lst = settings.auto_select_list(key.list_name)
         floor = max((floors.get(e, 0.0) for e in element_ids), default=0.0)
         shapes = [
             s for s in candidates(lst.shapes if lst else []) if shape_weight(s) >= floor - 1e-9
         ]
+        if passes and change.current_weight > 0.0:
+            # A group that passes is only offered a lighter shape, never a heavier one.
+            shapes = [s for s in shapes if shape_weight(s) < change.current_weight - 1e-9]
+            if not shapes:
+                change.notes.append(f"The list {key.list_name} has no lighter shape to try.")
+                continue
         if not shapes:
             change.notes.append(f"The list {key.list_name} has no shape to try.")
             continue
