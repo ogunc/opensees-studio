@@ -220,6 +220,36 @@ def test_exit_2_names_a_command_opensees_refuses(tmp_path: Path) -> None:
     assert load_manifest(out)["cases"] == []
 
 
+def test_exit_2_names_a_case_whose_hht_alpha_is_out_of_range(tmp_path: Path) -> None:
+    """α = 0.5, the default before 0.0.87, is named when the file opens and stops the run."""
+    path = _cantilever(tmp_path)
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    payload["nodes"][1]["mass"] = [1.0, 0.0, 1.0, 0.0, 0.01, 0.0]
+    payload["analyses"].append(
+        {
+            "type": "Transient",
+            "id": 2,
+            "name": "Shake",
+            "pattern_ids": [1],
+            "dt": 0.01,
+            "n_steps": 3,
+            "integrator": "HHT",
+            "integrator_params": [0.5, 0.25],
+        }
+    )
+    path.write_text(json.dumps(payload), encoding="utf-8")
+    out = tmp_path / "out"
+    proc = _run_cli("--project", str(path), "--cases", "2", "--out", str(out))
+    assert proc.returncode == 2, proc.stderr[-2000:]
+    lines = _lines(proc)
+    error = lines[-1]
+    assert error["type"] == "error"
+    assert "Transient case 'Shake': HHT α = 0.5 is outside its range, 2/3 to 1" in error["message"]
+    logged = [line["message"] for line in lines if line["type"] == "log"]
+    assert any("'Shake': HHT α = 0.5" in message for message in logged)  # on opening
+    assert load_manifest(out)["cases"] == []
+
+
 def test_hard_exit_hook_leaves_exit_code_255(tmp_path: Path) -> None:
     out = tmp_path / "out"
     proc = _run_cli(

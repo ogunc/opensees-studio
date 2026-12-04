@@ -93,6 +93,43 @@ def test_transient_integrators_run(integrator: str, tmp_path: Path) -> None:
     assert results.n_steps == 20
 
 
+def _central_difference(algorithm: str, integrator: str = "CentralDifference") -> TransientCase:
+    return TransientCase(
+        id=1,
+        name="explicit",
+        pattern_ids=[1],
+        dt=2e-4,  # under T/π of the tip rotation (T ≈ 3.8 ms): the explicit step is stable
+        n_steps=1000,
+        integrator=integrator,
+        algorithm=algorithm,
+        tolerance=1e-10,
+    )
+
+
+def test_central_difference_with_linear_runs_every_step(tmp_path: Path) -> None:
+    """The working combination: every step runs, and the sway follows Newmark's."""
+
+    def peak(integrator: str, algorithm: str, out: Path) -> tuple[int, float]:
+        case = _central_difference(algorithm, integrator)
+        results = OpenSeesRunner(_cantilever(case)).run(case, results_dir=out)
+        sway = [float(row[0]) for row in results.node_disp_history(2)]
+        return results.n_steps, max(abs(u) for u in sway)
+
+    steps, explicit = peak("CentralDifference", "Linear", tmp_path / "cd")
+    assert steps == 1000
+    _, implicit = peak("Newmark", "Newton", tmp_path / "newmark")
+    assert explicit == pytest.approx(implicit, rel=1e-2)
+
+
+def test_central_difference_with_an_iterating_algorithm_stops_before_it_starts(
+    tmp_path: Path,
+) -> None:
+    """Without the refusal OpenSees ran the first step and stopped at the second."""
+    case = _central_difference("Newton")
+    with pytest.raises(ValueError, match="'explicit': CentralDifference is explicit"):
+        OpenSeesRunner(_cantilever(case)).run(case, results_dir=tmp_path)
+
+
 def test_test_args() -> None:
     assert convergence_test_args("FixedNumIter", 1e-6, 7) == (7,)
     assert convergence_test_args("NormDispOrUnbalance", 1e-6, 7) == (1e-6, 1e-6, 7, 0)

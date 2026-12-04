@@ -9,6 +9,14 @@ refused instead of silently downgraded).
 
 ## [Unreleased]
 
+### Fixed
+
+- **An HHT alpha outside 2/3 to 1 is refused.** HHT is defined only for alpha from 2/3 to 1 (1 is Newmark average acceleration). The case form does not accept another value, a file that holds one says so when it opens, and such a case stops at Run with that message; set alpha in Analyze → Cases. A case saved with the earlier default 0.5 is one of them.
+- **CentralDifference runs with Linear.** CentralDifference is explicit: with an iterating algorithm (Newton and the rest) OpenSees stopped after the first step. The case form switches the algorithm to Linear when CentralDifference is chosen, and a file whose CentralDifference case names another algorithm stops at Run with that message.
+- **An imposed support motion moves the support with every constraint handler.** With the Plain handler OpenSees ignored the imposed displacement and the support stayed still; such a case now runs with Transformation, as a case with imposed joint displacements already did. **Results changed** for an Imposed Support Motion case whose handler is Plain (the default); no example has one.
+- **A zero-length link takes the global axes.** A link between two joints at one point with no orientation had no local axes and gave NaN; it now takes the global axes, as the Link dialog says. Such links never gave a result, so no result changes.
+- **A 2D link's orientation is sent in OpenSees' plane.** A 2D model lives in the global X-Z plane, but the orientation was sent as typed, so the dialog's own proposal for coincident joints (x along Z) ended the analysis process. The local x axis is now mapped to OpenSees' plane, as every other 2D vector is.
+
 ## [0.0.87] - 2026-12-04
 
 **Action needed: recheck four kinds of analysis case; versions 0.0.1 to 0.0.86 did not run them as the case showed.** A transient case set to HHT ran as plain Newmark average acceleration, whatever its alpha. A static case set to DisplacementControl or ArcLength ran as LoadControl; those options are removed, such a model stops at Run, and the case is rebuilt as a Pushover case or with LoadControl. A model whose case uses the Penalty constraint handler, which ran with OpenSees' default handler, stops at Run; choose Lagrange or Transformation. In a case with two or more preload cases that name different constraint handlers, the preload cases after the first did not use their own handler.

@@ -21,6 +21,7 @@ from typing import Literal
 from pydantic import Field, PositiveFloat, PositiveInt, model_validator
 
 from opensees_studio.core._base import Entity
+from opensees_studio.core.plane import to_solver_vector3
 
 
 class TwoNodeLinkElement(Entity):
@@ -34,7 +35,10 @@ class TwoNodeLinkElement(Entity):
     )
     orient: tuple[float, float, float, float, float, float] | None = Field(
         default=None,
-        description="Local x and y vectors (x1 x2 x3 y1 y2 y3); None = OpenSees' default axes.",
+        description=(
+            "Local x and y vectors in global axes (x1 x2 x3 y1 y2 y3); None = OpenSees' "
+            "default axes, or the global axes for coincident joints. A 2D model takes x only."
+        ),
     )
     do_rayleigh: bool = Field(default=False, description="Emit -doRayleigh.")
     mass: float = Field(default=0.0, ge=0.0, description="Lumped element mass (-mass).")
@@ -50,7 +54,10 @@ class TwoNodeLinkElement(Entity):
     def opensees_args(self, ndm: int) -> list[object]:
         args: list[object] = ["-mat", *self.material_ids, "-dir", *self.dirs]
         if self.orient is not None:
-            args += ["-orient", *(self.orient if ndm == 3 else self.orient[:3])]
+            # 2D: the local x alone, in OpenSees' plane (global X, Z); sent as typed,
+            # global (0, 0, 1) was out of that plane and OpenSees ended the process.
+            x_axis = to_solver_vector3(self.orient[:3], 2)
+            args += ["-orient", *(self.orient if ndm == 3 else x_axis)]
         if self.do_rayleigh:
             args.append("-doRayleigh")
         if self.mass:

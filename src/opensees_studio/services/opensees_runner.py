@@ -542,13 +542,13 @@ class OpenSeesRunner:
         return str(case.constraints)
 
     def _imposes_displacement(self, case: Any) -> bool:
-        """Whether ``case`` (or a preload it runs) has a pattern with imposed displacements."""
+        """Whether ``case`` (or a preload) imposes displacements or a support motion (sp)."""
         ids = set(getattr(case, "pattern_ids", []) or [])
         for preload_id in getattr(case, "preload_case_ids", []) or []:
             preload = next((c for c in self.project.analyses if c.id == preload_id), None)
             ids.update(getattr(preload, "pattern_ids", []) or [])
         return any(
-            getattr(p, "imposed_displacements", None)
+            getattr(p, "imposed_displacements", None) or isinstance(p, ImposedSupportMotionPattern)
             for p in self.project.load_patterns
             if p.id in ids
         )

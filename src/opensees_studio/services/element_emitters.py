@@ -323,9 +323,28 @@ def _bearing(el: Any, ctx: ElementContext) -> None:
     ctx.ops.element(*bearing_args(el, ctx.project))
 
 
+def link_args(el: TwoNodeLinkElement, project: Project) -> list[object]:
+    """The ``twoNodeLink`` arguments after the nodes, with the global axes for a zero-length link.
+
+    OpenSees takes a link whose nodes coincide and that has no ``-orient``, but its axes
+    are then undefined and every step fails (NaN). Such a link without an orientation
+    gets the global axes (x along X, y along Y; in a 2D model the x of OpenSees' plane,
+    global X), which is what a link along X has by default.
+    """
+    args = el.opensees_args(project.ndm)
+    if el.orient is not None:
+        return args
+    pi = np.asarray(project.node(el.nodes[0]).coords, dtype=float)
+    pj = np.asarray(project.node(el.nodes[1]).coords, dtype=float)
+    if float(np.linalg.norm(pj - pi)) > 1e-12:
+        return args
+    axes: list[object] = [1.0, 0.0, 0.0] if project.ndm == 2 else [1.0, 0.0, 0.0, 0.0, 1.0, 0.0]
+    return [*args, "-orient", *axes]
+
+
 @element_emitter(TwoNodeLinkElement)
 def _two_node_link(el: TwoNodeLinkElement, ctx: ElementContext) -> None:
-    ctx.ops.element("twoNodeLink", el.id, *el.nodes, *el.opensees_args(ctx.ndm))
+    ctx.ops.element("twoNodeLink", el.id, *el.nodes, *link_args(el, ctx.project))
 
 
 @element_emitter(TripleFrictionPendulumElement)
@@ -420,4 +439,5 @@ __all__ = [
     "bearing_orient",
     "element_emitter",
     "emit_element",
+    "link_args",
 ]

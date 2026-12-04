@@ -46,6 +46,7 @@ from opensees_studio.core import (
 from opensees_studio.core.analysis import (
     ALGORITHMS,
     CONSTRAINT_HANDLERS,
+    EXPLICIT_INTEGRATORS,
     NORM_TESTS,
     STATIC_INTEGRATORS,
     TEST_NORMS,
@@ -53,6 +54,7 @@ from opensees_studio.core.analysis import (
     TRANSIENT_INTEGRATORS,
     TRANSIENT_PARAMS,
     Axle,
+    transient_case_problem,
 )
 from opensees_studio.core.modal import (
     SOLVER_ARPACK,
@@ -559,6 +561,8 @@ class TransientCaseForm(CaseFormBase):
                 (self._gamma, self._beta), TRANSIENT_PARAMS.get(integrator, ()), strict=False
             ):
                 field.setValue(default)
+            if integrator in EXPLICIT_INTEGRATORS:  # the one algorithm it runs with
+                self._algorithm.setCurrentText("Linear")
 
     def _populate_specific(self, c: TransientCase) -> None:
         _select_pattern_ids(self._patterns_picker, c.pattern_ids)
@@ -588,6 +592,13 @@ class TransientCaseForm(CaseFormBase):
         self._modal_damping_modes.setValue(c.modal_damping_modes)
 
     def _read_specific(self, cid: int) -> TransientCase:
+        case = self._read_case(cid)
+        problem = transient_case_problem(case)
+        if problem is not None:
+            raise ValueError(problem)
+        return case
+
+    def _read_case(self, cid: int) -> TransientCase:
         mode1_damping = self._mode1_damping.value()
         return TransientCase(
             id=cid,

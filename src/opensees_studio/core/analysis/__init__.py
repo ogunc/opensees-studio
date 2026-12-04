@@ -24,6 +24,7 @@ from pydantic import (
 
 from opensees_studio.core._base import Entity, omit_when_default
 from opensees_studio.core.modal import KNOWN_SOLVERS, OFFERED_SOLVERS, SOLVER_AUTO
+from opensees_studio.core.number_format import format_number
 
 Numberer = Literal["Plain", "RCM", "AMD"]
 """DOF numberers offered: each gives its own equation numbering in OpenSeesPy 3.8.0, and an
@@ -138,12 +139,60 @@ TRANSIENT_INTEGRATORS: tuple[str, ...] = (
 
 TRANSIENT_PARAMS: dict[str, tuple[tuple[str, float], ...]] = {
     "Newmark": (("γ", 0.5), ("β", 0.25)),
-    "HHT": (("α", 1.0), ("γ (unused)", 0.25)),
+    "HHT": (("α (2/3 to 1)", 1.0), ("γ (unused)", 0.25)),
     "GeneralizedAlpha": (("αM", 1.0), ("αF", 0.8)),
     "CentralDifference": (),
     "TRBDF2": (),
 }
 """The ``integrator_params`` each transient integrator reads, with defaults (labels for the form)."""
+
+HHT_ALPHA_RANGE: tuple[float, float] = (2.0 / 3.0, 1.0)
+"""The α an HHT case may hold, both ends included: 1 is Newmark's average acceleration.
+
+OpenSees takes any α without a word, but HHT is unconditionally stable and second-order
+accurate only from 2/3 to 1. Builds before 0.0.87 defaulted to 0.5, which never reached
+OpenSees (``HHT α γ`` was refused and the case ran as Newmark), so a file may still hold it.
+"""
+
+
+EXPLICIT_INTEGRATORS: frozenset[str] = frozenset({"CentralDifference"})
+"""Transient integrators that take the Linear algorithm only.
+
+CentralDifference solves each step once: OpenSees refuses a second ``update`` in a step
+("CentralDifference integration scheme requires a LINEAR solution algorithm"). An
+iterating algorithm passes the first step, where the displacement is still zero, and
+fails the second.
+"""
+
+
+def _case_label(case: TransientCase) -> str:
+    return f"'{case.name}'" if case.name else f"#{case.id}"
+
+
+def transient_case_problem(case: TransientCase) -> str | None:
+    """Why ``case`` cannot run as it is stored, or ``None`` when it can.
+
+    The case editor refuses such a case, opening a file names each one, and the runner
+    stops on it (:func:`transient_integrator_args`): OpenSees would run it without a
+    word, but not as the case says.
+    """
+    if case.integrator == "HHT":
+        alpha = case.integrator_params[0]
+        low, high = HHT_ALPHA_RANGE
+        if not low <= alpha <= high:
+            return (
+                f"Transient case {_case_label(case)}: HHT α = {format_number(alpha)} is "
+                "outside its range, 2/3 to 1 (1 is Newmark average acceleration). "
+                "Set α from 2/3 to 1 in Analyze → Cases."
+            )
+    if case.integrator in EXPLICIT_INTEGRATORS and case.algorithm != "Linear":
+        return (
+            f"Transient case {_case_label(case)}: {case.integrator} is explicit and takes "
+            f"the Linear algorithm only; with {case.algorithm} OpenSees stops after the "
+            "first step. Choose Linear, or an implicit integrator (Newmark, HHT) to "
+            f"iterate with {case.algorithm}."
+        )
+    return None
 
 
 def test_args(test: str, tolerance: float, max_iter: int, norm: int = 2) -> tuple[float | int, ...]:
@@ -170,7 +219,13 @@ def transient_integrator_args(case: TransientCase) -> tuple[float, ...]:
     Newmark takes γ, β (both ``integrator_params``); HHT takes α alone (OpenSeesPy
     3.8.0 refuses ``HHT α γ``: it wants α, or α γ β); GeneralizedAlpha takes αM, αF;
     CentralDifference and TRBDF2 take none.
+
+    Raises:
+        ValueError: naming the case, when :func:`transient_case_problem` finds one.
     """
+    problem = transient_case_problem(case)
+    if problem is not None:
+        raise ValueError(problem)
     if case.integrator in ("CentralDifference", "TRBDF2"):
         return ()
     if case.integrator == "HHT":
