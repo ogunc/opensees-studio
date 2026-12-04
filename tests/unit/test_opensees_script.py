@@ -149,3 +149,20 @@ def test_the_exported_script_is_pure_ascii() -> None:
     offenders = sorted({ch for ch in source if ord(ch) > 127})
     assert offenders == []
     assert source.isascii()
+
+
+# ─────────────────────── the analysis model ───────────────────────
+def test_a_p_delta_case_exports_the_model_it_runs() -> None:
+    """A static case with P-Delta and a stiffness factor runs on a copy of the model
+    (``OpenSeesRunner._run``); the script carried the project as drawn, with Linear
+    transformations and the full E."""
+    project = _cantilever()
+    case = project.analyses[0].model_copy(update={"p_delta": True, "stiffness_factor": 0.8})
+    project = project.model_copy(update={"analyses": [case]})
+
+    source = export_script(project, case)
+
+    assert "ops.geomTransf('PDelta'" in source
+    assert "ops.geomTransf('Linear'" not in source
+    assert "160000000000.0" in source  # 0.8 * E
+    assert "200000000000.0" not in source

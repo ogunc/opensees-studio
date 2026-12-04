@@ -120,37 +120,46 @@ def _return_value(name: str, args: tuple[Any, ...]) -> Any:
     return None
 
 
-def _analysis_block(project: Project, case: Any) -> list[str]:
-    """The recorded analysis commands for ``case``, transient included."""
+def _transient_block(runner: OpenSeesRunner, recorder: _CallRecorder, case: TransientCase) -> None:
+    """A transient case's patterns and setup, and its step loop written from the case."""
+    runner._emit_patterns_for_case(case.pattern_ids)
+    runner._setup_analysis(case)
+    # ``analyze(1)`` alone is ambiguous for a transient analysis: OpenSees rejects
+    # it with "insufficient args: analyze numIncr deltaT", so the step carries dt.
+    recorder.lines += [
+        f"for _step in range({case.n_steps}):",
+        f"    ops.analyze(1, {_literal(case.dt)})",
+    ]
+
+
+def _recorded(project: Project, case: Any | None) -> tuple[list[str], list[str]]:
+    """The model commands and the analysis commands of ``case``, from one dry run.
+
+    The model is what ``build()`` emits *in the run*: a static case with P-Delta
+    or a stiffness factor builds the analysis model (``OpenSeesRunner._run``
+    swaps it in), so the split is made where ``build`` returns, not by building
+    the project a second time.
+    """
     recorder = _CallRecorder()
     runner = OpenSeesRunner(project, ops_module=recorder)
+    if case is None:
+        runner.build(None)
+        return recorder.lines, []
+    marks: list[int] = []
+    build = runner.build
 
+    def _build(built_case: Any | None = None) -> None:
+        build(built_case)
+        marks.append(len(recorder.lines))
+
+    runner.build = _build  # type: ignore[method-assign]
     if isinstance(case, TransientCase):
-        # Cannot be dry-run (see the module docstring): record the setup and
-        # write the step loop from the case's own numbers.
-        runner._emit_patterns_for_case(case.pattern_ids)
-        runner._setup_analysis(case)
-        # ``analyze(1)`` alone is ambiguous for a transient analysis — OpenSees
-        # rejects it with "insufficient args: analyze numIncr deltaT" — so the
-        # step carries the case's dt, exactly as ``_run_transient_staged`` does.
-        return [
-            *recorder.lines,
-            f"for _step in range({case.n_steps}):",
-            f"    ops.analyze(1, {_literal(case.dt)})",
-        ]
-
-    # ``run`` builds the model first, so the analysis part is everything after
-    # the model's own line count (the build is deterministic).
-    model_lines = len(_record_model(project, case))
-    runner.run(case)
-    return recorder.lines[model_lines:]
-
-
-def _record_model(project: Project, case: Any | None = None) -> list[str]:
-    """The model commands, exactly what ``build()`` emits."""
-    recorder = _CallRecorder()
-    OpenSeesRunner(project, ops_module=recorder).build(case)
-    return recorder.lines
+        runner.build(case)
+        _transient_block(runner, recorder, case)
+    else:
+        runner.run(case)
+    model, block = recorder.lines[: marks[0]], recorder.lines[marks[0] :]
+    return model, block
 
 
 def case_label(case: Any) -> str:
@@ -176,11 +185,9 @@ def export_script(
     Returns:
         The script source, ending in a newline.
     """
-    model_lines = _record_model(project, case)
-    lines = list(model_lines)
+    lines, block = _recorded(project, case)
 
     if case is not None:
-        block = _analysis_block(project, case)
         lines += [
             "",
             # ASCII only: the script is downloaded, opened in whatever editor
