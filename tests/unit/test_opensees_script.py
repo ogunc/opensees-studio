@@ -198,3 +198,25 @@ def test_a_transient_case_runs_its_preload_its_damping_eigen_and_its_removals() 
         "ops.analysis('Transient')"
     )
     assert "import math" in lines
+
+
+def test_a_response_spectrum_script_writes_no_mode_solve_without_its_load() -> None:
+    """The dry run has no modes, so the static solve under each mode's load was
+    written with no load at all; the script stops at the eigen call it shares with
+    the application."""
+    from opensees_studio.core import ModalCase, ResponseSpectrum, ResponseSpectrumCase
+
+    project = _cantilever()
+    nodes = [project.nodes[0], project.nodes[1].model_copy(update={"mass": (1.0,) * 6})]
+    modal = ModalCase(id=2, name="Modes", n_modes=2)
+    case = ResponseSpectrumCase(id=3, name="RS", modal_case_id=2, spectrum_id=1, direction=1)
+    spectrum = ResponseSpectrum(id=1, name="S", periods=[0.1, 1.0], accelerations=[1.0, 1.0])
+    project = project.model_copy(
+        update={"nodes": nodes, "analyses": [modal, case], "spectra": [spectrum]}
+    )
+
+    lines = export_script(project, case).splitlines()
+    block = lines[lines.index("# Setup and step protocol as the application runs them.") :]
+
+    assert block[1] == "ops.eigen('-fullGenLapack', 2)"
+    assert not [line for line in block if line.startswith(("ops.analyze", "ops.load("))]

@@ -19,7 +19,10 @@ out: the script builds and runs the model, it does not harvest diagrams.
 Two parts cannot be dry-run and are written as source instead, in the runner's
 order: a transient's step loop (its run writes recorder files and reads them
 back) and the eigen call its mode-1 Rayleigh damping takes its stiffness
-coefficient from. ``tests/integration/test_script_parity.py`` runs the generated script and compares the numbers with
+coefficient from. A response spectrum case exports its eigen call; the
+spectrum, the modal combination and the static solve under each mode's load are
+computed by the application from the modes. ``tests/integration/
+test_script_parity.py`` runs the generated script and compares the numbers with
 the runner's.
 """
 
@@ -30,7 +33,7 @@ from typing import Any
 import numpy as np
 
 from opensees_studio.core import Project
-from opensees_studio.core.analysis import TransientCase
+from opensees_studio.core.analysis import ResponseSpectrumCase, TransientCase
 from opensees_studio.core.modal import SOLVER_AUTO, free_dof_count, resolve_modal_solver
 from opensees_studio.services.opensees_runner import OpenSeesRunner, _transient_eigen_modes
 
@@ -189,6 +192,17 @@ def _recorded(project: Project, case: Any | None) -> tuple[list[str], list[str]]
     if isinstance(case, TransientCase):
         runner.build(case)
         _transient_block(runner, recorder, case)
+    elif isinstance(case, ResponseSpectrumCase):
+        # The eigen call is the analysis; the spectrum, the combination and the
+        # static solve under each mode's load are computed by the application
+        # from its modes. A dry run has no modes, so those solves would carry no
+        # load: they are left out instead of written wrong.
+        runner.build(case)
+        runner._run_modal(next(c for c in project.analyses if c.id == case.modal_case_id))
+        recorder.lines += [
+            "# The spectrum, the modal combination and the static solve under each",
+            "# mode's equivalent load are computed by the application from these modes.",
+        ]
     else:
         runner.run(case)
     model, block = recorder.lines[: marks[0]], recorder.lines[marks[0] :]
