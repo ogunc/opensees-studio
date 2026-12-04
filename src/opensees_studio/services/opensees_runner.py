@@ -204,9 +204,9 @@ class OpenSeesRunner:
         """
         Args:
             project: The model to translate.
-            ops_module: ``openseespy.opensees`` by default; override with a
-                mock in tests to verify the emitted command sequence
-                without invoking the real solver.
+            ops_module: ``openseespy.opensees`` by default, behind ``services.ops_guard``
+                (a refused command stops the run); a mock in tests checks the emitted
+                command sequence without invoking the real solver.
             on_progress: Called as ``(completed_steps, total_steps)`` after
                 every converged step of a stepped analysis (static,
                 pushover, transient). The analysis CLI turns these into
@@ -215,7 +215,6 @@ class OpenSeesRunner:
         if ops_module is None:
             import openseespy.opensees as _default_ops  # local import for testability
 
-            # A command OpenSees refuses stops the run, naming it (services.ops_guard).
             ops_module = GuardedOps(_default_ops)
         # The solver module is duck-typed at runtime (and a mock in the tests):
         # `Any` is the honest type, and `None` never survives this line.
@@ -2101,17 +2100,13 @@ class OpenSeesRunner:
                 status = ops.analyze(1)
                 if status != 0:
                     raise RuntimeError(
-                        "Pushover preload step (constant patterns) failed "
-                        "to converge. Loosen test tolerance or check the "
-                        "axial magnitude.",
+                        "Pushover preload step (constant patterns) failed to converge. "
+                        "Loosen test tolerance or check the axial magnitude.",
                     )
                 ops.loadConst("-time", 0.0)
-                # OpenSees refuses a constraints handler once an analysis exists
-                # ("can't set handler after analysis is created"): start afresh.
-                ops.wipeAnalysis()
+                ops.wipeAnalysis()  # OpenSees refuses a new constraints handler otherwise
 
-        # Emit Linear reference patterns (after preload so they don't
-        # accumulate into the locked baseline).
+        # Linear reference patterns after the preload, outside its locked baseline.
         if linear_ids:
             self._emit_patterns_for_case(linear_ids)
 
