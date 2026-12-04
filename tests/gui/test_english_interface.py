@@ -74,6 +74,36 @@ def test_every_dialog_that_can_be_built_is_english(qtbot) -> None:
         QCoreApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
 
 
+def test_a_member_design_sheet_is_english(qtbot) -> None:
+    """The design sheet needs a solved case, so the probe cannot build it: built here."""
+    import re
+
+    from opensees_studio.services.calc_memory import member_sheet
+    from opensees_studio.services.opensees_runner import OpenSeesRunner
+    from opensees_studio.services.persistence import load_project
+    from opensees_studio.services.steel_design import steel_frame_check
+    from opensees_studio.views.dialogs.design_sheet import DesignSheetWindow
+
+    project = load_project(EXAMPLES / "steel_frame_design.osmodel")
+    results = {case.id: OpenSeesRunner(project).run(case) for case in project.analyses}
+    member = steel_frame_check(project, results).members[0]
+    pages: list[str] = []
+
+    def build(language: str) -> str:
+        pages.append(member_sheet(project, member, language="es" if language == "es" else "en"))
+        return pages[-1]
+
+    window = DesignSheetWindow(member.element_id, build, label="B1")
+    qtbot.addWidget(window)
+    try:
+        page = build("en")
+        text = re.sub(r"<[^>]+>", " ", page)
+        assert member.shape in text
+        assert not _report(visible_texts(window) | {text})
+    finally:
+        window.close()
+
+
 def test_the_reports_are_english() -> None:
     from opensees_studio.views.dialogs.report_options import load_options
 
