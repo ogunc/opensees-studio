@@ -226,3 +226,27 @@ def test_a_zero_length_link_without_orientation_takes_the_global_axes(ndm: int) 
     assert all(math.isfinite(v) for v in default)
     assert default == pytest.approx(tip((1.0, 0.0, 0.0, 0.0, 1.0, 0.0)), rel=1e-12)
     assert default[0] == pytest.approx(10.0 / 1e3, rel=1e-9)  # x along global X
+
+
+def test_a_2d_link_takes_its_orientation_in_global_axes() -> None:
+    """The Link dialog proposes x vertical (0 0 1) for coincident joints: in a 2D model that
+    is OpenSees' y, and sent as typed it was out of the plane and OpenSees ended the process
+    ("TwoNodeLink::setUp() - invalid orientation vectors")."""
+    link = TwoNodeLinkElement(
+        id=1, nodes=(1, 2), material_ids=(1, 2), dirs=(1, 2), orient=(0.0, 0.0, 1.0, 1.0, 0.0, 0.0)
+    )
+    assert link.opensees_args(2)[-4:] == ["-orient", 0.0, 1.0, -0.0]
+    project = _loaded(
+        [
+            Node(id=1, coords=(0.0, 0.0, 0.0), restraint=(True,) * 6),
+            Node(id=2, coords=(0.0, 0.0, 0.0), restraint=(False,) * 4 + (True, False)),
+        ],
+        [ElasticUniaxial(id=1, E=1e3), ElasticUniaxial(id=2, E=2e3)],
+        link,
+        (10.0, 0.0, -10.0, 0.0, 0.0, 0.0),
+        ndm=2,
+        ndf=3,
+    )
+    ux, uz = (float(v) for v in _run(project).node_disp[2][-1][:2])
+    assert uz == pytest.approx(-10.0 / 1e3, rel=1e-9)  # local x (axial) is vertical
+    assert ux == pytest.approx(10.0 / 2e3, rel=1e-9)  # local y along X
