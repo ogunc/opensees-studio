@@ -23,7 +23,6 @@ from PySide6.QtWidgets import (
     QScrollArea,
     QSpinBox,
     QTableWidget,
-    QTableWidgetItem,
     QVBoxLayout,
     QWidget,
 )
@@ -39,8 +38,9 @@ from opensees_studio.core import (
     Project,
 )
 from opensees_studio.core.load_queries import loads_on_element, loads_on_node
-from opensees_studio.core.number_format import format_number
+from opensees_studio.core.number_format import format_number, with_copy_text
 from opensees_studio.views.float_field import FloatField
+from opensees_studio.views.table_copy import enable_full_copy, table_item
 
 # Element types the Properties dock lets the user switch between.
 # "ElasticBeamColumn" needs a section; "Truss" / "CorotTruss" need a
@@ -365,11 +365,12 @@ class PropertyEditorDock(QScrollArea):
         """
         if self._project is None:
             return
+        project = self._project
         if kind == "nodes":
-            rows = loads_on_node(self._project, entity_id)
+            rows = with_copy_text(lambda: loads_on_node(project, entity_id))
             title = "Applied loads (node)"
         else:
-            rows = loads_on_element(self._project, entity_id)
+            rows = with_copy_text(lambda: loads_on_element(project, entity_id))
             title = "Applied loads (member)"
 
         group = QGroupBox(title)
@@ -388,9 +389,10 @@ class PropertyEditorDock(QScrollArea):
         for row in rows:
             r = table.rowCount()
             table.insertRow(r)
-            table.setItem(r, 0, QTableWidgetItem(row.pattern))
-            table.setItem(r, 1, QTableWidgetItem(row.kind))
-            table.setItem(r, 2, QTableWidgetItem(row.detail))
+            table.setItem(r, 0, table_item(row.pattern))
+            table.setItem(r, 1, table_item(row.kind))
+            table.setItem(r, 2, table_item(row.detail))
+        enable_full_copy(table)
         layout.addWidget(table)
         self._layout.addWidget(group)
 

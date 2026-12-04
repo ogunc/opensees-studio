@@ -45,7 +45,7 @@ from opensees_studio.core.masonry.simplified import (
     simplified_check,
 )
 from opensees_studio.core.masonry.simplified_report import build_simplified_report
-from opensees_studio.core.number_format import format_number
+from opensees_studio.core.number_format import fill, format_number
 from opensees_studio.core.seismic_codes import SEISMIC_CODES, ElfError, seismic_code
 from opensees_studio.core.units import labels_for
 from opensees_studio.views.float_field import FloatField, format_float, parse_float
@@ -412,7 +412,7 @@ class SimplifiedCheckDialog(FittedDialog):
                 [
                     _status_text(c.status),
                     c.clause,
-                    tr(c.template).format(**dict(c.values)),
+                    fill(tr(c.template), **dict(c.values)),
                 ]
                 for c in result.conditions
             ],

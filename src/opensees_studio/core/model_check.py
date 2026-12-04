@@ -69,6 +69,7 @@ from opensees_studio.core.geometry.elements import (
     ZeroLengthElement,
 )
 from opensees_studio.core.modal import dof_indices
+from opensees_studio.core.number_format import fill, shown_number
 from opensees_studio.core.project import Project
 from opensees_studio.core.support_springs import nodal_springs
 
@@ -549,8 +550,14 @@ def check_model(
                     Finding(
                         Severity.WARNING,
                         "separated_zero_length",
-                        f"{label} joins nodes {el.nodes[0]} and {el.nodes[1]}, {gap:g} apart; "
-                        "it is meant to join nodes at the same point.",
+                        fill(
+                            "{} joins nodes {} and {}, {} apart; "
+                            "it is meant to join nodes at the same point.",
+                            label,
+                            el.nodes[0],
+                            el.nodes[1],
+                            shown_number(gap),
+                        ),
                         node_ids=tuple(el.nodes),
                         element_ids=(el.id,),
                     )

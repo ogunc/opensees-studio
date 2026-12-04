@@ -7,7 +7,6 @@ from PySide6.QtWidgets import (
     QDialogButtonBox,
     QHeaderView,
     QTableWidget,
-    QTableWidgetItem,
     QTabWidget,
     QVBoxLayout,
     QWidget,
@@ -17,10 +16,15 @@ from opensees_studio.core.help import TOPIC_PROPERTY
 from opensees_studio.core.object_info import ObjectInfo
 from opensees_studio.views.i18n import tr
 from opensees_studio.views.screen_fit import FittedDialog
+from opensees_studio.views.table_copy import enable_full_copy, table_item
 
 
 class ObjectInfoDialog(FittedDialog):
-    """Read-only: what the model holds about the object that was right-clicked."""
+    """Read-only: what the model holds about the object that was right-clicked.
+
+    Built from :func:`~opensees_studio.core.number_format.with_copy_text` of the
+    info, Copy puts every digit of a value on the clipboard.
+    """
 
     def __init__(self, info: ObjectInfo, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -38,9 +42,10 @@ class ObjectInfoDialog(FittedDialog):
             header.setSectionResizeMode(0, QHeaderView.ResizeMode.ResizeToContents)
             header.setSectionResizeMode(1, QHeaderView.ResizeMode.Stretch)
             for row, (label, value) in enumerate(tab.rows):
-                table.setItem(row, 0, QTableWidgetItem(label))
-                table.setItem(row, 1, QTableWidgetItem(value))
+                table.setItem(row, 0, table_item(label))
+                table.setItem(row, 1, table_item(value))
             table.resizeRowsToContents()
+            enable_full_copy(table)
             self._tabs.addTab(table, tab.title)
 
         buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Close, parent=self)

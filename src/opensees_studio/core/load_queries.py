@@ -108,7 +108,7 @@ def loads_on_element(project: Any, element_id: int) -> list[LoadRow]:
                     pattern=name,
                     kind="point",
                     detail=(
-                        f"P {_fmt(point.px)}, {_fmt(point.py)}, {_fmt(point.pz)} at x/L {point.x:g}"
+                        f"P {_fmt(point.px)}, {_fmt(point.py)}, {_fmt(point.pz)} at x/L {_fmt(point.x)}"
                     ),
                     components=(point.px, point.py, point.pz),
                 )
@@ -122,7 +122,7 @@ def loads_on_element(project: Any, element_id: int) -> list[LoadRow]:
                     pattern=name,
                     kind="trapezoidal",
                     detail=(
-                        f"x {line.x_start:g}-{line.x_end:g}: "
+                        f"x {_fmt(line.x_start)}-{_fmt(line.x_end)}: "
                         f"wy {_fmt(line.wy_start)}→{_fmt(line.wy_end)}, "
                         f"wz {_fmt(line.wz_start)}→{_fmt(line.wz_end)}"
                     ),
