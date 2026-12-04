@@ -463,12 +463,27 @@ class _Orientation:
     """The triads agree up to that swap and signs; False for any other turn."""
 
 
-def _orientation(ndm: int, p_i: np.ndarray, p_j: np.ndarray, angle: float) -> _Orientation:
-    ours = frame_local_axes(ndm, p_i.tolist(), p_j.tolist())
+def _orientation(
+    ndm: int, p_i: np.ndarray, p_j: np.ndarray, angle: float, turn: float = 0.0
+) -> _Orientation:
+    """Where SAP2000's 2 lands for a member whose own local-axis angle is ``turn``."""
+    ours = frame_local_axes(ndm, p_i.tolist(), p_j.tolist(), turn)
     assert ours is not None  # zero-length members are refused before
     _, e2, _ = sap_local_axes(p_i, p_j, angle)
     on_y, on_z = abs(float(np.dot(e2, ours[1]))), abs(float(np.dot(e2, ours[2])))
     return _Orientation(two_on_y=on_y > on_z, exact=max(on_y, on_z) >= _ALIGNED)
+
+
+def reader_angle(p_i: np.ndarray, p_j: np.ndarray, angle: float) -> float:
+    """The local-axis angle of a 3D member that puts OpenSees' z on SAP2000's 2 turned by
+    ``angle``: the inverse of :func:`writer_angle`, so a frame turned by any angle reads
+    back turned, not at the nearest quarter turn."""
+    base = writer_angle(3, p_i, p_j, 0.0)
+    step = writer_angle(3, p_i, p_j, 10.0) - base
+    sense = 1.0 if math.isclose(math.remainder(step, 360.0), 10.0, abs_tol=1e-6) else -1.0
+    turn = math.remainder(sense * (angle - base), 360.0)
+    rounded = round(turn, 9)
+    return 0.0 if rounded in (0.0, -0.0) else rounded
 
 
 def writer_angle(
@@ -683,6 +698,8 @@ class _Translator:
         self.frames: dict[str, ElasticBeamColumn] = {}
         self.frame_ends: dict[str, tuple[str, str]] = {}
         self.angles: dict[str, float] = {}
+        #: Each frame's own local-axis angle (non-zero only for an oblique 3D frame).
+        self.turns: dict[str, float] = {}
         #: Per frame: the thermal expansion coefficient of its material and any added mass.
         self._frame_alpha: dict[str, float] = {}
         self._added_mass: dict[str, float] = {}
@@ -1355,7 +1372,14 @@ class _Translator:
             material = self._material(mat_name, where)
             self._frame_alpha[name] = material.alpha
             angle = self.angles.get(name, 0.0)
+            turn = 0.0
             orientation = _orientation(self.ndm, p_i, p_j, angle)
+            if self.ndm == 3 and not orientation.exact:
+                # Turned by an angle other than a quarter turn: the member takes that
+                # angle, so its section's axes land on SAP2000's 2 and 3 exactly.
+                turn = reader_angle(p_i, p_j, angle)
+                orientation = _orientation(self.ndm, p_i, p_j, angle, turn)
+                self.turns[name] = turn
             # A 2D file may carry 0 in the axis it does not bend about; the one it does
             # must not be 0, or the member has no stiffness the model can use.
             in_plane = values["I33"] if orientation.two_on_y else values["I22"]
@@ -1403,6 +1427,7 @@ class _Translator:
                 rho=mass + added,
                 releases=releases,
                 modifiers=modifiers,
+                local_axis_angle=turn,
             )
             self.frame_ends[name] = ends
         if self._added_mass_frames:
@@ -1640,7 +1665,10 @@ class _Translator:
     def _local(self, name: str, vector: np.ndarray) -> list[float]:
         ends = self.frame_ends[name]
         axes = frame_local_axes(
-            self.ndm, self.points[ends[0]].tolist(), self.points[ends[1]].tolist()
+            self.ndm,
+            self.points[ends[0]].tolist(),
+            self.points[ends[1]].tolist(),
+            self.turns.get(name, 0.0),
         )
         assert axes is not None
         local = [float(np.dot(vector, axis)) for axis in axes]
@@ -1870,7 +1898,9 @@ class _Translator:
                 ends = self.frame_ends[name]
                 p_i, p_j = self.points[ends[0]], self.points[ends[1]]
                 sap = sap_local_axes(p_i, p_j, self.angles.get(name, 0.0))
-                ours = frame_local_axes(self.ndm, p_i.tolist(), p_j.tolist())
+                ours = frame_local_axes(
+                    self.ndm, p_i.tolist(), p_j.tolist(), self.turns.get(name, 0.0)
+                )
                 assert ours is not None
                 if grad2:  # SAP gives the gradient per unit length along local 2
                     gradient_y += float(np.dot(sap[1], ours[1])) * grad2
@@ -1977,7 +2007,7 @@ class _Translator:
             vector = sap_local_axes(p_i, p_j, self.angles.get(name, 0.0))[abs(dir_value) - 1]
             if dir_value < 0:
                 vector = -vector
-            ours = frame_local_axes(self.ndm, p_i.tolist(), p_j.tolist())
+            ours = frame_local_axes(self.ndm, p_i.tolist(), p_j.tolist(), self.turns.get(name, 0.0))
             assert ours is not None
             candidates = [(str(k + 1), ours[k]) for k in range(3)] + [
                 (axis, np.eye(3)[k]) for k, axis in enumerate("XYZ")

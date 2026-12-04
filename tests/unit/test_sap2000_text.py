@@ -23,6 +23,7 @@ from opensees_studio.core.geometry.frame_options import (
     FrameModifiers,
     FrameReleases,
 )
+from opensees_studio.core.geometry.local_axes import frame_local_axes
 from opensees_studio.core.geometry.node import Node
 from opensees_studio.core.loads import (
     LinearTimeSeries,
@@ -1351,3 +1352,34 @@ def test_units_without_a_temperature_say_so(tmp_path: Path) -> None:
 )
 def test_a_pair_no_system_has_keeps_the_nearest(units: str, system: UnitSystem) -> None:
     assert default_target(units) is system
+
+
+@pytest.mark.parametrize("angle", [30.0, -8.53076560995, 135.0])
+def test_a_frame_turned_by_any_angle_imports_turned(tmp_path: Path, angle: float) -> None:
+    """A member whose local axes are turned by an angle other than a quarter turn (a
+    purlin square to a sloping roof) came back at the nearest quarter turn, with its
+    section's axes on the wrong side: its own angle is now its local-axis angle."""
+    project = Project(
+        ndm=3,
+        ndf=6,
+        nodes=[
+            Node(id=1, coords=(0.0, 0.0, 0.0), restraint=(True,) * 6),
+            Node(id=2, coords=(4.0, 1.0, 0.5)),
+        ],
+        sections=[ElasticSection(id=1, E=2.0e11, G=8.0e10, A=0.01, Iz=2.0e-5, Iy=3.0e-6, J=1.0e-7)],
+        elements=[ElasticBeamColumn(id=1, nodes=(1, 2), section_id=1, local_axis_angle=angle)],
+    )
+    target = tmp_path / "turned.s2k"
+    export_s2k(project, target)
+
+    imported = import_s2k(target, units=project.meta.units)
+
+    frame = imported.project.element(1)
+    section = next(s for s in imported.project.sections if s.id == frame.section_id)
+    original = frame_local_axes(3, (0.0, 0.0, 0.0), (4.0, 1.0, 0.5), angle)
+    again = frame_local_axes(3, (0.0, 0.0, 0.0), (4.0, 1.0, 0.5), frame.local_axis_angle)
+    assert original is not None and again is not None
+    # The same axes, or a half turn of them (the same member), with Iz about the same z.
+    assert abs(float(np.dot(original[2], again[2]))) == pytest.approx(1.0, abs=1e-9)
+    assert (section.Iz, section.Iy) == pytest.approx((2.0e-5, 3.0e-6))
+    assert not [note for note in imported.notes if "nearest orientation" in note]
