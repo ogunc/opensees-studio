@@ -111,10 +111,16 @@ ALGORITHMS: tuple[str, ...] = (
 
 STATIC_INTEGRATORS: tuple[str, ...] = (
     "LoadControl",
-    "DisplacementControl",
-    "ArcLength",
     "MinUnbalDispNorm",
 )
+"""Integrators a static case offers; each takes the case's load factor increment alone.
+
+DisplacementControl (node, DOF, increment) and ArcLength (arc length, alpha) take
+arguments a static case does not hold: OpenSeesPy 3.8.0 refuses them with the
+increment alone, and the analysis used to run with its default LoadControl. The
+displacement-controlled case is the Pushover case.
+"""
+
 CONSTRAINT_HANDLERS: tuple[str, ...] = ("Plain", "Lagrange", "Transformation")
 """Constraint handlers offered; each is created by its name alone in OpenSeesPy 3.8.0.
 
@@ -131,7 +137,7 @@ TRANSIENT_INTEGRATORS: tuple[str, ...] = (
 
 TRANSIENT_PARAMS: dict[str, tuple[tuple[str, float], ...]] = {
     "Newmark": (("γ", 0.5), ("β", 0.25)),
-    "HHT": (("α", 0.5), ("γ (unused)", 0.25)),
+    "HHT": (("α", 1.0), ("γ (unused)", 0.25)),
     "GeneralizedAlpha": (("αM", 1.0), ("αF", 0.8)),
     "CentralDifference": (),
     "TRBDF2": (),
@@ -160,11 +166,14 @@ def test_args(test: str, tolerance: float, max_iter: int, norm: int = 2) -> tupl
 def transient_integrator_args(case: TransientCase) -> tuple[float, ...]:
     """The arguments of ``ops.integrator`` for a transient case.
 
-    Newmark and HHT keep what earlier builds sent (both ``integrator_params``);
-    GeneralizedAlpha takes αM, αF; CentralDifference and TRBDF2 take none.
+    Newmark takes γ, β (both ``integrator_params``); HHT takes α alone (OpenSeesPy
+    3.8.0 refuses ``HHT α γ``: it wants α, or α γ β); GeneralizedAlpha takes αM, αF;
+    CentralDifference and TRBDF2 take none.
     """
     if case.integrator in ("CentralDifference", "TRBDF2"):
         return ()
+    if case.integrator == "HHT":
+        return (case.integrator_params[0],)
     return tuple(case.integrator_params)
 
 

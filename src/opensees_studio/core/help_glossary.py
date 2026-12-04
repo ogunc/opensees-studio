@@ -531,9 +531,19 @@ _PAGES: dict[str, tuple[str, str, str, tuple[tuple[str, str, str], ...]]] = {
                 CASE,
             ),
             (
-                "integrator LoadControl / DisplacementControl / ArcLength / MinUnbalDispNorm",
-                "Static integrators.",
-                CASE + " (DisplacementControl: Pushover cases)",
+                "integrator LoadControl / MinUnbalDispNorm",
+                "Static integrators driven by the load increment.",
+                CASE,
+            ),
+            (
+                "integrator DisplacementControl",
+                "Displacement-controlled static integrator.",
+                "Pushover cases",
+            ),
+            (
+                "integrator ArcLength",
+                "Arc-length static integrator; needs the arc length and alpha.",
+                "not offered (a static case holds no arc length); " + CUSTOM,
             ),
             ("integrator ParallelDisplacementControl", "Parallel static integrator.", OUT),
             (
