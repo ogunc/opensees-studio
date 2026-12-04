@@ -262,10 +262,10 @@ class OpenSeesRunner:
                 self._model_notes.append(note)
 
         ops = self._ops
-        # Only the solver itself has the state; a recorder (script export) or a mock must not
-        # see the commands.
+        # Only the solver itself (guarded or not) has the state; a recorder (script export) or
+        # a mock must not see the commands.
         if (
-            isinstance(ops, ModuleType)
+            isinstance(ops.module if isinstance(ops, GuardedOps) else ops, ModuleType)
             and (self.project.ndm, self.project.ndf) == (2, 3)
             and any(
                 isinstance(el, TrussElement) or getattr(el, "tension_only", False)

@@ -125,6 +125,30 @@ class OpenSeesCommandError(RuntimeError):
         super().__init__(f"OpenSees refused the command '{command_text(name, args)}': {reason}")
 
 
+class _Tee(io.TextIOBase):
+    """Writes to the real ``sys.stderr`` as it comes and keeps a copy.
+
+    Passed on at once, not after the command: OpenSees can end the process
+    inside a command (a zero-length bearing without ``-orient``), and what it
+    printed first is the only account of why.
+    """
+
+    def __init__(self, err: Any) -> None:
+        self._err = err
+        self._kept = io.StringIO()
+
+    def write(self, text: str) -> int:
+        self._err.write(text)
+        self._err.flush()
+        return self._kept.write(text)
+
+    def flush(self) -> None:
+        self._err.flush()
+
+    def text(self) -> str:
+        return self._kept.getvalue()
+
+
 class GuardedOps:
     """``openseespy.opensees`` with every model and analysis command checked.
 
@@ -157,22 +181,18 @@ class GuardedOps:
     def _guard(name: str, target: Callable[..., Any]) -> Callable[..., Any]:
         def checked(*args: Any) -> Any:
             out, err = sys.stdout, sys.stderr
-            captured = io.StringIO()
-            sys.stdout = sys.stderr = captured
+            tee = _Tee(err)
+            sys.stdout = sys.stderr = tee
             try:
                 result = target(*args)
             except Exception as exc:
-                sys.stdout, sys.stderr = out, err
-                printed = captured.getvalue()
-                if printed:
-                    err.write(printed)
+                printed = tee.text()
                 raise OpenSeesCommandError(name, args, printed or str(exc)) from exc
-            sys.stdout, sys.stderr = out, err
-            printed = captured.getvalue()
-            if printed:
-                err.write(printed)
-                if refusal(printed):
-                    raise OpenSeesCommandError(name, args, printed)
+            finally:
+                sys.stdout, sys.stderr = out, err
+            printed = tee.text()
+            if refusal(printed):
+                raise OpenSeesCommandError(name, args, printed)
             return result
 
         checked.__name__ = name
