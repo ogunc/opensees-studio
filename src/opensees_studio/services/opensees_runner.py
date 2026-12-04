@@ -2207,13 +2207,13 @@ class OpenSeesRunner:
         the test allowed ``fallback_iter`` iterations, then the case's own test and
         algorithm again. ``opensees_script.fallback_source`` writes the same steps."""
         ops = self._ops
-        status = ops.analyze(*args)
+        status = int(ops.analyze(*args))
         if status == 0:
             return status
         ops.test(case.test, *test_args(case.test, case.tolerance, fallback_iter, case.test_norm))
         for algorithm in FALLBACK_ALGORITHMS:
             ops.algorithm(*algorithm)
-            status = ops.analyze(*args)
+            status = int(ops.analyze(*args))
             if status == 0:
                 break
         ops.test(case.test, *test_args(case.test, case.tolerance, case.max_iter, case.test_norm))

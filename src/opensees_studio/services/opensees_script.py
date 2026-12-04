@@ -36,6 +36,7 @@ import numpy as np
 
 from opensees_studio.core import Project
 from opensees_studio.core.analysis import (
+    ModalCase,
     PushoverCase,
     ResponseSpectrumCase,
     TransientCase,
@@ -235,7 +236,7 @@ def _recorded(project: Project, case: Any | None) -> tuple[list[str], list[str]]
         build(built_case)
         marks.append(len(recorder.lines))
 
-    runner.build = _build  # type: ignore[method-assign]
+    runner.build = _build  # type: ignore[method-assign, assignment]
     if isinstance(case, TransientCase):
         runner.build(case)
         _transient_block(runner, recorder, case)
@@ -245,7 +246,9 @@ def _recorded(project: Project, case: Any | None) -> tuple[list[str], list[str]]
         # from its modes. A dry run has no modes, so those solves would carry no
         # load: they are left out instead of written wrong.
         runner.build(case)
-        runner._run_modal(next(c for c in project.analyses if c.id == case.modal_case_id))
+        modal = next(c for c in project.analyses if c.id == case.modal_case_id)
+        assert isinstance(modal, ModalCase)  # validate_case_references refuses another kind
+        runner._run_modal(modal)
         recorder.lines += [
             "# The spectrum, the modal combination and the static solve under each",
             "# mode's equivalent load are computed by the application from these modes.",
