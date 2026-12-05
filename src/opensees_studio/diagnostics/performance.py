@@ -66,11 +66,11 @@ class MetricSnapshot:
     def as_dict(self) -> dict[str, Any]:
         return {
             "count": self.count,
-            "last_ms": round(self.last_ms, 3),
-            "total_ms": round(self.total_ms, 3),
-            "min_ms": round(self.min_ms, 3),
-            "max_ms": round(self.max_ms, 3),
-            "p95_ms": round(self.p95_ms, 3),
+            "last_ms": self.last_ms,
+            "total_ms": self.total_ms,
+            "min_ms": self.min_ms,
+            "max_ms": self.max_ms,
+            "p95_ms": self.p95_ms,
         }
 
 
@@ -219,9 +219,9 @@ class PerformanceMonitor:
             self._metrics.setdefault(name, _Metric()).add(float(duration_ms))
             if fields:
                 event = {
-                    "time": round(time.time(), 3),
+                    "time": time.time(),
                     "name": name,
-                    "ms": round(float(duration_ms), 3),
+                    "ms": float(duration_ms),
                     **fields,
                 }
                 self._events.append(event)
@@ -245,7 +245,7 @@ class PerformanceMonitor:
         with self._lock:
             self._events.append(
                 {
-                    "time": round(time.time(), 3),
+                    "time": time.time(),
                     "name": name,
                     **fields,
                 }
@@ -303,12 +303,12 @@ class PerformanceMonitor:
         memory: dict[str, Any] = {}
         if tracemalloc.is_tracing():
             current, peak = tracemalloc.get_traced_memory()
-            memory["python_current_mb"] = round(current / (1024 * 1024), 2)
-            memory["python_peak_mb"] = round(peak / (1024 * 1024), 2)
+            memory["python_current_mb"] = current / (1024 * 1024)
+            memory["python_peak_mb"] = peak / (1024 * 1024)
         try:
             import psutil  # type: ignore[import-untyped]
 
-            memory["rss_mb"] = round(psutil.Process().memory_info().rss / (1024 * 1024), 2)
+            memory["rss_mb"] = psutil.Process().memory_info().rss / (1024 * 1024)
         except Exception:
             # psutil is optional: the report still has Python memory (when
             # enabled) and every timing without it.
@@ -316,7 +316,7 @@ class PerformanceMonitor:
         return {
             "version": __version__,
             "enabled": self._enabled,
-            "uptime_s": round(uptime, 3),
+            "uptime_s": uptime,
             "platform": {
                 "python": platform.python_version(),
                 "system": platform.system(),

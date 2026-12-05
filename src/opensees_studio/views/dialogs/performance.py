@@ -25,6 +25,7 @@ from PySide6.QtWidgets import (
 )
 
 from opensees_studio import __version__
+from opensees_studio.core.number_format import format_number
 from opensees_studio.diagnostics.performance import perf
 from opensees_studio.views.i18n import tr
 from opensees_studio.views.screen_fit import FittedDialog
@@ -123,7 +124,9 @@ class PerformanceDialog(FittedDialog):
         memory = snapshot.get("memory", {})
         memory_text = ""
         if memory:
-            memory_text = " · " + ", ".join(f"{key}: {value}" for key, value in memory.items())
+            memory_text = " · " + ", ".join(
+                f"{key}: {format_number(value)}" for key, value in memory.items()
+            )
         self._summary.setText(
             f"<b>OpenSees Studio {__version__}</b> · profiling "
             f"{'enabled' if enabled else 'disabled'}{model}{memory_text}"

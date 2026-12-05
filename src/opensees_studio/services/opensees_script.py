@@ -39,6 +39,7 @@ from opensees_studio.core.analysis import (
     ModalCase,
     PushoverCase,
     ResponseSpectrumCase,
+    StagedCase,
     TransientCase,
     pushover_steps,
     test_args,
@@ -51,6 +52,7 @@ from opensees_studio.services.opensees_runner import (
     OpenSeesRunner,
     _transient_eigen_modes,
 )
+from opensees_studio.services.staged_run import RECORDS_INITIAL_DISPLACEMENT
 
 #: Calls that read results. They are part of a run, not of a model script, and
 #: the recorder answers them with benign values so the runner's extraction code
@@ -216,6 +218,49 @@ def _transient_block(runner: OpenSeesRunner, recorder: _CallRecorder, case: Tran
     ]
 
 
+#: What ``staged_run.emit_on_design_chord`` does, as source: a dry run reads every
+#: displacement as zero, so the script reads them when it runs.
+DESIGN_CHORD_SOURCE = [
+    "def _to_design_chord(nodes):",
+    '    """Each joint that has moved stands at its coordinates minus its displacement."""',
+    "    moved = {}",
+    "    for n in nodes:",
+    "        x = ops.nodeCoord(n)",
+    "        u = [ops.nodeDisp(n, d + 1) for d in range(len(x))]",
+    "        if any(u):",
+    "            moved[n] = x",
+    "            for d in range(len(x)):",
+    "                ops.setNodeCoord(n, d + 1, x[d] - u[d])",
+    "    return moved",
+    "",
+    "",
+    "def _back_from_design_chord(moved):",
+    "    for n, x in moved.items():",
+    "        for d in range(len(x)):",
+    "            ops.setNodeCoord(n, d + 1, x[d])",
+    "",
+    "",
+]
+
+
+def _staged_element_source(runner: OpenSeesRunner, recorder: _CallRecorder) -> Any:
+    """``_emit_staged_element`` for a dry run: the element between the source of
+    :data:`DESIGN_CHORD_SOURCE` (written before the first one)."""
+
+    def emit(element: Any) -> None:
+        if not isinstance(element, RECORDS_INITIAL_DISPLACEMENT):
+            runner._emit_element(element)
+            return
+        if DESIGN_CHORD_SOURCE[0] not in recorder.lines:
+            recorder.lines += DESIGN_CHORD_SOURCE
+        nodes = tuple(dict.fromkeys(getattr(element, "nodes", ())))
+        recorder.lines.append(f"_moved = _to_design_chord({nodes!r})")
+        runner._emit_element(element)
+        recorder.lines.append("_back_from_design_chord(_moved)")
+
+    return emit
+
+
 def _recorded(project: Project, case: Any | None) -> tuple[list[str], list[str]]:
     """The model commands and the analysis commands of ``case``, from one dry run.
 
@@ -254,6 +299,8 @@ def _recorded(project: Project, case: Any | None) -> tuple[list[str], list[str]]
             "# mode's equivalent load are computed by the application from these modes.",
         ]
     else:
+        if isinstance(case, StagedCase):
+            runner._emit_staged_element = _staged_element_source(runner, recorder)  # type: ignore[method-assign]
         runner.run(case)
     model, block = recorder.lines[: marks[0]], recorder.lines[marks[0] :]
     if isinstance(case, PushoverCase):

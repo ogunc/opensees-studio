@@ -38,6 +38,8 @@ from opensees_studio.services.spectrum import ModeContribution
 
 MANIFEST_NAME = "manifest.json"
 MANIFEST_SCHEMA = 1
+#: The warning a transient that stopped early gets in its manifest entry.
+EARLY_STOP = "Transient run stopped early: "
 
 AnyResults = (
     StaticResults
@@ -106,8 +108,9 @@ def write_results(results: AnyResults, out_dir: str | Path) -> dict[str, Any]:
         entry["early_stop"] = results.early_stop
         entry["dt"] = results.dt
         entry["n_steps_requested"] = results.n_steps_requested
+        entry["warnings"] = list(results.warnings)
         if results.early_stop:
-            entry["warnings"].append(f"Transient run stopped early: {results.steps_summary()}.")
+            entry["warnings"].append(f"{EARLY_STOP}{results.steps_summary()}.")
         return entry
 
     name = results_file_name(results.case_id)
@@ -138,6 +141,7 @@ def write_results(results: AnyResults, out_dir: str | Path) -> dict[str, Any]:
             _write_int_dict(f, "element_forces", results.element_forces)
         elif isinstance(results, PushoverResults):
             entry["completed_steps"] = results.n_steps
+            entry["warnings"] = list(results.warnings)
             entry["control_node"] = results.control_node
             entry["control_dof"] = results.control_dof
             f.create_dataset("control_disp", data=np.asarray(results.control_disp, dtype=float))
@@ -191,6 +195,11 @@ def load_manifest(out_dir: str | Path) -> dict[str, Any]:
     return json.loads((Path(out_dir) / MANIFEST_NAME).read_text(encoding="utf-8"))
 
 
+def _fallback_warnings(entry: dict[str, Any]) -> list[str]:
+    """A transient's own warnings: the early stop is added from its step counts."""
+    return [str(w) for w in entry.get("warnings", []) if not str(w).startswith(EARLY_STOP)]
+
+
 def load_results(entry: dict[str, Any], out_dir: str | Path) -> AnyResults:
     """Rebuild the result object described by a manifest ``entry``."""
     import h5py
@@ -209,6 +218,7 @@ def load_results(entry: dict[str, Any], out_dir: str | Path) -> AnyResults:
             n_steps=int(entry["completed_steps"]),
             dt=float(entry["dt"]),
             n_steps_requested=int(entry["n_steps_requested"]),
+            warnings=_fallback_warnings(entry),
         )
 
     with h5py.File(path, "r") as f:
@@ -251,6 +261,7 @@ def load_results(entry: dict[str, Any], out_dir: str | Path) -> AnyResults:
                 element_stresses=_read_int_dict(f, "element_stresses"),
                 # Written since 0.0.84; an older file opens without it.
                 load_factor=f["load_factor"][()] if "load_factor" in f else None,
+                warnings=[str(w) for w in entry.get("warnings", [])],
             )
         if kind == "ModalResults":
             shapes = f["mode_shapes"]

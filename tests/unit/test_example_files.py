@@ -84,3 +84,21 @@ def test_regenerating_an_example_twice_gives_the_committed_bytes(
     assert not twice, f"two builds in a row differ: {twice}"
     committed = _difference(_text(first), _text(path))
     assert not committed, f"the builder against the committed file: {committed}"
+
+
+def test_ex1a_names_no_convergence_test_its_source_does_not() -> None:
+    """``Ex1a.Canti2D.EQ.modif.tcl`` solves both stages with ``algorithm Linear`` and no
+    ``test`` command (Linear never evaluates one). The example wrote NormDispIncr 1e-12 / 10
+    into both cases: a setting from no source, that never acted."""
+    from opensees_studio.core.analysis import StaticCase, TransientCase
+    from opensees_studio.services import load_project
+
+    source = (EXAMPLES_DIR / "data" / "Ex1a.Canti2D.EQ.modif.tcl.txt").read_text(encoding="utf-8")
+    assert not [line for line in source.splitlines() if line.lstrip().startswith("test ")]
+    project = load_project(EXAMPLES_DIR / "ex1a_canti2d_eq.osmodel")
+    for case in project.analyses:
+        assert isinstance(case, (StaticCase, TransientCase))
+        assert case.algorithm == "Linear"
+        defaults = type(case).model_fields
+        for name in ("test", "tolerance", "max_iter"):
+            assert getattr(case, name) == defaults[name].default, (case.id, name)

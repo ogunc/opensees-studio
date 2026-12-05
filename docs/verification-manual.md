@@ -37,7 +37,7 @@ and are printed as `< 1e-6`.
 | [V-17](#v-17) | Temperature: uniform change and gradient | Static, temperature loads | < 1e-06 | ✅ pass |
 | [V-18](#v-18) | Simply supported plate with DKGQ and DKGT shells | Shells | 2.4e-03 | ✅ pass |
 | [V-19](#v-19) | Scordelis-Lo roof | Shells | 3.6e-02 | ✅ pass |
-| [V-20](#v-20) | Column built storey by storey | Staged construction | 2.3e-05 | ✅ pass |
+| [V-20](#v-20) | Column built storey by storey | Staged construction | < 1e-06 | ✅ pass |
 | [V-21](#v-21) | Creep and shrinkage of a concrete column | Staged construction | 1.5e-03 | ✅ pass |
 | [V-22](#v-22) | Large rotation: cantilever bent into a quarter circle | Nonlinear geometry | 4.5e-04 | ✅ pass |
 | [D-01](#d-01) | AISC: column available strength | Design, AISC 360-16 | 1.3e-03 | ✅ pass |
@@ -322,8 +322,8 @@ and are printed as `< 1e-6`.
 | Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
 |---|---|---|---|---|---|---|
 | Shortening of level 1 since it was built (k (N - k + 1) P h / EA) | m | 0.0001875 | 0.0001875 | < 1e-06 | 1e-03 | ✅ |
-| Shortening of level 2 since it was built (k (N - k + 1) P h / EA) | m | 0.000281252 | 0.00028125 | 7.8e-06 | 1e-03 | ✅ |
-| Shortening of level 4 since it was built (k (N - k + 1) P h / EA) | m | 0.000187504 | 0.0001875 | 2.3e-05 | 1e-03 | ✅ |
+| Shortening of level 2 since it was built (k (N - k + 1) P h / EA) | m | 0.00028125 | 0.00028125 | < 1e-06 | 1e-03 | ✅ |
+| Shortening of level 4 since it was built (k (N - k + 1) P h / EA) | m | 0.0001875 | 0.0001875 | < 1e-06 | 1e-03 | ✅ |
 
 <a id="v-21"></a>
 

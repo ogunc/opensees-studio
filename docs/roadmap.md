@@ -193,7 +193,25 @@ Status legend: ✅ done · 🟡 partial · ⬜ planned · ✂️ deferred / out-
   `tests/gui/test_material_tester_dialog.py` (2026-09-22, output tail only);
   not seen since in 10 standalone runs and 3 full per-file sweeps with
   faulthandler on (2026-09-23). Capture the full faulthandler output if it
-  returns
+  returns. Slice 22: `0xC000041D` is a Windows status (an exception that
+  escapes a user-mode callback, such as a window procedure), so Linux cannot
+  show it as such; 30 runs of the file under xvfb with faulthandler all passed.
+  Left open for a Windows session, which runs from the repository root:
+
+  ```powershell
+  $env:PYTHONFAULTHANDLER = "1"
+  Remove-Item mt_exits.txt -ErrorAction SilentlyContinue
+  for ($i = 1; $i -le 60; $i++) {
+      python -X faulthandler -m pytest tests\gui\test_material_tester_dialog.py -q -p no:cacheprovider *> "mt_$i.log"
+      "$i $LASTEXITCODE" | Add-Content mt_exits.txt
+  }
+  Select-String -Path mt_exits.txt -Pattern " -1073740771$"   # 0xC000041D
+  ```
+
+  and keeps every `mt_<n>.log` whose exit code is -1073740771 whole (the
+  faulthandler traceback names the Python frame that was running). If it
+  returns without a Python frame, run the same loop under
+  `procdump -accepteula -e -ma -x . python.exe ...` for a dump.
 - ✅ ISO-1 Seismic isolators, elastomeric bearings (2026-09-24, cloud-built
   on branch `cc/iso-1`, see the Windows verification box). Core elements
   `ElastomericBearingPlasticityElement` and `ElastomericBearingBoucWenElement`
@@ -718,7 +736,7 @@ Status legend: ✅ done · 🟡 partial · ⬜ planned · ✂️ deferred / out-
   - ✅ Staged cases (3741ae5f): each stage carries the loads of every stage up to it, its self weight weighs what it builds; midspan M2 of the beam built in stage 2 -11.10 before, 9.48 now, reference 9.48.
   - ✅ Pushover with its reference load on a span (cbe3225f): the load factor is stored per step (`PushoverResults.load_factor`, an older file opens without it); midspan M2 at the last step -89.19 before, 77.96 now, reference 77.96.
   - ✅ Diagrams for pushover, staged and transient steps in the GUI (356df55c), following the View toolbar's step arrows; modal and spectrum results keep the command greyed out with the reason. Transient recorders keep 17 digits (6 put a member 1e-4 off the reference).
-- ⬜ A member built in a construction stage on joints that have already moved is not exactly stress-free in OpenSees: beam B built after beam A was loaded carries 0.0046 of 16.7 from its joints' earlier displacement (0.015 as ten elements), against a plain static solve of its own loads. Found in slice 9, not fixed: check how OpenSees records the initial displacement of a newly added element (`services/opensees_runner.py::_run_staged`). Slice 21: the same force shows in the global balance of `staged_frame`: from the stage that builds storey 2 on, the reactions miss the loads by 0.22 N (vertical) and 1.31 N m of 1.15 MN (1.9e-7); the equilibrium test lists those two steps in `OUT_OF_BALANCE` until this is fixed.
+- ✅ A member built in a construction stage on joints that have already moved is not exactly stress-free in OpenSees (slice 9; `staged_frame` missed its loads by 1.9e-7 in slice 21). Cause (slice 22): OpenSees subtracts the joints' displacement when an element is added, but its geometric transformation (and a truss) also builds the chord from the coordinates plus that displacement, so the member took the moved length and direction: its loads turned with it and its end forces balanced about the moved chord. Fixed (fc621dcc, after the staged run moved to `services/staged_run.py`, 6ef1dc62): while a stage adds a frame or truss, each moved joint stands at its coordinates minus its displacement. `staged_frame` balances to 1e-8, a beam built on a moved corner matches its ten pieces (`test_a_member_built_on_moved_joints_starts_stress_free_on_its_design_chord`).
 - ✅ IFC import picks units from length alone (slice 8, ec9a2227). A kN-m model came back as N-m, and 7 of the 11 systems changed on an export and import. The import reads the length, force, mass, time and temperature units (`services/ifc_units.py`) and picks the system with the file's length and force; a mass unit without a force unit gives the force of that mass; undeclared units (newtons, metres) are named in the dialog and the import summary. Every system now round-trips with its coordinates, section properties, material values and loads.
 - ✅ SAP2000 `.s2k` import picks units from length alone (slice 9, 9b279688). `KN, m` opened as SI (m, N), and 4 of the 11 systems changed on an export and import. The import takes the system with the file's force and length units (`core.units.system_of`, shared with the IFC import), keeps the temperature unit, and names what it assumed in the summary; every system now round-trips.
 - ✅ Example scripts and the analysis child stop on the console encoding (slice 8, bd6955fd). building_office and warehouse_seismic raised `UnicodeEncodeError` on a Greek beta under cp1254, and 12 more under ASCII; the child wrote stderr in the console code page while its parents decode UTF-8. `opensees_studio.console.use_utf8_streams` is called first by every example, the child CLI, the batch CLI, `__main__` and the tools; `test_console_encoding.py` runs them under cp1254, cp1252 and ascii.
@@ -736,7 +754,8 @@ Status legend: ✅ done · 🟡 partial · ⬜ planned · ✂️ deferred / out-
 - ✅ README screenshot: the current ribbon with the RC three-storey space frame solved and its moment diagram on screen, instead of the old load pattern text (slice 5).
 - ✅ Tests never write into `examples/`: an autouse guard in `tests/conftest.py` fails the test that adds, changes or removes a file there; the report export tests work on a copy (slice 5).
 - ✅ Duplicate "Properties | Project" tab bar over the Console (slice 6). Not in the application: Qt 6.12 makes a spare copy of a dock tab bar when a second tab group is built and on every restoreState, and removes it with deleteLater, which only an event loop carries out. The screenshot scripts pumped processEvents and kept painting it. `tools/main_window_screenshot.py` retakes the README image through a real event loop, and a GUI test fails when its settle step only pumps events.
-- ⬜ A canvas created right after another window closes can lose its gradient, text and overlays until the old window is collected (seen in tests only; diagnose).
+- ⬜ A canvas created right after another window closes can lose its gradient, text and overlays. Slice 22: reproduced under xvfb. A canvas left unfinalized in a closed window (any window but the main and view windows, which release theirs in `closeEvent`), once collected, leaves the canvas on screen drawing only its clear colour (gradient 59 to 0, corner label 2249 pixels to 0); a canvas made afterwards is fine. A guard that released a canvas when its window closed fixed it on Linux and Windows, but on macOS it made `test_case_label.py::test_the_label_keeps_its_height_at_any_zoom_and_model_size` read [174, 28, 28, 28] in two CI runs (branch runs 47465650555 and 47469746659), so it was taken out again (pull request 66). Open for a macOS session: find why that guard (an event filter on the canvas, `canvas3d/release_guard.py` in the branch history of pull request 66) changes the first frame there.
+- ⬜ A corotational truss that a construction stage adds on joints that have already moved is not stress-free: OpenSees' `corotTruss` records no initial displacement, so it starts with the force of that displacement (4.98e4 N in a 2D check, slice 22), where a frame or a `Truss` starts at zero. Refuse it in a staged case, or add it before its joints move.
 - ⬜ Remaining canvas text not yet in the new overlay style: force and contour colour bars, diagram extreme values, design ratio labels, node, element, grid, load value and triad labels.
 - ✅ The icon source moved from branding/ in the repo root to docs/branding/.
 - ✅ Release 0.0.83 (2026-12-02): PR 39 to 43 and slice 6.
@@ -787,11 +806,11 @@ Status legend: ✅ done · 🟡 partial · ⬜ planned · ✂️ deferred / out-
 - ✅ Every child output reader splits once per read (slice 17, 6c0e8fb1): the batch runner and the stability check share `child_cli.LineSplitter` with Run All; 200 000 lines in one read take 0.5 to 0.9 s each, 113 s before.
 - ✅ Copy takes every digit where the text is built in `core` (slice 19, ed7b72de and 2ffa6c51): `core.number_format.with_copy_text` builds the text twice and `fill`/`shown_number` carry the full text; Object Info, Typical Materials, the applied loads, the masonry conditions and joint reinforcement, the Check Model messages and the three lists copy every digit (`tests/gui/test_core_text_copy.py`).
 - ✅ The Influence Line case form keeps the axles' digits (slice 19, 2b127718); `tests/gui/test_input_precision.py` types 15 significant digits into every numeric input of 205 windows and fails on any loss (a1b3bdeb).
-- ⬜ The performance monitor keeps three decimals of each time (`MetricSnapshot.as_dict`), so its table cannot copy more than that (slice 17).
+- ✅ The performance monitor keeps three decimals of each time (`MetricSnapshot.as_dict`), so its table cannot copy more than that (slice 17). Fixed in slice 22 (387ef943): every time, event, memory figure and the uptime are kept as measured.
 - ✅ Every OpenSees command form the application sends is created and acts (slice 19, dc22d32b): `tests/integration/test_every_command_form.py`. Refused forms fixed: `constraints Penalty` (45a76bd5), `integrator HHT alpha gamma`, static `DisplacementControl` and `ArcLength` with the increment alone (3476a24c), `constraints` after a pushover preload (45a76bd5) and for a second preload case (0a6b3313), `analysis Static` before the material tester's integrator (31ca5e0f). The runner, the stability check and the material tester stop on a refused command and name it (`services.ops_guard`, c7609d82).
 - ✅ Every element, section and pattern class is built and run by `tests/integration/test_every_command_form.py` (slice 20, 539595fd), with a test that fails when a class of `core` is left out: the sections ElasticMembranePlateSection, LayeredShellSection, NonprismaticSection (in the form `materialize_nonprismatic` sends) and PlateFiberSection; the elements ElastomericBearingBoucWen, FlatSliderBearing, MVLEM, ShellDKGQ, ShellDKGT, ShellMITC4, ShellNLDKGQ, ShellNLDKGT, TripleFrictionPendulum and TwoNodeLink; every load kind of a plain pattern, the floor load and every dynamic pattern. OpenSees refused none of them; three were accepted and wrong, fixed below. No example uses them yet, so the every-example sweep still does not.
 - ✅ CentralDifference runs with Linear (slice 20, 1c1d2bbc): the form switches the algorithm to Linear, and a case naming another stops at Run with that message (`core.analysis.transient_case_problem`). Linear runs 1000 steps and matches Newmark's peak within 1 %; Newton is refused.
-- ⬜ The runner's fallbacks send `algorithm NewtonLineSearch 0.8`, `algorithm Broyden 8` and `system BandGen`; they are created (the guard would stop them otherwise) but not shown to act by a test (slice 19).
+- ✅ The runner's fallbacks send `algorithm NewtonLineSearch 0.8`, `algorithm Broyden 8` and `system BandGen`; they are created but not shown to act by a test (slice 19). Slice 22 (b8c93ab3): `tests/integration/test_runner_fallbacks.py` has a case for each of `Newton -initial`, `Broyden 8` and `NewtonLineSearch 0.8` on which the earlier ones fail and it converges, and one none saves; the results and the CLI log name the steps each saved and where a pushover stopped. `system BandGen` is not a fallback: it is the one step that clears the truss scratch (`_clear_truss_scratch`).
 - ✅ An HHT alpha outside 2/3 to 1 is refused (slice 20, 65ec1e59): by the case form, by a notice when a file opens, and at Run (exit 2 in the CLI with the message).
 - ✅ An Imposed Support Motion case under the Plain handler left the support still (slice 20, 8ddc75b6): it now runs with Transformation, as imposed joint displacements did. Results change for such cases; no example has one.
 - ✅ A zero-length TwoNodeLink without an orientation gave NaN (slice 20, bd428fa0): it takes the global axes. A 2D link's orientation was sent unmapped and the dialog's own proposal for coincident joints ended the process ("invalid orientation vectors"); its local x is sent in OpenSees' plane (slice 20, 4a6a2fca).
@@ -800,10 +819,11 @@ Status legend: ✅ done · 🟡 partial · ⬜ planned · ✂️ deferred / out-
 - ✅ Release 0.0.86 (2026-12-04, patch, tag from the local Windows session): pull request 58, which fixes the six editable tables that saved rounded values and the NormDispAndUnbalance and NormDispOrUnbalance tests that were sent without the print flag since 0.0.13.
 
 - ✅ Slice 21, results audit (what comes out): every example's exported script for every case reproduces the stored results to 0.0 (158 cases), the reactions balance the loads in every case type, every frame and bar class balances its own loads, and every example comes back from S2K and IFC or the summaries name what was lost (tests 3ef55e92, 6425ad7c, 23860b8b). Fixed: the transient script's preload, damping eigen call and removals (e0fe0dbf); the pushover and transient step fallback in the script (b3abeb97); a P-Delta case's script model (7f5ca64a); a response spectrum script's empty mode solves (cc7f35c2); transient reactions (a549a2bf); the force diagram's colours (813d6c41) and stated signs (6f9c9156); S2K frames turned by any angle (2d2cc21f); what IFC cannot carry, named, and weightless bars (944fe51a).
-- ⬜ `portal_pushover` step 100 is accepted by its `NormDispIncr 1e-6` test 18.1 kN out of balance at 217 kN (8.3 %): OpenSees' own unbalance, the next step is in balance. A force test (NormUnbalance) or a tighter tolerance in the example would hold it; the equilibrium test lists the step (slice 21).
+- ✅ `portal_pushover` step 100 was accepted by its `NormDispIncr 1e-6` test after one iteration (increment 1.1e-8 m) with 157 kN out of balance at joint 4 (slice 21). Slice 22 (e3dc58b1): a hinge changed branch in that update, which a displacement test never sees; the example tests its unbalance (NormUnbalance 1e-6 N), every stored step balances to 2.5e-13, and the equilibrium test lists no pushover step.
 - ⬜ A pushover stores its base shear but no reactions, so its supports cannot be shown or balanced joint by joint (slice 21; the base shear balances the reference load at every step).
 - ⬜ The force diagram draws the axial force positive in compression (the force on the member at end i); SAP2000 and most texts draw tension positive. Changing it touches the steel check, which reads it so: an owner's decision (slice 21).
-- ⬜ An inelastic time history balances only to 3.2 % of its largest force (`rc_frame_3d` case 5 and `ex4_portal2d_inelastic_fiber_section`; 1.6 % in `rc_frame_earthquake` at step 148) where an elastic one balances to 1e-8, more than its convergence test explains; its exported script matches the run to 0.0, so the solve is the application's own. Find which force the check leaves out or which the recorder adds (the equilibrium test holds such histories to 5e-2 meanwhile; slice 21).
+- ⬜ The support reactions of an inelastic time history damped on the committed stiffness (`rayleigh_beta_k_comm`, or mode-1 damping, which uses it) carry Rayleigh forces on the stiffness committed at the end of the step: OpenSees' `Domain::commit` commits the elements, which sets the committed stiffness, before it runs the recorders, while the step was solved on the stiffness committed at its start. Evidence (slice 22): the residual is the same when the step is solved to NormUnbalance 1e-6, it is gone without damping (2e-11) or with initial-stiffness damping (7e-6), and an elastic model with the same damping balances to 5e-11. Five examples miss up to 3.2e-2 (`COMMITTED_STIFFNESS_DAMPING` in `tests/integration/test_equilibrium.py`, a strict expected failure). Open because the fix needs the start-of-step stiffness after the commit, which OpenSeesPy does not give: take the reactions before the commit, or keep the damping forces of each step.
+- ✅ An inelastic time history balanced only to 3.2 % (slice 21). Causes (slice 22, 5eaddb0a): damped on the current tangent (`rc_frame_3d`, `steel_mrf_2storey`), OpenSees accepts steps its NormDispIncr test passes while a joint is out of balance (8.5877 kN at step 2824 of `rc_frame_3d`'s X history, the same in the notebook run directly in OpenSeesPy); the test now requires such a step to be off by exactly OpenSees' own unbalance. Damped on the committed stiffness: see the open box below.
 - ⬜ A time history with modal damping is not checked for balance: its damping forces are not Rayleigh forces at the joints (slice 21; no example has one).
 - ⬜ The results database (`--record-db`) does not store a time history's reactions (slice 21).
 
@@ -827,12 +847,27 @@ by being in `examples/`:
 - Round trips: every example comes back from S2K and IFC, or the summaries name
   what was lost (`tests/integration/test_round_trips.py`, slice 21).
 
-Defect boxes still open: the member built on moved joints in a staged case, the
-Material Tester's `0xC000041D` (once in 26 runs), the canvas that loses its overlays
-after another window closes, the runner's fallbacks not shown to act by a test, the
-performance monitor's three decimals, `portal_pushover`'s step 100, the balance of
-inelastic time histories, the dome's and RC frame's reference reactions, and the
-tolerance 1e-12 of four examples' cases.
+Slice 22 closed: the member built on moved joints in a staged case (fc621dcc, with
+the staged run in its own module, 6ef1dc62), the runner's fallbacks, now shown to act and
+reported (b8c93ab3), the performance monitor's three decimals (387ef943),
+`portal_pushover`'s step 100 (e3dc58b1), the balance of inelastic time histories
+damped on the current tangent (5eaddb0a), and the tolerance 1e-12 of four examples'
+cases (dba72bc3).
+
+Defect boxes still open, each with why:
+
+- the support reactions of inelastic time histories damped on the committed
+  stiffness (a strict expected failure): the fix needs the start-of-step stiffness
+  after OpenSees has committed, which OpenSeesPy does not give;
+- the Material Tester's `0xC000041D`: a Windows status, not reproduced on Linux
+  (see its box for what a Windows session must run);
+- the canvas that loses its overlays after another window closes: reproduced and
+  fixed on Linux and Windows, but the fix broke a GUI test on macOS and was taken
+  out (see its box);
+- the dome's and RC frame's reference reactions: not in slice 22's list;
+- a corotational truss added by a stage on joints that have moved starts with
+  the force of that displacement (found in slice 22: OpenSees' corotTruss records
+  no initial displacement): a new box.
 
 ## Maintenance / debt
 - ⬜ Canonical float serialization in `.osmodel` (platform last-digit noise
@@ -949,10 +984,16 @@ tolerance 1e-12 of four examples' cases.
     an `EnergyIncr` or `NormUnbalance` test, comparison against OpenSees Ex3.3.
   - The drift assertion (`|Ux| < 14.4`) tolerates that displacement and should
     be tightened once the example is sound.
-- ⬜ review analysis-case tol 1e-12 in `beam_quad_2d`, `ex1a_canti2d_eq`,
+- ✅ review analysis-case tol 1e-12 in `beam_quad_2d`, `ex1a_canti2d_eq`,
   `rc_frame_gravity`, `rc_frame_pushover` (scripts and their `.osmodel` files).
   The element-level `ForceBeamColumn` 1e-12 / 10 is the OpenSees default for
-  the element's internal iteration; leave it.
+  the element's internal iteration; leave it. Slice 22 (dba72bc3): what was
+  wrong is `ex1a_canti2d_eq`'s, whose cases use Linear, as its Tcl source does,
+  which names no test (Linear never evaluates one): the 1e-12 came from no
+  source; it keeps the default settings now, results unchanged. The other three
+  keep their sources' 1e-12: it is reached in one to four iterations (to 1e-17
+  and 4e-16), and `rc_frame_pushover` needs the fallback at the same three steps
+  with 1e-8, 1e-10 or 1e-12, because its Newton cycles at 1e-3 there.
 - ⬜ mypy debt: 148 errors, 124 union-attr in `opensees_runner.py`; mypy runs
   neither in CI nor in an installed pre-commit today
 

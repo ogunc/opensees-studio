@@ -114,3 +114,16 @@ def test_configure_from_argv_consumes_only_the_diagnostic_flags() -> None:
         perf.disable()
         if was_enabled:
             perf.enable()
+
+
+def test_the_snapshot_keeps_every_digit_it_measured() -> None:
+    """Three decimals were stored (1.235 for 1.23456789 ms), so nothing could copy more."""
+    monitor = PerformanceMonitor(enabled=True)
+    monitor.record("step", 1.23456789, source="unit")
+    monitor.record("step", 2.000123456)
+    metrics = monitor.snapshot()["metrics"]["step"]
+    assert metrics["last_ms"] == 2.000123456
+    assert metrics["min_ms"] == 1.23456789
+    assert metrics["total_ms"] == 1.23456789 + 2.000123456
+    assert monitor.snapshot()["events"][0]["ms"] == 1.23456789
+    assert json.loads(monitor.to_json())["metrics"]["step"]["max_ms"] == 2.000123456
