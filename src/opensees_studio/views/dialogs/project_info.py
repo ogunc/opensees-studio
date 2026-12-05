@@ -28,7 +28,7 @@ class ProjectInfoDialog(FittedDialog):
 
     def __init__(self, meta: ProjectMeta, parent: QWidget | None = None) -> None:
         super().__init__(parent)
-        self._units = meta.units
+        self._meta = meta
         self.setWindowTitle("Project Information")
         self.setProperty(TOPIC_PROPERTY, "file.project_info")
         layout = QVBoxLayout(self)
@@ -45,7 +45,8 @@ class ProjectInfoDialog(FittedDialog):
         form.addRow("Author:", self._author)
         self._company = QLineEdit(meta.company)
         form.addRow("Company:", self._company)
-        self._date = QLineEdit(meta.date or _dt.date.today().isoformat())
+        self._shown_date = meta.date or _dt.date.today().isoformat()
+        self._date = QLineEdit(self._shown_date)
         self._date.setPlaceholderText("YYYY-MM-DD")
         form.addRow("Date:", self._date)
         self._description = QPlainTextEdit(meta.description)
@@ -117,12 +118,18 @@ class ProjectInfoDialog(FittedDialog):
                     description=self._cell(row, 3),
                 )
             )
-        return ProjectMeta(
-            name=self._name.text().strip() or "Untitled",
-            description=self._description.toPlainText().strip(),
-            author=self._author.text().strip(),
-            company=self._company.text().strip(),
-            date=self._date.text().strip(),
-            revisions=revisions,
-            units=self._units,
+        date = self._date.text().strip()
+        if not self._meta.date and date == self._shown_date:
+            date = ""  # today's date was only offered: the report still dates itself
+        # A copy of the project's own metadata: what the dialog does not edit (the
+        # units, the display units) stays as it is.
+        return self._meta.model_copy(
+            update={
+                "name": self._name.text().strip() or "Untitled",
+                "description": self._description.toPlainText().strip(),
+                "author": self._author.text().strip(),
+                "company": self._company.text().strip(),
+                "date": date,
+                "revisions": revisions,
+            }
         )
