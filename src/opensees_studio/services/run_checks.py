@@ -35,6 +35,7 @@ def refuse_case(project: Any, case: Any) -> None:
     """Raise ``ValueError`` when ``case`` cannot give a meaningful result."""
     problems = [
         *zero_length_members(project),
+        *_empty_static_case(project, case),
     ]
     if problems:
         raise ValueError(f"{case_label(case)} cannot run: " + " ".join(problems))
@@ -54,6 +55,23 @@ def zero_length_members(project: Any) -> list[str]:
                 "(merge them or delete the element)."
             )
     return out
+
+
+def carries_nothing(pattern: Any) -> bool:
+    """A Plain pattern with no load of any kind and no self weight."""
+    if getattr(pattern, "type", "") != "Plain" or getattr(pattern, "self_weight", 0.0):
+        return False
+    return not any(value for _name, value in pattern if isinstance(value, list))
+
+
+def _empty_static_case(project: Any, case: Any) -> list[str]:
+    if getattr(case, "type", "") != "Static" or case.preload_case_ids or case.notional_ratio:
+        return []
+    applied = [p for p in project.load_patterns if p.id in set(case.pattern_ids)]
+    if applied and all(carries_nothing(p) for p in applied):
+        names = ", ".join(p.name or str(p.id) for p in applied)
+        return [f"its load patterns ({names}) carry no load, so every result would be zero."]
+    return []
 
 
 def refuse_unbounded(project: Any, case: Any, step: int, displacements: Mapping[int, Any]) -> None:
