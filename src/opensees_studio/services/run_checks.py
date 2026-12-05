@@ -15,11 +15,16 @@ the runner has already read.
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from typing import Any
 
 import numpy as np
 
 from opensees_studio.core.model_check import FRAME_CLASSES, TRUSS_CLASSES
+
+#: A static solution moving a joint by more than this many times the model's
+#: size comes from a singular stiffness matrix: a pivot at round-off level.
+UNBOUNDED = 1e6
 
 
 def case_label(case: Any) -> str:
@@ -49,3 +54,30 @@ def zero_length_members(project: Any) -> list[str]:
                 "(merge them or delete the element)."
             )
     return out
+
+
+def refuse_unbounded(project: Any, case: Any, step: int, displacements: Mapping[int, Any]) -> None:
+    """Raise ``RuntimeError`` when a static step's displacements are not finite or unbounded."""
+    translations = min(project.ndm, project.ndf)
+    worst, at = 0.0, None
+    for node_id, values in displacements.items():
+        moved = np.abs(np.asarray(values, dtype=float)[:translations])
+        if not np.all(np.isfinite(moved)):
+            worst, at = float("inf"), node_id
+            break
+        if moved.size and float(moved.max()) > worst:
+            worst, at = float(moved.max()), node_id
+    if worst > UNBOUNDED * _size(project):
+        raise RuntimeError(
+            f"{case_label(case)}: the solution of step {step} is unbounded (joint {at} moves "
+            f"{worst:.3g}): the stiffness matrix is singular, so part of the model can move "
+            "without deforming (a mechanism or a missing support). Run Analyze > Check Model."
+        )
+
+
+def _size(project: Any) -> float:
+    coords = np.array([n.coords for n in project.nodes], dtype=float)
+    if not len(coords):
+        return 1.0
+    extent = float(np.linalg.norm(coords.max(axis=0) - coords.min(axis=0)))
+    return extent if extent > 0.0 else 1.0

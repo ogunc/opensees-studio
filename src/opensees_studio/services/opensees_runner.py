@@ -137,7 +137,7 @@ from opensees_studio.services.results import (
     StaticResults,
     TransientResults,
 )
-from opensees_studio.services.run_checks import refuse_case
+from opensees_studio.services.run_checks import refuse_case, refuse_unbounded
 from opensees_studio.services.section_emitters import (
     SectionContext,
     emit_section,
@@ -1541,6 +1541,9 @@ class OpenSeesRunner:
                 node_reaction[node.id][step, :] = (
                     np.asarray(self._node_reactions(node.id, ndf), dtype=float) * self._dof_sign
                 )
+            refuse_unbounded(
+                self.project, case, step + 1, {k: v[step] for k, v in node_disp.items()}
+            )
             for el in self.project.elements:
                 forces = self._element_local_force(el.id)
                 if el.id not in element_forces:
