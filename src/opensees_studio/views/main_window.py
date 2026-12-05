@@ -2267,6 +2267,11 @@ class MainWindow(QMainWindow):
             self._canvas.render()
         self._sync_grid_actions()
         self._tree.refresh(self._vm.project)
+        if self._vm.project is not None:  # a joint or element an undo took away
+            project = self._vm.project
+            self._canvas.selection.keep_only(
+                {n.id for n in project.nodes}, {e.id for e in project.elements}
+            )
         self.drawing.model_changed()
         # Update the property editor with the (possibly new) entity values
         # at the current selection.
