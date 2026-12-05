@@ -58,8 +58,8 @@ class BuildingController(QObject):
         if dlg.exec() != QDialog.DialogCode.Accepted:
             return
         try:
-            self._vm.apply_command(SetMassSourceCommand(self._vm, dlg.mass_source()))
-            self._shell.log("Mass source updated.")
+            if self._vm.apply_command(SetMassSourceCommand(self._vm, dlg.mass_source())):
+                self._shell.log("Mass source updated.")
         except Exception as exc:
             QMessageBox.critical(self._window, "Define Mass Source failed", str(exc))
 

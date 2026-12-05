@@ -45,6 +45,9 @@ class SetStoreysCommand(ProjectCommand):
                 + " use a storey that would be removed; delete them first."
             )
 
+    def changes_nothing(self) -> bool:
+        return self._new == list(self.project.storeys)
+
     def redo(self) -> None:
         self._old = list(self.project.storeys)
         self.project.storeys[:] = self._new
@@ -62,6 +65,9 @@ class SetMassSourceCommand(ProjectCommand):
         super().__init__(vm, "Set mass source" if source is not None else "Clear mass source")
         self._new = source
         self._old: MassSource | None = None
+
+    def changes_nothing(self) -> bool:
+        return self._new == self.project.mass_source
 
     def redo(self) -> None:
         self._old = self.project.mass_source
