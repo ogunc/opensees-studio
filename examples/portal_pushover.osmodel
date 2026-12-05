@@ -344,7 +344,7 @@
       "system": "BandGeneral",
       "constraints": "Plain",
       "algorithm": "Newton",
-      "test": "NormDispIncr",
+      "test": "NormUnbalance",
       "tolerance": 1e-06,
       "max_iter": 25,
       "preload_case_ids": []

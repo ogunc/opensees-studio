@@ -208,6 +208,11 @@ def build_portal_pushover() -> Project:
                 target_disp=0.15,
                 step_size=0.0005,
                 base_nodes=[1, 2],
+                # The unbalance itself, in N: NormDispIncr 1e-6 m accepted step 100
+                # after one iteration while 1.6e5 N stayed out of balance (a hinge
+                # changed branch in that update, which a displacement test never sees).
+                test="NormUnbalance",
+                tolerance=1e-6,
             ),
             ModalCase(id=2, name="Modal-3", n_modes=3),
         ],

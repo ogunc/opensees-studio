@@ -9,7 +9,9 @@ moment of the case:
 - static, staged (each stage's self weight weighs what it builds) and influence
   line: every stored step;
 - pushover: the stored base shear against the reference load at the stored load
-  factor, every step;
+  factor, every step, every pushover example to the same tolerance (none is listed
+  in ``OUT_OF_BALANCE``: a test that only looks at the displacement increment can
+  accept a step out of balance, so ``portal_pushover`` tests its unbalance);
 - transient: forces with inertia and damping, every step;
 - modal and response spectrum: no balance to check (a mode shape has no load,
   and the spectrum's reactions are peak magnitudes per component).
@@ -80,10 +82,6 @@ INELASTIC_HISTORY = 5e-2
 ELASTIC = {"ElasticBeamColumn", "Truss", "CorotTruss", "ShellMITC4", "Quad"}
 #: (example, case id) -> {step: why}: steps known to be out of balance.
 OUT_OF_BALANCE: dict[tuple[str, int], dict[int, str]] = {
-    ("portal_pushover", 1): {
-        100: "NormDispIncr 1e-6 accepts a state 18.1 kN out of 217 kN off balance "
-        "(OpenSees' own unbalance; the next step is in balance)",
-    },
     ("staged_frame", 1): {
         1: "a member built on joints that have already moved is not stress-free "
         "(roadmap, slice 9): 0.22 N of 1.15 MN",
