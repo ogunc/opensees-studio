@@ -16,7 +16,9 @@ case, a modal case and a pushover, for instance — each with its own settings.
   Groups). Each row of the stage table builds groups, removes groups (shoring,
   formwork) and applies load patterns, which then stay. An element in a group
   some stage builds does not exist before that stage; every other element is
-  there from the start. New elements appear stress-free; a removed element's
+  there from the start. New elements appear stress-free, a corotational truss
+  too (one its joints would stretch past its material's elastic range is
+  refused, with what to do instead); a removed element's
   forces go back into the structure. New joints are built **at their design
   position** (a floor is built level, whatever the storeys below have
   shortened: their displacement is the movement since they were built) or

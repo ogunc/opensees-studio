@@ -21,7 +21,7 @@ from typing import Any
 
 import pytest
 
-from tests.gui.interface_probe import EXAMPLES, _widget_classes, build_every_widget
+from tests.gui.interface_probe import EXAMPLES, build_every_widget, widget_classes
 from tests.gui.precision_probe import Loss, dispose, inputs_of, scan
 
 pytestmark = pytest.mark.gui
@@ -35,7 +35,7 @@ SCANNED = (
 )
 
 #: Every widget class of the views, by name: one test each.
-WINDOWS = sorted({cls.__name__ for cls in _widget_classes()})
+WINDOWS = sorted({cls.__name__ for cls in widget_classes()})
 
 #: The inventory may only grow; a lower count means the probe stopped reaching inputs.
 INVENTORY_AT_LEAST = {

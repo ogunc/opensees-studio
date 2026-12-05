@@ -754,8 +754,8 @@ Status legend: ✅ done · 🟡 partial · ⬜ planned · ✂️ deferred / out-
 - ✅ README screenshot: the current ribbon with the RC three-storey space frame solved and its moment diagram on screen, instead of the old load pattern text (slice 5).
 - ✅ Tests never write into `examples/`: an autouse guard in `tests/conftest.py` fails the test that adds, changes or removes a file there; the report export tests work on a copy (slice 5).
 - ✅ Duplicate "Properties | Project" tab bar over the Console (slice 6). Not in the application: Qt 6.12 makes a spare copy of a dock tab bar when a second tab group is built and on every restoreState, and removes it with deleteLater, which only an event loop carries out. The screenshot scripts pumped processEvents and kept painting it. `tools/main_window_screenshot.py` retakes the README image through a real event loop, and a GUI test fails when its settle step only pumps events.
-- ⬜ A canvas created right after another window closes can lose its gradient, text and overlays. Slice 22: reproduced under xvfb. A canvas left unfinalized in a closed window (any window but the main and view windows, which release theirs in `closeEvent`), once collected, leaves the canvas on screen drawing only its clear colour (gradient 59 to 0, corner label 2249 pixels to 0); a canvas made afterwards is fine. A guard that released a canvas when its window closed fixed it on Linux and Windows, but on macOS it made `test_case_label.py::test_the_label_keeps_its_height_at_any_zoom_and_model_size` read [174, 28, 28, 28] in two CI runs (branch runs 47465650555 and 47469746659), so it was taken out again (pull request 66). The same failure then came on main without the guard (run 47483503447): the test measured while the markers' screen-size update was pending, fixed in pull request 68. Open until the guard (`canvas3d/release_guard.py` and `tests/gui/test_canvas_release.py` in the branch history of pull request 66) is put back and the macOS GUI job passes with it.
-- ⬜ A corotational truss that a construction stage adds on joints that have already moved is not stress-free: OpenSees' `corotTruss` records no initial displacement, so it starts with the force of that displacement (4.98e4 N in a 2D check, slice 22), where a frame or a `Truss` starts at zero. Refuse it in a staged case, or add it before its joints move.
+- ✅ A canvas created right after another window closes can lose its gradient, text and overlays. Slice 22: reproduced under xvfb (a canvas left unfinalized in a closed window, once collected, leaves the canvas on screen drawing only its clear colour: gradient 59 to 0, corner label 2249 pixels to 0). The guard that releases a canvas when its window closes (`canvas3d/release_guard.py`, `tests/gui/test_canvas_release.py`) was taken out in pull request 66 for a macOS failure of `test_case_label.py` that was the test's own (fixed in pull requests 68 and 69). Slice 23 put it back unchanged (aa649872); the macOS GUI job passed with it in branch runs 47529106675 and 47529116667.
+- ✅ A corotational truss that a construction stage adds on joints that have already moved is not stress-free (slice 22: 4.98e4 N). OpenSees' `corotTruss` takes its length from the coordinates and its strain from the whole displacement; slice 23 (41f03e72) wraps its material in an `InitStrainMaterial` that takes the strain of that displacement off (the exported script computes it when it runs), so the prop of `test_staged_construction.py` starts at 0.0 N where it had 49,789.9 N, and its staged reactions balance to 1e-8. A material the strain would take past its elastic range is refused, since `InitStrainMaterial` commits it at the opposite strain.
 - ⬜ Remaining canvas text not yet in the new overlay style: force and contour colour bars, diagram extreme values, design ratio labels, node, element, grid, load value and triad labels.
 - ✅ The icon source moved from branding/ in the repo root to docs/branding/.
 - ✅ Release 0.0.83 (2026-12-02): PR 39 to 43 and slice 6.
@@ -846,6 +846,21 @@ by being in `examples/`:
   (`tests/integration/test_equilibrium.py`, `test_element_equilibrium.py`, slice 21).
 - Round trips: every example comes back from S2K and IFC, or the summaries name
   what was lost (`tests/integration/test_round_trips.py`, slice 21).
+- Undo and redo: every command of the command layer (82, found from the
+  `ProjectCommand` subclasses, so a new one fails until it has a case) undoes to
+  the same bytes and redoes to the edited ones on a populated model, leaves nothing
+  to redo after a different command, and keeps the dirty flag, the Model Explorer
+  and the selection in step (`tests/gui/test_command_undo_audit.py`, slice 23).
+- Dialogs: every widget the English guard builds (207 classes), on an empty model
+  and on `building_office`, cancels and accepts unedited without changing the
+  model, adding an undo entry, logging an error or raising
+  (`tests/gui/test_dialog_audit.py`, slice 23).
+- Save and load: every example and a model with one object of each of the 172
+  storable classes save, load and save the same bytes; every older layout
+  (`tests/data/schemas`) migrates once; a file that holds no project is refused
+  with a clear message and leaves the open model as it was
+  (`tests/unit/test_save_load_audit.py`, `tests/gui/test_open_damaged_file.py`,
+  slice 23).
 
 Slice 22 closed: the member built on moved joints in a staged case (fc621dcc, with
 the staged run in its own module, 6ef1dc62), the runner's fallbacks, now shown to act and
@@ -854,6 +869,14 @@ reported (b8c93ab3), the performance monitor's three decimals (387ef943),
 damped on the current tangent (5eaddb0a), and the tolerance 1e-12 of four examples'
 cases (dba72bc3).
 
+Slice 23 closed: the canvas that lost its overlays after another window closed
+(aa649872), the corotational truss added on moved joints (41f03e72), and what its
+three audits found: the script export of a model with a corotational truss
+(91ddb9f9), the selection that kept joints and elements an undo had taken away
+(de6700fb), Assign Rigid Link with no joints (991ae885), the message for a file
+that holds no project (4fcc1495) and the schema a migrated project carries
+(cd6ca7aa).
+
 Defect boxes still open, each with why:
 
 - the support reactions of inelastic time histories damped on the committed
@@ -861,13 +884,11 @@ Defect boxes still open, each with why:
   after OpenSees has committed, which OpenSeesPy does not give;
 - the Material Tester's `0xC000041D`: a Windows status, not reproduced on Linux
   (see its box for what a Windows session must run);
-- the canvas that loses its overlays after another window closes: reproduced and
-  fixed on Linux and Windows, but the fix broke a GUI test on macOS and was taken
-  out (see its box);
-- the dome's and RC frame's reference reactions: not in slice 22's list;
-- a corotational truss added by a stage on joints that have moved starts with
-  the force of that displacement (found in slice 22: OpenSees' corotTruss records
-  no initial displacement): a new box.
+- the dome's and RC frame's reference reactions: not in slice 23's list either;
+- a dialog's OK that a menu controller turns into a command (most Define and
+  Assign dialogs return their values to a controller): the dialog audit builds
+  the dialogs, not the controllers, so an unedited OK there that still pushes an
+  unchanged command is not covered yet.
 
 ## Maintenance / debt
 - ⬜ Canonical float serialization in `.osmodel` (platform last-digit noise

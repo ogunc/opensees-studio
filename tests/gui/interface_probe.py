@@ -91,7 +91,7 @@ def _arguments(project: Any) -> dict[str, Any]:
         "selected_nodes": set(nodes[:2]),
         "selected_elements": set(elements[:2]),
         "node_ids": nodes[:2],
-        "nodes": (nodes[0], nodes[1]),
+        "nodes": tuple(nodes[:2]),
         "element_ids": set(elements[:2]),
         "systems": [],
         "existing": [],
@@ -152,7 +152,9 @@ def _class_arguments(project: Any) -> dict[str, dict[str, Any]]:
         # The joint farthest from the origin: its coordinates are not all zero.
         "ObjectInfoDialog": {
             "info": with_copy_text(lambda: node_info(project, max(project.nodes, key=_reach).id))
-        },
+        }
+        if project.nodes
+        else {},
         "ReportOptionsDialog": {"sections": report_sections(project)},
         "RunAnalysisDialog": {"runner": runner},
         "RunStatusWidget": {"runner": runner},
@@ -180,7 +182,8 @@ def _call_arguments(cls: type, known: dict[str, Any]) -> dict[str, Any]:
     return kwargs
 
 
-def _widget_classes() -> Iterator[type[QWidget]]:
+def widget_classes() -> Iterator[type[QWidget]]:
+    """Every widget class of the views the walk builds (all but :data:`SKIPPED` and windows)."""
     import opensees_studio.views as views
 
     for module_info in pkgutil.walk_packages(views.__path__, views.__name__ + "."):
@@ -195,17 +198,25 @@ def _widget_classes() -> Iterator[type[QWidget]]:
                 yield cls
 
 
+def probe_arguments(project: Any) -> tuple[dict[str, Any], dict[str, dict[str, Any]]]:
+    """The values the walk passes by parameter name, and those it passes to one class only."""
+    return _arguments(project), _class_arguments(project)
+
+
+def construct(cls: type, known: dict[str, Any], by_class: dict[str, dict[str, Any]]) -> Any:
+    """``cls`` built from the walk's values; raises when one of its arguments has none."""
+    return cls(**_call_arguments(cls, {**known, **by_class.get(cls.__name__, {})}))
+
+
 def build_every_widget(project: Any = None) -> tuple[list[QWidget], list[tuple[str, str]]]:
     """What could be built from ``project`` (the sample), and ``(class, why)`` for what could not."""
     project = sample_project() if project is None else project
-    known = _arguments(project)
-    by_class = _class_arguments(project)
+    known, by_class = probe_arguments(project)
     built: list[QWidget] = []
     failed: list[tuple[str, str]] = []
-    for cls in _widget_classes():
+    for cls in widget_classes():
         try:
-            arguments = {**known, **by_class.get(cls.__name__, {})}
-            built.append(cls(**_call_arguments(cls, arguments)))
+            built.append(construct(cls, known, by_class))
         except Exception as error:  # an argument the sample cannot make up
             failed.append((cls.__name__, f"{type(error).__name__}: {error}"))
     return built, failed

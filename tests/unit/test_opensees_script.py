@@ -254,3 +254,17 @@ def test_a_failed_step_falls_back_as_the_runner_does() -> None:
         assert "ops.algorithm('Broyden', 8)" in text
         assert "ops.algorithm('NewtonLineSearch', 0.8)" in text
         assert text.rstrip().endswith("break") or source[-1] == "    ops.reactions()"
+
+
+def test_a_model_with_a_corotational_truss_exports_with_its_case() -> None:
+    """A corotTruss answers ``axialForce``; the dry run's empty answer stopped the export."""
+    from opensees_studio.core import CorotTrussElement
+    from opensees_studio.core.materials import ElasticUniaxial
+
+    project = _cantilever()
+    project.nodes.append(Node(id=3, coords=(3.0, 0.0, -2.0), restraint=(True,) * 6))
+    project.materials.append(ElasticUniaxial(id=1, E=200e9))
+    project.elements.append(CorotTrussElement(id=2, nodes=(3, 2), area=1e-3, material_id=1))
+    script = export_script(project, project.analyses[0])
+    assert "ops.element('corotTruss', 2, 3, 2, 0.001, 1" in script
+    assert "ops.analyze(" in script

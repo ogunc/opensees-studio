@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "ndm": 2,
+  "ndf": 3,
+  "time_series": [
+    {
+      "id": 1,
+      "type": "Path",
+      "name": "motion",
+      "dt": 0.02,
+      "values": [
+        0.0,
+        0.01,
+        -0.02,
+        0.015,
+        0.0
+      ],
+      "file_path": "motion.txt"
+    }
+  ]
+}

@@ -14,6 +14,7 @@ import numpy as np
 
 from opensees_studio.core import (
     BeamWithHingesElement,
+    CorotTrussElement,
     DispBeamColumn,
     ElasticBeamColumn,
     ForceBeamColumn,
@@ -207,8 +208,9 @@ def run_staged(runner: Any, case: StagedCase) -> StaticResults:
 
 #: What OpenSees adds stress-free on joints that have moved: a frame (its geometric
 #: transformation) and a truss record the joints' displacement when they are added and
-#: subtract it. A corotational truss does not (it starts with the force of that
-#: displacement), nor does a shell or a link: they are added as they always were.
+#: subtract it. A corotational truss does not (:func:`emit_unstrained_corot_truss`
+#: cancels the strain of that displacement instead), nor does a shell or a link: they
+#: are added as they always were.
 RECORDS_INITIAL_DISPLACEMENT = (
     ElasticBeamColumn,
     ForceBeamColumn,
@@ -230,6 +232,9 @@ def emit_on_design_chord(runner: Any, element: Any) -> None:
     joint stands at its coordinates minus its displacement, so the chord OpenSees
     records is the design one; then the joint goes back.
     """
+    if isinstance(element, CorotTrussElement):
+        emit_unstrained_corot_truss(runner, element)
+        return
     if not isinstance(element, RECORDS_INITIAL_DISPLACEMENT):
         runner._emit_element(element)
         return
@@ -249,6 +254,64 @@ def emit_on_design_chord(runner: Any, element: Any) -> None:
         for nid, coords in moved.items():
             for d in range(ndm):
                 ops.setNodeCoord(nid, d + 1, coords[d])
+
+
+def corot_truss_strain(ops: Any, nodes: tuple[int, int], ndm: int) -> float:
+    """The engineering strain a ``corotTruss`` between ``nodes`` would start with now.
+
+    ``corotTruss`` takes its length from the joints' coordinates and its strain from
+    their whole displacement, so a member added on joints that have moved starts
+    stretched by what they moved apart.
+    """
+    xi, xj = (np.asarray(ops.nodeCoord(n), dtype=float)[:ndm] for n in nodes)
+    ui, uj = (np.array([float(ops.nodeDisp(n, d + 1)) for d in range(ndm)]) for n in nodes)
+    length = float(np.linalg.norm(xj - xi))
+    return (float(np.linalg.norm((xj + uj) - (xi + ui))) - length) / length
+
+
+def emit_unstrained_corot_truss(runner: Any, element: CorotTrussElement) -> None:
+    """Add a stage's corotational truss so that it starts stress-free.
+
+    OpenSees' ``corotTruss`` records no initial displacement (a ``truss`` or a frame
+    does): added on joints that have moved, it carried the force of their relative
+    displacement from the first step (4.98e4 N in slice 22's check). Its material is
+    wrapped in an ``InitStrainMaterial`` that takes that strain off, so the member
+    starts at zero force on its design length and direction, as a truss does.
+
+    ``InitStrainMaterial`` commits its material at the opposite strain when it is
+    made: an inelastic material that this strain takes past its elastic range would
+    not come back to zero. That is checked on a spare copy and refused.
+    """
+    ops = runner._ops
+    nodes = (element.nodes[0], element.nodes[1])
+    strain = corot_truss_strain(ops, nodes, runner.project.ndm)
+    if strain == 0.0:
+        runner._emit_element(element)
+        return
+    tags = runner._frame_plan.material_tags
+    tag, probe, reference = tags.take(), tags.take(), tags.take()
+    ops.uniaxialMaterial("InitStrainMaterial", probe, element.material_id, -strain)
+    ops.uniaxialMaterial("InitStrainMaterial", reference, element.material_id, 0.0)
+    ops.testUniaxialMaterial(probe)
+    ops.setStrain(strain)
+    left = float(ops.getStress())
+    ops.testUniaxialMaterial(reference)
+    ops.setStrain(strain)
+    full = float(ops.getStress())
+    if abs(left) > UNSTRAINED_TOLERANCE * abs(full):
+        raise ValueError(
+            f"Corotational truss {element.id} is added by a stage on joints that have "
+            f"moved apart by a strain of {strain:.3g}, past the elastic range of its "
+            f"material {element.material_id}, so it cannot start stress-free. Build it "
+            "in an earlier stage, or make it a Truss."
+        )
+    ops.uniaxialMaterial("InitStrainMaterial", tag, element.material_id, -strain)
+    runner._emit_element(element.model_copy(update={"material_id": tag}))
+
+
+#: The force a corotational truss may keep at the stage that adds it, as a fraction of
+#: the force its joints' displacement would give it.
+UNSTRAINED_TOLERANCE = 1e-9
 
 
 def staged_step(runner: Any, label: str, step: int, steps: int) -> None:

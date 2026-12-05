@@ -587,6 +587,38 @@ def _reject_future_schema(payload: dict[str, Any], src: Path) -> None:
         )
 
 
+def _read_payload(src: Path) -> dict[str, Any]:
+    """The JSON object a project file holds; a ``ValueError`` that says what is wrong else.
+
+    A file cut short by a failed copy, an empty one or one that is not a project
+    at all used to surface the parser's own words ("Expecting value: line 1
+    column 1 (char 0)"); the message names the file and what is wrong with it.
+    """
+
+    def refuse(reason: str) -> ValueError:
+        return ValueError(
+            f"{src.name} is not an OpenSees Studio project that can be opened: {reason}. "
+            "Nothing was loaded."
+        )
+
+    try:
+        text = src.read_text(encoding="utf-8")
+    except UnicodeDecodeError as exc:
+        raise refuse("it is not a text file") from exc
+    if not text.strip():
+        raise refuse("the file is empty")
+    try:
+        payload = json.loads(text)
+    except json.JSONDecodeError as exc:
+        where = f"line {exc.lineno}, column {exc.colno}"
+        if exc.pos >= len(text.rstrip()) or exc.msg.startswith("Unterminated string"):
+            raise refuse(f"the file is cut short (its text stops at {where})") from exc
+        raise refuse(f"it is not valid JSON (the first error is at {where})") from exc
+    if not isinstance(payload, dict):
+        raise refuse(f"it holds a JSON {type(payload).__name__}, not a project")
+    return payload
+
+
 def load_project(path: str | Path, on_notice: Notice | None = None) -> Project:
     """Load and validate a project from disk.
 
@@ -603,28 +635,34 @@ def load_project(path: str | Path, on_notice: Notice | None = None) -> Project:
         pydantic.ValidationError: if the file is structurally invalid.
         ValueError: re-raised from upstream invariants (ndm/ndf, duplicate
             ids), a ground-motion migration conflict (dt disagreement,
-            record referencing a non-existent catalog entry), or a file
-            whose ``schema_version`` is newer than this build supports.
+            record referencing a non-existent catalog entry), a file
+            whose ``schema_version`` is newer than this build supports, or a
+            file that holds no project (empty, cut short, not JSON, not text).
     """
     src = Path(path)
     if not src.exists():
         raise FileNotFoundError(f"Project file not found: {src}")
     with perf.span("persistence.read"):
-        payload = json.loads(src.read_text(encoding="utf-8"))
+        payload = _read_payload(src)
     with perf.span("persistence.migrate"):
-        if isinstance(payload, dict):
-            _reject_future_schema(payload, src)
-            # Read before the 2D migration, which writes the current schema into the payload.
-            legacy_records = _before_the_catalog(payload)
-            if migrate_2d_payload_to_xz(payload) and on_notice is not None:
-                on_notice(
-                    "2D model moved from the X-Y plane to the X-Z plane: Z is now the "
-                    "elevation axis of every model. Saving writes the new layout."
-                )
-            _normalize_record_paths(payload)
-            if legacy_records:
-                _migrate_embedded_records(payload, src.parent, src.stem, on_notice)
-            _hydrate_record_backed_series(payload, src.parent, on_notice)
+        _reject_future_schema(payload, src)
+        # Read before the 2D migration, which writes the current schema into the payload.
+        legacy_records = _before_the_catalog(payload)
+        if migrate_2d_payload_to_xz(payload) and on_notice is not None:
+            on_notice(
+                "2D model moved from the X-Y plane to the X-Z plane: Z is now the "
+                "elevation axis of every model. Saving writes the new layout."
+            )
+        _normalize_record_paths(payload)
+        if legacy_records:
+            _migrate_embedded_records(payload, src.parent, src.stem, on_notice)
+        _hydrate_record_backed_series(payload, src.parent, on_notice)
+        # Migrated: the project in memory is in the current layout, whatever version
+        # the file gave (a 3D file of schema 1 or 2 has nothing else to move). A
+        # version that is not a number is left for validation to refuse.
+        version = payload.get("schema_version")
+        if version is None or (isinstance(version, int) and not isinstance(version, bool)):
+            payload["schema_version"] = SCHEMA_VERSION
     with warnings.catch_warnings(record=True) as caught:
         warnings.simplefilter("always", UserWarning)
         with perf.span("persistence.validate"):

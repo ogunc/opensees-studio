@@ -24,6 +24,9 @@ from opensees_studio.views.canvas3d.selection import SelectionState
 class ViewWindow(QMainWindow):
     """A floating viewport on the shared project and selection."""
 
+    #: ``closeEvent`` releases the canvas itself (``canvas3d.release_guard``).
+    RELEASES_CANVAS = True
+
     #: Emitted when this window becomes the one the menu acts on.
     activated = Signal(object)
     #: Emitted when the user closes it, so the owner can forget it.
