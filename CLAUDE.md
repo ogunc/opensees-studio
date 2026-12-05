@@ -313,6 +313,16 @@ These are non-obvious things that are easy to break if you don't know:
   too (`tests/unit/test_station_ratios.py`), or the screen gives up and the
   member falls back to the slow loop. The diagrams of a case for design are
   `element_forces.extract_diagram_set` (every component in one pass).
+- A command that can tell it would change nothing says so in
+  `ProjectCommand.changes_nothing()`; `ProjectViewModel.apply_command` then
+  pushes nothing and returns `False`, so a dialog accepted unedited leaves no
+  undo entry (`tests/gui/test_menu_command_audit.py` drives every menu command).
+- Analyze → Check Model, the review before Run and the import review call
+  `core.model_check.review_model` (the kinematic `check_model` plus missing
+  references, case problems and joints at the same place). What the runner
+  refuses before or right after OpenSees solves (a zero-length member, an
+  unbounded static solution, no mass, too many modes) is
+  `services/run_checks.py`, one call each in `OpenSeesRunner`.
 - An unregistered material type is not a crash: `material_forms.form_for`
   returns a read-only placeholder, the same contract `section_forms` has.
 - Never hardcode how the analysis child is spawned. Every spawn site
