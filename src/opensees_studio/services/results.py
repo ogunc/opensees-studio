@@ -95,6 +95,9 @@ class PushoverResults:
     (0 at step 0), the load factor of a reference pattern on a Linear series of
     factor 1; each reference pattern acts with its series at this time. None in a
     result stored before 0.0.84: its reference patterns' span loads are not known."""
+    warnings: list[str] = field(default_factory=list)
+    """What the run wants read: the steps a fallback algorithm saved, and where the
+    push stopped when nothing converged."""
 
 
 @dataclass
@@ -147,6 +150,8 @@ class TransientResults:
     dt: float
     n_steps_requested: int
     """Steps the case asked for (``TransientCase.n_steps``)."""
+    warnings: list[str] = field(default_factory=list)
+    """What the run wants read: the steps a fallback algorithm saved."""
 
     @property
     def early_stop(self) -> bool:

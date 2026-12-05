@@ -246,6 +246,10 @@ class OpenSeesRunner:
         self._node_mass: dict[int, np.ndarray] = {}
         self._frame_plan = FramePlan()
         self._case_notes: list[str] = []
+        #: The fallback algorithm that saved the last step ("" when none was needed),
+        #: and the steps each one saved in the case being run.
+        self._rescued_by = ""
+        self._rescued: dict[str, list[int]] = {}
         #: Elements whose self weight a pattern carries; None = every element.
         #: A construction stage weighs only what it builds.
         self._self_weight_scope: set[int] | None = None
@@ -1925,9 +1929,12 @@ class OpenSeesRunner:
         # still record so the curve starts at the origin cleanly).
         _snapshot(0)
 
+        self._rescued = {}
+        stopped = None
         for step in range(1, n_steps + 1):
             status = self._step_with_fallback(case, (1,), PUSHOVER_FALLBACK_ITER)
             if status != 0:
+                stopped = step
                 # Still failed — trim output to where we got, then stop.
                 control_disp = control_disp[:step]
                 base_shear = base_shear[:step]
@@ -1939,8 +1946,15 @@ class OpenSeesRunner:
                 for eid in element_stresses:
                     element_stresses[eid] = element_stresses[eid][:step]
                 break
+            self._note_rescue(step)
             _snapshot(step)
             self._progress(step, n_steps)
+        warnings = self._fallback_notes()
+        if stopped is not None:
+            warnings.append(
+                f"Pushover stopped at step {stopped} of {n_steps}: no algorithm converged, "
+                "the fallback algorithms included."
+            )
 
         return PushoverResults(
             case_id=case.id,
@@ -1954,6 +1968,7 @@ class OpenSeesRunner:
             element_forces=element_forces,
             element_stresses=element_stresses,
             load_factor=load_factor,
+            warnings=warnings,
         )
 
     def _step_with_fallback(self, case: Any, args: tuple[Any, ...], fallback_iter: int) -> int:
@@ -1961,6 +1976,7 @@ class OpenSeesRunner:
         the test allowed ``fallback_iter`` iterations, then the case's own test and
         algorithm again. ``opensees_script.fallback_source`` writes the same steps."""
         ops = self._ops
+        self._rescued_by = ""
         status = int(ops.analyze(*args))
         if status == 0:
             return status
@@ -1969,10 +1985,28 @@ class OpenSeesRunner:
             ops.algorithm(*algorithm)
             status = int(ops.analyze(*args))
             if status == 0:
+                self._rescued_by = " ".join(str(a) for a in algorithm)
                 break
         ops.test(case.test, *test_args(case.test, case.tolerance, case.max_iter, case.test_norm))
         ops.algorithm(case.algorithm, *case.algorithm_args)
         return status
+
+    def _note_rescue(self, step: int) -> None:
+        """Remember ``step`` if the last :meth:`_step_with_fallback` needed a fallback."""
+        if self._rescued_by:
+            self._rescued.setdefault(self._rescued_by, []).append(step)
+
+    def _fallback_notes(self) -> list[str]:
+        """One warning per fallback algorithm that saved a step, naming the steps."""
+        notes = []
+        for algorithm, steps in self._rescued.items():
+            shown = ", ".join(map(str, steps[:20])) + (", ..." if len(steps) > 20 else "")
+            what = f"Step {shown}" if len(steps) == 1 else f"{len(steps)} steps ({shown})"
+            notes.append(
+                f"{what} converged only with the fallback algorithm {algorithm}, "
+                "after the case's own algorithm failed."
+            )
+        return notes
 
     def _run_response_spectrum(self, case: ResponseSpectrumCase) -> ResponseSpectrumResults:
         """Re-run the referenced modal case, then combine via SRSS/CQC.
@@ -2348,10 +2382,12 @@ class OpenSeesRunner:
         # Step by step with the fallback; where it fails too the transient stops, and
         # the recorders keep the partial history (the collapse), as the Tcl examples do.
         steps_completed = 0
+        self._rescued = {}
         for _step in range(case.n_steps):
             status = self._step_with_fallback(case, (1, case.dt), TRANSIENT_FALLBACK_ITER)
             if status != 0:
                 break
+            self._note_rescue(steps_completed + 1)
             # Counts successful steps only, so enumerate() would be wrong here.
             # Reported as TransientResults.n_steps; recorders write one row
             # per committed step, so the history arrays have the same length.
@@ -2450,4 +2486,5 @@ class OpenSeesRunner:
             n_steps=steps_completed,
             dt=case.dt,
             n_steps_requested=case.n_steps,
+            warnings=self._fallback_notes(),
         )
