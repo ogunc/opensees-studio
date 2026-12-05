@@ -27,10 +27,21 @@ differ instead:
 
 A corotational frame or bar with consistent mass is held to 1e-3 in a time
 history (``TURNING_CONSISTENT_MASS``): the inertia computed here from the joints'
-histories misses the part its chord's own rotation adds. A time history of an
-inelastic model is held to 5e-2 (``INELASTIC_HISTORY``): its residual is larger
-than its convergence test explains, and the cause is open. ``OUT_OF_BALANCE``
+histories misses the part its chord's own rotation adds. ``OUT_OF_BALANCE``
 lists the steps known to be further off, each with its cause.
+
+Two kinds of inelastic time history are off by more than their convergence test,
+each for a cause shown in slice 22:
+
+- damped on the current tangent (``rc_frame_3d``, ``steel_mrf_2storey``), OpenSees
+  accepts steps its displacement test passes while a joint is still out of balance
+  (8.5877 kN at step 2824 of ``rc_frame_3d``'s X history, the same in the notebook
+  run directly in OpenSeesPy): a step off by more than ``ITERATED`` must be off by
+  exactly what OpenSees itself left unbalanced at the joints that are not supports
+  (:func:`_opensees_unbalance`), so the application adds nothing to it;
+- damped on the committed stiffness (``COMMITTED_STIFFNESS_DAMPING``), the recorded
+  reactions carry damping on another stiffness than the step was solved with: an
+  expected failure, strictly, until that is fixed.
 """
 
 from __future__ import annotations
@@ -73,11 +84,24 @@ ITERATED = 1e-5
 #: own rotation, which the joints' stored histories give only approximately
 #: (``curved_arch``: 8e-4 at the snap-through; its script matches the run to 0.0).
 TURNING_CONSISTENT_MASS = 1e-3
-#: A time history of an inelastic model: its residual reaches 3.2 % of the largest
-#: force (``rc_frame_3d`` and ``ex4_portal2d_inelastic_fiber_section``; 1.6 % in
-#: ``rc_frame_earthquake``) where an elastic one balances to 1e-8, and its exported
-#: script matches the run to 0.0. Not explained yet: a roadmap box (slice 21).
-INELASTIC_HISTORY = 5e-2
+#: Inelastic time histories damped on the committed stiffness (``rayleigh_beta_k_comm``,
+#: or the mode-1 damping, which uses it), with the residual measured in slice 22.
+#: OpenSees' ``Domain::commit`` commits every element, which sets its committed stiffness
+#: to the tangent at the end of the step, and only then runs the recorders: the reactions
+#: recorded at a step carry Rayleigh forces on that new stiffness, while the step was
+#: solved on the one committed at its start. The residual is the same when the step is
+#: solved to NormUnbalance 1e-6 (the solver leaves nothing), it is gone without damping
+#: (2e-11) or with initial-stiffness damping (7e-6), and an elastic model with the same
+#: damping balances to 5e-11 (its stiffness does not change). Expected to fail at
+#: ``ITERATED``, strictly, until the reactions are taken on the start-of-step stiffness
+#: (roadmap, defect phase).
+COMMITTED_STIFFNESS_DAMPING: dict[tuple[str, int], float] = {
+    ("ex2c_canti2d_inelastic_fiber_section", 3): 5.7e-4,
+    ("ex3_canti2d_inelastic_fiber_section", 3): 2.7e-4,
+    ("ex4_portal2d_inelastic_fiber_section", 3): 3.2e-2,
+    ("ex4_portal2d_inelastic_section", 3): 4.7e-3,
+    ("rc_frame_earthquake", 1): 1.6e-2,
+}
 #: The element types whose state is linear in the displacements.
 ELASTIC = {"ElasticBeamColumn", "Truss", "CorotTruss", "ShellMITC4", "Quad"}
 #: (example, case id) -> {step: why}: steps known to be out of balance.
@@ -348,20 +372,58 @@ def _transient(project: Any, case: Any, res: Any, factors: Any, resultants: dict
     comps = [c for c in eq.active_components(project) if c < 3]
     scale = max(float(np.abs(x).max(initial=0.0)) for x in (reactions, applied, inertia))
     worst = np.abs(residual[:, comps]).max(axis=1)
-    return (worst / scale).tolist() if scale else [0.0] * len(worst)
+    return (worst / scale).tolist() if scale else [0.0] * len(worst), scale
 
 
-@pytest.mark.parametrize("example", sorted(p.stem for p in EXAMPLES.glob("*.osmodel")))
-def test_the_reactions_balance_the_loads_in_every_case(example: str, tmp_path: Path) -> None:
-    path = EXAMPLES / f"{example}.osmodel"
-    project = load_project(path)
-    cases = [
-        c
-        for c in project.analyses
-        if isinstance(c, (StaticCase, StagedCase, InfluenceLineCase, PushoverCase, TransientCase))
-    ]
-    if not cases:
-        pytest.skip("no case with a balance to check")
+def _opensees_unbalance(project: Any, case: Any, out: Path) -> np.ndarray:
+    """Per stored step of ``case``, the largest global component of what OpenSees itself
+    leaves unbalanced at the joints that are not supports (``reactions -dynamic`` there:
+    the unbalance, inertia and damping included), from the same run in this process.
+
+    It is what the supports' recorded reactions miss when the application adds
+    nothing: an equalDOF pair's constraint forces cancel in the sum.
+    """
+    from opensees_studio.services.support_reactions import reaction_nodes
+
+    ops.wipe()
+    runner = OpenSeesRunner(project, ops_module=ops)
+    stepped = runner._step_with_fallback
+    supports: set[int] = set()
+    rows: list[np.ndarray] = []
+    ndm = project.ndm
+
+    def step(c: Any, args: tuple[Any, ...], fallback_iter: int) -> int:
+        status = stepped(c, args, fallback_iter)
+        if c.id != case.id or status != 0:
+            return status
+        if not supports:
+            attached = runner._frame_plan.attached
+            for nid in reaction_nodes(project, attached):
+                supports.update([nid, *(e.tag for e in attached.get(nid, ()))])
+        ops.reactions("-dynamic")
+        total = np.zeros(3)
+        for tag in ops.getNodeTags():
+            if tag in supports:
+                continue
+            force = np.array([ops.nodeReaction(tag, d + 1) for d in range(ndm)])
+            total[[0, 1, 2] if ndm == 3 else [0, 2]] += force
+        rows.append(total)
+        return status
+
+    runner._step_with_fallback = step  # type: ignore[method-assign]
+    runner.run(case, out)
+    ops.wipe()
+    comps = [c for c in eq.active_components(project) if c < 3]
+    return np.array([np.abs(row[comps]).max() for row in rows])
+
+
+def _checked_cases(project: Any) -> list[Any]:
+    kinds = (StaticCase, StagedCase, InfluenceLineCase, PushoverCase, TransientCase)
+    return [c for c in project.analyses if isinstance(c, kinds)]
+
+
+def _solve(path: Path, cases: list[Any], out: Path) -> dict[int, Any]:
+    """The stored results of ``cases``, run through the analysis CLI."""
     cli = subprocess.run(
         [
             sys.executable,
@@ -373,7 +435,7 @@ def test_the_reactions_balance_the_loads_in_every_case(example: str, tmp_path: P
             "--cases",
             *(str(c.id) for c in cases),
             "--out",
-            str(tmp_path),
+            str(out),
         ],
         capture_output=True,
         text=True,
@@ -381,52 +443,86 @@ def test_the_reactions_balance_the_loads_in_every_case(example: str, tmp_path: P
         cwd=path.parent,
     )
     assert cli.returncode == 0, cli.stdout[-2000:] + cli.stderr[-2000:]
-    stored = {
-        int(e["case_id"]): load_results(e, tmp_path) for e in load_manifest(tmp_path)["cases"]
-    }
+    return {int(e["case_id"]): load_results(e, out) for e in load_manifest(out)["cases"]}
+
+
+def _residuals(project: Any, case: Any, res: Any) -> tuple[list[float], float, float]:
+    """Per stored step, the residual of ``case``; its tolerance; the scale of a transient."""
     factors = eq.SeriesFactors(project, ops)
     resultants = {
         p.id: eq.pattern_resultant(project, p) for p in project.load_patterns if p.type == "Plain"
     }
     comps = eq.active_components(project)
     extent = float(np.ptp([n.coords for n in project.nodes], axis=0).max()) or 1.0
+    scale = 0.0
+    if isinstance(case, StaticCase):
+        residuals = _balance(_static_rows(project, case, res, factors, resultants), comps)
+    elif isinstance(case, StagedCase):
+        residuals = _balance(_staged_rows(project, case, res, factors), comps)
+    elif isinstance(case, InfluenceLineCase):
+        residuals = _balance(_influence_rows(project, case, res), comps)
+    elif isinstance(case, PushoverCase):
+        residuals = _pushover(project, case, res, factors, resultants)
+    else:
+        residuals, scale = _transient(project, case, res, factors, resultants)
+    tolerance = TOLERANCE
+    iterated = getattr(case, "algorithm", "Linear") != "Linear" or isinstance(
+        case, (PushoverCase, TransientCase)
+    )
+    if iterated and (_inelastic(project) or _geometric(project, case)):
+        tolerance = ITERATED
+    if _geometric(project, case) and hasattr(res, "node_disp") and isinstance(res.node_disp, dict):
+        drift = max(
+            float(np.abs(np.asarray(v)[..., : project.ndm]).max()) for v in res.node_disp.values()
+        )
+        tolerance = max(tolerance, TOLERANCE + 0.1 * drift / extent)
+    if isinstance(case, TransientCase) and _turning_consistent_mass(project):
+        tolerance = max(tolerance, TURNING_CONSISTENT_MASS)
+    return residuals, tolerance, scale
+
+
+@pytest.mark.parametrize("example", sorted(p.stem for p in EXAMPLES.glob("*.osmodel")))
+def test_the_reactions_balance_the_loads_in_every_case(example: str, tmp_path: Path) -> None:
+    path = EXAMPLES / f"{example}.osmodel"
+    project = load_project(path)
+    cases = [
+        c for c in _checked_cases(project) if (example, c.id) not in COMMITTED_STIFFNESS_DAMPING
+    ]
+    if not cases:
+        pytest.skip("no case with a balance to check")
+    stored = _solve(path, cases, tmp_path / "cli")
     failures = []
     for case in cases:
         res = stored[case.id]
-        if isinstance(case, StaticCase):
-            residuals = _balance(_static_rows(project, case, res, factors, resultants), comps)
-        elif isinstance(case, StagedCase):
-            residuals = _balance(_staged_rows(project, case, res, factors), comps)
-        elif isinstance(case, InfluenceLineCase):
-            residuals = _balance(_influence_rows(project, case, res), comps)
-        elif isinstance(case, PushoverCase):
-            residuals = _pushover(project, case, res, factors, resultants)
-        else:
-            residuals = _transient(project, case, res, factors, resultants)
-        tolerance = TOLERANCE
-        iterated = getattr(case, "algorithm", "Linear") != "Linear" or isinstance(
-            case, (PushoverCase, TransientCase)
-        )
-        if iterated and (_inelastic(project) or _geometric(project, case)):
-            tolerance = ITERATED
-        if (
-            _geometric(project, case)
-            and hasattr(res, "node_disp")
-            and isinstance(res.node_disp, dict)
-        ):
-            drift = max(
-                float(np.abs(np.asarray(v)[..., : project.ndm]).max())
-                for v in res.node_disp.values()
-            )
-            tolerance = max(tolerance, TOLERANCE + 0.1 * drift / extent)
-        if isinstance(case, TransientCase) and _turning_consistent_mass(project):
-            tolerance = max(tolerance, TURNING_CONSISTENT_MASS)
-        if isinstance(case, TransientCase) and _inelastic(project):
-            tolerance = max(tolerance, INELASTIC_HISTORY)
+        residuals, tolerance, scale = _residuals(project, case, res)
         known = OUT_OF_BALANCE.get((example, case.id), {})
+        off = [k for k, value in enumerate(residuals) if value > tolerance and k not in known]
+        if off and isinstance(case, TransientCase) and _inelastic(project):
+            # Off by exactly what OpenSees accepted, or the application added something.
+            accepted = _opensees_unbalance(project, case, tmp_path / f"in_process_{case.id}")
+            assert len(accepted) == len(residuals), (len(accepted), len(residuals))
+            off = [k for k in off if abs(residuals[k] - accepted[k] / scale) > tolerance]
         failures += [
-            f"case {case.id} {case.type} step {k}: {value:.3g} (tolerance {tolerance:.1g})"
-            for k, value in enumerate(residuals)
-            if value > tolerance and k not in known
+            f"case {case.id} {case.type} step {k}: {residuals[k]:.3g} (tolerance {tolerance:.1g})"
+            for k in off
         ]
     assert not failures, "\n".join(failures)
+
+
+@pytest.mark.xfail(
+    strict=True,
+    reason="reactions recorded after the commit carry damping on the new committed "
+    "stiffness (COMMITTED_STIFFNESS_DAMPING)",
+)
+@pytest.mark.parametrize(("example", "case_id"), sorted(COMMITTED_STIFFNESS_DAMPING))
+def test_committed_stiffness_damping_reactions_balance(
+    example: str, case_id: int, tmp_path: Path
+) -> None:
+    path = EXAMPLES / f"{example}.osmodel"
+    project = load_project(path)
+    case = next(c for c in project.analyses if c.id == case_id)
+    residuals, tolerance, _scale = _residuals(
+        project, case, _solve(path, [case], tmp_path)[case_id]
+    )
+    worst = max(residuals)  # measured: COMMITTED_STIFFNESS_DAMPING[example, case_id]
+    assert worst <= tolerance, f"{worst:.3g} (tolerance {tolerance:.1g})"
