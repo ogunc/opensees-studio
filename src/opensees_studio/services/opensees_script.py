@@ -52,6 +52,7 @@ from opensees_studio.services.opensees_runner import (
     OpenSeesRunner,
     _transient_eigen_modes,
 )
+from opensees_studio.services.run_checks import refuse_case
 from opensees_studio.services.staged_run import RECORDS_INITIAL_DISPLACEMENT
 
 #: Calls that read results. They are part of a run, not of a model script, and
@@ -309,7 +310,11 @@ def _recorded(project: Project, case: Any | None) -> tuple[list[str], list[str]]
 
     runner.build = _build  # type: ignore[method-assign, assignment]
     if isinstance(case, TransientCase):
+        # What the run refuses before and right after building, the script refuses too.
+        project.validate_case_references(case)
+        refuse_case(project, case)
         runner.build(case)
+        runner._check_dof_coverage()
         _transient_block(runner, recorder, case)
     elif isinstance(case, ResponseSpectrumCase):
         # The eigen call is the analysis; the spectrum, the combination and the

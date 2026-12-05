@@ -137,6 +137,7 @@ from opensees_studio.services.results import (
     StaticResults,
     TransientResults,
 )
+from opensees_studio.services.run_checks import refuse_case
 from opensees_studio.services.section_emitters import (
     SectionContext,
     emit_section,
@@ -460,6 +461,7 @@ class OpenSeesRunner:
         perf.gauge("analysis.elements", len(self.project.elements))
         with perf.span("analysis.checks"):
             self.project.validate_case_references(case)
+            refuse_case(self.project, case)
             self._check_ground_motion_records(case)
             self._check_temperature_loads(case)
         with perf.span("analysis.build"):
