@@ -657,6 +657,12 @@ def load_project(path: str | Path, on_notice: Notice | None = None) -> Project:
         if legacy_records:
             _migrate_embedded_records(payload, src.parent, src.stem, on_notice)
         _hydrate_record_backed_series(payload, src.parent, on_notice)
+        # Migrated: the project in memory is in the current layout, whatever version
+        # the file gave (a 3D file of schema 1 or 2 has nothing else to move). A
+        # version that is not a number is left for validation to refuse.
+        version = payload.get("schema_version")
+        if version is None or (isinstance(version, int) and not isinstance(version, bool)):
+            payload["schema_version"] = SCHEMA_VERSION
     with warnings.catch_warnings(record=True) as caught:
         warnings.simplefilter("always", UserWarning)
         with perf.span("persistence.validate"):
