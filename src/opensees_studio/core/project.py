@@ -511,6 +511,12 @@ class Project(BaseModel):
         Raises:
             ValueError: with a single combined message listing all problems.
         """
+        problems = self.reference_problems()
+        if problems:
+            raise ValueError("Reference validation failed:\n  - " + "\n  - ".join(problems))
+
+    def reference_problems(self) -> list[str]:
+        """Every reference to something that is not there, one sentence each."""
         node_ids = {n.id for n in self.nodes}
         element_ids = {e.id for e in self.elements}
         elements_by_id = {e.id: e for e in self.elements}
@@ -716,6 +722,12 @@ class Project(BaseModel):
             for nl in getattr(pat, "nodal_loads", []):
                 if nl.node_id not in node_ids:
                     problems.append(f"Pattern {pat.id} loads missing node {nl.node_id}.")
+            for el_load in getattr(pat, "element_loads", []):
+                if el_load.element_id not in element_ids:
+                    problems.append(
+                        f"Pattern {pat.id} has a uniform load on missing element "
+                        f"{el_load.element_id}."
+                    )
             for pl in getattr(pat, "point_loads", []):
                 if pl.element_id not in element_ids:
                     problems.append(
@@ -828,9 +840,7 @@ class Project(BaseModel):
             for entry in self.mass_source.patterns:
                 if entry.pattern_id not in pattern_ids:
                     problems.append(f"Mass source refers to missing pattern {entry.pattern_id}.")
-
-        if problems:
-            raise ValueError("Reference validation failed:\n  - " + "\n  - ".join(problems))
+        return problems
 
     def check_ground_motion_records(self, pattern_ids: Iterable[PositiveInt]) -> None:
         """Refuse to run patterns whose record-backed series are unhealthy.
