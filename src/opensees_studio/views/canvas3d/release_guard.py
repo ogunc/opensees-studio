@@ -40,8 +40,8 @@ class ReleaseWhenWindowCloses(QObject):
         if not hasattr(self, "_closing"):  # an event while the guard is being made
             return False
         kind = event.type()
-        if watched is self._canvas and kind == QEvent.Type.Show:
-            self._watch(self._canvas.window())
+        if kind == QEvent.Type.Show and watched is self._canvas:
+            self._watch(self._canvas_window())
         if watched is self._window:
             if kind == QEvent.Type.Close:
                 self._closing = True
@@ -60,6 +60,9 @@ class ReleaseWhenWindowCloses(QObject):
         self._window = window
         if window is not self._canvas and not getattr(window, "RELEASES_CANVAS", False):
             window.installEventFilter(self)
+
+    def _canvas_window(self) -> QWidget:
+        return self._canvas.window()  # type: ignore[no-any-return]
 
     def _forget_close(self) -> None:
         self._closing = False
