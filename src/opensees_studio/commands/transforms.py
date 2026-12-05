@@ -43,6 +43,9 @@ class MoveNodesCommand(ProjectCommand):
         self._offset = offset
         self._previous: dict[int, tuple[float, float, float]] = {}
 
+    def changes_nothing(self) -> bool:
+        return not any(self._offset)
+
     def redo(self) -> None:
         dx, dy, dz = self._offset
         self._previous.clear()
