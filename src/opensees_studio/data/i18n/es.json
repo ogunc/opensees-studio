@@ -361,6 +361,7 @@
  "Enter a non-zero force": "Ingrese una fuerza distinta de cero",
  "Enter a non-zero load": "Ingrese una carga distinta de cero",
  "Enter a non-zero offset": "Ingrese un desplazamiento distinto de cero",
+ "Enter a non-zero temperature change": "Ingrese un cambio de temperatura distinto de cero",
  "Envelope": "Envolvente",
  "EqualDOF": "EqualDOF",
  "Every 10 Minutes": "Cada 10 minutos",

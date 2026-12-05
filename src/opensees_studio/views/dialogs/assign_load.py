@@ -8,6 +8,7 @@ from PySide6.QtWidgets import (
     QFormLayout,
     QLabel,
     QLineEdit,
+    QMessageBox,
     QVBoxLayout,
     QWidget,
 )
@@ -119,6 +120,9 @@ class AssignLoadDialog(FittedDialog):
         layout.addWidget(buttons)
 
     def _on_accept(self) -> None:
+        if self.load_mode() != load_target.DELETE and not any(self.forces()):
+            QMessageBox.warning(self, self.windowTitle(), "Enter a non-zero load.")
+            return
         pid = self.selected_pattern_id()
         if pid is not None:
             load_target.remember_pattern(pid)
