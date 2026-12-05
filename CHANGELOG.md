@@ -9,6 +9,10 @@ refused instead of silently downgraded).
 
 ## [Unreleased]
 
+## [0.0.90] - 2026-12-05
+
+**Action needed: run some staged analyses again.** A staged construction case in which a stage adds a corotational truss on joints that have already moved started that member with the force of their movement in versions before this one; run such staged cases again. No other result changes.
+
 ### Fixed
 
 - **A canvas keeps its overlays after another window closes.** A canvas left unfinalized in a closed window blanked the canvas on screen once it was collected (no model, gradient or corner label). Any window holding a canvas now finalizes it when it closes, as the main and view windows did. This fix was taken out of 0.0.89 because of a macOS test failure that turned out to be the test's own (fixed in 0.0.89).
