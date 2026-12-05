@@ -69,7 +69,7 @@ from opensees_studio.core.geometry.elements import (
     ZeroLengthElement,
 )
 from opensees_studio.core.modal import dof_indices
-from opensees_studio.core.number_format import fill, shown_number
+from opensees_studio.core.number_format import fill, format_number, shown_number
 from opensees_studio.core.project import Project
 from opensees_studio.core.support_springs import nodal_springs
 
@@ -813,7 +813,8 @@ def review_model(project: Project, *, check_stability: bool = True) -> ModelChec
 
     On top of the kinematic review it names every reference to something that is
     not there (the run refuses the model until it is fixed), every case that
-    names a missing pattern or preload.
+    names a missing pattern or preload, and the joints that sit at the same
+    place with nothing joining them.
     """
     report = check_model(project, check_stability=check_stability)
     if not project.nodes:
@@ -821,6 +822,7 @@ def review_model(project: Project, *, check_stability: bool = True) -> ModelChec
     extra = [
         *_reference_findings(project),
         *_case_findings(project),
+        *_coincident_findings(project, default_tolerance(project)),
     ]
     ordered = sorted([*report.findings, *extra], key=lambda f: _RANK[f.severity])
     return replace(report, findings=tuple(ordered))
@@ -854,6 +856,25 @@ def _case_findings(project: Project) -> list[Finding]:
             problem = problem.removeprefix(f"Case {case.id}: ")
             findings.append(Finding(Severity.ERROR, "case_reference", f"{label}: {problem}"))
     return findings
+
+
+def _coincident_findings(project: Project, tol: float) -> list[Finding]:
+    """Joints at the same place that nothing joins: no force passes between them."""
+    from opensees_studio.core.duplicates import find_node_clusters
+
+    mergeable, _exempt = find_node_clusters(project, tolerance=tol)
+    return [
+        Finding(
+            Severity.WARNING,
+            "coincident_nodes",
+            f"Nodes {_ids(cluster.ids)} are at the same place "
+            f"({', '.join(format_number(c) for c in cluster.coords)}): nothing passes force "
+            "from one to the other.",
+            node_ids=cluster.ids,
+            hint="Merge them (Edit → Merge Joints) unless they are meant to be separate.",
+        )
+        for cluster in mergeable
+    ]
 
 
 def _plane_layout(project: Project, tol: float) -> tuple[tuple[int, ...], tuple[int, ...]]:
