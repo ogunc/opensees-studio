@@ -69,6 +69,11 @@ def window(qapp):  # type: ignore[no-untyped-def]
     mw._help_controller.uninstall()
     mw.close()
     mw.deleteLater()
+    # Now, not inside the next test: a render window freed in another test's
+    # first render is what crashed the GUI suite before (slice 4).
+    from PySide6.QtCore import QCoreApplication, QEvent
+
+    QCoreApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
 
 
 def _show(window: Any, path: Path, results: Any, display: UnitSystem) -> None:

@@ -10,9 +10,9 @@ CLI. Converted back to SI, each result must equal the SI run:
   scale, a rotation as it is), reactions and element end forces (a force by the
   force scale, a moment by force times length), the pushover curve, the
   response histories: to :data:`RELATIVE` of the array's own peak;
-- periods to :data:`RELATIVE`, and mode shapes once each is scaled to its
+- periods to :data:`RELATIVE`, and mode shapes, once each is scaled to its
   largest translation (the solver's own normalisation of a shape depends on
-  the mass unit).
+  the mass unit), to :data:`MODE_SHAPES` (why there).
 
 The application has no command that converts a model from one unit system to
 another (the display units convert what is shown, not the model), so each model
@@ -55,6 +55,14 @@ RELATIVE = 1e-9
 #: numbers moves the point where it stops within that accuracy, not to the last
 #: digit (5.6e-9 seen). A tighter tolerance does not converge on round-off.
 NONLINEAR = {"fibre_cantilever": 1e-7}
+
+#: Mode shapes come from the dense QZ solution of K phi = lambda M phi. In a system
+#: whose length unit is small (mm), K and M hold translations and rotations a
+#: million apart, and the eigenvectors carry the solver's round-off times that
+#: spread: 5.6e-11 on Linux, 5.8e-9 on Windows' LAPACK for the space frame (whose
+#: modes are 13 % or more apart). The eigenvalues, and so the periods, stay at
+#: round-off (RELATIVE).
+MODE_SHAPES = 1e-7
 
 SYSTEMS = list(UnitSystem)
 
@@ -262,5 +270,6 @@ def test_every_case_gives_the_si_results(runs, name: str, units: UnitSystem) -> 
     GAPS[(name, units.name)] = found
     assert found, "no result compared"
     bound = NONLINEAR.get(name, RELATIVE)
-    worst = {kind: gap for kind, gap in found.items() if gap > bound}
+    limits = {"mode shapes": max(bound, MODE_SHAPES)}
+    worst = {kind: gap for kind, gap in found.items() if gap > limits.get(kind, bound)}
     assert not worst, f"{name} in {units.value}: {worst}"

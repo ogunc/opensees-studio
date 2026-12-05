@@ -871,7 +871,8 @@ by being in `examples/`:
 - Unit systems: three structures (frames, a truss, a fibre section, masses,
   span and temperature loads, springs; static, modal, pushover and time history
   cases) written in each of the eleven unit systems give the SI results to 1e-9
-  (the nonlinear pushover to 1e-7); the unit factors match the units'
+  (the nonlinear pushover and the mode shapes to 1e-7, each with why); the unit
+  factors match the units'
   definitions; the steel, footing and masonry checks give the same ratios; the
   tables, exports, report and docks follow the display units and leave the model
   as it was (`tests/integration/test_unit_systems.py`,
