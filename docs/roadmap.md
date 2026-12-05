@@ -861,6 +861,29 @@ by being in `examples/`:
   with a clear message and leaves the open model as it was
   (`tests/unit/test_save_load_audit.py`, `tests/gui/test_open_damaged_file.py`,
   slice 23).
+- Menu commands: every leaf of the menu bar and every ribbon button (found from
+  the window, so a new command is covered by being declared) is triggered on an
+  empty model, on `building_office` and on `space_frame_3d` solved, cancelled and
+  accepted unedited: the model keeps its bytes and the undo stack stays empty
+  (a command that makes something by design pushes one entry that undo takes
+  back), nothing raises or logs an error, and a command with nothing to act on
+  says so (`tests/gui/test_menu_command_audit.py`, slice 24).
+- Unit systems: three structures (frames, a truss, a fibre section, masses,
+  span and temperature loads, springs; static, modal, pushover and time history
+  cases) written in each of the eleven unit systems give the SI results to 1e-9
+  (the nonlinear pushover to 1e-7); the unit factors match the units'
+  definitions; the steel, footing and masonry checks give the same ratios; the
+  tables, exports, report and docks follow the display units and leave the model
+  as it was (`tests/integration/test_unit_systems.py`,
+  `test_design_unit_systems.py`, `tests/gui/test_display_units_every_system.py`,
+  slice 24).
+- Invalid models: seventeen models with one defect each are named by Check
+  Model, stopped by Run at the case with the cause and no result kept, and
+  refused by the script export in the same words (or exported as the run's
+  commands when only the solution shows the defect); six files holding values no
+  model can are refused on opening with the field named
+  (`tests/integration/test_invalid_models.py`, `tests/gui/test_invalid_model_run.py`,
+  slice 24).
 
 Slice 22 closed: the member built on moved joints in a staged case (fc621dcc, with
 the staged run in its own module, 6ef1dc62), the runner's fallbacks, now shown to act and
@@ -877,6 +900,34 @@ three audits found: the script export of a model with a corotational truss
 that holds no project (4fcc1495) and the schema a migrated project carries
 (cd6ca7aa).
 
+Slice 24 closed: a dialog's OK that a menu controller turns into a command (the
+menu command audit drives every controller), with what that audit found: Define
+(62c7fa32), Edit (480c0da7, f44d2675), Assign (d868deea), File (3d888a4e) and
+Design (12a6618e) commands that changed or pushed something when nothing was
+edited. The unit system audit found the rounded g of the kip systems (e998a6d8)
+and the footing limits that round-off moved (ff53fb55). The invalid model audit
+found the script export of a heated member (51ddc4a1), the uniform load left on
+a deleted member (3dec3d8d), what Check Model did not name (7d5c840e, 1f964f16,
+52453e0d) and what Run stored although it only looked valid (d2030645,
+ac3c448a, b8298fc2, 0c0970dd), and the run's errors now name their case
+(88d5abb8).
+
+- ⬜ Convert a model to another unit system. The application changes the
+  *display* units, never the model's own, so the unit system audit writes each
+  structure in each system from its SI definition instead of converting it
+  through the application. Converting a model is a new feature (every field's
+  dimension, the catalog sections, the records), not a defect.
+- ⬜ The exported script of a model only its solution shows to be singular (a
+  mechanism's static case) runs the commands as they are: OpenSees returns the
+  unbounded displacements the application refuses, without a word. The script
+  would need the application's check written into it.
+- ⬜ The exported script of a case with a temperature load says, in a comment,
+  that the application adds the heated members' fixed-end forces to OpenSees'
+  end forces; the script itself does not add them.
+- ⬜ The menu command audit's solved model has no pushover, influence line or
+  shell results, so Display → Show Pushover Curve, Influence Line and Show
+  Shell Contours are not driven (listed in its `NEVER_ENABLED`).
+
 Defect boxes still open, each with why:
 
 - the support reactions of inelastic time histories damped on the committed
@@ -884,11 +935,15 @@ Defect boxes still open, each with why:
   after OpenSees has committed, which OpenSeesPy does not give;
 - the Material Tester's `0xC000041D`: a Windows status, not reproduced on Linux
   (see its box for what a Windows session must run);
-- the dome's and RC frame's reference reactions: not in slice 23's list either;
-- a dialog's OK that a menu controller turns into a command (most Define and
-  Assign dialogs return their values to a controller): the dialog audit builds
-  the dialogs, not the controllers, so an unedited OK there that still pushes an
-  unchanged command is not covered yet.
+- the dome's and RC frame's reference reactions: not in slice 23's or slice 24's
+  list;
+- converting a model to another unit system: a new feature (box above);
+- the exported script of a mechanism's static case: the check would have to be
+  written into the script (box above);
+- the end forces of a heated member in its exported script: only a comment says
+  what the application adds (box above);
+- the three Display commands the menu audit does not drive: the audit needs a
+  second solved model with those results (box above).
 
 ## Maintenance / debt
 - ⬜ Canonical float serialization in `.osmodel` (platform last-digit noise
