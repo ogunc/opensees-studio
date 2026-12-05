@@ -813,8 +813,8 @@ def review_model(project: Project, *, check_stability: bool = True) -> ModelChec
 
     On top of the kinematic review it names every reference to something that is
     not there (the run refuses the model until it is fixed), every case that
-    names a missing pattern or preload, and the joints that sit at the same
-    place with nothing joining them.
+    names a missing pattern or preload or applies no load, and the joints that
+    sit at the same place with nothing joining them.
     """
     report = check_model(project, check_stability=check_stability)
     if not project.nodes:
@@ -847,14 +847,42 @@ def _reference_findings(project: Project) -> list[Finding]:
     ]
 
 
+def _carries_nothing(pattern: Any) -> bool:
+    """A Plain pattern with no load of any kind and no self weight."""
+    if getattr(pattern, "type", "") != "Plain" or getattr(pattern, "self_weight", 0.0):
+        return False
+    return not any(
+        value
+        for name, value in pattern
+        if isinstance(value, list) and name not in ("generated_from",)
+    )
+
+
 def _case_findings(project: Project) -> list[Finding]:
-    """A case that names a missing pattern or preload."""
+    """A case that names a missing pattern or preload, or applies no load at all."""
     findings: list[Finding] = []
+    patterns = {p.id: p for p in project.load_patterns}
     for case in project.analyses:
         label = f"Case '{case.name or case.id}'"
         for problem in project.case_reference_errors(case):
             problem = problem.removeprefix(f"Case {case.id}: ")
             findings.append(Finding(Severity.ERROR, "case_reference", f"{label}: {problem}"))
+        if getattr(case, "type", "") != "Static" or case.preload_case_ids:
+            continue
+        if case.notional_ratio > 0.0:
+            continue
+        applied = [patterns[i] for i in case.pattern_ids if i in patterns]
+        if applied and all(_carries_nothing(p) for p in applied):
+            names = ", ".join(p.name or str(p.id) for p in applied)
+            findings.append(
+                Finding(
+                    Severity.ERROR,
+                    "empty_case",
+                    f"{label} applies only load patterns that carry no load ({names}): "
+                    "every result would be zero.",
+                    hint="Assign loads to the pattern, or add a pattern that has some.",
+                )
+            )
     return findings
 
 
