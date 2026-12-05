@@ -182,10 +182,9 @@ def build_ex1a_canti2d_eq() -> Project:
                 system="BandGeneral",
                 constraints="Plain",
                 integrator="LoadControl",
+                # Linear, as in the source, which names no convergence test: Linear
+                # never evaluates one, so the case keeps the default test settings.
                 algorithm="Linear",
-                test="NormDispIncr",
-                tolerance=1e-12,
-                max_iter=10,
             ),
             TransientCase(
                 id=2,
@@ -199,9 +198,6 @@ def build_ex1a_canti2d_eq() -> Project:
                 integrator="Newmark",
                 integrator_params=(0.5, 0.25),
                 algorithm="Linear",
-                test="NormDispIncr",
-                tolerance=1e-12,
-                max_iter=10,
                 rayleigh_mode1_damping=DAMPING_RATIO,
             ),
         ],
