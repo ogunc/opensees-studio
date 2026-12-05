@@ -30,7 +30,7 @@ from opensees_studio.core import (
     make_default_time_series,
 )
 from opensees_studio.core.load_axes import global_to_local
-from opensees_studio.core.load_removal import Scope, remove_loads
+from opensees_studio.core.load_removal import Scope, count_loads, remove_loads
 
 if TYPE_CHECKING:
     from opensees_studio.viewmodels import ProjectViewModel
@@ -482,6 +482,9 @@ class DeleteLoadsCommand(ProjectCommand):
         self._scope = scope
         self._before: dict[str, Any] | None = None
         self.removed: dict[str, int] = {}
+
+    def changes_nothing(self) -> bool:
+        return not any(count_loads(self.project, self._kinds, self._scope).values())
 
     def redo(self) -> None:
         self._before = snapshot_project(self.project)

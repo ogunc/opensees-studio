@@ -244,7 +244,8 @@ class ModelToolsController(QObject):
         if dlg.exec() != QDialog.DialogCode.Accepted or dlg.edited is None:
             return
         try:
-            self._vm.apply_command(ApplyModelTablesCommand(self._vm, dlg.edited))
+            if not self._vm.apply_command(ApplyModelTablesCommand(self._vm, dlg.edited)):
+                return
             self._shell.log(
                 f"Tables applied: {len(project.nodes)} joint(s), "
                 f"{len(project.elements)} element(s)."
