@@ -136,6 +136,8 @@ def _return_value(name: str, args: tuple[Any, ...]) -> Any:
     if name == "eigen":
         modes = next((a for a in reversed(args) if isinstance(a, int)), 1)
         return [1.0] * modes
+    if name == "eleResponse" and "axialForce" in args:
+        return [0.0]  # a corotational truss answers its force as one number
     if name in ("eleForce", "eleResponse"):
         return []
     if name in READ_ONLY_CALLS:
