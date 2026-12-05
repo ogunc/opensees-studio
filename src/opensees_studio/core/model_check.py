@@ -867,6 +867,7 @@ def _case_findings(project: Project) -> list[Finding]:
         for problem in project.case_reference_errors(case):
             problem = problem.removeprefix(f"Case {case.id}: ")
             findings.append(Finding(Severity.ERROR, "case_reference", f"{label}: {problem}"))
+        findings.extend(_dynamic_case_findings(project, case, label))
         if getattr(case, "type", "") != "Static" or case.preload_case_ids:
             continue
         if case.notional_ratio > 0.0:
@@ -884,6 +885,43 @@ def _case_findings(project: Project) -> list[Finding]:
                 )
             )
     return findings
+
+
+def _dynamic_case_findings(project: Project, case: Any, label: str) -> list[Finding]:
+    """A modal case asking for more modes than the model has; a dynamic case without mass."""
+    from opensees_studio.core.mass_source import has_mass
+    from opensees_studio.core.modal import free_dof_count
+
+    kind = getattr(case, "type", "")
+    out: list[Finding] = []
+    if kind == "Modal" and case.n_modes > (free := free_dof_count(project)):
+        out.append(
+            Finding(
+                Severity.ERROR,
+                "too_many_modes",
+                f"{label} asks for {case.n_modes} modes; the model has {free} free degrees of "
+                "freedom, so it has at most that many.",
+                hint="Ask for fewer modes (Analyze → Cases).",
+            )
+        )
+    ground = any(
+        p.type in ("UniformExcitation", "MultipleSupport")
+        for p in project.load_patterns
+        if p.id in set(getattr(case, "pattern_ids", ()) or ())
+    )
+    if (kind in ("Modal", "ResponseSpectrum") or (kind == "Transient" and ground)) and not (
+        has_mass(project)
+    ):
+        out.append(
+            Finding(
+                Severity.ERROR,
+                "no_mass",
+                f"{label} needs mass and the model has no mass.",
+                hint="Assign joint masses (Assign → Joint → Masses), a mass per length on the "
+                "members, or a mass source (Define → Mass Source).",
+            )
+        )
+    return out
 
 
 def _coincident_findings(project: Project, tol: float) -> list[Finding]:

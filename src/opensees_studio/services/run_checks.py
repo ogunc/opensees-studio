@@ -15,16 +15,23 @@ the runner has already read.
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Iterable, Mapping
 from typing import Any
 
 import numpy as np
 
+from opensees_studio.core.mass_source import has_mass
 from opensees_studio.core.model_check import FRAME_CLASSES, TRUSS_CLASSES
 
 #: A static solution moving a joint by more than this many times the model's
 #: size comes from a singular stiffness matrix: a pivot at round-off level.
 UNBOUNDED = 1e6
+
+#: An eigenvalue at least this large is one OpenSees could not determine.
+UNDETERMINED = 1e300
+
+#: The pattern types a time history applies as an acceleration of the ground.
+_GROUND_MOTIONS = ("UniformExcitation", "MultipleSupport")
 
 
 def case_label(case: Any) -> str:
@@ -36,6 +43,7 @@ def refuse_case(project: Any, case: Any) -> None:
     problems = [
         *zero_length_members(project),
         *_empty_static_case(project, case),
+        *_ground_motion_without_mass(project, case),
     ]
     if problems:
         raise ValueError(f"{case_label(case)} cannot run: " + " ".join(problems))
@@ -74,6 +82,29 @@ def _empty_static_case(project: Any, case: Any) -> list[str]:
     return []
 
 
+#: The message for a model without mass, in a modal case and in the eigen solution.
+NO_MASS = (
+    "the model has no mass, so it has no modes. Assign joint masses (Assign > Joint > "
+    "Masses), a mass per length on the members, or a mass source."
+)
+
+
+def _ground_motion_without_mass(project: Any, case: Any) -> list[str]:
+    kind = getattr(case, "type", "")
+    if kind in ("Modal", "ResponseSpectrum") and not has_mass(project):
+        return [NO_MASS[0].upper() + NO_MASS[1:]]
+    if kind != "Transient":
+        return []
+    ids = set(case.pattern_ids)
+    moving = [p for p in project.load_patterns if p.id in ids and p.type in _GROUND_MOTIONS]
+    if moving and not has_mass(project):
+        return [
+            "a ground motion acts through the mass, and the model has none (assign joint "
+            "masses, a mass per length on the members, or a mass source)."
+        ]
+    return []
+
+
 def refuse_unbounded(project: Any, case: Any, step: int, displacements: Mapping[int, Any]) -> None:
     """Raise ``RuntimeError`` when a static step's displacements are not finite or unbounded."""
     translations = min(project.ndm, project.ndf)
@@ -99,3 +130,20 @@ def _size(project: Any) -> float:
         return 1.0
     extent = float(np.linalg.norm(coords.max(axis=0) - coords.min(axis=0)))
     return extent if extent > 0.0 else 1.0
+
+
+def refuse_eigenvalues(case: Any, eigenvalues: Iterable[float], n_free: int) -> None:
+    """Raise ``RuntimeError`` when an eigen solution does not give the modes asked for."""
+    values = np.asarray(list(eigenvalues), dtype=float)
+    label = case_label(case)
+    # OpenSees gives DBL_MAX for an eigenvalue it cannot determine (a DOF without mass).
+    finite = values[np.isfinite(values) & (np.abs(values) < UNDETERMINED)]
+    if values.size and not finite.size:
+        raise RuntimeError(f"{label}: {NO_MASS}")
+    asked = int(getattr(case, "n_modes", values.size))
+    if asked > n_free or finite.size < values.size:
+        have = min(n_free, int(finite.size))
+        raise RuntimeError(
+            f"{label} asks for {asked} modes; the model has {have} (one per degree of "
+            f"freedom that is free and carries mass). Ask for {have} or fewer."
+        )

@@ -137,7 +137,7 @@ from opensees_studio.services.results import (
     StaticResults,
     TransientResults,
 )
-from opensees_studio.services.run_checks import refuse_case, refuse_unbounded
+from opensees_studio.services.run_checks import refuse_case, refuse_eigenvalues, refuse_unbounded
 from opensees_studio.services.section_emitters import (
     SectionContext,
     emit_section,
@@ -2227,6 +2227,7 @@ class OpenSeesRunner:
         solver, _reason = resolve_modal_solver(case.solver, n_free, case.n_modes)
 
         eigenvalues = np.array(ops.eigen(f"-{solver}", case.n_modes), dtype=float)
+        refuse_eigenvalues(case, eigenvalues, n_free)
 
         raw_shapes: dict[int, dict[int, np.ndarray]] = {}
         for mode in range(1, case.n_modes + 1):

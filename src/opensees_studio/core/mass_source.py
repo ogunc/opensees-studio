@@ -310,3 +310,22 @@ def diaphragm_centre_of_mass(
         nid: 0.5 * float(masses[nid][a] + masses[nid][b]) for nid in node_ids if nid in masses
     }
     return centre_of_mass(coords, weights, node_ids)
+
+
+#: Attributes through which a member, a section or a material carries mass.
+MASS_FIELDS = ("rho", "mass", "density")
+
+
+def has_mass(project: Project) -> bool:
+    """Whether anything in the model carries mass: a joint, a member, a section, a material.
+
+    Generous on purpose: a section or material with a density counts even when no
+    member of it makes the solver use it, so a model is never called massless by
+    mistake.
+    """
+    if any(np.any(m) for m in effective_nodal_masses(project).values()):
+        return True
+    for item in (*project.elements, *project.sections, *project.materials):
+        if any(float(getattr(item, name, 0.0) or 0.0) > 0.0 for name in MASS_FIELDS):
+            return True
+    return False
