@@ -754,7 +754,7 @@ Status legend: ✅ done · 🟡 partial · ⬜ planned · ✂️ deferred / out-
 - ✅ README screenshot: the current ribbon with the RC three-storey space frame solved and its moment diagram on screen, instead of the old load pattern text (slice 5).
 - ✅ Tests never write into `examples/`: an autouse guard in `tests/conftest.py` fails the test that adds, changes or removes a file there; the report export tests work on a copy (slice 5).
 - ✅ Duplicate "Properties | Project" tab bar over the Console (slice 6). Not in the application: Qt 6.12 makes a spare copy of a dock tab bar when a second tab group is built and on every restoreState, and removes it with deleteLater, which only an event loop carries out. The screenshot scripts pumped processEvents and kept painting it. `tools/main_window_screenshot.py` retakes the README image through a real event loop, and a GUI test fails when its settle step only pumps events.
-- ✅ A canvas created right after another window closes can lose its gradient, text and overlays (slice 22, 9a905e52). Reproduced under xvfb: a canvas left unfinalized in a closed window, once collected, leaves the canvas on screen drawing only its clear colour. The main window and view windows released theirs; `canvas3d.release_guard` releases a canvas in any other window when that window closes (`tests/gui/test_canvas_release.py`).
+- ⬜ A canvas created right after another window closes can lose its gradient, text and overlays. Slice 22: reproduced under xvfb. A canvas left unfinalized in a closed window (any window but the main and view windows, which release theirs in `closeEvent`), once collected, leaves the canvas on screen drawing only its clear colour (gradient 59 to 0, corner label 2249 pixels to 0); a canvas made afterwards is fine. A guard that released a canvas when its window closed fixed it on Linux and Windows, but on macOS it made `test_case_label.py::test_the_label_keeps_its_height_at_any_zoom_and_model_size` read [174, 28, 28, 28] in two CI runs (branch runs 47465650555 and 47469746659), so it was taken out again (pull request 66). Open for a macOS session: find why that guard (an event filter on the canvas, `canvas3d/release_guard.py` in the branch history of pull request 66) changes the first frame there.
 - ⬜ A corotational truss that a construction stage adds on joints that have already moved is not stress-free: OpenSees' `corotTruss` records no initial displacement, so it starts with the force of that displacement (4.98e4 N in a 2D check, slice 22), where a frame or a `Truss` starts at zero. Refuse it in a staged case, or add it before its joints move.
 - ⬜ Remaining canvas text not yet in the new overlay style: force and contour colour bars, diagram extreme values, design ratio labels, node, element, grid, load value and triad labels.
 - ✅ The icon source moved from branding/ in the repo root to docs/branding/.
@@ -848,8 +848,7 @@ by being in `examples/`:
   what was lost (`tests/integration/test_round_trips.py`, slice 21).
 
 Slice 22 closed: the member built on moved joints in a staged case (fc621dcc, with
-the staged run in its own module, 6ef1dc62), the canvas that lost its overlays after
-another window closed (9a905e52), the runner's fallbacks, now shown to act and
+the staged run in its own module, 6ef1dc62), the runner's fallbacks, now shown to act and
 reported (b8c93ab3), the performance monitor's three decimals (387ef943),
 `portal_pushover`'s step 100 (e3dc58b1), the balance of inelastic time histories
 damped on the current tangent (5eaddb0a), and the tolerance 1e-12 of four examples'
@@ -862,6 +861,9 @@ Defect boxes still open, each with why:
   after OpenSees has committed, which OpenSeesPy does not give;
 - the Material Tester's `0xC000041D`: a Windows status, not reproduced on Linux
   (see its box for what a Windows session must run);
+- the canvas that loses its overlays after another window closes: reproduced and
+  fixed on Linux and Windows, but the fix broke a GUI test on macOS and was taken
+  out (see its box);
 - the dome's and RC frame's reference reactions: not in slice 22's list;
 - a corotational truss added by a stage on joints that have moved starts with
   the force of that displacement (found in slice 22: OpenSees' corotTruss records

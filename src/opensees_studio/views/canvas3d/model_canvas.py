@@ -35,7 +35,6 @@ from opensees_studio.views.canvas3d.pattern_key import (
     hidden_patterns,
     remember_hidden,
 )
-from opensees_studio.views.canvas3d.release_guard import ReleaseWhenWindowCloses
 from opensees_studio.views.canvas3d.selection import SelectionState
 from opensees_studio.views.canvas3d.snapping import FrameSnap, SnapMode, frame_snap_candidates
 from opensees_studio.views.canvas3d.style import RenderStyle
@@ -166,7 +165,6 @@ class ModelCanvas(QtInteractor):
         self._settings = ViewSettings()
         self.selection = selection or SelectionState(self)
         self._renderer = ModelRenderer(self, self._style, self._settings)
-        self._release_guard = ReleaseWhenWindowCloses(self)  # finalized when its window closes
         # Camera-settled resize of screen-relative markers. The timer collapses
         # a burst of ModifiedEvent callbacks (a wheel zoom emits many) into one
         # cheap update: the node point size is a property write, and only the
