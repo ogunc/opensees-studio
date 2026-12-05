@@ -408,15 +408,31 @@ def required_steel(mu: float, b: float, d: float, fc: float, fy: float) -> float
     return 0.85 * fc * b * d / fy * (1.0 - math.sqrt(1.0 - k))
 
 
+#: A stress typed in another unit system arrives in MPa with round-off (420000 kPa
+#: is 420.00000000000006 MPa, 4282.808 kgf/cm² is 419.99999999999994): a grade
+#: within this relative distance of a limit of the code is that limit.
+LIMIT_TOLERANCE = 1e-9
+
+
+def _below(value: float, limit: float) -> bool:
+    """``value < limit``, a value at the limit within round-off not below it."""
+    return value < limit * (1.0 - LIMIT_TOLERANCE)
+
+
+def _at_most(value: float, limit: float) -> bool:
+    """``value <= limit``, a value at the limit within round-off included."""
+    return value <= limit * (1.0 + LIMIT_TOLERANCE)
+
+
 def min_steel_ratio(fy: float) -> float:
     """ACI 318-19 Table 24.4.3.2 (slabs and footings), on the gross area."""
-    return 0.0020 if fy < 420.0 else max(0.0018 * 420.0 / fy, 0.0014)
+    return 0.0020 if _below(fy, 420.0) else max(0.0018 * 420.0 / fy, 0.0014)
 
 
 def development_length(db: float, fc: float, fy: float, lam: float = 1.0) -> float:
     """Straight bar in tension, ACI 318-19 Table 25.4.2.3 (ψt = ψe = 1), mm."""
-    psi_g = 1.0 if fy <= 420.0 else (1.15 if fy <= 550.0 else 1.3)
-    k = 2.1 if db <= 20.0 else 1.7
+    psi_g = 1.0 if _at_most(fy, 420.0) else (1.15 if _at_most(fy, 550.0) else 1.3)
+    k = 2.1 if _at_most(db, 20.0) else 1.7
     return max(fy * psi_g / (k * lam * _sqrt_fc(fc)) * db, 300.0)
 
 
