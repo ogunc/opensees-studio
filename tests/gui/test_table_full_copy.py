@@ -448,11 +448,14 @@ def test_performance_table(qtbot) -> None:  # type: ignore[no-untyped-def]
         dialog._refresh()
         table = dialog._table
         row = _row_of(table, 0, "test.copy")
-        # The monitor's snapshot keeps three decimals (1.235 ms); the table shows two.
+        # The monitor keeps the duration as measured; the table shows two decimals
+        # and Copy gives every digit. Three decimals were stored (1.235), so Copy
+        # gave no more and the cell showed 1.24, rounded twice.
         total = perf.snapshot()["metrics"]["test.copy"]["total_ms"]
-        assert total == round(duration, 3) == 1.235
-        assert table.item(row, 2).text() == "1.24"
-        assert_full_copy(table, stored={(row, 1): total, (row, 2): total})
+        assert total == duration
+        assert table.item(row, 2).text() == "1.23"
+        assert float(press_copy(table, row, 2)) == duration
+        assert_full_copy(table, stored={(row, 1): duration, (row, 2): duration})
         dialog.close()
     finally:
         perf.reset()
