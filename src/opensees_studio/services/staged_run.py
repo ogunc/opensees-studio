@@ -12,7 +12,14 @@ from typing import Any
 
 import numpy as np
 
-from opensees_studio.core import StagedCase
+from opensees_studio.core import (
+    BeamWithHingesElement,
+    DispBeamColumn,
+    ElasticBeamColumn,
+    ForceBeamColumn,
+    StagedCase,
+    TrussElement,
+)
 from opensees_studio.core.analysis import test_args
 from opensees_studio.core.diaphragms import constrained_node_ids
 from opensees_studio.core.staging import late_joints, stage_plan
@@ -26,8 +33,8 @@ def run_staged(runner: Any, case: StagedCase) -> StaticResults:
     and the joints only they reach are held still in every free DOF. At each
     stage the new joints are released (and, with ``new_joints="follow"``,
     placed by the rigid continuation of an active joint they connect to), the
-    new elements are added back — OpenSees records their joints' displacement
-    when an element is added, so it starts stress-free — removed ones are
+    new elements are added back on their design chord, stress-free
+    (:func:`emit_on_design_chord`), removed ones are
     taken out, and the stage's patterns are applied in ``n_steps`` and locked
     with ``loadConst``.
     """
@@ -122,7 +129,7 @@ def run_staged(runner: Any, case: StagedCase) -> StaticResults:
             for dof, value in enumerate(values, start=1):
                 ops.setNodeDisp(nid, dof, float(value), "-commit")
         for eid in new:
-            runner._emit_element(elements[eid])
+            runner._emit_staged_element(elements[eid])
         active |= set(new)
         gone = [eid for eid in plan.removed[k] if eid in active]
         for eid in gone:
@@ -196,6 +203,52 @@ def run_staged(runner: Any, case: StagedCase) -> StaticResults:
         element_stresses=element_stresses,
         warnings=notes,
     )
+
+
+#: What OpenSees adds stress-free on joints that have moved: a frame (its geometric
+#: transformation) and a truss record the joints' displacement when they are added and
+#: subtract it. A corotational truss does not (it starts with the force of that
+#: displacement), nor does a shell or a link: they are added as they always were.
+RECORDS_INITIAL_DISPLACEMENT = (
+    ElasticBeamColumn,
+    ForceBeamColumn,
+    DispBeamColumn,
+    BeamWithHingesElement,
+    TrussElement,
+)
+
+
+def emit_on_design_chord(runner: Any, element: Any) -> None:
+    """Add a stage's element so that it starts stress-free on its design chord.
+
+    OpenSees subtracts the displacement the element's joints already have, so it
+    starts stress-free, but it also builds the chord from the joints' coordinates
+    plus that displacement: a member built on moved joints took the moved length and
+    direction, its loads (given in its design local axes) turned with it, and its end
+    forces balanced about the moved chord, not about the joints (``staged_frame``'s
+    reactions missed its loads by 1.9e-7). While the element is added each moved
+    joint stands at its coordinates minus its displacement, so the chord OpenSees
+    records is the design one; then the joint goes back.
+    """
+    if not isinstance(element, RECORDS_INITIAL_DISPLACEMENT):
+        runner._emit_element(element)
+        return
+    ops = runner._ops
+    ndm = runner.project.ndm
+    moved: dict[int, list[float]] = {}
+    for nid in dict.fromkeys(getattr(element, "nodes", ())):
+        disp = [float(ops.nodeDisp(nid, d + 1)) for d in range(ndm)]
+        if any(disp):
+            coords = [float(v) for v in ops.nodeCoord(nid)]
+            moved[nid] = coords
+            for d in range(ndm):
+                ops.setNodeCoord(nid, d + 1, coords[d] - disp[d])
+    try:
+        runner._emit_element(element)
+    finally:
+        for nid, coords in moved.items():
+            for d in range(ndm):
+                ops.setNodeCoord(nid, d + 1, coords[d])
 
 
 def staged_step(runner: Any, label: str, step: int, steps: int) -> None:

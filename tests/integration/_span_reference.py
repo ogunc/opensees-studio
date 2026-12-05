@@ -364,15 +364,15 @@ def tendon_case(split: bool) -> Frame:
     return built
 
 
-def staged_case(split: bool, *, self_weight: bool = False) -> Frame:
+def staged_case(split: bool, *, self_weight: bool = False, moved: bool = False) -> Frame:
     """Three stages: a separate portal D loaded; beam B built and loaded; beam A loaded, pushed.
 
     Stage 1 loads only portal D (columns at y = 10, its own beam), so the joints of
-    beam B have not moved when B is built in stage 2 and both models build it
-    stress-free. A member built on joints that have already moved is not exactly
-    stress-free in OpenSees, and not in the same way as one element and as ten:
-    see the roadmap. Stage 3 adds the span load of beam A and a lateral load at the
-    corner, where B already stands.
+    beam B have not moved when B is built in stage 2. Stage 3 adds the span load of
+    beam A and a lateral load at the corner, where B already stands. With ``moved``
+    the lateral load comes in stage 1 instead: B is built on a corner that has
+    already moved, and must still start stress-free on its design chord, as one
+    element and as ten.
     """
     from opensees_studio.core import ConstructionStage, Group, StagedCase
 
@@ -416,9 +416,9 @@ def staged_case(split: bool, *, self_weight: bool = False) -> Frame:
             id=1,
             name="Staged",
             stages=[
-                ConstructionStage(name="Portal D", pattern_ids=[1], n_steps=2),
+                ConstructionStage(name="Portal D", pattern_ids=[1, 4] if moved else [1], n_steps=2),
                 ConstructionStage(name="Beam B", add_group_ids=[1], pattern_ids=stage_two),
-                ConstructionStage(name="Beam A", pattern_ids=[3, 4], n_steps=3),
+                ConstructionStage(name="Beam A", pattern_ids=[3] if moved else [3, 4], n_steps=3),
             ],
         )
     ]

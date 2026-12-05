@@ -142,7 +142,7 @@ from opensees_studio.services.section_emitters import (
     emit_section,
     fiber_torsion_materials,
 )
-from opensees_studio.services.staged_run import run_staged
+from opensees_studio.services.staged_run import emit_on_design_chord, run_staged
 from opensees_studio.services.support_reactions import (
     node_reactions,
     reaction_nodes,
@@ -1593,6 +1593,10 @@ class OpenSeesRunner:
     def _run_staged(self, case: StagedCase) -> StaticResults:
         """Staged construction: one static result row per stage (``services.staged_run``)."""
         return run_staged(self, case)
+
+    def _emit_staged_element(self, element: Any) -> None:
+        """A stage's element, stress-free on its design chord (``staged_run``)."""
+        emit_on_design_chord(self, element)
 
     def _tension_only_members(self) -> set[int]:
         return {eid for eid, m in self._frame_plan.members.items() if m.tension_only is not None}

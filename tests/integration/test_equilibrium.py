@@ -81,13 +81,7 @@ INELASTIC_HISTORY = 5e-2
 #: The element types whose state is linear in the displacements.
 ELASTIC = {"ElasticBeamColumn", "Truss", "CorotTruss", "ShellMITC4", "Quad"}
 #: (example, case id) -> {step: why}: steps known to be out of balance.
-OUT_OF_BALANCE: dict[tuple[str, int], dict[int, str]] = {
-    ("staged_frame", 1): {
-        1: "a member built on joints that have already moved is not stress-free "
-        "(roadmap, slice 9): 0.22 N of 1.15 MN",
-        2: "the same initial force, carried on",
-    },
-}
+OUT_OF_BALANCE: dict[tuple[str, int], dict[int, str]] = {}
 
 
 def _inelastic(project: Any) -> bool:

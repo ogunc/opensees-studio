@@ -57,6 +57,17 @@ def test_a_staged_case_uses_the_loads_of_each_stage(row: int) -> None:
     ref.assert_matches(*_both(ref.staged_case), row=row)
 
 
+@pytest.mark.parametrize("row", [1, 2], ids=["beam-B-built", "beam-A-loaded"])
+def test_a_member_built_on_moved_joints_starts_stress_free_on_its_design_chord(row: int) -> None:
+    """Beam B is built in stage 2 on a corner the stage-1 push has already moved.
+
+    OpenSees built it along the moved chord: its own loads turned with it and its
+    end forces balanced about that chord, differently as one element and as ten
+    (roadmap, slice 9: 0.0046 of 16.7 as one element, 0.015 as ten).
+    """
+    ref.assert_matches(*_both(lambda split: ref.staged_case(split, moved=True)), row=row)
+
+
 @pytest.mark.parametrize("row", [1, 2])
 def test_a_stage_s_self_weight_weighs_what_the_stage_builds(row: int) -> None:
     """The self weight applied with beam B weighs B only, not beam A built before it."""
