@@ -88,6 +88,8 @@ class AssignEqualDOFDialog(FittedDialog):
         self.accept()
 
     def constraint(self) -> EqualDOFConstraint:
+        if self._retained_cb.currentData() is None or self._constrained_cb.currentData() is None:
+            raise ValueError("Choose the two joints the constraint joins.")
         retained = int(self._retained_cb.currentData())
         constrained = int(self._constrained_cb.currentData())
         if retained == constrained:
