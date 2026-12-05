@@ -9,6 +9,16 @@ refused instead of silently downgraded).
 
 ## [Unreleased]
 
+### Fixed
+
+- **A canvas keeps its overlays after another window closes.** A canvas left unfinalized in a closed window blanked the canvas on screen once it was collected (no model, gradient or corner label). Any window holding a canvas now finalizes it when it closes, as the main and view windows did. This fix was taken out of 0.0.89 because of a macOS test failure that turned out to be the test's own (fixed in 0.0.89).
+- **A corotational truss added by a construction stage on joints that have moved starts stress-free.** OpenSees' `corotTruss` records no initial displacement, so a prop added under a beam that had sagged started with the force of that sag (49,789.9 N in the test model, 0.0 N now); the exported script does the same. One that the joints would stretch past its material's elastic range is refused with what to do instead. **Results changed** for staged cases in which a stage adds a corotational truss on joints that have moved: run them again.
+- **File → Export → OpenSeesPy script works on a model with a corotational truss.** With any case selected it stopped with an `IndexError`.
+- **The selection follows undo and redo.** Undoing an Add, Extrude, Replicate, Mirror or Mesh, or redoing a Delete, Join, Merge Joints or Fix Duplicates, left joints and elements that no longer existed selected, so Delete, the Properties panel and Select → Previous acted on them.
+- **Assign → Rigid Link says what is missing instead of failing** when it has no joints to offer.
+- **A file that holds no project is refused with a clear message.** An empty file, one cut short, one that is not JSON or not text showed the parser's own words ("Expecting value: line 1 column 1 (char 0)"); the message now names the file and what is wrong with it. The open project stays as it was.
+- **A migrated project carries the current schema.** A 3D file of schema 1 or 2 kept its old `schema_version` in memory after loading, so it was not equal to the same project loaded from its next save. No file changes.
+
 ## [0.0.89] - 2026-12-05
 
 **Action needed: run some analyses again.** A staged construction case in which a stage adds a frame or a truss on joints that have already moved built that member along its moved position in versions before this one, so its loads and end forces were slightly off; run such staged cases again. The `portal_pushover` example stored a few steps that were not in balance; open it again and run it again. Support reactions of an inelastic time history damped on the committed stiffness (or with mode-1 damping) can still be off by a few percent at the steps where members yield (see Known issues); displacements and member forces are not affected.
