@@ -19,6 +19,8 @@ from opensees_studio.commands import AddElementsCommand, AddNodesCommand, AddSec
 from opensees_studio.core import (
     ElasticBeamColumn,
     ElasticSection,
+    LinearTimeSeries,
+    NodalLoad,
     Node,
     PlainLoadPattern,
     Project,
@@ -66,7 +68,16 @@ def _window(qtbot, extra_nodes: list[Node] | None = None):  # type: ignore[no-un
     mw._vm.apply_command(
         AddElementsCommand(mw._vm, [ElasticBeamColumn(id=1, nodes=(1, 2), section_id=1)])
     )
-    mw._vm.project.load_patterns.append(PlainLoadPattern(id=1, name="P", time_series_id=1))
+    # A complete case: a series and a load (an empty pattern is itself an error).
+    mw._vm.project.time_series.append(LinearTimeSeries(id=1))
+    mw._vm.project.load_patterns.append(
+        PlainLoadPattern(
+            id=1,
+            name="P",
+            time_series_id=1,
+            nodal_loads=[NodalLoad(node_id=2, forces=(0.0, 0.0, -1e3, 0.0, 0.0, 0.0))],
+        )
+    )
     mw._vm.project.analyses.append(StaticCase(id=1, name="Gravity", pattern_ids=[1]))
     return mw
 

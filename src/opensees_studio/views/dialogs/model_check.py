@@ -29,7 +29,7 @@ from PySide6.QtWidgets import (
 )
 
 from opensees_studio.core import Project
-from opensees_studio.core.model_check import Finding, ModelCheckReport, Severity, check_model
+from opensees_studio.core.model_check import Finding, ModelCheckReport, Severity, review_model
 from opensees_studio.views.screen_fit import FittedDialog, MessageArea
 from opensees_studio.views.table_copy import enable_full_copy, table_item
 from opensees_studio.views.theme import tone
@@ -75,7 +75,7 @@ class ModelCheckDialog(FittedDialog):
         self._project = project
         self._pre_run = pre_run
         self._on_select = on_select
-        self._report = report if report is not None else check_model(project)
+        self._report = report if report is not None else review_model(project)
         self._motion_finding: Finding | None = None
         self.setWindowTitle("Run Analysis — Model Problems" if pre_run else "Check Model")
         self._build_ui()

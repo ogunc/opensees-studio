@@ -44,7 +44,7 @@ import math
 import os
 from collections import defaultdict
 from collections.abc import Iterable
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from enum import Enum
 from typing import Any
 
@@ -805,6 +805,55 @@ def check_model(
         stability_checked=checked,
         stability_skipped_parts=skipped,
     )
+
+
+# ──────────────────── references, cases and coincident joints ────────────────────
+def review_model(project: Project, *, check_stability: bool = True) -> ModelCheckReport:
+    """What Analyze → Check Model shows: :func:`check_model` and the model's inputs.
+
+    On top of the kinematic review it names every reference to something that is
+    not there (the run refuses the model until it is fixed), every case that
+    names a missing pattern or preload.
+    """
+    report = check_model(project, check_stability=check_stability)
+    if not project.nodes:
+        return report
+    extra = [
+        *_reference_findings(project),
+        *_case_findings(project),
+    ]
+    ordered = sorted([*report.findings, *extra], key=lambda f: _RANK[f.severity])
+    return replace(report, findings=tuple(ordered))
+
+
+#: Reference problems the element and constraint checks above already name.
+_NAMED_BELOW = ("refers to missing node", "MP constraint refers to missing")
+
+
+def _reference_findings(project: Project) -> list[Finding]:
+    """Every reference to something that is not there: the run refuses the model."""
+    return [
+        Finding(
+            Severity.ERROR,
+            "missing_reference",
+            problem,
+            hint="Restore what it refers to, or remove the reference: Run refuses the model "
+            "until then.",
+        )
+        for problem in project.reference_problems()
+        if not any(part in problem for part in _NAMED_BELOW)
+    ]
+
+
+def _case_findings(project: Project) -> list[Finding]:
+    """A case that names a missing pattern or preload."""
+    findings: list[Finding] = []
+    for case in project.analyses:
+        label = f"Case '{case.name or case.id}'"
+        for problem in project.case_reference_errors(case):
+            problem = problem.removeprefix(f"Case {case.id}: ")
+            findings.append(Finding(Severity.ERROR, "case_reference", f"{label}: {problem}"))
+    return findings
 
 
 def _plane_layout(project: Project, tol: float) -> tuple[tuple[int, ...], tuple[int, ...]]:
