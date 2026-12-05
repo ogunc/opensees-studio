@@ -328,6 +328,15 @@ def _recorded(project: Project, case: Any | None) -> tuple[list[str], list[str]]
         if isinstance(case, StagedCase):
             runner._emit_staged_element = _staged_element_source(runner, recorder)  # type: ignore[method-assign]
         runner.run(case)
+        applied = set(getattr(case, "pattern_ids", ()) or ())
+        if any(
+            getattr(p, "temperature_loads", None) for p in project.load_patterns if p.id in applied
+        ):
+            recorder.lines += [
+                "# A temperature load is applied as its equivalent joint loads; the",
+                "# application adds each heated member's fixed-end forces to the end",
+                "# forces OpenSees reports (N = EA (eps - alpha dT), M = EI (kappa - alpha g)).",
+            ]
     model, block = recorder.lines[: marks[0]], recorder.lines[marks[0] :]
     if isinstance(case, PushoverCase):
         # The dry run unrolls the steps as if each converged; the runner falls

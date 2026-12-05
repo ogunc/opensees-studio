@@ -1544,8 +1544,9 @@ class OpenSeesRunner:
                 if el.id not in element_forces:
                     element_forces[el.id] = np.zeros((case.n_steps, len(forces)))
                 element_forces[el.id][step, :] = forces
-                for factor_of, fixed_end in thermal.get(el.id, ()):
-                    element_forces[el.id][step, :] += factor_of(step) * fixed_end
+                if len(forces):  # a dry run (the script export) reads no forces
+                    for factor_of, fixed_end in thermal.get(el.id, ()):
+                        element_forces[el.id][step, :] += factor_of(step) * fixed_end
                 stresses = self._element_stress_resultants(el.id)
                 if stresses is not None:
                     if el.id not in element_stresses:
