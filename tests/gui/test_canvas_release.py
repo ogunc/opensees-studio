@@ -25,6 +25,15 @@ from tests.gui.test_case_label import _project
 pytestmark = pytest.mark.gui
 
 
+@pytest.fixture(autouse=True)
+def _nothing_left_behind(qapp):  # type: ignore[no-untyped-def]
+    """Every window and canvas of a test here is gone before the next test starts."""
+    yield
+    QCoreApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
+    gc.collect()
+    qapp.processEvents()
+
+
 def _shown(qtbot, in_window: bool):  # type: ignore[no-untyped-def]
     from opensees_studio.views.canvas3d import ModelCanvas
 
@@ -92,6 +101,6 @@ def test_a_close_the_window_ignores_keeps_the_canvas(qtbot) -> None:  # type: ig
     assert not canvas._closed and window.isVisible()
     window.hide()
     assert not canvas._closed
-    window.setCentralWidget(QMainWindow())  # takes the canvas away to delete it
     canvas.close()
+    window.setCentralWidget(QMainWindow())  # the canvas goes with Qt's deferred delete
     window.deleteLater()
