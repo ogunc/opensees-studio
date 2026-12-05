@@ -9,6 +9,10 @@ refused instead of silently downgraded).
 
 ## [Unreleased]
 
+## [0.0.89] - 2026-12-05
+
+**Action needed: run some analyses again.** A staged construction case in which a stage adds a frame or a truss on joints that have already moved built that member along its moved position in versions before this one, so its loads and end forces were slightly off; run such staged cases again. The `portal_pushover` example stored a few steps that were not in balance; open it again and run it again. Support reactions of an inelastic time history damped on the committed stiffness (or with mode-1 damping) can still be off by a few percent at the steps where members yield (see Known issues); displacements and member forces are not affected.
+
 ### Fixed
 
 - **A member built on joints that have already moved starts on its design chord.** OpenSees built a member that a construction stage adds on moved joints along the moved chord: its own loads turned with it and its end forces balanced about that chord, so `staged_frame`'s reactions missed its loads by 1.9e-7 and a beam built on a moved corner differed from the same beam in ten pieces by 1.5e-4. It now starts stress-free on its design chord, and the exported script does the same. **Results changed** for staged cases in which a stage adds a frame or truss on joints that have moved (`staged_frame`: member forces by up to 0.14 N of 290 kN): run them again.
