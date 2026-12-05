@@ -236,6 +236,9 @@ class FramePlan:
     attached: dict[int, list[ExtraNode]] = field(default_factory=dict)
     #: hidden nodes fixed in every DOF: the ground ends of support springs.
     grounds: list[int] = field(default_factory=list)
+    #: Material tags past every material the plan and the project use: a run that needs
+    #: one more (``staged_run.emit_unstrained_corot_truss``) takes it here.
+    material_tags: _Tags = field(default_factory=lambda: _Tags([]))
     #: (element id, end) → global rotation DOFs (1-based) the member leaves unstiffened at
     #: that joint; only for ends whose release lines up with the global axes.
     released_dofs: dict[tuple[int, str], set[int]] = field(default_factory=dict)
@@ -553,6 +556,7 @@ def plan_frame_members(project: Project, pattern_ids: set[int] | None = None) ->
                 plan.released_dofs[(el.id, end)] = unstiffened
         member.nodes = (nodes[0], nodes[1])
     _plan_support_springs(project, plan, node_tags, element_tags, material_tags)
+    plan.material_tags = material_tags
     return plan
 
 

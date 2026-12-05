@@ -34,7 +34,7 @@ from typing import Any
 
 import numpy as np
 
-from opensees_studio.core import Project
+from opensees_studio.core import CorotTrussElement, Project
 from opensees_studio.core.analysis import (
     ModalCase,
     PushoverCase,
@@ -245,11 +245,35 @@ DESIGN_CHORD_SOURCE = [
 ]
 
 
+#: What ``staged_run.emit_unstrained_corot_truss`` does, as source: the strain of the
+#: joints' displacement is read when the script runs and taken off the material.
+UNSTRAINED_SOURCE = [
+    "def _unstrained(nodes, material, tag):",
+    '    """A corotational truss on joints that have moved starts at zero force."""',
+    "    xi, xj = (ops.nodeCoord(n) for n in nodes)",
+    "    ui, uj = ([ops.nodeDisp(n, d + 1) for d in range(len(xi))] for n in nodes)",
+    "    length = math.dist(xi, xj)",
+    "    moved = math.dist([a + b for a, b in zip(xi, ui)], [a + b for a, b in zip(xj, uj)])",
+    "    ops.uniaxialMaterial('InitStrainMaterial', tag, material, -(moved - length) / length)",
+    "",
+    "",
+]
+
+
 def _staged_element_source(runner: OpenSeesRunner, recorder: _CallRecorder) -> Any:
     """``_emit_staged_element`` for a dry run: the element between the source of
-    :data:`DESIGN_CHORD_SOURCE` (written before the first one)."""
+    :data:`DESIGN_CHORD_SOURCE` (written before the first one), or a corotational
+    truss on the material :data:`UNSTRAINED_SOURCE` makes."""
 
     def emit(element: Any) -> None:
+        if isinstance(element, CorotTrussElement):
+            if UNSTRAINED_SOURCE[0] not in recorder.lines:
+                recorder.lines += UNSTRAINED_SOURCE
+            tag = runner._frame_plan.material_tags.take()
+            nodes = (element.nodes[0], element.nodes[1])
+            recorder.lines.append(f"_unstrained({nodes!r}, {element.material_id}, {tag})")
+            runner._emit_element(element.model_copy(update={"material_id": tag}))
+            return
         if not isinstance(element, RECORDS_INITIAL_DISPLACEMENT):
             runner._emit_element(element)
             return
