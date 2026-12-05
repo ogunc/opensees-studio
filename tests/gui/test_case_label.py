@@ -72,20 +72,27 @@ def _drawn_height(canvas) -> int:  # type: ignore[no-untyped-def]
     """Rows of pixels the label changes, from screenshots with and without it.
 
     A camera change resizes the screen-sized markers 120 ms later
-    (``_screen_scale_timer``); left pending it could fire between the two
-    screenshots and change far more than the label (174 rows instead of 28 on
-    a macOS runner), so it is done first.
+    (``_screen_scale_timer``). On a slow runner that update fired between the two
+    screenshots and changed far more than the label (174 or 124 rows instead of 28
+    on macOS), whether it was pending before the measurement or started during
+    it. It is done first, and held while the two screenshots are taken.
     """
     timer = canvas._screen_scale_timer
-    if timer.isActive():
+    for _ in range(5):
+        if not timer.isActive():
+            break
         timer.stop()
         canvas._refresh_screen_sizes()
-    canvas.set_case_label_visible(True)
-    canvas.render()
-    with_label = np.asarray(canvas.screenshot(return_img=True), dtype=int)
-    canvas.set_case_label_visible(False)
-    canvas.render()
-    without = np.asarray(canvas.screenshot(return_img=True), dtype=int)
+    timer.blockSignals(True)
+    try:
+        canvas.set_case_label_visible(True)
+        canvas.render()
+        with_label = np.asarray(canvas.screenshot(return_img=True), dtype=int)
+        canvas.set_case_label_visible(False)
+        canvas.render()
+        without = np.asarray(canvas.screenshot(return_img=True), dtype=int)
+    finally:
+        timer.blockSignals(False)
     canvas.set_case_label_visible(True)
     rows = np.flatnonzero(np.abs(with_label - without).sum(axis=2).max(axis=1) > 0)
     return int(rows.max() - rows.min() + 1) if rows.size else 0
