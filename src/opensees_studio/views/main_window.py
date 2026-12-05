@@ -226,6 +226,9 @@ def _add_actions(menu: QMenu, actions: Sequence[QAction | None]) -> None:
 class MainWindow(QMainWindow):
     """Top-level application shell."""
 
+    #: ``closeEvent`` releases the main canvas itself (``canvas3d.release_guard``).
+    RELEASES_CANVAS = True
+
     def __init__(self) -> None:
         super().__init__()
         self.setWindowTitle(f"OpenSees Studio v{__version__}")
