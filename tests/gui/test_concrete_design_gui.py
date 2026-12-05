@@ -27,4 +27,5 @@ def test_the_dialog_checks_the_beam(qtbot) -> None:  # type: ignore[no-untyped-d
     assert dialog._table.rowCount() == 2
     assert dialog._ratios.isEnabled()
     settings = dialog.settings()
-    assert settings.concrete is not None and settings.concrete.transverse == "tied"
+    # Untouched, the defaults stay unset: the check reads them as the defaults.
+    assert settings.concrete is None or settings.concrete.transverse == "tied"

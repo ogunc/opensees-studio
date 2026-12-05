@@ -689,6 +689,9 @@ def test_every_menu_command_leaves_the_model_unchanged(  # type: ignore[no-untyp
         config = Config(model, path, out)
     window = MainWindow()
     qtbot.addWidget(window)
+    # Earlier tests of the session leave projects in Open Recent (a shared
+    # QSettings): each would open another project instead of the one driven.
+    window.files.clear_recent()
     try:
         outcomes = walk(window, config, trace, caplog, mode)
         SEEN.update(command_actions(window))
