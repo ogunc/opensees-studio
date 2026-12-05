@@ -50,6 +50,7 @@ from typing import Any
 
 import numpy as np
 
+from opensees_studio.core.analysis import StaticCase
 from opensees_studio.core.diaphragms import (
     IN_PLANE_SLOTS,
     auto_fixed_slots,
@@ -868,7 +869,7 @@ def _case_findings(project: Project) -> list[Finding]:
             problem = problem.removeprefix(f"Case {case.id}: ")
             findings.append(Finding(Severity.ERROR, "case_reference", f"{label}: {problem}"))
         findings.extend(_dynamic_case_findings(project, case, label))
-        if getattr(case, "type", "") != "Static" or case.preload_case_ids:
+        if not isinstance(case, StaticCase) or case.preload_case_ids:
             continue
         if case.notional_ratio > 0.0:
             continue

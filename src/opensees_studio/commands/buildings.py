@@ -166,9 +166,12 @@ class RemoveConstraintsCommand(ProjectCommand):
 
     def changes_nothing(self) -> bool:
         project = self.project
-        current = (project.mp_constraints, project.rigid_links, project.diaphragms)
-        kept = constraints_without_nodes(project, self._node_ids)
-        return all(list(a) == list(b) for a, b in zip(current, kept, strict=True))
+        mp, links, diaphragms = constraints_without_nodes(project, self._node_ids)
+        return (
+            mp == list(project.mp_constraints)
+            and links == list(project.rigid_links)
+            and diaphragms == list(project.diaphragms)
+        )
 
     def redo(self) -> None:
         project = self.project
