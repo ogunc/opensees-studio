@@ -87,6 +87,10 @@ class SetDesignSettingsCommand(ProjectCommand):
         self._new = settings
         self._old: DesignSettings | None = None
 
+    def changes_nothing(self) -> bool:
+        # No settings and the default settings check the same way.
+        return (self._new or DesignSettings()) == (self.project.design or DesignSettings())
+
     def redo(self) -> None:
         self._old = self.project.design
         self.project.design = self._new
