@@ -69,7 +69,17 @@ def canvas(qtbot, no_old_windows):  # type: ignore[no-untyped-def]
 
 
 def _drawn_height(canvas) -> int:  # type: ignore[no-untyped-def]
-    """Rows of pixels the label changes, from screenshots with and without it."""
+    """Rows of pixels the label changes, from screenshots with and without it.
+
+    A camera change resizes the screen-sized markers 120 ms later
+    (``_screen_scale_timer``); left pending it could fire between the two
+    screenshots and change far more than the label (174 rows instead of 28 on
+    a macOS runner), so it is done first.
+    """
+    timer = canvas._screen_scale_timer
+    if timer.isActive():
+        timer.stop()
+        canvas._refresh_screen_sizes()
     canvas.set_case_label_visible(True)
     canvas.render()
     with_label = np.asarray(canvas.screenshot(return_img=True), dtype=int)
