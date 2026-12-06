@@ -17,6 +17,7 @@ Designer draws is checked the same way.
   Av ≥ Av,min (9.6.3.4), ``(0.66 λ λs ρw^(1/3) √f'c + Nu / (6 Ag)) bw d``
   below it (Table 22.5.5.1 (a) and (c)), ``Vs = Av fyt d / s``,
   ``Nu / (6 Ag) ≤ 0.05 f'c``, ``Vs ≤ 0.66 √f'c bw d`` (22.5.1.2), ``φ = 0.75``.
+  ``√f'c ≤ 8.3 MPa`` in Vc below Av,min (22.5.3.1) and in torsion (22.7.2.1).
 * **Torsion threshold** (22.7.4.1): ``φ 0.083 λ √f'c Acp² / pcp``; above it the
   member needs torsion design, which is reported, not done.
 * **Beams** (Pu < 0.1 f'c Ag): ``As,min = max(0.25 √f'c / fy, 1.4 / fy) bw d``
@@ -254,6 +255,8 @@ def concrete_shear(
         top = section.concrete[:, column].max()
         depth_s = top - section.bars[:, column]
         rho_w = float(section.bars[depth_s > h / 2.0, 2].sum()) / (bw * d)
+        # Without Av,min, √f'c ≤ 8.3 MPa (22.5.3.1; 22.5.3.2 lifts it only with Av,min).
+        sqrt_fc = min(sqrt_fc, 8.3 * section.mpa)
         d_mm = d / section.mm
         lam_s = min(1.0, math.sqrt(2.0 / (1.0 + 0.004 * d_mm)))
         vc = (0.66 * lam * lam_s * rho_w ** (1.0 / 3.0) * sqrt_fc + nu_term) * bw * d
@@ -332,7 +335,8 @@ def check_station(
         h_y, _ = section_depths(section, "y", 1.0)
         h_z, _ = section_depths(section, "z", 1.0)
         acp, pcp = ag, 2.0 * (h_y + h_z)
-        threshold = 0.75 * 0.083 * lam * sqrt_fc * acp**2 / pcp
+        sqrt_fc_t = min(sqrt_fc, 8.3 * section.mpa)  # 22.7.2.1
+        threshold = 0.75 * 0.083 * lam * sqrt_fc_t * acp**2 / pcp
         ratio = abs(t) / threshold
         out.checks.append(Check("Torsion threshold", ratio, "22.7.4.1", "Tu / φTth"))
         if ratio > 1.0:
