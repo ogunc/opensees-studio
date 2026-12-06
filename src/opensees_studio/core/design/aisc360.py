@@ -221,11 +221,12 @@ class Slenderness:
 
 
 def slenderness(shape: IShape, steel: Steel) -> Slenderness:
-    """Table B4.1a (compression, cases 1 and 5) and B4.1b (flexure, cases 10 and 15).
+    """Table B4.1a (compression, cases 1 and 5) and B4.1b (major-axis flexure, cases 10 and 15).
 
     A built-up shape's flanges take cases 2 and 11 instead: ``0.64 sqrt(kc E/Fy)``
-    in compression and ``0.95 sqrt(kc E/FL)`` in flexure, with ``FL = 0.7 Fy``
-    for a doubly symmetric section.
+    in compression and ``0.95 sqrt(kc E/FL)`` in major-axis flexure, with
+    ``FL = 0.7 Fy`` for a doubly symmetric section. Minor-axis flexure (F6) has
+    its own limits, case 13 (:func:`flexure_minor`).
     """
     root = math.sqrt(steel.E / steel.Fy)
     flange_compression = 0.56 * root
@@ -660,7 +661,12 @@ def flexure_major(
 
 
 def flexure_minor(shape: IShape, steel: Steel, method: Method) -> Strength:
-    """F6: yielding and flange local buckling about the minor axis."""
+    """F6: yielding and flange local buckling about the minor axis.
+
+    The flange limits are those of Table B4.1b case 13, ``0.38 sqrt(E/Fy)`` and
+    ``1.0 sqrt(E/Fy)`` for every I-shape: the ``kc`` limit of case 11 is for
+    major-axis bending of a built-up shape, not this one.
+    """
     e, fy = steel.E, steel.Fy
     mp = min(fy * shape.Zy, 1.6 * fy * shape.Sy)
     steps: dict[str, tuple[CalcStep, ...]] = {
@@ -668,19 +674,19 @@ def flexure_minor(shape: IShape, steel: Steel, method: Method) -> Strength:
             _step("F6-1 yielding", "Mn = min(Fy Zy, 1.6 Fy Sy)", f"{format_number(mp)}", mp),
         )
     }
-    classes = slenderness(shape, steel)
+    root = math.sqrt(e / fy)
+    flange, flange_compact, flange_noncompact = shape.flange_ratio, 0.38 * root, 1.0 * root
     candidates: list[tuple[float, str]] = [(mp, "F6-1 yielding")]
-    if classes.flange_class == "noncompact":
+    if flange_compact < flange <= flange_noncompact:
         mn = mp - (mp - 0.7 * fy * shape.Sy) * (
-            (classes.flange - classes.flange_compact)
-            / (classes.flange_noncompact - classes.flange_compact)
+            (flange - flange_compact) / (flange_noncompact - flange_compact)
         )
         candidates.append((mn, "F6-2 flange local buckling"))
         steps["F6-2 flange local buckling"] = (
             _step("F6-2", "Mn by flange slenderness interpolation", f"{format_number(mn)}", mn),
         )
-    elif classes.flange_class == "slender":
-        fcr = 0.69 * e / classes.flange**2
+    elif flange > flange_noncompact:
+        fcr = 0.69 * e / flange**2
         candidates.append((fcr * shape.Sy, "F6-3 flange local buckling"))
         steps["F6-3 flange local buckling"] = (
             _step(
