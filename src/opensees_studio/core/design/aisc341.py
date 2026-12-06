@@ -7,9 +7,10 @@ Table D1.1a covers diagonal braces; Table D1.1b covers every other member.
 The limits use the expected yield stress ``Ry Fy`` and, for webs under combined
 axial force and flexure, the axial ratio
 
-    Ca = Pr / (alpha_s Ry Fy Ag)      D1.1b footnote [b]
+    Ca = alpha_s Pr / (Ry Fy Ag)      D1.1b footnote [b]
 
-with ``alpha_s = 1.0`` in LRFD and ``1.5`` in ASD. Case 11 (webs of moment
+with ``alpha_s = 1.0`` in LRFD and ``1.5`` in ASD (it brings an ASD required
+strength up to the LRFD level, as in ``M*pc`` of E3.4a). Case 11 (webs of moment
 frames) and case 13 (webs of braced frames and box sections) are the two that
 depend on ``Ca``; case 13 switches expression at ``Ca = 0.113`` and has a floor.
 
@@ -82,14 +83,14 @@ def ca(
     *,
     method: Method = "LRFD",
 ) -> float:
-    """D1.1b [b]: ``Ca = Pr / (alpha_s Ry Fy Ag)``.
+    """D1.1b [b]: ``Ca = alpha_s Pr / (Ry Fy Ag)``.
 
     ``pr`` is the required axial strength (compression positive here, the sign
     of the demand ratio). A negative or zero value gives 0.
     """
     if ry <= 0.0 or fy <= 0.0 or ag <= 0.0:
         raise ValueError("Ry, Fy and Ag must be positive for Ca.")
-    return max(0.0, pr) / (alpha_s(method) * ry * fy * ag)
+    return alpha_s(method) * max(0.0, pr) / (ry * fy * ag)
 
 
 def _root(e: float, ry: float, fy: float) -> float:

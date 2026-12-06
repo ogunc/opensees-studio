@@ -171,7 +171,7 @@ checked with its whole unbraced length, not a quarter of it.
   they use case 13; braces use Table D1.1a. Members are classified by their
   direction (column within 20% of vertical, beam within 20% of horizontal,
   otherwise a brace). The **Ry** field (1.1 default) gives the expected yield
-  stress `Ry Fy` of the limits and of `Ca = Pr/(αs Ry Fy Ag)`, with `αs` 1.0
+  stress `Ry Fy` of the limits and of `Ca = αs Pr/(Ry Fy Ag)`, with `αs` 1.0
   LRFD / 1.5 ASD. With **SMF**, each beam-to-column joint of a 2D frame is
   also checked for E3.4a: the report shows `ΣM*pc/ΣM*be`, which must be greater
   than 1.0, with `Pr` and the beam shear from each load set and

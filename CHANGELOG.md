@@ -9,6 +9,10 @@ refused instead of silently downgraded).
 
 ## [Unreleased]
 
+### Fixed
+
+- **AISC 341 D1.1: Ca of an ASD check is `αs Pr/(Ry Fy Ag)`.** It divided by `αs` = 1.5 instead of multiplying, so in ASD the web limits of cases 11 and 13 were taken at 1/2.25 of the axial ratio (too lenient). **Results changed** for ASD checks with a seismic system: run Design → Steel Frame Check again.
+
 ## [0.0.91] - 2026-12-06
 
 **Action needed: check some footings again.** A footing whose bar grade is 420 MPa typed in SI (m, kN), Metric (m, tonf) or Metric (cm, kgf) was checked with the development length of a higher grade (15 % longer) or, in kgf/cm², with the minimum steel of a lower one; run Design → Footings again for those models. Results that use g in US (in, kip) and US (ft, kip) move by at most 4.5e-9 and 4.5e-8 of their value; no other result changes.
