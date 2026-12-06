@@ -17,15 +17,22 @@ No Qt, no OpenSeesPy.
 
 from __future__ import annotations
 
+import math
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field
 from functools import lru_cache
 from typing import Any
 
-from opensees_studio.core.aisc import AISCShape, load_shapes, shape_to_elastic_section
+from opensees_studio.core.aisc import (
+    SOURCE_UNITS,
+    AISCShape,
+    load_shapes,
+    shape_to_elastic_section,
+)
 from opensees_studio.core.design.settings import DesignSettings
 from opensees_studio.core.geometry.elements import FRAME_ELEMENT_CLASSES
 from opensees_studio.core.sections import ElasticSection
+from opensees_studio.core.units import length_scale
 
 #: Weight of a square inch of steel over a foot, lb/ft (490 lb/ft³ / 144).
 _LB_PER_FT_PER_IN2 = 490.0 / 144.0
@@ -128,7 +135,7 @@ class SectionChange:
         return self.proposed is not None and aisc_name(self.proposed) != aisc_name(self.current)
 
 
-def _bent_about_minor(section: ElasticSection, ndm: int) -> bool:
+def _bent_about_minor(section: ElasticSection, ndm: int, units: Any) -> bool:
     """The section stands turned: its weak axis does what the default puts on the strong one."""
     if ndm == 3:
         return section.Iy is not None and section.Iz > section.Iy
@@ -137,8 +144,12 @@ def _bent_about_minor(section: ElasticSection, ndm: int) -> bool:
         return False
     table = load_shapes()[name]
     iy = table.iy or 0.0
-    # Compare in the table's units: the ratio Iz / (Ix or Iy) does not depend on them.
-    return abs(section.Iz / table.ix - 1.0) > abs(section.Iz / iy - 1.0) if iy else False
+    if not iy or section.Iz <= 0.0:
+        return False
+    # The table is in inches: bring its inertias to the project's units first, and
+    # take the one the section's Iz is closer to by ratio.
+    scale = length_scale(SOURCE_UNITS, units) ** 4
+    return abs(math.log(section.Iz / (table.ix * scale))) > abs(math.log(section.Iz / (iy * scale)))
 
 
 def section_for(project: Any, old: ElasticSection, shape: AISCShape, section_id: int) -> Any:
@@ -154,7 +165,7 @@ def section_for(project: Any, old: ElasticSection, shape: AISCShape, section_id:
         with_shear_areas=old.has_shear_deformation and old.G is not None,
     )
     update: dict[str, Any] = {"material_id": old.material_id, "unit_weight": old.unit_weight}
-    if _bent_about_minor(old, project.ndm):
+    if _bent_about_minor(old, project.ndm, units):
         if project.ndm == 3:
             update |= {"Iz": section.Iy, "Iy": section.Iz, "As2": section.As3, "As3": section.As2}
         elif section.Iy is not None:

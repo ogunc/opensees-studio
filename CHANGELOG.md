@@ -11,6 +11,7 @@ refused instead of silently downgraded).
 
 ### Fixed
 
+- **Design → Auto Select keeps a 2D beam on its strong axis in every unit system.** In SI (m, kN), SI (m, N), US (ft, kip) and Metric (m, kgf or tonf) the proposed shape was turned to its weak axis, so it failed the check and a heavier shape (or none) was proposed. **Results changed** for those auto selections: run them again.
 - **Steel frame check: a cantilever takes Cb = 1.0 (AISC 360 F1).** The segment that ends at a free tip took F1-1 from its diagram (about 2.3 under a uniform load), which can lift its lateral-torsional buckling strength up to Mp. **Results changed** for cantilevers and overhangs without a Cb override: run Design → Steel Frame Check again.
 - **AISC 341 D1.1: the D/t limits of round HSS walls are a coefficient times `E/(Ry Fy)`.** They were taken times its square root, a limit below 1 that no tube passes (cases 3 and 16; also 6 and 18). **Results changed**: round HSS members of a seismic system now get their real D1.1 ratio; run Design → Steel Frame Check again.
 - **AISC 341 D1.1: Ca of an ASD check is `αs Pr/(Ry Fy Ag)`.** It divided by `αs` = 1.5 instead of multiplying, so in ASD the web limits of cases 11 and 13 were taken at 1/2.25 of the axial ratio (too lenient). **Results changed** for ASD checks with a seismic system: run Design → Steel Frame Check again.
