@@ -62,9 +62,9 @@ class MembersController(QObject):
             )
             return
         current = {
-            e.section_id
+            int(value)
             for e in self._vm.project.elements
-            if e.id in sel_elements and getattr(e, "section_id", None) is not None
+            if e.id in sel_elements and (value := getattr(e, "section_id", None)) is not None
         }
         dlg = AssignSectionDialog(
             self._vm.project.sections, len(sel_elements), self._window, current=current
@@ -91,9 +91,9 @@ class MembersController(QObject):
             )
             return
         current = {
-            e.material_id
+            int(value)
             for e in self._vm.project.elements
-            if e.id in sel_elements and getattr(e, "material_id", None) is not None
+            if e.id in sel_elements and (value := getattr(e, "material_id", None)) is not None
         }
         dlg = AssignMaterialDialog(
             self._vm.project.materials, len(sel_elements), self._window, current=current

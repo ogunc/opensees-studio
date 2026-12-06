@@ -877,10 +877,16 @@ def _results_section(results: Any, project: Project) -> str:
             tables.append(extra)
     length = Layout.of(project).labels.length
     # The storey shears of a case are noise against its reactions, not against nothing.
-    reactions = [t for t in tables if t.title.endswith("(supports)")]
+    support_tables = [table for table in tables if table.title.endswith("(supports)")]
     reference = {
         "action": max(
-            (abs(v) for t in reactions for row in t.rows for v in row if isinstance(v, float)),
+            (
+                abs(v)
+                for table in support_tables
+                for row in table.rows
+                for v in row
+                if isinstance(v, float)
+            ),
             default=0.0,
         )
     }

@@ -358,12 +358,14 @@ def _heated_steps(runner: OpenSeesRunner, case: StaticCase) -> list[list[str]] |
     thermal = runner._thermal_end_forces(case)
     if not thermal:
         return None
-    lines = []
+    lines: list[list[str]] = []
     for step in range(case.n_steps):
-        fixed = {
-            element: [_literal(float(v)) for v in sum(factor(step) * fe for factor, fe in parts)]
-            for element, parts in sorted(thermal.items())
-        }
+        fixed: dict[int, list[str]] = {}
+        for element, parts in sorted(thermal.items()):
+            total = np.zeros_like(parts[0][1], dtype=float)
+            for factor, fixed_end in parts:
+                total = total + factor(step) * fixed_end
+            fixed[element] = [_literal(float(v)) for v in total]
         text = ", ".join(f"{e}: [{', '.join(v)}]" for e, v in fixed.items())
         lines.append([f"heated_end_forces.append(_heated_end_forces({{{text}}}))"])
     return lines
@@ -437,15 +439,15 @@ def _recorded(project: Project, case: Any | None) -> tuple[list[str], list[str]]
             heated = _heated_steps(runner, case)
     model, block = recorder.lines[: marks[0]], recorder.lines[marks[0] :]
     if isinstance(case, StaticCase):
-        steps = [[f"_refuse_unbounded({k + 1})"] for k in range(case.n_steps)]
+        step_lines = [[f"_refuse_unbounded({k + 1})"] for k in range(case.n_steps)]
         if heated is not None:
             # A temperature load is applied as its equivalent joint loads; the
             # script adds the heated members' fixed-end forces as the application does.
-            steps = [check + kept for check, kept in zip(steps, heated, strict=True)]
+            step_lines = [check + kept for check, kept in zip(step_lines, heated, strict=True)]
         block = [
             *_unbounded_source(project, case),
             *([*HEATED_SOURCE, ""] if heated is not None else []),
-            *_after_static_steps(block, steps),
+            *_after_static_steps(block, step_lines),
         ]
         if heated is not None:
             block += [
