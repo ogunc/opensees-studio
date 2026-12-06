@@ -9,6 +9,8 @@ refused instead of silently downgraded).
 
 ## [Unreleased]
 
+## [0.0.91] - 2026-12-06
+
 **Action needed: check some footings again.** A footing whose bar grade is 420 MPa typed in SI (m, kN), Metric (m, tonf) or Metric (cm, kgf) was checked with the development length of a higher grade (15 % longer) or, in kgf/cm², with the minimum steel of a lower one; run Design → Footings again for those models. Results that use g in US (in, kip) and US (ft, kip) move by at most 4.5e-9 and 4.5e-8 of their value; no other result changes.
 
 ### Fixed
