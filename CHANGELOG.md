@@ -9,6 +9,10 @@ refused instead of silently downgraded).
 
 ## [Unreleased]
 
+## [0.0.93] - 2026-12-06
+
+**Action needed.** Displayed and exported axial forces changed sign: tension is now positive in the force diagrams, the Results table and its CSV export, the influence lines, the envelopes and the report, so anything you read or copied with compression positive must be read the other way (design ratios are unchanged). Concrete section capacities changed by up to 1.2 % (φMn) and the net tensile strain of coarse fibre meshes by more: run Design → Concrete Frame Check again. A case whose steps were accepted out of balance now warns in the Results panel, on its row in the Model Explorer and in the report: run it again with a force-based or tighter convergence test. The Reactions panel now lists a 2D frame's support moment under My (it was under Mz) and shows the reactions of 2D and 3D trusses. Hidden joints and members no longer leave their supports, loads, masses or axes drawn. The force diagram's two labels now give the exact extreme values. Tcl files written without `-ndf`, with Tcl lists, `fixX`/`fixY`/`fixZ`, in UTF-16 or with old Mac line ends now import (import them again if they came in short), and UTF-16 S2K files import.
+
 ### Changed
 
 - **Axial force is shown tension positive everywhere** (the owner's ruling, as in SAP2000 and ETABS): the force diagram and its colour bar ("N [unit], tension +"), the member diagram window, the influence lines, the envelopes of combinations (an axial maximum is the largest tension), the Results table (N i and N j both tension positive), its copy and CSV export, and the SCBF capacity design's analysis force in the report and the calculation memory. Every design ratio is unchanged. Stored results and the results database keep OpenSees' raw end forces, so older files open and show the new sign.
