@@ -21,7 +21,8 @@ support puts on the structure); the footing takes them with the opposite sign.
 * Pressure: a plane on the rectangle, compression only. Inside the kern
   ``q = N/A (1 ± 6 ex/L ± 6 ey/B)``; outside it one-way eccentricity has the
   closed form ``q,max = 2N / (3 B (L/2 - e))`` and two-way eccentricity is solved
-  for the contact plane numerically (Newton on a 160 × 160 grid).
+  for the contact plane numerically (Newton on a 160 × 160 grid); the share in
+  contact is the exact area of the rectangle the plane's zero line leaves.
 * Checks: ``q,max ≤ qa`` (gross allowable bearing of the soil report), contact
   area ``≥ 50 %`` of the footing, overturning ``FS = N (L/2) / M`` per
   direction, sliding ``FS = μ N / H``, and no net uplift.
@@ -293,10 +294,27 @@ class Pressure:
         return float(q.sum() * da)
 
     def contact(self) -> float:
-        """Share of the footing with pressure on it."""
+        """Share of the footing with pressure on it: the rectangle cut by ``q = 0``, exactly.
+
+        The pressure grid would count whole cells, so a contact of 49.7 % read as
+        50 %; the polygon the line ``a + b x + c y = 0`` leaves has an exact area.
+        """
         hx, hy = self.length_x / 2.0, self.width_y / 2.0
-        _x, _y, q, _da = self.region(-hx, hx, -hy, hy)
-        return float((q > 0.0).mean())
+        corners = [(-hx, -hy), (hx, -hy), (hx, hy), (-hx, hy)]
+        values = [self.a + self.b * x + self.c * y for x, y in corners]
+        polygon: list[tuple[float, float]] = []
+        for i, (p, vp) in enumerate(zip(corners, values, strict=True)):
+            q, vq = corners[(i + 1) % 4], values[(i + 1) % 4]
+            if vp >= 0.0:
+                polygon.append(p)
+            if (vp >= 0.0) != (vq >= 0.0):
+                t = vp / (vp - vq)
+                polygon.append((p[0] + t * (q[0] - p[0]), p[1] + t * (q[1] - p[1])))
+        twice = sum(
+            x0 * y1 - x1 * y0
+            for (x0, y0), (x1, y1) in zip(polygon, polygon[1:] + polygon[:1], strict=True)
+        )
+        return min(max(abs(twice) / 2.0 / (self.length_x * self.width_y), 0.0), 1.0)
 
 
 def soil_pressure(length: float, width: float, n: float, ex: float, ey: float) -> Pressure | None:
@@ -596,7 +614,7 @@ def soil_checks(f: Any, out: FootingResult, act: BaseActions, label: str) -> Non
         FootingCheck(
             "Soil contact", MIN_CONTACT / contact if contact > 0 else math.inf,
             f"≥ {MIN_CONTACT:.0%} of the footing in contact",
-            f"{contact:.0%} in contact", load.label,
+            f"{format_number(contact * 100.0)} % in contact", load.label,
         )
     )  # fmt: skip
 
