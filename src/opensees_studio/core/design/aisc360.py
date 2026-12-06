@@ -45,6 +45,10 @@ Method = Literal["LRFD", "ASD"]
 #: Families checked with the doubly symmetric I-shape provisions.
 I_SHAPE_FAMILIES = frozenset({"W", "M", "S", "HP"})
 
+#: What the shear check of every shape family leaves out: a line model's demand
+#: carries no torque, so the ratios never include torsion.
+TORSION_NOTE = "Torsion (H3) is not checked."
+
 #: Resistance factor φ and safety factor Ω per limit state (AISC 360-16).
 FACTORS: dict[str, tuple[float, float]] = {
     "tension": (0.90, 1.67),
@@ -134,7 +138,14 @@ class IShape:
         return flexure_minor(self, steel, method)
 
     def shear_major(self, steel: Steel, method: Method, *, length: float) -> Strength:
-        return shear_major(self, steel, method)
+        strength = shear_major(self, steel, method)
+        return Strength(
+            strength.nominal,
+            strength.available,
+            strength.equation,
+            (*strength.notes, TORSION_NOTE),
+            strength.steps,
+        )
 
     def shear_minor(self, steel: Steel, method: Method, *, length: float) -> Strength:
         return shear_minor(self, steel, method)

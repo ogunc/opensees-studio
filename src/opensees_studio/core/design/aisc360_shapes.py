@@ -40,6 +40,7 @@ import math
 from dataclasses import dataclass
 
 from opensees_studio.core.design.aisc360 import (
+    TORSION_NOTE,
     Method,
     Steel,
     Strength,
@@ -63,8 +64,6 @@ ROUND_HSS_FAMILIES = frozenset({"HSS_R", "PIPE"})
 #: Design wall thickness over the nominal one for HSS and pipe (B4.2).
 HSS_DESIGN_THICKNESS = 0.93
 
-#: What the shear check of every family here leaves out.
-TORSION_NOTE = "Torsion (H3) is not checked."
 #: What the flexure of an equal-leg angle covers, and what it leaves out (F10, H2).
 ANGLE_FLEXURE_NOTE = (
     "Single angle bent about a geometric axis as F10.2(b)(ii) (no lateral-torsional "
