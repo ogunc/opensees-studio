@@ -11,7 +11,7 @@ from __future__ import annotations
 import contextlib
 
 from PySide6.QtCore import QByteArray, QSettings, Qt
-from PySide6.QtWidgets import QMainWindow, QToolBar
+from PySide6.QtWidgets import QDockWidget, QMainWindow, QToolBar
 
 #: Bumped when the set of panels or toolbars (or where they stand) changes, so a layout
 #: saved by an older build is ignored instead of restored half-way.
@@ -41,7 +41,10 @@ def place_ribbon(window: QMainWindow, ribbon: QToolBar, below: QToolBar) -> None
 def restore(window: QMainWindow, default: QByteArray) -> None:
     """The geometry and the panel layout of the last session.
 
-    A layout of another version, or one Qt cannot read, leaves the window as built.
+    A layout of another version, one Qt cannot read, or one that hides every panel
+    leaves the window as built. A window with no panel at all is not something a
+    user can work in (View > Panels is the only way back), and macOS crashed
+    showing one (slice 24).
     """
     settings = QSettings()
     geometry = settings.value(GEOMETRY_KEY)
@@ -54,8 +57,15 @@ def restore(window: QMainWindow, default: QByteArray) -> None:
     restored = False
     with contextlib.suppress(Exception):
         restored = window.restoreState(state, LAYOUT_VERSION)
-    if not restored:  # whatever Qt applied before it gave up is taken back
+    if not restored or not _shows_a_panel(window):
+        # Whatever Qt applied before it gave up is taken back.
         window.restoreState(default, LAYOUT_VERSION)
+
+
+def _shows_a_panel(window: QMainWindow) -> bool:
+    """At least one of the window's own panels is not hidden (the window may not be shown yet)."""
+    docks = [d for d in window.findChildren(QDockWidget) if d.parent() is window]
+    return not docks or any(not dock.isHidden() for dock in docks)
 
 
 def save(window: QMainWindow) -> None:

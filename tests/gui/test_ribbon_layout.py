@@ -15,7 +15,7 @@ from pathlib import Path
 
 import pytest
 from PySide6.QtCore import QSettings, Qt
-from PySide6.QtWidgets import QToolBar
+from PySide6.QtWidgets import QDockWidget, QToolBar
 
 from opensees_studio.views import window_layout
 from opensees_studio.views.main_window import MainWindow
@@ -179,3 +179,34 @@ def test_reset_layout_and_the_classic_menus_leave_no_gap(qtbot) -> None:
     finally:
         window._act_use_ribbon.setChecked(True)
         window.close()
+
+
+def _hide_every_panel(window: MainWindow) -> list[QDockWidget]:
+    docks = [d for d in window.findChildren(QDockWidget) if d.parent() is window]
+    for dock in docks:
+        dock.hide()
+    assert docks and not any(d.isVisible() for d in docks)
+    return docks
+
+
+def test_a_layout_with_every_panel_hidden_is_repaired(qtbot) -> None:
+    """Every panel hidden, the layout saved on closing, a new window built and shown from it.
+
+    macOS crashed in ``MainWindow.show()`` after such a layout had been saved (slice 24,
+    the GUI suite, three runs in a row); Linux and Windows did not. Whatever a platform
+    does with it, the window does not start without a single panel: it restores the
+    layout as built instead, so the user is never left with an empty frame either.
+    """
+    window = _open(qtbot)
+    _hide_every_panel(window)
+    window.close()  # saves the layout, as a user quitting does
+    state = QSettings().value(window_layout.STATE_KEY)
+    assert state is not None
+
+    again = _open(qtbot)
+    try:
+        assert _ribbon_has_its_row(again)
+        visible = {d.objectName() for d in again._layout_docks if d.isVisible()}
+        assert {"modelExplorerDock", "propertiesDock", "consoleDock"} <= visible, visible
+    finally:
+        again.close()
