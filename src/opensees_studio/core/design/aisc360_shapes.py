@@ -100,6 +100,17 @@ def _steps(*items: tuple[str, str, float]) -> tuple[CalcStep, ...]:
     )
 
 
+def _with_note(strength: Strength, note: str) -> Strength:
+    """``strength`` with ``note`` added to its notes, its steps kept."""
+    return Strength(
+        strength.nominal,
+        strength.available,
+        strength.equation,
+        (*strength.notes, note),
+        strength.steps,
+    )
+
+
 def _compression_strength(
     fy: float, fe: float | None, which: str, area: float, effective: float, method: Method
 ) -> Strength:
@@ -246,9 +257,7 @@ class Channel:
         strength = flexure_major(self, steel, method, unbraced=unbraced, cb=cb)  # type: ignore[arg-type]
         if strength.equation.startswith("F3"):
             note = "F3 flange local buckling applied to a channel flange."
-            return Strength(
-                strength.nominal, strength.available, strength.equation, (*strength.notes, note)
-            )
+            return _with_note(strength, note)
         return strength
 
     def flexure_minor(
@@ -897,9 +906,7 @@ class RoundHSS:
         strength = _compression_strength(fy, fe, which, self.A, effective, method)
         if ratio > 0.45 * e / fy:
             note = f"D/t = {ratio:.0f} is above 0.45 E/Fy, outside E7's scope."
-            return Strength(
-                strength.nominal, strength.available, strength.equation, (*strength.notes, note)
-            )
+            return _with_note(strength, note)
         return strength
 
     def _flexure(self, steel: Steel, method: Method) -> Strength:
