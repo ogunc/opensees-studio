@@ -790,6 +790,15 @@ def _footings_section(project: Project, results: Mapping[int, Any], settings: An
     def label(report: Any) -> str:
         return report.name or ids.node(report.node_id)
 
+    def _q_max_cell(report: Any, stress: float) -> str:
+        """q,max with its own load set when it is not the row's (the governing check's)."""
+        if report.pressure is None:
+            return "-"
+        text = format_number(report.q_max * stress)
+        if report.pressure_load and report.pressure_load != report.load_set:
+            text += f" ({report.pressure_load})"
+        return text
+
     out = [
         "<h2>Footings — ACI 318-19 and the soil</h2>",
         "<p>Soil with the service load sets ("
@@ -803,7 +812,7 @@ def _footings_section(project: Project, results: Mapping[int, Any], settings: An
             label(r),
             ", ".join(ids.node(n) for n in r.node_ids),
             f"{format_number(r.plan[2] * length)} × {format_number(r.plan[3] * length)}",
-            f"{format_number(r.q_max * stress)}" if r.pressure is not None else "-",
+            _q_max_cell(r, stress),
             ratio_text(r.ratio) if r.governing else "-",
             r.status,
             r.governing,

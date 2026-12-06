@@ -868,9 +868,13 @@ class ReportCheck:
                 f"{format_number(rep.plan[2] * length)} × {format_number(rep.plan[3] * length)}",
                 where + " plan",
             )
-            self.cell(b, r, 3, format_number(rep.q_max * stress), where + " q,max")
             # Brute force: the governing check is the largest ratio of every check.
             top = max(rep.checks, key=lambda c: c.ratio)
+            # q,max names its own load set when another one governs the row.
+            q_max = format_number(rep.q_max * stress)
+            if rep.pressure_load and rep.pressure_load != top.load:
+                q_max += f" ({rep.pressure_load})"
+            self.cell(b, r, 3, q_max, where + " q,max")
             self.cell(b, r, 4, ratio_text(top.ratio), where + " ratio")
             self.cell(b, r, 6, top.name, where + " governs")
             self.cell(b, r, 7, top.load, where + " load set")
