@@ -19,7 +19,7 @@ so :func:`core.design.aisc360.check_member` works on any of them:
 * :class:`RectHSS` (rectangular and square HSS): E3, E7 with the walls as
   stiffened elements; F7 (yielding, flange and web local buckling with the
   effective section modulus of F7-3, lateral-torsional buckling); G4.
-* :class:`RoundHSS` (round HSS and pipes): E3, E7 (E7-6); F8; G5 with ``Lv``
+* :class:`RoundHSS` (round HSS and pipes): E3, E7 (E7-7); F8; G5 with ``Lv``
   half the member length.
 
 HSS and pipe walls are checked with the design thickness ``t = 0.93 tnom``
@@ -77,7 +77,7 @@ def _flexural_buckling(
 
 
 def _flexural_torsional(f_axis: float, f_z: float, h: float) -> float:
-    """E4-5 (singly symmetric): ``Fe`` from the buckling stress about the axis of symmetry."""
+    """E4-3 (singly symmetric): ``Fe`` from the buckling stress about the axis of symmetry."""
     total = f_axis + f_z
     return total / (2.0 * h) * (1.0 - math.sqrt(max(0.0, 1.0 - 4.0 * f_axis * f_z * h / total**2)))
 
@@ -232,7 +232,7 @@ class Channel:
             fez = (math.pi**2 * e * self.Cw / lcy**2 + steel.G * self.J) / (self.A * ro2)
             ftb = _flexural_torsional(fex, fez, h)
             if ftb < fe:
-                fe, which = ftb, "E4-5 flexural-torsional"
+                fe, which = ftb, "E4-3 flexural-torsional"
         fcr = fy if math.isinf(fe) else _critical_stress(fy, fe)
         root = math.sqrt(e / fy)
         b_e = _effective_width(self.bf, self.flange_ratio, 0.56 * root, 0.22, 1.49, fy, fcr)
@@ -363,7 +363,7 @@ class Tee:
             fez = (math.pi**2 * e * self.Cw / lcy**2 + steel.G * self.J) / (self.A * ro2)
             ftb = _flexural_torsional(fey, fez, h)
             if ftb < fe:
-                fe, which = ftb, "E4-5 flexural-torsional"
+                fe, which = ftb, "E4-3 flexural-torsional"
         fcr = fy if math.isinf(fe) else _critical_stress(fy, fe)
         root = math.sqrt(e / fy)
         half = self.bf / 2.0
@@ -409,9 +409,11 @@ class Tee:
         elif lam > lrf:
             tension_side.append((0.7 * e * self.Sxc / lam**2, "F9-15 flange local buckling"))
         # Stem in compression: yielding at My, LTB, stem local buckling.
-        compression_side: list[tuple[float, str]] = [(my, "F9-3 yielding, stem in compression")]
+        compression_side: list[tuple[float, str]] = [(my, "F9-4 yielding, stem in compression")]
         if unbraced > 0:
-            compression_side.append((self._mcr(e, unbraced, -1.0), "F9-7 LTB, stem in compression"))
+            compression_side.append(
+                (self._mcr(e, unbraced, -1.0), "F9-13 LTB, stem in compression")
+            )
         ratio = self.stem_ratio
         if ratio <= 0.84 * root:
             fcr = fy
@@ -575,7 +577,7 @@ class EqualLegAngle:
             fez = (math.pi**2 * e * self.Cw / lc**2 + steel.G * self.J) / (self.A * ro2)
             ftb = _flexural_torsional(few, fez, h)
             if ftb < fe:
-                fe, which = ftb, "E4-5 flexural-torsional"
+                fe, which = ftb, "E4-3 flexural-torsional"
         fcr = fy if math.isinf(fe) else _critical_stress(fy, fe)
         root = math.sqrt(e / fy)
         b_e = _effective_width(self.b, self.leg_ratio, 0.45 * root, 0.22, 1.49, fy, fcr)
@@ -754,9 +756,11 @@ class RectHSS:
         lam_w = web_flat / self.t
         if 2.42 * root < lam_w <= 5.70 * root:
             mn = mp - (mp - fy * s) * (0.305 * lam_w * math.sqrt(fy / e) - 0.738)
-            candidates.append((min(mn, mp), "F7-5 web local buckling"))
+            candidates.append((min(mn, mp), "F7-6 web local buckling"))
         elif lam_w > 5.70 * root:
-            notes.append(f"Slender HSS web (h/t = {lam_w:.1f}): F7-6 not covered.")
+            notes.append(
+                f"Slender HSS web (h/t = {format_number(lam_w)}): F7-7 and F7-8 not covered."
+            )
         if unbraced > 0 and r_minor > 0:
             root_ja = math.sqrt(self.J * self.A)
             lp = 0.13 * e * r_minor * root_ja / mp

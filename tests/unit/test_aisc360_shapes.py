@@ -175,7 +175,7 @@ def test_channel_lateral_torsional_buckling_uses_c_of_f2_8b() -> None:
 
 
 def test_channel_flexural_torsional_buckling() -> None:
-    """E4-5 about the axis of symmetry (x) governs a channel braced about y; the
+    """E4-3 about the axis of symmetry (x) governs a channel braced about y; the
     web (h/tw = 39 > 1.49 sqrt(E/Fy)) is slender, so E7 trims it at Fcr."""
     channel = shape_in_units("C12X20.7", KIP_IN)
     assert isinstance(channel, Channel)
@@ -193,7 +193,7 @@ def test_channel_flexural_torsional_buckling() -> None:
     he = (12.0 - 2 * 0.501) * (1 - 0.18 * math.sqrt(fel / fcr)) * math.sqrt(fel / fcr)
     effective = 6.08 - (12.0 - 2 * 0.501 - he) * 0.282
     strength = channel.compression(STEEL, "LRFD", length_x=lcx, length_y=lcy)
-    assert strength.equation == "E7-1 (E4-5 flexural-torsional, effective area)"
+    assert strength.equation == "E7-1 (E4-3 flexural-torsional, effective area)"
     assert strength.nominal == pytest.approx(fcr * effective)
     assert "Elastic buckling" in [step.label for step in strength.steps]
 
@@ -225,7 +225,7 @@ def test_tee_lateral_torsional_buckling_stem_in_compression() -> None:
     mcr = 1.95 * 29000 / lb * math.sqrt(7.67 * 0.252) * (b + math.sqrt(1 + b * b))
     strength = tee.flexure_major(STEEL, "LRFD", unbraced=lb)
     assert strength.nominal == pytest.approx(mcr)
-    assert strength.equation == "F9-7 LTB, stem in compression"
+    assert strength.equation == "F9-13 LTB, stem in compression"
 
 
 def test_tee_centroid_from_the_table() -> None:
