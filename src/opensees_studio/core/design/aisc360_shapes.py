@@ -63,6 +63,17 @@ ROUND_HSS_FAMILIES = frozenset({"HSS_R", "PIPE"})
 #: Design wall thickness over the nominal one for HSS and pipe (B4.2).
 HSS_DESIGN_THICKNESS = 0.93
 
+#: What the shear check of every family here leaves out.
+TORSION_NOTE = "Torsion (H3) is not checked."
+#: What the flexure of an equal-leg angle covers, and what it leaves out (F10, H2).
+ANGLE_FLEXURE_NOTE = (
+    "Single angle bent about a geometric axis as F10.2(b)(ii) (no lateral-torsional "
+    "restraint, toe in compression); principal-axis bending and the H2 interaction "
+    "that F10 requires with axial compression or biaxial moments are not checked."
+)
+#: Chapter F has no section for a tee bent about the axis of its stem.
+TEE_MINOR_NOTE = "Tee bent about the axis of its stem: F6 applied to the flange by analogy."
+
 
 def _flexural_buckling(
     e: float, candidates: list[tuple[float, float, str]]
@@ -275,7 +286,7 @@ class Channel:
             nominal,
             _available(nominal, "shear", method),
             f"G2-1 (Cv1 = {cv1:.3f})",
-            (),
+            (TORSION_NOTE,),
             (
                 CalcStep("Web area", "Aw = d tw", f"{self.d:g} x {self.tw:g}", self.d * self.tw),
                 CalcStep("Shear coefficient", "Cv1 from G2-3/G2-4", f"{format_number(cv1)}", cv1),
@@ -463,7 +474,7 @@ class Tee:
             nominal,
             _available(nominal, "flexure", method),
             equation,
-            (),
+            (TEE_MINOR_NOTE,),
             _steps(
                 ("Plastic moment", "Mp = min(Fy Zy, 1.6 Fy Sy)", mp),
                 ("Nominal strength", equation, nominal),
@@ -478,7 +489,7 @@ class Tee:
             nominal,
             _available(nominal, "shear", method),
             f"G3-1 (Cv2 = {cv2:.3f})",
-            (),
+            (TORSION_NOTE,),
             _steps(
                 ("Stem area", "Aw = d tw", self.d * self.tw),
                 ("Shear coefficient", "Cv2 from G2-9 to G2-11", cv2),
@@ -636,7 +647,7 @@ class EqualLegAngle:
             nominal,
             _available(nominal, "flexure", method),
             equation,
-            (),
+            (ANGLE_FLEXURE_NOTE,),
             _steps(
                 ("Yield moment", "My = 0.8 Fy S", my),
                 ("Nominal strength", equation, nominal),
@@ -670,7 +681,7 @@ class EqualLegAngle:
         )
 
     def shear_major(self, steel: Steel, method: Method, *, length: float) -> Strength:
-        return self._shear(steel, method)
+        return _with_note(self._shear(steel, method), TORSION_NOTE)
 
     def shear_minor(self, steel: Steel, method: Method, *, length: float) -> Strength:
         return self._shear(steel, method)
@@ -853,7 +864,7 @@ class RectHSS:
         )
 
     def shear_major(self, steel: Steel, method: Method, *, length: float) -> Strength:
-        return self._shear(steel, method, self.h_flat)
+        return _with_note(self._shear(steel, method, self.h_flat), TORSION_NOTE)
 
     def shear_minor(self, steel: Steel, method: Method, *, length: float) -> Strength:
         return self._shear(steel, method, self.b_flat)
@@ -905,7 +916,7 @@ class RoundHSS:
             effective = min(self.A, (0.038 * e / (fy * ratio) + 2.0 / 3.0) * self.A)
         strength = _compression_strength(fy, fe, which, self.A, effective, method)
         if ratio > 0.45 * e / fy:
-            note = f"D/t = {ratio:.0f} is above 0.45 E/Fy, outside E7's scope."
+            note = f"D/t = {format_number(ratio)} is above 0.45 E/Fy, outside E7's scope."
             return _with_note(strength, note)
         return strength
 
@@ -923,7 +934,7 @@ class RoundHSS:
             nominal = min(fy * self.Z, 0.33 * e / ratio * self.S)
             equation = "F8-3 local buckling"
         if ratio > 0.45 * e / fy:
-            notes = (f"D/t = {ratio:.0f} is above 0.45 E/Fy, outside F8's scope.",)
+            notes = (f"D/t = {format_number(ratio)} is above 0.45 E/Fy, outside F8's scope.",)
         return Strength(
             nominal,
             _available(nominal, "flexure", method),
@@ -967,7 +978,7 @@ class RoundHSS:
         )
 
     def shear_major(self, steel: Steel, method: Method, *, length: float) -> Strength:
-        return self._shear(steel, method, length)
+        return _with_note(self._shear(steel, method, length), TORSION_NOTE)
 
     def shear_minor(self, steel: Steel, method: Method, *, length: float) -> Strength:
         return self._shear(steel, method, length)
