@@ -578,7 +578,7 @@ def soil_checks(f: Any, out: FootingResult, act: BaseActions, label: str) -> Non
                 f"Overturning about {'Y' if axis == 'X' else 'X'}",
                 f.fs_overturning / fs if fs > 0 else math.inf,
                 "N (B/2) / M ≥ FS",
-                f"FS = {format_number(fs)} (required {f.fs_overturning:g})",
+                f"FS = {format_number(fs)} (required {format_number(f.fs_overturning)})",
                 load.label,
             )
         )
@@ -587,7 +587,7 @@ def soil_checks(f: Any, out: FootingResult, act: BaseActions, label: str) -> Non
     out._keep(
         FootingCheck(
             "Sliding", f.fs_sliding / fs_slide if fs_slide > 0 else math.inf, "μ N / H ≥ FS",
-            f"FS = {format_number(fs_slide)} (required {f.fs_sliding:g})", load.label,
+            f"FS = {format_number(fs_slide)} (required {format_number(f.fs_sliding)})", load.label,
         )
     )  # fmt: skip
     pressure = soil_pressure(f.length_x, f.width_y, act.n, act.ex, act.ey)
@@ -737,7 +737,7 @@ def _strength_checks(f: Footing, out: FootingResult, load: FootingLoad) -> None:
         out._keep(
             FootingCheck(
                 "Two-way shear (punching)", vu / (PHI_SHEAR * vc), "ACI 318-19 22.6.5.2, 8.4.4.2",
-                f"vu = {format_number(vu)} MPa, φvc = {format_number(PHI_SHEAR * vc)} MPa (b0 = {b0:.0f} mm, αs = {alpha_s:g})",
+                f"vu = {format_number(vu)} MPa, φvc = {format_number(PHI_SHEAR * vc)} MPa (b0 = {b0:.0f} mm, αs = {format_number(alpha_s)})",
                 load.label,
             )
         )  # fmt: skip

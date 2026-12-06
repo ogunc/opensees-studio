@@ -595,7 +595,14 @@ def tension(
             _available(yielding, "tension", method),
             yielding,
             "D2 yielding",
-            (_step("D2 yielding", "Tn = Ag Fy", yielding, f"{member.A:g} x {steel.Fy:g}"),),
+            (
+                _step(
+                    "D2 yielding",
+                    "Tn = Ag Fy",
+                    yielding,
+                    f"{format_number(member.A)} x {format_number(steel.Fy)}",
+                ),
+            ),
         )
     ]
     notes: list[str] = []
@@ -617,7 +624,12 @@ def tension(
                 "D3 rupture",
                 (
                     _step("Effective net area", "Ae = U An", effective),
-                    _step("D3 rupture", "Tn = Ae Fu", rupture, f"{effective:g} x {steel.Fu:g}"),
+                    _step(
+                        "D3 rupture",
+                        "Tn = Ae Fu",
+                        rupture,
+                        f"{format_number(effective)} x {format_number(steel.Fu)}",
+                    ),
                 ),
             )
         )
@@ -757,7 +769,9 @@ def flexure_major(
     p = member.props
     sf = member.Sx
     my = steel.Fy * sf
-    steps = [_step("Yield moment", "My = Sf Fy", my, f"{format_number(sf)} x {steel.Fy:g}")]
+    steps = [
+        _step("Yield moment", "My = Sf Fy", my, f"{format_number(sf)} x {format_number(steel.Fy)}")
+    ]
     if unbraced <= 0.0:
         fcre = math.inf
         fn = steel.Fy
@@ -951,7 +965,7 @@ def flexure_uplift(member: ColdFormedMember, steel: Steel, method: Method, *, r:
     return Strength(
         nominal,
         _available(nominal, "flexure", method),
-        f"{SPECIFICATION} I6.2.1 R = {r:g}",
+        f"{SPECIFICATION} I6.2.1 R = {format_number(r)}",
         (
             "Major flexure: the sheeting is on the tension flange (I6.2.1); its span, "
             "panels, fasteners and laps are taken within the limits of I6.2.1, with no "
@@ -1025,7 +1039,7 @@ def _shear(
     steps = [
         _step("Shear yield", "Vy = 0.6 Aw Fy", vy, f"Aw = {format_number(area)}"),
         _step("G2.3 shear buckling", "Vcr = Aw pi^2 E kv / (12 (1 - mu^2) (h/t)^2)", vcr,
-              f"kv = {KV_UNREINFORCED:g}, h/t = {format_number(flat / t)}"),
+              f"kv = {format_number(KV_UNREINFORCED)}, h/t = {format_number(flat / t)}"),
         _step("G2.1 slenderness", "lambda_v = sqrt(Vy / Vcr)", lam),
         _step("G2.1 shear strength", "Vn", vn),
     ]  # fmt: skip

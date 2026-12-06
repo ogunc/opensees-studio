@@ -276,7 +276,12 @@ def tension(
     candidates: list[tuple[float, str]] = [(steel.Fy * shape.A, "D2-1 yielding")]
     steps: dict[str, tuple[CalcStep, ...]] = {
         "D2-1 yielding": (
-            _step("D2-1 yielding", "Pn = Fy Ag", f"{steel.Fy:g} x {shape.A:g}", steel.Fy * shape.A),
+            _step(
+                "D2-1 yielding",
+                "Pn = Fy Ag",
+                f"{format_number(steel.Fy)} x {format_number(shape.A)}",
+                steel.Fy * shape.A,
+            ),
         )
     }
     notes: list[str] = []
@@ -292,9 +297,17 @@ def tension(
         effective = shear_lag * net_area
         candidates.append((steel.Fu * effective, "D2-2 rupture"))
         steps["D2-2 rupture"] = (
-            _step("Effective net area", "Ae = U An", f"{shear_lag:g} x {net_area:g}", effective),
             _step(
-                "D2-2 rupture", "Pn = Fu Ae", f"{steel.Fu:g} x {effective:g}", steel.Fu * effective
+                "Effective net area",
+                "Ae = U An",
+                f"{format_number(shear_lag)} x {format_number(net_area)}",
+                effective,
+            ),
+            _step(
+                "D2-2 rupture",
+                "Pn = Fu Ae",
+                f"{format_number(steel.Fu)} x {format_number(effective)}",
+                steel.Fu * effective,
             ),
         )
         notes.append(f"D2-2 with Ae = U An = {format_number(effective)}.")
@@ -512,7 +525,7 @@ def _flexure_major_f4(
     candidates.append((mp, "F4-15 tension flange yielding"))
     nominal, equation = min(candidates)
     steps = (
-        _step("Yield moment", "My = Fy Sx", f"{fy:g} x {sx:g}", my),
+        _step("Yield moment", "My = Fy Sx", f"{format_number(fy)} x {format_number(sx)}", my),
         _step("Web plastification", "Rpc from F4-9", f"{format_number(rpc)}", rpc),
         _step("Plastic moment", "Mp = min(Fy Zx, 1.6 My)", f"{format_number(mp)}", mp),
         _step("Lp", "Lp = 1.1 rt sqrt(E/Fy)", f"{format_number(lp)}", lp),
@@ -612,7 +625,14 @@ def flexure_major(
         return _flexure_major_f5(shape, steel, method, unbraced=unbraced, cb=cb, classes=classes)
     mp = fy * shape.Zx
     steps: dict[str, tuple[CalcStep, ...]] = {
-        "F2-1 yielding": (_step("F2-1 yielding", "Mp = Fy Zx", f"{fy:g} x {shape.Zx:g}", mp),)
+        "F2-1 yielding": (
+            _step(
+                "F2-1 yielding",
+                "Mp = Fy Zx",
+                f"{format_number(fy)} x {format_number(shape.Zx)}",
+                mp,
+            ),
+        )
     }
     notes: list[str] = []
     candidates: list[tuple[float, str]] = [(mp, "F2-1 yielding")]
@@ -643,7 +663,7 @@ def flexure_major(
                 _step(
                     "F2-3 elastic LTB",
                     "Mn = Fcr Sx <= Mp",
-                    f"{format_number(fcr)} x {shape.Sx:g}",
+                    f"{format_number(fcr)} x {format_number(shape.Sx)}",
                     fcr * shape.Sx,
                 ),
             )
@@ -741,7 +761,12 @@ def shear_major(shape: IShape, steel: Steel, method: Method) -> Strength:
             "G2-1 (Cv1 = 1)",
             (),
             (
-                _step("Web area", "Aw = d tw", f"{shape.d:g} x {shape.tw:g}", aw),
+                _step(
+                    "Web area",
+                    "Aw = d tw",
+                    f"{format_number(shape.d)} x {format_number(shape.tw)}",
+                    aw,
+                ),
                 _step("G2-1", "Vn = 0.6 Fy Aw Cv1 (Cv1 = 1)", f"{format_number(nominal)}", nominal),
             ),
         )
@@ -767,7 +792,9 @@ def shear_major(shape: IShape, steel: Steel, method: Method) -> Strength:
         f"G2-1 (Cv1 = {cv1:.3f}, kv = {format_number(kv)})",
         tuple(notes),
         (
-            _step("Web area", "Aw = d tw", f"{shape.d:g} x {shape.tw:g}", aw),
+            _step(
+                "Web area", "Aw = d tw", f"{format_number(shape.d)} x {format_number(shape.tw)}", aw
+            ),
             _step("Slenderness", "h/tw", f"{format_number(ratio)}", ratio),
             _step("Web plate buckling coefficient", "kv from G2-5", f"{format_number(kv)}", kv),
             _step("Shear coefficient", "Cv1 from G2-3/G2-4", f"{format_number(cv1)}", cv1),

@@ -467,7 +467,7 @@ def _punching(
         FootingCheck(
             "Two-way shear (punching)", vu / (PHI_SHEAR * vc), "ACI 318-19 22.6.5.2, 8.4.4.2",
             f"{column.label}: vu = {format_number(vu)} MPa, φvc = {format_number(PHI_SHEAR * vc)} MPa "
-            f"(b0 = {b0:.0f} mm, αs = {alpha_s:g})",
+            f"(b0 = {b0:.0f} mm, αs = {format_number(alpha_s)})",
             label,
         )
     )  # fmt: skip

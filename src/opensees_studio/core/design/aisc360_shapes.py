@@ -287,7 +287,12 @@ class Channel:
             f"G2-1 (Cv1 = {cv1:.3f})",
             (TORSION_NOTE,),
             (
-                CalcStep("Web area", "Aw = d tw", f"{self.d:g} x {self.tw:g}", self.d * self.tw),
+                CalcStep(
+                    "Web area",
+                    "Aw = d tw",
+                    f"{format_number(self.d)} x {format_number(self.tw)}",
+                    self.d * self.tw,
+                ),
                 CalcStep("Shear coefficient", "Cv1 from G2-3/G2-4", f"{format_number(cv1)}", cv1),
                 CalcStep("G2-1", "Vn = 0.6 Fy Aw Cv1", f"{format_number(nominal)}", nominal),
             ),

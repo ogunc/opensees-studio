@@ -21,6 +21,7 @@ from pydantic import BaseModel, ConfigDict, Field, PositiveFloat, PositiveInt
 
 from opensees_studio.core._base import omit_when_default
 from opensees_studio.core.design.expected import cpr
+from opensees_studio.core.number_format import format_number
 
 
 class RbsConnection(BaseModel):
@@ -132,7 +133,7 @@ def rbs_geometry(connection: RbsConnection, shape: BeamShape) -> RbsGeometry:
         tol = LIMIT_TOLERANCE * high
         if not low - tol <= value <= high + tol:
             raise ValueError(
-                f"RBS {name} = {value:g} is outside [{low:g}, {high:g}] "
+                f"RBS {name} = {format_number(value)} is outside [{format_number(low)}, {format_number(high)}] "
                 f"for {getattr(shape, 'name', 'the beam')}."
             )
     z_rbs = shape.Zx - 2.0 * connection.c * shape.tf * (shape.d - shape.tf)
