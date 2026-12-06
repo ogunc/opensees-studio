@@ -19,12 +19,36 @@ from opensees_studio.views.i18n import tr
 from opensees_studio.views.screen_fit import FittedDialog
 
 
+def _start_from_selection(combo: QComboBox, current: set[int], keep_text: str) -> None:
+    """Show the selection's own value, so an OK without an edit changes nothing.
+
+    One value: that item is current. Several: an item that keeps each element's
+    own comes first and is current (its data is None).
+    """
+    if len(current) > 1:
+        combo.insertItem(0, keep_text, userData=None)
+        combo.setCurrentIndex(0)
+    elif current:
+        index = combo.findData(next(iter(current)))
+        if index >= 0:
+            combo.setCurrentIndex(index)
+
+
 class AssignSectionDialog(FittedDialog):
-    def __init__(self, sections: list, n_elements: int, parent: QWidget | None = None) -> None:  # type: ignore[type-arg]
+    def __init__(
+        self,
+        sections: list,  # type: ignore[type-arg]
+        n_elements: int,
+        parent: QWidget | None = None,
+        current: set[int] | None = None,
+    ) -> None:
+        """``current``: the sections the selected elements have now."""
         super().__init__(parent)
         self.setWindowTitle("Assign Section")
         self._sections = sections
         self._build_ui(n_elements)
+        _start_from_selection(self._combo, current or set(), tr("(keep each member's section)"))
+        self._update_taper_note()
 
     def _build_ui(self, n_elements: int) -> None:
         layout = QVBoxLayout(self)
@@ -69,16 +93,26 @@ class AssignSectionDialog(FittedDialog):
         else:
             self._taper_note.setText("")
 
-    def section_id(self) -> int:
-        return int(self._combo.currentData())
+    def section_id(self) -> int | None:
+        """The section to assign; None keeps each element's own."""
+        data = self._combo.currentData()
+        return None if data is None else int(data)
 
 
 class AssignMaterialDialog(FittedDialog):
-    def __init__(self, materials: list, n_elements: int, parent: QWidget | None = None) -> None:  # type: ignore[type-arg]
+    def __init__(
+        self,
+        materials: list,  # type: ignore[type-arg]
+        n_elements: int,
+        parent: QWidget | None = None,
+        current: set[int] | None = None,
+    ) -> None:
+        """``current``: the materials the selected elements have now."""
         super().__init__(parent)
         self.setWindowTitle("Assign Material")
         self._materials = materials
         self._build_ui(n_elements)
+        _start_from_selection(self._combo, current or set(), tr("(keep each element's material)"))
 
     def _build_ui(self, n_elements: int) -> None:
         layout = QVBoxLayout(self)
@@ -109,8 +143,10 @@ class AssignMaterialDialog(FittedDialog):
         layout.addWidget(buttons)
         buttons.button(QDialogButtonBox.StandardButton.Ok).setEnabled(bool(self._materials))
 
-    def material_id(self) -> int:
-        return int(self._combo.currentData())
+    def material_id(self) -> int | None:
+        """The material to assign; None keeps each element's own."""
+        data = self._combo.currentData()
+        return None if data is None else int(data)
 
 
 class AssignGeomTransfDialog(FittedDialog):

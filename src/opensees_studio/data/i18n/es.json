@@ -1821,6 +1821,8 @@
  "Current colour: {colour}": "Color actual: {colour}",
  "Convert <b>{n}</b> selected element(s) to BeamWithHinges": "Convertir <b>{n}</b> elemento(s) seleccionado(s) a BeamWithHinges",
  "Assign mass values to <b>{n}</b> selected node(s)": "Asignar masas a <b>{n}</b> nudo(s) seleccionado(s)",
+ "(keep each member's section)": "(mantener la sección de cada miembro)",
+ "(keep each element's material)": "(mantener el material de cada elemento)",
  "Apply section to <b>{n}</b> selected frame element(s)": "Aplicar la sección a <b>{n}</b> barra(s) seleccionada(s)",
  "Apply material to <b>{n}</b> selected truss/zero-length element(s)": "Aplicar el material a <b>{n}</b> elemento(s) de cercha/longitud cero seleccionado(s)",
  "Apply a geometric transformation to <b>{n}</b> selected frame(s)": "Aplicar una transformación geométrica a <b>{n}</b> barra(s) seleccionada(s)",
