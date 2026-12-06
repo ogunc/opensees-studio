@@ -195,6 +195,11 @@ class FootingResult:
         return max((c.ratio for c in self.checks if c.name == name), default=0.0)
 
     def _keep(self, check: FootingCheck) -> None:
+        # A demand at its limit within round-off is at the limit: d = 150 mm, a
+        # spacing of 450 mm or q,max = qa typed in cm, in or tonf/m² arrives one ulp
+        # off and would otherwise read 1.0000000000000002, NG in one unit system.
+        if abs(check.ratio - 1.0) <= LIMIT_TOLERANCE:
+            check = replace(check, ratio=1.0)
         for i, old in enumerate(self.checks):
             if old.name == check.name:
                 if check.ratio > old.ratio:
