@@ -16,7 +16,8 @@ plate centre, ``n`` of them on the tension side.
   ``0.8 D`` both ways for a round one) and, concentric, ``λ n' = λ √(d bf) / 4``
   (kept for every kind, which is conservative); the required thickness is
   ``1.49 l √(fp / Fy)`` (``Y ≥ l``) or ``2.11 √(fp Y (l - Y/2) / Fy)``, and on
-  the tension side ``2.11 √(T x / (B Fy))`` with ``x = f - 0.95 d / 2``.
+  the tension side ``2.11 √(T x / (B Fy))`` with ``x = f - 0.95 d / 2``
+  (``1.49`` and ``2.11`` are taken exactly, ``√(2 / 0.9)`` and ``√(4 / 0.9)``).
 * **Anchor rods** (ACI 318-19 17.6.1, 17.6.2, 17.7.1): steel ``φ 0.75 Ase futa``
   in tension and ``φ 0.65 · 0.6 Ase futa`` in shear (``Ase = 0.75 Ab``); concrete
   breakout of the tension group ``φ 0.70 (ANc / ANco) ψed Nb`` with
@@ -75,6 +76,10 @@ from opensees_studio.core.number_format import format_number
 
 PHI_BEARING = 0.65
 PHI_PLATE = 0.90
+TP_UNIFORM = math.sqrt(2.0 / PHI_PLATE)
+"""``1.49`` of DG1: ``tp = √(4 Mpl / (φ Fy))`` with ``Mpl = fp l² / 2``."""
+TP_PARTIAL = math.sqrt(4.0 / PHI_PLATE)
+"""``2.11`` of DG1: ``tp = √(4 Mpl / (φ Fy))`` with ``Mpl`` per unit width."""
 
 
 ColumnKind = Literal["W", "HSS", "round"]
@@ -227,8 +232,8 @@ def bearing_limit(plate: BasePlate) -> float:
 
 def _thickness_bearing(fp: float, length: float, y: float, fy: float) -> float:
     if y >= length:
-        return 1.49 * length * math.sqrt(fp / fy)
-    return 2.11 * math.sqrt(fp * y * (length - y / 2.0) / fy)
+        return TP_UNIFORM * length * math.sqrt(fp / fy)
+    return TP_PARTIAL * math.sqrt(fp * y * (length - y / 2.0) / fy)
 
 
 def check_base_plate(
@@ -298,7 +303,7 @@ def check_base_plate(
             required = _thickness_bearing(fp_max, length, y, plate.fy)
             x = f - CANTILEVER_FACTORS[plate.kind][0] * plate.d / 2.0
             if x > 0.0 and tension > 0.0:
-                t_tension = 2.11 * math.sqrt(tension * x / (plate.b_width * plate.fy))
+                t_tension = TP_PARTIAL * math.sqrt(tension * x / (plate.b_width * plate.fy))
                 required = max(required, t_tension)
         out.checks.append(
             PlateCheck(
@@ -393,7 +398,7 @@ def _uplift(
     out.anchor_tension = t_near
     x = f - CANTILEVER_FACTORS[plate.kind][0] * plate.d / 2.0
     if x > 0.0 and t_near > 0.0:
-        required = 2.11 * math.sqrt(t_near * x / (plate.b_width * plate.fy))
+        required = TP_PARTIAL * math.sqrt(t_near * x / (plate.b_width * plate.fy))
         out.checks.append(
             PlateCheck(
                 "Plate thickness (tension side)",
