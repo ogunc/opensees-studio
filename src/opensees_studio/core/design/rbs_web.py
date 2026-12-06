@@ -148,7 +148,9 @@ def web_connection_checks(
             ),
         )
     )
-    net_height = max(0.0, plate_height - bolt_count * (bolt_diameter + hole_allowance))
+    # B4.3b: the width of a hole for the net area is the standard hole
+    # (db + 1/16 in) plus another 1/16 in.
+    net_height = max(0.0, plate_height - bolt_count * (bolt_diameter + 2.0 * hole_allowance))
     net = plate_thickness * net_height
     rupture_nominal = 0.60 * fu * net
     rupture_capacity = _available(rupture_nominal, SHEAR_RUPTURE_PHI, SHEAR_RUPTURE_OMEGA, method)
@@ -161,7 +163,7 @@ def web_connection_checks(
             (
                 CalcStep(
                     "Net shear area",
-                    "Anv = tp (hp - n (db + 1/16))",
+                    "Anv = tp (hp - n (db + 1/8))",
                     f"{plate_thickness:g} x {format_number(net_height)}",
                     net,
                 ),
