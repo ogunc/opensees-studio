@@ -729,7 +729,8 @@ class RectHSS:
         lost = (flange_flat - b_eff) * self.t
         arm = (depth - self.t) / 2.0
         shift = lost * arm / (self.A - lost)
-        reduced = inertia - lost * arm**2 - (self.A - lost) * shift**2
+        own = (flange_flat - b_eff) * self.t**3 / 12.0
+        reduced = inertia - own - lost * arm**2 - (self.A - lost) * shift**2
         return reduced / (depth / 2.0 + shift)
 
     def _flexure(
