@@ -216,6 +216,26 @@ def _press(dialog: QDialog, roles: tuple[Any, ...]) -> bool | None:
 ACCEPT_ROLES = (QDialogButtonBox.ButtonRole.AcceptRole, QDialogButtonBox.ButtonRole.YesRole)
 
 
+@pytest.fixture(autouse=True)
+def _session_settings_kept(qapp) -> Iterator[None]:  # type: ignore[no-untyped-def]
+    """The session's QSettings come back as they were when the walk ends.
+
+    The window walked is never shown, so View → Panels starts with its panels
+    ticked off; walking those ticks, and closing the window, saved a layout with
+    every panel hidden, which each later window of the session restored and saved
+    again (macOS then crashed showing one in test_ribbon_layout).
+    """
+    from PySide6.QtCore import QSettings
+
+    settings = QSettings()
+    saved = {key: settings.value(key) for key in settings.allKeys()}
+    yield
+    settings.clear()
+    for key, value in saved.items():
+        settings.setValue(key, value)
+    settings.sync()
+
+
 @pytest.fixture
 def answers(monkeypatch: pytest.MonkeyPatch) -> Iterator[tuple[Trace, dict[str, str]]]:
     """Patch every way a command asks the user; ``mode["mode"]`` picks the answer."""
