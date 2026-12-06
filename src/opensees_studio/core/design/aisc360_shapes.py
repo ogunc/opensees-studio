@@ -269,7 +269,7 @@ class Channel:
             (),
             (
                 CalcStep("Web area", "Aw = d tw", f"{self.d:g} x {self.tw:g}", self.d * self.tw),
-                CalcStep("Shear coefficient", "Cv1 from G2-2/G2-3", f"{format_number(cv1)}", cv1),
+                CalcStep("Shear coefficient", "Cv1 from G2-3/G2-4", f"{format_number(cv1)}", cv1),
                 CalcStep("G2-1", "Vn = 0.6 Fy Aw Cv1", f"{format_number(nominal)}", nominal),
             ),
         )
@@ -291,7 +291,7 @@ class Channel:
                     2.0 * self.bf * self.tf,
                 ),
                 CalcStep(
-                    "Shear coefficient", "Cv2 from G6-2 to G6-4", f"{format_number(cv2)}", cv2
+                    "Shear coefficient", "Cv2 from G2-9 to G2-11", f"{format_number(cv2)}", cv2
                 ),
                 CalcStep("G6-1", "Vn = 0.6 Fy Aw Cv2", f"{format_number(nominal)}", nominal),
             ),
@@ -488,7 +488,7 @@ class Tee:
             (),
             _steps(
                 ("Flange area", "Aw = bf tf", self.bf * self.tf),
-                ("Shear coefficient", "Cv2 from G6-2 to G6-4", cv2),
+                ("Shear coefficient", "Cv2 from G2-9 to G2-11", cv2),
                 ("G6-1", "Vn = 0.6 Fy Aw Cv2", nominal),
             ),
         )
@@ -646,7 +646,7 @@ class EqualLegAngle:
             (),
             _steps(
                 ("Leg area", "Aw = b t", self.b * self.t),
-                ("Shear coefficient", "Cv2 from G3-2", cv2),
+                ("Shear coefficient", "Cv2 from G2-9 to G2-11", cv2),
                 ("G3-1", "Vn = 0.6 Fy Aw Cv2", nominal),
             ),
         )
@@ -828,7 +828,7 @@ class RectHSS:
             (),
             _steps(
                 ("Web area", "Aw = 2 h t", 2.0 * web_flat * self.t),
-                ("Shear coefficient", "Cv2 from G4-2", cv2),
+                ("Shear coefficient", "Cv2 from G2-9 to G2-11", cv2),
                 ("G4-1", "Vn = 0.6 Fy Aw Cv2", nominal),
             ),
         )
