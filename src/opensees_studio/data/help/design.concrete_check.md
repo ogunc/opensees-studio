@@ -22,6 +22,14 @@ combination or every static case).
   (Table 21.2.2), and φPn,max = 0.80 φP0 (tied) or 0.85 φP0 (spiral). Each
   station's Mu is compared with φMn at its Pu, using the bars on the side the
   moment puts in tension.
+- **The section's own shape**: the concrete is the patches the fibres come from
+  (rectangles and quadrilaterals as polygons, a circular patch as an annular
+  sector of 1024 chords per turn), so the depths are measured from the real face
+  and the stress block covers exactly the concrete within a of it, whatever the
+  fibre mesh. φMn and the interaction surface are found at each Pu by solving
+  for the neutral axis between the sampled points, not read off a chord: within
+  0.1 % of the closed forms for rectangles, T sections and circles, never above
+  them by more. A fibre given on its own (an imported section) stays a point.
 - **Biaxial bending**: Bresler's reciprocal load method above 0.1 f'c Ag, the
   linear load contour below.
 - **Shear**: Vc = (0.17 λ √f'c + Nu/(6 Ag)) bw d when the stirrups reach

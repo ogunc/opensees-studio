@@ -33,12 +33,16 @@ written in MPa. No Qt, no OpenSees.
 
 from __future__ import annotations
 
+import functools
 import itertools
 import math
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Literal
 
 import numpy as np
+
+from opensees_studio.core.design.concrete_outline import ConcreteOutline
 
 EPS_CU = 0.003
 
@@ -56,11 +60,35 @@ class RcSection:
     transverse: Literal["tied", "spiral"] = "tied"
     mm: float = 1e-3
     """The size of one millimetre in the lengths' unit (the size effect λs)."""
+    outline: ConcreteOutline | None = None
+    """The concrete's real shape (the patches the fibres come from). Without it the
+    concrete is its fibres: depths from the outermost fibre centroids, whole fibres
+    in the stress block."""
 
     @property
     def gross_area(self) -> float:
-        """``Ag``: the concrete fibres, which (as in OpenSees) also cover the bars."""
+        """``Ag``: the concrete, which (as in OpenSees) also covers the bars."""
+        if self.outline is not None:
+            return self.outline.area
         return float(self.concrete[:, 2].sum())
+
+    def top(self, column: int, sign: float) -> float:
+        """The compressed face: the largest ``sign × coordinate`` of the concrete."""
+        if self.outline is not None:
+            return self.outline.top(column, sign)
+        values = self.concrete[:, column]
+        return float(values.max()) if sign > 0 else float(-values.min())
+
+    def height(self, column: int) -> float:
+        """The overall depth of the concrete along ``column`` (0: y, 1: z)."""
+        return self.top(column, 1.0) + self.top(column, -1.0)
+
+    def centroid(self, column: int) -> float:
+        """The concrete's centroid along ``column``."""
+        if self.outline is not None:
+            return self.outline.centroid(column)
+        conc = self.concrete
+        return float((conc[:, column] * conc[:, 2]).sum()) / self.gross_area
 
     @property
     def steel_area(self) -> float:
@@ -72,7 +100,7 @@ class RcSection:
         fc = self.fc / self.mpa
         return float(min(0.85, max(0.65, 0.85 - 0.05 * (fc - 28.0) / 7.0)))
 
-    @property
+    @functools.cached_property
     def p0(self) -> float:
         """Nominal axial strength without bending, ``0.85 f'c (Ag - Ast) + fy Ast``."""
         return 0.85 * self.fc * (self.gross_area - self.steel_area) + self.fy * self.steel_area
@@ -108,35 +136,105 @@ class CurvePoint:
     """Moment about the section centroid, positive for compression on the +side."""
     phi: float
     eps_t: float
+    c: float | None = None
+    """The neutral-axis depth (None for pure tension or a point given by hand)."""
+    axis: str = ""
+    sign: float = 0.0
+
+
+#: The most steps :func:`_refine` takes; a bracketed secant (Illinois) on the
+#: neutral-axis depth meets :data:`REFINE_TOLERANCE` in five to ten.
+REFINE_STEPS = 60
+#: Relative precision of the value :func:`_refine` matches, and of ``c`` itself.
+REFINE_TOLERANCE = 1e-10
 
 
 def nominal_point(section: RcSection, axis: Literal["y", "z"], sign: float, c: float) -> CurvePoint:
     """Nominal forces for the neutral-axis depth ``c`` from the compressed face.
 
     ``sign`` +1 compresses the +``axis`` side, -1 the other. Depths are measured
-    from the outermost concrete fibre.
+    from the compressed face (:meth:`RcSection.top`); with an outline the stress
+    block covers exactly the concrete within ``a`` of it.
     """
     column = 0 if axis == "y" else 1
-    conc = section.concrete
     bars = section.bars
-    centroid = float((conc[:, column] * conc[:, 2]).sum()) / section.gross_area
-    # Distance of each fibre from the compressed face, along the bending direction.
-    top = conc[:, column].max() if sign > 0 else -conc[:, column].min()
-    depth_c = top - sign * conc[:, column]
+    centroid = section.centroid(column)
+    top = section.top(column, sign)
     depth_s = top - sign * bars[:, column]
     a = section.beta1 * c
-    concrete_force = 0.85 * section.fc * conc[:, 2] * (depth_c <= a)
+    if section.outline is not None:
+        area, first = section.outline.profile(column, sign).above(a)
+        block = 0.85 * section.fc * area
+        # Σ force × arm with arm = top - depth - sign × centroid.
+        block_moment = 0.85 * section.fc * ((top - sign * centroid) * area - first)
+    else:
+        conc = section.concrete
+        depth_c = top - sign * conc[:, column]
+        forces = 0.85 * section.fc * conc[:, 2] * (depth_c <= a)
+        block = float(forces.sum())
+        block_moment = float((forces * sign * (conc[:, column] - centroid)).sum())
     strain = EPS_CU * (c - depth_s) / c
     stress = np.clip(strain * section.es, -section.fy, section.fy)
     # Displaced concrete: a bar in the compression block replaces concrete.
     displaced = 0.85 * section.fc * bars[:, 2] * (depth_s <= a)
     steel_force = stress * bars[:, 2] - displaced
-    pn = float(concrete_force.sum() + steel_force.sum())
-    arm_c = sign * (conc[:, column] - centroid)
+    pn = float(block + steel_force.sum())
     arm_s = sign * (bars[:, column] - centroid)
-    mn = sign * float((concrete_force * arm_c).sum() + (steel_force * arm_s).sum())
+    mn = sign * float(block_moment + (steel_force * arm_s).sum())
     eps_t = float(-strain.min()) if strain.size else 0.0
-    return CurvePoint(pn=pn, mn=mn, phi=section.phi(eps_t), eps_t=eps_t)
+    return CurvePoint(pn=pn, mn=mn, phi=section.phi(eps_t), eps_t=eps_t, c=c, axis=axis, sign=sign)
+
+
+def _design_axial(point: CurvePoint, section: RcSection) -> float:
+    """``φPn`` of ``point``, held to ``φPn,max`` (22.4.2.1)."""
+    return min(point.phi * point.pn, section.pn_max)
+
+
+def _refine(
+    section: RcSection,
+    first: CurvePoint,
+    second: CurvePoint,
+    value: Callable[[CurvePoint], float],
+    target: float,
+    strength: Callable[[CurvePoint], float],
+) -> CurvePoint:
+    """The point between two sampled points of one sweep where ``value`` is ``target``:
+    a bracketed secant on the neutral-axis depth (the curve between samples is not a
+    chord). Where ``value`` jumps over ``target`` (a bar entering the stress block takes
+    its concrete out at once) the side of the jump with the smaller ``strength``."""
+    assert first.c is not None and second.c is not None
+    axis: Literal["y", "z"] = "y" if first.axis == "y" else "z"
+    c0, c1 = first.c, second.c
+    f0, f1 = value(first) - target, value(second) - target
+    best = first if abs(f0) <= abs(f1) else second
+    scale = max(abs(target), abs(value(first)), abs(value(second)), 1e-300)
+    side = 0
+    for _ in range(REFINE_STEPS):
+        if abs(c1 - c0) <= REFINE_TOLERANCE * max(c0, c1) or f0 == f1:
+            if abs(value(best) - target) > REFINE_TOLERANCE * scale:
+                ends = (nominal_point(section, axis, first.sign, c) for c in (c0, c1))
+                return min(ends, key=strength)
+            break
+        c = c1 - f1 * (c1 - c0) / (f1 - f0)
+        if not min(c0, c1) < c < max(c0, c1):
+            c = 0.5 * (c0 + c1)
+        point = nominal_point(section, axis, first.sign, c)
+        f = value(point) - target
+        if abs(f) < abs(value(best) - target):
+            best = point
+        if abs(f) <= REFINE_TOLERANCE * scale:
+            break
+        if f * f1 < 0.0:
+            c0, f0 = c1, f1
+            if side == 1:
+                f0 *= 0.5  # Illinois: keep the stale end from stalling the secant
+            side = 1
+        else:
+            if side == -1:
+                f0 *= 0.5
+            side = -1
+        c1, f1 = c, f
+    return best
 
 
 def interaction_curve(
@@ -149,12 +247,18 @@ def interaction_curve(
     from pure tension to pure compression.
     """
     column = 0 if axis == "y" else 1
-    height = float(np.ptp(section.concrete[:, column]))
-    out = [
-        nominal_point(section, axis, sign, float(c))
-        for sign in (1.0, -1.0)
-        for c in np.geomspace(1e-4 * height, 50.0 * height, points)
-    ]
+    height = section.height(column)
+    out = []
+    for sign in (1.0, -1.0):
+        depths = list(np.geomspace(1e-4 * height, 50.0 * height, points))
+        # A bar entering the stress block takes its concrete out at once: the curve
+        # jumps there, so a sample sits on each side of it and no two samples of a
+        # smooth stretch straddle one (:func:`design_moment_capacity` refines between).
+        bars = section.top(column, sign) - sign * section.bars[:, column]
+        for depth in sorted({float(d) for d in bars if d > 0.0}):
+            c = depth / section.beta1
+            depths += [c * (1.0 - 1e-9), c * (1.0 + 1e-9)]
+        out += [nominal_point(section, axis, sign, float(c)) for c in sorted(depths)]
     # Pure tension.
     out.append(CurvePoint(pn=-section.fy * section.steel_area, mn=0.0, phi=0.9, eps_t=1.0))
     return out
@@ -165,7 +269,7 @@ def point_at_axial_force(
 ) -> CurvePoint:
     """The nominal point whose axial force is ``pn`` (bisection on ``c``)."""
     column = 0 if axis == "y" else 1
-    height = float(np.ptp(section.concrete[:, column]))
+    height = section.height(column)
     low, high = 1e-6 * height, 50.0 * height
     for _ in range(200):
         mid = 0.5 * (low + high)
@@ -182,8 +286,46 @@ def design_moment_capacity(
     curve: list[CurvePoint], pu: float, section: RcSection, sign: float
 ) -> tuple[float, float]:
     """``(φMn, φ)`` at the factored axial force ``pu`` (compression positive), for
-    moments of ``sign``. ``(0, φ)`` when ``pu`` is outside the curve."""
+    moments of ``sign``. ``(0, φ)`` when ``pu`` is outside the curve.
+
+    Between two sampled neutral-axis depths of one sweep the point is found by
+    bisection (:func:`_refine`), so the capacity is the section's, not a chord's;
+    points without a depth (given by hand) are interpolated linearly.
+    """
     best: tuple[float, float] = (0.0, section.phi_compression)
+    sweeps = sorted(
+        (p for p in curve if p.c is not None and p.sign != 0.0),
+        key=lambda p: (p.sign, p.c),
+    )
+    if sweeps:
+        for p1, p2 in itertools.pairwise(sweeps):
+            if p1.sign != p2.sign:
+                continue
+            d1, d2 = _design_axial(p1, section), _design_axial(p2, section)
+            if (d1 - pu) * (d2 - pu) > 0.0 or d1 == d2:
+                continue
+            point = _refine(
+                section,
+                p1,
+                p2,
+                lambda p: _design_axial(p, section),
+                pu,
+                lambda p: p.phi * abs(p.mn),
+            )
+            if point.mn * sign < 0.0:
+                continue
+            if point.phi * abs(point.mn) > best[0]:
+                best = (point.phi * abs(point.mn), point.phi)
+        # Below the shallowest depth sampled: towards pure tension, the moment to zero.
+        tension = -section.fy * section.steel_area * 0.9
+        firsts = {p.sign: p for p in reversed(sweeps)}  # the shallowest depth of each sweep
+        for first in firsts.values():
+            d1 = _design_axial(first, section)
+            if tension <= pu < d1 and first.mn * sign >= 0.0 and d1 > tension:
+                moment = first.phi * abs(first.mn) * (pu - tension) / (d1 - tension)
+                if moment > best[0]:
+                    best = (moment, first.phi)
+        return best
     points = sorted((p for p in curve if p.mn * sign >= 0.0), key=lambda p: p.phi * p.pn)
     design = [(p.phi * min(p.pn, section.pn_max / p.phi), p.phi * abs(p.mn), p.phi) for p in points]
     for (p1, m1, f1), (p2, m2, _f2) in itertools.pairwise(design):
@@ -196,7 +338,32 @@ def design_moment_capacity(
 
 
 def axial_capacity_at(curve: list[CurvePoint], eccentricity: float, section: RcSection) -> float:
-    """``φPn`` where the design curve meets the eccentricity ``e = M / P`` (compression side)."""
+    """``φPn`` where the design curve meets the eccentricity ``e = M / P`` (compression side),
+    found by bisection between the sampled depths that bracket it."""
+
+    def eccentricity_of(p: CurvePoint) -> float:
+        axial = _design_axial(p, section)
+        return p.phi * abs(p.mn) / axial if axial > 0.0 else math.inf
+
+    sweeps = sorted(
+        (p for p in curve if p.c is not None and p.sign != 0.0 and p.pn > 0.0),
+        key=lambda p: (p.sign, p.c),
+    )
+    if sweeps:
+        found = 0.0
+        for p1, p2 in itertools.pairwise(sweeps):
+            if p1.sign != p2.sign:
+                continue
+            e1, e2 = eccentricity_of(p1), eccentricity_of(p2)
+            if not (math.isfinite(e1) and math.isfinite(e2)):
+                continue
+            if (e1 - eccentricity) * (e2 - eccentricity) > 0.0 or e1 == e2:
+                continue
+            point = _refine(
+                section, p1, p2, eccentricity_of, eccentricity, lambda p: _design_axial(p, section)
+            )
+            found = max(found, _design_axial(point, section))
+        return found
     best = 0.0
     design = [
         (p.phi * min(p.pn, section.pn_max / p.phi), p.phi * abs(p.mn)) for p in curve if p.pn > 0.0
@@ -241,11 +408,10 @@ class ShearReinforcement:
 def section_depths(section: RcSection, axis: Literal["y", "z"], sign: float) -> tuple[float, float]:
     """``(h, d)`` in the bending direction: overall depth and depth of the extreme bar."""
     column = 0 if axis == "y" else 1
-    conc = section.concrete
-    top = conc[:, column].max() if sign > 0 else -conc[:, column].min()
-    depth_c = top - sign * conc[:, column]
+    top = section.top(column, sign)
+    h = section.height(column)
     depth_s = top - sign * section.bars[:, column]
-    return float(depth_c.max()), float(depth_s.max()) if depth_s.size else float(depth_c.max())
+    return h, float(depth_s.max()) if depth_s.size else h
 
 
 def minimum_shear_steel(section: RcSection, bw: float, fyt: float) -> float:
@@ -284,7 +450,7 @@ def concrete_shear(
         vc = (0.17 * lam * sqrt_fc + nu_term) * bw * d
     else:
         column = 0 if axis == "y" else 1
-        top = section.concrete[:, column].max()
+        top = section.top(column, 1.0)
         depth_s = top - section.bars[:, column]
         rho_w = float(section.bars[depth_s > h / 2.0, 2].sum()) / (bw * d)
         # Without Av,min, √f'c ≤ 8.3 MPa (22.5.3.1; 22.5.3.2 lifts it only with Av,min).
@@ -397,7 +563,7 @@ def beam_checks(section: RcSection, axis: Literal["y", "z"]) -> list[Check]:
         h, d = section_depths(section, axis, sign)
         bw = section.gross_area / h
         column = 0 if axis == "y" else 1
-        top = section.concrete[:, column].max() if sign > 0 else -section.concrete[:, column].min()
+        top = section.top(column, sign)
         depth_s = top - sign * section.bars[:, column]
         tension_steel = float(section.bars[depth_s > h / 2.0, 2].sum())
         minimum = max(0.25 * sqrt_fc_mpa / fy_mpa, 1.4 / fy_mpa) * bw * d
