@@ -25,7 +25,8 @@ Every limit state the Manual lists for it, each from :mod:`core.design.chapter_j
   for the plate, so the bolts do not fracture before the plate deforms
   (reported as a ratio).
 
-Axial force in the beam (a collector or drag strut) is not checked here.
+Axial force in the beam (a collector or drag strut) is not checked here, nor
+are the detailing limits and the beam web and support (the notes list them).
 No Qt, no OpenSees.
 """
 
@@ -173,6 +174,11 @@ def check_shear_tab(
             tab.tp / (d / 2.0 + inch / 16.0),
             "Manual Part 10, conventional configuration",
         )
+    )
+    out.notes.append(
+        "Not checked: the minimum spacing and edge distances (AISC 360 J3.3, "
+        "J3.4), Leh >= 2 d on the plate and the beam web (Manual Part 10), the "
+        "beam web's shear and block shear at a cope, and the support's own strength."
     )
     if tab.weld_to_bolts > 3.5 * inch:
         out.notes.append(
