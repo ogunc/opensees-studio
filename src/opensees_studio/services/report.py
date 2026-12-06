@@ -60,6 +60,7 @@ from opensees_studio.services.steel_design import (
     load_set_label,
     storey_drift_check,
 )
+from opensees_studio.services.step_balance import balance_notes
 
 if TYPE_CHECKING:  # the layout module is imported where it is used
     from opensees_studio.services.report_layout import ReportOptions, ReportSection, RunningText
@@ -851,6 +852,7 @@ def _footings_section(project: Project, results: Mapping[int, Any], settings: An
 def _results_section(results: Any, project: Project) -> str:
     name = getattr(results, "case_name", "") or f"case {getattr(results, 'case_id', '?')}"
     out = [f"<h2>Results — {_e(name)}</h2>"]
+    out += [f'<p class="note">Warning: {_e(text)}</p>' for text in balance_notes(results)]
     tables: list[ResultTable] = []
     if isinstance(results, StaticResults):
         disp, reactions, _forces = static_tables(results, project)

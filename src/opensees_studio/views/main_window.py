@@ -343,6 +343,7 @@ class MainWindow(QMainWindow):
             back_to_model=lambda: self.display.back_to_model(),
             show_reactions_dock=lambda: self._show_reactions_dock(),
             action=lambda action_id: self.action(action_id),
+            case_notes=lambda notes: self._tree.set_case_notes(notes),
         )
         #: The display units: Options → Set Display Units and the status bar's picker.
         self.units = UnitsController(

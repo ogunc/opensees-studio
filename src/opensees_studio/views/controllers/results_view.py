@@ -20,6 +20,7 @@ from opensees_studio.services.results import (
     TransientResults,
 )
 from opensees_studio.services.results_db import database_path, delete_all_results, record_results
+from opensees_studio.services.step_balance import balance_notes
 from opensees_studio.viewmodels.results_session import ResultsSession, case_names
 from opensees_studio.views.controllers.shell import Shell
 from opensees_studio.views.dialogs.reactions import ReactionsDialog
@@ -65,6 +66,7 @@ class ResultsViewController(QObject):
         back_to_model: Callable[[], None],
         show_reactions_dock: Callable[[], None],
         action: Callable[[str], QAction],
+        case_notes: Callable[[dict[int, list[str]]], None] = lambda notes: None,
     ) -> None:
         super().__init__(shell.window)
         self._shell = shell
@@ -78,6 +80,8 @@ class ResultsViewController(QObject):
         self._back_to_model = back_to_model
         self._show_reactions_dock = show_reactions_dock
         self._action = action
+        #: Hands the Model Explorer what each solved case warns about.
+        self._case_notes = case_notes
         #: The tables and curves of the case on screen (the Results dock).
         self.panel = ResultsPanel()
         #: The reactions of the case on screen (the Reactions dock).
@@ -280,6 +284,7 @@ class ResultsViewController(QObject):
         )
         self.case_combo.blockSignals(False)
         self.case_combo.setEnabled(bool(entries))
+        self._case_notes({cid: balance_notes(r) for cid, r in entries.items() if balance_notes(r)})
         self._refresh_step_buttons()
 
     def _on_case_changed(self, index: int) -> None:

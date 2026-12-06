@@ -19,7 +19,8 @@ from collections.abc import Callable, Sequence
 from typing import Any
 
 from PySide6.QtCore import QPoint, Qt, Signal
-from PySide6.QtWidgets import QTreeWidget, QTreeWidgetItem, QWidget
+from PySide6.QtGui import QIcon
+from PySide6.QtWidgets import QStyle, QTreeWidget, QTreeWidgetItem, QWidget
 
 from opensees_studio.core import Project
 from opensees_studio.core.labels import element_label, node_label
@@ -80,6 +81,8 @@ class ModelExplorer(QTreeWidget):
         self.itemDoubleClicked.connect(self._on_double_clicked)
         #: The top-level item of each category, filled by :meth:`refresh`.
         self.categories: dict[str, QTreeWidgetItem] = {}
+        #: What each solved case warns about, by case id (:meth:`set_case_notes`).
+        self._case_notes: dict[int, list[str]] = {}
         for label in CATEGORIES:
             category = QTreeWidgetItem([label])
             category.setData(0, Qt.ItemDataRole.UserRole, (label, None))
@@ -112,6 +115,24 @@ class ModelExplorer(QTreeWidget):
             # Tagged with kind and id, which is what a picked row is read by.
             child.setData(0, Qt.ItemDataRole.UserRole, (kind, item.id))
             category.addChild(child)
+        if kind == "Analyses":
+            self._mark_cases()
+
+    def set_case_notes(self, notes: dict[int, list[str]]) -> None:
+        """Mark the analysis cases whose results warn (a step accepted out of balance,
+        reactions damped on the committed stiffness): an icon and the text as tool tip."""
+        self._case_notes = {cid: list(texts) for cid, texts in notes.items() if texts}
+        self._mark_cases()
+
+    def _mark_cases(self) -> None:
+        category = self.categories["Analyses"]
+        icon = self.style().standardIcon(QStyle.StandardPixmap.SP_MessageBoxWarning)
+        for i in range(category.childCount()):
+            child = category.child(i)
+            _kind, case_id = child.data(0, Qt.ItemDataRole.UserRole)
+            texts = self._case_notes.get(case_id)
+            child.setIcon(0, icon if texts else QIcon())
+            child.setToolTip(0, "\n\n".join(f"Warning: {text}" for text in texts or ()))
 
     def _on_selection_changed(self) -> None:
         """Tell the viewport about every picked node and element row, in one go."""
