@@ -107,6 +107,35 @@ class CurvePoint:
     eps_t: float
 
 
+def nominal_point(section: RcSection, axis: Literal["y", "z"], sign: float, c: float) -> CurvePoint:
+    """Nominal forces for the neutral-axis depth ``c`` from the compressed face.
+
+    ``sign`` +1 compresses the +``axis`` side, -1 the other. Depths are measured
+    from the outermost concrete fibre.
+    """
+    column = 0 if axis == "y" else 1
+    conc = section.concrete
+    bars = section.bars
+    centroid = float((conc[:, column] * conc[:, 2]).sum()) / section.gross_area
+    # Distance of each fibre from the compressed face, along the bending direction.
+    top = conc[:, column].max() if sign > 0 else -conc[:, column].min()
+    depth_c = top - sign * conc[:, column]
+    depth_s = top - sign * bars[:, column]
+    a = section.beta1 * c
+    concrete_force = 0.85 * section.fc * conc[:, 2] * (depth_c <= a)
+    strain = EPS_CU * (c - depth_s) / c
+    stress = np.clip(strain * section.es, -section.fy, section.fy)
+    # Displaced concrete: a bar in the compression block replaces concrete.
+    displaced = 0.85 * section.fc * bars[:, 2] * (depth_s <= a)
+    steel_force = stress * bars[:, 2] - displaced
+    pn = float(concrete_force.sum() + steel_force.sum())
+    arm_c = sign * (conc[:, column] - centroid)
+    arm_s = sign * (bars[:, column] - centroid)
+    mn = sign * float((concrete_force * arm_c).sum() + (steel_force * arm_s).sum())
+    eps_t = float(-strain.min()) if strain.size else 0.0
+    return CurvePoint(pn=pn, mn=mn, phi=section.phi(eps_t), eps_t=eps_t)
+
+
 def interaction_curve(
     section: RcSection, axis: Literal["y", "z"], points: int = 120
 ) -> list[CurvePoint]:
@@ -117,34 +146,33 @@ def interaction_curve(
     from pure tension to pure compression.
     """
     column = 0 if axis == "y" else 1
-    conc = section.concrete
-    bars = section.bars
-    area = section.gross_area
-    centroid = float((conc[:, column] * conc[:, 2]).sum()) / area
-    out: list[CurvePoint] = []
-    for sign in (1.0, -1.0):
-        # Distance of each fibre from the compressed face, along the bending direction.
-        top = conc[:, column].max() if sign > 0 else -conc[:, column].min()
-        depth_c = top - sign * conc[:, column]
-        depth_s = top - sign * bars[:, column]
-        height = float(depth_c.max())
-        for c in np.geomspace(1e-4 * height, 50.0 * height, points):
-            a = section.beta1 * c
-            concrete_force = 0.85 * section.fc * conc[:, 2] * (depth_c <= a)
-            strain = EPS_CU * (c - depth_s) / c
-            stress = np.clip(strain * section.es, -section.fy, section.fy)
-            # Displaced concrete: a bar in the compression block replaces concrete.
-            displaced = 0.85 * section.fc * bars[:, 2] * (depth_s <= a)
-            steel_force = stress * bars[:, 2] - displaced
-            pn = float(concrete_force.sum() + steel_force.sum())
-            arm_c = sign * (conc[:, column] - centroid)
-            arm_s = sign * (bars[:, column] - centroid)
-            mn = sign * float((concrete_force * arm_c).sum() + (steel_force * arm_s).sum())
-            eps_t = float(-strain.min()) if strain.size else 0.0
-            out.append(CurvePoint(pn=pn, mn=mn, phi=section.phi(eps_t), eps_t=eps_t))
+    height = float(np.ptp(section.concrete[:, column]))
+    out = [
+        nominal_point(section, axis, sign, float(c))
+        for sign in (1.0, -1.0)
+        for c in np.geomspace(1e-4 * height, 50.0 * height, points)
+    ]
     # Pure tension.
     out.append(CurvePoint(pn=-section.fy * section.steel_area, mn=0.0, phi=0.9, eps_t=1.0))
     return out
+
+
+def point_at_axial_force(
+    section: RcSection, axis: Literal["y", "z"], sign: float, pn: float
+) -> CurvePoint:
+    """The nominal point whose axial force is ``pn`` (bisection on ``c``)."""
+    column = 0 if axis == "y" else 1
+    height = float(np.ptp(section.concrete[:, column]))
+    low, high = 1e-6 * height, 50.0 * height
+    for _ in range(200):
+        mid = 0.5 * (low + high)
+        if nominal_point(section, axis, sign, mid).pn < pn:
+            low = mid
+        else:
+            high = mid
+        if high - low <= 1e-12 * height:
+            break
+    return nominal_point(section, axis, sign, 0.5 * (low + high))
 
 
 def design_moment_capacity(
@@ -350,13 +378,17 @@ def check_station(
     return out
 
 
-def beam_checks(
-    section: RcSection, axis: Literal["y", "z"], curve: list[CurvePoint]
-) -> list[Check]:
-    """Minimum flexural steel (9.6.1.2) and the tension-controlled limit (9.3.3.1)."""
+def beam_checks(section: RcSection, axis: Literal["y", "z"]) -> list[Check]:
+    """Minimum flexural steel (9.6.1.2) and the tension-controlled limit (9.3.3.1).
+
+    Each sense of bending with bars in its tension half: ``As,min`` against those
+    bars, and ``εt`` at the nominal flexural strength with no axial force (the
+    neutral axis found by bisection, not read off the sampled curve).
+    """
     out: list[Check] = []
     sqrt_fc_mpa = math.sqrt(section.fc / section.mpa)
     fy_mpa = section.fy / section.mpa
+    strains: list[float] = []
     for sign in (1.0, -1.0):
         h, d = section_depths(section, axis, sign)
         bw = section.gross_area / h
@@ -374,13 +406,12 @@ def beam_checks(
                     "As,min / As",
                 )
             )
-    pure = [p for p in curve if abs(p.pn) < 0.01 * section.p0 and p.mn != 0.0]
-    if pure:
-        worst = min(pure, key=lambda p: p.eps_t)
+            strains.append(point_at_axial_force(section, axis, sign, 0.0).eps_t)
+    if strains:
         out.append(
             Check(
                 "Net tensile strain εt ≥ 0.004",
-                0.004 / max(worst.eps_t, 1e-9),
+                0.004 / max(min(strains), 1e-9),
                 "9.3.3.1",
                 "0.004 / εt",
             )

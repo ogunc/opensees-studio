@@ -267,7 +267,7 @@ def concrete_frame_check(
                 for note in outcome.notes:
                     if note not in result.notes:
                         result.notes.append(note)
-        for check in beam_checks(rc, "y", curves["y"]):
+        for check in beam_checks(rc, "y"):
             result.ratios[check.name] = max(result.ratios.get(check.name, 0.0), check.ratio)
             if worst is None or check.ratio > worst[0]:
                 worst = (check.ratio, check, "detailing", 0.0)
