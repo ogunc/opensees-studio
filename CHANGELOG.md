@@ -9,6 +9,8 @@ refused instead of silently downgraded).
 
 ## [Unreleased]
 
+## [0.0.92] - 2026-12-06
+
 **Action needed: run the design checks again.** This version fixes the design checks against the clauses of their codes: run Design → Steel Frame Check (I-shapes with P-delta and slender elements, built-up shapes, tees, single angles, cantilevers and overhangs, ASD seismic systems, round HSS in seismic systems, sharp-cornered cold-formed sections), Auto Select in 2D models in m, ft or tonf, Concrete Frame Check (every RC model), Footings (under steel columns, near 50 % contact), Base Plates and Connections by Joint again. No analysis result changes.
 
 ### Fixed
