@@ -18,6 +18,7 @@ Designer draws is checked the same way.
   below it (Table 22.5.5.1 (a) and (c)), ``Vs = Av fyt d / s``,
   ``Nu / (6 Ag) ≤ 0.05 f'c``, ``Vs ≤ 0.66 √f'c bw d`` (22.5.1.2), ``φ = 0.75``.
   ``√f'c ≤ 8.3 MPa`` in Vc below Av,min (22.5.3.1) and in torsion (22.7.2.1).
+  ``fyt ≤ 420 MPa`` in Vs (22.5.3.3).
 * **Torsion threshold** (22.7.4.1): ``φ 0.083 λ √f'c Acp² / pcp`` times
   ``√(1 + Nu / (0.33 Ag λ √f'c))`` with an axial force; above it the
   member needs torsion design, which is reported, not done.
@@ -357,7 +358,8 @@ def check_station(
         vc = concrete_shear(section, axis, pu, shear, lam)  # type: ignore[arg-type]
         vs = 0.0
         if shear is not None and shear.spacing > 0.0:
-            vs = min(shear.av * shear.fyt * d / shear.spacing, 0.66 * sqrt_fc * bw * d)
+            fyt = min(shear.fyt, 420.0 * section.mpa)  # 22.5.3.3, Table 20.2.2.4(a)
+            vs = min(shear.av * fyt * d / shear.spacing, 0.66 * sqrt_fc * bw * d)
         phi_vn = 0.75 * (vc + vs)
         out.checks.append(
             Check(f"Shear {name}", abs(v) / phi_vn if phi_vn > 0 else math.inf, "22.5", "Vu / φVn")

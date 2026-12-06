@@ -27,7 +27,8 @@ combination or every static case).
 - **Shear** — Vc = (0.17 λ √f'c + Nu/(6 Ag)) bw d when the stirrups reach
   Av,min = max(0.062 √f'c, 0.35) bw s / fyt (9.6.3.4), otherwise
   Vc = (0.66 λ λs ρw^(1/3) √f'c + Nu/(6 Ag)) bw d with the size effect λs
-  (Table 22.5.5.1, √f'c ≤ 8.3 MPa there), Nu/(6 Ag) ≤ 0.05 f'c; Vs = Av fyt d / s with the
+  (Table 22.5.5.1, √f'c ≤ 8.3 MPa there), Nu/(6 Ag) ≤ 0.05 f'c; Vs = Av fyt d / s
+  (fyt ≤ 420 MPa, 22.5.3.3) with the
   stirrups given here (the same for every member), Vs ≤ 0.66 √f'c bw d, φ = 0.75.
   bw is the gross area over the depth: exact for rectangles, conservative for
   circles, but wider than the web of a T, L or hollow section, which the
