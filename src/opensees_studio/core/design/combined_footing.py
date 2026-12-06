@@ -57,6 +57,7 @@ from opensees_studio.core.design.footing import (
     _sqrt_fc,
     development_length,
     flexural_strength,
+    perimeter_sides,
     required_steel,
     section_checks,
     size_effect,
@@ -445,7 +446,7 @@ def _punching(
     b1, b2 = column.cx + d, column.cy + d
     x0, x1 = max(ox - b1 / 2.0, -hx), min(ox + b1 / 2.0, hx)
     y0, y1 = max(oy - b2 / 2.0, -hy), min(oy + b2 / 2.0, hy)
-    sides = [ox - b1 / 2.0 > -hx, ox + b1 / 2.0 < hx, oy - b2 / 2.0 > -hy, oy + b2 / 2.0 < hy]
+    sides = perimeter_sides(ox, oy, b1, b2, hx, hy)
     b0 = (sides[0] + sides[1]) * (y1 - y0) + (sides[2] + sides[3]) * (x1 - x0)
     if sum(sides) < 2 or b0 <= 0.0:
         out._note(f"{column.label}: the punching perimeter does not fit; one-way shear governs.")

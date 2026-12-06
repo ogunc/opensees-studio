@@ -436,6 +436,21 @@ def development_length(db: float, fc: float, fy: float, lam: float = 1.0) -> flo
     return max(fy * psi_g / (k * lam * _sqrt_fc(fc)) * db, 300.0)
 
 
+def perimeter_sides(ox: float, oy: float, b1: float, b2: float, hx: float, hy: float) -> list[bool]:
+    """Which sides of the ``b1`` × ``b2`` punching perimeter at ``(ox, oy)`` lie inside the footing.
+
+    ``[-x, +x, -y, +y]``; a side on the edge within round-off is on the edge (not
+    inside), so αs (22.6.5.3) does not change with the unit system.
+    """
+    tol = LIMIT_TOLERANCE * max(hx, hy)
+    return [
+        ox - b1 / 2.0 > -hx + tol,
+        ox + b1 / 2.0 < hx - tol,
+        oy - b2 / 2.0 > -hy + tol,
+        oy + b2 / 2.0 < hy - tol,
+    ]
+
+
 # ───────────────────────────── the check ─────────────────────────────
 def check_footing(
     footing: Footing,
@@ -669,7 +684,7 @@ def _strength_checks(f: Footing, out: FootingResult, load: FootingLoad) -> None:
     b1, b2 = f.cx + d, f.cy + d
     x0, x1 = max(ox - b1 / 2.0, -hx), min(ox + b1 / 2.0, hx)
     y0, y1 = max(oy - b2 / 2.0, -hy), min(oy + b2 / 2.0, hy)
-    sides = [ox - b1 / 2.0 > -hx, ox + b1 / 2.0 < hx, oy - b2 / 2.0 > -hy, oy + b2 / 2.0 < hy]
+    sides = perimeter_sides(ox, oy, b1, b2, hx, hy)
     b0 = (sides[0] + sides[1]) * (y1 - y0) + (sides[2] + sides[3]) * (x1 - x0)
     if sum(sides) >= 2 and b0 > 0.0:
         alpha_s = {4: 40.0, 3: 30.0, 2: 20.0}[sum(sides)]
