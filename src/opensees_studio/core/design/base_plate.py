@@ -53,8 +53,10 @@ the one at ``-f`` (:attr:`BasePlateResult.row_tension`). One axis only: a
 moment about the plate's other axis is not combined (the per-support check
 reports it). When the rods carry both tension and shear (friction short of the shear),
 the interaction ``Nua/φNn + Vua/φVn ≤ 1.2`` of ACI 318-19 17.8.3 is checked.
-Not covered for any demand: pullout, side-face blowout, ψec of an
-eccentric group, anchor reinforcement, grout and the weld. A demand the method
+Not covered for any demand, and said in the notes when the rods carry tension
+(:data:`NOT_CHECKED_TENSION`) or shear (:data:`NOT_CHECKED_SHEAR`): pullout,
+side-face blowout, ψec of an eccentric group, anchor reinforcement, breakout
+in shear, pryout, the grout pad factor on the rod shear, the grout and the weld. A demand the method
 cannot take (rods carrying tension with no diameter or futa) sets
 :attr:`BasePlateResult.requires_verification` and never reads as a pass.
 
@@ -192,6 +194,17 @@ class BasePlateResult:
 
 REQUIRES_VERIFICATION = "Requires verification"
 """Status label of a demand outside the implemented method."""
+
+NOT_CHECKED_TENSION = (
+    "Not checked for the rods in tension: pullout (ACI 318-19 17.6.3), side-face "
+    "blowout (17.6.4), the eccentricity factor of the group (17.6.2.3) and anchor "
+    "reinforcement (17.5.2.1)."
+)
+NOT_CHECKED_SHEAR = (
+    "Not checked for the rods in shear: concrete breakout in shear (ACI 318-19 "
+    "17.7.2), pryout (17.7.3) and the 0.80 factor on the rod steel with a grout "
+    "pad (17.7.1.2.1)."
+)
 
 RODS_UNDEFINED = (
     "The anchor rods carry tension but have no diameter or futa, so nothing checks "
@@ -462,6 +475,7 @@ def _anchor_checks(
                     "ACI 318-19 17.6.2",
                 )
             )
+        out.notes.append(NOT_CHECKED_TENSION)
     if abs(vu) > 0.0:
         friction = 0.75 * 0.55 * pu
         rods_shear = max(plate.rods_total, 1) * 0.65 * 0.6 * ase * plate.rod_futa
@@ -474,6 +488,8 @@ def _anchor_checks(
             )
         )
         rods_take_shear = rods_shear > 0.0 and friction < abs(vu)
+        if rods_take_shear:
+            out.notes.append(NOT_CHECKED_SHEAR)
         tension_ratio = max(
             (
                 c.ratio

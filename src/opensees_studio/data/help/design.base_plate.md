@@ -28,11 +28,16 @@ reaction in a solved static case.
 **Uplift (Pu ≤ 0), with a moment or not.** Rigid plate on two rod rows at ±f,
 concrete in compression only: with every rod in tension the rows share the
 uplift and the couple (plus a group breakout check of both rows); past that the
-far row goes slack and the concrete bears at q,max, Y from DG1 3.3.2 with a
-negative Pu and T = q,max·Y + U. The summary lists the tension of each row
+far row goes slack. With rods on the centre line the near row then takes Mu/f
+and the centre line U - Mu/f until Mu reaches U·f; past that (at once without
+centre rods) the concrete bears at q,max, Y from DG1 3.3.2 with a negative Pu
+and T = q,max·Y + U. The summary lists the tension of each row
 (Mu > 0 pulls the row at +f) and the concrete's compression C. Rods in tension
 with no diameter or futa read **Requires verification**.
 
-Not checked: pullout and side-face blowout, anchor reinforcement, grout and the
-column-to-plate weld. Verified against the DG1 and ACI expressions by hand
+Not checked (the notes say so when the rods carry tension or shear): pullout
+(ACI 318-19 17.6.3) and side-face blowout (17.6.4), the eccentricity factor of
+the group, anchor reinforcement, concrete breakout in shear (17.7.2), pryout
+(17.7.3), the 0.80 factor of a grout pad on the rods in shear (17.7.1.2.1),
+the grout and the column-to-plate weld. Verified against the DG1 and ACI expressions by hand
 (unit tests).
