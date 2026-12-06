@@ -303,7 +303,7 @@ def build_simplified_report(
         ]
     rows += [
         [str(t["program"]), f"OpenSees Studio {__version__}"],
-        [str(t["units"]), f"{length}, {force}"],
+        [str(t["units"]), f"{length}, {labels.force}"],
         [str(t["n_storeys"]), str(len(result.storeys))],
     ]
     if walls:
