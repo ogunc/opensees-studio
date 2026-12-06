@@ -9,8 +9,10 @@ notebook's own calls give in OpenSeesPy
 - transient: the apex history at all 800 steps and the vertical displacement of
   every free joint every 20th step.
 
-The notebook's reactions are kept in the reference, but a time history records
-no reactions in the application yet (a roadmap item).
+- the vertical reactions of the thirty supports every 20th step: the application
+  stores a time history's reaction as OpenSees' ``reactionIncInertia`` (the
+  members' consistent mass moves the supports' reactions by up to 4 %), and the
+  reference records the same next to the notebook's static ``reaction``.
 
 On macOS the transient is 1.4e-7 away from the Linux reference: the modified Newton
 steps stop at an unbalance of 1e-7, so a last-digit difference of that build moves
@@ -71,6 +73,20 @@ def test_transient(solved: dict[int, object], ref: dict) -> None:  # type: ignor
     )
     assert relative_difference(uz[every - 1 :: every], np.array(ref["uz"])[:, 1:]) < HISTORY
     assert apex.min() == pytest.approx(-0.2942176, rel=1e-6)
+
+
+def test_reactions(solved: dict[int, object], ref: dict) -> None:  # type: ignore[type-arg]
+    history = solved[example.HISTORY]
+    every = ref["every"]
+    supports = range(1, 31)
+    rz = np.column_stack(
+        [history.node_reaction_history(n)[:, 2] for n in supports]  # type: ignore[attr-defined]
+    )
+    expected = np.array(ref["reactions_inc_inertia_z"])
+    assert relative_difference(rz[every - 1 :: every], expected[:, 1:]) < HISTORY
+    # The static reaction leaves the inertia out: it is not what is stored.
+    static = np.array(ref["reactions_z"])[:, 1:]
+    assert relative_difference(rz[every - 1 :: every], static) > 1e-3
 
 
 def _notebook_apex() -> np.ndarray:

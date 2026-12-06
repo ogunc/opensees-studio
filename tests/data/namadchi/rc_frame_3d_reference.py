@@ -883,6 +883,23 @@ def _recorders(tag: str, dof: int | None = None) -> None:
         "Element", "-file", f"full/{tag}_forces.out", *P, "-time", "-eleRange", 1, 8, "localForce"
     )
     if tag.startswith("history"):
+        # What the application stores for a time history: the reaction with the
+        # members' damping and inertia at the supports.
+        ops.recorder(
+            "Node",
+            "-file",
+            f"full/{tag}_reactions_inertia.out",
+            *P,
+            "-time",
+            "-node",
+            1,
+            2,
+            3,
+            4,
+            "-dof",
+            *[1, 2, 3, 4, 5, 6],
+            "reactionIncInertia",
+        )
         ops.recorder(
             "Node",
             "-file",
@@ -929,7 +946,10 @@ def _history(direction: str) -> dict:
     finally:
         ops.analyze = real_analyze
     tag = f"history{direction}"
-    out = {k: _table(f"full/{tag}_{k}.out", HISTORY_EVERY) for k in ("disp", "reactions", "accel")}
+    out = {
+        k: _table(f"full/{tag}_{k}.out", HISTORY_EVERY)
+        for k in ("disp", "reactions", "reactions_inertia", "accel")
+    }
     out["forces"] = _table(f"full/{tag}_forces.out", HISTORY_EVERY * 10)
     out["peaks"] = {
         k: [float(v) for v in np.abs(np.loadtxt(f"full/{tag}_{k}.out")[:, 1:]).max(axis=0)]
