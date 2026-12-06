@@ -15,10 +15,13 @@ What the script contains:
 
 Everything that only *reads* results (``nodeDisp``, ``eleForce``, …) is left
 out: the script builds and runs the model, it does not harvest diagrams. The
-exception is the check the runner makes after each static step
+exceptions are the check the runner makes after each static step
 (``run_checks.refuse_unbounded``): a mechanism's static case gives
 displacements of 1e12 without a word from OpenSees, and the script stops on
-them with the application's message, written into it as source.
+them with the application's message, written into it as source; and the end
+forces of a member under a temperature load, which the runner reads and adds the
+member's fixed-end forces to (``_thermal_end_forces``): the script does the same
+after each step and keeps them in ``heated_end_forces``.
 
 Three parts cannot be dry-run and are written as source instead, in the
 runner's order: a transient's step loop (its run writes recorder files and reads
@@ -325,6 +328,47 @@ def _unbounded_source(project: Project, case: Any) -> list[str]:
     ]
 
 
+#: What the runner adds to a heated member's end forces (``_thermal_end_forces``), as
+#: source: OpenSees reports the forces of the equivalent joint loads only.
+HEATED_SOURCE = [
+    "def _heated_end_forces(fixed_end):",
+    '    """Each heated member\'s end forces as the application reports them.',
+    "",
+    "    What OpenSees reports for the member plus its fixed-end forces at this step",
+    "    (N = EA (eps - alpha dT), M = EI (kappa - alpha g)).",
+    '    """',
+    "    out = {}",
+    "    for element, extra in fixed_end.items():",
+    "        try:",
+    "            forces = ops.eleResponse(element, 'localForce')",
+    "        except Exception:",
+    "            forces = []",
+    "        forces = list(forces or ops.eleForce(element))",
+    "        out[element] = [a + b for a, b in zip(forces, extra)]",
+    "    return out",
+    "",
+    "",
+    "#: One {member: end forces} per step of the case, as the application reports them.",
+    "heated_end_forces = []",
+]
+
+
+def _heated_steps(runner: OpenSeesRunner, case: StaticCase) -> list[list[str]] | None:
+    """Per step, the line that keeps the heated members' end forces; None without any."""
+    thermal = runner._thermal_end_forces(case)
+    if not thermal:
+        return None
+    lines = []
+    for step in range(case.n_steps):
+        fixed = {
+            element: [_literal(float(v)) for v in sum(factor(step) * fe for factor, fe in parts)]
+            for element, parts in sorted(thermal.items())
+        }
+        text = ", ".join(f"{e}: [{', '.join(v)}]" for e, v in fixed.items())
+        lines.append([f"heated_end_forces.append(_heated_end_forces({{{text}}}))"])
+    return lines
+
+
 def _after_static_steps(block: list[str], step_lines: list[list[str]]) -> list[str]:
     """``block`` with ``step_lines[k]`` after the ``ops.reactions()`` that ends step k + 1.
 
@@ -353,6 +397,7 @@ def _recorded(project: Project, case: Any | None) -> tuple[list[str], list[str]]
     """
     recorder = _CallRecorder()
     runner = OpenSeesRunner(project, ops_module=recorder)
+    heated: list[list[str]] | None = None
     if case is None:
         runner.build(None)
         return recorder.lines, []
@@ -388,23 +433,25 @@ def _recorded(project: Project, case: Any | None) -> tuple[list[str], list[str]]
         if isinstance(case, StagedCase):
             runner._emit_staged_element = _staged_element_source(runner, recorder)  # type: ignore[method-assign]
         runner.run(case)
-        applied = set(getattr(case, "pattern_ids", ()) or ())
-        if any(
-            getattr(p, "temperature_loads", None) for p in project.load_patterns if p.id in applied
-        ):
-            recorder.lines += [
-                "# A temperature load is applied as its equivalent joint loads; the",
-                "# application adds each heated member's fixed-end forces to the end",
-                "# forces OpenSees reports (N = EA (eps - alpha dT), M = EI (kappa - alpha g)).",
-            ]
+        if isinstance(case, StaticCase):
+            heated = _heated_steps(runner, case)
     model, block = recorder.lines[: marks[0]], recorder.lines[marks[0] :]
     if isinstance(case, StaticCase):
+        steps = [[f"_refuse_unbounded({k + 1})"] for k in range(case.n_steps)]
+        if heated is not None:
+            # A temperature load is applied as its equivalent joint loads; the
+            # script adds the heated members' fixed-end forces as the application does.
+            steps = [check + kept for check, kept in zip(steps, heated, strict=True)]
         block = [
             *_unbounded_source(project, case),
-            *_after_static_steps(
-                block, [[f"_refuse_unbounded({k + 1})"] for k in range(case.n_steps)]
-            ),
+            *([*HEATED_SOURCE, ""] if heated is not None else []),
+            *_after_static_steps(block, steps),
         ]
+        if heated is not None:
+            block += [
+                "for _member, _forces in heated_end_forces[-1].items():",
+                "    print(f'Member {_member} end forces:', _forces)",
+            ]
     if isinstance(case, PushoverCase):
         # The dry run unrolls the steps as if each converged; the runner falls
         # back on a failed step and stops where the fallback fails too. Each

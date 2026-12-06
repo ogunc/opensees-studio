@@ -153,18 +153,65 @@ def _compare(project: Any, case: Any, stored: Any, probe: Any) -> dict[str, floa
     out["reactions"] = _relative(
         react[rows].transpose(1, 0, 2), [np.asarray(stored.node_reaction[i])[-last:] for i in nodes]
     )
+    if kind == "StaticCase":
+        heated = _heated_members(project, case)
+        assert {e for e in elements if f"heated_{e}" in probe} == heated, "heated members"
+        if heated:
+            # What the script reports for them: OpenSees' forces plus the fixed-end forces.
+            out["heated forces"] = max(
+                _relative(probe[f"heated_{e}"], np.asarray(stored.element_forces[e])[-last:])
+                for e in heated
+            )
+        elements = [e for e in elements if e not in heated]
     out["forces"] = max(
-        _relative(_forces(probe, e, rows), np.asarray(stored.element_forces[e])[-last:])
-        for e in elements
+        (
+            _relative(_forces(probe, e, rows), np.asarray(stored.element_forces[e])[-last:])
+            for e in elements
+        ),
+        default=0.0,
     )
     return out
+
+
+def _heated_members(project: Any, case: Any) -> set[int]:
+    """The members a static case heats (their temperature loads' elements)."""
+    ids = set(case.pattern_ids)
+    return {
+        load.element_id
+        for p in project.load_patterns
+        if p.id in ids
+        for load in getattr(p, "temperature_loads", [])
+    }
 
 
 @pytest.mark.parametrize(
     "example", sorted(p.stem for p in EXAMPLES.glob("*.osmodel")), ids=lambda s: s
 )
 def test_every_case_script_gives_the_stored_results(example: str, tmp_path: Path) -> None:
-    path = EXAMPLES / f"{example}.osmodel"
+    _every_case_script_gives_the_stored_results(EXAMPLES / f"{example}.osmodel", tmp_path)
+
+
+def test_a_heated_members_script_gives_the_end_forces_the_application_reports(
+    tmp_path: Path,
+) -> None:
+    """No example heats a member: ``frame_2d`` of the unit system audit does (static case 1).
+
+    OpenSees reports a heated member's forces under the equivalent joint loads only;
+    the application adds the member's fixed-end forces, and so does the script.
+    """
+    from opensees_studio.core import UnitSystem
+    from opensees_studio.services import save_project
+    from tests.integration._unit_models import build
+
+    project = build("frame_2d", UnitSystem.SI_M_N)
+    case = project.analyses[0]
+    assert case.type == "Static" and _heated_members(project, case)
+    project.analyses[:] = [case]
+    path = save_project(project, tmp_path / "heated.osmodel")
+    _every_case_script_gives_the_stored_results(path, tmp_path)
+
+
+def _every_case_script_gives_the_stored_results(path: Path, tmp_path: Path) -> None:
     project = load_project(path)
     if not project.analyses:
         pytest.skip("no analysis case")
