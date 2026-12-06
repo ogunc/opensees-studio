@@ -258,7 +258,7 @@ def interaction_curve(
     height = section.height(column)
     out = []
     for sign in (1.0, -1.0):
-        depths = list(np.geomspace(1e-4 * height, 50.0 * height, points))
+        depths = [float(c) for c in np.geomspace(1e-4 * height, 50.0 * height, points)]
         # A bar entering the stress block takes its concrete out at once: the curve
         # jumps there, so a sample sits on each side of it and no two samples of a
         # smooth stretch straddle one (:func:`design_moment_capacity` refines between).
@@ -336,9 +336,9 @@ def design_moment_capacity(
         return best
     points = sorted((p for p in curve if p.mn * sign >= 0.0), key=lambda p: p.phi * p.pn)
     design = [(p.phi * min(p.pn, section.pn_max / p.phi), p.phi * abs(p.mn), p.phi) for p in points]
-    for (p1, m1, f1), (p2, m2, _f2) in itertools.pairwise(design):
-        if (p1 - pu) * (p2 - pu) <= 0.0 and p1 != p2:
-            t = (pu - p1) / (p2 - p1)
+    for (a1, m1, f1), (a2, m2, _f2) in itertools.pairwise(design):
+        if (a1 - pu) * (a2 - pu) <= 0.0 and a1 != a2:
+            t = (pu - a1) / (a2 - a1)
             moment = m1 + t * (m2 - m1)
             if moment > best[0]:
                 best = (moment, f1)
@@ -377,11 +377,11 @@ def axial_capacity_at(curve: list[CurvePoint], eccentricity: float, section: RcS
         (p.phi * min(p.pn, section.pn_max / p.phi), p.phi * abs(p.mn)) for p in curve if p.pn > 0.0
     ]
     design.sort(key=lambda pm: pm[1] / pm[0] if pm[0] > 0 else math.inf)
-    for (p1, m1), (p2, m2) in itertools.pairwise(design):
-        e1, e2 = m1 / p1, m2 / p2
+    for (a1, m1), (a2, m2) in itertools.pairwise(design):
+        e1, e2 = m1 / a1, m2 / a2
         if (e1 - eccentricity) * (e2 - eccentricity) <= 0.0 and e1 != e2:
             t = (eccentricity - e1) / (e2 - e1)
-            best = max(best, p1 + t * (p2 - p1))
+            best = max(best, a1 + t * (a2 - a1))
     return best
 
 

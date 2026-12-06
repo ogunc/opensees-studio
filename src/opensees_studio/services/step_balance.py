@@ -64,7 +64,7 @@ def inelastic(project: Project) -> bool:
     for element in project.elements:
         if element.type not in ELASTIC_TYPES:
             return True
-        material = materials.get(getattr(element, "material_id", None))
+        material = materials.get(int(getattr(element, "material_id", 0) or 0))
         if material is not None and getattr(material, "type", "Elastic") not in ELASTIC_MATERIALS:
             return True
     return False

@@ -129,6 +129,8 @@ class ModelExplorer(QTreeWidget):
         icon = self.style().standardIcon(QStyle.StandardPixmap.SP_MessageBoxWarning)
         for i in range(category.childCount()):
             child = category.child(i)
+            if child is None:
+                continue
             _kind, case_id = child.data(0, Qt.ItemDataRole.UserRole)
             texts = self._case_notes.get(case_id)
             child.setIcon(0, icon if texts else QIcon())
