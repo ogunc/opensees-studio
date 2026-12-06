@@ -20,7 +20,7 @@ def _project(ndm: int = 3, ndf: int = 6) -> Project:
             Node(id=1, coords=(0.0, 0.0, 0.0), restraint=(True,) * 6),
             Node(id=2, coords=(3.0, 0.0, 0.0), restraint=(True,) * 6),
             Node(id=3, coords=(6.0, 0.0, 0.0)),
-        ]
+        ],
     )
 
 

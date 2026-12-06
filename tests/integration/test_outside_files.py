@@ -143,7 +143,9 @@ def test_damaged_files_import_or_stop_with_a_message(
             imported = _import(path)
         except ERRORS as exc:  # a stop names the file
             assert path.name in str(exc) or name == "decimal_comma", (name, str(exc))
-            assert name not in ("crlf", "cr", "long_lines", "cp1254", "utf16bom") or ext == ".ifc", (
+            assert (
+                name not in ("crlf", "cr", "long_lines", "cp1254", "utf16bom") or ext == ".ifc"
+            ), (
                 name,
                 str(exc),
             )
