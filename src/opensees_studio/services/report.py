@@ -36,6 +36,7 @@ from opensees_studio.services.design_cache import steel_frame_report
 from opensees_studio.services.footings import all_footing_reports, footing_load_sets
 from opensees_studio.services.memory_tables import Ids
 from opensees_studio.services.result_tables import (
+    Layout,
     ResultTable,
     display_text,
     modal_tables,
@@ -99,21 +100,68 @@ def _table(columns: Sequence[str], rows: Sequence[Sequence[Any]]) -> str:
 
 
 CHOP = 1e-9
-"""A value below this fraction of the table's largest magnitude prints as 0 (solver noise)."""
+"""A value below this fraction of its quantity's largest magnitude prints as 0 (solver noise)."""
+
+_FREE_UNITS = ("-", "rad")
+"""Units of a ratio or an angle: their noise floor is never under ``CHOP`` itself."""
 
 
-def _chopped(rows: Sequence[Sequence[Any]]) -> list[list[Any]]:
-    """Rows with round-off noise (1e-13 next to 1e+4) set to 0."""
+def _quantity(column: str, length: str) -> str:
+    """What the unit in brackets of ``column`` measures: a length, a ratio or angle, an action.
+
+    A column without a unit gives ``""``: those columns are chopped together.
+    """
+    if not column.endswith("]") or "[" not in column:
+        return ""
+    unit = column[column.rindex("[") + 1 : -1]
+    if unit in _FREE_UNITS:
+        return "free"
+    return "length" if unit == length else "action"
+
+
+def _chopped(
+    rows: Sequence[Sequence[Any]],
+    columns: Sequence[str] = (),
+    *,
+    length: str = "",
+    reference: Mapping[str, float] | None = None,
+) -> list[list[Any]]:
+    """Rows with round-off noise (1e-13 next to 1e+4) set to 0.
+
+    Noise is judged against the largest magnitude of the same quantity (the
+    columns whose unit is a length, a force or moment, or a ratio), never across
+    quantities: a drift of 7e-4 next to a storey shear of 8e5 N is a result, not
+    noise. A ratio or an angle is never noise above ``CHOP`` itself, and
+    ``reference`` gives a quantity a larger magnitude to be judged against (the
+    reactions of the case for its storey shears, which are all noise under a
+    gravity load).
+    """
     out = [list(row) for row in rows]
-    numbers = [abs(v) for row in out for v in row if isinstance(v, float)]
-    floor = CHOP * max(numbers, default=0.0)
-    return [[0.0 if isinstance(v, float) and abs(v) < floor else v for v in row] for row in out]
+    kinds = [_quantity(c, length) for c in columns]
+
+    def kind(c: int) -> str:
+        return kinds[c] if c < len(kinds) else ""
+
+    peaks: dict[str, float] = {"free": 1.0, **(reference or {})}
+    for row in out:
+        for c, v in enumerate(row):
+            if isinstance(v, float):
+                peaks[kind(c)] = max(peaks.get(kind(c), 0.0), abs(v))
+    return [
+        [
+            0.0 if isinstance(v, float) and abs(v) < CHOP * peaks.get(kind(c), 0.0) else v
+            for c, v in enumerate(row)
+        ]
+        for row in out
+    ]
 
 
-def _result_table(table: ResultTable) -> str:
+def _result_table(
+    table: ResultTable, length: str = "", reference: Mapping[str, float] | None = None
+) -> str:
     out = [f"<h3>{_e(table.title)}</h3>"]
     out += [f'<p class="note">{_e(n)}</p>' for n in table.notes]
-    rows = _chopped(table.rows[:MAX_ROWS])
+    rows = _chopped(table.rows[:MAX_ROWS], table.columns, length=length, reference=reference)
     out.append(_table(table.columns, rows))
     if len(table.rows) > MAX_ROWS:
         out.append(
@@ -775,7 +823,16 @@ def _results_section(results: Any, project: Project) -> str:
     for extra in (storey_table(results, project), section_cut_table(results, project)):
         if extra is not None:
             tables.append(extra)
-    out += [_result_table(t) for t in tables]
+    length = Layout.of(project).labels.length
+    # The storey shears of a case are noise against its reactions, not against nothing.
+    reactions = [t for t in tables if t.title.endswith("(supports)")]
+    reference = {
+        "action": max(
+            (abs(v) for t in reactions for row in t.rows for v in row if isinstance(v, float)),
+            default=0.0,
+        )
+    }
+    out += [_result_table(t, length, reference) for t in tables]
     return "".join(out)
 
 
