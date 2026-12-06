@@ -122,6 +122,7 @@ from opensees_studio.core.units import (
 from opensees_studio.diagnostics.performance import perf
 from opensees_studio.services.nonprismatic import materialize_nonprismatic
 from opensees_studio.services.s3d_import import UnitScale
+from opensees_studio.services.text_files import decode_text
 
 _KIP_N = 4448.2216152605
 _LBF_N = 4.4482216152605
@@ -359,7 +360,8 @@ def parse_tables(
             continue
         match = _TABLE.match(line)
         if match:
-            current = tables.setdefault(match["name"].strip().upper(), [])
+            name = " ".join(match["name"].split()).upper()  # tabs or doubled spaces
+            current = tables.setdefault(name, [])
             continue
         if line.upper().startswith("END TABLE DATA"):
             break
@@ -419,10 +421,7 @@ def read_s2k(path: str | Path) -> S2kFile:
     except OSError as exc:
         raise Sap2000TextError(f"{source.name} cannot be read ({exc}).") from exc
     with perf.span("s2k.read"):
-        try:
-            text = raw.decode("utf-8-sig")
-        except UnicodeDecodeError:
-            text = raw.decode("latin-1")
+        text = decode_text(raw)
         malformed: list[tuple[int, str]] = []
         tables = parse_tables(text, malformed=malformed)
         if not tables:
