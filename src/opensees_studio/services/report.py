@@ -188,6 +188,26 @@ def _peaks(table: ResultTable, title: str, project: Project | None = None) -> Re
     return peak
 
 
+def _curve_points(curve: ResultTable) -> ResultTable:
+    """A pushover curve of more than :data:`MAX_ROWS` steps cut to steps spread along it.
+
+    The first and the last step and the step of the largest base shear (the last
+    column) are always kept, so the cut table still shows the peak of the curve
+    and where the push ended.
+    """
+    rows = curve.rows
+    if len(rows) <= MAX_ROWS:
+        return curve
+    last = len(rows) - 1
+    peak = max(range(len(rows)), key=lambda k: abs(float(rows[k][-1])))
+    keep = {round(k * last / (MAX_ROWS - 2)) for k in range(MAX_ROWS - 1)} | {peak}
+    left_out = len(rows) - len(keep)
+    note = f"{left_out} more row(s) left out; export the full table from the Results panel (CSV)."
+    return ResultTable(
+        curve.title, curve.columns, [rows[k] for k in sorted(keep)], [*curve.notes, note]
+    )
+
+
 def _supports_only(table: ResultTable, project: Project) -> ResultTable:
     restrained = {n.id for n in project.nodes if any(n.restraint)}
     rows = [
@@ -831,7 +851,7 @@ def _results_section(results: Any, project: Project) -> str:
         ]
     elif isinstance(results, PushoverResults):
         curve, disp, _forces = pushover_tables(results, project)
-        tables += [curve, _peaks(disp, "Peak displacements (final step)", project)]
+        tables += [_curve_points(curve), _peaks(disp, "Peak displacements (final step)", project)]
     elif isinstance(results, ModalResults):
         tables += modal_tables(results)
     elif isinstance(results, ResponseSpectrumResults):
