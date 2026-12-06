@@ -535,8 +535,10 @@ def _flexure_major_f5(
     e, fy = steel.E, steel.Fy
     sx = shape.Sx
     h = shape.h
-    aw = min(h * shape.tw / (shape.bf * shape.tf), 10.0)
-    rt = shape.bf / math.sqrt(12.0 * (1.0 + aw / 6.0))
+    # F4-12 aw: rt (F4-11) takes it as it is, Rpg (F5-6) no more than 10.
+    aw_rt = h * shape.tw / (shape.bf * shape.tf)
+    aw = min(aw_rt, 10.0)
+    rt = shape.bf / math.sqrt(12.0 * (1.0 + aw_rt / 6.0))
     rpg = max(
         0.0,
         min(
