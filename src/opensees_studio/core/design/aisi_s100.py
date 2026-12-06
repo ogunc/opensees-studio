@@ -125,6 +125,21 @@ KV_UNREINFORCED = 5.34
 XI_WEB_BENDING = 2.0
 
 
+#: Relative round-off a dimensional limit forgives: a value converted from another
+#: unit system (6.5 in typed as 16.51 cm is 6.500000000000001 in) must not cross it.
+_LIMIT_TOLERANCE = 1e-9
+
+
+def _over(value: float, limit: float) -> bool:
+    """``value > limit`` beyond round-off."""
+    return value > limit * (1.0 + _LIMIT_TOLERANCE)
+
+
+def _under(value: float, limit: float) -> bool:
+    """``value < limit`` beyond round-off."""
+    return value < limit * (1.0 - _LIMIT_TOLERANCE)
+
+
 def _available(nominal: float, kind: str, method: Method, *, rational: bool = False) -> float:
     phi, omega = RATIONAL_FACTORS if rational and kind in _B4_KINDS else FACTORS[kind]
     return phi * nominal if method == "LRFD" else nominal / omega
@@ -481,25 +496,25 @@ def dsm_limits(member: ColdFormedMember, steel: Steel, *, ksi: float = 1.0) -> t
     t = shape.t
     reasons: list[str] = []
     web = member.web_flat / t
-    if web > DSM_LIMITS["web"]:
+    if _over(web, DSM_LIMITS["web"]):
         reasons.append(f"web h/t = {web:.0f} > 300")
     flange = member.flange_flat / t
     if shape.profile in LIPPED_PROFILES:
-        if flange > DSM_LIMITS["edge_stiffened"]:
+        if _over(flange, DSM_LIMITS["edge_stiffened"]):
             reasons.append(f"flange b/t = {flange:.0f} > 160")
         lip = max(shape.lip - (shape.r + t), 0.0) / t
-        if lip > DSM_LIMITS["unstiffened"]:
+        if _over(lip, DSM_LIMITS["unstiffened"]):
             reasons.append(f"lip d/t = {lip:.0f} > 60")
         ratio = shape.lip / shape.bf
-        if ratio > DSM_LIMITS["lip_ratio"]:
+        if _over(ratio, DSM_LIMITS["lip_ratio"]):
             reasons.append(f"lip to flange width do/bo = {ratio:.2f} > 0.7")
-    elif flange > DSM_LIMITS["unstiffened"]:
+    elif _over(flange, DSM_LIMITS["unstiffened"]):
         reasons.append(f"unstiffened flange d/t = {flange:.0f} > 60")
     bend = shape.r / t
-    if bend > DSM_LIMITS["bend"]:
+    if _over(bend, DSM_LIMITS["bend"]):
         reasons.append(f"inside bend radius R/t = {bend:.1f} > 20")
     fy = steel.Fy / ksi
-    if fy > DSM_LIMITS["fy_ksi"]:
+    if _over(fy, DSM_LIMITS["fy_ksi"]):
         reasons.append(f"Fy = {fy:.0f} ksi > 95 ksi")
     return tuple(reasons)
 
@@ -938,20 +953,20 @@ def uplift_r_factor(
     reasons: list[str] = []
     if shape.profile not in LIPPED_PROFILES:
         reasons.append("the flanges have no edge stiffener")
-    if depth > _R_MAX_DEPTH:
+    if _over(depth, _R_MAX_DEPTH):
         reasons.append(f"depth {depth:.2f} in > 12 in")
     slenderness = member.d / member.t
-    if not 60.0 <= slenderness <= 170.0:
+    if _under(slenderness, 60.0) or _over(slenderness, 170.0):
         reasons.append(f"depth/thickness = {slenderness:.0f} outside 60 to 170")
     aspect = member.d / member.bf
-    if not 2.8 <= aspect <= 5.5:
+    if _under(aspect, 2.8) or _over(aspect, 5.5):
         reasons.append(f"depth/flange width = {aspect:.2f} outside 2.8 to 5.5")
-    if flange < _R_MIN_FLANGE:
+    if _under(flange, _R_MIN_FLANGE):
         reasons.append(f"flange width {flange:.2f} in < 2.125 in")
     flat = member.flange_flat / member.t
-    if not 16.0 <= flat <= 43.0:
+    if _under(flat, 16.0) or _over(flat, 43.0):
         reasons.append(f"flange flat width/thickness = {flat:.1f} outside 16 to 43")
-    if fu_over_fy is not None and fu_over_fy < 1.08:
+    if fu_over_fy is not None and _under(fu_over_fy, 1.08):
         reasons.append(f"Fu/Fy = {fu_over_fy:.2f} < 1.08")
     if reasons:
         return None, tuple(reasons)
@@ -959,7 +974,7 @@ def uplift_r_factor(
     if continuous:
         return _R_CONTINUOUS[1 if zee else 0], ()
     for limit, channel, zed in _R_SIMPLE:
-        if depth <= limit:
+        if not _over(depth, limit):
             return (zed if zee else channel), ()
     return None, (f"depth {depth:.2f} in > 12 in",)  # pragma: no cover - checked above
 
