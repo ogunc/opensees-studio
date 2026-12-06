@@ -563,24 +563,33 @@ class EqualLegAngle:
         k_x: float = 1.0,
         k_y: float = 1.0,
     ) -> Strength:
+        """E3 about ``z`` (E7 with that ``Fcr`` when slender), and E4 when ``b/t > 0.71 sqrt(E/Fy)``.
+
+        E5 leaves out flexural-torsional buckling of a stockier angle, and E7
+        takes ``Fcr`` of a single angle from E3 only, so E4 acts on the gross area.
+        """
         e, fy = steel.E, steel.Fy
         lc = max(k_x * length_x, k_y * length_y)
         fe, which = math.inf, "no buckling length"
         if lc > 0:
             fe, which = math.pi**2 * e / (lc / self.rz) ** 2, "E3-4 about z"
-            xo = math.sqrt(2.0) * (self.x_bar - self.t / 2.0)
-            ro2 = xo**2 + (self.Iw + self.Iz) / self.A
-            h = 1.0 - xo**2 / ro2
-            few = math.pi**2 * e / (lc / self.rw) ** 2
-            fez = (math.pi**2 * e * self.Cw / lc**2 + steel.G * self.J) / (self.A * ro2)
-            ftb = _flexural_torsional(few, fez, h)
-            if ftb < fe:
-                fe, which = ftb, "E4-3 flexural-torsional"
         fcr = fy if math.isinf(fe) else _critical_stress(fy, fe)
         root = math.sqrt(e / fy)
         b_e = _effective_width(self.b, self.leg_ratio, 0.45 * root, 0.22, 1.49, fy, fcr)
         effective = self.A - 2.0 * (self.b - b_e) * self.t
-        return _compression_strength(fy, fe, which, self.A, effective, method)
+        flexural = _compression_strength(fy, fe, which, self.A, effective, method)
+        if lc <= 0 or self.leg_ratio <= 0.71 * root:
+            return flexural
+        xo = math.sqrt(2.0) * (self.x_bar - self.t / 2.0)
+        ro2 = xo**2 + (self.Iw + self.Iz) / self.A
+        h = 1.0 - xo**2 / ro2
+        few = math.pi**2 * e / (lc / self.rw) ** 2
+        fez = (math.pi**2 * e * self.Cw / lc**2 + steel.G * self.J) / (self.A * ro2)
+        ftb = _flexural_torsional(few, fez, h)
+        torsional = _compression_strength(
+            fy, ftb, "E4-3 flexural-torsional", self.A, self.A, method
+        )
+        return torsional if torsional.nominal < flexural.nominal else flexural
 
     def _flexure(
         self, s_geometric: float, steel: Steel, method: Method, unbraced: float, cb: float
