@@ -175,6 +175,10 @@
    "Curva pushover (nodo \\1)"
   ],
   [
+   "^Pushover curve \\((.+)\\)$",
+   "Curva pushover (\\1)"
+  ],
+  [
    "^Transient: (\\d+) steps, dt = (.+)$",
    "Transitorio: \\1 pasos, dt = \\2"
   ],
