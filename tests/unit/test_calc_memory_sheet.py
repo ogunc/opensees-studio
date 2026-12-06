@@ -118,7 +118,7 @@ def test_the_odt_carries_the_lengths() -> None:
             "AISI S100-16 F2.1 lateral-torsional buckling",
             "AISI S100-16 F2.1 pandeo lateral-torsional",
         ),
-        ("Cv2 from G6-2 to G6-4", "Cv2 según G6-2 a G6-4"),
+        ("Cv2 from G2-9 to G2-11", "Cv2 según G2-9 a G2-11"),
         (
             "Slender element(s): effective area 0.930 Ag.",
             "Elemento(s) esbelto(s): área efectiva 0.930 Ag.",

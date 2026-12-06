@@ -766,7 +766,10 @@ def shear_major(shape: IShape, steel: Steel, method: Method) -> Strength:
 
 
 def shear_minor(shape: IShape, steel: Steel, method: Method) -> Strength:
-    """G6: shear along the flanges, ``Vn = 0.6 Fy bf tf Cv2`` for each of the two flanges."""
+    """G6: shear along the flanges, ``Vn = 0.6 Fy bf tf Cv2`` for each of the two flanges.
+
+    ``Cv2`` is G2.2 (G2-9 to G2-11) with ``kv = 1.2`` and ``h/tw = bf/2tf``.
+    """
     e, fy = steel.E, steel.Fy
     ratio = shape.flange_ratio
     kv = 1.2
@@ -791,7 +794,7 @@ def shear_minor(shape: IShape, steel: Steel, method: Method) -> Strength:
                 2.0 * shape.bf * shape.tf,
             ),
             _step("Slenderness", "bf/2tf", f"{format_number(ratio)}", ratio),
-            _step("Shear coefficient", "Cv2 from G6-2 to G6-4", f"{format_number(cv2)}", cv2),
+            _step("Shear coefficient", "Cv2 from G2-9 to G2-11", f"{format_number(cv2)}", cv2),
             _step("G6-1", "Vn = 0.6 Fy Aw Cv2", f"{format_number(nominal)}", nominal),
         ),
     )
