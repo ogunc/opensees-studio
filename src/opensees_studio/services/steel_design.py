@@ -1110,6 +1110,15 @@ def _filler_constants(units: Any) -> tuple[float, float]:
     return 6.0 * mm, 0.0154 / mm
 
 
+def _standard_hole(diameter: float, units: Any) -> float:
+    """Standard hole of AISC 360 Table J3.3 (US) or J3.3M (SI) in the project's lengths."""
+    if labels_for(units).length in ("in", "ft"):
+        inch = length_scale(UnitSystem.US_IN_KIP, units)
+        return diameter + (inch / 8.0 if diameter >= inch * (1.0 - 1e-9) else inch / 16.0)
+    mm = length_scale(UnitSystem.SI_MM_N, units)
+    return diameter + (3.0 * mm if diameter > 22.0 * mm * (1.0 + 1e-9) else 2.0 * mm)
+
+
 def _sidesway_cr(units: Any) -> tuple[float, float]:
     """J10.4 Cr (low, high) in the project's stress unit."""
     if units == UnitSystem.SI_MM_N:
@@ -1160,13 +1169,14 @@ def _chapter_j_strength(check: Any, method: Any, *, units: Any) -> Any:
             method=method,
         )
     if kind == "bolt_bearing":
+        diameter = _value(check.bolt_diameter, "bolt_diameter")
         return bolt_bearing_strength(
             fu=_value(check.fu, "fu"),
             thickness=_value(check.thickness, "thickness"),
-            diameter=_value(check.bolt_diameter, "bolt_diameter"),
+            diameter=diameter,
             count=int(_value(check.bolt_count, "bolt_count")),
             edge_distance=_value(check.edge_distance, "edge_distance"),
-            hole_diameter=check.hole_diameter,
+            hole_diameter=check.hole_diameter or _standard_hole(diameter, units),
             deformation=check.deformation,
             method=method,
         )
