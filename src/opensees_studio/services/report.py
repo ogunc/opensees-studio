@@ -763,6 +763,13 @@ def _footings_section(project: Project, results: Mapping[int, Any], settings: An
         return ""
     reports = all_footing_reports(project, results, settings)
     service, strength, _notes = footing_load_sets(project, settings)
+    ids = Ids(project)
+    units = Layout.of(project).converter  # the footings are in the model's units
+    length, stress = units.factor("length"), units.factor("stress")
+
+    def label(report: Any) -> str:
+        return report.name or ids.node(report.node_id)
+
     out = [
         "<h2>Footings — ACI 318-19 and the soil</h2>",
         "<p>Soil with the service load sets ("
@@ -773,10 +780,10 @@ def _footings_section(project: Project, results: Mapping[int, Any], settings: An
     ]
     rows = [
         [
-            r.label,
-            ", ".join(map(str, r.node_ids)),
-            f"{format_number(r.plan[2])} × {format_number(r.plan[3])}",
-            f"{format_number(r.q_max)}" if r.pressure is not None else "-",
+            label(r),
+            ", ".join(ids.node(n) for n in r.node_ids),
+            f"{format_number(r.plan[2] * length)} × {format_number(r.plan[3] * length)}",
+            f"{format_number(r.q_max * stress)}" if r.pressure is not None else "-",
             ratio_text(r.ratio) if r.governing else "-",
             r.status,
             r.governing,
@@ -787,7 +794,8 @@ def _footings_section(project: Project, results: Mapping[int, Any], settings: An
     out.append(
         _table(
             [
-                "Footing", "Nodes", "L × B", "q,max (service)", "Ratio", "Status", "Governs",
+                "Footing", "Nodes", f"L × B [{units.labels.length}]",
+                f"q,max (service) [{units.labels.stress}]", "Ratio", "Status", "Governs",
                 "Load set",
             ],
             rows,
@@ -796,7 +804,7 @@ def _footings_section(project: Project, results: Mapping[int, Any], settings: An
     for report in reports:
         if not report.checks:
             continue
-        out.append(f"<h3>Footing {_e(report.label)}</h3>")
+        out.append(f"<h3>Footing {_e(label(report))}</h3>")
         out.append(
             _table(
                 ["Check", "Ratio", "Values", "Reference", "Load set"],
