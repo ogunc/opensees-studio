@@ -18,7 +18,8 @@ Designer draws is checked the same way.
   below it (Table 22.5.5.1 (a) and (c)), ``Vs = Av fyt d / s``,
   ``Nu / (6 Ag) ≤ 0.05 f'c``, ``Vs ≤ 0.66 √f'c bw d`` (22.5.1.2), ``φ = 0.75``.
   ``√f'c ≤ 8.3 MPa`` in Vc below Av,min (22.5.3.1) and in torsion (22.7.2.1).
-* **Torsion threshold** (22.7.4.1): ``φ 0.083 λ √f'c Acp² / pcp``; above it the
+* **Torsion threshold** (22.7.4.1): ``φ 0.083 λ √f'c Acp² / pcp`` times
+  ``√(1 + Nu / (0.33 Ag λ √f'c))`` with an axial force; above it the
   member needs torsion design, which is reported, not done.
 * **Beams** (Pu < 0.1 f'c Ag): ``As,min = max(0.25 √f'c / fy, 1.4 / fy) bw d``
   (9.6.1.2) and ``εt ≥ 0.004`` (9.3.3.1).
@@ -336,8 +337,10 @@ def check_station(
         h_z, _ = section_depths(section, "z", 1.0)
         acp, pcp = ag, 2.0 * (h_y + h_z)
         sqrt_fc_t = min(sqrt_fc, 8.3 * section.mpa)  # 22.7.2.1
-        threshold = 0.75 * 0.083 * lam * sqrt_fc_t * acp**2 / pcp
-        ratio = abs(t) / threshold
+        # Table 22.7.4.1(a): an axial force Nu (compression positive) scales Tth.
+        axial = math.sqrt(max(0.0, 1.0 + pu / (0.33 * ag * lam * sqrt_fc_t)))
+        threshold = 0.75 * 0.083 * lam * sqrt_fc_t * acp**2 / pcp * axial
+        ratio = abs(t) / threshold if threshold > 0.0 else math.inf
         out.checks.append(Check("Torsion threshold", ratio, "22.7.4.1", "Tu / φTth"))
         if ratio > 1.0:
             out.notes.append(
