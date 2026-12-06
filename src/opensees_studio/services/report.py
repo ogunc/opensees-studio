@@ -234,6 +234,9 @@ def _properties(items: Sequence[Any]) -> str:
 
 
 def _patterns(project: Project) -> str:
+    """One row per pattern; the joint loads summed in the report's force unit."""
+    layout = Layout.of(project)
+    force = layout.converter.factor("force")
     rows = []
     for p in project.load_patterns:
         if isinstance(p, PlainLoadPattern):
@@ -250,7 +253,7 @@ def _patterns(project: Project) -> str:
                 ("imposed", len(p.imposed_displacements)),
             )
             loads = ", ".join(f"{n} {kind}" for kind, n in counts if n) or "—"
-            total = [sum(load.forces[k] for load in p.nodal_loads) for k in range(3)]
+            total = [sum(load.forces[k] for load in p.nodal_loads) * force for k in range(3)]
             rows.append(
                 [p.id, p.name, p.type, f"{format_number(p.self_weight)}", loads]
                 + [float(v) for v in total]
@@ -259,7 +262,14 @@ def _patterns(project: Project) -> str:
             rows.append([p.id, p.name, p.type, "", "", "", "", ""])
     return (
         _table(
-            ["ID", "Name", "Type", "Self weight", "Loads", "ΣFx joint", "ΣFy joint", "ΣFz joint"],
+            [
+                "ID",
+                "Name",
+                "Type",
+                "Self weight",
+                "Loads",
+                *(f"ΣF{axis} joint [{layout.labels.force}]" for axis in "xyz"),
+            ],
             rows,
         )
         if rows
