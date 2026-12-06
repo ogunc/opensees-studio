@@ -1026,6 +1026,24 @@ def _tension(
     return axial
 
 
+def squash_load(
+    shape: SteelShape, steel: Steel, method: Method, memo: StrengthMemo | None = None
+) -> float:
+    """``Pns`` of C2.3, the compressive strength of the cross section.
+
+    ``Fy Ag`` for a nonslender-element section and ``Fy Ae`` for a slender one,
+    with ``Ae`` from E7 at ``Fcr = Fy``: the nominal strength of the shape at
+    zero length. ``tau_b`` takes it, so the stiffness of a slender column is
+    reduced as the Specification asks. ``memo`` must already be bound to the
+    member (:func:`member_strengths` binds it).
+    """
+    return memoized(
+        memo,
+        "pns",
+        lambda: shape.compression(steel, method, length_x=0.0, length_y=0.0).nominal,
+    )
+
+
 def member_strengths(
     shape: SteelShape,
     steel: Steel,
@@ -1101,8 +1119,9 @@ def check_member(
     With ``p_delta``, a member in compression gets its moments amplified by
     ``B1`` of AISC 360-16 C2.1b (A-8-3 in the 2022 edition): the analysis is
     assumed to capture P-Delta but not the member's own curvature (P-delta).
-    ``Pe1`` uses ``EI* = 0.8 tau_b EI`` (C2.3), so the amplifier follows the
-    direct analysis method; it is conservative for the effective length method.
+    ``Pe1`` uses ``EI* = 0.8 tau_b EI`` (C2.3, ``tau_b`` on ``Pns``, the
+    :func:`squash_load`), so the amplifier follows the direct analysis method;
+    it is conservative for the effective length method.
 
     ``memo`` keeps the strengths between calls that differ only in ``demand``
     (:data:`StrengthMemo`); a call with any other argument changed empties it
@@ -1114,17 +1133,6 @@ def check_member(
     check = MemberCheck()
     mrx = demand.moment_major
     mry = demand.moment_minor
-    if p_delta and demand.axial < 0.0:
-        alpha = 1.0 if method == "LRFD" else 1.6
-        rigidity = 0.8 * tau_b(-demand.axial, steel.Fy * shape.A, alpha=alpha) * steel.E
-        b_major = b1(-demand.axial, pe1(rigidity, shape.Ix, length_x, k=k_x), alpha=alpha)
-        b_minor = b1(-demand.axial, pe1(rigidity, shape.Iy, length_y, k=k_y), alpha=alpha)
-        mrx *= b_major
-        mry *= b_minor
-        if records:
-            check.notes.append(
-                f"P-delta (C2.1b): B1 = {b_major:.3f} major, {b_minor:.3f} minor, Pe1 on 0.8 tau_b EI."
-            )
     axial, major, minor, v_major, v_minor = member_strengths(
         shape,
         steel,
@@ -1140,6 +1148,18 @@ def check_member(
         shear_lag=shear_lag,
         memo=memo,
     )
+    if p_delta and demand.axial < 0.0:
+        alpha = 1.0 if method == "LRFD" else 1.6
+        pns = squash_load(shape, steel, method, memo)
+        rigidity = 0.8 * tau_b(-demand.axial, pns, alpha=alpha) * steel.E
+        b_major = b1(-demand.axial, pe1(rigidity, shape.Ix, length_x, k=k_x), alpha=alpha)
+        b_minor = b1(-demand.axial, pe1(rigidity, shape.Iy, length_y, k=k_y), alpha=alpha)
+        mrx *= b_major
+        mry *= b_minor
+        if records:
+            check.notes.append(
+                f"P-delta (C2.1b): B1 = {b_major:.3f} major, {b_minor:.3f} minor, Pe1 on 0.8 tau_b EI."
+            )
     label = "Tension" if demand.axial >= 0.0 else "Compression"
     check.ratios[label] = abs(demand.axial) / axial.available
     check.equations[label] = axial.equation

@@ -29,6 +29,7 @@ from opensees_studio.core.design.aisc360 import (
     SteelShape,
     StrengthMemo,
     member_strengths,
+    squash_load,
 )
 
 Ratios = dict[str, np.ndarray]
@@ -52,7 +53,7 @@ def _amplified(
     *,
     factor: float,
     steel: Steel,
-    area: float,
+    py: float,
     ix: float,
     iy: float,
     length_x: float,
@@ -61,7 +62,10 @@ def _amplified(
     k_y: float,
     method: Method,
 ) -> tuple[np.ndarray, np.ndarray] | None:
-    """The moments times ``B1`` where the member is in compression (A-8-3, ``factor`` tau_b EI)."""
+    """The moments times ``B1`` where the member is in compression (A-8-3, ``factor`` tau_b EI).
+
+    ``py`` is what ``tau_b`` divides by: ``Pns`` of C2.3 for AISC 360.
+    """
     if length_x <= 0.0 or k_x <= 0.0 or length_y <= 0.0 or k_y <= 0.0:
         return None
     mrx = moment_major.copy()
@@ -71,7 +75,6 @@ def _amplified(
         return mrx, mry
     alpha = 1.0 if method == "LRFD" else 1.6
     pr = -axial[compressed]
-    py = steel.Fy * area
     if py <= 0.0:
         tau = np.ones_like(pr)
     else:
@@ -153,7 +156,7 @@ def aisc_ratios(
             moment_minor,
             factor=0.8,
             steel=steel,
-            area=shape.A,
+            py=squash_load(shape, steel, method, memo),
             ix=shape.Ix,
             iy=shape.Iy,
             length_x=length_x,
@@ -255,7 +258,7 @@ def aisi_ratios(
             moment_minor,
             factor=0.9,
             steel=steel,
-            area=member.A,
+            py=steel.Fy * member.A,
             ix=member.Ix,
             iy=member.Iy,
             length_x=length_x,
