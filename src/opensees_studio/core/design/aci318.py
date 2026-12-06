@@ -16,7 +16,7 @@ Designer draws is checked the same way.
 * **Shear** (22.5): ``Vc = (0.17 λ √f'c + Nu / (6 Ag)) bw d`` with
   Av ≥ Av,min (9.6.3.4), ``(0.66 λ λs ρw^(1/3) √f'c + Nu / (6 Ag)) bw d``
   below it (Table 22.5.5.1 (a) and (c)), ``Vs = Av fyt d / s``,
-  ``Vs ≤ 0.66 √f'c bw d`` (22.5.1.2), ``φ = 0.75``.
+  ``Nu / (6 Ag) ≤ 0.05 f'c``, ``Vs ≤ 0.66 √f'c bw d`` (22.5.1.2), ``φ = 0.75``.
 * **Torsion threshold** (22.7.4.1): ``φ 0.083 λ √f'c Acp² / pcp``; above it the
   member needs torsion design, which is reported, not done.
 * **Beams** (Pu < 0.1 f'c Ag): ``As,min = max(0.25 √f'c / fy, 1.4 / fy) bw d``
@@ -234,14 +234,14 @@ def concrete_shear(
     less (no stirrups included) equation (c),
     ``(0.66 λ λs ρw^(1/3) √f'c + Nu / 6Ag) bw d`` with the size effect
     ``λs = √(2 / (1 + 0.004 d)) ≤ 1`` (d in mm, 22.5.5.1.3) and ``ρw = As / bw d``
-    of the bars in the tension half. Not below zero, not above
-    ``0.42 λ √f'c bw d`` (22.5.5.1.1).
+    of the bars in the tension half; ``Nu / 6Ag ≤ 0.05 f'c`` (22.5.5.1.2). Not
+    below zero, not above ``0.42 λ √f'c bw d`` (22.5.5.1.1).
     """
     ag = section.gross_area
     h, d = section_depths(section, axis, 1.0)
     bw = ag / h
     sqrt_fc = math.sqrt(section.fc / section.mpa) * section.mpa
-    nu_term = pu / (6.0 * ag)
+    nu_term = min(pu / (6.0 * ag), 0.05 * section.fc)  # 22.5.5.1.2
     enough = (
         shear is not None
         and shear.spacing > 0.0
