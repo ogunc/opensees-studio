@@ -136,7 +136,7 @@ def web_connection_checks(
                 CalcStep(
                     "Gross shear area",
                     "Ag = tp hp",
-                    f"{plate_thickness:g} x {plate_height:g}",
+                    f"{format_number(plate_thickness)} x {format_number(plate_height)}",
                     gross,
                 ),
                 CalcStep(
@@ -148,7 +148,9 @@ def web_connection_checks(
             ),
         )
     )
-    net_height = max(0.0, plate_height - bolt_count * (bolt_diameter + hole_allowance))
+    # B4.3b: the width of a hole for the net area is the standard hole
+    # (db + 1/16 in) plus another 1/16 in.
+    net_height = max(0.0, plate_height - bolt_count * (bolt_diameter + 2.0 * hole_allowance))
     net = plate_thickness * net_height
     rupture_nominal = 0.60 * fu * net
     rupture_capacity = _available(rupture_nominal, SHEAR_RUPTURE_PHI, SHEAR_RUPTURE_OMEGA, method)
@@ -161,8 +163,8 @@ def web_connection_checks(
             (
                 CalcStep(
                     "Net shear area",
-                    "Anv = tp (hp - n (db + 1/16))",
-                    f"{plate_thickness:g} x {format_number(net_height)}",
+                    "Anv = tp (hp - n (db + 1/8))",
+                    f"{format_number(plate_thickness)} x {format_number(net_height)}",
                     net,
                 ),
                 CalcStep(
@@ -187,13 +189,13 @@ def web_connection_checks(
                 CalcStep(
                     "Bolt area",
                     "Ab = pi db^2 / 4",
-                    f"pi x {bolt_diameter:g}^2 / 4",
+                    f"pi x {format_number(bolt_diameter)}^2 / 4",
                     bolt_area,
                 ),
                 CalcStep(
                     "Nominal strength",
                     "n Fnv Ab",
-                    f"{bolt_count} x {bolt_fnv:g} x {format_number(bolt_area)}",
+                    f"{bolt_count} x {format_number(bolt_fnv)} x {format_number(bolt_area)}",
                     bolt_nominal,
                 ),
             ),
@@ -213,8 +215,13 @@ def web_connection_checks(
                 min_leg,
                 weld_leg,
                 (
-                    CalcStep("Minimum leg", "5/8 tp", f"0.625 x {plate_thickness:g}", min_leg),
-                    CalcStep("Provided leg", "leg", f"{weld_leg:g}", weld_leg),
+                    CalcStep(
+                        "Minimum leg",
+                        "5/8 tp",
+                        f"0.625 x {format_number(plate_thickness)}",
+                        min_leg,
+                    ),
+                    CalcStep("Provided leg", "leg", f"{format_number(weld_leg)}", weld_leg),
                 ),
             )
         )
@@ -230,13 +237,13 @@ def web_connection_checks(
                     CalcStep(
                         "Weld throat",
                         "0.707 leg",
-                        f"0.707 x {weld_leg:g}",
+                        f"0.707 x {format_number(weld_leg)}",
                         FILLET_THROAT * weld_leg,
                     ),
                     CalcStep(
                         "Nominal strength",
                         "2 x 0.60 Fexx x throat x hp",
-                        f"2 x 0.60 x {weld_fexx:g} x {format_number(FILLET_THROAT * weld_leg)} x {plate_height:g}",
+                        f"2 x 0.60 x {format_number(weld_fexx)} x {format_number(FILLET_THROAT * weld_leg)} x {format_number(plate_height)}",
                         weld_nominal,
                     ),
                 ),

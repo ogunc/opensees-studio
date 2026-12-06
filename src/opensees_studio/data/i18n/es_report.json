@@ -175,6 +175,10 @@
    "Curva pushover (nodo \\1)"
   ],
   [
+   "^Pushover curve \\((.+)\\)$",
+   "Curva pushover (\\1)"
+  ],
+  [
    "^Transient: (\\d+) steps, dt = (.+)$",
    "Transitorio: \\1 pasos, dt = \\2"
   ],
@@ -191,7 +195,7 @@
    "\\1 barra(s) sin diseñar."
   ],
   [
-   "^(\\d+) member\\(s\\) checked, (\\d+) over the limit, (\\d+) not designed; largest ratio ([\\d.]+) \\(element (\\d+)\\)(.*)$",
+   "^(\\d+) member\\(s\\) checked, (\\d+) over the limit, (\\d+) not designed; largest ratio ([\\d.]+) \\(element ([^)]+)\\)(.*)$",
    "\\1 barra(s) verificada(s), \\2 sobre el límite, \\3 sin diseñar; mayor relación \\4 (elemento \\5)\\6"
   ],
   [

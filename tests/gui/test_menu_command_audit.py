@@ -27,11 +27,14 @@ show nothing (a view toggle, a camera move), and any other command that leaves
 no trace (no dialog, no window, no box, no status or console line, no dock or
 view of the results) fails.
 
-Three configurations: an empty model, ``building_office``, and ``space_frame_3d``
+Four configurations: an empty model, ``building_office``, ``space_frame_3d``
 solved through the analysis CLI (static, modal, time history and response
-spectrum results; a results command is also tried with each case on screen).
-The coverage test fails when a command is enabled in none of them and is not
-listed in :data:`NEVER_ENABLED` with the reason.
+spectrum results; a results command is also tried with each case on screen), and
+``portal_pushover`` with a shell panel and an influence line case added, solved
+the same way (pushover, modal, influence line and static shell results, for Show
+Pushover Curve, Influence Line and Show Shell Contours). The coverage test fails
+when a command is enabled in none of them and is not listed in
+:data:`NEVER_ENABLED` with the reason.
 
 Debugging: ``AUDIT_ONLY=id1,id2`` drives only those commands, ``AUDIT_DIFF=1``
 prints how a command changed the model, ``AUDIT_DUMP=<prefix>`` writes every
@@ -116,6 +119,7 @@ MAKES: dict[str, str] = {
 MAKES_WITHOUT_A_DIALOG: dict[str, str] = {
     "edit.delete": "deletes the selection",
     "edit.join_frames": "joins the selected frames",
+    "define.create_shell": "a shell on the selected joints (one plate section: nothing to ask)",
     "define.default_materials": "adds the default steel grades",
     "Assign/Fixed": "fixes the selected joints",
     "Assign/Pinned": "pins the selected joints",
@@ -162,9 +166,6 @@ NEVER_ENABLED: dict[str, str] = {
     "Select/(none in the model)": "a placeholder of an empty list",
     "Analyze/Cancel Stability Check": "enabled only while a check runs; the check is not started",
     "View/Close View Window": "enabled only in a secondary view window",
-    "display.influence_line": "needs an influence line case; the solved model has none",
-    "display.shell_contours": "needs shells; the solved model has frames only",
-    "display.show_pushover": "needs a pushover result; the solved model has none",
 }
 
 #: Commands that rightly leave no trace beyond what they show (a view toggle, a
@@ -404,6 +405,41 @@ def solved_run(tmp_path_factory: pytest.TempPathFactory) -> tuple[Path, Path]:
     folder = tmp_path_factory.mktemp("solved")
     project = load_project(EXAMPLES / f"{SOLVED}.osmodel")
     path = save_project(project, folder / f"{SOLVED}.osmodel")
+    out = folder / "results"
+    cases = [str(case.id) for case in project.analyses]
+    command = [sys.executable, "-m", "opensees_studio.run", "--project", str(path)]
+    done = subprocess.run(
+        [*command, "--cases", *cases, "--out", str(out)],
+        capture_output=True,
+        text=True,
+        timeout=600,
+    )
+    assert done.returncode == 0, done.stderr[-2000:]
+    return path, out
+
+
+SECOND = "portal_pushover"
+"""The second solved configuration: pushover, modal, influence line and static shell results."""
+
+
+@pytest.fixture(scope="session")
+def second_solved_run(tmp_path_factory: pytest.TempPathFactory) -> tuple[Path, Path]:
+    """``portal_pushover`` with a shell infill and an influence line case, every case run."""
+    import subprocess
+
+    from opensees_studio.core import ShellMITC4Element
+    from opensees_studio.core.analysis import InfluenceLineCase, StaticCase
+    from opensees_studio.core.sections import ElasticMembranePlateSection
+    from opensees_studio.services.persistence import load_project
+
+    folder = tmp_path_factory.mktemp("second")
+    project = load_project(EXAMPLES / f"{SECOND}.osmodel")
+    project.sections.append(ElasticMembranePlateSection(id=99, E=25e9, nu=0.2, h=0.15))
+    project.elements.append(ShellMITC4Element(id=99, nodes=(1, 2, 4, 3), section_id=99))
+    project.analyses.append(InfluenceLineCase(id=99, name="Beam line", path=[3], stations=4))
+    # Shell contours are drawn from a static result.
+    project.analyses.append(StaticCase(id=98, name="Lateral", pattern_ids=[1]))
+    path = save_project(project, folder / f"{SECOND}.osmodel")
     out = folder / "results"
     cases = [str(case.id) for case in project.analyses]
     command = [sys.executable, "-m", "opensees_studio.run", "--project", str(path)]
@@ -700,7 +736,7 @@ def _remove_translators() -> None:
     QCoreApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
 
 
-CONFIGS = ["empty", "building_office", f"{SOLVED} solved"]
+CONFIGS = ["empty", "building_office", f"{SOLVED} solved", f"{SECOND} solved"]
 
 #: What each configuration enabled, for the coverage test below.
 ENABLED: dict[str, set[str]] = {}
@@ -724,7 +760,8 @@ def test_every_menu_command_leaves_the_model_unchanged(  # type: ignore[no-untyp
         project = load_project(EXAMPLES / "building_office.osmodel")
         config = Config(model, save_project(project, tmp_path / "office.osmodel"))
     else:
-        path, out = request.getfixturevalue("solved_run")
+        fixture = "solved_run" if model.startswith(SOLVED) else "second_solved_run"
+        path, out = request.getfixturevalue(fixture)
         config = Config(model, path, out)
     window = MainWindow()
     qtbot.addWidget(window)

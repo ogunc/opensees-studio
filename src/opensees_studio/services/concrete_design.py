@@ -24,12 +24,13 @@ from opensees_studio.core.design.aci318 import (
     ShearReinforcement,
     beam_checks,
     check_station,
+    column_checks,
     interaction_curve,
 )
 from opensees_studio.core.design.settings import ConcreteDesign, DesignSettings
 from opensees_studio.core.geometry.elements import FRAME_ELEMENT_CLASSES
 from opensees_studio.core.sections import ElasticSection, FiberSection
-from opensees_studio.core.units import UnitSystem, stress_scale
+from opensees_studio.core.units import UnitSystem, length_scale, stress_scale
 from opensees_studio.services.results import ResponseSpectrumResults
 from opensees_studio.services.section_properties import expand_fibres_with_materials
 from opensees_studio.services.steel_demands import _GRID, STATIONS, Alternative, Field
@@ -46,6 +47,13 @@ from opensees_studio.services.steel_design import (
 _CONCRETE_FIELDS = ("fpc", "fc", "fpcc", "fcc")
 #: Steel materials: (yield field, modulus field).
 _STEEL_FIELDS = (("Fy", "E0"), ("fy", "Es"), ("Fy", "E"))
+
+
+#: Shear takes ``bw = Ag / h`` (22.5): wider than the web of a flanged or hollow section.
+_WEB_NOTE = (
+    "Shear takes bw = Ag / h, which is wider than the web of a T, L or hollow "
+    "section: check the web's shear by hand."
+)
 
 
 @dataclass
@@ -145,13 +153,12 @@ def rc_section(project: Any, fibre: FiberSection, settings: ConcreteDesign) -> R
         es=float(steel_values[0][1]),
         mpa=mpa,
         transverse=settings.transverse,
+        mm=length_scale(UnitSystem.SI_MM_N, project.meta.units),
     )
 
 
 def _shear(project: Any, settings: ConcreteDesign) -> ShearReinforcement:
     mpa = stress_scale(UnitSystem.SI_MM_N, project.meta.units)
-    from opensees_studio.core.units import length_scale
-
     mm = length_scale(UnitSystem.SI_MM_N, project.meta.units)
     return ShearReinforcement(
         av=settings.stirrup_area if settings.stirrup_area is not None else 157.0 * mm * mm,
@@ -213,10 +220,13 @@ def concrete_frame_check(
         rc, curves = curves_cache[fibre.id]
         report.members.append(result)
         result.section = fibre.name or f"#{fibre.id}"
+        if rc.gross_area < 0.9 * float(np.ptp(rc.concrete[:, 0]) * np.ptp(rc.concrete[:, 1])):
+            result.notes.append(_WEB_NOTE)
         if not alternatives:
             result.notes.append("No load set with results.")
             continue
         worst: tuple[float, Any, str, float] | None = None
+        largest_compression = 0.0
         for label, alt in alternatives:
             values: dict[str, np.ndarray] = {}
             for component in ("N", "V2", "V3", "T", "M2", "M3"):
@@ -226,6 +236,7 @@ def concrete_frame_check(
                     if per_case is not None:
                         total = total + factor * per_case
                 values[component] = total
+            largest_compression = max(largest_compression, float(values["N"].max()))
             for k, station in enumerate(_GRID):
                 m2 = float(values["M2"][k])
                 outcome = check_station(
@@ -268,7 +279,9 @@ def concrete_frame_check(
                 for note in outcome.notes:
                     if note not in result.notes:
                         result.notes.append(note)
-        for check in beam_checks(rc, "y", curves["y"]):
+        # A beam carries Pu < 0.1 f'c Ag (9.3.3.1, 9.6.1.2); otherwise ACI's column rules.
+        beam = largest_compression < 0.1 * rc.fc * rc.gross_area
+        for check in beam_checks(rc, "y") if beam else column_checks(rc):
             result.ratios[check.name] = max(result.ratios.get(check.name, 0.0), check.ratio)
             if worst is None or check.ratio > worst[0]:
                 worst = (check.ratio, check, "detailing", 0.0)

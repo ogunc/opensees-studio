@@ -126,9 +126,11 @@ jobs:
     # A hang (macOS has been stopping around test 145 with no output) must fail
     # in well under an hour, not hold a runner for GitHub's six-hour default.
     # The macOS GUI run grows with the suite: 8-10 minutes in October, 17, 19
-    # and 22 minutes on the last three main runs. 45 minutes keeps that clear
-    # of the limit and still catches a hang.
-    timeout-minutes: 45
+    # and 22 minutes on the last three main runs; 36 minutes on 0.0.91's main
+    # run and 43 to 47 on slice 25's branch (the menu audit's fourth model, 5
+    # to 8 minutes for the audit alone). 60 minutes keeps that clear of the
+    # limit and still catches a hang.
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:

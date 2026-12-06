@@ -116,12 +116,23 @@ def refuse_unbounded(project: Any, case: Any, step: int, displacements: Mapping[
             break
         if moved.size and float(moved.max()) > worst:
             worst, at = float(moved.max()), node_id
-    if worst > UNBOUNDED * _size(project):
+    if worst > unbounded_limit(project):
         raise RuntimeError(
-            f"{case_label(case)}: the solution of step {step} is unbounded (joint {at} moves "
-            f"{worst:.3g}): the stiffness matrix is singular, so part of the model can move "
-            "without deforming (a mechanism or a missing support). Run Analyze > Check Model."
+            UNBOUNDED_MESSAGE.format(case=case_label(case), step=step, at=at, worst=worst)
         )
+
+
+#: What :func:`refuse_unbounded` says; the exported script says the same words.
+UNBOUNDED_MESSAGE = (
+    "{case}: the solution of step {step} is unbounded (joint {at} moves {worst:.3g}): the "
+    "stiffness matrix is singular, so part of the model can move without deforming (a "
+    "mechanism or a missing support). Run Analyze > Check Model."
+)
+
+
+def unbounded_limit(project: Any) -> float:
+    """The largest translation a static step may give: :data:`UNBOUNDED` times the model's size."""
+    return UNBOUNDED * _size(project)
 
 
 def _size(project: Any) -> float:

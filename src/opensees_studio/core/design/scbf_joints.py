@@ -82,13 +82,13 @@ def scbf_beam_column_moment(
             CalcStep(
                 "Beam expected moment",
                 "1.1 Ry Fy_b Z_b / alpha_s",
-                f"1.1 x {ry:g} x {beam_fy:g} x {beam_z:g} / {factor:g}",
+                f"1.1 x {format_number(ry)} x {format_number(beam_fy)} x {format_number(beam_z)} / {format_number(factor)}",
                 beam,
             ),
             CalcStep(
                 "Column expected moment",
                 "1.1 Ry sum(Fy_c Z_c) / alpha_s",
-                f"1.1 x {ry:g} x {column_sum:g} / {factor:g}",
+                f"1.1 x {format_number(ry)} x {format_number(column_sum)} / {format_number(factor)}",
                 column,
             ),
             CalcStep(
@@ -131,25 +131,25 @@ def column_splice_demand(
             CalcStep(
                 "Top plastic moment",
                 "Mp_top = Fy_top Z_top",
-                f"{top_fy:g} x {top_z:g}",
+                f"{format_number(top_fy)} x {format_number(top_z)}",
                 mp_top,
             ),
             CalcStep(
                 "Bottom plastic moment",
                 "Mp_bottom = Fy_bottom Z_bottom",
-                f"{bottom_fy:g} x {bottom_z:g}",
+                f"{format_number(bottom_fy)} x {format_number(bottom_z)}",
                 mp_bottom,
             ),
             CalcStep(
                 "Required moment",
                 "0.5 min(Mp_top, Mp_bottom) / alpha_s",
-                f"0.5 x {min(mp_top, mp_bottom):g} / {factor:g}",
+                f"0.5 x {format_number(min(mp_top, mp_bottom))} / {format_number(factor)}",
                 moment,
             ),
             CalcStep(
                 "Required shear",
                 "(Mp_top + Mp_bottom) / (alpha_s Hc)",
-                f"({mp_top:g} + {mp_bottom:g}) / ({factor:g} x {clear_height:g})",
+                f"({format_number(mp_top)} + {format_number(mp_bottom)}) / ({format_number(factor)} x {format_number(clear_height)})",
                 shear,
             ),
         ),

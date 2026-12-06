@@ -11,7 +11,8 @@ are kept as ``examples/data/namadchi/dlsdome_*.txt``.
 
 What is added changes nothing in the analysis: recorders that write, with 17
 significant digits, the vertical displacement of every joint and the vertical
-reactions every ``EVERY``-th step, and the six eigenvalues as ``ops.eigen``
+reactions every ``EVERY``-th step (OpenSees' static ``reaction`` and, as the
+application stores a time history's, ``reactionIncInertia``), and the six eigenvalues as ``ops.eigen``
 returns them. The apex history the notebook plots (node 362) is kept at every
 step. The notebook's harmonic load samples (``250 sin(250 t)`` at its
 ``np.arange`` times) are written to ``examples/data/namadchi/dlsdome_load.txt``
@@ -104,6 +105,21 @@ def main() -> None:
     ops.recorder(
         "Node", "-file", "reactions.out", *P, "-time", "-nodeRange", 1, 30, "-dof", 3, "reaction"
     )
+    # What the application stores for a time history: the reaction with the inertia
+    # of the members' consistent mass at the supports.
+    ops.recorder(
+        "Node",
+        "-file",
+        "reactions_inertia.out",
+        *P,
+        "-time",
+        "-nodeRange",
+        1,
+        30,
+        "-dof",
+        3,
+        "reactionIncInertia",
+    )
 
     time_lst = []
     d_apex_list = []
@@ -119,6 +135,7 @@ def main() -> None:
     # ── added: the reference file ──
     disp = np.loadtxt("disp.out")
     reactions = np.loadtxt("reactions.out")
+    reactions_inertia = np.loadtxt("reactions_inertia.out")
     with open(DATA / "dlsdome_load.txt", "w", encoding="utf-8", newline="\n") as load_file:
         load_file.write("# time  P(t) = 250 sin(250 t), as the notebook samples it\n")
         for t, v in zip(time_domain, values, strict=True):
@@ -135,6 +152,9 @@ def main() -> None:
         "free_nodes": free,
         "uz": [[float(v) for v in row] for row in disp[EVERY - 1 :: EVERY]],
         "reactions_z": [[float(v) for v in row] for row in reactions[EVERY - 1 :: EVERY]],
+        "reactions_inc_inertia_z": [
+            [float(v) for v in row] for row in reactions_inertia[EVERY - 1 :: EVERY]
+        ],
     }
     path = HERE / "double_layer_dome.reference.json"
     path.write_text(json.dumps(out) + "\n", encoding="utf-8")

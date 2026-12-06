@@ -12,8 +12,10 @@ Every limit state the Manual lists for it, each from :mod:`core.design.chapter_j
   :func:`core.design.bolt_groups.eccentric_bolt_group`). The Manual allows a
   smaller eccentricity for the conventional configuration; taking the full
   ``a`` is conservative.
-* **Bolt bearing and tearout** (J3.6) on the plate and on the beam web, with
-  the vertical edge distance ``Lev`` for every bolt (conservative).
+* **Bolt bearing and tearout** (J3.6) on the plate and on the beam web, each
+  bolt with its own clear distance: ``Lev - dh/2`` for the end bolts (on the
+  beam web too, which is conservative) and ``s - dh`` for the others, against
+  that bolt's resultant from the same elastic method as the bolt shear.
 * **Plate shear yielding and rupture** (J4.3, J4.4) and **block shear** (J4.5)
   of the plate.
 * **Weld** (J2.4): fillet welds on both sides of the plate, full plate length;
@@ -23,7 +25,8 @@ Every limit state the Manual lists for it, each from :mod:`core.design.chapter_j
   for the plate, so the bolts do not fracture before the plate deforms
   (reported as a ratio).
 
-Axial force in the beam (a collector or drag strut) is not checked here.
+Axial force in the beam (a collector or drag strut) is not checked here, nor
+are the detailing limits and the beam web and support (the notes list them).
 No Qt, no OpenSees.
 """
 
@@ -78,12 +81,14 @@ def check_shear_tab(
     """Every limit state of the tab under the end shear ``vu`` (consistent units).
 
     ``hole_extra`` is the standard hole's oversize (1/16 in in the project's
-    length unit); ``inch`` is one inch in it, for the ductility rule.
+    length unit, twice that from a 1 in bolt up, Table J3.3) and the 1/16 in
+    of B4.3b added to a hole for the net area; ``inch`` is one inch in it, for
+    the ductility rule.
     """
     out = ShearTabResult()
     vu = abs(vu)
     d = tab.bolt_diameter
-    hole = d + hole_extra
+    hole = d + (2.0 * hole_extra if d >= inch * (1.0 - 1e-9) else hole_extra)
     n = tab.bolts
 
     def ratio(available: float) -> float:
@@ -100,20 +105,28 @@ def check_shear_tab(
             "J3.1, Manual Part 7 elastic method",
         )
     )
+    # Bearing and tearout of each bolt under its own resultant: the end bolts
+    # with the edge distance, the others with the clear spacing s - dh.
     for name, thickness, fu in (
         ("Bolt bearing on the plate", tab.tp, plate_fu),
         ("Bolt bearing on the beam web", web_thickness, web_fu),
     ):
-        bearing = bolt_bearing_strength(
-            fu=fu,
-            thickness=thickness,
-            diameter=d,
-            count=n,
-            edge_distance=tab.edge_vertical,
-            hole_diameter=hole,
-            method=method,  # type: ignore[arg-type]
-        )
-        out.checks.append(TabCheck(name, ratio(bearing.available), bearing.equation))
+        worst, equation = 0.0, ""
+        for k, force in enumerate(group.forces):
+            end_bolt = k in (0, n - 1)
+            bearing = bolt_bearing_strength(
+                fu=fu,
+                thickness=thickness,
+                diameter=d,
+                count=1,
+                edge_distance=tab.edge_vertical if end_bolt else tab.spacing - hole / 2.0,
+                hole_diameter=hole,
+                method=method,  # type: ignore[arg-type]
+            )
+            r = force / bearing.available if bearing.available > 0.0 else float("inf")
+            if r >= worst:
+                worst, equation = r, bearing.equation
+        out.checks.append(TabCheck(name, worst, equation))
 
     length = tab.length
     agv = length * tab.tp
@@ -161,6 +174,11 @@ def check_shear_tab(
             tab.tp / (d / 2.0 + inch / 16.0),
             "Manual Part 10, conventional configuration",
         )
+    )
+    out.notes.append(
+        "Not checked: the minimum spacing and edge distances (AISC 360 J3.3, "
+        "J3.4), Leh >= 2 d on the plate and the beam web (Manual Part 10), the "
+        "beam web's shear and block shear at a cope, and the support's own strength."
     )
     if tab.weld_to_bolts > 3.5 * inch:
         out.notes.append(

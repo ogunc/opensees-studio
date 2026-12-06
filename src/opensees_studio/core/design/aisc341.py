@@ -7,9 +7,10 @@ Table D1.1a covers diagonal braces; Table D1.1b covers every other member.
 The limits use the expected yield stress ``Ry Fy`` and, for webs under combined
 axial force and flexure, the axial ratio
 
-    Ca = Pr / (alpha_s Ry Fy Ag)      D1.1b footnote [b]
+    Ca = alpha_s Pr / (Ry Fy Ag)      D1.1b footnote [b]
 
-with ``alpha_s = 1.0`` in LRFD and ``1.5`` in ASD. Case 11 (webs of moment
+with ``alpha_s = 1.0`` in LRFD and ``1.5`` in ASD (it brings an ASD required
+strength up to the LRFD level, as in ``M*pc`` of E3.4a). Case 11 (webs of moment
 frames) and case 13 (webs of braced frames and box sections) are the two that
 depend on ``Ca``; case 13 switches expression at ``Ca = 0.113`` and has a floor.
 
@@ -40,7 +41,8 @@ Method = Literal["LRFD", "ASD"]
 Role = Literal["brace", "beam", "column"]
 
 #: Tables D1.1a and D1.1b: (highly ductile, moderately ductile) coefficients.
-#: The simple cases are ``coefficient * sqrt(E / (Ry Fy))``.
+#: The simple cases are ``coefficient * sqrt(E / (Ry Fy))``, except the round
+#: HSS walls of :data:`_LINEAR`, whose D/t limits are ``coefficient * E / (Ry Fy)``.
 _SIMPLE: dict[int, tuple[float, float]] = {
     1: (0.30, 0.38),
     2: (0.55, 0.64),
@@ -57,6 +59,8 @@ _SIMPLE: dict[int, tuple[float, float]] = {
     17: (1.40, 2.26),
     18: (0.076, 0.15),
 }
+#: Round HSS walls (D/t): the limit is the coefficient times ``E / (Ry Fy)`` itself.
+_LINEAR = frozenset({3, 6, 16, 18})
 #: Cases that only have a moderately ductile limit (H-piles).
 _MODERATE_ONLY: dict[int, float] = {9: 0.45, 10: 1.50}
 #: Case 13 switches branch at this Ca.
@@ -82,14 +86,14 @@ def ca(
     *,
     method: Method = "LRFD",
 ) -> float:
-    """D1.1b [b]: ``Ca = Pr / (alpha_s Ry Fy Ag)``.
+    """D1.1b [b]: ``Ca = alpha_s Pr / (Ry Fy Ag)``.
 
     ``pr`` is the required axial strength (compression positive here, the sign
     of the demand ratio). A negative or zero value gives 0.
     """
     if ry <= 0.0 or fy <= 0.0 or ag <= 0.0:
         raise ValueError("Ry, Fy and Ag must be positive for Ca.")
-    return max(0.0, pr) / (alpha_s(method) * ry * fy * ag)
+    return alpha_s(method) * max(0.0, pr) / (ry * fy * ag)
 
 
 def _root(e: float, ry: float, fy: float) -> float:
@@ -118,7 +122,8 @@ def limit(
     root = _root(e, ry, fy)
     if case in _SIMPLE:
         high, moderate = _SIMPLE[case]
-        return (high if ductility == "high" else moderate) * root
+        scale = root * root if case in _LINEAR else root
+        return (high if ductility == "high" else moderate) * scale
     if case in _MODERATE_ONLY:
         if ductility == "high":
             raise ValueError(f"Case {case} has no highly ductile limit.")

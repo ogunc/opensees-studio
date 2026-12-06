@@ -9,7 +9,7 @@ so :func:`core.design.aisc360.check_member` works on any of them:
   the web and G6 along the flanges (full flange width).
 * :class:`Tee` (WT, MT, ST): E3, E4 flexural-torsional buckling, E7 with the stem
   as an unstiffened element; F9 (yielding, lateral-torsional buckling, flange and
-  stem local buckling); G2.1(b) along the stem with ``kv = 1.2``. The demand's
+  stem local buckling); G3 along the stem (``Cv2`` with ``kv = 1.2``). The demand's
   sign is not known, so the major-axis strength is the smaller of the stem in
   tension and the stem in compression.
 * :class:`EqualLegAngle` (L with equal legs): E3 about the minor principal axis,
@@ -19,7 +19,7 @@ so :func:`core.design.aisc360.check_member` works on any of them:
 * :class:`RectHSS` (rectangular and square HSS): E3, E7 with the walls as
   stiffened elements; F7 (yielding, flange and web local buckling with the
   effective section modulus of F7-3, lateral-torsional buckling); G4.
-* :class:`RoundHSS` (round HSS and pipes): E3, E7 (E7-6); F8; G5 with ``Lv``
+* :class:`RoundHSS` (round HSS and pipes): E3, E7 (E7-7); F8; G5 with ``Lv``
   half the member length.
 
 HSS and pipe walls are checked with the design thickness ``t = 0.93 tnom``
@@ -40,6 +40,7 @@ import math
 from dataclasses import dataclass
 
 from opensees_studio.core.design.aisc360 import (
+    TORSION_NOTE,
     Method,
     Steel,
     Strength,
@@ -63,6 +64,15 @@ ROUND_HSS_FAMILIES = frozenset({"HSS_R", "PIPE"})
 #: Design wall thickness over the nominal one for HSS and pipe (B4.2).
 HSS_DESIGN_THICKNESS = 0.93
 
+#: What the flexure of an equal-leg angle covers, and what it leaves out (F10, H2).
+ANGLE_FLEXURE_NOTE = (
+    "Single angle bent about a geometric axis as F10.2(b)(ii) (no lateral-torsional "
+    "restraint, toe in compression); principal-axis bending and the H2 interaction "
+    "that F10 requires with axial compression or biaxial moments are not checked."
+)
+#: Chapter F has no section for a tee bent about the axis of its stem.
+TEE_MINOR_NOTE = "Tee bent about the axis of its stem: F6 applied to the flange by analogy."
+
 
 def _flexural_buckling(
     e: float, candidates: list[tuple[float, float, str]]
@@ -77,7 +87,7 @@ def _flexural_buckling(
 
 
 def _flexural_torsional(f_axis: float, f_z: float, h: float) -> float:
-    """E4-5 (singly symmetric): ``Fe`` from the buckling stress about the axis of symmetry."""
+    """E4-3 (singly symmetric): ``Fe`` from the buckling stress about the axis of symmetry."""
     total = f_axis + f_z
     return total / (2.0 * h) * (1.0 - math.sqrt(max(0.0, 1.0 - 4.0 * f_axis * f_z * h / total**2)))
 
@@ -97,6 +107,17 @@ def _steps(*items: tuple[str, str, float]) -> tuple[CalcStep, ...]:
     return tuple(
         CalcStep(label, formula, f"{format_number(value)}", value)
         for label, formula, value in items
+    )
+
+
+def _with_note(strength: Strength, note: str) -> Strength:
+    """``strength`` with ``note`` added to its notes, its steps kept."""
+    return Strength(
+        strength.nominal,
+        strength.available,
+        strength.equation,
+        (*strength.notes, note),
+        strength.steps,
     )
 
 
@@ -232,7 +253,7 @@ class Channel:
             fez = (math.pi**2 * e * self.Cw / lcy**2 + steel.G * self.J) / (self.A * ro2)
             ftb = _flexural_torsional(fex, fez, h)
             if ftb < fe:
-                fe, which = ftb, "E4-5 flexural-torsional"
+                fe, which = ftb, "E4-3 flexural-torsional"
         fcr = fy if math.isinf(fe) else _critical_stress(fy, fe)
         root = math.sqrt(e / fy)
         b_e = _effective_width(self.bf, self.flange_ratio, 0.56 * root, 0.22, 1.49, fy, fcr)
@@ -246,9 +267,7 @@ class Channel:
         strength = flexure_major(self, steel, method, unbraced=unbraced, cb=cb)  # type: ignore[arg-type]
         if strength.equation.startswith("F3"):
             note = "F3 flange local buckling applied to a channel flange."
-            return Strength(
-                strength.nominal, strength.available, strength.equation, (*strength.notes, note)
-            )
+            return _with_note(strength, note)
         return strength
 
     def flexure_minor(
@@ -266,10 +285,15 @@ class Channel:
             nominal,
             _available(nominal, "shear", method),
             f"G2-1 (Cv1 = {cv1:.3f})",
-            (),
+            (TORSION_NOTE,),
             (
-                CalcStep("Web area", "Aw = d tw", f"{self.d:g} x {self.tw:g}", self.d * self.tw),
-                CalcStep("Shear coefficient", "Cv1 from G2-2/G2-3", f"{format_number(cv1)}", cv1),
+                CalcStep(
+                    "Web area",
+                    "Aw = d tw",
+                    f"{format_number(self.d)} x {format_number(self.tw)}",
+                    self.d * self.tw,
+                ),
+                CalcStep("Shear coefficient", "Cv1 from G2-3/G2-4", f"{format_number(cv1)}", cv1),
                 CalcStep("G2-1", "Vn = 0.6 Fy Aw Cv1", f"{format_number(nominal)}", nominal),
             ),
         )
@@ -291,7 +315,7 @@ class Channel:
                     2.0 * self.bf * self.tf,
                 ),
                 CalcStep(
-                    "Shear coefficient", "Cv2 from G6-2 to G6-4", f"{format_number(cv2)}", cv2
+                    "Shear coefficient", "Cv2 from G2-9 to G2-11", f"{format_number(cv2)}", cv2
                 ),
                 CalcStep("G6-1", "Vn = 0.6 Fy Aw Cv2", f"{format_number(nominal)}", nominal),
             ),
@@ -363,7 +387,7 @@ class Tee:
             fez = (math.pi**2 * e * self.Cw / lcy**2 + steel.G * self.J) / (self.A * ro2)
             ftb = _flexural_torsional(fey, fez, h)
             if ftb < fe:
-                fe, which = ftb, "E4-5 flexural-torsional"
+                fe, which = ftb, "E4-3 flexural-torsional"
         fcr = fy if math.isinf(fe) else _critical_stress(fy, fe)
         root = math.sqrt(e / fy)
         half = self.bf / 2.0
@@ -409,9 +433,11 @@ class Tee:
         elif lam > lrf:
             tension_side.append((0.7 * e * self.Sxc / lam**2, "F9-15 flange local buckling"))
         # Stem in compression: yielding at My, LTB, stem local buckling.
-        compression_side: list[tuple[float, str]] = [(my, "F9-3 yielding, stem in compression")]
+        compression_side: list[tuple[float, str]] = [(my, "F9-4 yielding, stem in compression")]
         if unbraced > 0:
-            compression_side.append((self._mcr(e, unbraced, -1.0), "F9-7 LTB, stem in compression"))
+            compression_side.append(
+                (self._mcr(e, unbraced, -1.0), "F9-13 LTB, stem in compression")
+            )
         ratio = self.stem_ratio
         if ratio <= 0.84 * root:
             fcr = fy
@@ -452,7 +478,7 @@ class Tee:
             nominal,
             _available(nominal, "flexure", method),
             equation,
-            (),
+            (TEE_MINOR_NOTE,),
             _steps(
                 ("Plastic moment", "Mp = min(Fy Zy, 1.6 Fy Sy)", mp),
                 ("Nominal strength", equation, nominal),
@@ -460,20 +486,18 @@ class Tee:
         )
 
     def shear_major(self, steel: Steel, method: Method, *, length: float) -> Strength:
-        """G2.1(b) along the stem: ``Aw = d tw``, ``kv = 1.2``."""
-        e, fy = steel.E, steel.Fy
-        limit = 1.10 * math.sqrt(1.2 * e / fy)
-        cv1 = 1.0 if self.stem_ratio <= limit else limit / self.stem_ratio
-        nominal = 0.6 * fy * self.d * self.tw * cv1
+        """G3 along the stem: ``Vn = 0.6 Fy d tw Cv2``, ``Cv2`` of G2.2 with ``d/tw`` and ``kv = 1.2``."""
+        cv2 = _cv2(self.stem_ratio, 1.2, steel.E, steel.Fy)
+        nominal = 0.6 * steel.Fy * self.d * self.tw * cv2
         return Strength(
             nominal,
             _available(nominal, "shear", method),
-            f"G2-1 (Cv1 = {cv1:.3f})",
-            (),
+            f"G3-1 (Cv2 = {cv2:.3f})",
+            (TORSION_NOTE,),
             _steps(
                 ("Stem area", "Aw = d tw", self.d * self.tw),
-                ("Shear coefficient", "Cv1 from G2-2/G2-3", cv1),
-                ("G2-1", "Vn = 0.6 Fy Aw Cv1", nominal),
+                ("Shear coefficient", "Cv2 from G2-9 to G2-11", cv2),
+                ("G3-1", "Vn = 0.6 Fy d tw Cv2", nominal),
             ),
         )
 
@@ -488,7 +512,7 @@ class Tee:
             (),
             _steps(
                 ("Flange area", "Aw = bf tf", self.bf * self.tf),
-                ("Shear coefficient", "Cv2 from G6-2 to G6-4", cv2),
+                ("Shear coefficient", "Cv2 from G2-9 to G2-11", cv2),
                 ("G6-1", "Vn = 0.6 Fy Aw Cv2", nominal),
             ),
         )
@@ -563,24 +587,33 @@ class EqualLegAngle:
         k_x: float = 1.0,
         k_y: float = 1.0,
     ) -> Strength:
+        """E3 about ``z`` (E7 with that ``Fcr`` when slender), and E4 when ``b/t > 0.71 sqrt(E/Fy)``.
+
+        E5 leaves out flexural-torsional buckling of a stockier angle, and E7
+        takes ``Fcr`` of a single angle from E3 only, so E4 acts on the gross area.
+        """
         e, fy = steel.E, steel.Fy
         lc = max(k_x * length_x, k_y * length_y)
         fe, which = math.inf, "no buckling length"
         if lc > 0:
             fe, which = math.pi**2 * e / (lc / self.rz) ** 2, "E3-4 about z"
-            xo = math.sqrt(2.0) * (self.x_bar - self.t / 2.0)
-            ro2 = xo**2 + (self.Iw + self.Iz) / self.A
-            h = 1.0 - xo**2 / ro2
-            few = math.pi**2 * e / (lc / self.rw) ** 2
-            fez = (math.pi**2 * e * self.Cw / lc**2 + steel.G * self.J) / (self.A * ro2)
-            ftb = _flexural_torsional(few, fez, h)
-            if ftb < fe:
-                fe, which = ftb, "E4-5 flexural-torsional"
         fcr = fy if math.isinf(fe) else _critical_stress(fy, fe)
         root = math.sqrt(e / fy)
         b_e = _effective_width(self.b, self.leg_ratio, 0.45 * root, 0.22, 1.49, fy, fcr)
         effective = self.A - 2.0 * (self.b - b_e) * self.t
-        return _compression_strength(fy, fe, which, self.A, effective, method)
+        flexural = _compression_strength(fy, fe, which, self.A, effective, method)
+        if lc <= 0 or self.leg_ratio <= 0.71 * root:
+            return flexural
+        xo = math.sqrt(2.0) * (self.x_bar - self.t / 2.0)
+        ro2 = xo**2 + (self.Iw + self.Iz) / self.A
+        h = 1.0 - xo**2 / ro2
+        few = math.pi**2 * e / (lc / self.rw) ** 2
+        fez = (math.pi**2 * e * self.Cw / lc**2 + steel.G * self.J) / (self.A * ro2)
+        ftb = _flexural_torsional(few, fez, h)
+        torsional = _compression_strength(
+            fy, ftb, "E4-3 flexural-torsional", self.A, self.A, method
+        )
+        return torsional if torsional.nominal < flexural.nominal else flexural
 
     def _flexure(
         self, s_geometric: float, steel: Steel, method: Method, unbraced: float, cb: float
@@ -618,7 +651,7 @@ class EqualLegAngle:
             nominal,
             _available(nominal, "flexure", method),
             equation,
-            (),
+            (ANGLE_FLEXURE_NOTE,),
             _steps(
                 ("Yield moment", "My = 0.8 Fy S", my),
                 ("Nominal strength", equation, nominal),
@@ -646,13 +679,13 @@ class EqualLegAngle:
             (),
             _steps(
                 ("Leg area", "Aw = b t", self.b * self.t),
-                ("Shear coefficient", "Cv2 from G3-2", cv2),
+                ("Shear coefficient", "Cv2 from G2-9 to G2-11", cv2),
                 ("G3-1", "Vn = 0.6 Fy Aw Cv2", nominal),
             ),
         )
 
     def shear_major(self, steel: Steel, method: Method, *, length: float) -> Strength:
-        return self._shear(steel, method)
+        return _with_note(self._shear(steel, method), TORSION_NOTE)
 
     def shear_minor(self, steel: Steel, method: Method, *, length: float) -> Strength:
         return self._shear(steel, method)
@@ -720,7 +753,8 @@ class RectHSS:
         lost = (flange_flat - b_eff) * self.t
         arm = (depth - self.t) / 2.0
         shift = lost * arm / (self.A - lost)
-        reduced = inertia - lost * arm**2 - (self.A - lost) * shift**2
+        own = (flange_flat - b_eff) * self.t**3 / 12.0
+        reduced = inertia - own - lost * arm**2 - (self.A - lost) * shift**2
         return reduced / (depth / 2.0 + shift)
 
     def _flexure(
@@ -754,9 +788,11 @@ class RectHSS:
         lam_w = web_flat / self.t
         if 2.42 * root < lam_w <= 5.70 * root:
             mn = mp - (mp - fy * s) * (0.305 * lam_w * math.sqrt(fy / e) - 0.738)
-            candidates.append((min(mn, mp), "F7-5 web local buckling"))
+            candidates.append((min(mn, mp), "F7-6 web local buckling"))
         elif lam_w > 5.70 * root:
-            notes.append(f"Slender HSS web (h/t = {lam_w:.1f}): F7-6 not covered.")
+            notes.append(
+                f"Slender HSS web (h/t = {format_number(lam_w)}): F7-7 and F7-8 not covered."
+            )
         if unbraced > 0 and r_minor > 0:
             root_ja = math.sqrt(self.J * self.A)
             lp = 0.13 * e * r_minor * root_ja / mp
@@ -826,13 +862,13 @@ class RectHSS:
             (),
             _steps(
                 ("Web area", "Aw = 2 h t", 2.0 * web_flat * self.t),
-                ("Shear coefficient", "Cv2 from G4-2", cv2),
+                ("Shear coefficient", "Cv2 from G2-9 to G2-11", cv2),
                 ("G4-1", "Vn = 0.6 Fy Aw Cv2", nominal),
             ),
         )
 
     def shear_major(self, steel: Steel, method: Method, *, length: float) -> Strength:
-        return self._shear(steel, method, self.h_flat)
+        return _with_note(self._shear(steel, method, self.h_flat), TORSION_NOTE)
 
     def shear_minor(self, steel: Steel, method: Method, *, length: float) -> Strength:
         return self._shear(steel, method, self.b_flat)
@@ -884,10 +920,8 @@ class RoundHSS:
             effective = min(self.A, (0.038 * e / (fy * ratio) + 2.0 / 3.0) * self.A)
         strength = _compression_strength(fy, fe, which, self.A, effective, method)
         if ratio > 0.45 * e / fy:
-            note = f"D/t = {ratio:.0f} is above 0.45 E/Fy, outside E7's scope."
-            return Strength(
-                strength.nominal, strength.available, strength.equation, (*strength.notes, note)
-            )
+            note = f"D/t = {format_number(ratio)} is above 0.45 E/Fy, outside E7's scope."
+            return _with_note(strength, note)
         return strength
 
     def _flexure(self, steel: Steel, method: Method) -> Strength:
@@ -904,7 +938,7 @@ class RoundHSS:
             nominal = min(fy * self.Z, 0.33 * e / ratio * self.S)
             equation = "F8-3 local buckling"
         if ratio > 0.45 * e / fy:
-            notes = (f"D/t = {ratio:.0f} is above 0.45 E/Fy, outside F8's scope.",)
+            notes = (f"D/t = {format_number(ratio)} is above 0.45 E/Fy, outside F8's scope.",)
         return Strength(
             nominal,
             _available(nominal, "flexure", method),
@@ -948,7 +982,7 @@ class RoundHSS:
         )
 
     def shear_major(self, steel: Steel, method: Method, *, length: float) -> Strength:
-        return self._shear(steel, method, length)
+        return _with_note(self._shear(steel, method, length), TORSION_NOTE)
 
     def shear_minor(self, steel: Steel, method: Method, *, length: float) -> Strength:
         return self._shear(steel, method, length)

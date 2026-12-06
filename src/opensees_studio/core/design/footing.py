@@ -21,7 +21,8 @@ support puts on the structure); the footing takes them with the opposite sign.
 * Pressure: a plane on the rectangle, compression only. Inside the kern
   ``q = N/A (1 ± 6 ex/L ± 6 ey/B)``; outside it one-way eccentricity has the
   closed form ``q,max = 2N / (3 B (L/2 - e))`` and two-way eccentricity is solved
-  for the contact plane numerically (Newton on a 160 × 160 grid).
+  for the contact plane numerically (Newton on a 160 × 160 grid); the share in
+  contact is the exact area of the rectangle the plane's zero line leaves.
 * Checks: ``q,max ≤ qa`` (gross allowable bearing of the soil report), contact
   area ``≥ 50 %`` of the footing, overturning ``FS = N (L/2) / M`` per
   direction, sliding ``FS = μ N / H``, and no net uplift.
@@ -34,6 +35,8 @@ its own pressure).
 * One-way shear at ``d`` from the face (22.5.5.1 (c), no stirrups):
   ``φ Vc = 0.75 · 0.66 λs λ ρw^(1/3) √f'c b d ≤ 0.75 · 0.42 λ √f'c b d``,
   ``λs = √(2 / (1 + 0.004 d)) ≤ 1``.
+* Shear is measured from the section the moment is taken at (13.2.7.2): the
+  face of the column or pedestal, or halfway to the base plate's edge.
 * Two-way shear at ``d/2`` (22.6.5.2): ``vc`` the least of ``0.33``,
   ``0.17 (1 + 2/β)`` and ``0.083 (2 + αs d / b0)`` times ``λs λ √f'c``;
   ``αs`` 40, 30 or 20 with the sides that fit in the footing. The column's
@@ -195,6 +198,11 @@ class FootingResult:
         return max((c.ratio for c in self.checks if c.name == name), default=0.0)
 
     def _keep(self, check: FootingCheck) -> None:
+        # A demand at its limit within round-off is at the limit: d = 150 mm, a
+        # spacing of 450 mm or q,max = qa typed in cm, in or tonf/m² arrives one ulp
+        # off and would otherwise read 1.0000000000000002, NG in one unit system.
+        if abs(check.ratio - 1.0) <= LIMIT_TOLERANCE:
+            check = replace(check, ratio=1.0)
         for i, old in enumerate(self.checks):
             if old.name == check.name:
                 if check.ratio > old.ratio:
@@ -288,10 +296,27 @@ class Pressure:
         return float(q.sum() * da)
 
     def contact(self) -> float:
-        """Share of the footing with pressure on it."""
+        """Share of the footing with pressure on it: the rectangle cut by ``q = 0``, exactly.
+
+        The pressure grid would count whole cells, so a contact of 49.7 % read as
+        50 %; the polygon the line ``a + b x + c y = 0`` leaves has an exact area.
+        """
         hx, hy = self.length_x / 2.0, self.width_y / 2.0
-        _x, _y, q, _da = self.region(-hx, hx, -hy, hy)
-        return float((q > 0.0).mean())
+        corners = [(-hx, -hy), (hx, -hy), (hx, hy), (-hx, hy)]
+        values = [self.a + self.b * x + self.c * y for x, y in corners]
+        polygon: list[tuple[float, float]] = []
+        for i, (p, vp) in enumerate(zip(corners, values, strict=True)):
+            q, vq = corners[(i + 1) % 4], values[(i + 1) % 4]
+            if vp >= 0.0:
+                polygon.append(p)
+            if (vp >= 0.0) != (vq >= 0.0):
+                t = vp / (vp - vq)
+                polygon.append((p[0] + t * (q[0] - p[0]), p[1] + t * (q[1] - p[1])))
+        twice = sum(
+            x0 * y1 - x1 * y0
+            for (x0, y0), (x1, y1) in zip(polygon, polygon[1:] + polygon[:1], strict=True)
+        )
+        return min(max(abs(twice) / 2.0 / (self.length_x * self.width_y), 0.0), 1.0)
 
 
 def soil_pressure(length: float, width: float, n: float, ex: float, ey: float) -> Pressure | None:
@@ -436,6 +461,21 @@ def development_length(db: float, fc: float, fy: float, lam: float = 1.0) -> flo
     return max(fy * psi_g / (k * lam * _sqrt_fc(fc)) * db, 300.0)
 
 
+def perimeter_sides(ox: float, oy: float, b1: float, b2: float, hx: float, hy: float) -> list[bool]:
+    """Which sides of the ``b1`` × ``b2`` punching perimeter at ``(ox, oy)`` lie inside the footing.
+
+    ``[-x, +x, -y, +y]``; a side on the edge within round-off is on the edge (not
+    inside), so αs (22.6.5.3) does not change with the unit system.
+    """
+    tol = LIMIT_TOLERANCE * max(hx, hy)
+    return [
+        ox - b1 / 2.0 > -hx + tol,
+        ox + b1 / 2.0 < hx - tol,
+        oy - b2 / 2.0 > -hy + tol,
+        oy + b2 / 2.0 < hy - tol,
+    ]
+
+
 # ───────────────────────────── the check ─────────────────────────────
 def check_footing(
     footing: Footing,
@@ -538,7 +578,7 @@ def soil_checks(f: Any, out: FootingResult, act: BaseActions, label: str) -> Non
                 f"Overturning about {'Y' if axis == 'X' else 'X'}",
                 f.fs_overturning / fs if fs > 0 else math.inf,
                 "N (B/2) / M ≥ FS",
-                f"FS = {format_number(fs)} (required {f.fs_overturning:g})",
+                f"FS = {format_number(fs)} (required {format_number(f.fs_overturning)})",
                 load.label,
             )
         )
@@ -547,7 +587,7 @@ def soil_checks(f: Any, out: FootingResult, act: BaseActions, label: str) -> Non
     out._keep(
         FootingCheck(
             "Sliding", f.fs_sliding / fs_slide if fs_slide > 0 else math.inf, "μ N / H ≥ FS",
-            f"FS = {format_number(fs_slide)} (required {f.fs_sliding:g})", load.label,
+            f"FS = {format_number(fs_slide)} (required {format_number(f.fs_sliding)})", load.label,
         )
     )  # fmt: skip
     pressure = soil_pressure(f.length_x, f.width_y, act.n, act.ex, act.ey)
@@ -576,7 +616,7 @@ def soil_checks(f: Any, out: FootingResult, act: BaseActions, label: str) -> Non
         FootingCheck(
             "Soil contact", MIN_CONTACT / contact if contact > 0 else math.inf,
             f"≥ {MIN_CONTACT:.0%} of the footing in contact",
-            f"{contact:.0%} in contact", load.label,
+            f"{format_number(contact * 100.0)} % in contact", load.label,
         )
     )  # fmt: skip
 
@@ -606,16 +646,17 @@ def _strength_checks(f: Footing, out: FootingResult, load: FootingLoad) -> None:
     # One-way shear and flexure, each direction and side.
     for direction in ("x", "y"):
         if direction == "x":
-            d, width, c, flex, o, half = f.d_x, f.width_y, f.cx, f.flex_cx or f.cx, ox, hx
+            d, width, flex, o, half = f.d_x, f.width_y, f.flex_cx or f.cx, ox, hx
         else:
-            d, width, c, flex, o, half = f.d_y, f.length_x, f.cy, f.flex_cy or f.cy, oy, hy
+            d, width, flex, o, half = f.d_y, f.length_x, f.flex_cy or f.cy, oy, hy
         As = f.steel_area(direction)
         lam_s = size_effect(d)
         rho = As / (width * d)
         vc = min(0.66 * lam_s * f.lam * rho ** (1.0 / 3.0), 0.42 * f.lam) * sqrt_fc * width * d
         worst_v, worst_m = 0.0, 0.0
         for sign in (1.0, -1.0):
-            section_v = o + sign * (c / 2.0 + d)
+            # 13.2.7.2: shear is measured from the section of 13.2.7.1.
+            section_v = o + sign * (flex / 2.0 + d)
             section_m = o + sign * flex / 2.0
             for section, kind in ((section_v, "v"), (section_m, "m")):
                 lo, hi = (section, half) if sign > 0 else (-half, section)
@@ -666,14 +707,17 @@ def _strength_checks(f: Footing, out: FootingResult, load: FootingLoad) -> None:
 
     # Two-way shear around the footprint.
     d = (f.d_x + f.d_y) / 2.0
-    b1, b2 = f.cx + d, f.cy + d
+    # 13.2.7.2: the d/2 perimeter is measured from the section of 13.2.7.1 (halfway
+    # to the base plate's edge under a steel column), not from the plate's edge.
+    load_x, load_y = f.flex_cx or f.cx, f.flex_cy or f.cy
+    b1, b2 = load_x + d, load_y + d
     x0, x1 = max(ox - b1 / 2.0, -hx), min(ox + b1 / 2.0, hx)
     y0, y1 = max(oy - b2 / 2.0, -hy), min(oy + b2 / 2.0, hy)
-    sides = [ox - b1 / 2.0 > -hx, ox + b1 / 2.0 < hx, oy - b2 / 2.0 > -hy, oy + b2 / 2.0 < hy]
+    sides = perimeter_sides(ox, oy, b1, b2, hx, hy)
     b0 = (sides[0] + sides[1]) * (y1 - y0) + (sides[2] + sides[3]) * (x1 - x0)
     if sum(sides) >= 2 and b0 > 0.0:
         alpha_s = {4: 40.0, 3: 30.0, 2: 20.0}[sum(sides)]
-        beta = max(f.cx, f.cy) / min(f.cx, f.cy)
+        beta = max(load_x, load_y) / min(load_x, load_y)
         lam_s = size_effect(d)
         vc = min(0.33, 0.17 * (1.0 + 2.0 / beta), 0.083 * (2.0 + alpha_s * d / b0))
         vc *= lam_s * f.lam * sqrt_fc
@@ -693,7 +737,7 @@ def _strength_checks(f: Footing, out: FootingResult, load: FootingLoad) -> None:
         out._keep(
             FootingCheck(
                 "Two-way shear (punching)", vu / (PHI_SHEAR * vc), "ACI 318-19 22.6.5.2, 8.4.4.2",
-                f"vu = {format_number(vu)} MPa, φvc = {format_number(PHI_SHEAR * vc)} MPa (b0 = {b0:.0f} mm, αs = {alpha_s:g})",
+                f"vu = {format_number(vu)} MPa, φvc = {format_number(PHI_SHEAR * vc)} MPa (b0 = {b0:.0f} mm, αs = {format_number(alpha_s)})",
                 load.label,
             )
         )  # fmt: skip

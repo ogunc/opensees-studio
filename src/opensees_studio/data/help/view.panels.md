@@ -9,7 +9,8 @@ order: 1870
 The window remembers its layout: its size and position, where each panel is
 docked (Model Explorer, Properties, Console, Results, Reactions), which ones are
 floating or closed, and where the toolbars are. Close the application and the
-next launch opens the same way.
+next launch opens the same way. A layout with every panel closed is not kept:
+the next launch opens with the panels where the first launch put them.
 
 # View → Panels
 One entry per panel, checked while it is shown. Uncheck to close a panel,

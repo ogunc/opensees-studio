@@ -13,10 +13,10 @@ OpenSeesPy (``tests/data/namadchi/rc_frame_3d.reference.json``):
   10 000 steps, every member's end forces every 50th step;
 - time histories in X and Y: the top joints' displacement and acceleration every
   10th step, the member end forces every 100th, and their peaks over all
-  17 537 steps.
-
-The notebook's time-history reactions are kept in the reference, but a time
-history records no reactions in the application yet (a roadmap item).
+  17 537 steps, and the base reactions every 10th step. The application stores
+  a time history's reaction as OpenSees' ``reactionIncInertia`` (with the members'
+  Rayleigh damping), and the reference records the same next to the notebook's
+  static ``reaction``.
 """
 
 from __future__ import annotations
@@ -118,6 +118,13 @@ def test_time_history(solved: dict[int, object], ref: dict, direction: str, dof:
     forces = np.hstack([history.element_force_history(e) for e in MEMBERS])  # type: ignore[attr-defined]
     force_rows = slice(10 * every - 1, None, 10 * every)
     assert relative_difference(forces[force_rows], np.array(expected["forces"])[:, 1:]) < EXACT
+    reactions = np.hstack([history.node_reaction_history(n) for n in BASE])  # type: ignore[attr-defined]
+    with_inertia = np.array(expected["reactions_inertia"])
+    assert relative_difference(history.time()[rows], with_inertia[:, 0]) < 1e-15  # type: ignore[attr-defined]
+    assert relative_difference(reactions[rows], with_inertia[:, 1:]) < EXACT
+    # The static reaction leaves the damping out: it is not what is stored.
+    static = np.array(expected["reactions"])[:, 1:]
+    assert relative_difference(reactions[rows], static) > 1e-6
     peaks = expected["peaks"]
     assert relative_difference(np.abs(disp).max(axis=0), peaks["disp"]) < EXACT
     assert relative_difference(np.abs(accel).max(axis=0), peaks["accel"]) < EXACT

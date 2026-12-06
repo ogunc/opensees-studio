@@ -13,7 +13,9 @@ truss's axial force): displacements, reactions and element end forces of a
 static, staged or influence line step; displacements, reactions, base shear
 and local forces of a pushover step; displacements, velocities, accelerations
 and local forces of a transient step (every ``stride``-th committed step of a
-long history, and the last); eigenvalues and eigenvectors of an eigen call.
+long history, and the last); eigenvalues and eigenvectors of an eigen call. A
+static script's ``heated_end_forces`` (the end forces of the members under a
+temperature load, as the script reports them) is kept per step as well.
 """
 
 from __future__ import annotations
@@ -122,7 +124,12 @@ def main(script: str, project_path: str, case_id: int, out: str) -> None:
         return values
 
     ops.analyze, ops.reactions, ops.eigen = analyze, reactions, eigen
-    runpy.run_path(script, run_name="__main__")
+    namespace = runpy.run_path(script, run_name="__main__")
+    # A heated member's end forces as the script reports them, one row per step.
+    heated: dict[int, list[list[float]]] = {}
+    for step in namespace.get("heated_end_forces", []):
+        for e, values in step.items():
+            heated.setdefault(int(e), []).append([float(v) for v in values])
 
     n = len(kept["step"])
     arrays = {
@@ -138,6 +145,8 @@ def main(script: str, project_path: str, case_id: int, out: str) -> None:
         arrays[f"force_{e}"] = np.array(
             [r + [np.nan] * (width - len(r)) for r in rows], dtype=float
         ).reshape(n, width)
+    for e, rows in heated.items():
+        arrays[f"heated_{e}"] = np.asarray(rows, dtype=float)
     np.savez(out, **arrays)
 
 

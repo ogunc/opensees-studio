@@ -61,11 +61,21 @@ class MembersController(QObject):
                 self._window, "Assign Section", "Select one or more frame elements first."
             )
             return
-        dlg = AssignSectionDialog(self._vm.project.sections, len(sel_elements), self._window)
+        current = {
+            int(value)
+            for e in self._vm.project.elements
+            if e.id in sel_elements and (value := getattr(e, "section_id", None)) is not None
+        }
+        dlg = AssignSectionDialog(
+            self._vm.project.sections, len(sel_elements), self._window, current=current
+        )
         if dlg.exec() != QDialog.DialogCode.Accepted:
             return
+        section_id = dlg.section_id()
+        if section_id is None:  # each member keeps its own
+            return
         try:
-            self._vm.apply_command(AssignSectionCommand(self._vm, sel_elements, dlg.section_id()))
+            self._vm.apply_command(AssignSectionCommand(self._vm, sel_elements, section_id))
         except Exception as exc:
             QMessageBox.critical(self._window, "Assign Section failed", str(exc))
 
@@ -80,11 +90,21 @@ class MembersController(QObject):
                 "Select one or more truss/zero-length elements first.",
             )
             return
-        dlg = AssignMaterialDialog(self._vm.project.materials, len(sel_elements), self._window)
+        current = {
+            int(value)
+            for e in self._vm.project.elements
+            if e.id in sel_elements and (value := getattr(e, "material_id", None)) is not None
+        }
+        dlg = AssignMaterialDialog(
+            self._vm.project.materials, len(sel_elements), self._window, current=current
+        )
         if dlg.exec() != QDialog.DialogCode.Accepted:
             return
+        material_id = dlg.material_id()
+        if material_id is None:  # each element keeps its own
+            return
         try:
-            self._vm.apply_command(AssignMaterialCommand(self._vm, sel_elements, dlg.material_id()))
+            self._vm.apply_command(AssignMaterialCommand(self._vm, sel_elements, material_id))
         except Exception as exc:
             QMessageBox.critical(self._window, "Assign Material failed", str(exc))
 

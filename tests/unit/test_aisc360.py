@@ -405,3 +405,11 @@ def test_check_member_keeps_a_structured_calculation_record() -> None:
     assert "Lp" in flexure_labels and "Lr" in flexure_labels
     shear = next(c for c in check.checks if c.name == "Major shear")
     assert "Web area" in [step.label for step in shear.steps]
+
+
+def test_every_shape_family_says_torsion_is_not_checked() -> None:
+    """A line model's demand has no torque: the shear of every family says H3 is left out."""
+    from opensees_studio.core.design.aisc360 import TORSION_NOTE
+
+    strength = _shape("W18X50").shear_major(A992, "LRFD", length=144.0)
+    assert TORSION_NOTE in strength.notes

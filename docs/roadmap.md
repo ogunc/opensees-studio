@@ -776,7 +776,7 @@ Status legend: ✅ done · 🟡 partial · ⬜ planned · ✂️ deferred / out-
 - ✅ Force diagram colour bar (slice 13, 64b912e8): its range came from the polygons' averages, so a member in double curvature read +-7.59 beside labels of 251; it now reaches the largest end or station value.
 - ✅ Tcl import of `patch circ` keeps its start and end angles (slice 13, 4170fb13).
 - ✅ A time history records its supports' reactions (slice 21, a549a2bf): every joint that can carry one, with its hidden nodes, as OpenSees' `reactionIncInertia` (static reaction plus member damping and inertia at the support), in `nodes/<id>/reaction`; the Reactions panel shows the last step. They balance the loads, the inertia and the mass-proportional damping at every step of every example (`tests/integration/test_equilibrium.py`).
-- ⬜ Compare the double layer dome's and the RC frame's stored reactions with their scripts' reference reactions (slice 13 kept them); the references were recorded as OpenSees' static `reaction`, so the comparison needs the damping and inertia part taken out or the reference recorded with inertia.
+- ✅ Compare the double layer dome's and the RC frame's stored reactions with their scripts' reference reactions (slice 13 kept them): the references now also record OpenSees' `reactionIncInertia`, what the application stores, and match to 1e-12 (slice 25, d9d0c76d).
 - ✅ A force diagram is coloured by the value at each vertex (slice 21, 813d6c41): a member in double curvature shows both signs.
 - ✅ The SAP2000 export names what it does not carry (slice 21, 23860b8b): a truss is not written at all and the summary names it ("N Truss element"), a frame's consistent mass is named ("consistent mass flag"); `tests/integration/test_round_trips.py` fails on any difference after an export and an import that neither summary names.
 - ⬜ The SAP2000 export writes only elastic frames and elastic shells: trusses (frames with both ends released), floor loads (area loads to frames) and the mass source have counterparts in S2K and are named but not written (slice 21, round trips; a feature).
@@ -886,6 +886,22 @@ by being in `examples/`:
   (`tests/integration/test_invalid_models.py`, `tests/gui/test_invalid_model_run.py`,
   slice 24).
 
+- Design checks: every check of the Design and Masonry menus against independent
+  calculations written out from the clauses (and AISC Design Example F.3A), every
+  limit state it implements governing once, each regime boundary on both sides,
+  in US, SI and metric technical units (`tests/unit/test_audit_aisc360_ishapes.py`,
+  `test_audit_aisc360_shapes.py`, `test_audit_aisi_s100.py`,
+  `test_audit_aci318_concrete.py`, `test_audit_footings.py`, `test_audit_masonry.py`,
+  `test_audit_connections.py`, `tests/integration/test_audit_steel_service.py`,
+  slice 25).
+- Report numbers: every number of the report page (English and Spanish), the Word
+  report, the calculation memory in its four formats and the CSV table exports of a
+  steel frame with design checks, an RC frame with pushover and time history and a
+  building with footings is traced to the stored result or model value it shows
+  (value, unit, sign, case, member), or allowed with a reason; envelopes, peaks and
+  governing values against a brute-force scan (`tests/integration/test_report_numbers.py`,
+  slice 25).
+
 Slice 22 closed: the member built on moved joints in a staged case (fc621dcc, with
 the staged run in its own module, 6ef1dc62), the runner's fallbacks, now shown to act and
 reported (b8c93ab3), the performance monitor's three decimals (387ef943),
@@ -918,23 +934,127 @@ ac3c448a, b8298fc2, 0c0970dd), and the run's errors now name their case
   structure in each system from its SI definition instead of converting it
   through the application. Converting a model is a new feature (every field's
   dimension, the catalog sections, the records), not a defect.
-- ⬜ The exported script of a model only its solution shows to be singular (a
-  mechanism's static case) runs the commands as they are: OpenSees returns the
-  unbounded displacements the application refuses, without a word. The script
-  would need the application's check written into it.
-- ⬜ The exported script of a case with a temperature load says, in a comment,
-  that the application adds the heated members' fixed-end forces to OpenSees'
-  end forces; the script itself does not add them.
-- ⬜ macOS: showing a new window after a layout with every panel hidden had been
-  saved crashed the GUI suite (segmentation fault in `MainWindow.show()`,
-  `test_ribbon_layout.py::test_a_corrupt_state_leaves_the_window_as_built`,
-  three runs in a row) while the menu audit left such a layout behind. The audit
-  now gives the session its settings back, so the suite no longer meets it; it
-  was not reproduced on Linux or Windows. A Mac session should hide every panel,
-  quit, start again and open a damaged layout, to see whether a user can meet it.
-- ⬜ The menu command audit's solved model has no pushover, influence line or
-  shell results, so Display → Show Pushover Curve, Influence Line and Show
-  Shell Contours are not driven (listed in its `NEVER_ENABLED`).
+- ✅ The exported script of a model only its solution shows to be singular (a
+  mechanism's static case) stops after each step on an unbounded solution with the
+  run's own message (`run_checks.UNBOUNDED_MESSAGE`), written into it as source
+  (slice 25, 46fccd77); the invalid model audit runs those scripts.
+- ✅ The exported script of a case with a temperature load adds the heated members'
+  fixed-end forces to OpenSees' end forces after each step and reports them in
+  `heated_end_forces` (slice 25, b563b675); the exported-script audit compares them
+  with the stored end forces on `frame_2d`, since no example heats a member.
+- ✅ A layout with every panel hidden (slice 24's macOS crash in `MainWindow.show()`).
+  Reproduced on Linux under xvfb: hiding every panel, closing the window and
+  building a new one from the saved layout does not crash there, but opens the
+  window with no panel at all. `window_layout.restore` now takes such a layout as it
+  takes an unreadable one and keeps the layout as built, so no platform shows a
+  window without a panel (slice 25, e5f176f3, `test_ribbon_layout.py`).
+- ✅ The menu command audit drives Show Pushover Curve, Influence Line and Show Shell
+  Contours: a fourth configuration, `portal_pushover` with a shell infill, an
+  influence line case and a static case, solved (slice 25, 89ad5c34). It found
+  Assign → Section and Material opening on the library's first entry instead of the
+  selection's own (1a427c13).
+- ✅ The dome's and the RC frame's time-history reactions are compared with their
+  references (slice 25, d9d0c76d): the reference scripts also record
+  `reactionIncInertia`, what the application stores (every other reference value
+  came back identical), and the stored reactions match to 1e-12.
+
+Slice 25 closed: what the design check audit found, against the clauses: the AISC 360
+I-shapes (144df31b, a7d78723, d8a7e72e, f8b20928, 69b8152e), the other shape
+families (3a591e85 to a36f539b), AISI S100 (0653df0e, 1e7f0453, ed0d3c2c), AISC 341
+and the steel check pipeline (dfaca829, 3198122c, 4f7fcf7e, 40d51747), ACI 318
+concrete (4337f604 to 4b9f52a5), footings (3ee0c647, aedc400e, 9b99aca1, 76a1e0b7),
+connections (964ec402 to 6a38de13, and 5097a827), the masonry memory (0ab5b8c5,
+26f0ff01); what the report numbers audit found (d545a58b to 5a104543, and
+033f35cf); and the five boxes above.
+
+### Limit states the design checks do not cover (slice 25 inventory)
+
+Each check names in its notes what it leaves out where the user would otherwise
+read a pass; the list is the audit's, by clause.
+
+- **Steel frame check, AISC 360-16, I-shapes** (D2, E3, E4, E7, F2 to F6, G2.1,
+  G6, H1-1, F1-1, C2.1b B1): G2.2 tension field action and G2.3 stiffeners
+  (conservative), F13.1 holes in the tension flange, F13.2 proportions (a note with
+  stiffeners only), H1.3 (conservative), H3 torsion (noted), H4, J10 concentrated
+  forces, block shear, Cm of A-8-4 (Cm = 1, conservative). Assumptions: `h = d - 2 tf`;
+  the torsional length Lcz is Ly whatever Ky (no Kz input); K1 of B1 is the K given.
+- **Channels, tees, angles, HSS** (E3, E4, E7, F2, F6 to F10, G2 to G6): H3 for
+  all (noted); single angles: F10-4 principal-axis bending, H2, F10-5b, E5
+  (noted), unequal legs (refused); tees: minor axis by F6 analogy (noted), Cw kept
+  in Fez; HSS: F7-7/F7-8 slender webs (noted, none in the catalog).
+- **Cold-formed, AISI S100-16 DSM** (D2, D3, E2 to E4, F2 to F4, G2.1, H1, H2,
+  I6.2.1, B4.1): G5 and H3 web crippling and H4 torsional loading (noted), F2.4.2
+  and F3.2.3 inelastic reserve (conservative, noted), J6, shear lag of D3 (given by
+  the user), kφ of sheeting (conservative), I6.2.2, I6.2.3, the lateral-torsional
+  buckling of a zee about its weaker geometric axis; a plain channel's flange shear
+  takes the web's kv (noted).
+- **AISC 341-22 D1.1** (Tables D1.1a and b, Ca): the brace coefficients of cases 2
+  and 3 and case 15 could not be checked against the 341-22 text (box below).
+- **Storey drift** (ASCE 7 12.8.6): torsional amplification Ax (12.8.4.3) and the
+  drift at the plan's corners (12.12.1.1).
+- **Concrete Frame Check, ACI 318-19** (22.2, 22.4, Table 21.2.2, Table 22.5.5.1,
+  22.5.1.2, 22.5.3, 9.6.3.4, 22.7.4.1, 9.6.1.2, 9.3.3.1, 10.6.1.1): slenderness 6.6.4
+  (noted), torsion design 22.7.5 to 22.7.7 (flagged above the threshold), stirrup
+  spacing 9.7.6.2.2 and 10.7.6.5.2, where Av,min is required (9.6.3.1), column ties
+  and spirals (10.6.2, 25.7), the fy limits of 20.2.2.4 for longitudinal bars,
+  crack control, development, splices and seismic detailing (in the help). The SI
+  coefficients of 318M are used in every unit system.
+- **Footings, ACI 318-19 and the soil**: moment transfer on an edge or corner
+  perimeter (noted), top steel under net uplift ("requires verification"), the
+  pedestal's own bearing, hooks and ψt/ψe of development, shear reinforcement;
+  combined footings: overlapping perimeters, strap footings, net uplift. The
+  SI-edition limits are used in every unit system (box below).
+- **Base plates, DG1 and ACI 318-19 Chapter 17**: pullout, side-face blowout,
+  ψec,N, anchor reinforcement, breakout in shear and pryout, the 0.80 grout factor,
+  17.9 distances (noted), biaxial moment (reported), the weld and the grout.
+- **Chapter J calculators**: J2.4 directional increase (conservative), J2.2b weld
+  sizes, J3.7 combined bolt tension and shear, J4.1, J4.4, J4.5; bolt groups by the
+  elastic method only (no instantaneous centre).
+- **Shear tabs** (Manual Part 10): J3.3/J3.4 distances, the beam web at a cope, the
+  support, the extended configuration (noted).
+- **Gussets, SCBF joints, brace connections** (AISC 341-22): J4.4 for short gussets
+  (conservative), Whitmore rupture, gusset block shear, the brace's bolts and welds,
+  the uniform force method; SCBF joints and brace connections report demands, the
+  gusset-to-flange weld is the one capacity checked.
+- **RBS, AISC 358-22**: web plate bearing, block shear and slip (noted), lateral
+  bracing at the RBS (noted); the column-beam ratio and panel zone live in the SMF
+  table.
+- **Masonry Simplified Check, NTC-M 2023**: the method's own scope (no torsion,
+  overturning or flexible diaphragm); conditions a, g and h of 12.3.2.4.2 are listed
+  to confirm.
+
+### Boxes from slice 25
+
+- ⬜ The fibres of a Concrete Section Wizard section stop at their centroids: depths
+  are measured from the outermost fibres and the stress block counts whole fibres, so
+  a 300 × 500 section reads h 30 mm and d 15 mm short; φMn is up to 1.2 % and Vc
+  about 2.7 % too high. A finer mesh fixes it at about seven times the check's time,
+  unless the section's depths and areas are kept per section: a design decision.
+- ⬜ The inch-pound edition of ACI 318 for US projects: the footing and concrete
+  checks use the SI edition's limits in every unit system (Grade 60 bars are
+  413.7 MPa, below 420, so they get ρmin 0.0020 instead of 0.0018; Grade 80 gets
+  ψg 1.3; spacing 450 mm against 18 in). Using the project's edition makes the
+  ratios depend on the unit system, which the unit system audit forbids: the owner
+  decides.
+- ⬜ AISC 341-22 Table D1.1a cases 2 and 3 (walls of HSS braces, 0.55/0.64 √(E/RyFy)
+  and 0.038/0.044 E/RyFy) and case 15 (0.064, 1.67): the coefficients of the 2016
+  edition are 0.65/0.76 and 0.053/0.062; the 2022 text was not at hand to confirm.
+- ⬜ Steel frame check: Kz for the torsional buckling length (Lcz = Ly today,
+  conservative for K < 1, short for a cantilever), and Cb with a user Lb override
+  (taken from the automatic segment).
+- ⬜ Single-angle members: principal-axis bending (F10-4) and H2, E5, unequal legs;
+  HSS torsion (H3.1); AISI S100 H4. New features (the checks say they leave them out).
+- ⬜ Base plate and connection limit states: breakout in shear and pryout (17.7.2,
+  17.7.3), the grout pad factor (a grout flag), the instantaneous centre method,
+  J3.7, gusset block shear and Whitmore rupture. New features.
+- ⬜ Storey drift: torsional amplification Ax and the drift at the plan's corners.
+- ⬜ The report shows no time-history peaks and no run warnings, the calculation
+  memory's limit-state table has no unit column, and its footing chapter has no
+  Spanish text. Features and translation, not wrong numbers.
+- ⬜ Masonry Simplified Check: the eccentricity of 12.3.2.4.2 b is measured from the
+  plan's centre (the code may mean the centre of shear); a parapet on the roof
+  becomes a storey of its own (the check then fails, with wrong numbers); the 450 mm
+  joint bar spacing of 6.5.3.2.1 was not confirmed against the 2023 text.
 
 Defect boxes still open, each with why:
 
@@ -943,17 +1063,21 @@ Defect boxes still open, each with why:
   after OpenSees has committed, which OpenSeesPy does not give;
 - the Material Tester's `0xC000041D`: a Windows status, not reproduced on Linux
   (see its box for what a Windows session must run);
-- the dome's and RC frame's reference reactions: not in slice 23's or slice 24's
-  list;
 - converting a model to another unit system: a new feature (box above);
-- the exported script of a mechanism's static case: the check would have to be
-  written into the script (box above);
-- the end forces of a heated member in its exported script: only a comment says
-  what the application adds (box above);
-- the three Display commands the menu audit does not drive: the audit needs a
-  second solved model with those results (box above).
-- the macOS crash on showing a window after a layout with every panel hidden:
-  seen only in CI's macOS GUI job, it needs a Mac to reproduce (box above).
+- the fibre depth of wizard sections in the concrete check: a design decision on
+  speed against precision (box above);
+- the inch-pound edition of ACI 318 for US projects: the owner's decision, since the
+  unit system audit asks for the same ratios in every system (box above);
+- AISC 341-22 D1.1 cases 2, 3 and 15: the 2022 text is needed to confirm them (box
+  above);
+- Kz and Cb with an Lb override in the steel check: inputs the check does not have
+  (box above);
+- the masonry eccentricity reference, the parapet storey and the joint bar spacing:
+  the code text is needed (box above);
+- the limit states listed in the slice 25 inventory as not covered (single angles
+  on principal axes, H4, anchor breakout in shear and pryout, drift Ax, time-history
+  peaks in the report, and the rest): new features, each said in the check's notes
+  where it would otherwise read as a pass.
 
 ## Maintenance / debt
 - ⬜ Canonical float serialization in `.osmodel` (platform last-digit noise

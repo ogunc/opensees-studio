@@ -27,6 +27,7 @@ from opensees_studio.core import (
     ForceBeamColumn,
     Project,
 )
+from opensees_studio.core.labels import label_of
 from opensees_studio.core.mass_source import effective_nodal_masses
 from opensees_studio.core.number_format import DECIMALS, format_number
 from opensees_studio.core.plane import dof_indices
@@ -388,8 +389,9 @@ def combination_tables(
 def pushover_tables(r: PushoverResults, project: Project | None = None) -> list[ResultTable]:
     ndf = next(iter(r.node_disp.values())).shape[-1] if r.node_disp else None
     layout = Layout.of(project, ndf)
+    node = label_of(project, "node", r.control_node) if project else f"node {r.control_node}"
     curve = ResultTable(
-        f"Pushover curve (node {r.control_node})",
+        f"Pushover curve ({node})",
         [
             "Step",
             f"Control {layout.disp_column(r.control_dof)}",

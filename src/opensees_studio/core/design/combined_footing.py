@@ -57,6 +57,7 @@ from opensees_studio.core.design.footing import (
     _sqrt_fc,
     development_length,
     flexural_strength,
+    perimeter_sides,
     required_steel,
     section_checks,
     size_effect,
@@ -323,14 +324,14 @@ def _longitudinal(
         return any(p - w / 2.0 + 1e-6 < s < p + w / 2.0 - 1e-6 for p, _c, w in spans)
 
     candidates = list(np.linspace(-half_l, half_l, 241)[1:-1])
-    for p, c, w in spans:
-        candidates += [p - w / 2.0, p + w / 2.0, p - c / 2.0 - d_bot, p + c / 2.0 + d_bot]
+    for p, _c, w in spans:
+        candidates += [p - w / 2.0, p + w / 2.0, p - w / 2.0 - d_bot, p + w / 2.0 + d_bot]
     flexure = np.array([s for s in candidates if -half_l < s < half_l and not inside(s)])
     shear_at = np.array(
         [
             s
-            for p, c, _w in spans
-            for s in (p - c / 2.0 - d_bot, p + c / 2.0 + d_bot)
+            for p, _c, w in spans  # 13.2.7.2: from the section of 13.2.7.1
+            for s in (p - w / 2.0 - d_bot, p + w / 2.0 + d_bot)
             if -half_l < s < half_l and not inside(s)
         ]
     )
@@ -442,16 +443,18 @@ def _punching(
     hx, hy = f.length_x / 2.0, f.width_y / 2.0
     ox, oy = column.x, column.y
     d = (f.d_x + f.d_y) / 2.0
-    b1, b2 = column.cx + d, column.cy + d
+    # 13.2.7.2: the perimeter is measured from the section of 13.2.7.1.
+    load_x, load_y = column.flex_cx or column.cx, column.flex_cy or column.cy
+    b1, b2 = load_x + d, load_y + d
     x0, x1 = max(ox - b1 / 2.0, -hx), min(ox + b1 / 2.0, hx)
     y0, y1 = max(oy - b2 / 2.0, -hy), min(oy + b2 / 2.0, hy)
-    sides = [ox - b1 / 2.0 > -hx, ox + b1 / 2.0 < hx, oy - b2 / 2.0 > -hy, oy + b2 / 2.0 < hy]
+    sides = perimeter_sides(ox, oy, b1, b2, hx, hy)
     b0 = (sides[0] + sides[1]) * (y1 - y0) + (sides[2] + sides[3]) * (x1 - x0)
     if sum(sides) < 2 or b0 <= 0.0:
         out._note(f"{column.label}: the punching perimeter does not fit; one-way shear governs.")
         return
     alpha_s = {4: 40.0, 3: 30.0, 2: 20.0}[sum(sides)]
-    beta = max(column.cx, column.cy) / min(column.cx, column.cy)
+    beta = max(load_x, load_y) / min(load_x, load_y)
     vc = min(0.33, 0.17 * (1.0 + 2.0 / beta), 0.083 * (2.0 + alpha_s * d / b0))
     vc *= size_effect(d) * f.lam * _sqrt_fc(f.fc)
     vu = (pu - pressure.force(x0, x1, y0, y1)) / (b0 * d)
@@ -464,7 +467,7 @@ def _punching(
         FootingCheck(
             "Two-way shear (punching)", vu / (PHI_SHEAR * vc), "ACI 318-19 22.6.5.2, 8.4.4.2",
             f"{column.label}: vu = {format_number(vu)} MPa, φvc = {format_number(PHI_SHEAR * vc)} MPa "
-            f"(b0 = {b0:.0f} mm, αs = {alpha_s:g})",
+            f"(b0 = {b0:.0f} mm, αs = {format_number(alpha_s)})",
             label,
         )
     )  # fmt: skip

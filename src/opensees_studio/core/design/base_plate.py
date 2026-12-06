@@ -16,7 +16,9 @@ plate centre, ``n`` of them on the tension side.
   ``0.8 D`` both ways for a round one) and, concentric, ``λ n' = λ √(d bf) / 4``
   (kept for every kind, which is conservative); the required thickness is
   ``1.49 l √(fp / Fy)`` (``Y ≥ l``) or ``2.11 √(fp Y (l - Y/2) / Fy)``, and on
-  the tension side ``2.11 √(T x / (B Fy))`` with ``x = f - 0.95 d / 2``.
+  the tension side ``2.11 √(T x / (B Fy))`` with ``x = f - 0.95 d / 2``, or
+  ``f - d / 2 + tf / 2`` when that is longer (an I-shape with ``tf > 0.05 d``)
+  (``1.49`` and ``2.11`` are taken exactly, ``√(2 / 0.9)`` and ``√(4 / 0.9)``).
 * **Anchor rods** (ACI 318-19 17.6.1, 17.6.2, 17.7.1): steel ``φ 0.75 Ase futa``
   in tension and ``φ 0.65 · 0.6 Ase futa`` in shear (``Ase = 0.75 Ab``); concrete
   breakout of the tension group ``φ 0.70 (ANc / ANco) ψed Nb`` with
@@ -33,8 +35,12 @@ at ``-f``, the rest on the centre line), the concrete in compression only:
   rotates, each rod taking ``k (δ + θ x)``; with symmetric rows the row forces
   are ``T = U nt / n ± |Mu| / (2 f)``. The rows' breakout cones are also
   checked as one group under ``U``.
-* **Rods and bearing** once the far row would go into compression
-  (``|Mu| > 2 f U nt / n`` with symmetric rows): the far and centre rods are
+* **Near and centre rods** when there are rods on the centre line and the far
+  row goes slack before ``|Mu|`` reaches ``U f``: the near row takes
+  ``|Mu| / f`` and the centre line the rest, ``U - |Mu| / f``, with no bearing.
+* **Rods and bearing** once the far row would go into compression and
+  ``|Mu| >= U f`` (``|Mu| > 2 f U nt / n`` with symmetric rows and no centre
+  rods): the far and centre rods are
   dropped (conservative), the concrete bears over ``Y`` at ``q,max`` on the
   compression side, and equilibrium of forces and moments about the plate
   centre gives ``Y = (f + N/2) - √((f + N/2)² - 2 (|Mu| - U f) / q,max)`` and
@@ -49,8 +55,10 @@ the one at ``-f`` (:attr:`BasePlateResult.row_tension`). One axis only: a
 moment about the plate's other axis is not combined (the per-support check
 reports it). When the rods carry both tension and shear (friction short of the shear),
 the interaction ``Nua/φNn + Vua/φVn ≤ 1.2`` of ACI 318-19 17.8.3 is checked.
-Not covered for any demand: pullout, side-face blowout, ψec of an
-eccentric group, anchor reinforcement, grout and the weld. A demand the method
+Not covered for any demand, and said in the notes when the rods carry tension
+(:data:`NOT_CHECKED_TENSION`) or shear (:data:`NOT_CHECKED_SHEAR`): pullout,
+side-face blowout, ψec of an eccentric group, anchor reinforcement, breakout
+in shear, pryout, the grout pad factor on the rod shear, the grout and the weld. A demand the method
 cannot take (rods carrying tension with no diameter or futa) sets
 :attr:`BasePlateResult.requires_verification` and never reads as a pass.
 
@@ -69,6 +77,10 @@ from opensees_studio.core.number_format import format_number
 
 PHI_BEARING = 0.65
 PHI_PLATE = 0.90
+TP_UNIFORM = math.sqrt(2.0 / PHI_PLATE)
+"""``1.49`` of DG1: ``tp = √(4 Mpl / (φ Fy))`` with ``Mpl = fp l² / 2``."""
+TP_PARTIAL = math.sqrt(4.0 / PHI_PLATE)
+"""``2.11`` of DG1: ``tp = √(4 Mpl / (φ Fy))`` with ``Mpl`` per unit width."""
 
 
 ColumnKind = Literal["W", "HSS", "round"]
@@ -123,6 +135,22 @@ class BasePlate:
     newton: float = 1.0
     """One newton in the forces' unit."""
     kind: ColumnKind = "W"
+    tf: float | None = None
+    """Flange thickness of an I-shaped column, for the tension-side lever arm."""
+
+    def tension_lever(self, f: float) -> float:
+        """``x``: from the tension rods to the bending line of the plate on the tension side.
+
+        DG1 takes the line at the centre of the column's tension flange,
+        ``x = f - d/2 + tf/2``; without ``tf`` the face of the cantilever,
+        ``x = f - 0.95 d/2``. With ``tf`` known the larger (the thicker plate) is
+        taken: the two differ for a heavy column, where ``tf > 0.05 d`` makes the
+        0.95 d line the shorter arm.
+        """
+        x = f - CANTILEVER_FACTORS[self.kind][0] * self.d / 2.0
+        if self.kind == "W" and self.tf is not None and self.tf > 0.0:
+            x = max(x, f - self.d / 2.0 + self.tf / 2.0)
+        return x
 
     def cantilevers(self) -> tuple[float, float]:
         """``(m, n)`` of DG1 3.1.2 for the column kind."""
@@ -189,6 +217,17 @@ class BasePlateResult:
 REQUIRES_VERIFICATION = "Requires verification"
 """Status label of a demand outside the implemented method."""
 
+NOT_CHECKED_TENSION = (
+    "Not checked for the rods in tension: pullout (ACI 318-19 17.6.3), side-face "
+    "blowout (17.6.4), the eccentricity factor of the group (17.6.2.3) and anchor "
+    "reinforcement (17.5.2.1)."
+)
+NOT_CHECKED_SHEAR = (
+    "Not checked for the rods in shear: concrete breakout in shear (ACI 318-19 "
+    "17.7.2), pryout (17.7.3) and the 0.80 factor on the rod steel with a grout "
+    "pad (17.7.1.2.1)."
+)
+
 RODS_UNDEFINED = (
     "The anchor rods carry tension but have no diameter or futa, so nothing checks "
     "them. Requires verification."
@@ -210,8 +249,8 @@ def bearing_limit(plate: BasePlate) -> float:
 
 def _thickness_bearing(fp: float, length: float, y: float, fy: float) -> float:
     if y >= length:
-        return 1.49 * length * math.sqrt(fp / fy)
-    return 2.11 * math.sqrt(fp * y * (length - y / 2.0) / fy)
+        return TP_UNIFORM * length * math.sqrt(fp / fy)
+    return TP_PARTIAL * math.sqrt(fp * y * (length - y / 2.0) / fy)
 
 
 def check_base_plate(
@@ -279,9 +318,9 @@ def check_base_plate(
             out.anchor_tension = tension
             out.checks.append(PlateCheck("Concrete bearing", 1.0, "DG1 3.3.2 (large e, at q,max)"))
             required = _thickness_bearing(fp_max, length, y, plate.fy)
-            x = f - CANTILEVER_FACTORS[plate.kind][0] * plate.d / 2.0
+            x = plate.tension_lever(f)
             if x > 0.0 and tension > 0.0:
-                t_tension = 2.11 * math.sqrt(tension * x / (plate.b_width * plate.fy))
+                t_tension = TP_PARTIAL * math.sqrt(tension * x / (plate.b_width * plate.fy))
                 required = max(required, t_tension)
         out.checks.append(
             PlateCheck(
@@ -334,6 +373,15 @@ def _uplift(
             t_near, t_far = near * (delta + theta * f), far * rod_far
             if far:
                 _group_breakout(plate, out, uplift)
+        elif centre and moment < uplift * f:
+            # Far row slack, the near and centre rows still carry U and Mu between
+            # them (the centre rods have no arm): near = Mu / f, centre = U - Mu / f.
+            out.notes.append(
+                "Uplift with a moderate moment: the far rods go slack, the rods on the "
+                "centre line and the near row carry the uplift, no bearing on the concrete."
+            )
+            t_near, t_far = moment / f, 0.0
+            _group_breakout(plate, out, uplift, span=f)
         else:
             term = (f + plate.n_length / 2.0) ** 2 - 2.0 * (moment - uplift * f) / q_max
             if term < 0.0:
@@ -365,9 +413,9 @@ def _uplift(
             )
     out.row_tension = (t_near, t_far) if sign > 0 else (t_far, t_near)
     out.anchor_tension = t_near
-    x = f - CANTILEVER_FACTORS[plate.kind][0] * plate.d / 2.0
+    x = plate.tension_lever(f)
     if x > 0.0 and t_near > 0.0:
-        required = 2.11 * math.sqrt(t_near * x / (plate.b_width * plate.fy))
+        required = TP_PARTIAL * math.sqrt(t_near * x / (plate.b_width * plate.fy))
         out.checks.append(
             PlateCheck(
                 "Plate thickness (tension side)",
@@ -384,8 +432,14 @@ def _nb(plate: BasePlate) -> float:
     return float(10.0 * plate.lam * math.sqrt(plate.fc / plate.mpa) * hef_mm**1.5 * plate.newton)
 
 
-def _group_breakout(plate: BasePlate, out: BasePlateResult, uplift: float) -> None:
-    """ACI 318-19 17.6.2 of both rows as one group under the whole uplift."""
+def _group_breakout(
+    plate: BasePlate, out: BasePlateResult, uplift: float, span: float | None = None
+) -> None:
+    """ACI 318-19 17.6.2 of the rows in tension as one group under the whole uplift.
+
+    ``span`` is the distance between the outer rows in tension: ``2 f`` (the
+    default) when both rows pull, ``f`` when the near row and the centre line do.
+    """
     if plate.embedment <= 0.0 or plate.rod_diameter <= 0.0:
         return
     hef = plate.embedment
@@ -393,14 +447,17 @@ def _group_breakout(plate: BasePlate, out: BasePlateResult, uplift: float) -> No
     side = min(ca, 1.5 * hef)
     near, far, centre = _rows(plate)
     width = 2.0 * side + (near - 1) * plate.rod_spacing
-    depth = 2.0 * side + 2.0 * plate.rod_offset
+    depth = 2.0 * side + (2.0 * plate.rod_offset if span is None else span)
     anco = 9.0 * hef**2
-    anc = min(width * depth, (near + far + centre) * anco)
+    rods = near + far + centre if span is None else near + centre
+    anc = min(width * depth, rods * anco)
     psi_ed = 1.0 if ca >= 1.5 * hef else 0.7 + 0.3 * ca / (1.5 * hef)
     breakout = 0.70 * anc / anco * psi_ed * _nb(plate)
     out.checks.append(
         PlateCheck(
-            "Concrete breakout of the rod group (both rows)",
+            "Concrete breakout of the rod group (both rows)"
+            if span is None
+            else "Concrete breakout of the rod group (near row and centre line)",
             uplift / breakout,
             "ACI 318-19 17.6.2",
         )
@@ -440,6 +497,7 @@ def _anchor_checks(
                     "ACI 318-19 17.6.2",
                 )
             )
+        out.notes.append(NOT_CHECKED_TENSION)
     if abs(vu) > 0.0:
         friction = 0.75 * 0.55 * pu
         rods_shear = max(plate.rods_total, 1) * 0.65 * 0.6 * ase * plate.rod_futa
@@ -452,6 +510,8 @@ def _anchor_checks(
             )
         )
         rods_take_shear = rods_shear > 0.0 and friction < abs(vu)
+        if rods_take_shear:
+            out.notes.append(NOT_CHECKED_SHEAR)
         tension_ratio = max(
             (
                 c.ratio

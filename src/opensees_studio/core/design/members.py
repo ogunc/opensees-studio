@@ -25,6 +25,10 @@ F2.2):
   each other nothing.
 * **Unbraced length along an axis** — the distance between the two bracing
   points along that axis that enclose the element.
+* **Free end**: a member end where nothing else frames in, with no support and
+  no diaphragm: the tip of a cantilever or an overhang. It still bounds the
+  unbraced length, but AISC 360 F1 takes ``Cb = 1.0`` for a segment that ends
+  there, since F1-1 assumes both ends of the segment are braced.
 
 A 2D model has no out-of-plane information, so there every joint where another
 element frames in, or a restraint, braces the member out of its plane too: the
@@ -100,6 +104,8 @@ class DesignMember:
     """Per joint: held against moving along the member's local y."""
     braced_z: tuple[bool, ...]
     role: Role
+    free_ends: tuple[bool, bool] = (False, False)
+    """(start, end): nothing holds that end of the member (a cantilever tip)."""
 
     @property
     def id(self) -> int:
@@ -117,6 +123,13 @@ class DesignMember:
         start = max(i for i in range(k + 1) if braced[i])
         end = min(i for i in range(k + 1, len(braced)) if braced[i])
         return start, end
+
+    def cantilever(self, element_id: int, axis: Literal["y", "z"]) -> bool:
+        """Whether the unbraced segment along ``axis`` that holds ``element_id`` ends at a free end."""
+        start, end = self.segment(element_id, axis)
+        return (start == 0 and self.free_ends[0]) or (
+            end == len(self.node_ids) - 1 and self.free_ends[1]
+        )
 
     def unbraced_length(self, element_id: int, axis: Literal["y", "z"]) -> float:
         """Length between the bracing points along ``axis`` that enclose ``element_id``."""
@@ -221,6 +234,15 @@ def design_members(project: Project, roles: Mapping[int, str] | None = None) -> 
                 return True
         return False
 
+    def free(node: int, member_elements: set[int]) -> bool:
+        """Nothing frames in at ``node``, nothing supports it: a cantilever's tip."""
+        if any(e.id not in member_elements for e in at_node.get(node, ())):
+            return False
+        node_obj = nodes_by_id.get(node)
+        if node_obj is not None and any(node_obj.restraint[:3]):
+            return False
+        return node not in diaphragm_normals
+
     chains: list[tuple[list[_Frame], list[int]]] = []
     seen: set[int] = set()
     for element_id in sorted(frames):
@@ -319,6 +341,7 @@ def design_members(project: Project, roles: Mapping[int, str] | None = None) -> 
             k in (0, last) or braces(n, member_set, z_axis) or holds_up(n, chain, z_axis)
             for k, n in enumerate(nodes)
         )
+        free_ends = (free(nodes[0], member_set), free(nodes[-1], member_set))
         chosen = next((roles[i] for i in ids if roles and i in roles), None)
         role: Role = (
             chosen  # type: ignore[assignment]
@@ -333,6 +356,7 @@ def design_members(project: Project, roles: Mapping[int, str] | None = None) -> 
                 braced_y=braced_y,
                 braced_z=braced_z,
                 role=role,
+                free_ends=free_ends,
             )
         )
     return members

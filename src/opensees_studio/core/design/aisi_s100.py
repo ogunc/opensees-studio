@@ -78,7 +78,7 @@ from opensees_studio.core.number_format import format_number
 from opensees_studio.core.sections.cold_formed import (
     ColdFormedProperties,
     ColdFormedShape,
-    outline,
+    midline,
     properties,
 )
 
@@ -123,6 +123,21 @@ KV_UNREINFORCED = 5.34
 
 #: Stress gradient of the web in pure bending, (f1 - f2) / f1 (Appendix 2, 2.3.3.3).
 XI_WEB_BENDING = 2.0
+
+
+#: Relative round-off a dimensional limit forgives: a value converted from another
+#: unit system (6.5 in typed as 16.51 cm is 6.500000000000001 in) must not cross it.
+_LIMIT_TOLERANCE = 1e-9
+
+
+def _over(value: float, limit: float) -> bool:
+    """``value > limit`` beyond round-off."""
+    return value > limit * (1.0 + _LIMIT_TOLERANCE)
+
+
+def _under(value: float, limit: float) -> bool:
+    """``value < limit`` beyond round-off."""
+    return value < limit * (1.0 - _LIMIT_TOLERANCE)
 
 
 def _available(nominal: float, kind: str, method: Method, *, rational: bool = False) -> float:
@@ -375,6 +390,27 @@ class ColdFormedMember:
         return self.shape.bf - bends * (self.shape.r + self.shape.t)
 
 
+def _extreme_fibres(
+    shape: ColdFormedShape, props: ColdFormedProperties
+) -> tuple[float, float, float]:
+    """``(cx, cy_tips, cy_web)``: the extreme fibres of the sheet from the centroid.
+
+    Each flat (or chord of a bend) of the midline is offset by ``t/2`` along its
+    own normal, so a sharp corner reaches the outer face (``d/2``, the web's
+    outer face) instead of falling short of it on the bisector.
+    """
+    line = midline(shape)
+    tangents = np.diff(line, axis=0)
+    normals = np.column_stack([-tangents[:, 1], tangents[:, 0]])
+    normals *= shape.t / 2.0 / np.linalg.norm(normals, axis=1)[:, None]
+    ends = np.concatenate([line[:-1], line[1:]])
+    offsets = np.concatenate([normals, normals])
+    faces = np.concatenate([ends + offsets, ends - offsets])
+    xs = faces[:, 0] - props.xc
+    ys = faces[:, 1] - props.yc
+    return float(np.abs(ys).max()), float(xs.max()), float(-xs.min())
+
+
 @lru_cache(maxsize=64)
 def _member(shape_json: str, name: str, elastic_modulus: float, nu: float) -> ColdFormedMember:
     member = _unnamed_member(shape_json, elastic_modulus, nu)
@@ -403,9 +439,7 @@ def _unnamed_member(shape_json: str, elastic_modulus: float, nu: float) -> ColdF
     # the moment that produces it is I over that node's distance.
     mx_ref = props.Ix / float(np.abs(y_mid).max())
     my_ref = props.Iy / float(np.abs(x_mid).max())
-    points = outline(shape)
-    xs = [x - props.xc for x, _ in points]
-    ys = [y - props.yc for _, y in points]
+    cx, cy_tips, cy_web = _extreme_fibres(shape, props)
     return ColdFormedMember(
         name=shape.dimension_name,
         shape=shape,
@@ -427,9 +461,9 @@ def _unnamed_member(shape_json: str, elastic_modulus: float, nu: float) -> ColdF
             lcrd_axial,
             fallback=False,
         ),
-        cx=max(abs(y) for y in ys),
-        cy_tips=max(xs),
-        cy_web=-min(xs),
+        cx=cx,
+        cy_tips=cy_tips,
+        cy_web=cy_web,
     )
 
 
@@ -462,25 +496,25 @@ def dsm_limits(member: ColdFormedMember, steel: Steel, *, ksi: float = 1.0) -> t
     t = shape.t
     reasons: list[str] = []
     web = member.web_flat / t
-    if web > DSM_LIMITS["web"]:
+    if _over(web, DSM_LIMITS["web"]):
         reasons.append(f"web h/t = {web:.0f} > 300")
     flange = member.flange_flat / t
     if shape.profile in LIPPED_PROFILES:
-        if flange > DSM_LIMITS["edge_stiffened"]:
+        if _over(flange, DSM_LIMITS["edge_stiffened"]):
             reasons.append(f"flange b/t = {flange:.0f} > 160")
         lip = max(shape.lip - (shape.r + t), 0.0) / t
-        if lip > DSM_LIMITS["unstiffened"]:
+        if _over(lip, DSM_LIMITS["unstiffened"]):
             reasons.append(f"lip d/t = {lip:.0f} > 60")
         ratio = shape.lip / shape.bf
-        if ratio > DSM_LIMITS["lip_ratio"]:
+        if _over(ratio, DSM_LIMITS["lip_ratio"]):
             reasons.append(f"lip to flange width do/bo = {ratio:.2f} > 0.7")
-    elif flange > DSM_LIMITS["unstiffened"]:
+    elif _over(flange, DSM_LIMITS["unstiffened"]):
         reasons.append(f"unstiffened flange d/t = {flange:.0f} > 60")
     bend = shape.r / t
-    if bend > DSM_LIMITS["bend"]:
+    if _over(bend, DSM_LIMITS["bend"]):
         reasons.append(f"inside bend radius R/t = {bend:.1f} > 20")
     fy = steel.Fy / ksi
-    if fy > DSM_LIMITS["fy_ksi"]:
+    if _over(fy, DSM_LIMITS["fy_ksi"]):
         reasons.append(f"Fy = {fy:.0f} ksi > 95 ksi")
     return tuple(reasons)
 
@@ -595,7 +629,14 @@ def tension(
             _available(yielding, "tension", method),
             yielding,
             "D2 yielding",
-            (_step("D2 yielding", "Tn = Ag Fy", yielding, f"{member.A:g} x {steel.Fy:g}"),),
+            (
+                _step(
+                    "D2 yielding",
+                    "Tn = Ag Fy",
+                    yielding,
+                    f"{format_number(member.A)} x {format_number(steel.Fy)}",
+                ),
+            ),
         )
     ]
     notes: list[str] = []
@@ -617,7 +658,12 @@ def tension(
                 "D3 rupture",
                 (
                     _step("Effective net area", "Ae = U An", effective),
-                    _step("D3 rupture", "Tn = Ae Fu", rupture, f"{effective:g} x {steel.Fu:g}"),
+                    _step(
+                        "D3 rupture",
+                        "Tn = Ae Fu",
+                        rupture,
+                        f"{format_number(effective)} x {format_number(steel.Fu)}",
+                    ),
                 ),
             )
         )
@@ -757,7 +803,9 @@ def flexure_major(
     p = member.props
     sf = member.Sx
     my = steel.Fy * sf
-    steps = [_step("Yield moment", "My = Sf Fy", my, f"{format_number(sf)} x {steel.Fy:g}")]
+    steps = [
+        _step("Yield moment", "My = Sf Fy", my, f"{format_number(sf)} x {format_number(steel.Fy)}")
+    ]
     if unbraced <= 0.0:
         fcre = math.inf
         fn = steel.Fy
@@ -905,20 +953,20 @@ def uplift_r_factor(
     reasons: list[str] = []
     if shape.profile not in LIPPED_PROFILES:
         reasons.append("the flanges have no edge stiffener")
-    if depth > _R_MAX_DEPTH:
+    if _over(depth, _R_MAX_DEPTH):
         reasons.append(f"depth {depth:.2f} in > 12 in")
     slenderness = member.d / member.t
-    if not 60.0 <= slenderness <= 170.0:
+    if _under(slenderness, 60.0) or _over(slenderness, 170.0):
         reasons.append(f"depth/thickness = {slenderness:.0f} outside 60 to 170")
     aspect = member.d / member.bf
-    if not 2.8 <= aspect <= 5.5:
+    if _under(aspect, 2.8) or _over(aspect, 5.5):
         reasons.append(f"depth/flange width = {aspect:.2f} outside 2.8 to 5.5")
-    if flange < _R_MIN_FLANGE:
+    if _under(flange, _R_MIN_FLANGE):
         reasons.append(f"flange width {flange:.2f} in < 2.125 in")
     flat = member.flange_flat / member.t
-    if not 16.0 <= flat <= 43.0:
+    if _under(flat, 16.0) or _over(flat, 43.0):
         reasons.append(f"flange flat width/thickness = {flat:.1f} outside 16 to 43")
-    if fu_over_fy is not None and fu_over_fy < 1.08:
+    if fu_over_fy is not None and _under(fu_over_fy, 1.08):
         reasons.append(f"Fu/Fy = {fu_over_fy:.2f} < 1.08")
     if reasons:
         return None, tuple(reasons)
@@ -926,7 +974,7 @@ def uplift_r_factor(
     if continuous:
         return _R_CONTINUOUS[1 if zee else 0], ()
     for limit, channel, zed in _R_SIMPLE:
-        if depth <= limit:
+        if not _over(depth, limit):
             return (zed if zee else channel), ()
     return None, (f"depth {depth:.2f} in > 12 in",)  # pragma: no cover - checked above
 
@@ -951,7 +999,7 @@ def flexure_uplift(member: ColdFormedMember, steel: Steel, method: Method, *, r:
     return Strength(
         nominal,
         _available(nominal, "flexure", method),
-        f"{SPECIFICATION} I6.2.1 R = {r:g}",
+        f"{SPECIFICATION} I6.2.1 R = {format_number(r)}",
         (
             "Major flexure: the sheeting is on the tension flange (I6.2.1); its span, "
             "panels, fasteners and laps are taken within the limits of I6.2.1, with no "
@@ -1025,7 +1073,7 @@ def _shear(
     steps = [
         _step("Shear yield", "Vy = 0.6 Aw Fy", vy, f"Aw = {format_number(area)}"),
         _step("G2.3 shear buckling", "Vcr = Aw pi^2 E kv / (12 (1 - mu^2) (h/t)^2)", vcr,
-              f"kv = {KV_UNREINFORCED:g}, h/t = {format_number(flat / t)}"),
+              f"kv = {format_number(KV_UNREINFORCED)}, h/t = {format_number(flat / t)}"),
         _step("G2.1 slenderness", "lambda_v = sqrt(Vy / Vcr)", lam),
         _step("G2.1 shear strength", "Vn", vn),
     ]  # fmt: skip
@@ -1367,8 +1415,9 @@ def check_member(
             ),
         )
     )
-    note = "Web crippling (G5, H3) is not checked."
-    check.notes.append(note)
+    check.notes.append("Web crippling (G5, H3) is not checked.")
+    # A line model's demand carries no torque, nor the load's offset from the shear centre.
+    check.notes.append("Bending with torsional loading (H4) is not checked.")
     check.notes[:] = list(dict.fromkeys(check.notes))
     return check
 

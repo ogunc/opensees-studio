@@ -34,19 +34,25 @@ The other families use their own sections of the Specification:
 - **Tees**: E4 flexural-torsional buckling, the stem as an unstiffened element
   (E7), F9 yielding, lateral-torsional buckling, flange and stem local buckling.
   The sign of the moment is not tracked, so the strength is the smaller of the
-  stem in tension and the stem in compression.
-- **Equal-leg angles**: E3 about the minor principal axis z, E4, F10 about the
-  geometric axes without lateral-torsional restraint (0.8 My, toe in
-  compression), G3. Unequal-leg angles are not designed (their flexure is about
-  the principal axes).
+  stem in tension and the stem in compression. G3 along the stem, G6 along the
+  flange. Chapter F has no section for a tee bent about the axis of its stem:
+  F6 is applied to the flange by analogy, and the report says so.
+- **Equal-leg angles**: E3 about the minor principal axis z (E7 with that
+  stress when a leg is slender), E4 only when b/t > 0.71 sqrt(E/Fy) (E5), F10
+  about the geometric axes without lateral-torsional restraint (0.8 My, toe in
+  compression), G3. Principal-axis bending and the H2 interaction that F10 asks
+  for with axial compression or biaxial moments are not checked, and the report
+  says so. Unequal-leg angles are not designed (their flexure is about the
+  principal axes).
 - **Rectangular HSS**: E7 walls, F7 flange and web local buckling (the effective
   section modulus of F7-3 for a slender flange) and lateral-torsional buckling
-  of a deep tube, G4. **Round HSS and pipes**: E7-6, F8, G5 with Lv half the
+  of a deep tube, G4. **Round HSS and pipes**: E7-7, F8, G5 with Lv half the
   member length.
 
 HSS walls use the design thickness 0.93 tnom. The default Fy is 50 ksi and Fu
 65 ksi: set them for the material (A500 Grade C round HSS 46 ksi, A53 pipe 35
-ksi). Torsion is not checked. The base member check does not by itself satisfy
+ksi). Torsion (H3) is not checked (the report of a channel, tee, angle or HSS
+says so). The base member check does not by itself satisfy
 the seismic provisions of AISC 341 or the connection provisions of Chapter J:
 the **Seismic system** field adds the AISC 341 checks described below, and the
 connection checks live in their own dialogs.
@@ -128,8 +134,9 @@ Each member is read at 25 stations along its length, span loads included. Every
 station is checked with its own axial force, moments and shears, so the interaction
 uses forces that act at the same place; the governing station is reported. Cb comes
 from the major-axis moment diagram (F1-1) of the whole laterally unbraced
-segment unless you set it. **Set Cb = 1.0 for a cantilever**: F1-1 assumes both
-ends braced.
+segment unless you set it. A segment that ends at a free end (a cantilever or
+overhang tip: nothing frames in there and nothing supports it) takes Cb = 1.0,
+as F1 requires, since F1-1 assumes both ends of the segment are braced.
 
 # Members and unbraced lengths
 The check works on **physical members**, not analysis elements: collinear
@@ -165,7 +172,7 @@ checked with its whole unbraced length, not a quarter of it.
   they use case 13; braces use Table D1.1a. Members are classified by their
   direction (column within 20% of vertical, beam within 20% of horizontal,
   otherwise a brace). The **Ry** field (1.1 default) gives the expected yield
-  stress `Ry Fy` of the limits and of `Ca = Pr/(αs Ry Fy Ag)`, with `αs` 1.0
+  stress `Ry Fy` of the limits and of `Ca = αs Pr/(Ry Fy Ag)`, with `αs` 1.0
   LRFD / 1.5 ASD. With **SMF**, each beam-to-column joint of a 2D frame is
   also checked for E3.4a: the report shows `ΣM*pc/ΣM*be`, which must be greater
   than 1.0, with `Pr` and the beam shear from each load set and

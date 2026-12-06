@@ -40,9 +40,9 @@ def test_alpha_s_is_the_lrfd_asd_pair() -> None:
 
 
 def test_ca_follows_the_footnote_b() -> None:
-    # Ca = Pr / (alpha_s Ry Fy Ag)
-    assert ca(1000.0, RY, FY, 20.0) == pytest.approx(1000.0 / (1.0 * RY * FY * 20.0))
-    assert ca(1000.0, RY, FY, 20.0, method="ASD") == pytest.approx(1000.0 / (1.5 * RY * FY * 20.0))
+    # Ca = alpha_s Pr / (Ry Fy Ag): an ASD force is brought up to the LRFD level
+    assert ca(1000.0, RY, FY, 20.0) == pytest.approx(1.0 * 1000.0 / (RY * FY * 20.0))
+    assert ca(1000.0, RY, FY, 20.0, method="ASD") == pytest.approx(1.5 * 1000.0 / (RY * FY * 20.0))
     assert ca(-50.0, RY, FY, 20.0) == 0.0
     with pytest.raises(ValueError, match="positive"):
         ca(1.0, 0.0, FY, 20.0)
@@ -68,8 +68,10 @@ def test_ca_follows_the_footnote_b() -> None:
     ],
 )
 def test_simple_cases_are_coefficient_times_root(case: int, high: float, moderate: float) -> None:
-    assert limit(case, E, RY, FY, ductility="high") == pytest.approx(high * ROOT)
-    assert limit(case, E, RY, FY, ductility="moderate") == pytest.approx(moderate * ROOT)
+    # The round HSS walls (D/t) go with E/(Ry Fy) itself, the plates with its root.
+    scale = ROOT**2 if case in (3, 6, 16, 18) else ROOT
+    assert limit(case, E, RY, FY, ductility="high") == pytest.approx(high * scale)
+    assert limit(case, E, RY, FY, ductility="moderate") == pytest.approx(moderate * scale)
 
 
 def test_h_piles_have_only_a_moderately_ductile_limit() -> None:

@@ -44,7 +44,8 @@ def test_the_bolted_plate_checks_follow_5_5() -> None:
     assert by_name["Web plate shear yielding (5.5)"].capacity == pytest.approx(
         0.60 * 50.0 * 0.5 * 12.0
     )
-    net_height = 12.0 - 4 * (0.75 + 0.0625)
+    # B4.3b: standard hole 13/16 in plus 1/16 in for the net area.
+    net_height = 12.0 - 4 * (0.75 + 0.0625 + 0.0625)
     assert by_name["Web plate shear rupture (5.5)"].capacity == pytest.approx(
         0.75 * 0.60 * 65.0 * 0.5 * net_height
     )
