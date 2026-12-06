@@ -41,6 +41,12 @@ that fit (22.6.5.2) plus γv of the column moment on an interior perimeter
 band of a rectangular footing (13.3.3); bearing of the footprint (22.8); and
 the development length of straight bars (25.4.2.3).
 
+**One set of formulas.** ACI limits are evaluated with the code's SI formulas in
+every unit system, so a result never depends on the unit system: the inch-pound
+formulas of the code give values that differ by a percent or two (a Grade 60 bar is
+413.7 MPa, below 420, so it gets ρmin 0.0020 instead of 0.0018; spacing 450 mm
+against 18 in). The footing's notes and the report say so.
+
 A strength load that lifts the footing reads **Requires verification**: top
 steel is not designed. Combined footings, strip footings, mats and piles are
 not covered.

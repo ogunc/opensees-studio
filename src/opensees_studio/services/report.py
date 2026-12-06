@@ -29,6 +29,7 @@ from typing import TYPE_CHECKING, Any
 from opensees_studio import __version__
 from opensees_studio.core import PlainLoadPattern, Project
 from opensees_studio.core.combinations import term_label
+from opensees_studio.core.design.aci318 import SI_FORMULAS_NOTE
 from opensees_studio.core.design.ratio_bands import ratio_text
 from opensees_studio.core.labels import label_of
 from opensees_studio.core.number_format import format_number
@@ -807,6 +808,7 @@ def _footings_section(project: Project, results: Mapping[int, Any], settings: An
         + "); concrete with the strength load sets ("
         + _e(", ".join(load_set_label(project, s) for s in strength) or "none")
         + ").</p>",
+        f"<p class='note'>{_e(SI_FORMULAS_NOTE)}</p>",
     ]
     rows = [
         [
@@ -844,7 +846,10 @@ def _footings_section(project: Project, results: Mapping[int, Any], settings: An
                 ],
             )
         )
-        out += [f"<p class='note'>{_e(note)}</p>" for note in report.notes]
+        # The SI formulas note leads the chapter once, not every footing.
+        out += [
+            f"<p class='note'>{_e(note)}</p>" for note in report.notes if note != SI_FORMULAS_NOTE
+        ]
     return "".join(out)
 
 

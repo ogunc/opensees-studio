@@ -20,6 +20,7 @@ from typing import Any
 import numpy as np
 
 from opensees_studio.core.design.aci318 import (
+    SI_FORMULAS_NOTE,
     RcSection,
     ShearReinforcement,
     beam_checks,
@@ -335,6 +336,7 @@ def concrete_frame_check(
             governing.detail,
         )
         result.status = "NG" if result.ratio > settings.ratio_limit else "OK"
+    report.notes.append(SI_FORMULAS_NOTE)
     report.notes.append(
         f"Shear reinforcement: Av = {shear.av:g}, s = {shear.spacing:g}, fyt = {shear.fyt:g} "
         "(project units) for every member; slenderness (6.6.4) is not checked."

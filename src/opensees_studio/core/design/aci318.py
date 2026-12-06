@@ -46,6 +46,14 @@ from opensees_studio.core.design.concrete_outline import ConcreteOutline
 
 EPS_CU = 0.003
 
+#: Said by the concrete and footing checks, their report and their help: one set of
+#: formulas, so a ratio never depends on the unit system (the owner's ruling, slice 26).
+SI_FORMULAS_NOTE = (
+    "ACI limits are evaluated with the code's SI formulas in every unit system, so a "
+    "result never depends on the unit system; the inch-pound formulas of the code give "
+    "values that differ by a percent or two."
+)
+
 
 @dataclass(frozen=True)
 class RcSection:

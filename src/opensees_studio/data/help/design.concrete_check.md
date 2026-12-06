@@ -48,6 +48,11 @@ combination or every static case).
   εt ≥ 0.004 (9.3.3.1), for each sense of bending with bars on its tension side.
 - **Columns** (the others): 0.01 Ag ≤ Ast ≤ 0.08 Ag (10.6.1.1).
 
+**One set of formulas.** The limits are evaluated with the code's SI formulas in
+every unit system (√f'c in MPa, 420 MPa, 8.3 MPa), so a ratio never depends on the
+unit system; the inch-pound formulas of ACI 318 give values that differ by a percent
+or two. The check's notes say so.
+
 Not checked: slenderness (6.6.4: run P-Delta or a buckling analysis), crack
 control, development and splices, and the seismic detailing of special moment
 frames. **Show ratios on model** paints the members by their governing ratio;

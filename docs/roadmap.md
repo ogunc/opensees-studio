@@ -1030,12 +1030,13 @@ read a pass; the list is the audit's, by clause.
   a 300 × 500 section reads h 30 mm and d 15 mm short; φMn is up to 1.2 % and Vc
   about 2.7 % too high. A finer mesh fixes it at about seven times the check's time,
   unless the section's depths and areas are kept per section: a design decision.
-- ⬜ The inch-pound edition of ACI 318 for US projects: the footing and concrete
-  checks use the SI edition's limits in every unit system (Grade 60 bars are
+- ✅ The inch-pound edition of ACI 318 for US projects. The owner's ruling (slice
+  26): ACI limits are evaluated with the SI formulas in every unit system, so a
+  result never depends on the unit system. The concrete and footing checks say so in
+  their notes, the report's footing chapter and the help, naming that the
+  inch-pound formulas give values that differ by a percent or two (Grade 60 bars are
   413.7 MPa, below 420, so they get ρmin 0.0020 instead of 0.0018; Grade 80 gets
-  ψg 1.3; spacing 450 mm against 18 in). Using the project's edition makes the
-  ratios depend on the unit system, which the unit system audit forbids: the owner
-  decides.
+  ψg 1.3; spacing 450 mm against 18 in). No code change beyond the text.
 - ⬜ AISC 341-22 Table D1.1a cases 2 and 3 (walls of HSS braces, 0.55/0.64 √(E/RyFy)
   and 0.038/0.044 E/RyFy) and case 15 (0.064, 1.67): the coefficients of the 2016
   edition are 0.65/0.76 and 0.053/0.062; the 2022 text was not at hand to confirm.
