@@ -13,6 +13,8 @@ from typing import Any
 import numpy as np
 import pytest
 
+from opensees_studio.core.number_format import format_number
+
 # Force pyvista off-screen before any pyvista import in this module's chain.
 os.environ.setdefault("PYVISTA_OFF_SCREEN", "true")
 
@@ -269,7 +271,7 @@ def test_a_moment_diagram_reads_in_kip_in_when_the_display_is_us() -> None:
     assert recorded.mesh_kwargs["scalar_bar_args"]["title"] == "M3 [kip·in]"
     assert recorded.mesh.point_data["value"][0] == pytest.approx(expected)
     assert recorded.mesh_kwargs["clim"] == pytest.approx((-expected, expected))
-    assert recorded.label_texts[0] == "8.85"
+    assert recorded.label_texts[0] == format_number(expected)  # as every number shown
     assert all("kip" not in text for text in recorded.label_texts)  # the title carries it
 
 

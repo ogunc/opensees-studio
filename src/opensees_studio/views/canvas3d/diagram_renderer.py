@@ -155,22 +155,20 @@ class DiagramRenderer:
                 ends = (float(data.values_i[k]), float(data.values_j[k]))
                 scalars += [ends[0], ends[1], ends[1], ends[0]]
             else:
-                # Axial: thin perpendicular rectangle (constant width visualises
-                # sign via color); use local-y axis for the perpendicular.
+                # Axial: a band about the member, as wide as |N| at each end (half
+                # each side of the local y axis), its sign in the colour.
                 perp = self._local_perp(pi, pj, 2, project.ndm, angle)
                 if perp is None:
                     continue
-                width = abs(v_i) * 0.5  # half-width fall-off
-                if width == 0.0:
-                    width = abs(v_j) * 0.5
-                if width == 0.0:
+                width_i, width_j = abs(v_i) * 0.5, abs(v_j) * 0.5
+                if width_i == 0.0 and width_j == 0.0:
                     continue
                 quad = np.vstack(
                     [
-                        pi - perp * width,
-                        pj - perp * width,
-                        pj + perp * width,
-                        pi + perp * width,
+                        pi - perp * width_i,
+                        pj - perp * width_j,
+                        pj + perp * width_j,
+                        pi + perp * width_i,
                     ]
                 )
                 polys.append(quad)
@@ -300,19 +298,9 @@ class DiagramRenderer:
 
     @staticmethod
     def _format_value(v: float) -> str:
-        """Engineering-style formatting: 1.23e3 N → '1.23k', 4.5e6 → '4.50M'."""
-        absv = abs(v)
-        if absv == 0.0:
-            return "0"
-        if absv >= 1e9:
-            return f"{v / 1e9:.2f}G"
-        if absv >= 1e6:
-            return f"{v / 1e6:.2f}M"
-        if absv >= 1e3:
-            return f"{v / 1e3:.2f}k"
-        if absv >= 1.0:
-            return f"{v:.2f}"
-        return f"{format_number(v)}"
+        """The value as every number shown is (``core.number_format.format_number``):
+        the extreme of the diagram itself, not a rounded '1.23k'."""
+        return format_number(v)
 
     def clear(self) -> None:
         if self._actor is not None:
