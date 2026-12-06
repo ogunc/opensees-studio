@@ -29,7 +29,9 @@ combination or every static case).
   Vc = (0.66 λ λs ρw^(1/3) √f'c + Nu/(6 Ag)) bw d with the size effect λs
   (Table 22.5.5.1, √f'c ≤ 8.3 MPa there), Nu/(6 Ag) ≤ 0.05 f'c; Vs = Av fyt d / s with the
   stirrups given here (the same for every member), Vs ≤ 0.66 √f'c bw d, φ = 0.75.
-  bw is the gross area over the depth: exact for rectangles, conservative for T.
+  bw is the gross area over the depth: exact for rectangles, conservative for
+  circles, but wider than the web of a T, L or hollow section, which the
+  member's notes then say (check that web's shear by hand).
 - **Torsion threshold** — φ 0.083 λ √f'c Acp²/pcp, times √(1 + Nu/(0.33 Ag λ √f'c))
   with an axial force Nu (Table 22.7.4.1(a), √f'c ≤ 8.3 MPa); above it the
   member is flagged for torsion design, which is not done here.

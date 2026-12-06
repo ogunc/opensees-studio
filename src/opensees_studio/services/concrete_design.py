@@ -49,6 +49,13 @@ _CONCRETE_FIELDS = ("fpc", "fc", "fpcc", "fcc")
 _STEEL_FIELDS = (("Fy", "E0"), ("fy", "Es"), ("Fy", "E"))
 
 
+#: Shear takes ``bw = Ag / h`` (22.5): wider than the web of a flanged or hollow section.
+_WEB_NOTE = (
+    "Shear takes bw = Ag / h, which is wider than the web of a T, L or hollow "
+    "section: check the web's shear by hand."
+)
+
+
 @dataclass
 class RcMemberResult:
     """The governing outcome of one RC member (the ratio overlay reads the first three)."""
@@ -213,6 +220,8 @@ def concrete_frame_check(
         rc, curves = curves_cache[fibre.id]
         report.members.append(result)
         result.section = fibre.name or f"#{fibre.id}"
+        if rc.gross_area < 0.9 * float(np.ptp(rc.concrete[:, 0]) * np.ptp(rc.concrete[:, 1])):
+            result.notes.append(_WEB_NOTE)
         if not alternatives:
             result.notes.append("No load set with results.")
             continue
