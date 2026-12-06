@@ -144,6 +144,13 @@ NOT_DRIVEN = {
     "file.quit": "closes the window the audit drives",
     "Edit/Undo": "enabled only with a history; test_command_undo_audit drives every command",
     "Edit/Redo": "enabled only with a history; test_command_undo_audit drives every command",
+    # They change the whole application for every later test of the session (its
+    # style and palette, a translator filtering every event): their own tests
+    # switch them and put them back (test_ui_mode_and_loads, test_theme_contrast,
+    # test_interface_language).
+    "Options/Dark Mode": "switches the application's style; test_ui_mode_and_loads",
+    "Options/English": "installs an application-wide translator; test_interface_language",
+    "Options/Español": "installs an application-wide translator; test_interface_language",
 }
 
 #: Commands never enabled in the three configurations, with why. A command that
@@ -661,6 +668,18 @@ def _silent_ok(key: str) -> bool:
     return key in SILENT_OK or key.startswith(SILENT_OK_PREFIXES)
 
 
+def _remove_translators() -> None:
+    """No interface translator outlives the test: it filters every event of the session."""
+    from opensees_studio.views.i18n import InterfaceTranslator
+
+    app = QApplication.instance()
+    for translator in [c for c in app.children() if isinstance(c, InterfaceTranslator)]:
+        translator.set_language("en")
+        app.removeEventFilter(translator)
+        translator.deleteLater()
+    QCoreApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
+
+
 CONFIGS = ["empty", "building_office", f"{SOLVED} solved"]
 
 #: What each configuration enabled, for the coverage test below.
@@ -698,6 +717,7 @@ def test_every_menu_command_leaves_the_model_unchanged(  # type: ignore[no-untyp
     finally:
         window._help_controller.uninstall()
         window.close()
+        _remove_translators()
     ENABLED.setdefault(model, set()).update(o.key for o in outcomes if o.enabled)
     out = os.environ.get("AUDIT_DUMP")
     if out:
