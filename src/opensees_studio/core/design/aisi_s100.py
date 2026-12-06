@@ -1415,8 +1415,9 @@ def check_member(
             ),
         )
     )
-    note = "Web crippling (G5, H3) is not checked."
-    check.notes.append(note)
+    check.notes.append("Web crippling (G5, H3) is not checked.")
+    # A line model's demand carries no torque, nor the load's offset from the shear centre.
+    check.notes.append("Bending with torsional loading (H4) is not checked.")
     check.notes[:] = list(dict.fromkeys(check.notes))
     return check
 

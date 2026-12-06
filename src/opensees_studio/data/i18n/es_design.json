@@ -46,6 +46,7 @@
   "Bent about the shape's minor axis in this 2D model.": "Flexión respecto al eje menor del perfil en este modelo 2D.",
   "Slender element(s), fully effective at the buckling stress (E7).": "Elemento(s) esbelto(s), totalmente efectivo(s) a la tensión de pandeo (E7).",
   "Web crippling (G5, H3) is not checked.": "El aplastamiento del alma (G5, H3) no se verifica.",
+  "Bending with torsional loading (H4) is not checked.": "La flexión con carga de torsión (H4) no se verifica.",
   "Torsion (H3) is not checked.": "La torsión (H3) no se verifica.",
   "Single angle bent about a geometric axis as F10.2(b)(ii) (no lateral-torsional restraint, toe in compression); principal-axis bending and the H2 interaction that F10 requires with axial compression or biaxial moments are not checked.": "Ángulo simple en flexión respecto a un eje geométrico según F10.2(b)(ii) (sin restricción lateral-torsional, punta comprimida); no se verifican la flexión respecto a los ejes principales ni la interacción H2 que F10 exige con compresión axial o momentos biaxiales.",
   "Tee bent about the axis of its stem: F6 applied to the flange by analogy.": "Te en flexión respecto al eje de su alma: F6 aplicado al ala por analogía.",
