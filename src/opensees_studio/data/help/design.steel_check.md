@@ -134,8 +134,9 @@ Each member is read at 25 stations along its length, span loads included. Every
 station is checked with its own axial force, moments and shears, so the interaction
 uses forces that act at the same place; the governing station is reported. Cb comes
 from the major-axis moment diagram (F1-1) of the whole laterally unbraced
-segment unless you set it. **Set Cb = 1.0 for a cantilever**: F1-1 assumes both
-ends braced.
+segment unless you set it. A segment that ends at a free end (a cantilever or
+overhang tip: nothing frames in there and nothing supports it) takes Cb = 1.0,
+as F1 requires, since F1-1 assumes both ends of the segment are braced.
 
 # Members and unbraced lengths
 The check works on **physical members**, not analysis elements: collinear

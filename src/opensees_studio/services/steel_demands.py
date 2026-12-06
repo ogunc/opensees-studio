@@ -99,6 +99,10 @@ def alternative_demands(
         values[component] = total
     major_moment = values[m_major] if m_major else np.zeros(STATIONS)
     cb = overrides.cb
+    lateral = bending_axes(m_major, m_minor)[1] if m_major else "z"
+    if cb is None and m_major and member is not None and member.cantilever(element.id, lateral):  # type: ignore[arg-type]
+        # F1: a cantilever or overhang whose free end is unbraced takes Cb = 1.0.
+        cb = 1.0
     if cb is None and m_major and member is not None and len(member.element_ids) > 1:
         # Cb over the whole laterally unbraced segment, not this element alone.
         segment_moments = {
@@ -111,7 +115,6 @@ def alternative_demands(
             )
             for eid in member.element_ids
         }
-        lateral = bending_axes(m_major, m_minor)[1]
         cb = segment_cb(member, element.id, lateral, segment_moments, elements_by_id)
     if cb is None:
         quarter = [float(np.interp(s, _GRID, major_moment)) for s in (0.25, 0.5, 0.75)]
@@ -196,11 +199,14 @@ def plan_demands(
         component: terms.summed(fields, component, element.id, missing=False)
         for component in COMPONENTS
     }
+    lateral = bending_axes(m_major, m_minor)[1] if m_major else "z"
     if overrides.cb is not None:
         cbs = [overrides.cb] * terms.count
+    elif m_major and member is not None and member.cantilever(element.id, lateral):  # type: ignore[arg-type]
+        cbs = [1.0] * terms.count  # F1: the free end of a cantilever is unbraced
     elif m_major and member is not None and len(member.element_ids) > 1:
         # Cb over the whole laterally unbraced segment (segment_cb, every alternative).
-        first, last = member.segment(element.id, bending_axes(m_major, m_minor)[1])  # type: ignore[arg-type]
+        first, last = member.segment(element.id, lateral)  # type: ignore[arg-type]
         xs: list[np.ndarray] = []
         blocks: list[np.ndarray] = []
         for k in range(first, last):
