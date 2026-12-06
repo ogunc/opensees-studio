@@ -925,6 +925,13 @@ ac3c448a, b8298fc2, 0c0970dd), and the run's errors now name their case
 - ⬜ The exported script of a case with a temperature load says, in a comment,
   that the application adds the heated members' fixed-end forces to OpenSees'
   end forces; the script itself does not add them.
+- ⬜ macOS: showing a new window after a layout with every panel hidden had been
+  saved crashed the GUI suite (segmentation fault in `MainWindow.show()`,
+  `test_ribbon_layout.py::test_a_corrupt_state_leaves_the_window_as_built`,
+  three runs in a row) while the menu audit left such a layout behind. The audit
+  now gives the session its settings back, so the suite no longer meets it; it
+  was not reproduced on Linux or Windows. A Mac session should hide every panel,
+  quit, start again and open a damaged layout, to see whether a user can meet it.
 - ⬜ The menu command audit's solved model has no pushover, influence line or
   shell results, so Display → Show Pushover Curve, Influence Line and Show
   Shell Contours are not driven (listed in its `NEVER_ENABLED`).
@@ -945,6 +952,8 @@ Defect boxes still open, each with why:
   what the application adds (box above);
 - the three Display commands the menu audit does not drive: the audit needs a
   second solved model with those results (box above).
+- the macOS crash on showing a window after a layout with every panel hidden:
+  seen only in CI's macOS GUI job, it needs a Mac to reproduce (box above).
 
 ## Maintenance / debt
 - ⬜ Canonical float serialization in `.osmodel` (platform last-digit noise
