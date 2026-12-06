@@ -66,12 +66,7 @@ from opensees_studio.core import Project
 from opensees_studio.services.persistence import _project_json, save_project
 from tests.gui.interface_probe import EXAMPLES
 
-pytestmark = [
-    pytest.mark.gui,
-    # TEMPORARY diagnostic (to be reverted): does the macOS crash in
-    # test_ribbon_layout follow this module?
-    pytest.mark.skipif(sys.platform == "darwin", reason="diagnostic, reverted next"),
-]
+pytestmark = pytest.mark.gui
 
 #: Commands whose OK, accepted without an edit, makes something by design, with
 #: what. They push exactly one undo entry and undoing it gives the model back;
