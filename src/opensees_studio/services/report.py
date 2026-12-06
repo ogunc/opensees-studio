@@ -737,6 +737,8 @@ def _design_section(project: Project, results: Mapping[int, Any]) -> str:
             f"<h3>Storey drift — limit {format_number(settings.drift_limit)}, "
             f"amplification {format_number(settings.drift_amplification)}</h3>"
         )
+        # Ratios: round-off of a gravity case (1e-19) prints 0, as in the storey table.
+        drift_rows = _chopped(drift_rows, ["", "", "[-]", "[-]"])
         out.append(_table(["Load set", "Storey", "Drift ratio", "Ratio to limit"], drift_rows))
     out.append(_footings_section(project, results, settings))
     return "".join(out)
