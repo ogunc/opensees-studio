@@ -19,11 +19,18 @@ along each member, at the analysis step you pick.
   draw at a step, so the command stays greyed out; its tool tip says why.
 
 # Reading it
-- The signs are those of the force on the member at its end i, in its local
-  axes: **N is positive in compression** (a bar in tension draws negative), and
-  V2, V3, T, M2 and M3 are positive along and about the local axes at end i.
-  The Results table lists OpenSees' own end forces, so its N i has the diagram's
-  sign and its N j the opposite one.
+- **The axial force N is positive in tension** (a bar in compression draws
+  negative), as in SAP2000 and ETABS, and so is every axial force the program
+  shows or exports: the diagram, its colour bar ("N [unit], tension +": red is
+  tension, blue compression), its labels and hover text, the member diagram
+  window, the Results table (N i and N j are both tension positive), its copy and
+  CSV export, the influence lines, the report and the calculation memory. V2, V3,
+  T, M2 and M3 are positive along and about the local axes at end i; the Results
+  table lists those as OpenSees' own end forces. The design checks read the same
+  diagrams, so their ratios do not depend on the convention. The results
+  database (Analyze → Results Database) keeps OpenSees' raw end forces (localForce,
+  N i negative in tension), as the stored result files do; results saved before
+  this convention open unchanged and are shown tension positive like new ones.
 - The end-j sign is flipped internally so a diagram is continuous across an
   element: a jump at a joint means a real discontinuity (a hinge, a point load,
   or two members with different sections).

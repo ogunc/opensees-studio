@@ -7,8 +7,9 @@ on top of the existing model rendering, not a replacement for it.
 
 Convention:
 - Axial (N) diagrams are drawn along the element's axis as a thin tube
-  whose radius scales with |N|. Sign is shown by color
-  (red = compression, blue = tension).
+  whose radius scales with |N|. Sign is shown by color: tension is positive
+  (red), compression negative (blue), as everywhere an axial force is shown
+  (``services.element_forces.AXIAL_SIGN``); the colour bar's title says so.
 - Shear/moment diagrams are drawn perpendicular to the element. The
   perpendicular direction depends on the component:
   * V2 / M3 → drawn in local-y direction (in-plane for 2D models).
@@ -216,7 +217,7 @@ class DiagramRenderer:
             cmap="coolwarm",
             clim=(-vmax, vmax),
             show_scalar_bar=True,
-            scalar_bar_args={"title": f"{comp_label} [{unit}]", "n_labels": 5},
+            scalar_bar_args={"title": _legend_title(comp_label, unit), "n_labels": 5},
             opacity=0.85,
             edge_color="#222222",
             show_edges=True,
@@ -341,3 +342,11 @@ class DiagramRenderer:
         if axes is None:
             return None
         return axes[1 if axis == 2 else 2]
+
+
+def _legend_title(component: str, unit: str) -> str:
+    """The colour bar's title: the component and its unit, and for the axial force the
+    sign convention (tension positive)."""
+    if component == "N":
+        return f"N [{unit}], tension +"
+    return f"{component} [{unit}]"

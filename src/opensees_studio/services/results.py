@@ -313,9 +313,9 @@ class CombinationResults:
     the same numbers in both.
 
     Element forces are bounded as *internal* forces, the sign a force diagram
-    draws (OpenSees ``localForce`` with the end-j half reversed): the diagram of
-    ``max`` is the upper envelope, that of ``min`` the lower one. The tables
-    turn them back into per-component ``localForce`` bounds.
+    draws (OpenSees ``localForce`` with the end-j half reversed, the axial force
+    tension positive): the diagram of ``max`` is the upper envelope, that of
+    ``min`` the lower one. The tables show those bounds per component.
     """
 
     combination_id: int

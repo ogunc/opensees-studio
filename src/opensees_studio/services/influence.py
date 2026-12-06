@@ -20,6 +20,7 @@ import numpy as np
 
 from opensees_studio.core.influence import MovingLoadEnvelope, moving_load_envelope
 from opensees_studio.core.plane import dof_indices
+from opensees_studio.services.element_forces import AXIAL_SIGN
 from opensees_studio.services.results import InfluenceLineResults
 
 Quantity = Literal["displacement", "reaction", "force"]
@@ -69,11 +70,13 @@ def influence_line(
     index = FORCE_COMPONENTS.get(component, (None, None))[0 if three_d else 1]
     if index is None:
         raise KeyError(f"{component} is not a force of a {'3D' if three_d else '2D'} member.")
+    # The diagram's sign: tension positive, and OpenSees reports end j's force with
+    # the opposite sense (services.element_forces.diagram_sign).
+    sign = AXIAL_SIGN if component == "N" else 1.0
     if end == "i":
-        return forces[:, index] * scale
+        return sign * forces[:, index] * scale
     offset = 6 if three_d else 3
-    # The diagram's sign: OpenSees reports end j's force with the opposite sense.
-    return -forces[:, index + offset] * scale
+    return -sign * forces[:, index + offset] * scale
 
 
 def dof_labels(project: Any) -> list[str]:

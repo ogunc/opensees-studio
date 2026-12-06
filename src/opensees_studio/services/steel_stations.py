@@ -64,19 +64,19 @@ def station_demand(
 ) -> Demand:
     """The demand at station ``k`` (``values``: component name to Python floats per station).
 
-    The diagrams draw compression positive (OpenSees' end-i axial force); the
-    check takes tension positive.
+    The diagrams and the check both take the axial force tension positive
+    (``element_forces.AXIAL_SIGN``).
     """
     if not setup.about_major:
         return Demand(
-            axial=-values["N"][k],
+            axial=values["N"][k],
             moment_major=0.0,
             moment_minor=values["M3"][k],
             shear_major=0.0,
             shear_minor=values["V2"][k],
         )
     return Demand(
-        axial=-values["N"][k],
+        axial=values["N"][k],
         moment_major=values[setup.m_major][k] if setup.m_major else 0.0,
         moment_minor=values[setup.m_minor][k] if setup.m_minor else 0.0,
         shear_major=values[setup.v_major][k] if setup.v_major else 0.0,
@@ -128,7 +128,7 @@ def _arrays(
 
     stations = len(plan[0][0]["N"])
     zeros = np.zeros(stations * len(plan))
-    axial = -np.concatenate([values["N"] for values, _ in plan])
+    axial = np.concatenate([values["N"] for values, _ in plan])
     if not setup.about_major:
         return axial, zeros, stacked("M3"), zeros, stacked("V2"), np.ones_like(zeros)
     cb = np.repeat([float(value) for _, value in plan], stations)

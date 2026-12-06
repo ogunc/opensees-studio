@@ -287,8 +287,9 @@ def test_an_axial_diagram_converts_as_a_force_not_a_moment() -> None:
     data = extract_diagram_data(project, results, ForceComponent.N)
     DiagramRenderer(recorded).render(project, data, scale=1e-4)
 
-    assert recorded.mesh_kwargs["scalar_bar_args"]["title"] == "N [kip]"
-    assert recorded.mesh.point_data["value"][0] == pytest.approx(1e6 * N_PER_KIP)
+    assert recorded.mesh_kwargs["scalar_bar_args"]["title"] == "N [kip], tension +"
+    # End i reports 1e6 N pushing on the member: a compression, drawn negative.
+    assert recorded.mesh.point_data["value"][0] == pytest.approx(-1e6 * N_PER_KIP)
 
 
 def test_the_drawn_geometry_does_not_move_when_the_display_units_change() -> None:

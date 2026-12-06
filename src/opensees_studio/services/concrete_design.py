@@ -278,13 +278,13 @@ def concrete_frame_check(
                     if per_case is not None:
                         total = total + factor * per_case
                 values[component] = total
-            largest_compression = max(largest_compression, float(values["N"].max()))
+            largest_compression = max(largest_compression, float(-values["N"].min()))
             for k, station in enumerate(_GRID):
                 m2 = float(values["M2"][k])
                 outcome = check_station(
                     rc,
                     curves,
-                    pu=float(values["N"][k]),
+                    pu=-float(values["N"][k]),
                     m3=-float(values["M3"][k]),
                     m2=0.0,
                     v2=float(values["V2"][k]),
@@ -298,7 +298,7 @@ def concrete_frame_check(
                         check_station(
                             rc,
                             curves,
-                            pu=float(values["N"][k]),
+                            pu=-float(values["N"][k]),
                             m3=-float(values["M3"][k]),
                             m2=sign * abs(m2),
                             v2=0.0,
