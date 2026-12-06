@@ -48,7 +48,8 @@ class GridsController(QObject):
             return
         try:
             new_systems = dlg.result_systems()
-            self._vm.apply_command(SetCoordSystemsCommand(self._vm, new_systems))
+            if not self._vm.apply_command(SetCoordSystemsCommand(self._vm, new_systems)):
+                return
             names = ", ".join(cs.name for cs in new_systems)
             self._shell.log(f"Coordinate/Grid Systems updated: {names}.")
         except Exception as exc:

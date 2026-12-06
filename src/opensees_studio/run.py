@@ -530,7 +530,9 @@ def main(argv: list[str] | None = None) -> int:
             results = runner.run(case, results_dir=out_dir)
             entry = write_results(results, out_dir)
         except Exception as exc:
-            protocol.emit(type="error", message=str(exc), traceback=traceback.format_exc())
+            protocol.emit(
+                type="error", message=_naming_the_case(case, exc), traceback=traceback.format_exc()
+            )
             write_manifest(out_dir, entries, str(args.project))
             return EXIT_ANALYSIS_ERROR
         eigen_called = eigen_called or _uses_eigen(case)
@@ -547,6 +549,14 @@ def main(argv: list[str] | None = None) -> int:
     if args.record_db:
         _record(protocol, args, project, entries)
     return EXIT_OK
+
+
+def _naming_the_case(case: Any, exc: Exception) -> str:
+    """The error of a case, with the case named when the message does not name it."""
+    message = str(exc)
+    if message.startswith(("Case ", f"{type(case).__name__} {case.id}")):
+        return message
+    return f"Case '{case.name or case.id}' ({type(case).__name__}): {message}"
 
 
 def _record(

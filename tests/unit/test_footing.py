@@ -18,6 +18,7 @@ from opensees_studio.core.design.footing import (
     check_footing,
     development_length,
     flexural_strength,
+    min_steel_ratio,
     required_steel,
     size_effect,
     size_footing,
@@ -191,3 +192,16 @@ def test_plate_support_area() -> None:
     assert FootingDesign(**common).plate_support_area() == pytest.approx(3.0)  # type: ignore[arg-type]
     with_pedestal = FootingDesign(**common, pedestal_height=0.8)  # type: ignore[arg-type]
     assert with_pedestal.plate_support_area() == pytest.approx(0.3)
+
+
+def test_a_grade_typed_in_another_unit_system_meets_the_limit_of_the_code() -> None:
+    # 420000 kPa and 42828.08 tonf/m² arrive as 420.00000000000006 MPa, 4282.808
+    # kgf/cm² as 419.99999999999994: each is the 420 MPa of Tables 24.4.3.2 and
+    # 25.4.2.3, not a grade above or below it.
+    for fy in (420.00000000000006, 419.99999999999994):
+        assert development_length(16.0, 25.0, fy) == pytest.approx(
+            development_length(16.0, 25.0, 420.0), rel=1e-12
+        )
+        assert min_steel_ratio(fy) == pytest.approx(0.0018, rel=1e-12)
+    assert min_steel_ratio(419.0) == 0.0020
+    assert development_length(16.0, 25.0, 421.0) > 1.1 * development_length(16.0, 25.0, 420.0)

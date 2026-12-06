@@ -77,7 +77,13 @@ class JointsController(QObject):
             )
             return
         project = self._vm.project
-        dlg = AssignSupportDialog(len(sel_nodes), self._window, ndm=project.ndm if project else 3)
+        first = next((n for n in project.nodes if n.id in sel_nodes), None) if project else None
+        dlg = AssignSupportDialog(
+            len(sel_nodes),
+            self._window,
+            ndm=project.ndm if project else 3,
+            current=first.restraint if first is not None else None,
+        )
         if dlg.exec() != QDialog.DialogCode.Accepted:
             return
         try:
@@ -95,8 +101,14 @@ class JointsController(QObject):
                 "Select one or more nodes first.",
             )
             return
+        project = self._vm.project
+        first = next(n for n in project.nodes if n.id in sel_nodes)
         dlg = AssignMassesDialog(
-            len(sel_nodes), ndf=self._vm.project.ndf, ndm=self._vm.project.ndm, parent=self._window
+            len(sel_nodes),
+            ndf=project.ndf,
+            ndm=project.ndm,
+            parent=self._window,
+            current=first.mass,
         )
         if dlg.exec() != QDialog.DialogCode.Accepted:
             return

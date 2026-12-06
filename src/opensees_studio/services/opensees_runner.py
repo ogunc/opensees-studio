@@ -137,6 +137,7 @@ from opensees_studio.services.results import (
     StaticResults,
     TransientResults,
 )
+from opensees_studio.services.run_checks import refuse_case, refuse_eigenvalues, refuse_unbounded
 from opensees_studio.services.section_emitters import (
     SectionContext,
     emit_section,
@@ -460,6 +461,7 @@ class OpenSeesRunner:
         perf.gauge("analysis.elements", len(self.project.elements))
         with perf.span("analysis.checks"):
             self.project.validate_case_references(case)
+            refuse_case(self.project, case)
             self._check_ground_motion_records(case)
             self._check_temperature_loads(case)
         with perf.span("analysis.build"):
@@ -1539,13 +1541,17 @@ class OpenSeesRunner:
                 node_reaction[node.id][step, :] = (
                     np.asarray(self._node_reactions(node.id, ndf), dtype=float) * self._dof_sign
                 )
+            refuse_unbounded(
+                self.project, case, step + 1, {k: v[step] for k, v in node_disp.items()}
+            )
             for el in self.project.elements:
                 forces = self._element_local_force(el.id)
                 if el.id not in element_forces:
                     element_forces[el.id] = np.zeros((case.n_steps, len(forces)))
                 element_forces[el.id][step, :] = forces
-                for factor_of, fixed_end in thermal.get(el.id, ()):
-                    element_forces[el.id][step, :] += factor_of(step) * fixed_end
+                if len(forces):  # a dry run (the script export) reads no forces
+                    for factor_of, fixed_end in thermal.get(el.id, ()):
+                        element_forces[el.id][step, :] += factor_of(step) * fixed_end
                 stresses = self._element_stress_resultants(el.id)
                 if stresses is not None:
                     if el.id not in element_stresses:
@@ -2221,6 +2227,7 @@ class OpenSeesRunner:
         solver, _reason = resolve_modal_solver(case.solver, n_free, case.n_modes)
 
         eigenvalues = np.array(ops.eigen(f"-{solver}", case.n_modes), dtype=float)
+        refuse_eigenvalues(case, eigenvalues, n_free)
 
         raw_shapes: dict[int, dict[int, np.ndarray]] = {}
         for mode in range(1, case.n_modes + 1):

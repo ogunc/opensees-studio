@@ -70,8 +70,7 @@ class DesignController(QObject):
         if dialog.exec() != QDialog.DialogCode.Accepted:
             return
         settings = dialog.settings()
-        if settings != project.design:
-            self._vm.apply_command(SetDesignSettingsCommand(self._vm, settings))
+        if self._vm.apply_command(SetDesignSettingsCommand(self._vm, settings)):
             self._shell.log(
                 f"Design basis: {settings.method}, {settings.stability_method} stability "
                 f"design, system {settings.seismic_system}"

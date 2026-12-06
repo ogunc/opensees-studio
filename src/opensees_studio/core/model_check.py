@@ -44,12 +44,13 @@ import math
 import os
 from collections import defaultdict
 from collections.abc import Iterable
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from enum import Enum
 from typing import Any
 
 import numpy as np
 
+from opensees_studio.core.analysis import StaticCase
 from opensees_studio.core.diaphragms import (
     IN_PLANE_SLOTS,
     auto_fixed_slots,
@@ -69,7 +70,7 @@ from opensees_studio.core.geometry.elements import (
     ZeroLengthElement,
 )
 from opensees_studio.core.modal import dof_indices
-from opensees_studio.core.number_format import fill, shown_number
+from opensees_studio.core.number_format import fill, format_number, shown_number
 from opensees_studio.core.project import Project
 from opensees_studio.core.support_springs import nodal_springs
 
@@ -805,6 +806,142 @@ def check_model(
         stability_checked=checked,
         stability_skipped_parts=skipped,
     )
+
+
+# ──────────────────── references, cases and coincident joints ────────────────────
+def review_model(project: Project, *, check_stability: bool = True) -> ModelCheckReport:
+    """What Analyze → Check Model shows: :func:`check_model` and the model's inputs.
+
+    On top of the kinematic review it names every reference to something that is
+    not there (the run refuses the model until it is fixed), every case that
+    names a missing pattern or preload or applies no load, and the joints that
+    sit at the same place with nothing joining them.
+    """
+    report = check_model(project, check_stability=check_stability)
+    if not project.nodes:
+        return report
+    extra = [
+        *_reference_findings(project),
+        *_case_findings(project),
+        *_coincident_findings(project, default_tolerance(project)),
+    ]
+    ordered = sorted([*report.findings, *extra], key=lambda f: _RANK[f.severity])
+    return replace(report, findings=tuple(ordered))
+
+
+#: Reference problems the element and constraint checks above already name.
+_NAMED_BELOW = ("refers to missing node", "MP constraint refers to missing")
+
+
+def _reference_findings(project: Project) -> list[Finding]:
+    """Every reference to something that is not there: the run refuses the model."""
+    return [
+        Finding(
+            Severity.ERROR,
+            "missing_reference",
+            problem,
+            hint="Restore what it refers to, or remove the reference: Run refuses the model "
+            "until then.",
+        )
+        for problem in project.reference_problems()
+        if not any(part in problem for part in _NAMED_BELOW)
+    ]
+
+
+def _carries_nothing(pattern: Any) -> bool:
+    """A Plain pattern with no load of any kind and no self weight."""
+    if getattr(pattern, "type", "") != "Plain" or getattr(pattern, "self_weight", 0.0):
+        return False
+    return not any(
+        value
+        for name, value in pattern
+        if isinstance(value, list) and name not in ("generated_from",)
+    )
+
+
+def _case_findings(project: Project) -> list[Finding]:
+    """A case that names a missing pattern or preload, or applies no load at all."""
+    findings: list[Finding] = []
+    patterns = {p.id: p for p in project.load_patterns}
+    for case in project.analyses:
+        label = f"Case '{case.name or case.id}'"
+        for problem in project.case_reference_errors(case):
+            problem = problem.removeprefix(f"Case {case.id}: ")
+            findings.append(Finding(Severity.ERROR, "case_reference", f"{label}: {problem}"))
+        findings.extend(_dynamic_case_findings(project, case, label))
+        if not isinstance(case, StaticCase) or case.preload_case_ids:
+            continue
+        if case.notional_ratio > 0.0:
+            continue
+        applied = [patterns[i] for i in case.pattern_ids if i in patterns]
+        if applied and all(_carries_nothing(p) for p in applied):
+            names = ", ".join(p.name or str(p.id) for p in applied)
+            findings.append(
+                Finding(
+                    Severity.ERROR,
+                    "empty_case",
+                    f"{label} applies only load patterns that carry no load ({names}): "
+                    "every result would be zero.",
+                    hint="Assign loads to the pattern, or add a pattern that has some.",
+                )
+            )
+    return findings
+
+
+def _dynamic_case_findings(project: Project, case: Any, label: str) -> list[Finding]:
+    """A modal case asking for more modes than the model has; a dynamic case without mass."""
+    from opensees_studio.core.mass_source import has_mass
+    from opensees_studio.core.modal import free_dof_count
+
+    kind = getattr(case, "type", "")
+    out: list[Finding] = []
+    if kind == "Modal" and case.n_modes > (free := free_dof_count(project)):
+        out.append(
+            Finding(
+                Severity.ERROR,
+                "too_many_modes",
+                f"{label} asks for {case.n_modes} modes; the model has {free} free degrees of "
+                "freedom, so it has at most that many.",
+                hint="Ask for fewer modes (Analyze → Cases).",
+            )
+        )
+    ground = any(
+        p.type in ("UniformExcitation", "MultipleSupport")
+        for p in project.load_patterns
+        if p.id in set(getattr(case, "pattern_ids", ()) or ())
+    )
+    if (kind in ("Modal", "ResponseSpectrum") or (kind == "Transient" and ground)) and not (
+        has_mass(project)
+    ):
+        out.append(
+            Finding(
+                Severity.ERROR,
+                "no_mass",
+                f"{label} needs mass and the model has no mass.",
+                hint="Assign joint masses (Assign → Joint → Masses), a mass per length on the "
+                "members, or a mass source (Define → Mass Source).",
+            )
+        )
+    return out
+
+
+def _coincident_findings(project: Project, tol: float) -> list[Finding]:
+    """Joints at the same place that nothing joins: no force passes between them."""
+    from opensees_studio.core.duplicates import find_node_clusters
+
+    mergeable, _exempt = find_node_clusters(project, tolerance=tol)
+    return [
+        Finding(
+            Severity.WARNING,
+            "coincident_nodes",
+            f"Nodes {_ids(cluster.ids)} are at the same place "
+            f"({', '.join(format_number(c) for c in cluster.coords)}): nothing passes force "
+            "from one to the other.",
+            node_ids=cluster.ids,
+            hint="Merge them (Edit → Merge Joints) unless they are meant to be separate.",
+        )
+        for cluster in mergeable
+    ]
 
 
 def _plane_layout(project: Project, tol: float) -> tuple[tuple[int, ...], tuple[int, ...]]:

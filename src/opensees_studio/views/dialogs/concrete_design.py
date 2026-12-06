@@ -51,6 +51,7 @@ class ConcreteDesignDialog(FittedDialog):
         mm = length_scale(UnitSystem.SI_MM_N, units)
         mpa = stress_scale(UnitSystem.SI_MM_N, units)
         stored = (project.design or DesignSettings()).concrete or ConcreteDesign()
+        self._stored = stored
         layout = QVBoxLayout(self)
         intro = QLabel(
             "Every frame member whose section is a fibre section of concrete and bars (or the "
@@ -77,6 +78,7 @@ class ConcreteDesignDialog(FittedDialog):
         self._transverse.setCurrentIndex(max(0, self._transverse.findData(stored.transverse)))
         form.addRow("Transverse reinforcement:", self._transverse)
         layout.addLayout(form)
+        self._shown = {id(f): f.value() for f in (self._av, self._s, self._fyt)}
         run = QPushButton("Check")
         run.clicked.connect(self.run)
         layout.addWidget(run)
@@ -107,13 +109,22 @@ class ConcreteDesignDialog(FittedDialog):
 
     def settings(self) -> DesignSettings:
         base = self._project.design or DesignSettings()
+
+        def kept(field: FloatField, stored: float | None) -> float | None:
+            # A value left unset keeps meaning "the default in the project's units",
+            # so an OK without an edit stores nothing new.
+            unchanged = field.value() == self._shown[id(field)]
+            return None if stored is None and unchanged else field.value()
+
         concrete = ConcreteDesign(
-            stirrup_area=self._av.value(),
-            stirrup_spacing=self._s.value(),
-            fyt=self._fyt.value(),
+            stirrup_area=kept(self._av, self._stored.stirrup_area),
+            stirrup_spacing=kept(self._s, self._stored.stirrup_spacing),
+            fyt=kept(self._fyt, self._stored.fyt),
             lam=self._lam.value(),
             transverse=self._transverse.currentData(),
         )
+        if base.concrete is None and concrete == ConcreteDesign():
+            return base
         return base.model_copy(update={"concrete": concrete})
 
     def report(self) -> ConcreteReport | None:

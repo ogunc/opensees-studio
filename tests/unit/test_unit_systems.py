@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-import math
-
 import pytest
 
 from opensees_studio.core.load_display import format_force, format_line_load, format_pressure
@@ -85,4 +83,6 @@ def test_old_files_keep_their_unit_strings() -> None:
     assert UnitSystem.SI_M_N.value == "SI (m, N, kg, s, Pa)"
     assert UnitSystem.US_IN_KIP.value == "US (in, kip, kip·s²/in, s, ksi)"
     assert len({s.value for s in UnitSystem}) == len(UnitSystem)
-    assert math.isclose(gravity(UnitSystem.US_IN_KIP), 386.0886)
+    # Standard gravity exactly, as the lb systems have it (it was 386.0886, 4.5e-9 off).
+    assert gravity(UnitSystem.US_IN_KIP) == 9.80665 / 0.0254
+    assert gravity(UnitSystem.US_FT_KIP) == 9.80665 / 0.3048

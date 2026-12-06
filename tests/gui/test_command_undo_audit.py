@@ -205,7 +205,10 @@ CASES: dict[str, Factory] = {
         vm, [*p.storeys, Storey(id=9, name="Roof", elevation=12.5)]
     ),
     "SetMassSourceCommand": lambda vm, p: bd.SetMassSourceCommand(vm, MassSource()),
-    "SetDesignSettingsCommand": lambda vm, p: bd.SetDesignSettingsCommand(vm, DesignSettings()),
+    # Settings that differ from the defaults: no settings and the defaults are the same.
+    "SetDesignSettingsCommand": lambda vm, p: bd.SetDesignSettingsCommand(
+        vm, DesignSettings(method="ASD")
+    ),
     "AddDiaphragmCommand": lambda vm, p: bd.AddDiaphragmCommand(
         vm,
         p.diaphragms[0].model_copy(

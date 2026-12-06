@@ -297,8 +297,8 @@ class FilesController(QObject):
         dialog = ProjectInfoDialog(project.meta, self._window)
         if dialog.exec() != QDialog.DialogCode.Accepted:
             return
-        self._vm.apply_command(SetProjectMetaCommand(self._vm, dialog.meta()))
-        self._shell.log("Project information updated.")
+        if self._vm.apply_command(SetProjectMetaCommand(self._vm, dialog.meta())):
+            self._shell.log("Project information updated.")
 
     def run_batch(self) -> None:
         """File → Run Batch…"""

@@ -19,6 +19,22 @@ Before starting, a **pre-run snapshot** of the project is written next to the
 file (or into the app data directory for a never-saved project): that is the
 crash-recovery path, and it is removed on a normal save or close.
 
+# What Run refuses
+A case stops, with its name and the cause, and keeps no result when:
+
+- the model refers to something that is not there, or a joint has a degree of
+  freedom nothing stiffens (as Check Model says);
+- a frame or bar has zero length (OpenSees would end the process);
+- a static case's patterns carry no load;
+- a static solution is unbounded: a joint moves more than a million times the
+  model's size, which is what OpenSees returns for a mechanism or a model
+  without supports instead of failing;
+- a modal, spectrum or ground-motion case finds no mass, or a modal case asks
+  for more modes than the model has.
+
+A mode of zero frequency is kept (a free-floating structure has them; its period
+shows as infinite). Cases run before the one that stops keep their results.
+
 Results go to an HDF5 file plus a manifest, losslessly, and are what the Display
 commands read. An early stop (a transient that stops converging) is a *result*:
 the log records the step reached and the results keep what was computed.

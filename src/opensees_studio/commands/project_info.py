@@ -19,6 +19,9 @@ class SetProjectMetaCommand(ProjectCommand):
         self._new = meta
         self._old: ProjectMeta | None = None
 
+    def changes_nothing(self) -> bool:
+        return self._new == self.project.meta
+
     def redo(self) -> None:
         self._old = self.project.meta
         self.project.meta = self._new

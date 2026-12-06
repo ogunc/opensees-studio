@@ -27,6 +27,9 @@ class SetCoordSystemsCommand(ProjectCommand):
         self._new = list(new_systems)
         self._previous: list[CoordinateGridSystem] | None = None
 
+    def changes_nothing(self) -> bool:
+        return self._new == list(self.project.coord_systems)
+
     def redo(self) -> None:
         self._previous = [cs.model_copy(deep=True) for cs in self.project.coord_systems]
         self.project.coord_systems = list(self._new)

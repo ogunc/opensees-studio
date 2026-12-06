@@ -9,6 +9,23 @@ refused instead of silently downgraded).
 
 ## [Unreleased]
 
+**Action needed: check some footings again.** A footing whose bar grade is 420 MPa typed in SI (m, kN), Metric (m, tonf) or Metric (cm, kgf) was checked with the development length of a higher grade (15 % longer) or, in kgf/cm², with the minimum steel of a lower one; run Design → Footings again for those models. Results that use g in US (in, kip) and US (ft, kip) move by at most 4.5e-9 and 4.5e-8 of their value; no other result changes.
+
+### Fixed
+
+- **A dialog accepted without an edit leaves the model unchanged.** Define → Coordinate System/Grids, Storeys, Groups, Joint Patterns, Section Cuts, Mass Source and Custom OpenSees Commands; Edit → Interactive Table Editing, Check Model for Duplicates, Merge Joints, Delete Loads and Move; Assign → Joint and Frame commands that set what the selection already has; File → Project Information; Design → Design Basis, Steel Frame Check, Storey Drift Check and Concrete Frame Check pushed an undo entry and marked the project changed with nothing changed.
+- **Assign → Joint → Restraints and Masses start from the selection's own values.** Accepted unedited they set the selected joints to Pin and to no mass; Springs already started from the selection.
+- **A joint, distributed or temperature load of zero is refused with a warning** instead of being stored as a zero load, as the frame point and trapezoidal loads already were.
+- **Assign → EqualDOF without a DOF says so and stays open** instead of an error box after OK.
+- **File → Project Information keeps the display units and an empty date.** Accepted, it dropped the display units the user had picked and stored the date it only offered.
+- **The steel, drift and concrete checks store no settings until one is changed.** Opened and accepted, they wrote the default settings into a project that had none (the concrete check also its default stirrups, in the project's units).
+- **Standard gravity is exact in US (in, kip) and US (ft, kip).** It was 386.0886 in/s² and 32.17405 ft/s², 4.5e-9 and 4.5e-8 away from 9.80665 m/s²; whatever g enters (a record in g, a mass from a weight, the mass source) moves by that much. The ten examples in kip and inches store the exact record factor.
+- **A footing's code limits do not depend on the unit system.** A bar grade at 420 MPa typed in kPa, tonf/m² or kgf/cm² arrived with round-off above or below 420 MPa and took the wrong ψg (25.4.2.3) or minimum steel ratio (24.4.3.2). **Results changed** for those footings: check them again.
+- **File → Export → OpenSees script works for a static case with a temperature load.** It stopped with "operands could not be broadcast together"; the script now also says that the application adds the heated members' fixed-end forces to OpenSees' end forces.
+- **A uniform load on a deleted member is refused before the run**, named like the other loads, instead of OpenSees refusing it mid-run.
+- **Check Model names what Run refuses.** A missing section, material, joint, member or time series, a case that names a missing pattern or preload, a static case whose patterns carry no load, a modal case asking for more modes than the model has, a dynamic case without mass; and, as a warning, two joints at the same place that nothing joins.
+- **Run stops at a case that would give a result that only looks valid**, naming the case and the cause, and keeps nothing for it: a zero-length frame or bar (OpenSees ended the process), a static solution of a mechanism or of a model without supports (displacements of 1e12 m), a static case with no load, a modal case without mass or with more modes than the model has (eigenvalues of 1.8e308), a ground motion on a model without mass (a history of zeros). The run's error always names its case.
+
 ## [0.0.90] - 2026-12-05
 
 **Action needed: run some staged analyses again.** A staged construction case in which a stage adds a corotational truss on joints that have already moved started that member with the force of their movement in versions before this one; run such staged cases again. No other result changes.

@@ -408,7 +408,8 @@ def test_the_2d_element_release_reaches_the_script() -> None:
         update={"restraint": (False, False, False, False, True, False)}  # Ry
     )
     project.nodes[2] = project.nodes[2].model_copy(update={"restraint": (True,) * 6})
-    script = export_script(project, project.analyses[0])
+    # The model alone: its case's pattern carries no load, which a run refuses.
+    script = export_script(project, None)
     assert (
         "ops.element('elasticBeamColumn', 1, 1, 2, 0.02, 200000000.0, 0.0002, 1, '-mass', 0.0, "
         "'-release', 2)"

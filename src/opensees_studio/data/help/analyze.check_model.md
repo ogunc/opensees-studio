@@ -23,6 +23,18 @@ It never changes the model. **Run** performs the same check on its way in.
   supported parts are a *warning*; when two nodes of different parts sit at the
   same point the message names them, because that is nearly always a node that
   was never merged (see Edit → Check Model for Duplicates).
+- **Missing references**: a member whose section, a truss or section whose
+  material, a load whose joint or member, a ground motion whose time series no
+  longer exists: Run refuses the model until it is fixed, in the same words.
+- **Cases**: a case that names a missing pattern or preload case, a static case
+  whose patterns carry no load (every result would be zero), a modal case asking
+  for more modes than the model has free degrees of freedom, and a modal,
+  spectrum or ground-motion case in a model without mass. Each is an *error*,
+  and Run stops at that case with the same message.
+- **Joints at the same place**: two joints at one point with nothing joining
+  them pass no force between them (a *warning*: merge them with Edit → Merge
+  Joints unless they are meant to be separate). Joints a zero-length element or
+  a bearing joins are not reported.
 - **Mechanisms** — groups of nodes that can move *without deforming any element*:
   a square of bars with no diagonal, two bars in a line, a beam pinned at one end,
   a truss modelled with free rotations. Each is reported with the nodes and the

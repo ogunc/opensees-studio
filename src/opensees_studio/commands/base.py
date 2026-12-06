@@ -62,6 +62,16 @@ class ProjectCommand(QUndoCommand):
         so the command lands on the undo stack half done.
         """
 
+    def changes_nothing(self) -> bool:
+        """True when applying the command now would leave the project as it is.
+
+        ``ProjectViewModel.apply_command`` asks before the push and pushes
+        nothing then: a dialog accepted without an edit must not leave an undo
+        entry or mark the project as changed. A command that cannot tell says
+        ``False`` (the default).
+        """
+        return False
+
     def _notify(self) -> None:
         """Mark the project dirty and fire the mutation signal."""
         vm = self.vm
