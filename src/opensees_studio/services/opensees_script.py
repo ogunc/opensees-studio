@@ -14,7 +14,11 @@ What the script contains:
   damping) and its step protocol, recorded by dry-running the case.
 
 Everything that only *reads* results (``nodeDisp``, ``eleForce``, …) is left
-out: the script builds and runs the model, it does not harvest diagrams.
+out: the script builds and runs the model, it does not harvest diagrams. The
+exception is the check the runner makes after each static step
+(``run_checks.refuse_unbounded``): a mechanism's static case gives
+displacements of 1e12 without a word from OpenSees, and the script stops on
+them with the application's message, written into it as source.
 
 Three parts cannot be dry-run and are written as source instead, in the
 runner's order: a transient's step loop (its run writes recorder files and reads
@@ -40,11 +44,13 @@ from opensees_studio.core.analysis import (
     PushoverCase,
     ResponseSpectrumCase,
     StagedCase,
+    StaticCase,
     TransientCase,
     pushover_steps,
     test_args,
 )
 from opensees_studio.core.modal import SOLVER_AUTO, free_dof_count, resolve_modal_solver
+from opensees_studio.services import run_checks
 from opensees_studio.services.opensees_runner import (
     FALLBACK_ALGORITHMS,
     PUSHOVER_FALLBACK_ITER,
@@ -52,7 +58,7 @@ from opensees_studio.services.opensees_runner import (
     OpenSeesRunner,
     _transient_eigen_modes,
 )
-from opensees_studio.services.run_checks import refuse_case
+from opensees_studio.services.run_checks import UNBOUNDED_MESSAGE, refuse_case, unbounded_limit
 from opensees_studio.services.staged_run import RECORDS_INITIAL_DISPLACEMENT
 
 #: Calls that read results. They are part of a run, not of a model script, and
@@ -288,6 +294,55 @@ def _staged_element_source(runner: OpenSeesRunner, recorder: _CallRecorder) -> A
     return emit
 
 
+def _unbounded_source(project: Project, case: Any) -> list[str]:
+    """What ``run_checks.refuse_unbounded`` does after each static step, as source.
+
+    OpenSees solves a mechanism's static case and returns displacements of 1e12
+    without a word; the application refuses them, and the script stops with the
+    same message instead of carrying on with them.
+    """
+    translations = min(project.ndm, project.ndf)
+    nodes = [n.id for n in project.nodes]
+    return [
+        "def _refuse_unbounded(step):",
+        '    """Stop as the application does when a step moves a joint without bound."""',
+        "    worst, at = 0.0, None",
+        f"    for node in {nodes!r}:",
+        f"        moved = [abs(ops.nodeDisp(node, d + 1)) for d in range({translations})]",
+        "        if not all(math.isfinite(v) for v in moved):",
+        "            worst, at = math.inf, node",
+        "            break",
+        "        if max(moved) > worst:",
+        "            worst, at = max(moved), node",
+        f"    if worst > {_literal(unbounded_limit(project))}:",
+        "        raise SystemExit(",
+        f"            {UNBOUNDED_MESSAGE!r}.format(",
+        f"                case={run_checks.case_label(case)!r}, step=step, at=at, worst=worst",
+        "            )",
+        "        )",
+        "",
+        "",
+    ]
+
+
+def _after_static_steps(block: list[str], step_lines: list[list[str]]) -> list[str]:
+    """``block`` with ``step_lines[k]`` after the ``ops.reactions()`` that ends step k + 1.
+
+    The runner calls ``reactions`` once per step of a static case, after the
+    step's analysis (a preload calls it never), so the k-th call ends step k + 1.
+    """
+    out: list[str] = []
+    step = 0
+    for line in block:
+        out.append(line)
+        if line == "ops.reactions()" and step < len(step_lines):
+            out += step_lines[step]
+            step += 1
+    if step != len(step_lines):
+        raise RuntimeError("the static case's dry run does not end each step in reactions")
+    return out
+
+
 def _recorded(project: Project, case: Any | None) -> tuple[list[str], list[str]]:
     """The model commands and the analysis commands of ``case``, from one dry run.
 
@@ -343,6 +398,13 @@ def _recorded(project: Project, case: Any | None) -> tuple[list[str], list[str]]
                 "# forces OpenSees reports (N = EA (eps - alpha dT), M = EI (kappa - alpha g)).",
             ]
     model, block = recorder.lines[: marks[0]], recorder.lines[marks[0] :]
+    if isinstance(case, StaticCase):
+        block = [
+            *_unbounded_source(project, case),
+            *_after_static_steps(
+                block, [[f"_refuse_unbounded({k + 1})"] for k in range(case.n_steps)]
+            ),
+        ]
     if isinstance(case, PushoverCase):
         # The dry run unrolls the steps as if each converged; the runner falls
         # back on a failed step and stops where the fallback fails too. Each

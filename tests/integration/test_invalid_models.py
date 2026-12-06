@@ -242,9 +242,19 @@ def test_a_broken_model_fails_clearly(name: str, tmp_path: Path) -> None:
             export_script(project, failing, version="test", filename="m.py")
         assert defect.run in str(refused.value)
     else:
-        # Only the solution shows it: the script holds the same commands as the run.
+        # Only the solution shows it: the script holds the same commands as the run
+        # and, for a static case, stops on the solution with the run's message.
         script = export_script(project, failing, version="test", filename="m.py")
         assert "ops.analyze" in script or "ops.eigen" in script
+        if failing.type == "Static":
+            path = tmp_path / "m.py"
+            path.write_text(script, encoding="utf-8")
+            ran = subprocess.run(
+                [sys.executable, str(path)], capture_output=True, text=True, timeout=600
+            )
+            assert ran.returncode == 1, ran.stdout[-2000:] + ran.stderr[-2000:]
+            # The same words as the run (OpenSees adds its own lines at exit).
+            assert errors[0] in ran.stderr.splitlines(), (ran.stderr, errors[0])
 
 
 def test_joints_at_the_same_place_are_a_warning_and_the_model_runs(tmp_path: Path) -> None:

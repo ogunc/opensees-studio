@@ -94,10 +94,23 @@ def test_a_case_adds_its_setup_and_its_step_protocol() -> None:
 
 
 def test_result_readers_never_reach_the_script() -> None:
+    """The runner's reads stay out; the one read left is the check the run makes.
+
+    After each static step the script reads the displacements to stop on an
+    unbounded solution, as the application does (``_refuse_unbounded``).
+    """
     source = export_script(_cantilever(), _cantilever().analyses[0])
+    check = source[
+        source.index("def _refuse_unbounded") : source.index(
+            "\n\n\n", source.index("def _refuse_unbounded")
+        )
+    ]
+    assert check.count("ops.nodeDisp(") == 1
+    rest = source.replace(check, "")
 
     for reader in ("nodeDisp", "nodeReaction", "eleForce", "eleResponse", "nodeEigenvector"):
-        assert reader not in source, reader
+        assert reader not in rest, reader
+    assert rest.count("_refuse_unbounded(") == 2  # once per step
 
 
 # ─────────────────────── literal formatting ───────────────────────
