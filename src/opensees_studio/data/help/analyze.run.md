@@ -39,6 +39,28 @@ Results go to an HDF5 file plus a manifest, losslessly, and are what the Display
 commands read. An early stop (a transient that stops converging) is a *result*:
 the log records the step reached and the results keep what was computed.
 
+# Steps accepted out of balance
+OpenSees accepts a step once its convergence test passes. A test on the
+displacement increment (NormDispIncr, the default) can pass while a joint is
+still out of balance. After every accepted step of a static case solved by
+iteration, a pushover and a time history, the run measures the force left
+unbalanced at the joints that are not supports (joints tied by a constraint are
+summed first). When a step is off by more than **0.1 %** of that step's largest
+support reaction, the result carries a warning: how many steps, the largest value
+and at which step, with the advice to choose a force-based convergence test
+(NormUnbalance or NormDispAndUnbalance) or a tighter tolerance. The warning shows
+in the Results panel, as a warning icon with the text as tool tip on the case in
+the Model Explorer, and in the report.
+
+An inelastic time history damped on the committed stiffness (βK committed, or
+the mode-1 damping) carries a note instead: its recorded support reactions include
+the damping on the stiffness at the end of each step, while the step was solved
+with the stiffness at its start, so they may differ from equilibrium by a few
+percent. Displacements, velocities, accelerations and member forces are not
+affected, and the balance of its steps is not checked.
+
+Results stored before this check existed open as they were and carry neither.
+
 # The Run dialog
 Pick a case or a load combination and press **Run**; the log shows what the
 solver does. The dialog does not block the window: the model can be orbited,

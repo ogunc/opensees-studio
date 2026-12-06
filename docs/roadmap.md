@@ -821,8 +821,8 @@ Status legend: ✅ done · 🟡 partial · ⬜ planned · ✂️ deferred / out-
 - ✅ Slice 21, results audit (what comes out): every example's exported script for every case reproduces the stored results to 0.0 (158 cases), the reactions balance the loads in every case type, every frame and bar class balances its own loads, and every example comes back from S2K and IFC or the summaries name what was lost (tests 3ef55e92, 6425ad7c, 23860b8b). Fixed: the transient script's preload, damping eigen call and removals (e0fe0dbf); the pushover and transient step fallback in the script (b3abeb97); a P-Delta case's script model (7f5ca64a); a response spectrum script's empty mode solves (cc7f35c2); transient reactions (a549a2bf); the force diagram's colours (813d6c41) and stated signs (6f9c9156); S2K frames turned by any angle (2d2cc21f); what IFC cannot carry, named, and weightless bars (944fe51a).
 - ✅ `portal_pushover` step 100 was accepted by its `NormDispIncr 1e-6` test after one iteration (increment 1.1e-8 m) with 157 kN out of balance at joint 4 (slice 21). Slice 22 (e3dc58b1): a hinge changed branch in that update, which a displacement test never sees; the example tests its unbalance (NormUnbalance 1e-6 N), every stored step balances to 2.5e-13, and the equilibrium test lists no pushover step.
 - ⬜ A pushover stores its base shear but no reactions, so its supports cannot be shown or balanced joint by joint (slice 21; the base shear balances the reference load at every step).
-- ⬜ The force diagram draws the axial force positive in compression (the force on the member at end i); SAP2000 and most texts draw tension positive. Changing it touches the steel check, which reads it so: an owner's decision (slice 21).
-- ⬜ The support reactions of an inelastic time history damped on the committed stiffness (`rayleigh_beta_k_comm`, or mode-1 damping, which uses it) carry Rayleigh forces on the stiffness committed at the end of the step: OpenSees' `Domain::commit` commits the elements, which sets the committed stiffness, before it runs the recorders, while the step was solved on the stiffness committed at its start. Evidence (slice 22): the residual is the same when the step is solved to NormUnbalance 1e-6, it is gone without damping (2e-11) or with initial-stiffness damping (7e-6), and an elastic model with the same damping balances to 5e-11. Five examples miss up to 3.2e-2 (`COMMITTED_STIFFNESS_DAMPING` in `tests/integration/test_equilibrium.py`, a strict expected failure). Open because the fix needs the start-of-step stiffness after the commit, which OpenSeesPy does not give: take the reactions before the commit, or keep the damping forces of each step.
+- ✅ The force diagram drew the axial force positive in compression. The owner's ruling (slice 26): tension positive, as in SAP2000 and ETABS, in every diagram, table, copy, export, report and legend (`element_forces.AXIAL_SIGN`); every design ratio of every example is bit-identical (6309f2dc).
+- 🟡 The support reactions of an inelastic time history damped on the committed stiffness (`rayleigh_beta_k_comm`, or mode-1 damping, which uses it) carry Rayleigh forces on the stiffness committed at the end of the step: OpenSees' `Domain::commit` commits the elements, which sets the committed stiffness, before it runs the recorders, while the step was solved on the stiffness committed at its start. Evidence (slice 22): the residual is the same when the step is solved to NormUnbalance 1e-6, it is gone without damping (2e-11) or with initial-stiffness damping (7e-6), and an elastic model with the same damping balances to 5e-11. Five examples miss up to 3.2e-2 (`COMMITTED_STIFFNESS_DAMPING` in `tests/integration/test_equilibrium.py`, a strict expected failure). Open because the fix needs the start-of-step stiffness after the commit, which OpenSeesPy does not give: take the reactions before the commit, or keep the damping forces of each step. The owner's ruling (slice 26, 3cc8cca5): the result says so in a note, in the Results panel, on the case and in the report; the expected failure stays.
 - ✅ An inelastic time history balanced only to 3.2 % (slice 21). Causes (slice 22, 5eaddb0a): damped on the current tangent (`rc_frame_3d`, `steel_mrf_2storey`), OpenSees accepts steps its NormDispIncr test passes while a joint is out of balance (8.5877 kN at step 2824 of `rc_frame_3d`'s X history, the same in the notebook run directly in OpenSeesPy); the test now requires such a step to be off by exactly OpenSees' own unbalance. Damped on the committed stiffness: see the open box below.
 - ⬜ A time history with modal damping is not checked for balance: its damping forces are not Rayleigh forces at the joints (slice 21; no example has one).
 - ⬜ The results database (`--record-db`) does not store a time history's reactions (slice 21).
@@ -894,6 +894,20 @@ by being in `examples/`:
   `test_audit_aci318_concrete.py`, `test_audit_footings.py`, `test_audit_masonry.py`,
   `test_audit_connections.py`, `tests/integration/test_audit_steel_service.py`,
   slice 25).
+- Steps out of balance: every accepted step of a static case solved by iteration, a
+  pushover and a time history is measured, and a result off by more than 0.1 % of the
+  step's largest support reaction says so (`tests/integration/test_step_balance.py`,
+  slice 26).
+- Canvas: what the canvas draws is read from the scene and compared with the model and
+  the stored results for every example (joints, members, shells, supports, masses,
+  loads, local axes, hidden objects, visibility switches, display units) and for seven
+  solved ones (deformed shapes, mode shapes, force diagrams, contours, reactions)
+  (`tests/gui/test_canvas_audit.py`, `test_canvas_results_audit.py`, slice 26).
+- Files from outside: the importers read the OpenSees repository's 158 Tcl examples and
+  buildingSMART's 30 IFC samples, or stop naming the file and the construct; damaged
+  copies of a file of each kind (empty, truncated, cp1254, UTF-16, CRLF, CR, decimal
+  commas, tabs, long lines) import or stop with a message
+  (`tests/integration/test_outside_files.py`, slice 26).
 - Report numbers: every number of the report page (English and Spanish), the Word
   report, the calculation memory in its four formats and the CSV table exports of a
   steel frame with design checks, an RC frame with pushover and time history and a
@@ -1025,17 +1039,18 @@ read a pass; the list is the audit's, by clause.
 
 ### Boxes from slice 25
 
-- ⬜ The fibres of a Concrete Section Wizard section stop at their centroids: depths
-  are measured from the outermost fibres and the stress block counts whole fibres, so
-  a 300 × 500 section reads h 30 mm and d 15 mm short; φMn is up to 1.2 % and Vc
-  about 2.7 % too high. A finer mesh fixes it at about seven times the check's time,
-  unless the section's depths and areas are kept per section: a design decision.
-- ⬜ The inch-pound edition of ACI 318 for US projects: the footing and concrete
-  checks use the SI edition's limits in every unit system (Grade 60 bars are
+- ✅ The fibres of a Concrete Section Wizard section stopped at their centroids (φMn up to
+  1.2 % high). The owner's ruling, precision over speed (slice 26, 0e7abd0c): the check
+  integrates the patches' own shapes and solves for the neutral axis; φMn is within
+  0.1 % of the closed forms for rectangles, T sections and circles in three unit
+  families, and the check of `rc_frame_3d` takes 0.58 s instead of 0.31 s.
+- ✅ The inch-pound edition of ACI 318 for US projects. The owner's ruling (slice
+  26): ACI limits are evaluated with the SI formulas in every unit system, so a
+  result never depends on the unit system. The concrete and footing checks say so in
+  their notes, the report's footing chapter and the help, naming that the
+  inch-pound formulas give values that differ by a percent or two (Grade 60 bars are
   413.7 MPa, below 420, so they get ρmin 0.0020 instead of 0.0018; Grade 80 gets
-  ψg 1.3; spacing 450 mm against 18 in). Using the project's edition makes the
-  ratios depend on the unit system, which the unit system audit forbids: the owner
-  decides.
+  ψg 1.3; spacing 450 mm against 18 in). No code change beyond the text.
 - ⬜ AISC 341-22 Table D1.1a cases 2 and 3 (walls of HSS braces, 0.55/0.64 √(E/RyFy)
   and 0.038/0.044 E/RyFy) and case 15 (0.064, 1.67): the coefficients of the 2016
   edition are 0.65/0.76 and 0.053/0.062; the 2022 text was not at hand to confirm.
@@ -1056,18 +1071,49 @@ read a pass; the list is the audit's, by clause.
   becomes a storey of its own (the check then fails, with wrong numbers); the 450 mm
   joint bar spacing of 6.5.3.2.1 was not confirmed against the 2023 text.
 
+### Boxes from slice 26
+
+Slice 26 closed four rulings of the owner: steps accepted out of balance are reported
+(3cc8cca5), the axial force is shown tension positive everywhere (6309f2dc), the
+concrete section capacity is within 0.1 % of the exact value (0e7abd0c), and ACI limits
+use the SI formulas in every unit system (255bf48d). The canvas audit found overlays of
+hidden objects (31022843), reaction rows read by the number of values (ce1dae64) and the
+diagram's rounded labels and one-ended axial band (67c550bc); the outside files audit
+found the Tcl reader's default `-ndf`, list commands, `fixX/Y/Z`, unnamed stops, encodings
+and a quadratic line count (775db087), UTF-16 and tabbed S2K (13db0192) and an IFC
+traceback (7cd61e07).
+
+- ⬜ One-dimensional Tcl models (`model basic -ndm 1`): 9 of the 158 OpenSees examples
+  (SDOF verifications). The project is 2D or 3D; a 1D model is a new feature. They stop
+  with the file, the line and "Unsupported model: -ndm 1 -ndf 1".
+- ⬜ Tcl arrays, `global` and `string` in the Tcl reader: `PortalFrame2d.tcl` builds its
+  members from an array of W sections and imports its 24 joints with no member, the
+  summary naming `array` (36), `global` (70) and `string` (70) as not imported. A new
+  feature of the reader (1 of the 158 files depends on it for its members).
+- ⬜ `sp` single-point constraints and imposed displacements in a Tcl pattern: 3 of the
+  158 files (163 commands), named as not imported. A new feature of the reader.
+- ⬜ IFC members carried only as meshes (`IfcTriangulatedFaceSet`, `IfcFacetedBrep`): the
+  three `Building-Structural.ifc` of buildingSMART's samples (6 beams, 4 walls each) stop,
+  naming the first entity and its shape; deriving an axis from a mesh is a new feature.
+  None of the 30 samples has an analytical model.
+- ⬜ IFC export of a large model is slow: 50 000 members did not finish within an hour;
+  the import audit measured smaller files instead (see the slice 26 report). Not a wrong
+  result; a performance defect to profile.
+- ⬜ A joint's moment load is not drawn on the canvas (only its force arrow): the load
+  audit compares force arrows; drawing moment arcs for loads, as the reactions have,
+  is a new feature.
+- ⬜ The Tcl reader skips `while` loops on purpose (they drive analyses) and says so; a
+  model built in a `while` loop imports without those objects, named in the summary.
+
 Defect boxes still open, each with why:
 
 - the support reactions of inelastic time histories damped on the committed
   stiffness (a strict expected failure): the fix needs the start-of-step stiffness
-  after OpenSees has committed, which OpenSeesPy does not give;
+  after OpenSees has committed, which OpenSeesPy does not give; by the owner's ruling
+  the result now carries a note;
 - the Material Tester's `0xC000041D`: a Windows status, not reproduced on Linux
   (see its box for what a Windows session must run);
 - converting a model to another unit system: a new feature (box above);
-- the fibre depth of wizard sections in the concrete check: a design decision on
-  speed against precision (box above);
-- the inch-pound edition of ACI 318 for US projects: the owner's decision, since the
-  unit system audit asks for the same ratios in every system (box above);
 - AISC 341-22 D1.1 cases 2, 3 and 15: the 2022 text is needed to confirm them (box
   above);
 - Kz and Cb with an Lb override in the steel check: inputs the check does not have
@@ -1077,7 +1123,12 @@ Defect boxes still open, each with why:
 - the limit states listed in the slice 25 inventory as not covered (single angles
   on principal axes, H4, anchor breakout in shear and pryout, drift Ax, time-history
   peaks in the report, and the rest): new features, each said in the check's notes
-  where it would otherwise read as a pass.
+  where it would otherwise read as a pass;
+- a pushover's reactions, a time history with modal damping, the results database's
+  time-history reactions (slice 21 boxes): features the balance checks would need;
+- slice 26's boxes above: 1D Tcl models, Tcl arrays, `sp` in Tcl, IFC meshes and moment
+  load arcs are new features; the IFC export of large models is a performance defect
+  still to profile.
 
 ## Maintenance / debt
 - ⬜ Canonical float serialization in `.osmodel` (platform last-digit noise

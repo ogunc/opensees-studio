@@ -136,6 +136,33 @@ _INDEX_TRUSS_3D = {
     (ForceComponent.N, "j"): 3,
 }
 
+#: How every diagram, table and check shows an axial force: **tension positive**, as
+#: SAP2000 and ETABS do (the owner's ruling, slice 26). OpenSees reports end i's N
+#: negative in tension, so an axial value is ``AXIAL_SIGN`` times end i's force and
+#: minus that at end j; shear, torsion and moment keep end i's sign.
+AXIAL_SIGN = -1.0
+
+
+def diagram_sign(component: ForceComponent) -> float:
+    """The factor from end i's ``localForce`` to the value shown: :data:`AXIAL_SIGN` for
+    the axial force, 1 for the others (end j takes the opposite of it)."""
+    return AXIAL_SIGN if component is ForceComponent.N else 1.0
+
+
+def axial_indices(element: Any, n_components: int) -> tuple[int, int] | None:
+    """``localForce`` indices of the axial force at end i and end j of a frame member or a
+    truss, None for another element (a link reports global forces)."""
+    from opensees_studio.core import CorotTrussElement, TrussElement
+
+    if isinstance(element, (TrussElement, CorotTrussElement)):
+        index = _INDEX_TRUSS_3D if n_components >= 6 else _INDEX_TRUSS_2D
+    elif isinstance(element, FrameMember) and n_components in (6, 12):
+        index = _INDEX_3D if n_components >= 12 else _INDEX_2D
+    else:
+        return None
+    i, j = index[(ForceComponent.N, "i")], index[(ForceComponent.N, "j")]
+    return (i, j) if j < n_components else None
+
 
 @dataclass
 class DiagramData:
@@ -150,9 +177,9 @@ class DiagramData:
     values_i, values_j:
         Length-N arrays of the component's value at each element's i/j end.
         Each value is the force on the member at end i as OpenSees reports it,
-        end j's sign flipped so the diagram is continuous: positive axial =
-        compression (a bar in tension draws negative), positive shear and moment
-        along and about the local axes at end i, by the right-hand rule.
+        end j's sign flipped so the diagram is continuous, except the axial force,
+        which is shown **tension positive** (:data:`AXIAL_SIGN`); positive shear and
+        moment along and about the local axes at end i, by the right-hand rule.
     abs_max:
         Largest absolute value across all elements; used to normalize
         diagram heights so the largest force draws at the requested scale.
@@ -704,8 +731,9 @@ def extract_diagram_set(
             # shear/moment/axial diagrams we need a single sign convention
             # along the element — so flip end-j's sign. This is the same
             # transformation every FE post-processor does.
-            vi[component].append(float(row[idx_i]))
-            vj[component].append(-float(row[idx_j]))
+            sign = diagram_sign(component)
+            vi[component].append(sign * float(row[idx_i]))
+            vj[component].append(-sign * float(row[idx_j]))
 
     out: dict[ForceComponent, DiagramData] = {}
     for component in components:
@@ -768,8 +796,9 @@ def element_force_curve(
     if idx_i is None or idx_j is None or idx_j >= n_components:
         return None
 
-    value_i = float(row[idx_i])
-    value_j = -float(row[idx_j])
+    sign = diagram_sign(component)
+    value_i = sign * float(row[idx_i])
+    value_j = -sign * float(row[idx_j])
     if stations and isinstance(element, FrameMember):
         try:
             layout = member_layout(project, element)
@@ -818,7 +847,8 @@ def element_force_at(
     idx_j = idx_map.get((component, "j"))
     if idx_i is None or idx_j is None or idx_j >= n_components:
         return None
-    value_i, value_j = float(row[idx_i]), -float(row[idx_j])
+    sign = diagram_sign(component)
+    value_i, value_j = sign * float(row[idx_i]), -sign * float(row[idx_j])
     loads = case_member_loads(project, results, step).get(element_id)
     if loads is None or component is ForceComponent.N:
         s = np.asarray(fractions, dtype=float)

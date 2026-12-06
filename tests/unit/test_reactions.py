@@ -12,13 +12,15 @@ from opensees_studio.core.reactions import (
 )
 
 
-def _project() -> Project:
+def _project(ndm: int = 3, ndf: int = 6) -> Project:
     return Project(
+        ndm=ndm,
+        ndf=ndf,
         nodes=[
             Node(id=1, coords=(0.0, 0.0, 0.0), restraint=(True,) * 6),
             Node(id=2, coords=(3.0, 0.0, 0.0), restraint=(True,) * 6),
             Node(id=3, coords=(6.0, 0.0, 0.0)),
-        ]
+        ],
     )
 
 
@@ -33,11 +35,21 @@ def test_a_six_wide_reaction_splits_into_forces_and_moments() -> None:
 
 
 def test_a_2d_reaction_maps_to_the_xz_plane() -> None:
-    """2D storage is (Ux, Uz, Ry): Fz and Mz, with Fy and Mx at zero."""
-    rows = reaction_rows(_project(), {1: np.array([7.0, -8.0, 9.0])})
+    """2D storage is (Ux, Uz, Ry): Fx, Fz and My (the moment about the global Y the
+    plane's normal is), the others zero."""
+    rows = reaction_rows(_project(2, 3), {1: np.array([7.0, -8.0, 9.0])})
 
     assert rows[0].forces == (7.0, 0.0, -8.0)
-    assert rows[0].moments == (0.0, 0.0, 9.0)
+    assert rows[0].moments == (0.0, 9.0, 0.0)
+
+
+def test_a_truss_reaction_is_read_by_its_own_layout() -> None:
+    """A 2D truss stores (Fx, Fz) and a 3D truss (Fx, Fy, Fz): both have rows, and a 3D
+    truss's three values are not read as a 2D frame's."""
+    rows = reaction_rows(_project(2, 2), {1: np.array([7.0, -8.0])})
+    assert rows[0].forces == (7.0, 0.0, -8.0) and rows[0].moments == (0.0, 0.0, 0.0)
+    rows = reaction_rows(_project(3, 3), {1: np.array([7.0, -8.0, 9.0])})
+    assert rows[0].forces == (7.0, -8.0, 9.0) and rows[0].moments == (0.0, 0.0, 0.0)
 
 
 def test_a_per_step_reaction_reads_the_last_step() -> None:

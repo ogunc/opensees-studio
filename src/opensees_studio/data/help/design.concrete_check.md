@@ -22,6 +22,14 @@ combination or every static case).
   (Table 21.2.2), and φPn,max = 0.80 φP0 (tied) or 0.85 φP0 (spiral). Each
   station's Mu is compared with φMn at its Pu, using the bars on the side the
   moment puts in tension.
+- **The section's own shape**: the concrete is the patches the fibres come from
+  (rectangles and quadrilaterals as polygons, a circular patch as an annular
+  sector of 1024 chords per turn), so the depths are measured from the real face
+  and the stress block covers exactly the concrete within a of it, whatever the
+  fibre mesh. φMn and the interaction surface are found at each Pu by solving
+  for the neutral axis between the sampled points, not read off a chord: within
+  0.1 % of the closed forms for rectangles, T sections and circles, never above
+  them by more. A fibre given on its own (an imported section) stays a point.
 - **Biaxial bending**: Bresler's reciprocal load method above 0.1 f'c Ag, the
   linear load contour below.
 - **Shear**: Vc = (0.17 λ √f'c + Nu/(6 Ag)) bw d when the stirrups reach
@@ -39,6 +47,11 @@ combination or every static case).
 - **Beams** (Pu < 0.1 f'c Ag in every load set): As,min (9.6.1.2) and
   εt ≥ 0.004 (9.3.3.1), for each sense of bending with bars on its tension side.
 - **Columns** (the others): 0.01 Ag ≤ Ast ≤ 0.08 Ag (10.6.1.1).
+
+**One set of formulas.** The limits are evaluated with the code's SI formulas in
+every unit system (√f'c in MPa, 420 MPa, 8.3 MPa), so a ratio never depends on the
+unit system; the inch-pound formulas of ACI 318 give values that differ by a percent
+or two. The check's notes say so.
 
 Not checked: slenderness (6.6.4: run P-Delta or a buckling analysis), crack
 control, development and splices, and the seismic detailing of special moment

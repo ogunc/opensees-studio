@@ -742,7 +742,7 @@ class CapacityDesign:
     state: str = ""
     """``tension`` or ``compression`` of the governing brace."""
     analysis_force: float = 0.0
-    """Brace force from the seismic terms of the load set."""
+    """Brace force from the seismic terms of the load set, tension positive."""
     expected_force: float = 0.0
     """Expected brace strength for that state (F2.3)."""
     factor: float = 1.0
@@ -1042,7 +1042,7 @@ def _capacity_alternatives(
                 k_y=overrides.k_minor,
                 method=settings.method,
             )
-            if peak or force < 0.0:
+            if peak or force > 0.0:  # the diagram's sign: tension positive
                 state, magnitude = "tension", expected.tension
             else:
                 state, magnitude = "compression", expected.compression
@@ -2055,7 +2055,8 @@ def _strong_column_weak_beam(
                 for cid, factor in alt.items():
                     values = fields.get(cid, {}).get("N", {}).get(element.id)
                     if values is not None:
-                        pr += factor * float(values[_joint_station(element, node.id)])
+                        # The diagram is tension positive; Pr is the compression.
+                        pr -= factor * float(values[_joint_station(element, node.id)])
                     values = fields.get(cid, {}).get("V2", {}).get(element.id)
                     if values is not None:
                         shear += factor * float(values[_joint_station(element, node.id)])

@@ -1133,7 +1133,8 @@ def _thermal() -> list[Check]:
             alpha * g * L**2 / 2,
             1e-9,
         ),
-        Check("Held: axial compression EA α ΔT", "N", float(axial), E * A * alpha * dt, 1e-9),
+        # The diagram is tension positive: the compression is minus its value.
+        Check("Held: axial compression EA α ΔT", "N", -float(axial), E * A * alpha * dt, 1e-9),
         Check("Held: moment EI α g", "N·m", abs(float(moment)), E * I * alpha * g, 1e-9),
     ]
 

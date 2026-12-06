@@ -9,6 +9,23 @@ refused instead of silently downgraded).
 
 ## [Unreleased]
 
+### Changed
+
+- **Axial force is shown tension positive everywhere** (the owner's ruling, as in SAP2000 and ETABS): the force diagram and its colour bar ("N [unit], tension +"), the member diagram window, the influence lines, the envelopes of combinations (an axial maximum is the largest tension), the Results table (N i and N j both tension positive), its copy and CSV export, and the SCBF capacity design's analysis force in the report and the calculation memory. Every design ratio is unchanged. Stored results and the results database keep OpenSees' raw end forces, so older files open and show the new sign.
+- **Concrete and footing checks say that ACI limits use the SI formulas in every unit system** (the owner's ruling): in their notes, the report's footing chapter and the help, naming that the inch-pound formulas give values a percent or two apart. No number changes.
+
+### Fixed
+
+- **Steps accepted out of balance are reported.** After every accepted step of a static case solved by iteration, a pushover and a time history, the run measures what is left unbalanced at the free joints; above 0.1 % of the step's largest support reaction the result warns (how many steps, the largest value and its step, and to choose a force-based or tighter convergence test). An inelastic time history damped on the committed stiffness carries a note that its recorded reactions may differ from equilibrium by a few percent. Both show in the Results panel, on the case in the Model Explorer and in the report; older result files show nothing.
+- **A stored static result keeps its warnings** when read back.
+- **Concrete section capacity is within 0.1 % of the exact value.** The concrete check measures depths from the section's real faces and covers exactly the concrete in the stress block (it took fibres as points: φMn up to 1.2 % high on wizard sections, the net tensile strain of a coarse mesh up to 67 % high), and solves φMn and Bresler's capacity for the neutral axis instead of reading a chord of the sampled curve (up to 0.19 % unconservative). **Results changed**: run Design → Concrete Frame Check again.
+- **Canvas: a hidden joint or member keeps none of its overlays** (its supports, springs, masses, loads, local axes, releases and constraints were still drawn).
+- **Canvas and Reactions panel: reactions follow the model's degrees of freedom.** A 2D truss had no reaction row or arrow, a 3D truss's vertical reaction was drawn as a moment, and a 2D frame's moment was listed under Mz instead of My.
+- **Canvas: the force diagram's two labels are the true extremes** (they were rounded to "1.23k"), and the axial band is as wide as the force at each end.
+- **Tcl import** of the OpenSees examples: a `model` command without `-ndf` takes OpenSees' default (3 in 2D); the list commands (`list`, `llength`, `lindex`, `lrange`, `lappend`, `concat`, `split`) are evaluated instead of giving empty values; `fixX`, `fixY` and `fixZ` restrain joints; a stop names the file, the line and the command; UTF-16 files, old Mac line ends and empty files are read or refused with a message; 100 000 joints and members read in 11 s instead of over two minutes.
+- **S2K import** reads UTF-16 files and table names separated by tabs.
+- **IFC import**: a file that would make an invalid project stops with a message instead of a traceback, and a file whose members carry only meshes says so, naming the first by its entity number.
+
 ## [0.0.92] - 2026-12-06
 
 **Action needed: run the design checks again.** This version fixes the design checks against the clauses of their codes: run Design → Steel Frame Check (I-shapes with P-delta and slender elements, built-up shapes, tees, single angles, cantilevers and overhangs, ASD seismic systems, round HSS in seismic systems, sharp-cornered cold-formed sections), Auto Select in 2D models in m, ft or tonf, Concrete Frame Check (every RC model), Footings (under steel columns, near 50 % contact), Base Plates and Connections by Joint again. No analysis result changes.

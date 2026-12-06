@@ -1963,6 +1963,18 @@ def import_ifc(path: str | Path, options: IfcImportOptions | None = None) -> Ifc
         IfcImportError: unreadable file, nothing structural in it, or a model
             the project refuses.
     """
+    try:
+        return _import_ifc(path, options)
+    except ValidationError as exc:
+        error = exc.errors()[0]
+        where = ".".join(str(part) for part in error.get("loc", ()))
+        raise IfcImportError(
+            f"{Path(path).name}: the model it describes is not valid: {exc.title} {where}: "
+            f"{error.get('msg', exc)} (value {error.get('input')!r})."
+        ) from exc
+
+
+def _import_ifc(path: str | Path, options: IfcImportOptions | None) -> IfcImport:
     options = options or IfcImportOptions()
     reader = _Reader(Path(path), options)
     inventory = reader.inventory()
@@ -2207,14 +2219,31 @@ def _loads(
     return patterns, cases, combinations
 
 
+def _described(product: Any) -> str:
+    """``#id IfcClass with <its body's representation types>``: where a product is in the
+    file and what kind of shape it carries."""
+    kinds: list[str] = []
+    shape = getattr(product, "Representation", None)
+    for representation in getattr(shape, "Representations", None) or ():
+        for item in getattr(representation, "Items", None) or ():
+            if item.is_a() not in kinds:
+                kinds.append(item.is_a())
+    body = ", ".join(kinds) if kinds else "no shape"
+    return f"#{product.id()} {product.is_a()} (shape {body})"
+
+
 def _build_physical(reader: _Reader, path: Path) -> Project:
     phys = _Physical(reader)
     bars: list[_Bar] = []
+    #: The first product left out, ``#id IfcClass (its body's representation)``, for the
+    #: message when nothing could be read.
+    unread: list[str] = []
     for cls in ("IfcColumn", "IfcBeam", "IfcMember"):
         for product in reader._by_type(cls):
             bar = phys.bar(product)
             if bar is None:
                 reader.dropped[f"{cls[3:]} without an extruded body or axis"] += 1
+                unread.append(_described(product))
                 continue
             bars.append(bar)
     plates: list[tuple[list[Vec], float, Any]] = []
@@ -2226,10 +2255,16 @@ def _build_physical(reader: _Reader, path: Path) -> Project:
                 plate = phys.plate(product)
                 if plate is None:
                     reader.dropped[f"{cls[3:]} whose shape is not a quadrilateral prism"] += 1
+                    unread.append(_described(product))
                     continue
                 plates.append(plate)
     if not bars and not plates:
-        raise IfcImportError(f"{path.name}: no member or plate geometry could be read.")
+        left = ", ".join(f"{count} {what}" for what, count in reader.dropped.most_common())
+        raise IfcImportError(
+            f"{path.name}: no member or plate geometry could be read ({left}); "
+            f"the first is {unread[0] if unread else 'none'}. Members are read from an "
+            "extruded body or an axis, slabs and walls from a quadrilateral prism."
+        )
     everything = [p for b in bars for p in (b.start, b.end)] + [c for pl in plates for c in pl[0]]
     size = float(np.linalg.norm(np.ptp(np.array(everything), axis=0)))
     tol = max(RELATIVE_TOLERANCE * size, 1e-9)

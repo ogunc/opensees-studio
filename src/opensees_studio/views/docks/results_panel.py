@@ -57,6 +57,7 @@ from opensees_studio.services.results import (
     StaticResults,
     TransientResults,
 )
+from opensees_studio.services.step_balance import balance_notes
 from opensees_studio.views.i18n import tr
 from opensees_studio.views.table_copy import COPY_ROLE, copy_selection, enable_full_copy
 from opensees_studio.views.theme import set_text_tone
@@ -187,8 +188,12 @@ class ResultsPanel(QWidget):
         self._results = results
         self._project = project
         stale = stale_pushover_note(project, results)
-        self._warning.setText(tr("Warning: {text}").format(text=tr(stale)) if stale else "")
-        self._warning.setVisible(bool(stale))
+        warnings = [tr(stale)] if stale else []
+        warnings += balance_notes(results)
+        self._warning.setText(
+            "<br>".join(tr("Warning: {text}").format(text=text) for text in warnings)
+        )
+        self._warning.setVisible(bool(warnings))
         if results is None:
             self._title.clear()
             self._export.setEnabled(False)

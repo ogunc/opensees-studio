@@ -491,7 +491,9 @@ def test_envelope_tables_give_local_force_max_and_min() -> None:
         "Min from",
     ]
     assert {r[6] for r in forces.rows} | {r[7] for r in forces.rows} <= {"DEAD", "LIVE"}
-    raw_a, raw_b = 1.2 * a.element_forces[1][-1], 1.6 * b.element_forces[1][-1]
+    # The axial force shows tension positive: N i is OpenSees' end-i force turned.
+    shown = np.array([-1.0, 1.0, 1.0, 1.0, 1.0, 1.0])
+    raw_a, raw_b = 1.2 * a.element_forces[1][-1] * shown, 1.6 * b.element_forces[1][-1] * shown
     np.testing.assert_allclose([r[4] for r in forces.rows], np.maximum(raw_a, raw_b))
     np.testing.assert_allclose([r[5] for r in forces.rows], np.minimum(raw_a, raw_b))
     single = dict(combination_tables(combine_results(_combo_project(), 1, {1: a, 2: b}), project))

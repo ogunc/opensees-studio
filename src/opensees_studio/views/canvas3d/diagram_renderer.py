@@ -7,8 +7,9 @@ on top of the existing model rendering, not a replacement for it.
 
 Convention:
 - Axial (N) diagrams are drawn along the element's axis as a thin tube
-  whose radius scales with |N|. Sign is shown by color
-  (red = compression, blue = tension).
+  whose radius scales with |N|. Sign is shown by color: tension is positive
+  (red), compression negative (blue), as everywhere an axial force is shown
+  (``services.element_forces.AXIAL_SIGN``); the colour bar's title says so.
 - Shear/moment diagrams are drawn perpendicular to the element. The
   perpendicular direction depends on the component:
   * V2 / M3 → drawn in local-y direction (in-plane for 2D models).
@@ -154,22 +155,20 @@ class DiagramRenderer:
                 ends = (float(data.values_i[k]), float(data.values_j[k]))
                 scalars += [ends[0], ends[1], ends[1], ends[0]]
             else:
-                # Axial: thin perpendicular rectangle (constant width visualises
-                # sign via color); use local-y axis for the perpendicular.
+                # Axial: a band about the member, as wide as |N| at each end (half
+                # each side of the local y axis), its sign in the colour.
                 perp = self._local_perp(pi, pj, 2, project.ndm, angle)
                 if perp is None:
                     continue
-                width = abs(v_i) * 0.5  # half-width fall-off
-                if width == 0.0:
-                    width = abs(v_j) * 0.5
-                if width == 0.0:
+                width_i, width_j = abs(v_i) * 0.5, abs(v_j) * 0.5
+                if width_i == 0.0 and width_j == 0.0:
                     continue
                 quad = np.vstack(
                     [
-                        pi - perp * width,
-                        pj - perp * width,
-                        pj + perp * width,
-                        pi + perp * width,
+                        pi - perp * width_i,
+                        pj - perp * width_j,
+                        pj + perp * width_j,
+                        pi + perp * width_i,
                     ]
                 )
                 polys.append(quad)
@@ -216,7 +215,7 @@ class DiagramRenderer:
             cmap="coolwarm",
             clim=(-vmax, vmax),
             show_scalar_bar=True,
-            scalar_bar_args={"title": f"{comp_label} [{unit}]", "n_labels": 5},
+            scalar_bar_args={"title": _legend_title(comp_label, unit), "n_labels": 5},
             opacity=0.85,
             edge_color="#222222",
             show_edges=True,
@@ -299,19 +298,9 @@ class DiagramRenderer:
 
     @staticmethod
     def _format_value(v: float) -> str:
-        """Engineering-style formatting: 1.23e3 N → '1.23k', 4.5e6 → '4.50M'."""
-        absv = abs(v)
-        if absv == 0.0:
-            return "0"
-        if absv >= 1e9:
-            return f"{v / 1e9:.2f}G"
-        if absv >= 1e6:
-            return f"{v / 1e6:.2f}M"
-        if absv >= 1e3:
-            return f"{v / 1e3:.2f}k"
-        if absv >= 1.0:
-            return f"{v:.2f}"
-        return f"{format_number(v)}"
+        """The value as every number shown is (``core.number_format.format_number``):
+        the extreme of the diagram itself, not a rounded '1.23k'."""
+        return format_number(v)
 
     def clear(self) -> None:
         if self._actor is not None:
@@ -341,3 +330,11 @@ class DiagramRenderer:
         if axes is None:
             return None
         return axes[1 if axis == 2 else 2]
+
+
+def _legend_title(component: str, unit: str) -> str:
+    """The colour bar's title: the component and its unit, and for the axial force the
+    sign convention (tension positive)."""
+    if component == "N":
+        return f"N [{unit}], tension +"
+    return f"{component} [{unit}]"

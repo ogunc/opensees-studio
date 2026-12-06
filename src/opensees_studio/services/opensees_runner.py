@@ -113,7 +113,10 @@ from opensees_studio.core.section_materials import shear_dropped_note, sync_mate
 from opensees_studio.core.self_weight import nodal_self_weight_loads, self_weight_loads
 from opensees_studio.core.storey_results import cut_force, storey_cuts
 from opensees_studio.core.support_springs import nodal_springs
-from opensees_studio.core.thermal import equivalent_nodal_loads, fixed_end_forces
+from opensees_studio.core.thermal import (
+    equivalent_nodal_loads,
+    heated_end_forces,
+)
 from opensees_studio.diagnostics.performance import perf
 from opensees_studio.services.catalog_emitters import emit_catalog_material
 from opensees_studio.services.element_emitters import (
@@ -144,6 +147,12 @@ from opensees_studio.services.section_emitters import (
     fiber_torsion_materials,
 )
 from opensees_studio.services.staged_run import emit_on_design_chord, run_staged
+from opensees_studio.services.step_balance import (
+    NoBalance,
+    StepBalance,
+    committed_damping_note,
+    committed_stiffness_damping,
+)
 from opensees_studio.services.support_reactions import (
     node_reactions,
     reaction_nodes,
@@ -230,6 +239,9 @@ class OpenSeesRunner:
                 pushover, transient). The analysis CLI turns these into
                 progress lines.
         """
+        #: Only the real solver is asked how far each step is from balance (not a dry
+        #: run's recorder or a test's mock): services.step_balance.
+        self._measure_balance = ops_module is None
         if ops_module is None:
             import openseespy.opensees as _default_ops  # local import for testability
 
@@ -1519,6 +1531,7 @@ class OpenSeesRunner:
 
         correct = self._needs_correction_solve(case, sorted(self._static_pattern_ids(case)))
         thermal = self._thermal_end_forces(case)
+        balance = self._step_balance(case, dynamic=False)
         for step in range(case.n_steps):
             status = self._analyze_static_step(case, correct)
             if status != 0:
@@ -1544,6 +1557,7 @@ class OpenSeesRunner:
             refuse_unbounded(
                 self.project, case, step + 1, {k: v[step] for k, v in node_disp.items()}
             )
+            balance.measure()
             for el in self.project.elements:
                 forces = self._element_local_force(el.id)
                 if el.id not in element_forces:
@@ -1579,7 +1593,7 @@ class OpenSeesRunner:
                 )
             self._progress(step + 1, case.n_steps)
 
-        notes = list(self._case_notes)
+        notes = list(self._case_notes) + balance.notes()
         lifted = self._disengaged_springs()
         if lifted:
             shown = ", ".join(str(n) for n in lifted[:10]) + (" …" if len(lifted) > 10 else "")
@@ -1740,44 +1754,9 @@ class OpenSeesRunner:
     def _thermal_end_forces(
         self, case: StaticCase
     ) -> dict[int, list[tuple[Callable[[int], float], np.ndarray]]]:
-        """Each heated member's fixed-end forces and the pattern factor at a step.
-
-        The member's real end forces are what OpenSees reports plus these (see
-        :mod:`core.thermal`). The factor is the pattern's time series at the
-        step's load factor, so a ramp in N steps adds them in N parts.
-        """
-        out: dict[int, list[tuple[Callable[[int], float], np.ndarray]]] = {}
-        patterns = {p.id: p for p in self.project.load_patterns}
-        series = {ts.id: ts for ts in self.project.time_series}
-        for pid in case.pattern_ids:
-            pattern = patterns.get(pid)
-            if not isinstance(pattern, PlainLoadPattern) or not pattern.temperature_loads:
-                continue
-            ts = series.get(pattern.time_series_id)
-            if case.integrator != "LoadControl" or not isinstance(
-                ts, LinearTimeSeries | ConstantTimeSeries
-            ):
-                raise ValueError(
-                    f"Pattern {pattern.name or pid} carries temperature loads: they run under "
-                    "LoadControl with a Linear or Constant time series only."
-                )
-            if isinstance(ts, ConstantTimeSeries):
-                factor = float(ts.factor)
-
-                def factor_of(step: int, value: float = factor) -> float:
-                    return value
-
-            else:
-                scale = float(ts.factor) * case.load_factor_increment
-
-                def factor_of(step: int, value: float = scale) -> float:
-                    return (step + 1) * value
-
-            for thermal in pattern.temperature_loads:
-                out.setdefault(thermal.element_id, []).append(
-                    (factor_of, fixed_end_forces(self.project, thermal))
-                )
-        return out
+        """Each heated member's fixed-end forces and the pattern factor at a step
+        (:func:`core.thermal.heated_end_forces`)."""
+        return heated_end_forces(self.project, case)
 
     def _run_pushover(self, case: PushoverCase) -> PushoverResults:
         """Monotonic displacement-controlled pushover.
@@ -1937,6 +1916,7 @@ class OpenSeesRunner:
 
         self._rescued = {}
         stopped = None
+        balance = self._step_balance(case, dynamic=False)
         for step in range(1, n_steps + 1):
             status = self._step_with_fallback(case, (1,), PUSHOVER_FALLBACK_ITER)
             if status != 0:
@@ -1954,8 +1934,9 @@ class OpenSeesRunner:
                 break
             self._note_rescue(step)
             _snapshot(step)
+            balance.measure()
             self._progress(step, n_steps)
-        warnings = self._fallback_notes()
+        warnings = self._fallback_notes() + balance.notes()
         if stopped is not None:
             warnings.append(
                 f"Pushover stopped at step {stopped} of {n_steps}: no algorithm converged, "
@@ -1996,6 +1977,18 @@ class OpenSeesRunner:
         ops.test(case.test, *test_args(case.test, case.tolerance, case.max_iter, case.test_norm))
         ops.algorithm(case.algorithm, *case.algorithm_args)
         return status
+
+    def _step_balance(
+        self, case: Any, *, dynamic: bool, computed: bool = False
+    ) -> StepBalance | NoBalance:
+        """What measures each accepted step of ``case`` (services.step_balance); a
+        static case solved by the Linear algorithm and a dry run measure nothing."""
+        if committed_stiffness_damping(self.project, case):
+            return NoBalance([committed_damping_note()])
+        if not self._measure_balance or (case.algorithm == "Linear" and not dynamic):
+            return NoBalance()
+        attached = self._frame_plan.attached
+        return StepBalance(self._ops, self.project, attached, dynamic=dynamic, computed=computed)
 
     def _note_rescue(self, step: int) -> None:
         """Remember ``step`` if the last :meth:`_step_with_fallback` needed a fallback."""
@@ -2390,11 +2383,14 @@ class OpenSeesRunner:
         # the recorders keep the partial history (the collapse), as the Tcl examples do.
         steps_completed = 0
         self._rescued = {}
+        # The reactions recorder forms the reactions with inertia as each step commits.
+        balance = self._step_balance(case, dynamic=True, computed=reaction_file is not None)
         for _step in range(case.n_steps):
             status = self._step_with_fallback(case, (1, case.dt), TRANSIENT_FALLBACK_ITER)
             if status != 0:
                 break
             self._note_rescue(steps_completed + 1)
+            balance.measure()
             # Counts successful steps only, so enumerate() would be wrong here.
             # Reported as TransientResults.n_steps; recorders write one row
             # per committed step, so the history arrays have the same length.
@@ -2493,5 +2489,5 @@ class OpenSeesRunner:
             n_steps=steps_completed,
             dt=case.dt,
             n_steps_requested=case.n_steps,
-            warnings=self._fallback_notes(),
+            warnings=self._fallback_notes() + balance.notes(),
         )

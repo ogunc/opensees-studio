@@ -29,6 +29,7 @@ from typing import TYPE_CHECKING, Any
 from opensees_studio import __version__
 from opensees_studio.core import PlainLoadPattern, Project
 from opensees_studio.core.combinations import term_label
+from opensees_studio.core.design.aci318 import SI_FORMULAS_NOTE
 from opensees_studio.core.design.ratio_bands import ratio_text
 from opensees_studio.core.labels import label_of
 from opensees_studio.core.number_format import format_number
@@ -60,6 +61,7 @@ from opensees_studio.services.steel_design import (
     load_set_label,
     storey_drift_check,
 )
+from opensees_studio.services.step_balance import balance_notes
 
 if TYPE_CHECKING:  # the layout module is imported where it is used
     from opensees_studio.services.report_layout import ReportOptions, ReportSection, RunningText
@@ -806,6 +808,7 @@ def _footings_section(project: Project, results: Mapping[int, Any], settings: An
         + "); concrete with the strength load sets ("
         + _e(", ".join(load_set_label(project, s) for s in strength) or "none")
         + ").</p>",
+        f"<p class='note'>{_e(SI_FORMULAS_NOTE)}</p>",
     ]
     rows = [
         [
@@ -843,7 +846,10 @@ def _footings_section(project: Project, results: Mapping[int, Any], settings: An
                 ],
             )
         )
-        out += [f"<p class='note'>{_e(note)}</p>" for note in report.notes]
+        # The SI formulas note leads the chapter once, not every footing.
+        out += [
+            f"<p class='note'>{_e(note)}</p>" for note in report.notes if note != SI_FORMULAS_NOTE
+        ]
     return "".join(out)
 
 
@@ -851,6 +857,7 @@ def _footings_section(project: Project, results: Mapping[int, Any], settings: An
 def _results_section(results: Any, project: Project) -> str:
     name = getattr(results, "case_name", "") or f"case {getattr(results, 'case_id', '?')}"
     out = [f"<h2>Results — {_e(name)}</h2>"]
+    out += [f'<p class="note">Warning: {_e(text)}</p>' for text in balance_notes(results)]
     tables: list[ResultTable] = []
     if isinstance(results, StaticResults):
         disp, reactions, _forces = static_tables(results, project)

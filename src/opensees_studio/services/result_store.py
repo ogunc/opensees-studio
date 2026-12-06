@@ -233,6 +233,7 @@ def load_results(entry: dict[str, Any], out_dir: str | Path) -> AnyResults:
                 element_stresses=_read_int_dict(f, "element_stresses"),
                 storey_shear=_read_int_dict(f, "storey_shear"),
                 section_cut_forces=_read_int_dict(f, "section_cut_forces"),
+                warnings=[str(w) for w in entry.get("warnings", [])],
             )
         if kind == "InfluenceLineResults":
             return InfluenceLineResults(

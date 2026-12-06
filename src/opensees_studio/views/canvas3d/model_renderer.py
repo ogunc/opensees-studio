@@ -533,6 +533,9 @@ class ModelRenderer:
             self._timed_build("frames", self._build_frame_polydata, project)
         if self._settings.show_surfaces:
             self._timed_build("surfaces", self._build_surface_polydata, project)
+        # What is drawn on the joints and members (supports, loads, axes, masses…)
+        # leaves out what the user hid, as the joints and members themselves do.
+        project = self._without_hidden(project)
         if self._settings.show_local_axes:
             self._timed_build("local_axes", self._build_local_axes, project)
         if self._settings.show_supports:
@@ -569,6 +572,19 @@ class ModelRenderer:
         if isinstance(mesh_calls, int):
             perf.gauge("render.mesh_calls", mesh_calls)
         self._screen_key = self._screen_size_key()
+
+    def _without_hidden(self, project: Project) -> Project:
+        """``project`` without the joints and elements hidden in this viewport, and
+        without an element on a hidden joint (what the overlays are built from)."""
+        if not self._hidden_nodes and not self._hidden_elements:
+            return project
+        nodes = [n for n in project.nodes if n.id not in self._hidden_nodes]
+        elements = [
+            e
+            for e in project.elements
+            if e.id not in self._hidden_elements and not set(e.nodes) & self._hidden_nodes
+        ]
+        return project.model_copy(update={"nodes": nodes, "elements": elements})
 
     def set_view_filter(self, view_filter: Callable[[Project], Project] | None) -> None:
         """Draw only what ``view_filter(project)`` keeps (None: everything); re-renders."""

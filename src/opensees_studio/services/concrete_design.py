@@ -20,6 +20,7 @@ from typing import Any
 import numpy as np
 
 from opensees_studio.core.design.aci318 import (
+    SI_FORMULAS_NOTE,
     RcSection,
     ShearReinforcement,
     beam_checks,
@@ -27,9 +28,20 @@ from opensees_studio.core.design.aci318 import (
     column_checks,
     interaction_curve,
 )
+from opensees_studio.core.design.concrete_outline import (
+    ConcreteOutline,
+    annular_sector,
+    rectangle,
+)
 from opensees_studio.core.design.settings import ConcreteDesign, DesignSettings
 from opensees_studio.core.geometry.elements import FRAME_ELEMENT_CLASSES
-from opensees_studio.core.sections import ElasticSection, FiberSection
+from opensees_studio.core.sections import (
+    CircularPatch,
+    ElasticSection,
+    FiberSection,
+    QuadPatch,
+    RectangularPatch,
+)
 from opensees_studio.core.units import UnitSystem, length_scale, stress_scale
 from opensees_studio.services.results import ResponseSpectrumResults
 from opensees_studio.services.section_properties import expand_fibres_with_materials
@@ -145,6 +157,9 @@ def rc_section(project: Any, fibre: FiberSection, settings: ConcreteDesign) -> R
     if not concrete or not bars:
         return None
     mpa = stress_scale(UnitSystem.SI_MM_N, project.meta.units)
+    concrete_ids = {
+        m.id for m in project.materials if _steel(m) is None and _concrete_fc(m) is not None
+    }
     return RcSection(
         concrete=np.asarray(concrete, dtype=float),
         bars=np.asarray(bars, dtype=float),
@@ -154,6 +169,33 @@ def rc_section(project: Any, fibre: FiberSection, settings: ConcreteDesign) -> R
         mpa=mpa,
         transverse=settings.transverse,
         mm=length_scale(UnitSystem.SI_MM_N, project.meta.units),
+        outline=concrete_outline(fibre, concrete_ids),
+    )
+
+
+def concrete_outline(fibre: FiberSection, concrete_ids: set[int]) -> ConcreteOutline:
+    """The concrete of ``fibre`` as its patches' shapes (:mod:`core.design.concrete_outline`);
+    a fibre given on its own stays a point."""
+    polygons: list[np.ndarray] = []
+    for patch in fibre.patches:
+        if patch.material_id not in concrete_ids:
+            continue
+        if isinstance(patch, RectangularPatch):
+            polygons.append(rectangle(patch.y_i, patch.z_i, patch.y_j, patch.z_j))
+        elif isinstance(patch, QuadPatch):
+            polygons.append(np.asarray(patch.corners, dtype=float))
+        elif isinstance(patch, CircularPatch):
+            polygons.append(
+                annular_sector(
+                    patch.y_center, patch.z_center, patch.r_inner, patch.r_outer,
+                    patch.start_angle, patch.end_angle,
+                )
+            )  # fmt: skip
+    points = [(f.y, f.z, f.area) for f in fibre.fibres if f.material_id in concrete_ids]
+    return ConcreteOutline(
+        polygons=tuple(polygons),
+        weights=(1.0,) * len(polygons),
+        points=np.asarray(points, dtype=float).reshape(-1, 3),
     )
 
 
@@ -220,7 +262,7 @@ def concrete_frame_check(
         rc, curves = curves_cache[fibre.id]
         report.members.append(result)
         result.section = fibre.name or f"#{fibre.id}"
-        if rc.gross_area < 0.9 * float(np.ptp(rc.concrete[:, 0]) * np.ptp(rc.concrete[:, 1])):
+        if rc.gross_area < 0.9 * rc.height(0) * rc.height(1):
             result.notes.append(_WEB_NOTE)
         if not alternatives:
             result.notes.append("No load set with results.")
@@ -236,13 +278,13 @@ def concrete_frame_check(
                     if per_case is not None:
                         total = total + factor * per_case
                 values[component] = total
-            largest_compression = max(largest_compression, float(values["N"].max()))
+            largest_compression = max(largest_compression, float(-values["N"].min()))
             for k, station in enumerate(_GRID):
                 m2 = float(values["M2"][k])
                 outcome = check_station(
                     rc,
                     curves,
-                    pu=float(values["N"][k]),
+                    pu=-float(values["N"][k]),
                     m3=-float(values["M3"][k]),
                     m2=0.0,
                     v2=float(values["V2"][k]),
@@ -256,7 +298,7 @@ def concrete_frame_check(
                         check_station(
                             rc,
                             curves,
-                            pu=float(values["N"][k]),
+                            pu=-float(values["N"][k]),
                             m3=-float(values["M3"][k]),
                             m2=sign * abs(m2),
                             v2=0.0,
@@ -294,6 +336,7 @@ def concrete_frame_check(
             governing.detail,
         )
         result.status = "NG" if result.ratio > settings.ratio_limit else "OK"
+    report.notes.append(SI_FORMULAS_NOTE)
     report.notes.append(
         f"Shear reinforcement: Av = {shear.av:g}, s = {shear.spacing:g}, fyt = {shear.fyt:g} "
         "(project units) for every member; slenderness (6.6.4) is not checked."

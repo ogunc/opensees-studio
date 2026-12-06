@@ -13,8 +13,8 @@ with hinges; trusses and corotational trusses under an axial load), in 2D and in
 - every diagram is continuous where the pieces meet (end j's sign convention
   agrees with end i's), and the station values of the loaded piece reach its end
   values (the span loads are read in the axes the end forces use);
-- a bar pulled apart draws a negative axial force: the diagram's N is positive
-  in compression, as ``DiagramData`` and the help page say.
+- a bar pulled apart draws a positive axial force: the diagram's N is positive
+  in tension, as ``DiagramData`` and the help page say.
 """
 
 from __future__ import annotations
@@ -199,6 +199,6 @@ def test_end_forces_balance_the_loads_and_the_diagrams_follow_them(cls: type, nd
             assert v[-1] == pytest.approx(values[eid][1], abs=1e-9 * scale), (component, eid)
             assert s[0] == 0.0 and s[-1] == 1.0
         if component is ForceComponent.N and cls in (TrussElement, CorotTrussElement):
-            # The diagram draws compression positive (DiagramData; the steel check
-            # reads it so): a bar pulled by 7 draws -7 along its whole length.
-            assert values[1][0] == pytest.approx(-7.0) and values[2][1] == pytest.approx(-7.0)
+            # The diagram draws tension positive (DiagramData; the steel check reads
+            # it so): a bar pulled by 7 draws +7 along its whole length.
+            assert values[1][0] == pytest.approx(7.0) and values[2][1] == pytest.approx(7.0)
