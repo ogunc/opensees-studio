@@ -13,9 +13,10 @@ Designer draws is checked the same way.
   (Table 21.2.2), and ``φPn,max = 0.80 φP0`` tied, ``0.85 φP0`` spiral
   (22.4.2.1). Biaxial bending: Bresler's reciprocal load method above
   ``0.1 f'c Ag``, the linear load contour below.
-* **Shear** (22.5): ``Vc = (0.17 λ √f'c + Nu / (6 Ag)) bw d`` (22.5.5.1, with
-  Av ≥ Av,min), ``Vs = Av fyt d / s``, ``Vs ≤ 0.66 √f'c bw d`` (22.5.1.2),
-  ``φ = 0.75``.
+* **Shear** (22.5): ``Vc = (0.17 λ √f'c + Nu / (6 Ag)) bw d`` with
+  Av ≥ Av,min (9.6.3.4), ``(0.66 λ λs ρw^(1/3) √f'c + Nu / (6 Ag)) bw d``
+  below it (Table 22.5.5.1 (a) and (c)), ``Vs = Av fyt d / s``,
+  ``Vs ≤ 0.66 √f'c bw d`` (22.5.1.2), ``φ = 0.75``.
 * **Torsion threshold** (22.7.4.1): ``φ 0.083 λ √f'c Acp² / pcp``; above it the
   member needs torsion design, which is reported, not done.
 * **Beams** (Pu < 0.1 f'c Ag): ``As,min = max(0.25 √f'c / fy, 1.4 / fy) bw d``
@@ -48,6 +49,8 @@ class RcSection:
     es: float
     mpa: float = 1e6
     transverse: Literal["tied", "spiral"] = "tied"
+    mm: float = 1e-3
+    """The size of one millimetre in the lengths' unit (the size effect λs)."""
 
     @property
     def gross_area(self) -> float:
@@ -212,6 +215,51 @@ def section_depths(section: RcSection, axis: Literal["y", "z"], sign: float) -> 
     return float(depth_c.max()), float(depth_s.max()) if depth_s.size else float(depth_c.max())
 
 
+def minimum_shear_steel(section: RcSection, bw: float, fyt: float) -> float:
+    """``Av,min / s = max(0.062 √f'c, 0.35) bw / fyt`` (9.6.3.4, 10.6.2.2)."""
+    sqrt_fc_mpa = math.sqrt(section.fc / section.mpa)
+    return max(0.062 * sqrt_fc_mpa, 0.35) * section.mpa * bw / fyt
+
+
+def concrete_shear(
+    section: RcSection,
+    axis: Literal["y", "z"],
+    pu: float,
+    shear: ShearReinforcement | None,
+    lam: float = 1.0,
+) -> float:
+    """``Vc`` of Table 22.5.5.1 (nonprestressed), compression ``pu`` positive.
+
+    With ``Av ≥ Av,min`` equation (a), ``(0.17 λ √f'c + Nu / 6Ag) bw d``; with
+    less (no stirrups included) equation (c),
+    ``(0.66 λ λs ρw^(1/3) √f'c + Nu / 6Ag) bw d`` with the size effect
+    ``λs = √(2 / (1 + 0.004 d)) ≤ 1`` (d in mm, 22.5.5.1.3) and ``ρw = As / bw d``
+    of the bars in the tension half. Not below zero, not above
+    ``0.42 λ √f'c bw d`` (22.5.5.1.1).
+    """
+    ag = section.gross_area
+    h, d = section_depths(section, axis, 1.0)
+    bw = ag / h
+    sqrt_fc = math.sqrt(section.fc / section.mpa) * section.mpa
+    nu_term = pu / (6.0 * ag)
+    enough = (
+        shear is not None
+        and shear.spacing > 0.0
+        and shear.av / shear.spacing >= minimum_shear_steel(section, bw, shear.fyt)
+    )
+    if enough:
+        vc = (0.17 * lam * sqrt_fc + nu_term) * bw * d
+    else:
+        column = 0 if axis == "y" else 1
+        top = section.concrete[:, column].max()
+        depth_s = top - section.bars[:, column]
+        rho_w = float(section.bars[depth_s > h / 2.0, 2].sum()) / (bw * d)
+        d_mm = d / section.mm
+        lam_s = min(1.0, math.sqrt(2.0 / (1.0 + 0.004 * d_mm)))
+        vc = (0.66 * lam * lam_s * rho_w ** (1.0 / 3.0) * sqrt_fc + nu_term) * bw * d
+    return min(max(0.0, vc), 0.42 * lam * sqrt_fc * bw * d)
+
+
 def check_station(
     section: RcSection,
     curves: dict[str, list[CurvePoint]],
@@ -272,9 +320,7 @@ def check_station(
             continue
         h, d = section_depths(section, axis, 1.0)  # type: ignore[arg-type]
         bw = ag / h
-        nu_term = pu / (6.0 * ag)
-        vc = max(0.0, (0.17 * lam * sqrt_fc + nu_term) * bw * d)
-        vc = min(vc, 0.42 * lam * sqrt_fc * bw * d)
+        vc = concrete_shear(section, axis, pu, shear, lam)  # type: ignore[arg-type]
         vs = 0.0
         if shear is not None and shear.spacing > 0.0:
             vs = min(shear.av * shear.fyt * d / shear.spacing, 0.66 * sqrt_fc * bw * d)

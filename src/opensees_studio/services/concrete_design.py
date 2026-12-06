@@ -29,7 +29,7 @@ from opensees_studio.core.design.aci318 import (
 from opensees_studio.core.design.settings import ConcreteDesign, DesignSettings
 from opensees_studio.core.geometry.elements import FRAME_ELEMENT_CLASSES
 from opensees_studio.core.sections import ElasticSection, FiberSection
-from opensees_studio.core.units import UnitSystem, stress_scale
+from opensees_studio.core.units import UnitSystem, length_scale, stress_scale
 from opensees_studio.services.results import ResponseSpectrumResults
 from opensees_studio.services.section_properties import expand_fibres_with_materials
 from opensees_studio.services.steel_demands import _GRID, STATIONS, Alternative, Field
@@ -145,13 +145,12 @@ def rc_section(project: Any, fibre: FiberSection, settings: ConcreteDesign) -> R
         es=float(steel_values[0][1]),
         mpa=mpa,
         transverse=settings.transverse,
+        mm=length_scale(UnitSystem.SI_MM_N, project.meta.units),
     )
 
 
 def _shear(project: Any, settings: ConcreteDesign) -> ShearReinforcement:
     mpa = stress_scale(UnitSystem.SI_MM_N, project.meta.units)
-    from opensees_studio.core.units import length_scale
-
     mm = length_scale(UnitSystem.SI_MM_N, project.meta.units)
     return ShearReinforcement(
         av=settings.stirrup_area if settings.stirrup_area is not None else 157.0 * mm * mm,
