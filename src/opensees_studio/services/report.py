@@ -309,14 +309,15 @@ def _design_section(project: Project, results: Mapping[int, Any]) -> str:
     fy = settings.fy if settings.fy is not None else default_fy(project.meta.units)
     fu = settings.fu if settings.fu is not None else default_fu(project.meta.units)
     load_sets = settings.load_sets or default_load_sets(project)
+    stress = Layout.of(project).converter  # the settings are in the model's units
     out = [
         "<h2>Steel frame check — AISC 360-16</h2>",
         _table(
             ["Setting", "Value"],
             [
                 ["Method", settings.method],
-                ["Fy", fy],
-                ["Fu", fu],
+                [f"Fy [{stress.labels.stress}]", fy * stress.factor("stress")],
+                [f"Fu [{stress.labels.stress}]", fu * stress.factor("stress")],
                 ["Ratio limit", settings.ratio_limit],
                 ["P-δ (B1)", "on" if settings.p_delta else "off"],
                 ["Seismic system", settings.seismic_system],
