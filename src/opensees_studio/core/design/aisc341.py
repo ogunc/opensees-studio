@@ -41,7 +41,8 @@ Method = Literal["LRFD", "ASD"]
 Role = Literal["brace", "beam", "column"]
 
 #: Tables D1.1a and D1.1b: (highly ductile, moderately ductile) coefficients.
-#: The simple cases are ``coefficient * sqrt(E / (Ry Fy))``.
+#: The simple cases are ``coefficient * sqrt(E / (Ry Fy))``, except the round
+#: HSS walls of :data:`_LINEAR`, whose D/t limits are ``coefficient * E / (Ry Fy)``.
 _SIMPLE: dict[int, tuple[float, float]] = {
     1: (0.30, 0.38),
     2: (0.55, 0.64),
@@ -58,6 +59,8 @@ _SIMPLE: dict[int, tuple[float, float]] = {
     17: (1.40, 2.26),
     18: (0.076, 0.15),
 }
+#: Round HSS walls (D/t): the limit is the coefficient times ``E / (Ry Fy)`` itself.
+_LINEAR = frozenset({3, 6, 16, 18})
 #: Cases that only have a moderately ductile limit (H-piles).
 _MODERATE_ONLY: dict[int, float] = {9: 0.45, 10: 1.50}
 #: Case 13 switches branch at this Ca.
@@ -119,7 +122,8 @@ def limit(
     root = _root(e, ry, fy)
     if case in _SIMPLE:
         high, moderate = _SIMPLE[case]
-        return (high if ductility == "high" else moderate) * root
+        scale = root * root if case in _LINEAR else root
+        return (high if ductility == "high" else moderate) * scale
     if case in _MODERATE_ONLY:
         if ductility == "high":
             raise ValueError(f"Case {case} has no highly ductile limit.")

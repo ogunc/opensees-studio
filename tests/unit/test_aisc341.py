@@ -68,8 +68,10 @@ def test_ca_follows_the_footnote_b() -> None:
     ],
 )
 def test_simple_cases_are_coefficient_times_root(case: int, high: float, moderate: float) -> None:
-    assert limit(case, E, RY, FY, ductility="high") == pytest.approx(high * ROOT)
-    assert limit(case, E, RY, FY, ductility="moderate") == pytest.approx(moderate * ROOT)
+    # The round HSS walls (D/t) go with E/(Ry Fy) itself, the plates with its root.
+    scale = ROOT**2 if case in (3, 6, 16, 18) else ROOT
+    assert limit(case, E, RY, FY, ductility="high") == pytest.approx(high * scale)
+    assert limit(case, E, RY, FY, ductility="moderate") == pytest.approx(moderate * scale)
 
 
 def test_h_piles_have_only_a_moderately_ductile_limit() -> None:
