@@ -225,7 +225,7 @@ def _properties(items: Sequence[Any]) -> str:
     for item in items:
         data = item.model_dump(exclude={"id", "name", "type"})
         values = ", ".join(
-            f"{k}={v:g}" if isinstance(v, float) else f"{k}={v}"
+            f"{k}={format_number(v)}" if isinstance(v, float) else f"{k}={v}"
             for k, v in data.items()
             if isinstance(v, int | float | str) and not isinstance(v, bool)
         )
@@ -281,7 +281,9 @@ def _combinations(project: Project) -> str:
             combo.id,
             combo.name,
             combo.combination_type,
-            " + ".join(f"{t.factor:g} × {term_label(project, t)}" for t in combo.terms),
+            " + ".join(
+                f"{format_number(t.factor)} × {term_label(project, t)}" for t in combo.terms
+            ),
         ]
         for combo in project.combinations
     ]
