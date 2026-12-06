@@ -78,7 +78,7 @@ from opensees_studio.core.number_format import format_number
 from opensees_studio.core.sections.cold_formed import (
     ColdFormedProperties,
     ColdFormedShape,
-    outline,
+    midline,
     properties,
 )
 
@@ -375,6 +375,27 @@ class ColdFormedMember:
         return self.shape.bf - bends * (self.shape.r + self.shape.t)
 
 
+def _extreme_fibres(
+    shape: ColdFormedShape, props: ColdFormedProperties
+) -> tuple[float, float, float]:
+    """``(cx, cy_tips, cy_web)``: the extreme fibres of the sheet from the centroid.
+
+    Each flat (or chord of a bend) of the midline is offset by ``t/2`` along its
+    own normal, so a sharp corner reaches the outer face (``d/2``, the web's
+    outer face) instead of falling short of it on the bisector.
+    """
+    line = midline(shape)
+    tangents = np.diff(line, axis=0)
+    normals = np.column_stack([-tangents[:, 1], tangents[:, 0]])
+    normals *= shape.t / 2.0 / np.linalg.norm(normals, axis=1)[:, None]
+    ends = np.concatenate([line[:-1], line[1:]])
+    offsets = np.concatenate([normals, normals])
+    faces = np.concatenate([ends + offsets, ends - offsets])
+    xs = faces[:, 0] - props.xc
+    ys = faces[:, 1] - props.yc
+    return float(np.abs(ys).max()), float(xs.max()), float(-xs.min())
+
+
 @lru_cache(maxsize=64)
 def _member(shape_json: str, name: str, elastic_modulus: float, nu: float) -> ColdFormedMember:
     member = _unnamed_member(shape_json, elastic_modulus, nu)
@@ -403,9 +424,7 @@ def _unnamed_member(shape_json: str, elastic_modulus: float, nu: float) -> ColdF
     # the moment that produces it is I over that node's distance.
     mx_ref = props.Ix / float(np.abs(y_mid).max())
     my_ref = props.Iy / float(np.abs(x_mid).max())
-    points = outline(shape)
-    xs = [x - props.xc for x, _ in points]
-    ys = [y - props.yc for _, y in points]
+    cx, cy_tips, cy_web = _extreme_fibres(shape, props)
     return ColdFormedMember(
         name=shape.dimension_name,
         shape=shape,
@@ -427,9 +446,9 @@ def _unnamed_member(shape_json: str, elastic_modulus: float, nu: float) -> ColdF
             lcrd_axial,
             fallback=False,
         ),
-        cx=max(abs(y) for y in ys),
-        cy_tips=max(xs),
-        cy_web=-min(xs),
+        cx=cx,
+        cy_tips=cy_tips,
+        cy_web=cy_web,
     )
 
 
