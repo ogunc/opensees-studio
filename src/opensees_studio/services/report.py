@@ -328,7 +328,7 @@ def _design_section(project: Project, results: Mapping[int, Any]) -> str:
     ]
     report = steel_frame_report(project, results, settings)
     ids = Ids(project)
-    out.append(f"<p>{_e(report.summary())}</p>")
+    out.append(f"<p>{_e(report.summary(ids.element))}</p>")
     out += [f"<p class='note'>{_e(note)}</p>" for note in report.notes]
     designed = sorted(
         (m for m in report.members if m.status != "not designed"), key=lambda m: -m.ratio

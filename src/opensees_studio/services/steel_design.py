@@ -822,7 +822,8 @@ class DesignReport:
     def failing(self) -> list[MemberResult]:
         return [m for m in self.members if m.status == "NG"]
 
-    def summary(self) -> str:
+    def summary(self, label: Callable[[int], str] | None = None) -> str:
+        """One line on the whole check; ``label`` names an element by its id (``B12``)."""
         designed = [m for m in self.members if m.status != "not designed"]
         worst = max(designed, key=lambda m: m.ratio, default=None)
         text = (
@@ -830,7 +831,8 @@ class DesignReport:
             f"{len(self.members) - len(designed)} not designed"
         )
         if worst is not None:
-            text += f"; largest ratio {worst.ratio:.3f} (element {worst.element_id})"
+            name = label(worst.element_id) if label is not None else str(worst.element_id)
+            text += f"; largest ratio {worst.ratio:.3f} (element {name})"
         if self.joints:
             below = [j for j in self.joints if j.status == "NG"]
             panels = [j for j in self.joints if j.panel_status == "NG"]
