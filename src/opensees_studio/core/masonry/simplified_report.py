@@ -29,7 +29,7 @@ from opensees_studio.core.masonry.simplified import (
 )
 from opensees_studio.core.masonry.walls import MasonryWall
 from opensees_studio.core.number_format import format_number
-from opensees_studio.core.units import UnitSystem, labels_for
+from opensees_studio.core.units import UnitSystem, labels_for, metres_per_unit
 
 _TEXTS_ES = resource("es_masonry_simplified")
 _ES = _TEXTS_ES["report"]
@@ -378,8 +378,9 @@ def build_simplified_report(
             ratios: dict[int, float] = {}
             for w in s.walls:
                 ratios[w.wall_id] = max(ratios.get(w.wall_id, 0.0), w.ratio)
-            tol = 1e-6 * max(1.0, abs(s.base))
-            storey_walls = [w for w in walls if abs(w.base - s.base) <= max(tol, 0.005)]
+            # The check's own grouping: 5 mm in the project's lengths.
+            tol = 0.005 / metres_per_unit(units)
+            storey_walls = [w for w in walls if abs(w.base - s.base) <= tol]
             storey_walls = storey_walls or [by_id[i] for i in ratios if i in by_id]
             caption = str(t["plan_of"]).format(i=s.index, z=_f(s.base), u=length)
             svg = storey_plan_svg(storey_walls, ratios, title=caption, length_unit=length)
