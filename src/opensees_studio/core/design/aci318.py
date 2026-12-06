@@ -23,6 +23,8 @@ Designer draws is checked the same way.
   member needs torsion design, which is reported, not done.
 * **Beams** (Pu < 0.1 f'c Ag): ``As,min = max(0.25 √f'c / fy, 1.4 / fy) bw d``
   (9.6.1.2) and ``εt ≥ 0.004`` (9.3.3.1).
+* **Columns** (Pu ≥ 0.1 f'c Ag in some load set): ``0.01 Ag ≤ Ast ≤ 0.08 Ag``
+  (10.6.1.1).
 
 ``mpa`` is the size of one MPa in the stresses' unit: the √f'c expressions are
 written in MPa. No Qt, no OpenSees.
@@ -417,3 +419,12 @@ def beam_checks(section: RcSection, axis: Literal["y", "z"]) -> list[Check]:
             )
         )
     return out
+
+
+def column_checks(section: RcSection) -> list[Check]:
+    """Longitudinal steel of a column, ``0.01 Ag ≤ Ast ≤ 0.08 Ag`` (10.6.1.1)."""
+    ag, ast = section.gross_area, section.steel_area
+    return [
+        Check("Minimum longitudinal steel", 0.01 * ag / ast, "10.6.1.1", "0.01 Ag / Ast"),
+        Check("Maximum longitudinal steel", ast / (0.08 * ag), "10.6.1.1", "Ast / 0.08 Ag"),
+    ]

@@ -33,7 +33,9 @@ combination or every static case).
 - **Torsion threshold** — φ 0.083 λ √f'c Acp²/pcp, times √(1 + Nu/(0.33 Ag λ √f'c))
   with an axial force Nu (Table 22.7.4.1(a), √f'c ≤ 8.3 MPa); above it the
   member is flagged for torsion design, which is not done here.
-- **Beams** — As,min (9.6.1.2) and εt ≥ 0.004 (9.3.3.1).
+- **Beams** (Pu < 0.1 f'c Ag in every load set) — As,min (9.6.1.2) and
+  εt ≥ 0.004 (9.3.3.1), for each sense of bending with bars on its tension side.
+- **Columns** (the others) — 0.01 Ag ≤ Ast ≤ 0.08 Ag (10.6.1.1).
 
 Not checked: slenderness (6.6.4: run P-Delta or a buckling analysis), crack
 control, development and splices, and the seismic detailing of special moment

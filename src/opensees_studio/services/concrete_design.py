@@ -24,6 +24,7 @@ from opensees_studio.core.design.aci318 import (
     ShearReinforcement,
     beam_checks,
     check_station,
+    column_checks,
     interaction_curve,
 )
 from opensees_studio.core.design.settings import ConcreteDesign, DesignSettings
@@ -216,6 +217,7 @@ def concrete_frame_check(
             result.notes.append("No load set with results.")
             continue
         worst: tuple[float, Any, str, float] | None = None
+        largest_compression = 0.0
         for label, alt in alternatives:
             values: dict[str, np.ndarray] = {}
             for component in ("N", "V2", "V3", "T", "M2", "M3"):
@@ -225,6 +227,7 @@ def concrete_frame_check(
                     if per_case is not None:
                         total = total + factor * per_case
                 values[component] = total
+            largest_compression = max(largest_compression, float(values["N"].max()))
             for k, station in enumerate(_GRID):
                 m2 = float(values["M2"][k])
                 outcome = check_station(
@@ -267,7 +270,9 @@ def concrete_frame_check(
                 for note in outcome.notes:
                     if note not in result.notes:
                         result.notes.append(note)
-        for check in beam_checks(rc, "y"):
+        # A beam carries Pu < 0.1 f'c Ag (9.3.3.1, 9.6.1.2); otherwise ACI's column rules.
+        beam = largest_compression < 0.1 * rc.fc * rc.gross_area
+        for check in beam_checks(rc, "y") if beam else column_checks(rc):
             result.ratios[check.name] = max(result.ratios.get(check.name, 0.0), check.ratio)
             if worst is None or check.ratio > worst[0]:
                 worst = (check.ratio, check, "detailing", 0.0)
