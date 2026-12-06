@@ -33,8 +33,12 @@ at ``-f``, the rest on the centre line), the concrete in compression only:
   rotates, each rod taking ``k (δ + θ x)``; with symmetric rows the row forces
   are ``T = U nt / n ± |Mu| / (2 f)``. The rows' breakout cones are also
   checked as one group under ``U``.
-* **Rods and bearing** once the far row would go into compression
-  (``|Mu| > 2 f U nt / n`` with symmetric rows): the far and centre rods are
+* **Near and centre rods** when there are rods on the centre line and the far
+  row goes slack before ``|Mu|`` reaches ``U f``: the near row takes
+  ``|Mu| / f`` and the centre line the rest, ``U - |Mu| / f``, with no bearing.
+* **Rods and bearing** once the far row would go into compression and
+  ``|Mu| >= U f`` (``|Mu| > 2 f U nt / n`` with symmetric rows and no centre
+  rods): the far and centre rods are
   dropped (conservative), the concrete bears over ``Y`` at ``q,max`` on the
   compression side, and equilibrium of forces and moments about the plate
   centre gives ``Y = (f + N/2) - √((f + N/2)² - 2 (|Mu| - U f) / q,max)`` and
@@ -334,6 +338,15 @@ def _uplift(
             t_near, t_far = near * (delta + theta * f), far * rod_far
             if far:
                 _group_breakout(plate, out, uplift)
+        elif centre and moment < uplift * f:
+            # Far row slack, the near and centre rows still carry U and Mu between
+            # them (the centre rods have no arm): near = Mu / f, centre = U - Mu / f.
+            out.notes.append(
+                "Uplift with a moderate moment: the far rods go slack, the rods on the "
+                "centre line and the near row carry the uplift, no bearing on the concrete."
+            )
+            t_near, t_far = moment / f, 0.0
+            _group_breakout(plate, out, uplift, span=f)
         else:
             term = (f + plate.n_length / 2.0) ** 2 - 2.0 * (moment - uplift * f) / q_max
             if term < 0.0:
@@ -384,8 +397,14 @@ def _nb(plate: BasePlate) -> float:
     return float(10.0 * plate.lam * math.sqrt(plate.fc / plate.mpa) * hef_mm**1.5 * plate.newton)
 
 
-def _group_breakout(plate: BasePlate, out: BasePlateResult, uplift: float) -> None:
-    """ACI 318-19 17.6.2 of both rows as one group under the whole uplift."""
+def _group_breakout(
+    plate: BasePlate, out: BasePlateResult, uplift: float, span: float | None = None
+) -> None:
+    """ACI 318-19 17.6.2 of the rows in tension as one group under the whole uplift.
+
+    ``span`` is the distance between the outer rows in tension: ``2 f`` (the
+    default) when both rows pull, ``f`` when the near row and the centre line do.
+    """
     if plate.embedment <= 0.0 or plate.rod_diameter <= 0.0:
         return
     hef = plate.embedment
@@ -393,14 +412,17 @@ def _group_breakout(plate: BasePlate, out: BasePlateResult, uplift: float) -> No
     side = min(ca, 1.5 * hef)
     near, far, centre = _rows(plate)
     width = 2.0 * side + (near - 1) * plate.rod_spacing
-    depth = 2.0 * side + 2.0 * plate.rod_offset
+    depth = 2.0 * side + (2.0 * plate.rod_offset if span is None else span)
     anco = 9.0 * hef**2
-    anc = min(width * depth, (near + far + centre) * anco)
+    rods = near + far + centre if span is None else near + centre
+    anc = min(width * depth, rods * anco)
     psi_ed = 1.0 if ca >= 1.5 * hef else 0.7 + 0.3 * ca / (1.5 * hef)
     breakout = 0.70 * anc / anco * psi_ed * _nb(plate)
     out.checks.append(
         PlateCheck(
-            "Concrete breakout of the rod group (both rows)",
+            "Concrete breakout of the rod group (both rows)"
+            if span is None
+            else "Concrete breakout of the rod group (near row and centre line)",
             uplift / breakout,
             "ACI 318-19 17.6.2",
         )
