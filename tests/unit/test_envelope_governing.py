@@ -96,8 +96,8 @@ def test_the_reactions_of_an_envelope_are_a_max_and_a_min_row_per_node() -> None
         out.governing["min"]["node_reaction"],
     )
     assert [(r.node_id, r.bound) for r in rows] == [(1, "Max"), (1, "Min")]
-    # 2D: (Ux, Uz, Ry) becomes Fx, Fz and Mz.
-    assert rows[0].governing == ("1.2D", "", "1.6L", "", "", "1.6L")
+    # 2D: (Ux, Uz, Ry) becomes Fx, Fz and My.
+    assert rows[0].governing == ("1.2D", "", "1.6L", "", "1.6L", "")
     assert rows[0].forces[0] == -0.12
 
 

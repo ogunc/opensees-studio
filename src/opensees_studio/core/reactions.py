@@ -16,6 +16,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
+from opensees_studio.core.plane import dof_indices
 from opensees_studio.core.project import Project
 
 
@@ -42,34 +43,52 @@ class ReactionRow:
         return float(np.linalg.norm(self.moments))
 
 
-def _split(values: object) -> tuple[tuple[float, float, float], tuple[float, float, float]] | None:
-    """``(forces, moments)`` from a reaction array, or None if it is unusable."""
+def _slots(project: Project, size: int) -> tuple[int, ...] | None:
+    """Global slot (Fx, Fy, Fz, Mx, My, Mz) of each stored reaction component.
+
+    A result keeps OpenSees' DOF order (``core.plane.dof_indices``): a 2D truss
+    ``(Fx, Fz)``, a 2D frame ``(Fx, Fz, My)``, a 3D truss ``(Fx, Fy, Fz)``, a 3D
+    frame all six. A row of another length is unusable.
+    """
+    try:
+        slots = dof_indices(project.ndm, project.ndf)
+    except ValueError:
+        return None
+    if size == len(slots):
+        return slots
+    if size == 6:
+        return (0, 1, 2, 3, 4, 5)
+    return None
+
+
+def _split(
+    project: Project, values: object
+) -> tuple[tuple[float, float, float], tuple[float, float, float]] | None:
+    """``(forces, moments)`` in global components from a reaction array, or None if it
+    is unusable."""
     array = np.asarray(values, dtype=float)
     if array.ndim > 1:
         # One row per step: the table and the drawing show the final state.
         array = array[-1]
     flat = array.ravel()
-    if flat.size >= 6:
-        return (
-            (float(flat[0]), float(flat[1]), float(flat[2])),
-            (float(flat[3]), float(flat[4]), float(flat[5])),
-        )
-    if flat.size == 3:
-        # 2D: (Ux, Uz, Ry) in the global X-Z plane.
-        return (
-            (float(flat[0]), 0.0, float(flat[1])),
-            (0.0, 0.0, float(flat[2])),
-        )
-    return None
+    slots = _slots(project, flat.size)
+    if slots is None:
+        return None
+    full = [0.0] * 6
+    for slot, value in zip(slots, flat, strict=True):
+        full[slot] = float(value)
+    return (full[0], full[1], full[2]), (full[3], full[4], full[5])
 
 
-def _split_names(names: list[str]) -> tuple[str, ...]:
+def _split_names(project: Project, names: list[str]) -> tuple[str, ...]:
     """Governing names in the same order :func:`_split` puts the values."""
-    if len(names) >= 6:
-        return tuple(names[:6])
-    if len(names) == 3:
-        return (names[0], "", names[1], "", "", names[2])
-    return ()
+    slots = _slots(project, len(names))
+    if slots is None:
+        return ()
+    full = [""] * 6
+    for slot, name in zip(slots, names, strict=True):
+        full[slot] = name
+    return tuple(full)
 
 
 def reaction_rows(
@@ -94,10 +113,10 @@ def reaction_rows(
         values = reactions.get(node.id)
         if values is None:
             continue
-        split = _split(values)
+        split = _split(project, values)
         if split is None:
             continue
-        names = _split_names(list((governing or {}).get(node.id, [])))
+        names = _split_names(project, list((governing or {}).get(node.id, [])))
         rows.append(
             ReactionRow(
                 node_id=node.id,
