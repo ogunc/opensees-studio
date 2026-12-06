@@ -9,7 +9,7 @@ so :func:`core.design.aisc360.check_member` works on any of them:
   the web and G6 along the flanges (full flange width).
 * :class:`Tee` (WT, MT, ST): E3, E4 flexural-torsional buckling, E7 with the stem
   as an unstiffened element; F9 (yielding, lateral-torsional buckling, flange and
-  stem local buckling); G2.1(b) along the stem with ``kv = 1.2``. The demand's
+  stem local buckling); G3 along the stem (``Cv2`` with ``kv = 1.2``). The demand's
   sign is not known, so the major-axis strength is the smaller of the stem in
   tension and the stem in compression.
 * :class:`EqualLegAngle` (L with equal legs): E3 about the minor principal axis,
@@ -462,20 +462,18 @@ class Tee:
         )
 
     def shear_major(self, steel: Steel, method: Method, *, length: float) -> Strength:
-        """G2.1(b) along the stem: ``Aw = d tw``, ``kv = 1.2``."""
-        e, fy = steel.E, steel.Fy
-        limit = 1.10 * math.sqrt(1.2 * e / fy)
-        cv1 = 1.0 if self.stem_ratio <= limit else limit / self.stem_ratio
-        nominal = 0.6 * fy * self.d * self.tw * cv1
+        """G3 along the stem: ``Vn = 0.6 Fy d tw Cv2``, ``Cv2`` of G2.2 with ``d/tw`` and ``kv = 1.2``."""
+        cv2 = _cv2(self.stem_ratio, 1.2, steel.E, steel.Fy)
+        nominal = 0.6 * steel.Fy * self.d * self.tw * cv2
         return Strength(
             nominal,
             _available(nominal, "shear", method),
-            f"G2-1 (Cv1 = {cv1:.3f})",
+            f"G3-1 (Cv2 = {cv2:.3f})",
             (),
             _steps(
                 ("Stem area", "Aw = d tw", self.d * self.tw),
-                ("Shear coefficient", "Cv1 from G2-2/G2-3", cv1),
-                ("G2-1", "Vn = 0.6 Fy Aw Cv1", nominal),
+                ("Shear coefficient", "Cv2 from G2-9 to G2-11", cv2),
+                ("G3-1", "Vn = 0.6 Fy d tw Cv2", nominal),
             ),
         )
 
