@@ -35,6 +35,8 @@ its own pressure).
 * One-way shear at ``d`` from the face (22.5.5.1 (c), no stirrups):
   ``φ Vc = 0.75 · 0.66 λs λ ρw^(1/3) √f'c b d ≤ 0.75 · 0.42 λ √f'c b d``,
   ``λs = √(2 / (1 + 0.004 d)) ≤ 1``.
+* Shear is measured from the section the moment is taken at (13.2.7.2): the
+  face of the column or pedestal, or halfway to the base plate's edge.
 * Two-way shear at ``d/2`` (22.6.5.2): ``vc`` the least of ``0.33``,
   ``0.17 (1 + 2/β)`` and ``0.083 (2 + αs d / b0)`` times ``λs λ √f'c``;
   ``αs`` 40, 30 or 20 with the sides that fit in the footing. The column's
@@ -644,16 +646,17 @@ def _strength_checks(f: Footing, out: FootingResult, load: FootingLoad) -> None:
     # One-way shear and flexure, each direction and side.
     for direction in ("x", "y"):
         if direction == "x":
-            d, width, c, flex, o, half = f.d_x, f.width_y, f.cx, f.flex_cx or f.cx, ox, hx
+            d, width, flex, o, half = f.d_x, f.width_y, f.flex_cx or f.cx, ox, hx
         else:
-            d, width, c, flex, o, half = f.d_y, f.length_x, f.cy, f.flex_cy or f.cy, oy, hy
+            d, width, flex, o, half = f.d_y, f.length_x, f.flex_cy or f.cy, oy, hy
         As = f.steel_area(direction)
         lam_s = size_effect(d)
         rho = As / (width * d)
         vc = min(0.66 * lam_s * f.lam * rho ** (1.0 / 3.0), 0.42 * f.lam) * sqrt_fc * width * d
         worst_v, worst_m = 0.0, 0.0
         for sign in (1.0, -1.0):
-            section_v = o + sign * (c / 2.0 + d)
+            # 13.2.7.2: shear is measured from the section of 13.2.7.1.
+            section_v = o + sign * (flex / 2.0 + d)
             section_m = o + sign * flex / 2.0
             for section, kind in ((section_v, "v"), (section_m, "m")):
                 lo, hi = (section, half) if sign > 0 else (-half, section)
@@ -704,14 +707,17 @@ def _strength_checks(f: Footing, out: FootingResult, load: FootingLoad) -> None:
 
     # Two-way shear around the footprint.
     d = (f.d_x + f.d_y) / 2.0
-    b1, b2 = f.cx + d, f.cy + d
+    # 13.2.7.2: the d/2 perimeter is measured from the section of 13.2.7.1 (halfway
+    # to the base plate's edge under a steel column), not from the plate's edge.
+    load_x, load_y = f.flex_cx or f.cx, f.flex_cy or f.cy
+    b1, b2 = load_x + d, load_y + d
     x0, x1 = max(ox - b1 / 2.0, -hx), min(ox + b1 / 2.0, hx)
     y0, y1 = max(oy - b2 / 2.0, -hy), min(oy + b2 / 2.0, hy)
     sides = perimeter_sides(ox, oy, b1, b2, hx, hy)
     b0 = (sides[0] + sides[1]) * (y1 - y0) + (sides[2] + sides[3]) * (x1 - x0)
     if sum(sides) >= 2 and b0 > 0.0:
         alpha_s = {4: 40.0, 3: 30.0, 2: 20.0}[sum(sides)]
-        beta = max(f.cx, f.cy) / min(f.cx, f.cy)
+        beta = max(load_x, load_y) / min(load_x, load_y)
         lam_s = size_effect(d)
         vc = min(0.33, 0.17 * (1.0 + 2.0 / beta), 0.083 * (2.0 + alpha_s * d / b0))
         vc *= lam_s * f.lam * sqrt_fc

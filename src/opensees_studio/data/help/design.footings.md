@@ -19,7 +19,8 @@ is reinforced concrete and is checked after **ACI 318-19**.
   of the horizontal force are added, and a steel base plate on it gets **A2**
   from the pedestal top. Under a steel column with no pedestal it starts as the
   base plate, and the moment is taken halfway between the column face and the
-  plate edge (13.2.7.1).
+  plate edge (13.2.7.1); one-way shear and punching are measured from that same
+  line (13.2.7.2), not from the plate edge.
 - **Fill above the footing** adds soil weight. **X bars** are the bottom layer;
   **Y bars** sit on them.
 - **qa** is the gross allowable soil pressure of the soil report: the footing,
