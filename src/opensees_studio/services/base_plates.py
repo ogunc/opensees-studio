@@ -94,6 +94,8 @@ class ColumnBase:
     axis (3D); None in 2D, where the one moment is in the plane."""
     in_plane_major: bool = True
     """2D: the column bends in the plane about its major axis."""
+    tf: float | None = None
+    """Flange thickness of an I-shaped column."""
 
 
 @dataclass
@@ -166,8 +168,9 @@ def column_bases(project: Any, settings: DesignSettings | None = None) -> list[C
             shape = shape_in_units(name, units, settings.built_up_by_name())
         except (KeyError, ValueError):
             continue
+        tf: float | None = None
         if isinstance(shape, IShape):
-            kind, d, bf = "W", shape.d, shape.bf
+            kind, d, bf, tf = "W", shape.d, shape.bf, float(shape.tf)
         elif isinstance(shape, RectHSS):
             kind, d, bf = "HSS", shape.H, shape.B
         elif isinstance(shape, RoundHSS):
@@ -198,6 +201,7 @@ def column_bases(project: Any, settings: DesignSettings | None = None) -> list[C
                 support=_support_type(project, node),
                 major_axis=major_axis,
                 in_plane_major=about_major,
+                tf=tf,
             )
         )
     return out
@@ -252,6 +256,7 @@ def plate_for(base: ColumnBase, design: BasePlateDesign, units: UnitSystem) -> B
         mm=length_scale(UnitSystem.SI_MM_N, units),
         newton=force_scale(UnitSystem.SI_MM_N, units),
         kind=base.kind,
+        tf=base.tf,
     )
 
 

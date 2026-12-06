@@ -16,7 +16,8 @@ plate centre, ``n`` of them on the tension side.
   ``0.8 D`` both ways for a round one) and, concentric, ``λ n' = λ √(d bf) / 4``
   (kept for every kind, which is conservative); the required thickness is
   ``1.49 l √(fp / Fy)`` (``Y ≥ l``) or ``2.11 √(fp Y (l - Y/2) / Fy)``, and on
-  the tension side ``2.11 √(T x / (B Fy))`` with ``x = f - 0.95 d / 2``
+  the tension side ``2.11 √(T x / (B Fy))`` with ``x = f - 0.95 d / 2``, or
+  ``f - d / 2 + tf / 2`` when that is longer (an I-shape with ``tf > 0.05 d``)
   (``1.49`` and ``2.11`` are taken exactly, ``√(2 / 0.9)`` and ``√(4 / 0.9)``).
 * **Anchor rods** (ACI 318-19 17.6.1, 17.6.2, 17.7.1): steel ``φ 0.75 Ase futa``
   in tension and ``φ 0.65 · 0.6 Ase futa`` in shear (``Ase = 0.75 Ab``); concrete
@@ -134,6 +135,22 @@ class BasePlate:
     newton: float = 1.0
     """One newton in the forces' unit."""
     kind: ColumnKind = "W"
+    tf: float | None = None
+    """Flange thickness of an I-shaped column, for the tension-side lever arm."""
+
+    def tension_lever(self, f: float) -> float:
+        """``x``: from the tension rods to the bending line of the plate on the tension side.
+
+        DG1 takes the line at the centre of the column's tension flange,
+        ``x = f - d/2 + tf/2``; without ``tf`` the face of the cantilever,
+        ``x = f - 0.95 d/2``. With ``tf`` known the larger (the thicker plate) is
+        taken: the two differ for a heavy column, where ``tf > 0.05 d`` makes the
+        0.95 d line the shorter arm.
+        """
+        x = f - CANTILEVER_FACTORS[self.kind][0] * self.d / 2.0
+        if self.kind == "W" and self.tf is not None and self.tf > 0.0:
+            x = max(x, f - self.d / 2.0 + self.tf / 2.0)
+        return x
 
     def cantilevers(self) -> tuple[float, float]:
         """``(m, n)`` of DG1 3.1.2 for the column kind."""
@@ -301,7 +318,7 @@ def check_base_plate(
             out.anchor_tension = tension
             out.checks.append(PlateCheck("Concrete bearing", 1.0, "DG1 3.3.2 (large e, at q,max)"))
             required = _thickness_bearing(fp_max, length, y, plate.fy)
-            x = f - CANTILEVER_FACTORS[plate.kind][0] * plate.d / 2.0
+            x = plate.tension_lever(f)
             if x > 0.0 and tension > 0.0:
                 t_tension = TP_PARTIAL * math.sqrt(tension * x / (plate.b_width * plate.fy))
                 required = max(required, t_tension)
@@ -396,7 +413,7 @@ def _uplift(
             )
     out.row_tension = (t_near, t_far) if sign > 0 else (t_far, t_near)
     out.anchor_tension = t_near
-    x = f - CANTILEVER_FACTORS[plate.kind][0] * plate.d / 2.0
+    x = plate.tension_lever(f)
     if x > 0.0 and t_near > 0.0:
         required = TP_PARTIAL * math.sqrt(t_near * x / (plate.b_width * plate.fy))
         out.checks.append(

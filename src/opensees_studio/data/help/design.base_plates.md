@@ -18,7 +18,10 @@ it, whose section is an AISC I-shape, rectangular HSS or round HSS / pipe.
   fixed with a note.
 - **Column kind**: the plate's cantilevers are `m = (N - 0.95 d)/2` and
   `n = (B - 0.8 bf)/2` for an I-shape, `0.95 B` for a rectangular HSS, and
-  `0.8 D` both ways for a round one. N runs along the column depth d.
+  `0.8 D` both ways for a round one. N runs along the column depth d. On the
+  tension side the plate bends about a line at `x = f - 0.95 d/2` from the
+  rods, or, for an I-shape, at the centre of its flange (`f - d/2 + tf/2`) when
+  that is farther (a heavy column with tf > 0.05 d).
 - **Demands**: the joint's reactions under **every alternative** of the design
   load sets the steel check uses (the direct analysis cases when they exist,
   else the combinations), so the largest compression, the largest M / P, uplift
