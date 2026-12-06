@@ -79,6 +79,7 @@ from opensees_studio.core import (
     ZeroLengthSectionElement,
     default_global_system,
 )
+from opensees_studio.services.text_files import decode_text
 
 #: Label the dialog and the log use for the file's own units.
 TCL_SOURCE = "OpenSees Tcl"
@@ -156,6 +157,13 @@ class _Word:
     braced: bool = False
 
 
+def _located(exc: TclImportError, source: Path, line: int, command: str) -> TclImportError:
+    """``exc`` with the file, the line and the command it stopped at."""
+    located = TclImportError(f"{Path(source).name}, line {line}, {command}: {exc}")
+    located.located = True  # type: ignore[attr-defined]
+    return located
+
+
 class _Lexer:
     """Split a Tcl script into commands, following Tcl's brace/quote rules."""
 
@@ -166,10 +174,16 @@ class _Lexer:
 
     def commands(self) -> list[list[_Word]]:
         out: list[list[_Word]] = []
+        #: The line (from 1) each command of ``out`` starts on, counted as the lexer
+        #: moves (counting from the start each time is quadratic on a large file).
+        self.lines: list[int] = []
+        line, counted = 1, 0
         while True:
             self._skip_separators()
             if self._pos >= len(self._text):
                 return out
+            line += self._text.count("\n", counted, self._pos)
+            counted = self._pos
             words: list[_Word] = []
             while True:
                 self._skip_inline_space()
@@ -178,6 +192,7 @@ class _Lexer:
                 words.append(self._read_word())
             if words:
                 out.append(words)
+                self.lines.append(line)
 
     def _skip_separators(self) -> None:
         while self._pos < len(self._text):
@@ -287,6 +302,23 @@ def _matching(text: str, start: int, opening: str, closing: str) -> int:
                 return index
         index += 1
     raise TclImportError(f"unbalanced '{opening}' at offset {start}.")
+
+
+def _join_list(items: list[str]) -> str:
+    """Items as one Tcl list: an item with a space (or empty) goes in braces."""
+    return " ".join(
+        "{" + item + "}" if (not item or any(c in item for c in ' \t\n{}"')) else item
+        for item in items
+    )
+
+
+def _list_index(text: str, length: int) -> int:
+    """A Tcl list index: an integer, ``end`` or ``end-k``."""
+    text = text.strip()
+    if text.startswith("end"):
+        rest = text[3:]
+        return length - 1 - (int(rest[1:]) if rest.startswith("-") else 0)
+    return int(float(text))
 
 
 def _split_list(text: str) -> list[str]:
@@ -914,10 +946,34 @@ class _Interpreter:
         return word.text
 
     # ── script execution ─────────────────────────────────────────────
-    def eval_script(self, text: str, source: Path | None = None) -> str:
+    def eval_script(
+        self, text: str, source: Path | None = None, *, whole_file: bool = False
+    ) -> str:
+        """Run ``text``. For the text of a whole file (``whole_file``) an error names the
+        file, the line and the command it stopped at, and a value the reader cannot use
+        stops with that message instead of a traceback."""
         result = ""
-        for words in _Lexer(text, str(source or self.path)).commands():
-            result = self._command(words, source or self.path)
+        lexer = _Lexer(text, str(source or self.path))
+        commands = lexer.commands()
+        for line, words in zip(lexer.lines, commands, strict=True):
+            if not whole_file:
+                result = self._command(words, source or self.path)
+                continue
+            try:
+                result = self._command(words, source or self.path)
+            except _ReturnError:
+                raise
+            except TclImportError as exc:
+                if getattr(exc, "located", False):
+                    raise
+                raise _located(exc, source or self.path, line, words[0].text) from exc
+            except (ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError) as exc:
+                raise _located(
+                    TclImportError(f"cannot read it ({type(exc).__name__}: {exc})."),
+                    source or self.path,
+                    line,
+                    words[0].text,
+                ) from exc
         return result
 
     def _command(self, words: list[_Word], source: Path) -> str:
@@ -1051,7 +1107,9 @@ class _Interpreter:
             raise TclImportError("source files nest more than 10 deep.")
         self._source_depth += 1
         try:
-            return self.eval_script(target.read_text(encoding="utf-8", errors="replace"), target)
+            return self.eval_script(
+                target.read_text(encoding="utf-8", errors="replace"), target, whole_file=True
+            )
         finally:
             self._source_depth -= 1
 
@@ -1078,6 +1136,50 @@ class _Interpreter:
             key="for-limit",
         )
         return result
+
+    # ── Tcl lists: what a model script builds its coordinates and tags with ──
+    def _ctrl_list(self, words: list[_Word], source: Path) -> str:
+        return _join_list([self._word(word) for word in words])
+
+    def _ctrl_llength(self, words: list[_Word], source: Path) -> str:
+        return str(len(_split_list(self._word(words[0])))) if words else "0"
+
+    def _ctrl_lindex(self, words: list[_Word], source: Path) -> str:
+        if not words:
+            return ""
+        value = self._word(words[0])
+        for index_word in words[1:]:
+            items = _split_list(value)
+            at = _list_index(self._word(index_word), len(items))
+            value = items[at] if 0 <= at < len(items) else ""
+        return value
+
+    def _ctrl_lrange(self, words: list[_Word], source: Path) -> str:
+        items = _split_list(self._word(words[0]))
+        first = max(0, _list_index(self._word(words[1]), len(items)))
+        last = min(len(items) - 1, _list_index(self._word(words[2]), len(items)))
+        return _join_list(items[first : last + 1])
+
+    def _ctrl_lappend(self, words: list[_Word], source: Path) -> str:
+        name = self._word(words[0])
+        items = _split_list(self._get(name)) + [self._word(word) for word in words[1:]]
+        return self._set(name, _join_list(items))
+
+    def _ctrl_concat(self, words: list[_Word], source: Path) -> str:
+        return " ".join(self._word(word).strip() for word in words if self._word(word).strip())
+
+    def _ctrl_split(self, words: list[_Word], source: Path) -> str:
+        text = self._word(words[0])
+        chars = self._word(words[1]) if len(words) > 1 else " \t\n\r"
+        parts, current = [], ""
+        for char in text:
+            if char in chars:
+                parts.append(current)
+                current = ""
+            else:
+                current += char
+        parts.append(current)
+        return _join_list(parts)
 
     def _ctrl_switch(self, words: list[_Word], source: Path) -> str:
         self.builder.ignore("switch")
@@ -1117,13 +1219,14 @@ class _Interpreter:
 
     def _cmd_model(self, words: list[_Word], source: Path) -> str:
         values = [self._word(word) for word in words]
-        ndm, ndf = 3, 6
+        ndm, ndf = 3, None
         for index, value in enumerate(values):
             if value == "-ndm" and index + 1 < len(values):
                 ndm = int(values[index + 1])
             elif value == "-ndf" and index + 1 < len(values):
                 ndf = int(values[index + 1])
-        self.builder.set_model(ndm, ndf)
+        # OpenSees' own default: ndm (ndm + 1) / 2 (1, 3 or 6).
+        self.builder.set_model(ndm, ndf if ndf is not None else ndm * (ndm + 1) // 2)
         return ""
 
     def _cmd_node(self, words: list[_Word], source: Path) -> str:
@@ -1144,6 +1247,37 @@ class _Interpreter:
         tag = int(values[0])
         flags = [_is_on(value) for value in values[1 : 1 + self.builder.ndf]]
         self.builder.add_fix(tag, flags)
+        return ""
+
+    def _cmd_fixX(self, words: list[_Word], source: Path) -> str:
+        return self._fix_at(0, words)
+
+    def _cmd_fixY(self, words: list[_Word], source: Path) -> str:
+        return self._fix_at(1, words)
+
+    def _cmd_fixZ(self, words: list[_Word], source: Path) -> str:
+        return self._fix_at(2, words)
+
+    def _fix_at(self, axis: int, words: list[_Word]) -> str:
+        """``fixX x flags… <-tol tol>``: fix every joint defined so far whose solver
+        coordinate ``axis`` is ``x`` (within ``tol``, 1e-10 by default), as OpenSees does."""
+        values = [self._word(word) for word in words]
+        tol = 1e-10
+        if "-tol" in values:
+            at = values.index("-tol")
+            tol = float(values[at + 1])
+            values = values[:at] + values[at + 2 :]
+        if axis >= self.builder.ndm:
+            raise TclImportError(
+                f"there is no coordinate {'XYZ'[axis]} in a {self.builder.ndm}D model."
+            )
+        where = float(values[0])
+        flags = [_is_on(value) for value in values[1 : 1 + self.builder.ndf]]
+        # A 2D model's solver y is the global Z (core.plane).
+        slot = (0, 2)[axis] if self.builder.ndm == 2 else axis
+        for tag, node in list(self.builder.nodes.items()):
+            if abs(float(node.coords[slot]) - where) <= tol:
+                self.builder.add_fix(tag, flags)
         return ""
 
     def _cmd_mass(self, words: list[_Word], source: Path) -> str:
@@ -2037,12 +2171,16 @@ def import_tcl(path: str | Path, *, units: UnitSystem = UnitSystem.SI_M_N) -> Tc
     """Read ``path`` and translate its model into a :class:`Project`."""
     source = Path(path)
     try:
-        text = source.read_text(encoding="utf-8", errors="replace")
+        text = decode_text(source.read_bytes(), fallback="cp1252")
     except OSError as exc:
         raise TclImportError(f"Cannot read {source.name}: {exc}") from exc
+    # Windows (CRLF) and old Mac (CR) line ends: a CR alone would join every line.
+    text = text.replace("\r\n", "\n").replace("\r", "\n")
+    if not text.strip():
+        raise TclImportError(f"{source.name} is empty: there is no model to import.")
     interpreter = _Interpreter(source, units)
     try:
-        interpreter.eval_script(text)
+        interpreter.eval_script(text, whole_file=True)
         if not interpreter.builder.nodes:
             interpreter.builder.restore_last()
         project = interpreter.builder.project()
