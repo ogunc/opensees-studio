@@ -20,7 +20,7 @@ from PySide6.QtWidgets import QApplication
 from opensees_studio.core import LinearTimeSeries, Node, PlainLoadPattern, Project
 from opensees_studio.core.load_display import PATTERN_PALETTE
 from opensees_studio.core.loads import NodalLoad
-from opensees_studio.views.canvas3d.corner_overlay import PADDING_Y, remember_case_label
+from opensees_studio.views.canvas3d.corner_overlay import MARGIN, PADDING_Y, remember_case_label
 from opensees_studio.views.canvas3d.pattern_key import hidden_patterns
 from opensees_studio.views.canvas3d.style import RenderStyle
 
@@ -185,12 +185,21 @@ def test_it_takes_only_its_own_corner(canvas) -> None:  # type: ignore[no-untype
         assert canvas.childAt(point) is None  # wheel and drags there reach the canvas
 
 
-def test_a_result_case_and_the_case_label_toggle_take_its_place(canvas) -> None:  # type: ignore[no-untyped-def]
+def test_loads_drawn_under_a_case_name_keep_their_key_below_it(canvas) -> None:  # type: ignore[no-untyped-def]
+    """Results in memory name their case; the loads still drawn keep the key, under the name."""
     key = canvas._pattern_key
+    alone = key.geometry()
     canvas.set_result_label("Case: DEAD")
-    assert not key.isVisible() and canvas._case_label.shown == ["Case: DEAD"]
+    assert key.isVisible() and canvas._case_label.shown == ["Case: DEAD"]
+    label_bottom = canvas._case_label.size[1] / canvas.devicePixelRatioF() + MARGIN
+    assert key.geometry().top() >= label_bottom  # no overlap with the name
+    assert key.geometry().left() == alone.left()
     canvas.set_result_label(None)
-    assert key.isVisible()
+    assert key.isVisible() and key.geometry() == alone
+
+
+def test_the_case_label_toggle_hides_the_key(canvas) -> None:  # type: ignore[no-untyped-def]
+    key = canvas._pattern_key
     canvas.set_case_label_visible(False)
     assert not key.isVisible() and not canvas._case_label.visible
     canvas.set_case_label_visible(True)

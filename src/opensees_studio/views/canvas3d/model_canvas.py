@@ -27,7 +27,12 @@ from opensees_studio.core.reactions import ReactionRow
 from opensees_studio.core.selection import box_selection, line_selection
 from opensees_studio.core.view_settings import ViewSettings
 from opensees_studio.views.canvas3d import camera_zoom
-from opensees_studio.views.canvas3d.corner_overlay import CornerOverlay, Run, case_label_enabled
+from opensees_studio.views.canvas3d.corner_overlay import (
+    MARGIN,
+    CornerOverlay,
+    Run,
+    case_label_enabled,
+)
 from opensees_studio.views.canvas3d.model_renderer import ModelRenderer
 from opensees_studio.views.canvas3d.pattern_key import (
     PatternEntry,
@@ -1422,14 +1427,14 @@ class ModelCanvas(QtInteractor):
         hidden = hidden_patterns(self.project_key())
         rows = [PatternEntry(i, n, c, i in hidden) for i, n, c in self._renderer.load_key_rows]
         self._pattern_key.set_entries(rows, self._style)
-        self._pattern_key.setVisible(
-            bool(rows) and self._case_label_on and not self._result_caption
-        )
-        self._pattern_key.place()
+        self._pattern_key.setVisible(bool(rows) and self._case_label_on)
         self._color_key.set_lines([[Run(name, color)] for name, color in self._renderer.color_key])
         dpr = float(self.devicePixelRatioF())
         for overlay in (self._case_label, self._color_key, self._frame_note):
             overlay.update(self._style, float(self.width()), dpr)
+        # Loads drawn under a case name (results in memory) keep their key, below the name.
+        label_height = self._case_label.size[1] / dpr
+        self._pattern_key.place(MARGIN + label_height + MARGIN / 2 if label_height else MARGIN)
 
     def resizeEvent(self, event: QResizeEvent) -> None:
         """Elide the corner texts to the new width."""
