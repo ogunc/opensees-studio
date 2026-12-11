@@ -1488,7 +1488,9 @@ class _Translator:
             # Only a four-joint area is read. The count is checked before it is
             # used as a loop bound: `NumJoints=1E9` in a damaged file used to
             # hang the import, and 2.7 was silently truncated to 2.
-            if _number(row, "NumJoints", 0.0, where=where) != 4:
+            # SAP2000 26 writes no NumJoints: the JointN fields present are the count.
+            listed = sum(1 for key in row if re.fullmatch(r"Joint[1-9]\d*", key))
+            if _number(row, "NumJoints", float(listed), where=where) != 4:
                 self.dropped["area with other than four joints"] += 1
                 continue
             joints = [row.get(f"Joint{k}", "") for k in range(1, 5)]

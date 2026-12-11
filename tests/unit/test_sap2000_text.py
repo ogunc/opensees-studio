@@ -1289,6 +1289,19 @@ def test_a_load_in_a_user_coordinate_system_is_reported_not_guessed(tmp_path: Pa
 
 
 # ──────────────────────────── damaged files ────────────────────────────
+def test_an_area_without_numjoints_counts_its_joints(tmp_path: Path) -> None:
+    """SAP2000 26 lists Joint1 to Joint4 and writes no NumJoints field."""
+    body = frame_text().replace("NumJoints=4   ", "")
+    assert "NumJoints" not in body
+    imported = import_s2k(_write(tmp_path, body))
+    (shell,) = [e for e in imported.project.elements if isinstance(e, ShellMITC4Element)]
+    assert shell.nodes == (5, 6, 7, 8)
+    assert "area with other than four joints" not in imported.dropped
+    three = body.replace("   Joint4=8", "")
+    imported = import_s2k(_write(tmp_path, three))
+    assert imported.dropped["area with other than four joints"] == 1
+
+
 @pytest.mark.parametrize("count", ["1000000000", "1E300", "2.7", "0", "3", "5"])
 def test_an_area_needs_exactly_four_joints(tmp_path: Path, count: str) -> None:
     """A bad NumJoints is a dropped area, not a billion-iteration loop or a truncation."""
