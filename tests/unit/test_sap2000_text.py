@@ -371,6 +371,24 @@ TABLE:  "JOINT SPRING ASSIGNMENTS 1 - UNCOUPLED"
 """
 
 
+@pytest.mark.parametrize("spelling", ["Grav Proj", "Gravity Projected"])
+def test_projected_gravity_in_either_spelling(tmp_path: Path, spelling: str) -> None:
+    """SAP2000 writes "Grav Proj"; a load per plan length on a sloped member."""
+    rows = (
+        'TABLE:  "LOAD PATTERN DEFINITIONS"\n   LoadPat=L   SelfWtMult=0\n'
+        'TABLE:  "FRAME LOADS - DISTRIBUTED"\n'
+        f'   Frame=B1   LoadPat=L   CoordSys=GLOBAL   Type=Force   Dir="{spelling}"   '
+        "RelDistA=0   RelDistB=1   FOverLA=2   FOverLB=2\n"
+    )
+    imported = import_s2k(_cantilever(tmp_path, x=3, z=4, extra=rows))
+    (pattern,) = imported.project.load_patterns
+    (load,) = pattern.element_loads
+    # 2 per plan metre over 3 m of plan is 6 along 5 m of member: 1.2 per metre, downwards.
+    total = float(np.linalg.norm([load.wx, load.wy, load.wz]))
+    assert total == pytest.approx(2.0 * 3.0 / 5.0, rel=1e-12)
+    assert not imported.dropped
+
+
 def test_added_masses_and_springs_are_scaled_to_the_project(tmp_path: Path) -> None:
     imported = import_s2k(
         _cantilever(tmp_path, units="Kgf, m, C", extra=_MASS_SPRINGS), units=UnitSystem.SI_M_N

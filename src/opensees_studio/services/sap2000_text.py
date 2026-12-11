@@ -1646,6 +1646,7 @@ class _Translator:
         local = sap_local_axes(p_i, p_j, self.angles.get(name, 0.0))
         vectors = {
             "gravity": np.array([0.0, 0.0, -1.0]),
+            "grav": np.array([0.0, 0.0, -1.0]),  # "Grav Proj", as SAP2000 writes it
             "x": np.array([1.0, 0.0, 0.0]),
             "y": np.array([0.0, 1.0, 0.0]),
             "z": np.array([0.0, 0.0, 1.0]),
