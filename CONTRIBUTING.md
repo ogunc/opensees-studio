@@ -95,6 +95,9 @@ mypy version pinned in `.github/workflows/ci.yml`.
 4. Public functions and methods need type hints and a docstring.
 5. New domain entities go through Pydantic validation.
 6. Long-running operations (>50 ms) run off the GUI thread.
+7. No SAP2000 file is ever committed (`.s2k`, `.$2k`, `.sdb`, `.e2k`, or any file
+   holding the program control table SAP2000 writes); tests build that text
+   at run time.
 
 `CLAUDE.md` collects the gotchas that are easy to break by accident (the
 unsaved-changes prompt, the grid guard, how the analysis child is spawned,

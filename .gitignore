@@ -72,3 +72,8 @@ examples/*_results.sqlite
 # Summary File → Run Batch / python -m opensees_studio.batch writes
 batch_summary.json
 batch_summary.csv
+# SAP2000 model and text files never enter the repository (tests/unit/test_no_sap2000_files.py)
+*.s2k
+*.$2k
+*.sdb
+*.e2k

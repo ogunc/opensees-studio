@@ -7,8 +7,6 @@ not come across, Export writes a file that imports back.
 
 from __future__ import annotations
 
-from pathlib import Path
-
 import pytest
 
 pytest.importorskip("PySide6")
@@ -17,19 +15,20 @@ pytest.importorskip("pyvistaqt")
 from PySide6.QtWidgets import QFileDialog, QInputDialog, QMessageBox
 
 from opensees_studio.services.sap2000_text import import_s2k
-
-PORTAL = Path(__file__).resolve().parents[1] / "fixtures" / "s2k" / "portal_2d.s2k"
+from tests.s2k_text import portal_text, write_portal
 
 
 @pytest.mark.gui
-def test_import_makes_the_file_the_unsaved_project(qtbot, monkeypatch) -> None:  # type: ignore[no-untyped-def]
+def test_import_makes_the_file_the_unsaved_project(qtbot, monkeypatch, tmp_path) -> None:  # type: ignore[no-untyped-def]
     from opensees_studio.views.main_window import MainWindow
 
     mw = MainWindow()
     qtbot.addWidget(mw)
     mw._vm.new_project()
     monkeypatch.setattr(
-        QFileDialog, "getOpenFileName", staticmethod(lambda *a, **k: (str(PORTAL), ""))
+        QFileDialog,
+        "getOpenFileName",
+        staticmethod(lambda *a, **k: (str(write_portal(tmp_path)), "")),
     )
 
     assert mw._act_import_s2k.isEnabled()
@@ -51,7 +50,7 @@ def test_import_makes_the_file_the_unsaved_project(qtbot, monkeypatch) -> None: 
 def test_import_asks_for_the_nonprismatic_subdivision_count(qtbot, monkeypatch, tmp_path) -> None:  # type: ignore[no-untyped-def]
     from opensees_studio.views.main_window import MainWindow
 
-    text = PORTAL.read_text(encoding="utf-8-sig").replace("AnalSect=R30x50", "AnalSect=VAR")
+    text = portal_text().replace("AnalSect=R30x50", "AnalSect=VAR")
     text = text.replace(
         "END TABLE DATA",
         'TABLE:  "FRAME SECTION PROPERTIES 01 - GENERAL"\n'
@@ -111,7 +110,7 @@ def test_export_writes_a_file_that_imports_back(qtbot, monkeypatch, tmp_path) ->
 
     mw = MainWindow()
     qtbot.addWidget(mw)
-    mw._vm.adopt(import_s2k(PORTAL).project)
+    mw._vm.adopt(import_s2k(write_portal(tmp_path)).project)
     target = tmp_path / "out"
     monkeypatch.setattr(
         QFileDialog, "getSaveFileName", staticmethod(lambda *a, **k: (str(target), ""))

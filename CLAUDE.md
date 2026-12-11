@@ -461,11 +461,13 @@ These are non-obvious things that are easy to break if you don't know:
   displacements. They are peak magnitudes; `services.combination.case_bounds`
   turns them into ±peak. The load uses nodal mass only (as the participation
   factors do), not element density.
-- **No SAP2000-generated file enters the repository.** The `.s2k` files in
-  `tests/fixtures/s2k` are hand-written from the table format, and a test builds
-  its own text inline. A real export is used locally only, to check a table's
-  columns and fields, and is never copied in: the clean-room provenance of
-  `services/sap2000_text.py` depends on it.
+- **No SAP2000 file is ever committed**: no `.s2k`, `.$2k`, `.sdb` or `.e2k` of any
+  origin, and no file holding the program control table SAP2000 writes
+  (`tests/unit/test_no_sap2000_files.py`).
+  A test builds its SAP2000 text at run time under `tmp_path` (`tests/s2k_text.py`:
+  the units table from the application's exporter, made-up values for the rest). A
+  real export is used locally only, outside the working tree, and is never copied
+  in: the clean-room provenance of `services/sap2000_text.py` depends on it.
 
 ## Dependency split
 
