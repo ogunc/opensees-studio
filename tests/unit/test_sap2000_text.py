@@ -296,6 +296,25 @@ def test_3d_releases_map_sap2000_m3_onto_bending_about_local_y(frame: Path) -> N
     assert _section(project, 6).name == "W18X35 (no shear)"
 
 
+def test_a_partial_fixity_without_the_partialfix_field_keeps_its_spring(tmp_path: Path) -> None:
+    """SAP2000 26 writes the spring in table 2 and no PartialFix field in table 1."""
+    general = (
+        'TABLE:  "FRAME RELEASE ASSIGNMENTS 1 - GENERAL"\n'
+        "   Frame=B1   PI=No   V2I=No   V3I=No   TI=No   M2I=No   M3I=Yes _\n"
+        "      PJ=No   V2J=No   V3J=No   TJ=No   M2J=No   M3J=No\n"
+    )
+    partial = 'TABLE:  "FRAME RELEASE ASSIGNMENTS 2 - PARTIAL FIXITY"\n   Frame=B1   M3I=250\n'
+    beam = import_s2k(_cantilever(tmp_path, extra=general + partial)).project.element(1)
+    assert isinstance(beam, ElasticBeamColumn)
+    assert beam.releases.i == EndRelease(released=("M2",), springs={"M2": 250.0})
+    # An explicit PartialFix=No still means a full release.
+    explicit = general.replace("M3J=No\n", "M3J=No   PartialFix=No\n")
+    path = _cantilever(tmp_path, extra=explicit + partial)
+    beam = import_s2k(path).project.element(1)
+    assert isinstance(beam, ElasticBeamColumn)
+    assert beam.releases.i == EndRelease(released=("M2",))
+
+
 def test_3d_loads_cases_and_shells(frame: Path) -> None:
     imported = import_s2k(frame)
     project = imported.project

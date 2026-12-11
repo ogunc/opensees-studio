@@ -1254,7 +1254,9 @@ class _Translator:
                         f"({_at('FRAME RELEASE ASSIGNMENTS 2 - PARTIAL FIXITY', springs_row)}): "
                     ),
                 )
-                if k > 0 and _yes(row, "PartialFix"):
+                # SAP2000 itself writes the spring without a PartialFix field in the
+                # general table; only an explicit PartialFix=No leaves it out.
+                if k > 0 and ("PartialFix" not in row or _yes(row, "PartialFix")):
                     springs[ours] = k * self.scale.moment
             for sap in ("P", "V2", "V3"):
                 if _yes(row, f"{sap}{end}"):
