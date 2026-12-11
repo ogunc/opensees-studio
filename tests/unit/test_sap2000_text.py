@@ -679,6 +679,52 @@ def test_a_nonprismatic_section_is_subdivided(tmp_path: Path) -> None:
     assert "nonprismatic section (imported as its start section)" not in imported.dropped
 
 
+_TWO_SECTIONS = (
+    'TABLE:  "FRAME SECTION PROPERTIES 01 - GENERAL"\n'
+    "   SectionName=BIG   Material=M   Shape=Rectangular   t3=2   t2=1 _\n"
+    "      Area=2   TorsConst=0.5   I33=0.6667   I22=0.1667\n"
+    "   SectionName=SMALL   Material=M   Shape=Rectangular   t3=1   t2=1 _\n"
+    "      Area=1   TorsConst=0.14   I33=0.0833   I22=0.0833\n"
+    "   SectionName=VAR   Shape=Nonprismatic\n"
+    'TABLE:  "FRAME SECTION PROPERTIES 05 - NONPRISMATIC"\n'
+)
+
+
+def _variable_taper(tmp_path: Path, segments: str) -> Path:
+    body = _CANTILEVER.format(
+        header=units_table("KN, m, C"), x=5, z=0, extra=_TWO_SECTIONS + segments
+    )
+    return _write(tmp_path, body.replace("AnalSect=S", "AnalSect=VAR"))
+
+
+def test_variable_segment_lengths_share_the_member(tmp_path: Path) -> None:
+    """SAP2000 writes LengthType=Variable with VarLength: proportions of the member."""
+    path = _variable_taper(
+        tmp_path,
+        "   SectionName=VAR   StartSect=BIG   EndSect=SMALL   LengthType=Variable _\n"
+        "      VarLength=3   EI33Var=Linear   EI22Var=Linear\n"
+        "   SectionName=VAR   StartSect=SMALL   EndSect=SMALL   LengthType=Variable _\n"
+        "      VarLength=1   EI33Var=Linear   EI22Var=Linear\n",
+    )
+    template = next(
+        s for s in import_s2k(path).project.sections if isinstance(s, NonprismaticSection)
+    )
+    assert [s.length_type for s in template.segments] == ["relative", "relative"]
+    assert template.fractions() == pytest.approx([0.75, 0.25], rel=1e-12)
+
+
+def test_variable_and_absolute_lengths_in_one_section_stop_with_the_table(tmp_path: Path) -> None:
+    path = _variable_taper(
+        tmp_path,
+        "   SectionName=VAR   StartSect=BIG   EndSect=SMALL   LengthType=Absolute _\n"
+        "      AbsLength=1   EI33Var=Linear   EI22Var=Linear\n"
+        "   SectionName=VAR   StartSect=SMALL   EndSect=SMALL   LengthType=Variable _\n"
+        "      VarLength=1   EI33Var=Linear   EI22Var=Linear\n",
+    )
+    with pytest.raises(Sap2000TextError, match="FRAME SECTION PROPERTIES 05 - NONPRISMATIC"):
+        import_s2k(path)
+
+
 def test_shear_modifiers_on_a_nonprismatic_frame_are_ignored(tmp_path: Path) -> None:
     """SAP2000's own nonprismatic results keep the segment shear flexibility.
 

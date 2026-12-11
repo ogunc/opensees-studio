@@ -1032,6 +1032,7 @@ class _Translator:
         section_ids: dict[str, int] = {}
         segments: list[NonprismaticSegment] = []
         start_mass: float | None = None
+        variable = absolute = False
         for index, row in enumerate(rows):
             start = row.get("StartSect", "")
             end = row.get("EndSect", "")
@@ -1057,12 +1058,29 @@ class _Translator:
                 if index == 0 and section_name == start:
                     start_mass = mass
             length_type = row.get("LengthType", "Absolute").strip().lower()
-            if length_type not in ("absolute", "relative"):
+            if length_type not in ("absolute", "relative", "variable"):
                 raise Sap2000TextError(
                     f"Frame section {name}: segment {index + 1} has LengthType "
-                    f"{row.get('LengthType')!r}; expected Absolute or Relative."
+                    f"{row.get('LengthType')!r}; expected Absolute, Variable or Relative."
                 )
-            length_key = "AbsLength" if length_type == "absolute" else "RelLength"
+            length_key = {
+                "absolute": "AbsLength",
+                "relative": "RelLength",
+                "variable": "VarLength",
+            }[length_type]
+            if length_type == "variable":
+                # SAP2000's variable lengths share, in proportion, the length the absolute
+                # segments leave; with no absolute segment that is the member, as here.
+                length_type = "relative"
+                variable = True
+            else:
+                absolute = absolute or length_type == "absolute"
+            if variable and absolute:
+                raise Sap2000TextError(
+                    f"Frame section {name} (FRAME SECTION PROPERTIES 05 - NONPRISMATIC): it "
+                    "mixes Absolute and Variable segment lengths, which share the length of "
+                    "each member differently; give every segment Variable lengths."
+                )
             length = _number(
                 row,
                 length_key,
