@@ -142,14 +142,37 @@ def interaction_curve(
     return out
 
 
+#: Design curves already sorted, by (id of the curve, sign, φPn,max). Each entry
+#: holds its curve, so the id cannot be reused while the entry is there.
+_DESIGN_CURVES: dict[
+    tuple[int, float, float], tuple[list[CurvePoint], list[tuple[float, float, float]]]
+] = {}
+
+
+def _design_curve(
+    curve: list[CurvePoint], section: RcSection, sign: float
+) -> list[tuple[float, float, float]]:
+    """``(φPn, φMn, φ)`` of the points of ``sign``, sorted by φPn; computed once per curve."""
+    cap = section.pn_max
+    key = (id(curve), sign, cap)
+    found = _DESIGN_CURVES.get(key)
+    if found is not None and found[0] is curve:
+        return found[1]
+    points = sorted((p for p in curve if p.mn * sign >= 0.0), key=lambda p: p.phi * p.pn)
+    design = [(p.phi * min(p.pn, cap / p.phi), p.phi * abs(p.mn), p.phi) for p in points]
+    if len(_DESIGN_CURVES) >= 512:
+        _DESIGN_CURVES.clear()
+    _DESIGN_CURVES[key] = (curve, design)
+    return design
+
+
 def design_moment_capacity(
     curve: list[CurvePoint], pu: float, section: RcSection, sign: float
 ) -> tuple[float, float]:
     """``(φMn, φ)`` at the factored axial force ``pu`` (compression positive), for
     moments of ``sign``. ``(0, φ)`` when ``pu`` is outside the curve."""
     best: tuple[float, float] = (0.0, section.phi_compression)
-    points = sorted((p for p in curve if p.mn * sign >= 0.0), key=lambda p: p.phi * p.pn)
-    design = [(p.phi * min(p.pn, section.pn_max / p.phi), p.phi * abs(p.mn), p.phi) for p in points]
+    design = _design_curve(curve, section, sign)
     for (p1, m1, f1), (p2, m2, _f2) in itertools.pairwise(design):
         if (p1 - pu) * (p2 - pu) <= 0.0 and p1 != p2:
             t = (pu - p1) / (p2 - p1)
@@ -162,10 +185,13 @@ def design_moment_capacity(
 def axial_capacity_at(curve: list[CurvePoint], eccentricity: float, section: RcSection) -> float:
     """``φPn`` where the design curve meets the eccentricity ``e = M / P`` (compression side)."""
     best = 0.0
-    design = [
-        (p.phi * min(p.pn, section.pn_max / p.phi), p.phi * abs(p.mn)) for p in curve if p.pn > 0.0
-    ]
+    cap = section.pn_max
+    design = [(p.phi * min(p.pn, cap / p.phi), p.phi * abs(p.mn)) for p in curve if p.pn > 0.0]
     design.sort(key=lambda pm: pm[1] / pm[0] if pm[0] > 0 else math.inf)
+    if design and design[0][0] > 0.0 and eccentricity <= design[0][1] / design[0][0]:
+        # Inside the smallest eccentricity of the sweep (a moment that is round-off
+        # next to the axial force): the capped plateau, φPn,max, not zero.
+        return design[0][0]
     for (p1, m1), (p2, m2) in itertools.pairwise(design):
         e1, e2 = m1 / p1, m2 / p2
         if (e1 - eccentricity) * (e2 - eccentricity) <= 0.0 and e1 != e2:

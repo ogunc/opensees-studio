@@ -95,3 +95,17 @@ def test_shear_by_hand() -> None:
     shear = next(c for c in outcome.checks if c.name == "Shear V2")
     # d is measured from the outermost concrete fibre centre: 0.25 % of h short.
     assert shear.ratio == pytest.approx(100e3 / (0.75 * (vc + vs)), rel=5e-3)
+
+
+def test_round_off_moment_on_a_column_does_not_break_bresler() -> None:
+    """Both moments a round-off next to Pu: the column carries φPn,max, not an infinite ratio."""
+    section = _section([(y, z) for y in (-0.19, 0.19) for z in (-0.09, 0.09)])
+    curves = {"y": interaction_curve(section, "y"), "z": interaction_curve(section, "z")}
+    pu = 0.5 * section.pn_max
+    outcome = check_station(
+        section, curves, pu=pu, m3=1e-9, m2=1e-9, v2=0.0, v3=0.0, t=0.0, shear=None
+    )
+    biaxial = next(c for c in outcome.checks if c.name == "Biaxial bending")
+    assert math.isfinite(biaxial.ratio)
+    # Bresler with φPnx = φPny = φPn,max = 0.8 φP0: φPni = φP0 / 1.5.
+    assert biaxial.ratio == pytest.approx(0.5 * 0.8 * 1.5, rel=0.02)

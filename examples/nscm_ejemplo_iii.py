@@ -33,6 +33,11 @@ What changes with the NSCM:
   ``RS Y``, CQC (8.2.2.5) on the NSCM design spectrum A(T) / Ro, each scaled
   up to 100 % of the static base shear (Ec. 8.2-14, ``scale_factor``).
 - **Drift** (Sec. 10.2): δ = Cd δe / I = 5.5 δe against 0.020 h.
+- **Combinations** (7.5.1, 7.5.4): the NSCM LRFD set on the same gravity
+  cases (``DEAD``, ``LIVE``, ``ROOF LIVE`` as CVT), with Ev = 0.2 a0 Fas CM
+  folded into the dead-load factor (1.2 + 0.095 and 0.9 - 0.095) and the
+  100 % + 30 % rule; the RNC-07 bars pass Design → Concrete Frame Check here
+  too (the special frame detailing of ACI 318 Chapter 18 is not checked yet).
 
 ``tests/integration/test_nscm_ejemplo_iii.py`` checks these numbers and the
 comparison with the RNC-07 model.
@@ -63,15 +68,15 @@ from opensees_studio.core.equivalent_lateral import (
     nodal_forces,
 )
 from opensees_studio.core.mass_source import effective_nodal_masses
-from opensees_studio.core.nscm import approximate_period
+from opensees_studio.core.nscm import approximate_period, site_amplification
 from opensees_studio.core.target_spectrum import TargetSpectrum, target_to_case_spectrum
 from opensees_studio.core.warehouse import portable
 from opensees_studio.services import load_project, save_project
 
 if __package__:
-    from .rnc07_ejemplo_iii import Z_LINES, build_frame
+    from .rnc07_ejemplo_iii import Z_LINES, build_frame, code_combinations, gravity_loads
 else:
-    from rnc07_ejemplo_iii import Z_LINES, build_frame
+    from rnc07_ejemplo_iii import Z_LINES, build_frame, code_combinations, gravity_loads
 
 #: W = CM + 0.15 CV per floor, tonnes-force (see the docstring).
 FLOOR_WEIGHTS = (125.22, 125.22, 125.22, 98.58)
@@ -87,7 +92,7 @@ ECCENTRICITY = 0.05  # Sec. 9.8
 PERIOD = portable(approximate_period("concrete_mrf", Z_LINES[-1]))
 #: Ec. 8.2-14: Vb / Vt of the modal cases (their CQC base shear falls below the
 #: static one); ``tests/integration/test_nscm_ejemplo_iii.py`` recomputes them.
-RS_SCALE = {1: 1.224, 2: 1.203}
+RS_SCALE = {1: 1.227, 2: 1.203}
 
 
 def elf_parameters() -> ElfParameters:
@@ -174,9 +179,26 @@ def build_nscm_example() -> Project:
                 scale_factor=RS_SCALE[direction],
             )
         )
+    gravity, gravity_cases = gravity_loads(project, len(patterns) + 1, len(cases) + 1)
+    cases.extend(gravity_cases)
+    seismic = {pid: name for pid, (name, _axis, _sign) in enumerate(STATIC_CASES, start=1)}
+    combinations = code_combinations(
+        "nscm",
+        {
+            "D": [gravity_cases[0].id],
+            "L": [gravity_cases[1].id],
+            "Lr": [gravity_cases[2].id],
+            "E": list(seismic),
+        },
+        {cid: name.split()[1] for cid, name in seismic.items()},
+        {c.id: c.name for c in cases},
+        # Ev = 0.2 a0 Fas CM (Ec. 7.8-4), folded into the dead-load factor.
+        {"a0_fas": portable(A0 * site_amplification(A0, SITE_CLASS))},
+    )
     return project.model_copy(
         update={
-            "load_patterns": patterns,
+            "load_patterns": patterns + gravity,
+            "combinations": combinations,
             "target_spectra": [target],
             "spectra": [spectrum],
             "analyses": cases,

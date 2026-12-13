@@ -1377,43 +1377,464 @@
       ]
     }
   ],
-  "materials": [],
+  "materials": [
+    {
+      "id": 1,
+      "name": "C-1 55x55 cover",
+      "type": "Concrete02",
+      "fpc": -27458620.0,
+      "epsc0": -0.002229828649932085,
+      "fpcu": 0.0,
+      "epsU": -0.005,
+      "lambda": 0.1,
+      "ft": 1729232.1180223322,
+      "Ets": 864616059.0111661
+    },
+    {
+      "id": 2,
+      "name": "C-1 55x55 core",
+      "type": "Concrete02",
+      "fpc": -27458620.0,
+      "epsc0": -0.002229828649932085,
+      "fpcu": 0.0,
+      "epsU": -0.005,
+      "lambda": 0.1,
+      "ft": 1729232.1180223322,
+      "Ets": 864616059.0111661
+    },
+    {
+      "id": 3,
+      "name": "C-1 55x55 bars",
+      "type": "Steel02",
+      "Fy": 411879300.0,
+      "E0": 200000000000.0,
+      "b": 0.01,
+      "R0": 18.0,
+      "cR1": 0.925,
+      "cR2": 0.15
+    },
+    {
+      "id": 4,
+      "name": "T-2 25x60 cover",
+      "type": "Concrete02",
+      "fpc": -27458620.0,
+      "epsc0": -0.002229828649932085,
+      "fpcu": 0.0,
+      "epsU": -0.005,
+      "lambda": 0.1,
+      "ft": 1729232.1180223322,
+      "Ets": 864616059.0111661
+    },
+    {
+      "id": 5,
+      "name": "T-2 25x60 core",
+      "type": "Concrete02",
+      "fpc": -27458620.0,
+      "epsc0": -0.002229828649932085,
+      "fpcu": 0.0,
+      "epsU": -0.005,
+      "lambda": 0.1,
+      "ft": 1729232.1180223322,
+      "Ets": 864616059.0111661
+    },
+    {
+      "id": 6,
+      "name": "T-2 25x60 bars",
+      "type": "Steel02",
+      "Fy": 411879300.0,
+      "E0": 200000000000.0,
+      "b": 0.01,
+      "R0": 18.0,
+      "cR1": 0.925,
+      "cR2": 0.15
+    },
+    {
+      "id": 7,
+      "name": "T-1 30x60 cover",
+      "type": "Concrete02",
+      "fpc": -27458620.0,
+      "epsc0": -0.002229828649932085,
+      "fpcu": 0.0,
+      "epsU": -0.005,
+      "lambda": 0.1,
+      "ft": 1729232.1180223322,
+      "Ets": 864616059.0111661
+    },
+    {
+      "id": 8,
+      "name": "T-1 30x60 core",
+      "type": "Concrete02",
+      "fpc": -27458620.0,
+      "epsc0": -0.002229828649932085,
+      "fpcu": 0.0,
+      "epsU": -0.005,
+      "lambda": 0.1,
+      "ft": 1729232.1180223322,
+      "Ets": 864616059.0111661
+    },
+    {
+      "id": 9,
+      "name": "T-1 30x60 bars",
+      "type": "Steel02",
+      "Fy": 411879300.0,
+      "E0": 200000000000.0,
+      "b": 0.01,
+      "R0": 18.0,
+      "cR1": 0.925,
+      "cR2": 0.15
+    }
+  ],
   "sections": [
     {
       "id": 1,
       "name": "C-1 55x55",
-      "type": "ElasticSection",
-      "E": 24778462555.0,
-      "A": 0.3025,
-      "Iz": 0.00762552083333,
-      "Iy": 0.00762552083333,
-      "G": 10324359397.9,
-      "J": 0.0128871302083,
-      "shape": null
+      "type": "FiberSection",
+      "GJ": 132245890.76680988,
+      "patches": [
+        {
+          "kind": "rect",
+          "material_id": 2,
+          "n_fib_y": 20,
+          "n_fib_z": 10,
+          "y_i": -0.21250000000000002,
+          "z_i": -0.21250000000000002,
+          "y_j": 0.21250000000000002,
+          "z_j": 0.21250000000000002
+        },
+        {
+          "kind": "rect",
+          "material_id": 1,
+          "n_fib_y": 2,
+          "n_fib_z": 10,
+          "y_i": 0.21250000000000002,
+          "z_i": -0.275,
+          "y_j": 0.275,
+          "z_j": 0.275
+        },
+        {
+          "kind": "rect",
+          "material_id": 1,
+          "n_fib_y": 2,
+          "n_fib_z": 10,
+          "y_i": -0.275,
+          "z_i": -0.275,
+          "y_j": -0.21250000000000002,
+          "z_j": 0.275
+        },
+        {
+          "kind": "rect",
+          "material_id": 1,
+          "n_fib_y": 20,
+          "n_fib_z": 2,
+          "y_i": -0.21250000000000002,
+          "z_i": -0.275,
+          "y_j": 0.21250000000000002,
+          "z_j": -0.21250000000000002
+        },
+        {
+          "kind": "rect",
+          "material_id": 1,
+          "n_fib_y": 20,
+          "n_fib_z": 2,
+          "y_i": -0.21250000000000002,
+          "z_i": 0.21250000000000002,
+          "y_j": 0.21250000000000002,
+          "z_j": 0.275
+        }
+      ],
+      "layers": [
+        {
+          "kind": "straight",
+          "material_id": 3,
+          "n_bars": 5,
+          "bar_area": 0.0004908738521234052,
+          "y_start": 0.21250000000000002,
+          "z_start": -0.21250000000000002,
+          "y_end": 0.21250000000000002,
+          "z_end": 0.21250000000000002
+        },
+        {
+          "kind": "straight",
+          "material_id": 3,
+          "n_bars": 5,
+          "bar_area": 0.0004908738521234052,
+          "y_start": -0.21250000000000002,
+          "z_start": -0.21250000000000002,
+          "y_end": -0.21250000000000002,
+          "z_end": 0.21250000000000002
+        },
+        {
+          "kind": "straight",
+          "material_id": 3,
+          "n_bars": 3,
+          "bar_area": 0.0004908738521234052,
+          "y_start": -0.10625000000000001,
+          "z_start": -0.21250000000000002,
+          "y_end": 0.10625000000000001,
+          "z_end": -0.21250000000000002
+        },
+        {
+          "kind": "straight",
+          "material_id": 3,
+          "n_bars": 3,
+          "bar_area": 0.0004908738521234052,
+          "y_start": -0.10625000000000001,
+          "z_start": 0.21250000000000002,
+          "y_end": 0.10625000000000001,
+          "z_end": 0.21250000000000002
+        }
+      ],
+      "fibres": []
     },
     {
       "id": 2,
-      "name": "T-2 25x60",
+      "name": "C-1 55x55 (elastic, 1 Ig)",
       "type": "ElasticSection",
-      "E": 24778462555.0,
-      "A": 0.15,
-      "Iz": 0.00078125,
-      "Iy": 0.0045,
-      "G": 10324359397.9,
-      "J": 0.00230674790747,
-      "shape": null
+      "E": 24628457438.499878,
+      "A": 0.30250000000000005,
+      "Iz": 0.007625520833333336,
+      "Iy": 0.007625520833333336,
+      "G": 10261857266.041616,
+      "J": 0.012887130208333339,
+      "shape": {
+        "kind": "rect",
+        "d": 0.55,
+        "b": 0.55
+      }
     },
     {
       "id": 3,
-      "name": "T-1 30x60",
+      "name": "T-2 25x60",
+      "type": "FiberSection",
+      "GJ": 23671517.775235455,
+      "patches": [
+        {
+          "kind": "rect",
+          "material_id": 5,
+          "n_fib_y": 20,
+          "n_fib_z": 10,
+          "y_i": -0.236,
+          "z_i": -0.061,
+          "y_j": 0.236,
+          "z_j": 0.061
+        },
+        {
+          "kind": "rect",
+          "material_id": 4,
+          "n_fib_y": 2,
+          "n_fib_z": 10,
+          "y_i": 0.236,
+          "z_i": -0.125,
+          "y_j": 0.3,
+          "z_j": 0.125
+        },
+        {
+          "kind": "rect",
+          "material_id": 4,
+          "n_fib_y": 2,
+          "n_fib_z": 10,
+          "y_i": -0.3,
+          "z_i": -0.125,
+          "y_j": -0.236,
+          "z_j": 0.125
+        },
+        {
+          "kind": "rect",
+          "material_id": 4,
+          "n_fib_y": 20,
+          "n_fib_z": 2,
+          "y_i": -0.236,
+          "z_i": -0.125,
+          "y_j": 0.236,
+          "z_j": -0.061
+        },
+        {
+          "kind": "rect",
+          "material_id": 4,
+          "n_fib_y": 20,
+          "n_fib_z": 2,
+          "y_i": -0.236,
+          "z_i": 0.061,
+          "y_j": 0.236,
+          "z_j": 0.125
+        }
+      ],
+      "layers": [
+        {
+          "kind": "straight",
+          "material_id": 6,
+          "n_bars": 3,
+          "bar_area": 0.0006157521601035995,
+          "y_start": 0.236,
+          "z_start": -0.061,
+          "y_end": 0.236,
+          "z_end": 0.061
+        },
+        {
+          "kind": "straight",
+          "material_id": 6,
+          "n_bars": 3,
+          "bar_area": 0.0006157521601035995,
+          "y_start": -0.236,
+          "z_start": -0.061,
+          "y_end": -0.236,
+          "z_end": 0.061
+        },
+        {
+          "kind": "straight",
+          "material_id": 6,
+          "n_bars": 1,
+          "bar_area": 0.0006157521601035995,
+          "y_start": 0.0,
+          "z_start": -0.061,
+          "y_end": 0.0,
+          "z_end": -0.061
+        },
+        {
+          "kind": "straight",
+          "material_id": 6,
+          "n_bars": 1,
+          "bar_area": 0.0006157521601035995,
+          "y_start": 0.0,
+          "z_start": 0.061,
+          "y_end": 0.0,
+          "z_end": 0.061
+        }
+      ],
+      "fibres": []
+    },
+    {
+      "id": 4,
+      "name": "T-2 25x60 (elastic, 1 Ig)",
       "type": "ElasticSection",
-      "E": 24778462555.0,
+      "E": 24628457438.499878,
+      "A": 0.15,
+      "Iz": 0.0045,
+      "Iy": 0.0007812499999999999,
+      "G": 10261857266.041616,
+      "J": 0.002306747907473717,
+      "shape": {
+        "kind": "rect",
+        "d": 0.6,
+        "b": 0.25
+      }
+    },
+    {
+      "id": 5,
+      "name": "T-1 30x60",
+      "type": "FiberSection",
+      "GJ": 38049523.66880426,
+      "patches": [
+        {
+          "kind": "rect",
+          "material_id": 8,
+          "n_fib_y": 20,
+          "n_fib_z": 10,
+          "y_i": -0.236,
+          "z_i": -0.086,
+          "y_j": 0.236,
+          "z_j": 0.086
+        },
+        {
+          "kind": "rect",
+          "material_id": 7,
+          "n_fib_y": 2,
+          "n_fib_z": 10,
+          "y_i": 0.236,
+          "z_i": -0.15,
+          "y_j": 0.3,
+          "z_j": 0.15
+        },
+        {
+          "kind": "rect",
+          "material_id": 7,
+          "n_fib_y": 2,
+          "n_fib_z": 10,
+          "y_i": -0.3,
+          "z_i": -0.15,
+          "y_j": -0.236,
+          "z_j": 0.15
+        },
+        {
+          "kind": "rect",
+          "material_id": 7,
+          "n_fib_y": 20,
+          "n_fib_z": 2,
+          "y_i": -0.236,
+          "z_i": -0.15,
+          "y_j": 0.236,
+          "z_j": -0.086
+        },
+        {
+          "kind": "rect",
+          "material_id": 7,
+          "n_fib_y": 20,
+          "n_fib_z": 2,
+          "y_i": -0.236,
+          "z_i": 0.086,
+          "y_j": 0.236,
+          "z_j": 0.15
+        }
+      ],
+      "layers": [
+        {
+          "kind": "straight",
+          "material_id": 9,
+          "n_bars": 4,
+          "bar_area": 0.0006157521601035995,
+          "y_start": 0.236,
+          "z_start": -0.086,
+          "y_end": 0.236,
+          "z_end": 0.086
+        },
+        {
+          "kind": "straight",
+          "material_id": 9,
+          "n_bars": 4,
+          "bar_area": 0.0006157521601035995,
+          "y_start": -0.236,
+          "z_start": -0.086,
+          "y_end": -0.236,
+          "z_end": 0.086
+        },
+        {
+          "kind": "straight",
+          "material_id": 9,
+          "n_bars": 1,
+          "bar_area": 0.0006157521601035995,
+          "y_start": 0.0,
+          "z_start": -0.086,
+          "y_end": 0.0,
+          "z_end": -0.086
+        },
+        {
+          "kind": "straight",
+          "material_id": 9,
+          "n_bars": 1,
+          "bar_area": 0.0006157521601035995,
+          "y_start": 0.0,
+          "z_start": 0.086,
+          "y_end": 0.0,
+          "z_end": 0.086
+        }
+      ],
+      "fibres": []
+    },
+    {
+      "id": 6,
+      "name": "T-1 30x60 (elastic, 1 Ig)",
+      "type": "ElasticSection",
+      "E": 24628457438.499878,
       "A": 0.18,
-      "Iz": 0.00135,
-      "Iy": 0.0054,
-      "G": 10324359397.9,
-      "J": 0.003707859375,
-      "shape": null
+      "Iz": 0.005399999999999999,
+      "Iy": 0.0013499999999999999,
+      "G": 10261857266.041616,
+      "J": 0.0037078593749999985,
+      "shape": {
+        "kind": "rect",
+        "d": 0.6,
+        "b": 0.3
+      }
     }
   ],
   "friction_models": [],
@@ -1426,7 +1847,7 @@
         1,
         10
       ],
-      "section_id": 1,
+      "section_id": 2,
       "geom_transf": "Linear",
       "rho": 0.0,
       "consistent_mass": false
@@ -1439,7 +1860,7 @@
         2,
         11
       ],
-      "section_id": 1,
+      "section_id": 2,
       "geom_transf": "Linear",
       "rho": 0.0,
       "consistent_mass": false
@@ -1452,7 +1873,7 @@
         3,
         12
       ],
-      "section_id": 1,
+      "section_id": 2,
       "geom_transf": "Linear",
       "rho": 0.0,
       "consistent_mass": false
@@ -1465,7 +1886,7 @@
         4,
         13
       ],
-      "section_id": 1,
+      "section_id": 2,
       "geom_transf": "Linear",
       "rho": 0.0,
       "consistent_mass": false
@@ -1478,7 +1899,7 @@
         5,
         14
       ],
-      "section_id": 1,
+      "section_id": 2,
       "geom_transf": "Linear",
       "rho": 0.0,
       "consistent_mass": false
@@ -1491,7 +1912,7 @@
         6,
         15
       ],
-      "section_id": 1,
+      "section_id": 2,
       "geom_transf": "Linear",
       "rho": 0.0,
       "consistent_mass": false
@@ -1504,7 +1925,7 @@
         7,
         16
       ],
-      "section_id": 1,
+      "section_id": 2,
       "geom_transf": "Linear",
       "rho": 0.0,
       "consistent_mass": false
@@ -1517,7 +1938,7 @@
         8,
         17
       ],
-      "section_id": 1,
+      "section_id": 2,
       "geom_transf": "Linear",
       "rho": 0.0,
       "consistent_mass": false
@@ -1530,7 +1951,7 @@
         9,
         18
       ],
-      "section_id": 1,
+      "section_id": 2,
       "geom_transf": "Linear",
       "rho": 0.0,
       "consistent_mass": false
@@ -1538,12 +1959,13 @@
     {
       "id": 10,
       "name": "T2-1-1AB",
+      "local_axis_angle": 90.0,
       "type": "ElasticBeamColumn",
       "nodes": [
         10,
         11
       ],
-      "section_id": 2,
+      "section_id": 4,
       "geom_transf": "Linear",
       "rho": 0.0,
       "consistent_mass": false
@@ -1551,12 +1973,13 @@
     {
       "id": 11,
       "name": "T2-1-1BC",
+      "local_axis_angle": 90.0,
       "type": "ElasticBeamColumn",
       "nodes": [
         11,
         12
       ],
-      "section_id": 2,
+      "section_id": 4,
       "geom_transf": "Linear",
       "rho": 0.0,
       "consistent_mass": false
@@ -1564,12 +1987,13 @@
     {
       "id": 12,
       "name": "T2-1-2AB",
+      "local_axis_angle": 90.0,
       "type": "ElasticBeamColumn",
       "nodes": [
         13,
         14
       ],
-      "section_id": 2,
+      "section_id": 4,
       "geom_transf": "Linear",
       "rho": 0.0,
       "consistent_mass": false
@@ -1577,12 +2001,13 @@
     {
       "id": 13,
       "name": "T2-1-2BC",
+      "local_axis_angle": 90.0,
       "type": "ElasticBeamColumn",
       "nodes": [
         14,
         15
       ],
-      "section_id": 2,
+      "section_id": 4,
       "geom_transf": "Linear",
       "rho": 0.0,
       "consistent_mass": false
@@ -1590,12 +2015,13 @@
     {
       "id": 14,
       "name": "T2-1-3AB",
+      "local_axis_angle": 90.0,
       "type": "ElasticBeamColumn",
       "nodes": [
         16,
         17
       ],
-      "section_id": 2,
+      "section_id": 4,
       "geom_transf": "Linear",
       "rho": 0.0,
       "consistent_mass": false
@@ -1603,12 +2029,13 @@
     {
       "id": 15,
       "name": "T2-1-3BC",
+      "local_axis_angle": 90.0,
       "type": "ElasticBeamColumn",
       "nodes": [
         17,
         18
       ],
-      "section_id": 2,
+      "section_id": 4,
       "geom_transf": "Linear",
       "rho": 0.0,
       "consistent_mass": false
@@ -1616,12 +2043,13 @@
     {
       "id": 16,
       "name": "T1-1-A12",
+      "local_axis_angle": 90.0,
       "type": "ElasticBeamColumn",
       "nodes": [
         10,
         13
       ],
-      "section_id": 3,
+      "section_id": 6,
       "geom_transf": "Linear",
       "rho": 0.0,
       "consistent_mass": false
@@ -1629,12 +2057,13 @@
     {
       "id": 17,
       "name": "T1-1-A23",
+      "local_axis_angle": 90.0,
       "type": "ElasticBeamColumn",
       "nodes": [
         13,
         16
       ],
-      "section_id": 3,
+      "section_id": 6,
       "geom_transf": "Linear",
       "rho": 0.0,
       "consistent_mass": false
@@ -1642,12 +2071,13 @@
     {
       "id": 18,
       "name": "T1-1-B12",
+      "local_axis_angle": 90.0,
       "type": "ElasticBeamColumn",
       "nodes": [
         11,
         14
       ],
-      "section_id": 3,
+      "section_id": 6,
       "geom_transf": "Linear",
       "rho": 0.0,
       "consistent_mass": false
@@ -1655,12 +2085,13 @@
     {
       "id": 19,
       "name": "T1-1-B23",
+      "local_axis_angle": 90.0,
       "type": "ElasticBeamColumn",
       "nodes": [
         14,
         17
       ],
-      "section_id": 3,
+      "section_id": 6,
       "geom_transf": "Linear",
       "rho": 0.0,
       "consistent_mass": false
@@ -1668,12 +2099,13 @@
     {
       "id": 20,
       "name": "T1-1-C12",
+      "local_axis_angle": 90.0,
       "type": "ElasticBeamColumn",
       "nodes": [
         12,
         15
       ],
-      "section_id": 3,
+      "section_id": 6,
       "geom_transf": "Linear",
       "rho": 0.0,
       "consistent_mass": false
@@ -1681,12 +2113,13 @@
     {
       "id": 21,
       "name": "T1-1-C23",
+      "local_axis_angle": 90.0,
       "type": "ElasticBeamColumn",
       "nodes": [
         15,
         18
       ],
-      "section_id": 3,
+      "section_id": 6,
       "geom_transf": "Linear",
       "rho": 0.0,
       "consistent_mass": false
@@ -1699,7 +2132,7 @@
         10,
         19
       ],
-      "section_id": 1,
+      "section_id": 2,
       "geom_transf": "Linear",
       "rho": 0.0,
       "consistent_mass": false
@@ -1712,7 +2145,7 @@
         11,
         20
       ],
-      "section_id": 1,
+      "section_id": 2,
       "geom_transf": "Linear",
       "rho": 0.0,
       "consistent_mass": false
@@ -1725,7 +2158,7 @@
         12,
         21
       ],
-      "section_id": 1,
+      "section_id": 2,
       "geom_transf": "Linear",
       "rho": 0.0,
       "consistent_mass": false
@@ -1738,7 +2171,7 @@
         13,
         22
       ],
-      "section_id": 1,
+      "section_id": 2,
       "geom_transf": "Linear",
       "rho": 0.0,
       "consistent_mass": false
@@ -1751,7 +2184,7 @@
         14,
         23
       ],
-      "section_id": 1,
+      "section_id": 2,
       "geom_transf": "Linear",
       "rho": 0.0,
       "consistent_mass": false
@@ -1764,7 +2197,7 @@
         15,
         24
       ],
-      "section_id": 1,
+      "section_id": 2,
       "geom_transf": "Linear",
       "rho": 0.0,
       "consistent_mass": false
@@ -1777,7 +2210,7 @@
         16,
         25
       ],
-      "section_id": 1,
+      "section_id": 2,
       "geom_transf": "Linear",
       "rho": 0.0,
       "consistent_mass": false
@@ -1790,7 +2223,7 @@
         17,
         26
       ],
-      "section_id": 1,
+      "section_id": 2,
       "geom_transf": "Linear",
       "rho": 0.0,
       "consistent_mass": false
@@ -1803,7 +2236,7 @@
         18,
         27
       ],
-      "section_id": 1,
+      "section_id": 2,
       "geom_transf": "Linear",
       "rho": 0.0,
       "consistent_mass": false
@@ -1811,12 +2244,13 @@
     {
       "id": 31,
       "name": "T2-2-1AB",
+      "local_axis_angle": 90.0,
       "type": "ElasticBeamColumn",
       "nodes": [
         19,
         20
       ],
-      "section_id": 2,
+      "section_id": 4,
       "geom_transf": "Linear",
       "rho": 0.0,
       "consistent_mass": false
@@ -1824,12 +2258,13 @@
     {
       "id": 32,
       "name": "T2-2-1BC",
+      "local_axis_angle": 90.0,
       "type": "ElasticBeamColumn",
       "nodes": [
         20,
         21
       ],
-      "section_id": 2,
+      "section_id": 4,
       "geom_transf": "Linear",
       "rho": 0.0,
       "consistent_mass": false
@@ -1837,12 +2272,13 @@
     {
       "id": 33,
       "name": "T2-2-2AB",
+      "local_axis_angle": 90.0,
       "type": "ElasticBeamColumn",
       "nodes": [
         22,
         23
       ],
-      "section_id": 2,
+      "section_id": 4,
       "geom_transf": "Linear",
       "rho": 0.0,
       "consistent_mass": false
@@ -1850,12 +2286,13 @@
     {
       "id": 34,
       "name": "T2-2-2BC",
+      "local_axis_angle": 90.0,
       "type": "ElasticBeamColumn",
       "nodes": [
         23,
         24
       ],
-      "section_id": 2,
+      "section_id": 4,
       "geom_transf": "Linear",
       "rho": 0.0,
       "consistent_mass": false
@@ -1863,12 +2300,13 @@
     {
       "id": 35,
       "name": "T2-2-3AB",
+      "local_axis_angle": 90.0,
       "type": "ElasticBeamColumn",
       "nodes": [
         25,
         26
       ],
-      "section_id": 2,
+      "section_id": 4,
       "geom_transf": "Linear",
       "rho": 0.0,
       "consistent_mass": false
@@ -1876,12 +2314,13 @@
     {
       "id": 36,
       "name": "T2-2-3BC",
+      "local_axis_angle": 90.0,
       "type": "ElasticBeamColumn",
       "nodes": [
         26,
         27
       ],
-      "section_id": 2,
+      "section_id": 4,
       "geom_transf": "Linear",
       "rho": 0.0,
       "consistent_mass": false
@@ -1889,12 +2328,13 @@
     {
       "id": 37,
       "name": "T1-2-A12",
+      "local_axis_angle": 90.0,
       "type": "ElasticBeamColumn",
       "nodes": [
         19,
         22
       ],
-      "section_id": 3,
+      "section_id": 6,
       "geom_transf": "Linear",
       "rho": 0.0,
       "consistent_mass": false
@@ -1902,12 +2342,13 @@
     {
       "id": 38,
       "name": "T1-2-A23",
+      "local_axis_angle": 90.0,
       "type": "ElasticBeamColumn",
       "nodes": [
         22,
         25
       ],
-      "section_id": 3,
+      "section_id": 6,
       "geom_transf": "Linear",
       "rho": 0.0,
       "consistent_mass": false
@@ -1915,12 +2356,13 @@
     {
       "id": 39,
       "name": "T1-2-B12",
+      "local_axis_angle": 90.0,
       "type": "ElasticBeamColumn",
       "nodes": [
         20,
         23
       ],
-      "section_id": 3,
+      "section_id": 6,
       "geom_transf": "Linear",
       "rho": 0.0,
       "consistent_mass": false
@@ -1928,12 +2370,13 @@
     {
       "id": 40,
       "name": "T1-2-B23",
+      "local_axis_angle": 90.0,
       "type": "ElasticBeamColumn",
       "nodes": [
         23,
         26
       ],
-      "section_id": 3,
+      "section_id": 6,
       "geom_transf": "Linear",
       "rho": 0.0,
       "consistent_mass": false
@@ -1941,12 +2384,13 @@
     {
       "id": 41,
       "name": "T1-2-C12",
+      "local_axis_angle": 90.0,
       "type": "ElasticBeamColumn",
       "nodes": [
         21,
         24
       ],
-      "section_id": 3,
+      "section_id": 6,
       "geom_transf": "Linear",
       "rho": 0.0,
       "consistent_mass": false
@@ -1954,12 +2398,13 @@
     {
       "id": 42,
       "name": "T1-2-C23",
+      "local_axis_angle": 90.0,
       "type": "ElasticBeamColumn",
       "nodes": [
         24,
         27
       ],
-      "section_id": 3,
+      "section_id": 6,
       "geom_transf": "Linear",
       "rho": 0.0,
       "consistent_mass": false
@@ -1972,7 +2417,7 @@
         19,
         28
       ],
-      "section_id": 1,
+      "section_id": 2,
       "geom_transf": "Linear",
       "rho": 0.0,
       "consistent_mass": false
@@ -1985,7 +2430,7 @@
         20,
         29
       ],
-      "section_id": 1,
+      "section_id": 2,
       "geom_transf": "Linear",
       "rho": 0.0,
       "consistent_mass": false
@@ -1998,7 +2443,7 @@
         21,
         30
       ],
-      "section_id": 1,
+      "section_id": 2,
       "geom_transf": "Linear",
       "rho": 0.0,
       "consistent_mass": false
@@ -2011,7 +2456,7 @@
         22,
         31
       ],
-      "section_id": 1,
+      "section_id": 2,
       "geom_transf": "Linear",
       "rho": 0.0,
       "consistent_mass": false
@@ -2024,7 +2469,7 @@
         23,
         32
       ],
-      "section_id": 1,
+      "section_id": 2,
       "geom_transf": "Linear",
       "rho": 0.0,
       "consistent_mass": false
@@ -2037,7 +2482,7 @@
         24,
         33
       ],
-      "section_id": 1,
+      "section_id": 2,
       "geom_transf": "Linear",
       "rho": 0.0,
       "consistent_mass": false
@@ -2050,7 +2495,7 @@
         25,
         34
       ],
-      "section_id": 1,
+      "section_id": 2,
       "geom_transf": "Linear",
       "rho": 0.0,
       "consistent_mass": false
@@ -2063,7 +2508,7 @@
         26,
         35
       ],
-      "section_id": 1,
+      "section_id": 2,
       "geom_transf": "Linear",
       "rho": 0.0,
       "consistent_mass": false
@@ -2076,7 +2521,7 @@
         27,
         36
       ],
-      "section_id": 1,
+      "section_id": 2,
       "geom_transf": "Linear",
       "rho": 0.0,
       "consistent_mass": false
@@ -2084,12 +2529,13 @@
     {
       "id": 52,
       "name": "T2-3-1AB",
+      "local_axis_angle": 90.0,
       "type": "ElasticBeamColumn",
       "nodes": [
         28,
         29
       ],
-      "section_id": 2,
+      "section_id": 4,
       "geom_transf": "Linear",
       "rho": 0.0,
       "consistent_mass": false
@@ -2097,12 +2543,13 @@
     {
       "id": 53,
       "name": "T2-3-1BC",
+      "local_axis_angle": 90.0,
       "type": "ElasticBeamColumn",
       "nodes": [
         29,
         30
       ],
-      "section_id": 2,
+      "section_id": 4,
       "geom_transf": "Linear",
       "rho": 0.0,
       "consistent_mass": false
@@ -2110,12 +2557,13 @@
     {
       "id": 54,
       "name": "T2-3-2AB",
+      "local_axis_angle": 90.0,
       "type": "ElasticBeamColumn",
       "nodes": [
         31,
         32
       ],
-      "section_id": 2,
+      "section_id": 4,
       "geom_transf": "Linear",
       "rho": 0.0,
       "consistent_mass": false
@@ -2123,12 +2571,13 @@
     {
       "id": 55,
       "name": "T2-3-2BC",
+      "local_axis_angle": 90.0,
       "type": "ElasticBeamColumn",
       "nodes": [
         32,
         33
       ],
-      "section_id": 2,
+      "section_id": 4,
       "geom_transf": "Linear",
       "rho": 0.0,
       "consistent_mass": false
@@ -2136,12 +2585,13 @@
     {
       "id": 56,
       "name": "T2-3-3AB",
+      "local_axis_angle": 90.0,
       "type": "ElasticBeamColumn",
       "nodes": [
         34,
         35
       ],
-      "section_id": 2,
+      "section_id": 4,
       "geom_transf": "Linear",
       "rho": 0.0,
       "consistent_mass": false
@@ -2149,12 +2599,13 @@
     {
       "id": 57,
       "name": "T2-3-3BC",
+      "local_axis_angle": 90.0,
       "type": "ElasticBeamColumn",
       "nodes": [
         35,
         36
       ],
-      "section_id": 2,
+      "section_id": 4,
       "geom_transf": "Linear",
       "rho": 0.0,
       "consistent_mass": false
@@ -2162,12 +2613,13 @@
     {
       "id": 58,
       "name": "T1-3-A12",
+      "local_axis_angle": 90.0,
       "type": "ElasticBeamColumn",
       "nodes": [
         28,
         31
       ],
-      "section_id": 3,
+      "section_id": 6,
       "geom_transf": "Linear",
       "rho": 0.0,
       "consistent_mass": false
@@ -2175,12 +2627,13 @@
     {
       "id": 59,
       "name": "T1-3-A23",
+      "local_axis_angle": 90.0,
       "type": "ElasticBeamColumn",
       "nodes": [
         31,
         34
       ],
-      "section_id": 3,
+      "section_id": 6,
       "geom_transf": "Linear",
       "rho": 0.0,
       "consistent_mass": false
@@ -2188,12 +2641,13 @@
     {
       "id": 60,
       "name": "T1-3-B12",
+      "local_axis_angle": 90.0,
       "type": "ElasticBeamColumn",
       "nodes": [
         29,
         32
       ],
-      "section_id": 3,
+      "section_id": 6,
       "geom_transf": "Linear",
       "rho": 0.0,
       "consistent_mass": false
@@ -2201,12 +2655,13 @@
     {
       "id": 61,
       "name": "T1-3-B23",
+      "local_axis_angle": 90.0,
       "type": "ElasticBeamColumn",
       "nodes": [
         32,
         35
       ],
-      "section_id": 3,
+      "section_id": 6,
       "geom_transf": "Linear",
       "rho": 0.0,
       "consistent_mass": false
@@ -2214,12 +2669,13 @@
     {
       "id": 62,
       "name": "T1-3-C12",
+      "local_axis_angle": 90.0,
       "type": "ElasticBeamColumn",
       "nodes": [
         30,
         33
       ],
-      "section_id": 3,
+      "section_id": 6,
       "geom_transf": "Linear",
       "rho": 0.0,
       "consistent_mass": false
@@ -2227,12 +2683,13 @@
     {
       "id": 63,
       "name": "T1-3-C23",
+      "local_axis_angle": 90.0,
       "type": "ElasticBeamColumn",
       "nodes": [
         33,
         36
       ],
-      "section_id": 3,
+      "section_id": 6,
       "geom_transf": "Linear",
       "rho": 0.0,
       "consistent_mass": false
@@ -2245,7 +2702,7 @@
         28,
         37
       ],
-      "section_id": 1,
+      "section_id": 2,
       "geom_transf": "Linear",
       "rho": 0.0,
       "consistent_mass": false
@@ -2258,7 +2715,7 @@
         29,
         38
       ],
-      "section_id": 1,
+      "section_id": 2,
       "geom_transf": "Linear",
       "rho": 0.0,
       "consistent_mass": false
@@ -2271,7 +2728,7 @@
         30,
         39
       ],
-      "section_id": 1,
+      "section_id": 2,
       "geom_transf": "Linear",
       "rho": 0.0,
       "consistent_mass": false
@@ -2284,7 +2741,7 @@
         31,
         40
       ],
-      "section_id": 1,
+      "section_id": 2,
       "geom_transf": "Linear",
       "rho": 0.0,
       "consistent_mass": false
@@ -2297,7 +2754,7 @@
         32,
         41
       ],
-      "section_id": 1,
+      "section_id": 2,
       "geom_transf": "Linear",
       "rho": 0.0,
       "consistent_mass": false
@@ -2310,7 +2767,7 @@
         33,
         42
       ],
-      "section_id": 1,
+      "section_id": 2,
       "geom_transf": "Linear",
       "rho": 0.0,
       "consistent_mass": false
@@ -2323,7 +2780,7 @@
         34,
         43
       ],
-      "section_id": 1,
+      "section_id": 2,
       "geom_transf": "Linear",
       "rho": 0.0,
       "consistent_mass": false
@@ -2336,7 +2793,7 @@
         35,
         44
       ],
-      "section_id": 1,
+      "section_id": 2,
       "geom_transf": "Linear",
       "rho": 0.0,
       "consistent_mass": false
@@ -2349,7 +2806,7 @@
         36,
         45
       ],
-      "section_id": 1,
+      "section_id": 2,
       "geom_transf": "Linear",
       "rho": 0.0,
       "consistent_mass": false
@@ -2357,12 +2814,13 @@
     {
       "id": 73,
       "name": "T2-4-1AB",
+      "local_axis_angle": 90.0,
       "type": "ElasticBeamColumn",
       "nodes": [
         37,
         38
       ],
-      "section_id": 2,
+      "section_id": 4,
       "geom_transf": "Linear",
       "rho": 0.0,
       "consistent_mass": false
@@ -2370,12 +2828,13 @@
     {
       "id": 74,
       "name": "T2-4-1BC",
+      "local_axis_angle": 90.0,
       "type": "ElasticBeamColumn",
       "nodes": [
         38,
         39
       ],
-      "section_id": 2,
+      "section_id": 4,
       "geom_transf": "Linear",
       "rho": 0.0,
       "consistent_mass": false
@@ -2383,12 +2842,13 @@
     {
       "id": 75,
       "name": "T2-4-2AB",
+      "local_axis_angle": 90.0,
       "type": "ElasticBeamColumn",
       "nodes": [
         40,
         41
       ],
-      "section_id": 2,
+      "section_id": 4,
       "geom_transf": "Linear",
       "rho": 0.0,
       "consistent_mass": false
@@ -2396,12 +2856,13 @@
     {
       "id": 76,
       "name": "T2-4-2BC",
+      "local_axis_angle": 90.0,
       "type": "ElasticBeamColumn",
       "nodes": [
         41,
         42
       ],
-      "section_id": 2,
+      "section_id": 4,
       "geom_transf": "Linear",
       "rho": 0.0,
       "consistent_mass": false
@@ -2409,12 +2870,13 @@
     {
       "id": 77,
       "name": "T2-4-3AB",
+      "local_axis_angle": 90.0,
       "type": "ElasticBeamColumn",
       "nodes": [
         43,
         44
       ],
-      "section_id": 2,
+      "section_id": 4,
       "geom_transf": "Linear",
       "rho": 0.0,
       "consistent_mass": false
@@ -2422,12 +2884,13 @@
     {
       "id": 78,
       "name": "T2-4-3BC",
+      "local_axis_angle": 90.0,
       "type": "ElasticBeamColumn",
       "nodes": [
         44,
         45
       ],
-      "section_id": 2,
+      "section_id": 4,
       "geom_transf": "Linear",
       "rho": 0.0,
       "consistent_mass": false
@@ -2435,12 +2898,13 @@
     {
       "id": 79,
       "name": "T1-4-A12",
+      "local_axis_angle": 90.0,
       "type": "ElasticBeamColumn",
       "nodes": [
         37,
         40
       ],
-      "section_id": 3,
+      "section_id": 6,
       "geom_transf": "Linear",
       "rho": 0.0,
       "consistent_mass": false
@@ -2448,12 +2912,13 @@
     {
       "id": 80,
       "name": "T1-4-A23",
+      "local_axis_angle": 90.0,
       "type": "ElasticBeamColumn",
       "nodes": [
         40,
         43
       ],
-      "section_id": 3,
+      "section_id": 6,
       "geom_transf": "Linear",
       "rho": 0.0,
       "consistent_mass": false
@@ -2461,12 +2926,13 @@
     {
       "id": 81,
       "name": "T1-4-B12",
+      "local_axis_angle": 90.0,
       "type": "ElasticBeamColumn",
       "nodes": [
         38,
         41
       ],
-      "section_id": 3,
+      "section_id": 6,
       "geom_transf": "Linear",
       "rho": 0.0,
       "consistent_mass": false
@@ -2474,12 +2940,13 @@
     {
       "id": 82,
       "name": "T1-4-B23",
+      "local_axis_angle": 90.0,
       "type": "ElasticBeamColumn",
       "nodes": [
         41,
         44
       ],
-      "section_id": 3,
+      "section_id": 6,
       "geom_transf": "Linear",
       "rho": 0.0,
       "consistent_mass": false
@@ -2487,12 +2954,13 @@
     {
       "id": 83,
       "name": "T1-4-C12",
+      "local_axis_angle": 90.0,
       "type": "ElasticBeamColumn",
       "nodes": [
         39,
         42
       ],
-      "section_id": 3,
+      "section_id": 6,
       "geom_transf": "Linear",
       "rho": 0.0,
       "consistent_mass": false
@@ -2500,12 +2968,13 @@
     {
       "id": 84,
       "name": "T1-4-C23",
+      "local_axis_angle": 90.0,
       "type": "ElasticBeamColumn",
       "nodes": [
         42,
         45
       ],
-      "section_id": 3,
+      "section_id": 6,
       "geom_transf": "Linear",
       "rho": 0.0,
       "consistent_mass": false
@@ -2872,6 +3341,356 @@
         }
       ],
       "element_loads": []
+    },
+    {
+      "id": 7,
+      "name": "DEAD",
+      "type": "Plain",
+      "time_series_id": 1,
+      "nodal_loads": [],
+      "element_loads": [],
+      "floor_loads": [
+        {
+          "nodes": [
+            10,
+            11,
+            14,
+            13
+          ],
+          "value": 9921.06091667,
+          "distribution": "two_way"
+        },
+        {
+          "nodes": [
+            13,
+            14,
+            17,
+            16
+          ],
+          "value": 9921.06091667,
+          "distribution": "two_way"
+        },
+        {
+          "nodes": [
+            11,
+            12,
+            15,
+            14
+          ],
+          "value": 9921.06091667,
+          "distribution": "two_way"
+        },
+        {
+          "nodes": [
+            14,
+            15,
+            18,
+            17
+          ],
+          "value": 9921.06091667,
+          "distribution": "two_way"
+        },
+        {
+          "nodes": [
+            19,
+            20,
+            23,
+            22
+          ],
+          "value": 9921.06091667,
+          "distribution": "two_way"
+        },
+        {
+          "nodes": [
+            22,
+            23,
+            26,
+            25
+          ],
+          "value": 9921.06091667,
+          "distribution": "two_way"
+        },
+        {
+          "nodes": [
+            20,
+            21,
+            24,
+            23
+          ],
+          "value": 9921.06091667,
+          "distribution": "two_way"
+        },
+        {
+          "nodes": [
+            23,
+            24,
+            27,
+            26
+          ],
+          "value": 9921.06091667,
+          "distribution": "two_way"
+        },
+        {
+          "nodes": [
+            28,
+            29,
+            32,
+            31
+          ],
+          "value": 9921.06091667,
+          "distribution": "two_way"
+        },
+        {
+          "nodes": [
+            31,
+            32,
+            35,
+            34
+          ],
+          "value": 9921.06091667,
+          "distribution": "two_way"
+        },
+        {
+          "nodes": [
+            29,
+            30,
+            33,
+            32
+          ],
+          "value": 9921.06091667,
+          "distribution": "two_way"
+        },
+        {
+          "nodes": [
+            32,
+            33,
+            36,
+            35
+          ],
+          "value": 9921.06091667,
+          "distribution": "two_way"
+        },
+        {
+          "nodes": [
+            37,
+            38,
+            41,
+            40
+          ],
+          "value": 7892.71880833,
+          "distribution": "two_way"
+        },
+        {
+          "nodes": [
+            40,
+            41,
+            44,
+            43
+          ],
+          "value": 7892.71880833,
+          "distribution": "two_way"
+        },
+        {
+          "nodes": [
+            38,
+            39,
+            42,
+            41
+          ],
+          "value": 7892.71880833,
+          "distribution": "two_way"
+        },
+        {
+          "nodes": [
+            41,
+            42,
+            45,
+            44
+          ],
+          "value": 7892.71880833,
+          "distribution": "two_way"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "name": "LIVE",
+      "type": "Plain",
+      "time_series_id": 1,
+      "nodal_loads": [],
+      "element_loads": [],
+      "floor_loads": [
+        {
+          "nodes": [
+            10,
+            11,
+            14,
+            13
+          ],
+          "value": 1961.33,
+          "distribution": "two_way"
+        },
+        {
+          "nodes": [
+            13,
+            14,
+            17,
+            16
+          ],
+          "value": 1961.33,
+          "distribution": "two_way"
+        },
+        {
+          "nodes": [
+            11,
+            12,
+            15,
+            14
+          ],
+          "value": 1961.33,
+          "distribution": "two_way"
+        },
+        {
+          "nodes": [
+            14,
+            15,
+            18,
+            17
+          ],
+          "value": 1961.33,
+          "distribution": "two_way"
+        },
+        {
+          "nodes": [
+            19,
+            20,
+            23,
+            22
+          ],
+          "value": 1961.33,
+          "distribution": "two_way"
+        },
+        {
+          "nodes": [
+            22,
+            23,
+            26,
+            25
+          ],
+          "value": 1961.33,
+          "distribution": "two_way"
+        },
+        {
+          "nodes": [
+            20,
+            21,
+            24,
+            23
+          ],
+          "value": 1961.33,
+          "distribution": "two_way"
+        },
+        {
+          "nodes": [
+            23,
+            24,
+            27,
+            26
+          ],
+          "value": 1961.33,
+          "distribution": "two_way"
+        },
+        {
+          "nodes": [
+            28,
+            29,
+            32,
+            31
+          ],
+          "value": 1961.33,
+          "distribution": "two_way"
+        },
+        {
+          "nodes": [
+            31,
+            32,
+            35,
+            34
+          ],
+          "value": 1961.33,
+          "distribution": "two_way"
+        },
+        {
+          "nodes": [
+            29,
+            30,
+            33,
+            32
+          ],
+          "value": 1961.33,
+          "distribution": "two_way"
+        },
+        {
+          "nodes": [
+            32,
+            33,
+            36,
+            35
+          ],
+          "value": 1961.33,
+          "distribution": "two_way"
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "name": "ROOF LIVE",
+      "type": "Plain",
+      "time_series_id": 1,
+      "nodal_loads": [],
+      "element_loads": [],
+      "floor_loads": [
+        {
+          "nodes": [
+            37,
+            38,
+            41,
+            40
+          ],
+          "value": 980.665,
+          "distribution": "two_way"
+        },
+        {
+          "nodes": [
+            40,
+            41,
+            44,
+            43
+          ],
+          "value": 980.665,
+          "distribution": "two_way"
+        },
+        {
+          "nodes": [
+            38,
+            39,
+            42,
+            41
+          ],
+          "value": 980.665,
+          "distribution": "two_way"
+        },
+        {
+          "nodes": [
+            41,
+            42,
+            45,
+            44
+          ],
+          "value": 980.665,
+          "distribution": "two_way"
+        }
+      ]
     }
   ],
   "spectra": [
@@ -3453,6 +4272,1908 @@
       "combination": "SRSS",
       "damping_ratio": null,
       "closely_spaced_ratio": 0.9
+    },
+    {
+      "id": 10,
+      "name": "DEAD",
+      "type": "Static",
+      "pattern_ids": [
+        7
+      ],
+      "n_steps": 1,
+      "load_factor_increment": 1.0,
+      "system": "BandGeneral",
+      "constraints": "Plain",
+      "integrator": "LoadControl",
+      "algorithm": "Linear",
+      "test": "NormDispIncr",
+      "tolerance": 1e-08,
+      "max_iter": 25
+    },
+    {
+      "id": 11,
+      "name": "LIVE",
+      "type": "Static",
+      "pattern_ids": [
+        8
+      ],
+      "n_steps": 1,
+      "load_factor_increment": 1.0,
+      "system": "BandGeneral",
+      "constraints": "Plain",
+      "integrator": "LoadControl",
+      "algorithm": "Linear",
+      "test": "NormDispIncr",
+      "tolerance": 1e-08,
+      "max_iter": 25
+    },
+    {
+      "id": 12,
+      "name": "ROOF LIVE",
+      "type": "Static",
+      "pattern_ids": [
+        9
+      ],
+      "n_steps": 1,
+      "load_factor_increment": 1.0,
+      "system": "BandGeneral",
+      "constraints": "Plain",
+      "integrator": "LoadControl",
+      "algorithm": "Linear",
+      "test": "NormDispIncr",
+      "tolerance": 1e-08,
+      "max_iter": 25
     }
-  ]
+  ],
+  "combinations": [
+    {
+      "id": 1,
+      "name": "1.4CM",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 10,
+          "factor": 1.4
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "1.2CM+1.6CV",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 10,
+          "factor": 1.2
+        },
+        {
+          "ref_id": 11,
+          "factor": 1.6
+        },
+        {
+          "ref_id": 12,
+          "factor": 1.6
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "name": "1.2CM+Fs:EQ X T +e+0.3Fs:EQ Y T +e+CV",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 10,
+          "factor": 1.2
+        },
+        {
+          "ref_id": 3,
+          "factor": 1.0
+        },
+        {
+          "ref_id": 5,
+          "factor": 0.3
+        },
+        {
+          "ref_id": 11,
+          "factor": 1.0
+        },
+        {
+          "ref_id": 12,
+          "factor": 1.0
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "name": "1.2CM+Fs:EQ X T +e-0.3Fs:EQ Y T +e+CV",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 10,
+          "factor": 1.2
+        },
+        {
+          "ref_id": 3,
+          "factor": 1.0
+        },
+        {
+          "ref_id": 5,
+          "factor": -0.3
+        },
+        {
+          "ref_id": 11,
+          "factor": 1.0
+        },
+        {
+          "ref_id": 12,
+          "factor": 1.0
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "name": "1.2CM-Fs:EQ X T +e+0.3Fs:EQ Y T +e+CV",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 10,
+          "factor": 1.2
+        },
+        {
+          "ref_id": 3,
+          "factor": -1.0
+        },
+        {
+          "ref_id": 5,
+          "factor": 0.3
+        },
+        {
+          "ref_id": 11,
+          "factor": 1.0
+        },
+        {
+          "ref_id": 12,
+          "factor": 1.0
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "name": "1.2CM-Fs:EQ X T +e-0.3Fs:EQ Y T +e+CV",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 10,
+          "factor": 1.2
+        },
+        {
+          "ref_id": 3,
+          "factor": -1.0
+        },
+        {
+          "ref_id": 5,
+          "factor": -0.3
+        },
+        {
+          "ref_id": 11,
+          "factor": 1.0
+        },
+        {
+          "ref_id": 12,
+          "factor": 1.0
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "name": "1.2CM+Fs:EQ X T +e+0.3Fs:EQ Y T -e+CV",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 10,
+          "factor": 1.2
+        },
+        {
+          "ref_id": 3,
+          "factor": 1.0
+        },
+        {
+          "ref_id": 6,
+          "factor": 0.3
+        },
+        {
+          "ref_id": 11,
+          "factor": 1.0
+        },
+        {
+          "ref_id": 12,
+          "factor": 1.0
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "name": "1.2CM+Fs:EQ X T +e-0.3Fs:EQ Y T -e+CV",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 10,
+          "factor": 1.2
+        },
+        {
+          "ref_id": 3,
+          "factor": 1.0
+        },
+        {
+          "ref_id": 6,
+          "factor": -0.3
+        },
+        {
+          "ref_id": 11,
+          "factor": 1.0
+        },
+        {
+          "ref_id": 12,
+          "factor": 1.0
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "name": "1.2CM-Fs:EQ X T +e+0.3Fs:EQ Y T -e+CV",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 10,
+          "factor": 1.2
+        },
+        {
+          "ref_id": 3,
+          "factor": -1.0
+        },
+        {
+          "ref_id": 6,
+          "factor": 0.3
+        },
+        {
+          "ref_id": 11,
+          "factor": 1.0
+        },
+        {
+          "ref_id": 12,
+          "factor": 1.0
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "name": "1.2CM-Fs:EQ X T +e-0.3Fs:EQ Y T -e+CV",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 10,
+          "factor": 1.2
+        },
+        {
+          "ref_id": 3,
+          "factor": -1.0
+        },
+        {
+          "ref_id": 6,
+          "factor": -0.3
+        },
+        {
+          "ref_id": 11,
+          "factor": 1.0
+        },
+        {
+          "ref_id": 12,
+          "factor": 1.0
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "name": "1.2CM+Fs:EQ X T -e+0.3Fs:EQ Y T +e+CV",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 10,
+          "factor": 1.2
+        },
+        {
+          "ref_id": 4,
+          "factor": 1.0
+        },
+        {
+          "ref_id": 5,
+          "factor": 0.3
+        },
+        {
+          "ref_id": 11,
+          "factor": 1.0
+        },
+        {
+          "ref_id": 12,
+          "factor": 1.0
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "name": "1.2CM+Fs:EQ X T -e-0.3Fs:EQ Y T +e+CV",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 10,
+          "factor": 1.2
+        },
+        {
+          "ref_id": 4,
+          "factor": 1.0
+        },
+        {
+          "ref_id": 5,
+          "factor": -0.3
+        },
+        {
+          "ref_id": 11,
+          "factor": 1.0
+        },
+        {
+          "ref_id": 12,
+          "factor": 1.0
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "name": "1.2CM-Fs:EQ X T -e+0.3Fs:EQ Y T +e+CV",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 10,
+          "factor": 1.2
+        },
+        {
+          "ref_id": 4,
+          "factor": -1.0
+        },
+        {
+          "ref_id": 5,
+          "factor": 0.3
+        },
+        {
+          "ref_id": 11,
+          "factor": 1.0
+        },
+        {
+          "ref_id": 12,
+          "factor": 1.0
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "name": "1.2CM-Fs:EQ X T -e-0.3Fs:EQ Y T +e+CV",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 10,
+          "factor": 1.2
+        },
+        {
+          "ref_id": 4,
+          "factor": -1.0
+        },
+        {
+          "ref_id": 5,
+          "factor": -0.3
+        },
+        {
+          "ref_id": 11,
+          "factor": 1.0
+        },
+        {
+          "ref_id": 12,
+          "factor": 1.0
+        }
+      ]
+    },
+    {
+      "id": 15,
+      "name": "1.2CM+Fs:EQ X T -e+0.3Fs:EQ Y T -e+CV",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 10,
+          "factor": 1.2
+        },
+        {
+          "ref_id": 4,
+          "factor": 1.0
+        },
+        {
+          "ref_id": 6,
+          "factor": 0.3
+        },
+        {
+          "ref_id": 11,
+          "factor": 1.0
+        },
+        {
+          "ref_id": 12,
+          "factor": 1.0
+        }
+      ]
+    },
+    {
+      "id": 16,
+      "name": "1.2CM+Fs:EQ X T -e-0.3Fs:EQ Y T -e+CV",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 10,
+          "factor": 1.2
+        },
+        {
+          "ref_id": 4,
+          "factor": 1.0
+        },
+        {
+          "ref_id": 6,
+          "factor": -0.3
+        },
+        {
+          "ref_id": 11,
+          "factor": 1.0
+        },
+        {
+          "ref_id": 12,
+          "factor": 1.0
+        }
+      ]
+    },
+    {
+      "id": 17,
+      "name": "1.2CM-Fs:EQ X T -e+0.3Fs:EQ Y T -e+CV",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 10,
+          "factor": 1.2
+        },
+        {
+          "ref_id": 4,
+          "factor": -1.0
+        },
+        {
+          "ref_id": 6,
+          "factor": 0.3
+        },
+        {
+          "ref_id": 11,
+          "factor": 1.0
+        },
+        {
+          "ref_id": 12,
+          "factor": 1.0
+        }
+      ]
+    },
+    {
+      "id": 18,
+      "name": "1.2CM-Fs:EQ X T -e-0.3Fs:EQ Y T -e+CV",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 10,
+          "factor": 1.2
+        },
+        {
+          "ref_id": 4,
+          "factor": -1.0
+        },
+        {
+          "ref_id": 6,
+          "factor": -0.3
+        },
+        {
+          "ref_id": 11,
+          "factor": 1.0
+        },
+        {
+          "ref_id": 12,
+          "factor": 1.0
+        }
+      ]
+    },
+    {
+      "id": 19,
+      "name": "1.2CM+Fs:EQ Y T +e+0.3Fs:EQ X T +e+CV",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 10,
+          "factor": 1.2
+        },
+        {
+          "ref_id": 5,
+          "factor": 1.0
+        },
+        {
+          "ref_id": 3,
+          "factor": 0.3
+        },
+        {
+          "ref_id": 11,
+          "factor": 1.0
+        },
+        {
+          "ref_id": 12,
+          "factor": 1.0
+        }
+      ]
+    },
+    {
+      "id": 20,
+      "name": "1.2CM+Fs:EQ Y T +e-0.3Fs:EQ X T +e+CV",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 10,
+          "factor": 1.2
+        },
+        {
+          "ref_id": 5,
+          "factor": 1.0
+        },
+        {
+          "ref_id": 3,
+          "factor": -0.3
+        },
+        {
+          "ref_id": 11,
+          "factor": 1.0
+        },
+        {
+          "ref_id": 12,
+          "factor": 1.0
+        }
+      ]
+    },
+    {
+      "id": 21,
+      "name": "1.2CM-Fs:EQ Y T +e+0.3Fs:EQ X T +e+CV",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 10,
+          "factor": 1.2
+        },
+        {
+          "ref_id": 5,
+          "factor": -1.0
+        },
+        {
+          "ref_id": 3,
+          "factor": 0.3
+        },
+        {
+          "ref_id": 11,
+          "factor": 1.0
+        },
+        {
+          "ref_id": 12,
+          "factor": 1.0
+        }
+      ]
+    },
+    {
+      "id": 22,
+      "name": "1.2CM-Fs:EQ Y T +e-0.3Fs:EQ X T +e+CV",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 10,
+          "factor": 1.2
+        },
+        {
+          "ref_id": 5,
+          "factor": -1.0
+        },
+        {
+          "ref_id": 3,
+          "factor": -0.3
+        },
+        {
+          "ref_id": 11,
+          "factor": 1.0
+        },
+        {
+          "ref_id": 12,
+          "factor": 1.0
+        }
+      ]
+    },
+    {
+      "id": 23,
+      "name": "1.2CM+Fs:EQ Y T +e+0.3Fs:EQ X T -e+CV",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 10,
+          "factor": 1.2
+        },
+        {
+          "ref_id": 5,
+          "factor": 1.0
+        },
+        {
+          "ref_id": 4,
+          "factor": 0.3
+        },
+        {
+          "ref_id": 11,
+          "factor": 1.0
+        },
+        {
+          "ref_id": 12,
+          "factor": 1.0
+        }
+      ]
+    },
+    {
+      "id": 24,
+      "name": "1.2CM+Fs:EQ Y T +e-0.3Fs:EQ X T -e+CV",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 10,
+          "factor": 1.2
+        },
+        {
+          "ref_id": 5,
+          "factor": 1.0
+        },
+        {
+          "ref_id": 4,
+          "factor": -0.3
+        },
+        {
+          "ref_id": 11,
+          "factor": 1.0
+        },
+        {
+          "ref_id": 12,
+          "factor": 1.0
+        }
+      ]
+    },
+    {
+      "id": 25,
+      "name": "1.2CM-Fs:EQ Y T +e+0.3Fs:EQ X T -e+CV",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 10,
+          "factor": 1.2
+        },
+        {
+          "ref_id": 5,
+          "factor": -1.0
+        },
+        {
+          "ref_id": 4,
+          "factor": 0.3
+        },
+        {
+          "ref_id": 11,
+          "factor": 1.0
+        },
+        {
+          "ref_id": 12,
+          "factor": 1.0
+        }
+      ]
+    },
+    {
+      "id": 26,
+      "name": "1.2CM-Fs:EQ Y T +e-0.3Fs:EQ X T -e+CV",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 10,
+          "factor": 1.2
+        },
+        {
+          "ref_id": 5,
+          "factor": -1.0
+        },
+        {
+          "ref_id": 4,
+          "factor": -0.3
+        },
+        {
+          "ref_id": 11,
+          "factor": 1.0
+        },
+        {
+          "ref_id": 12,
+          "factor": 1.0
+        }
+      ]
+    },
+    {
+      "id": 27,
+      "name": "1.2CM+Fs:EQ Y T -e+0.3Fs:EQ X T +e+CV",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 10,
+          "factor": 1.2
+        },
+        {
+          "ref_id": 6,
+          "factor": 1.0
+        },
+        {
+          "ref_id": 3,
+          "factor": 0.3
+        },
+        {
+          "ref_id": 11,
+          "factor": 1.0
+        },
+        {
+          "ref_id": 12,
+          "factor": 1.0
+        }
+      ]
+    },
+    {
+      "id": 28,
+      "name": "1.2CM+Fs:EQ Y T -e-0.3Fs:EQ X T +e+CV",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 10,
+          "factor": 1.2
+        },
+        {
+          "ref_id": 6,
+          "factor": 1.0
+        },
+        {
+          "ref_id": 3,
+          "factor": -0.3
+        },
+        {
+          "ref_id": 11,
+          "factor": 1.0
+        },
+        {
+          "ref_id": 12,
+          "factor": 1.0
+        }
+      ]
+    },
+    {
+      "id": 29,
+      "name": "1.2CM-Fs:EQ Y T -e+0.3Fs:EQ X T +e+CV",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 10,
+          "factor": 1.2
+        },
+        {
+          "ref_id": 6,
+          "factor": -1.0
+        },
+        {
+          "ref_id": 3,
+          "factor": 0.3
+        },
+        {
+          "ref_id": 11,
+          "factor": 1.0
+        },
+        {
+          "ref_id": 12,
+          "factor": 1.0
+        }
+      ]
+    },
+    {
+      "id": 30,
+      "name": "1.2CM-Fs:EQ Y T -e-0.3Fs:EQ X T +e+CV",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 10,
+          "factor": 1.2
+        },
+        {
+          "ref_id": 6,
+          "factor": -1.0
+        },
+        {
+          "ref_id": 3,
+          "factor": -0.3
+        },
+        {
+          "ref_id": 11,
+          "factor": 1.0
+        },
+        {
+          "ref_id": 12,
+          "factor": 1.0
+        }
+      ]
+    },
+    {
+      "id": 31,
+      "name": "1.2CM+Fs:EQ Y T -e+0.3Fs:EQ X T -e+CV",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 10,
+          "factor": 1.2
+        },
+        {
+          "ref_id": 6,
+          "factor": 1.0
+        },
+        {
+          "ref_id": 4,
+          "factor": 0.3
+        },
+        {
+          "ref_id": 11,
+          "factor": 1.0
+        },
+        {
+          "ref_id": 12,
+          "factor": 1.0
+        }
+      ]
+    },
+    {
+      "id": 32,
+      "name": "1.2CM+Fs:EQ Y T -e-0.3Fs:EQ X T -e+CV",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 10,
+          "factor": 1.2
+        },
+        {
+          "ref_id": 6,
+          "factor": 1.0
+        },
+        {
+          "ref_id": 4,
+          "factor": -0.3
+        },
+        {
+          "ref_id": 11,
+          "factor": 1.0
+        },
+        {
+          "ref_id": 12,
+          "factor": 1.0
+        }
+      ]
+    },
+    {
+      "id": 33,
+      "name": "1.2CM-Fs:EQ Y T -e+0.3Fs:EQ X T -e+CV",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 10,
+          "factor": 1.2
+        },
+        {
+          "ref_id": 6,
+          "factor": -1.0
+        },
+        {
+          "ref_id": 4,
+          "factor": 0.3
+        },
+        {
+          "ref_id": 11,
+          "factor": 1.0
+        },
+        {
+          "ref_id": 12,
+          "factor": 1.0
+        }
+      ]
+    },
+    {
+      "id": 34,
+      "name": "1.2CM-Fs:EQ Y T -e-0.3Fs:EQ X T -e+CV",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 10,
+          "factor": 1.2
+        },
+        {
+          "ref_id": 6,
+          "factor": -1.0
+        },
+        {
+          "ref_id": 4,
+          "factor": -0.3
+        },
+        {
+          "ref_id": 11,
+          "factor": 1.0
+        },
+        {
+          "ref_id": 12,
+          "factor": 1.0
+        }
+      ]
+    },
+    {
+      "id": 35,
+      "name": "0.9CM+Fs:EQ X T +e+0.3Fs:EQ Y T +e",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 10,
+          "factor": 0.9
+        },
+        {
+          "ref_id": 3,
+          "factor": 1.0
+        },
+        {
+          "ref_id": 5,
+          "factor": 0.3
+        }
+      ]
+    },
+    {
+      "id": 36,
+      "name": "0.9CM+Fs:EQ X T +e-0.3Fs:EQ Y T +e",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 10,
+          "factor": 0.9
+        },
+        {
+          "ref_id": 3,
+          "factor": 1.0
+        },
+        {
+          "ref_id": 5,
+          "factor": -0.3
+        }
+      ]
+    },
+    {
+      "id": 37,
+      "name": "0.9CM-Fs:EQ X T +e+0.3Fs:EQ Y T +e",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 10,
+          "factor": 0.9
+        },
+        {
+          "ref_id": 3,
+          "factor": -1.0
+        },
+        {
+          "ref_id": 5,
+          "factor": 0.3
+        }
+      ]
+    },
+    {
+      "id": 38,
+      "name": "0.9CM-Fs:EQ X T +e-0.3Fs:EQ Y T +e",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 10,
+          "factor": 0.9
+        },
+        {
+          "ref_id": 3,
+          "factor": -1.0
+        },
+        {
+          "ref_id": 5,
+          "factor": -0.3
+        }
+      ]
+    },
+    {
+      "id": 39,
+      "name": "0.9CM+Fs:EQ X T +e+0.3Fs:EQ Y T -e",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 10,
+          "factor": 0.9
+        },
+        {
+          "ref_id": 3,
+          "factor": 1.0
+        },
+        {
+          "ref_id": 6,
+          "factor": 0.3
+        }
+      ]
+    },
+    {
+      "id": 40,
+      "name": "0.9CM+Fs:EQ X T +e-0.3Fs:EQ Y T -e",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 10,
+          "factor": 0.9
+        },
+        {
+          "ref_id": 3,
+          "factor": 1.0
+        },
+        {
+          "ref_id": 6,
+          "factor": -0.3
+        }
+      ]
+    },
+    {
+      "id": 41,
+      "name": "0.9CM-Fs:EQ X T +e+0.3Fs:EQ Y T -e",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 10,
+          "factor": 0.9
+        },
+        {
+          "ref_id": 3,
+          "factor": -1.0
+        },
+        {
+          "ref_id": 6,
+          "factor": 0.3
+        }
+      ]
+    },
+    {
+      "id": 42,
+      "name": "0.9CM-Fs:EQ X T +e-0.3Fs:EQ Y T -e",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 10,
+          "factor": 0.9
+        },
+        {
+          "ref_id": 3,
+          "factor": -1.0
+        },
+        {
+          "ref_id": 6,
+          "factor": -0.3
+        }
+      ]
+    },
+    {
+      "id": 43,
+      "name": "0.9CM+Fs:EQ X T -e+0.3Fs:EQ Y T +e",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 10,
+          "factor": 0.9
+        },
+        {
+          "ref_id": 4,
+          "factor": 1.0
+        },
+        {
+          "ref_id": 5,
+          "factor": 0.3
+        }
+      ]
+    },
+    {
+      "id": 44,
+      "name": "0.9CM+Fs:EQ X T -e-0.3Fs:EQ Y T +e",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 10,
+          "factor": 0.9
+        },
+        {
+          "ref_id": 4,
+          "factor": 1.0
+        },
+        {
+          "ref_id": 5,
+          "factor": -0.3
+        }
+      ]
+    },
+    {
+      "id": 45,
+      "name": "0.9CM-Fs:EQ X T -e+0.3Fs:EQ Y T +e",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 10,
+          "factor": 0.9
+        },
+        {
+          "ref_id": 4,
+          "factor": -1.0
+        },
+        {
+          "ref_id": 5,
+          "factor": 0.3
+        }
+      ]
+    },
+    {
+      "id": 46,
+      "name": "0.9CM-Fs:EQ X T -e-0.3Fs:EQ Y T +e",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 10,
+          "factor": 0.9
+        },
+        {
+          "ref_id": 4,
+          "factor": -1.0
+        },
+        {
+          "ref_id": 5,
+          "factor": -0.3
+        }
+      ]
+    },
+    {
+      "id": 47,
+      "name": "0.9CM+Fs:EQ X T -e+0.3Fs:EQ Y T -e",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 10,
+          "factor": 0.9
+        },
+        {
+          "ref_id": 4,
+          "factor": 1.0
+        },
+        {
+          "ref_id": 6,
+          "factor": 0.3
+        }
+      ]
+    },
+    {
+      "id": 48,
+      "name": "0.9CM+Fs:EQ X T -e-0.3Fs:EQ Y T -e",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 10,
+          "factor": 0.9
+        },
+        {
+          "ref_id": 4,
+          "factor": 1.0
+        },
+        {
+          "ref_id": 6,
+          "factor": -0.3
+        }
+      ]
+    },
+    {
+      "id": 49,
+      "name": "0.9CM-Fs:EQ X T -e+0.3Fs:EQ Y T -e",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 10,
+          "factor": 0.9
+        },
+        {
+          "ref_id": 4,
+          "factor": -1.0
+        },
+        {
+          "ref_id": 6,
+          "factor": 0.3
+        }
+      ]
+    },
+    {
+      "id": 50,
+      "name": "0.9CM-Fs:EQ X T -e-0.3Fs:EQ Y T -e",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 10,
+          "factor": 0.9
+        },
+        {
+          "ref_id": 4,
+          "factor": -1.0
+        },
+        {
+          "ref_id": 6,
+          "factor": -0.3
+        }
+      ]
+    },
+    {
+      "id": 51,
+      "name": "0.9CM+Fs:EQ Y T +e+0.3Fs:EQ X T +e",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 10,
+          "factor": 0.9
+        },
+        {
+          "ref_id": 5,
+          "factor": 1.0
+        },
+        {
+          "ref_id": 3,
+          "factor": 0.3
+        }
+      ]
+    },
+    {
+      "id": 52,
+      "name": "0.9CM+Fs:EQ Y T +e-0.3Fs:EQ X T +e",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 10,
+          "factor": 0.9
+        },
+        {
+          "ref_id": 5,
+          "factor": 1.0
+        },
+        {
+          "ref_id": 3,
+          "factor": -0.3
+        }
+      ]
+    },
+    {
+      "id": 53,
+      "name": "0.9CM-Fs:EQ Y T +e+0.3Fs:EQ X T +e",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 10,
+          "factor": 0.9
+        },
+        {
+          "ref_id": 5,
+          "factor": -1.0
+        },
+        {
+          "ref_id": 3,
+          "factor": 0.3
+        }
+      ]
+    },
+    {
+      "id": 54,
+      "name": "0.9CM-Fs:EQ Y T +e-0.3Fs:EQ X T +e",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 10,
+          "factor": 0.9
+        },
+        {
+          "ref_id": 5,
+          "factor": -1.0
+        },
+        {
+          "ref_id": 3,
+          "factor": -0.3
+        }
+      ]
+    },
+    {
+      "id": 55,
+      "name": "0.9CM+Fs:EQ Y T +e+0.3Fs:EQ X T -e",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 10,
+          "factor": 0.9
+        },
+        {
+          "ref_id": 5,
+          "factor": 1.0
+        },
+        {
+          "ref_id": 4,
+          "factor": 0.3
+        }
+      ]
+    },
+    {
+      "id": 56,
+      "name": "0.9CM+Fs:EQ Y T +e-0.3Fs:EQ X T -e",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 10,
+          "factor": 0.9
+        },
+        {
+          "ref_id": 5,
+          "factor": 1.0
+        },
+        {
+          "ref_id": 4,
+          "factor": -0.3
+        }
+      ]
+    },
+    {
+      "id": 57,
+      "name": "0.9CM-Fs:EQ Y T +e+0.3Fs:EQ X T -e",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 10,
+          "factor": 0.9
+        },
+        {
+          "ref_id": 5,
+          "factor": -1.0
+        },
+        {
+          "ref_id": 4,
+          "factor": 0.3
+        }
+      ]
+    },
+    {
+      "id": 58,
+      "name": "0.9CM-Fs:EQ Y T +e-0.3Fs:EQ X T -e",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 10,
+          "factor": 0.9
+        },
+        {
+          "ref_id": 5,
+          "factor": -1.0
+        },
+        {
+          "ref_id": 4,
+          "factor": -0.3
+        }
+      ]
+    },
+    {
+      "id": 59,
+      "name": "0.9CM+Fs:EQ Y T -e+0.3Fs:EQ X T +e",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 10,
+          "factor": 0.9
+        },
+        {
+          "ref_id": 6,
+          "factor": 1.0
+        },
+        {
+          "ref_id": 3,
+          "factor": 0.3
+        }
+      ]
+    },
+    {
+      "id": 60,
+      "name": "0.9CM+Fs:EQ Y T -e-0.3Fs:EQ X T +e",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 10,
+          "factor": 0.9
+        },
+        {
+          "ref_id": 6,
+          "factor": 1.0
+        },
+        {
+          "ref_id": 3,
+          "factor": -0.3
+        }
+      ]
+    },
+    {
+      "id": 61,
+      "name": "0.9CM-Fs:EQ Y T -e+0.3Fs:EQ X T +e",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 10,
+          "factor": 0.9
+        },
+        {
+          "ref_id": 6,
+          "factor": -1.0
+        },
+        {
+          "ref_id": 3,
+          "factor": 0.3
+        }
+      ]
+    },
+    {
+      "id": 62,
+      "name": "0.9CM-Fs:EQ Y T -e-0.3Fs:EQ X T +e",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 10,
+          "factor": 0.9
+        },
+        {
+          "ref_id": 6,
+          "factor": -1.0
+        },
+        {
+          "ref_id": 3,
+          "factor": -0.3
+        }
+      ]
+    },
+    {
+      "id": 63,
+      "name": "0.9CM+Fs:EQ Y T -e+0.3Fs:EQ X T -e",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 10,
+          "factor": 0.9
+        },
+        {
+          "ref_id": 6,
+          "factor": 1.0
+        },
+        {
+          "ref_id": 4,
+          "factor": 0.3
+        }
+      ]
+    },
+    {
+      "id": 64,
+      "name": "0.9CM+Fs:EQ Y T -e-0.3Fs:EQ X T -e",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 10,
+          "factor": 0.9
+        },
+        {
+          "ref_id": 6,
+          "factor": 1.0
+        },
+        {
+          "ref_id": 4,
+          "factor": -0.3
+        }
+      ]
+    },
+    {
+      "id": 65,
+      "name": "0.9CM-Fs:EQ Y T -e+0.3Fs:EQ X T -e",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 10,
+          "factor": 0.9
+        },
+        {
+          "ref_id": 6,
+          "factor": -1.0
+        },
+        {
+          "ref_id": 4,
+          "factor": 0.3
+        }
+      ]
+    },
+    {
+      "id": 66,
+      "name": "0.9CM-Fs:EQ Y T -e-0.3Fs:EQ X T -e",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 10,
+          "factor": 0.9
+        },
+        {
+          "ref_id": 6,
+          "factor": -1.0
+        },
+        {
+          "ref_id": 4,
+          "factor": -0.3
+        }
+      ]
+    },
+    {
+      "id": 67,
+      "name": "RNC-07 ultimate envelope",
+      "combination_type": "Envelope",
+      "terms": [
+        {
+          "source": "combination",
+          "ref_id": 1,
+          "factor": 1.0
+        },
+        {
+          "source": "combination",
+          "ref_id": 2,
+          "factor": 1.0
+        },
+        {
+          "source": "combination",
+          "ref_id": 3,
+          "factor": 1.0
+        },
+        {
+          "source": "combination",
+          "ref_id": 4,
+          "factor": 1.0
+        },
+        {
+          "source": "combination",
+          "ref_id": 5,
+          "factor": 1.0
+        },
+        {
+          "source": "combination",
+          "ref_id": 6,
+          "factor": 1.0
+        },
+        {
+          "source": "combination",
+          "ref_id": 7,
+          "factor": 1.0
+        },
+        {
+          "source": "combination",
+          "ref_id": 8,
+          "factor": 1.0
+        },
+        {
+          "source": "combination",
+          "ref_id": 9,
+          "factor": 1.0
+        },
+        {
+          "source": "combination",
+          "ref_id": 10,
+          "factor": 1.0
+        },
+        {
+          "source": "combination",
+          "ref_id": 11,
+          "factor": 1.0
+        },
+        {
+          "source": "combination",
+          "ref_id": 12,
+          "factor": 1.0
+        },
+        {
+          "source": "combination",
+          "ref_id": 13,
+          "factor": 1.0
+        },
+        {
+          "source": "combination",
+          "ref_id": 14,
+          "factor": 1.0
+        },
+        {
+          "source": "combination",
+          "ref_id": 15,
+          "factor": 1.0
+        },
+        {
+          "source": "combination",
+          "ref_id": 16,
+          "factor": 1.0
+        },
+        {
+          "source": "combination",
+          "ref_id": 17,
+          "factor": 1.0
+        },
+        {
+          "source": "combination",
+          "ref_id": 18,
+          "factor": 1.0
+        },
+        {
+          "source": "combination",
+          "ref_id": 19,
+          "factor": 1.0
+        },
+        {
+          "source": "combination",
+          "ref_id": 20,
+          "factor": 1.0
+        },
+        {
+          "source": "combination",
+          "ref_id": 21,
+          "factor": 1.0
+        },
+        {
+          "source": "combination",
+          "ref_id": 22,
+          "factor": 1.0
+        },
+        {
+          "source": "combination",
+          "ref_id": 23,
+          "factor": 1.0
+        },
+        {
+          "source": "combination",
+          "ref_id": 24,
+          "factor": 1.0
+        },
+        {
+          "source": "combination",
+          "ref_id": 25,
+          "factor": 1.0
+        },
+        {
+          "source": "combination",
+          "ref_id": 26,
+          "factor": 1.0
+        },
+        {
+          "source": "combination",
+          "ref_id": 27,
+          "factor": 1.0
+        },
+        {
+          "source": "combination",
+          "ref_id": 28,
+          "factor": 1.0
+        },
+        {
+          "source": "combination",
+          "ref_id": 29,
+          "factor": 1.0
+        },
+        {
+          "source": "combination",
+          "ref_id": 30,
+          "factor": 1.0
+        },
+        {
+          "source": "combination",
+          "ref_id": 31,
+          "factor": 1.0
+        },
+        {
+          "source": "combination",
+          "ref_id": 32,
+          "factor": 1.0
+        },
+        {
+          "source": "combination",
+          "ref_id": 33,
+          "factor": 1.0
+        },
+        {
+          "source": "combination",
+          "ref_id": 34,
+          "factor": 1.0
+        },
+        {
+          "source": "combination",
+          "ref_id": 35,
+          "factor": 1.0
+        },
+        {
+          "source": "combination",
+          "ref_id": 36,
+          "factor": 1.0
+        },
+        {
+          "source": "combination",
+          "ref_id": 37,
+          "factor": 1.0
+        },
+        {
+          "source": "combination",
+          "ref_id": 38,
+          "factor": 1.0
+        },
+        {
+          "source": "combination",
+          "ref_id": 39,
+          "factor": 1.0
+        },
+        {
+          "source": "combination",
+          "ref_id": 40,
+          "factor": 1.0
+        },
+        {
+          "source": "combination",
+          "ref_id": 41,
+          "factor": 1.0
+        },
+        {
+          "source": "combination",
+          "ref_id": 42,
+          "factor": 1.0
+        },
+        {
+          "source": "combination",
+          "ref_id": 43,
+          "factor": 1.0
+        },
+        {
+          "source": "combination",
+          "ref_id": 44,
+          "factor": 1.0
+        },
+        {
+          "source": "combination",
+          "ref_id": 45,
+          "factor": 1.0
+        },
+        {
+          "source": "combination",
+          "ref_id": 46,
+          "factor": 1.0
+        },
+        {
+          "source": "combination",
+          "ref_id": 47,
+          "factor": 1.0
+        },
+        {
+          "source": "combination",
+          "ref_id": 48,
+          "factor": 1.0
+        },
+        {
+          "source": "combination",
+          "ref_id": 49,
+          "factor": 1.0
+        },
+        {
+          "source": "combination",
+          "ref_id": 50,
+          "factor": 1.0
+        },
+        {
+          "source": "combination",
+          "ref_id": 51,
+          "factor": 1.0
+        },
+        {
+          "source": "combination",
+          "ref_id": 52,
+          "factor": 1.0
+        },
+        {
+          "source": "combination",
+          "ref_id": 53,
+          "factor": 1.0
+        },
+        {
+          "source": "combination",
+          "ref_id": 54,
+          "factor": 1.0
+        },
+        {
+          "source": "combination",
+          "ref_id": 55,
+          "factor": 1.0
+        },
+        {
+          "source": "combination",
+          "ref_id": 56,
+          "factor": 1.0
+        },
+        {
+          "source": "combination",
+          "ref_id": 57,
+          "factor": 1.0
+        },
+        {
+          "source": "combination",
+          "ref_id": 58,
+          "factor": 1.0
+        },
+        {
+          "source": "combination",
+          "ref_id": 59,
+          "factor": 1.0
+        },
+        {
+          "source": "combination",
+          "ref_id": 60,
+          "factor": 1.0
+        },
+        {
+          "source": "combination",
+          "ref_id": 61,
+          "factor": 1.0
+        },
+        {
+          "source": "combination",
+          "ref_id": 62,
+          "factor": 1.0
+        },
+        {
+          "source": "combination",
+          "ref_id": 63,
+          "factor": 1.0
+        },
+        {
+          "source": "combination",
+          "ref_id": 64,
+          "factor": 1.0
+        },
+        {
+          "source": "combination",
+          "ref_id": 65,
+          "factor": 1.0
+        },
+        {
+          "source": "combination",
+          "ref_id": 66,
+          "factor": 1.0
+        }
+      ]
+    }
+  ],
+  "design": {
+    "code": "AISC 360-16",
+    "concrete": {
+      "stirrup_area": 0.000157079632679,
+      "stirrup_spacing": 0.1,
+      "fyt": 411879300.0,
+      "lam": 1.0,
+      "transverse": "tied"
+    }
+  }
 }

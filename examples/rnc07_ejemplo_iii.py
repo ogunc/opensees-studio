@@ -43,10 +43,21 @@ with 0.30 (c = 0.45) but the period-reduced forces with 0.31 (a / (Ω Q') =
 above the example's table. The period-reduced forces, the eccentricities and
 the 0.8 a W0 / (Ω Q') = 124.7 t of Art. 33 a match it.
 
-The example gives neither f'c nor E. The frame uses f'c = 280 kg/cm², E =
-15100 √f'c = 252,670 kg/cm², and the gross sections, so its periods and
-displacements are close to the example's, not equal to them.
-``tests/integration/test_rnc07_ejemplo_iii.py`` compares both.
+The example gives neither f'c nor E. The frame uses f'c = 280 kg/cm² and
+fy = 4200 kg/cm², E = 4700 √f'c (MPa) of the Concrete Section Wizard and the
+gross sections, so its periods and displacements are close to the example's,
+not equal to them. ``tests/integration/test_rnc07_ejemplo_iii.py`` compares
+both.
+
+**Concrete design.** Each member is a section of the Concrete Section Wizard
+with its bars (``REINFORCEMENT``): the analysis runs on its elastic twin, and
+Design → Concrete Frame Check (ACI 318-19) reads the bars of the fibre section.
+The frame carries the dead load (the example's dead weight over the plan, so
+the members weigh nothing of their own) and the live loads of Tabla 1 (200
+kg/m² on the floors, 100 kg/m² on the roof) as two-way floor panels, and the
+project has the RNC-07 combinations of the period cases (``EQ X T ±e``, ``EQ Y
+T ±e``) with the 100 % + 30 % rule. The bars are chosen so every member passes;
+``tests/integration/test_ejemplo_iii_concrete_design.py`` checks it.
 """
 
 from __future__ import annotations
@@ -56,7 +67,6 @@ from pathlib import Path
 from opensees_studio.core import (
     CoordinateGridSystem,
     ElasticBeamColumn,
-    ElasticSection,
     GridLine,
     GridSystem,
     LinearTimeSeries,
@@ -77,7 +87,16 @@ from opensees_studio.core.equivalent_lateral import (
     equivalent_lateral_forces,
     nodal_forces,
 )
+from opensees_studio.core.code_combinations import EARTHQUAKE_DIRECTIONS, generate_for_code
+from opensees_studio.core.combinations import CombinationTerm, LoadCombination
+from opensees_studio.core.loads import FloorLoad
 from opensees_studio.core.mass_source import effective_nodal_masses
+from opensees_studio.core.design.settings import ConcreteDesign, DesignSettings
+from opensees_studio.core.sections.concrete import (
+    ConcreteSectionSpec,
+    bar_size,
+    build_concrete_section,
+)
 from opensees_studio.core.storeys import storeys_from_grid
 from opensees_studio.core.target_spectrum import TargetSpectrum, target_to_case_spectrum
 from opensees_studio.core.warehouse import portable
@@ -94,9 +113,10 @@ AXIS_Y = ("1", "2", "3")
 #: mass of 1000 W kg; it shows tonnes-force, as the code does.
 FLOOR_WEIGHTS = (131.57, 131.57, 131.57, 101.95)
 
-#: f'c = 280 kg/cm²: E = 15100 √f'c = 252,670 kg/cm² (rounded), in Pa; ν = 0.2.
-E = portable(2.5267e9 * 9.80665)
-G_SHEAR = portable(E / 2.4)
+#: Concrete f'c = 280 kg/cm² and bars fy = 4200 kg/cm² (Grade 60), in Pa.
+KGF_CM2 = 98_066.5
+FC = 280.0 * KGF_CM2
+FY = 4200.0 * KGF_CM2
 
 A0 = 0.31
 SOIL = "II"
@@ -105,28 +125,66 @@ Q = 2.0
 PERIOD_X, PERIOD_Y = 0.39, 0.34
 ECCENTRICITY = 0.10  # Art. 32 d, Ec. 15: 0.1 b
 
-COLUMN, BEAM_X, BEAM_Y = 1, 2, 3
+#: The section each member uses: the elastic twin of the Concrete Section
+#: Wizard's fibre section (ids: fibre k, elastic k + 1), so the analysis runs on
+#: the gross section while Design → Concrete Frame Check reads the bars.
+COLUMN, BEAM_X, BEAM_Y = 2, 4, 6
+
+#: (section id, name, role, b, h, bars top / bottom / per side, bar, stirrup and spacing)
+REINFORCEMENT: tuple[tuple[int, str, str, float, float, int, int, int, str, str, float], ...] = (
+    (1, "C-1 55x55", "column", 0.55, 0.55, 5, 5, 3, "φ25", "φ10", 0.10),
+    (3, "T-2 25x60", "beam", 0.25, 0.60, 3, 3, 1, "φ28", "φ10", 0.10),
+    (5, "T-1 30x60", "beam", 0.30, 0.60, 4, 4, 1, "φ28", "φ10", 0.10),
+)
 
 
-def _rectangle(b: float, h: float) -> dict[str, float]:
-    """A, I and the St Venant J of a ``b`` wide, ``h`` deep rectangle.
+def stirrups() -> ConcreteDesign:
+    """The ties of the table for Design → Concrete Frame Check: two legs at their spacing."""
+    _sid, *_rest, tie, spacing = REINFORCEMENT[0]
+    return ConcreteDesign(
+        stirrup_area=portable(2.0 * bar_size(tie, UnitSystem.SI_M_N)[1]),
+        stirrup_spacing=spacing,
+        fyt=FY,
+    )
 
-    A horizontal member's local z is vertical, so it bends in the vertical plane
-    about local y: the depth goes in ``Iy`` (as ``core.building`` does).
+
+def concrete_sections() -> tuple[list[object], list[object]]:
+    """Materials and sections of the three members, by the Concrete Section Wizard.
+
+    Depth along local y (the wizard's convention): the beams are turned 90° about
+    their axis so it is vertical. The elastic twin keeps the gross inertia (I =
+    1.0 Ig), as the code's example analyses the gross frame.
     """
-    long_side, short_side = max(b, h), min(b, h)
-    ratio = short_side / long_side
-    j = long_side * short_side**3 * (1.0 / 3.0 - 0.21 * ratio * (1.0 - ratio**4 / 12.0))
-    return {
-        "A": portable(b * h),
-        "Iy": portable(b * h**3 / 12.0),
-        "Iz": portable(h * b**3 / 12.0),
-        "J": portable(j),
-    }
-
-
-def _section(sid: int, name: str, b: float, h: float) -> ElasticSection:
-    return ElasticSection(id=sid, name=name, E=E, G=G_SHEAR, **_rectangle(b, h))
+    materials: list[object] = []
+    sections: list[object] = []
+    for k, (sid, name, role, b, h, top, bottom, side, bar, tie, spacing) in enumerate(
+        REINFORCEMENT
+    ):
+        spec = ConcreteSectionSpec(
+            shape="rect",
+            h=h,
+            b=b,
+            clear_cover=0.04,
+            bar=bar,
+            tie=tie,
+            tie_spacing=spacing,
+            n_top=top,
+            n_bottom=bottom,
+            n_side=side,
+            fc=FC,
+            fy=FY,
+            fyh=FY,
+            confined=False,
+            role=role,  # type: ignore[arg-type]
+            units=UnitSystem.SI_M_N,
+            name=name,
+        )
+        built = build_concrete_section(
+            spec, material_id=3 * k + 1, section_id=sid, elastic=True, cracked_factor=1.0
+        )
+        materials.extend(built.materials)
+        sections.extend([built.fiber, built.elastic])
+    return materials, sections
 
 
 def build_frame(floor_weights: tuple[float, ...] = FLOOR_WEIGHTS) -> Project:
@@ -171,7 +229,12 @@ def build_frame(floor_weights: tuple[float, ...] = FLOOR_WEIGHTS) -> Project:
 
     def add(ni: int, nj: int, section: int, name: str) -> None:
         nonlocal eid
-        elements.append(ElasticBeamColumn(id=eid, name=name, nodes=(ni, nj), section_id=section))
+        angle = 0.0 if section == COLUMN else 90.0  # beam depth vertical (local y)
+        elements.append(
+            ElasticBeamColumn(
+                id=eid, name=name, nodes=(ni, nj), section_id=section, local_axis_angle=angle
+            )
+        )
         eid += 1
 
     nx, ny = len(X_LINES), len(Y_LINES)
@@ -205,6 +268,7 @@ def build_frame(floor_weights: tuple[float, ...] = FLOOR_WEIGHTS) -> Project:
         ),
     )
     storeys = storeys_from_grid(grid)
+    materials, sections = concrete_sections()
 
     return Project(
         meta=ProjectMeta(
@@ -221,18 +285,101 @@ def build_frame(floor_weights: tuple[float, ...] = FLOOR_WEIGHTS) -> Project:
         coord_systems=[grid],
         storeys=storeys,
         nodes=nodes,
-        sections=[
-            _section(COLUMN, "C-1 55x55", 0.55, 0.55),
-            _section(BEAM_X, "T-2 25x60", 0.25, 0.60),
-            _section(BEAM_Y, "T-1 30x60", 0.30, 0.60),
-        ],
+        materials=materials,  # type: ignore[arg-type]
+        sections=sections,  # type: ignore[arg-type]
         elements=elements,
         diaphragms=[
             RigidDiaphragm(id=s.id, name=f"D{s.id}", retained_node=r, storey_id=s.id)
             for s, r in zip(storeys, retained, strict=True)
         ],
         time_series=[LinearTimeSeries(id=1, name="Ramp")],
+        design=DesignSettings(concrete=stirrups()),
     )
+
+
+#: Dead load on the plan (tf/m²): the example's dead weight of a floor (121.40 t,
+#: Tabla 1D without its live load) and of the roof (96.58 t) over the 12 x 10 m
+#: plan, as two-way floor panels (beams, columns, walls and finishes included).
+DEAD_LOAD = (121.40 / 120.0, 96.58 / 120.0)
+#: Live load (tf/m²): residential 200 kg/m² (Tabla 1); slab roof up to 5 % slope 100.
+LIVE_LOAD = (0.200, 0.100)
+TF = 9806.65  # N per tonne-force
+
+
+def _panels(project: Project, elevation: float) -> list[tuple[int, int, int, int]]:
+    """The four bays of the floor at ``elevation``, corners counter-clockwise."""
+    at = {
+        (round(n.coords[0], 6), round(n.coords[1], 6)): n.id
+        for n in project.nodes
+        if abs(n.coords[2] - elevation) < 1e-6 and not n.name.startswith("CM")
+    }
+    out = []
+    for i in range(len(X_LINES) - 1):
+        for j in range(len(Y_LINES) - 1):
+            x0, x1, y0, y1 = X_LINES[i], X_LINES[i + 1], Y_LINES[j], Y_LINES[j + 1]
+            out.append((at[(x0, y0)], at[(x1, y0)], at[(x1, y1)], at[(x0, y1)]))
+    return out
+
+
+def gravity_loads(
+    project: Project, first_pattern: int, first_case: int
+) -> tuple[list[PlainLoadPattern], list[StaticCase]]:
+    """``DEAD``, ``LIVE`` (floors) and ``ROOF LIVE``, two-way panels on every bay."""
+    floors, roof = Z_LINES[1:-1], Z_LINES[-1]
+
+    def panels(levels: tuple[float, ...], value: float) -> list[FloorLoad]:
+        return [
+            FloorLoad(nodes=corners, value=portable(value * TF))
+            for z in levels
+            for corners in _panels(project, z)
+        ]
+
+    dead = panels(floors, DEAD_LOAD[0]) + panels((roof,), DEAD_LOAD[1])
+    rows = (("DEAD", dead), ("LIVE", panels(floors, LIVE_LOAD[0])))
+    rows += (("ROOF LIVE", panels((roof,), LIVE_LOAD[1])),)
+    patterns = [
+        PlainLoadPattern(id=first_pattern + k, name=name, time_series_id=1, floor_loads=loads)
+        for k, (name, loads) in enumerate(rows)
+    ]
+    cases = [
+        StaticCase(id=first_case + k, name=p.name, pattern_ids=[p.id])
+        for k, p in enumerate(patterns)
+    ]
+    return patterns, cases
+
+
+def code_combinations(
+    code: str,
+    roles: dict[str, list[int]],
+    directions: dict[int, str],
+    case_names: dict[int, str],
+    options: dict[str, object] | None = None,
+) -> list[LoadCombination]:
+    """The combinations of ``code`` with the 100 % + 30 % rule, and an envelope per group."""
+    generated = generate_for_code(
+        code,
+        roles,
+        case_names=case_names,
+        options={EARTHQUAKE_DIRECTIONS: directions, "orthogonal": True, **(options or {})},
+    )
+    combos = [
+        LoadCombination(id=k, name=g.name, terms=list(g.terms))
+        for k, g in enumerate(generated, start=1)
+    ]
+    ids: dict[str, list[int]] = {}
+    for combo, g in zip(combos, generated, strict=True):
+        ids.setdefault(g.group, []).append(combo.id)
+    for group, members in ids.items():
+        if len(members) > 1:
+            combos.append(
+                LoadCombination(
+                    id=len(combos) + 1,
+                    name=f"{group} envelope",
+                    combination_type="Envelope",
+                    terms=[CombinationTerm(source="combination", ref_id=i) for i in members],
+                )
+            )
+    return combos
 
 
 def elf_parameters(period: float | None) -> ElfParameters:
@@ -318,12 +465,26 @@ def build_example() -> Project:
             combination="SRSS",
         )
     )
+    gravity, gravity_cases = gravity_loads(project, len(patterns) + 1, len(cases) + 1)
+    cases.extend(gravity_cases)
+    period_cases = {c.id: c.name for c in cases if " T " in c.name}
+    combinations = code_combinations(
+        "rnc07",
+        {
+            "D": [gravity_cases[0].id],
+            "L": [gravity_cases[1].id, gravity_cases[2].id],
+            "E": list(period_cases),
+        },
+        {cid: name.split()[1] for cid, name in period_cases.items()},
+        {c.id: c.name for c in cases},
+    )
     return project.model_copy(
         update={
-            "load_patterns": patterns,
+            "load_patterns": patterns + gravity,
             "target_spectra": [target],
             "spectra": [spectrum],
             "analyses": cases,
+            "combinations": combinations,
         }
     )
 

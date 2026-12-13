@@ -54,3 +54,13 @@ def test_model_static_forces() -> None:
         assert forces.sum() == pytest.approx(67.82, abs=0.005)
         torque = sum(load.forces[5] for load in loads) / TONF
         assert torque == pytest.approx((-1.0 if axis == 0 else 1.0) * shear * eccentricity)
+
+
+def test_nscm_combinations_fold_ev_into_the_dead_load() -> None:
+    """1.2 CM + Ev + Eh + CV with Ev = 0.2 a0 Fas CM: Managua site C, 0.2 x 0.36667 x 1.3."""
+    project = load_project(EXAMPLE)
+    names = [c.name for c in project.combinations]
+    assert "1.4CM" in names and "1.2CM+1.6CV+0.5CVT" in names
+    factor = 1.2 + 0.2 * 0.36667 * 1.3
+    assert any(n.startswith(f"{factor:.5f}CM+Eh:EQ X +e") for n in names)
+    assert any(n.startswith("0.804666CM+Eh:EQ X +e") for n in names)  # 0.9 CM - Ev + Eh

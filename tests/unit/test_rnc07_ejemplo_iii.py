@@ -120,3 +120,39 @@ def test_model_period_cases_match_page_148_with_their_torque(
     # A force along X at +e (towards +Y) turns the floor clockwise: Mz = -Fx e.
     torque = (-1.0 if "X" in name else 1.0) * shear * eccentricity
     assert mz == pytest.approx(torque, rel=1e-9)
+
+
+def test_gravity_loads_carry_the_dead_and_live_load_of_the_plan() -> None:
+    """DEAD is the example's dead weight on the 12 x 10 m plan; LIVE 200 and ROOF LIVE 100 kg/m²."""
+    project = load_project(EXAMPLE)
+    area = 12.0 * 10.0
+    totals = {
+        p.name: sum(load.value for load in p.floor_loads) * area / 4.0 / TONF
+        for p in project.load_patterns
+        if p.floor_loads
+    }
+    assert totals["DEAD"] == pytest.approx(3 * 121.40 + 96.58)
+    assert totals["LIVE"] == pytest.approx(3 * 0.200 * area)
+    assert totals["ROOF LIVE"] == pytest.approx(0.100 * area)
+
+
+def test_rnc07_combinations_use_the_period_cases_both_ways() -> None:
+    project = load_project(EXAMPLE)
+    names = [c.name for c in project.combinations]
+    assert len(names) == 67 and names[-1] == "RNC-07 ultimate envelope"
+    seismic = [n for n in names if "EQ" in n]
+    assert len(seismic) > 50
+    # Only the period cases (c 0.314) with their torque: the c 0.465 ones stay out.
+    assert all(n.count("EQ") == n.count(" T ") for n in seismic)
+
+
+def test_members_are_wizard_sections_with_the_depth_vertical() -> None:
+    project = load_project(EXAMPLE)
+    names = {s.id: s.name for s in project.sections}
+    by_role = {project.section(e.section_id).name.split()[0]: e for e in project.elements}
+    assert {"C-1", "T-1", "T-2"} <= set(by_role)
+    assert by_role["C-1"].local_axis_angle == 0.0
+    assert by_role["T-1"].local_axis_angle == by_role["T-2"].local_axis_angle == 90.0
+    assert any("(elastic" in n for n in names.values())
+    assert project.design is not None and project.design.concrete is not None
+    assert project.design.concrete.stirrup_spacing == 0.10

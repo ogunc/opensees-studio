@@ -58,6 +58,37 @@ refused instead of silently downgraded).
   Tests check the forces, the scaling and the drifts, and compare it with the
   RNC-07 model.
 
+- **Both Example III buildings are designed in concrete.** Their members are
+  Concrete Section Wizard sections with their bars (C-1 55 × 55 with 16 φ25,
+  T-2 25 × 60 with 8 φ28, T-1 30 × 60 with 10 φ28, φ10 ties at 100 mm, f'c
+  280 and fy 4200 kg/cm²), the frame carries the dead load and the live loads
+  (200 kg/m² floors, 100 kg/m² roof) as two-way floor panels, and each model
+  has its code's combinations (RNC-07 with the period cases and both
+  eccentricities, 100 % + 30 %; NSCM LRFD with Ev = 0.2 a0 Fas CM in the dead
+  load). Design → Concrete Frame Check passes every member under both codes
+  (largest ratio 0.92 with RNC-07, 0.62 with the NSCM).
+
+### Changed
+
+- **The concrete frame check is about fifteen times faster.** The design
+  curve of a section (φPn, φMn) is built once per curve and sign, not once per
+  station and load set.
+
+### Fixed
+
+- **A column with a moment that is only round-off failed the biaxial check.**
+  An eccentricity below the smallest of the interaction curve gave a zero
+  capacity, so a column loaded almost axially had an infinite Bresler ratio;
+  it now takes the capped plateau φPn,max.
+
+### Results changed
+
+- **`rnc07_ejemplo_iii` and `nscm_ejemplo_iii`.** The frames now use the
+  elastic twins of the wizard's reinforced sections (periods 0.3 % longer)
+  and gain the gravity cases; the NSCM modal X case is scaled by 1.227
+  instead of 1.224 so it still reaches 100 % of the static base shear. See
+  `docs/results-changes.md`.
+
 ## [0.0.92] - 2026-12-12
 
 ### Added
