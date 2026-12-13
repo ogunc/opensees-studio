@@ -28,6 +28,15 @@ is reinforced concrete and is checked after **ACI 318-19**.
   of the footing. Sizing then keeps it, so the pedestal and the fill become
   Df − h for whatever thickness it tries (the column going down to the footing
   is the pedestal).
+- **Joined by tie beams**: the footing is tied to the others by tie beams, so
+  they slide together. It is not checked for sliding alone; *Sliding of the
+  tied footings* sums, under each service load, the friction μ N of every tied
+  footing (each with its weight) against the sum of their horizontal forces.
+
+A footing on soil springs (the column base joined to a fixed ground node by a
+zero-length element, as `rnc07_ejemplo_iii_fundacion` does) is the support at
+the ground node: its reaction is the springs' force, and the column bars are
+those of the column on the other node of the zero-length element.
 
 # Checks
 Soil, with every alternative of the **service** load sets: largest pressure
@@ -56,8 +65,11 @@ the concrete design is a special moment frame, in tension with a 90° hook
 (18.13.2.2, ldh of 25.4.3.1 with ψr = 1.6). A thin footing raises the
 thickness when it sizes.
 
-A strength load that lifts the footing reads **Requires verification**: top
-steel is not designed. Combined footings, strip footings, mats and piles are
+A strength load that pulls the column up is checked as **Uplift under strength
+loads**: the pull against 0.9 × the weight of the footing, pedestal and fill,
+which holds it down (above 1 the footing lifts). The column bars are then
+developed in tension with a 90° hook (25.4.3.1). The footing reads **Requires
+verification** all the same: its top steel is not designed. Combined footings, strip footings, mats and piles are
 not covered.
 
 # Combined footings

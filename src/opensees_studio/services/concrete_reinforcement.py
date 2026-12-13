@@ -220,6 +220,12 @@ def design_reinforcement(
     return report
 
 
+def _length(project: Any, element: Any) -> float:
+    coords = {n.id: n.coords for n in project.nodes}
+    i, j = element.nodes[0], element.nodes[1]
+    return math.dist(coords[i], coords[j])
+
+
 def _beam_row(context: _Context, member: _Member) -> RcDesignRow:
     project, mm = context.project, context.mm
     element, geometry, rc = member.element, member.geometry, member.rc
@@ -266,7 +272,9 @@ def _beam_row(context: _Context, member: _Member) -> RcDesignRow:
             legs=max(beam.stirrups_end.legs, beam.stirrups_middle.legs),
             spacing_end=portable(beam.stirrups_end.spacing or 75.0 * mm),
             spacing_middle=portable(beam.stirrups_middle.spacing or 75.0 * mm),
-            end_length=portable(beam.end_length),
+            # The end stirrups were chosen for the end quarter's shear: they run at
+            # least that far (2 h of 18.6.4.1 when longer).
+            end_length=portable(max(beam.end_length, _length(project, element) / 4.0)),
         )
         if special is not None:
             sections = detail_sections(rc, geometry, detail, project.meta.units)

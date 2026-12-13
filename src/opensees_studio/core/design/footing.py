@@ -150,6 +150,10 @@ class Footing:
     column_bar_tension: bool = False
     """Those bars are developed in tension with a 90° hook (ACI 318-19 18.13.2.2,
     special moment frames), else in compression (16.3.5)."""
+    tied: bool = False
+    """Joined to the other footings by tie beams: they slide together, so the
+    footing alone is not checked for sliding (:data:`TIED_SLIDING`, checked over
+    all the tied footings by the caller)."""
 
     def with_thickness(self, thickness: float) -> Footing:
         """This footing ``thickness`` thick, keeping Df when :attr:`depth` is set."""
@@ -509,6 +513,10 @@ def check_footing(
         _service_checks(footing, out, load)
     for load in strength:
         _strength_checks(footing, out, load)
+    if not footing.column_bar_tension and any(
+        base_actions(footing, load, with_weight=False).n <= 0.0 for load in strength
+    ):
+        _column_bar_check(footing, out, pulled=True)  # the column pulls: bars in tension
     if not service:
         out._note("No service load: the soil was not checked.")
     if not strength:
@@ -551,11 +559,12 @@ def section_checks(f: Any, out: FootingResult) -> None:
     )  # fmt: skip
 
 
-def _column_bar_check(f: Footing, out: FootingResult) -> None:
+def _column_bar_check(f: Footing, out: FootingResult, pulled: bool = False) -> None:
     """The column's bars end in the footing: their development fits in its depth.
 
     The hook or the bar end rests on the bottom mat, so the depth available is
-    ``h - cover - the two bar layers``.
+    ``h - cover - the two bar layers``. ``pulled``: a strength load pulls the
+    column up, so its bars are developed in tension with a 90° hook.
     """
     db = f.column_bar
     if db <= 0.0:
@@ -564,6 +573,9 @@ def _column_bar_check(f: Footing, out: FootingResult) -> None:
     if f.column_bar_tension:
         length = hooked_development_length(db, f.fc, f.fy, f.lam)
         reference, kind = "ACI 318-19 18.13.2.2, 25.4.3.1", "ldh (90° hook, tension)"
+    elif pulled:
+        length = hooked_development_length(db, f.fc, f.fy, f.lam)
+        reference, kind = "ACI 318-19 25.4.3.1", "ldh (90° hook, column in tension)"
     else:
         length = compression_development_length(db, f.fc, f.fy, f.lam)
         reference, kind = "ACI 318-19 16.3.5, 25.4.9.2", "ldc (compression)"
@@ -602,6 +614,37 @@ def _service_checks(f: Footing, out: FootingResult, load: FootingLoad) -> None:
     soil_checks(f, out, base_actions(f, load, with_weight=True), load.label)
 
 
+STRENGTH_UPLIFT = "Uplift under strength loads"
+"""A strength load pulls the column up: T against 0.9 × the weight of the footing,
+pedestal and fill (the footing does not lift while it holds)."""
+UPLIFT_NOTE = (
+    "A strength load pulls the column up (net tension): the footing is held down by "
+    "0.9 × its weight and the fill (Uplift under strength loads), but its top "
+    "reinforcement is not designed. Requires verification."
+)
+
+TIED_SLIDING = "Sliding of the tied footings"
+"""The sliding check of footings joined by tie beams: μ Σ N / |Σ H| of all of them."""
+
+
+def sliding_check(
+    friction: float,
+    fs_required: float,
+    n: float,
+    hx: float,
+    hy: float,
+    label: str,
+    name: str = "Sliding",
+) -> FootingCheck:
+    """``μ N / H ≥ FS`` under one service resultant (N, H in N)."""
+    h = math.hypot(hx, hy)
+    fs = friction * n / h if h > 0.0 else math.inf
+    return FootingCheck(
+        name, fs_required / fs if fs > 0 else math.inf, "μ N / H ≥ FS",
+        f"FS = {format_number(fs)} (required {fs_required:g})", label,
+    )  # fmt: skip
+
+
 def soil_checks(f: Any, out: FootingResult, act: BaseActions, label: str) -> None:
     """Uplift, overturning, sliding, bearing and contact under one service resultant.
 
@@ -629,14 +672,8 @@ def soil_checks(f: Any, out: FootingResult, act: BaseActions, label: str) -> Non
                 load.label,
             )
         )
-    h = math.hypot(act.hx, act.hy)
-    fs_slide = f.friction * act.n / h if h > 0.0 else math.inf
-    out._keep(
-        FootingCheck(
-            "Sliding", f.fs_sliding / fs_slide if fs_slide > 0 else math.inf, "μ N / H ≥ FS",
-            f"FS = {format_number(fs_slide)} (required {f.fs_sliding:g})", load.label,
-        )
-    )  # fmt: skip
+    if not getattr(f, "tied", False):
+        out._keep(sliding_check(f.friction, f.fs_sliding, act.n, act.hx, act.hy, label))
     pressure = soil_pressure(f.length_x, f.width_y, act.n, act.ex, act.ey)
     if pressure is None:
         out._keep(
@@ -671,10 +708,16 @@ def soil_checks(f: Any, out: FootingResult, act: BaseActions, label: str) -> Non
 def _strength_checks(f: Footing, out: FootingResult, load: FootingLoad) -> None:
     act = base_actions(f, load, with_weight=False)
     if act.n <= 0.0:
-        out.requires_verification = (
-            "A strength load lifts the footing (net tension): the top reinforcement and "
-            "the footing's own weight against uplift are not checked. Requires verification."
-        )
+        held = DEAD_FACTOR_MIN * f.weight()
+        out._keep(
+            FootingCheck(
+                STRENGTH_UPLIFT, -act.n / held if held > 0.0 else math.inf,
+                f"T ≤ {DEAD_FACTOR_MIN:g} W",
+                f"T = {format_number(-act.n / 1e3)} kN, {DEAD_FACTOR_MIN:g} W = "
+                f"{format_number(held / 1e3)} kN", load.label,
+            )
+        )  # fmt: skip
+        out.requires_verification = UPLIFT_NOTE
         out._note(out.requires_verification)
         return
     pressure = soil_pressure(f.length_x, f.width_y, act.n, act.ex, act.ey)
@@ -894,7 +937,7 @@ def size_footing(
             return bars
         failing = {c.name for c in final.checks if c.ratio > limit}
         if any(
-            name.startswith(("Development", "Bearing", "Sliding", "Overturning"))
+            name.startswith(("Development", "Bearing", "Sliding", "Overturning", "Uplift"))
             for name in failing
         ):
             length += step
@@ -944,8 +987,11 @@ class FootingDesign(BaseModel):
     fs_sliding: PositiveFloat = 1.5
     depth: float = Field(default=0.0, ge=0.0)
     """Df, the support to the underside, kept when the footing is sized (0 = free)."""
+    tied: bool = False
+    """Joined to the other tied footings by tie beams: sliding is checked on all
+    of them together (μ Σ N / |Σ H|), not on this footing alone."""
 
-    serialize_without_defaults = omit_when_default("depth")
+    serialize_without_defaults = omit_when_default("depth", "tied")
 
     def plate_support_area(self) -> float:
         """A2 this footing gives a base plate on it: the pedestal top, else the footing plan.
