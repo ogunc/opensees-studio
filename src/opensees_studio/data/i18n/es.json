@@ -3844,5 +3844,6 @@
  "Load combinations code": "Norma de combinaciones de carga",
  "Design live load": "Carga viva de diseño",
  "Automatic": "Automático",
- "POR DEFINIR": "POR DEFINIR"
+ "POR DEFINIR": "POR DEFINIR",
+ "Depth Df to the underside, kept when sizing (0 = free)": "Profundidad Df hasta el fondo, fija al dimensionar (0 = libre)"
 }

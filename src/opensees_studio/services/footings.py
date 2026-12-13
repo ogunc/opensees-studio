@@ -201,8 +201,17 @@ def default_footing(
     )
 
 
-def footing_in_si(design: FootingDesign, units: UnitSystem) -> Footing:
-    """The core :class:`Footing` (N, mm, MPa) of a saved design."""
+def footing_in_si(
+    design: FootingDesign,
+    units: UnitSystem,
+    column_bar: float = 0.0,
+    column_bar_tension: bool = False,
+) -> Footing:
+    """The core :class:`Footing` (N, mm, MPa) of a saved design.
+
+    ``column_bar`` (project length) is the diameter of the column bars that end
+    in the footing (:func:`column_bars`).
+    """
     s = _scales(units)
     ln, st = s.length, s.stress
     flex_x = flex_y = None
@@ -235,14 +244,23 @@ def footing_in_si(design: FootingDesign, units: UnitSystem) -> Footing:
         friction=design.friction,
         fs_overturning=design.fs_overturning,
         fs_sliding=design.fs_sliding,
+        depth=design.depth * ln if design.depth > 0.0 else None,
+        column_bar=column_bar * ln,
+        column_bar_tension=column_bar_tension,
     )
 
 
 def design_from_si(design: FootingDesign, footing: Footing, units: UnitSystem) -> FootingDesign:
-    """``design`` with the plan, thickness and bars of a sized core footing."""
+    """``design`` with the plan, thickness and bars of a sized core footing (and Df kept)."""
     ln = _scales(units).length
+    kept = (
+        {"pedestal_height": footing.pedestal_height / ln, "soil_cover": footing.soil_cover / ln}
+        if design.depth > 0.0
+        else {}
+    )
     return design.model_copy(
         update={
+            **kept,
             "length_x": footing.length_x / ln,
             "width_y": footing.width_y / ln,
             "thickness": footing.thickness / ln,
@@ -252,6 +270,34 @@ def design_from_si(design: FootingDesign, footing: Footing, units: UnitSystem) -
             "bar_y_spacing": footing.bar_y_spacing / ln,
         }
     )
+
+
+def column_bars(project: Any, settings: DesignSettings, node_id: int) -> tuple[float, bool]:
+    """``(diameter, in tension)`` of the designed column bars that end on ``node_id``.
+
+    The concrete column standing on the support with bars saved by Design →
+    Concrete Reinforcement Design; in tension (with a hook) in a special moment
+    frame (ACI 318-19 18.13.2.2). ``(0, False)`` without one.
+    """
+    concrete = settings.concrete
+    if concrete is None or not concrete.members:
+        return 0.0, False
+    from opensees_studio.core.sections.concrete import bar_size
+
+    nodes = {n.id: n for n in project.nodes}
+    for element in project.elements:
+        ends = tuple(getattr(element, "nodes", ()))
+        if len(ends) != 2 or node_id not in ends:
+            continue
+        detail = concrete.detail_of(element.id)
+        if detail is None or detail.kind != "column":
+            continue
+        other = nodes[ends[1] if ends[0] == node_id else ends[0]]
+        if other.coords[2] <= nodes[node_id].coords[2]:
+            continue
+        diameter = bar_size(detail.bar, project.meta.units)[0]
+        return float(diameter), concrete.frame_system == "special"
+    return 0.0, False
 
 
 # ───────────────────────────── loads ─────────────────────────────
@@ -413,7 +459,8 @@ def check_footings(
         if not service and not strength:
             report.notes.append("No load set with static results: run the cases first.")
             continue
-        result = check_footing(footing_in_si(design, units), service, strength)
+        bar, tension = column_bars(project, settings, support.node_id)
+        result = check_footing(footing_in_si(design, units, bar, tension), service, strength)
         _finish(report, result, settings, units)
     return out
 
@@ -446,7 +493,7 @@ def size_design(
     service, strength, _notes = footing_loads(project, results, settings, design.node_id)
     if not service and not strength:
         return None
-    footing = footing_in_si(design, units)
+    footing = footing_in_si(design, units, *column_bars(project, settings, design.node_id))
     sized = size_footing(footing, service, strength, limit=settings.ratio_limit)
     if sized is None:
         return None

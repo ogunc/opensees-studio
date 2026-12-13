@@ -309,6 +309,15 @@ def _rc_summary(m: re.Match[str]) -> str:
 
 
 _PATTERNS += [
+    (re.compile(r"^Footing (.+)$"), r"Zapata \1"),
+    (
+        re.compile(
+            r"^Soil with the service load sets \((.*)\); concrete with the strength load "
+            r"sets \((.*)\)\.$"
+        ),
+        r"Suelo con las combinaciones de servicio (\1); concreto con las combinaciones "
+        r"últimas (\2).",
+    ),
     (
         re.compile(
             r"^(\d+) RC member\(s\) checked, (\d+) over the limit; largest ratio ([\d.]+) "
@@ -349,11 +358,14 @@ _CLAUSE = re.compile(r"^(AISI S100-16 )?[A-J]\d[\w.\-]*( |$)")
 def _phrase(text: str) -> str:
     from opensees_studio.services.design_i18n import SPANISH_DESIGN, translate_design
     from opensees_studio.services.report_concrete import SPANISH_RC
+    from opensees_studio.services.report_footings import SPANISH_FOOTING
 
     if text in SPANISH:
         return SPANISH[text]
     if text in SPANISH_RC:
         return SPANISH_RC[text]
+    if text in SPANISH_FOOTING:
+        return SPANISH_FOOTING[text]
     if text in SPANISH_DESIGN:
         return SPANISH_DESIGN[text]
     if _CLAUSE.match(text):

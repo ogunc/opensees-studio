@@ -6438,6 +6438,1361 @@
     },
     {
       "id": 75,
+      "name": "ASD: CM+CV",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 10,
+          "factor": 1.0
+        },
+        {
+          "ref_id": 11,
+          "factor": 1.0
+        },
+        {
+          "ref_id": 12,
+          "factor": 1.0
+        }
+      ]
+    },
+    {
+      "id": 76,
+      "name": "ASD: CM+Pz:WIND +X",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 10,
+          "factor": 1.0
+        },
+        {
+          "ref_id": 13,
+          "factor": 1.0
+        }
+      ]
+    },
+    {
+      "id": 77,
+      "name": "ASD: CM+Pz:WIND -X",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 10,
+          "factor": 1.0
+        },
+        {
+          "ref_id": 14,
+          "factor": 1.0
+        }
+      ]
+    },
+    {
+      "id": 78,
+      "name": "ASD: CM+Pz:WIND +Y",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 10,
+          "factor": 1.0
+        },
+        {
+          "ref_id": 15,
+          "factor": 1.0
+        }
+      ]
+    },
+    {
+      "id": 79,
+      "name": "ASD: CM+Pz:WIND -Y",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 10,
+          "factor": 1.0
+        },
+        {
+          "ref_id": 16,
+          "factor": 1.0
+        }
+      ]
+    },
+    {
+      "id": 80,
+      "name": "ASD: CM+0.7Fs:EQ X T +e+0.21Fs:EQ Y T +e",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 10,
+          "factor": 1.0
+        },
+        {
+          "ref_id": 3,
+          "factor": 0.7
+        },
+        {
+          "ref_id": 5,
+          "factor": 0.21
+        }
+      ]
+    },
+    {
+      "id": 81,
+      "name": "ASD: CM+0.7Fs:EQ X T +e-0.21Fs:EQ Y T +e",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 10,
+          "factor": 1.0
+        },
+        {
+          "ref_id": 3,
+          "factor": 0.7
+        },
+        {
+          "ref_id": 5,
+          "factor": -0.21
+        }
+      ]
+    },
+    {
+      "id": 82,
+      "name": "ASD: CM-0.7Fs:EQ X T +e+0.21Fs:EQ Y T +e",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 10,
+          "factor": 1.0
+        },
+        {
+          "ref_id": 3,
+          "factor": -0.7
+        },
+        {
+          "ref_id": 5,
+          "factor": 0.21
+        }
+      ]
+    },
+    {
+      "id": 83,
+      "name": "ASD: CM-0.7Fs:EQ X T +e-0.21Fs:EQ Y T +e",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 10,
+          "factor": 1.0
+        },
+        {
+          "ref_id": 3,
+          "factor": -0.7
+        },
+        {
+          "ref_id": 5,
+          "factor": -0.21
+        }
+      ]
+    },
+    {
+      "id": 84,
+      "name": "ASD: CM+0.7Fs:EQ X T +e+0.21Fs:EQ Y T -e",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 10,
+          "factor": 1.0
+        },
+        {
+          "ref_id": 3,
+          "factor": 0.7
+        },
+        {
+          "ref_id": 6,
+          "factor": 0.21
+        }
+      ]
+    },
+    {
+      "id": 85,
+      "name": "ASD: CM+0.7Fs:EQ X T +e-0.21Fs:EQ Y T -e",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 10,
+          "factor": 1.0
+        },
+        {
+          "ref_id": 3,
+          "factor": 0.7
+        },
+        {
+          "ref_id": 6,
+          "factor": -0.21
+        }
+      ]
+    },
+    {
+      "id": 86,
+      "name": "ASD: CM-0.7Fs:EQ X T +e+0.21Fs:EQ Y T -e",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 10,
+          "factor": 1.0
+        },
+        {
+          "ref_id": 3,
+          "factor": -0.7
+        },
+        {
+          "ref_id": 6,
+          "factor": 0.21
+        }
+      ]
+    },
+    {
+      "id": 87,
+      "name": "ASD: CM-0.7Fs:EQ X T +e-0.21Fs:EQ Y T -e",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 10,
+          "factor": 1.0
+        },
+        {
+          "ref_id": 3,
+          "factor": -0.7
+        },
+        {
+          "ref_id": 6,
+          "factor": -0.21
+        }
+      ]
+    },
+    {
+      "id": 88,
+      "name": "ASD: CM+0.7Fs:EQ X T -e+0.21Fs:EQ Y T +e",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 10,
+          "factor": 1.0
+        },
+        {
+          "ref_id": 4,
+          "factor": 0.7
+        },
+        {
+          "ref_id": 5,
+          "factor": 0.21
+        }
+      ]
+    },
+    {
+      "id": 89,
+      "name": "ASD: CM+0.7Fs:EQ X T -e-0.21Fs:EQ Y T +e",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 10,
+          "factor": 1.0
+        },
+        {
+          "ref_id": 4,
+          "factor": 0.7
+        },
+        {
+          "ref_id": 5,
+          "factor": -0.21
+        }
+      ]
+    },
+    {
+      "id": 90,
+      "name": "ASD: CM-0.7Fs:EQ X T -e+0.21Fs:EQ Y T +e",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 10,
+          "factor": 1.0
+        },
+        {
+          "ref_id": 4,
+          "factor": -0.7
+        },
+        {
+          "ref_id": 5,
+          "factor": 0.21
+        }
+      ]
+    },
+    {
+      "id": 91,
+      "name": "ASD: CM-0.7Fs:EQ X T -e-0.21Fs:EQ Y T +e",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 10,
+          "factor": 1.0
+        },
+        {
+          "ref_id": 4,
+          "factor": -0.7
+        },
+        {
+          "ref_id": 5,
+          "factor": -0.21
+        }
+      ]
+    },
+    {
+      "id": 92,
+      "name": "ASD: CM+0.7Fs:EQ X T -e+0.21Fs:EQ Y T -e",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 10,
+          "factor": 1.0
+        },
+        {
+          "ref_id": 4,
+          "factor": 0.7
+        },
+        {
+          "ref_id": 6,
+          "factor": 0.21
+        }
+      ]
+    },
+    {
+      "id": 93,
+      "name": "ASD: CM+0.7Fs:EQ X T -e-0.21Fs:EQ Y T -e",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 10,
+          "factor": 1.0
+        },
+        {
+          "ref_id": 4,
+          "factor": 0.7
+        },
+        {
+          "ref_id": 6,
+          "factor": -0.21
+        }
+      ]
+    },
+    {
+      "id": 94,
+      "name": "ASD: CM-0.7Fs:EQ X T -e+0.21Fs:EQ Y T -e",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 10,
+          "factor": 1.0
+        },
+        {
+          "ref_id": 4,
+          "factor": -0.7
+        },
+        {
+          "ref_id": 6,
+          "factor": 0.21
+        }
+      ]
+    },
+    {
+      "id": 95,
+      "name": "ASD: CM-0.7Fs:EQ X T -e-0.21Fs:EQ Y T -e",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 10,
+          "factor": 1.0
+        },
+        {
+          "ref_id": 4,
+          "factor": -0.7
+        },
+        {
+          "ref_id": 6,
+          "factor": -0.21
+        }
+      ]
+    },
+    {
+      "id": 96,
+      "name": "ASD: CM+0.7Fs:EQ Y T +e+0.21Fs:EQ X T +e",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 10,
+          "factor": 1.0
+        },
+        {
+          "ref_id": 5,
+          "factor": 0.7
+        },
+        {
+          "ref_id": 3,
+          "factor": 0.21
+        }
+      ]
+    },
+    {
+      "id": 97,
+      "name": "ASD: CM+0.7Fs:EQ Y T +e-0.21Fs:EQ X T +e",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 10,
+          "factor": 1.0
+        },
+        {
+          "ref_id": 5,
+          "factor": 0.7
+        },
+        {
+          "ref_id": 3,
+          "factor": -0.21
+        }
+      ]
+    },
+    {
+      "id": 98,
+      "name": "ASD: CM-0.7Fs:EQ Y T +e+0.21Fs:EQ X T +e",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 10,
+          "factor": 1.0
+        },
+        {
+          "ref_id": 5,
+          "factor": -0.7
+        },
+        {
+          "ref_id": 3,
+          "factor": 0.21
+        }
+      ]
+    },
+    {
+      "id": 99,
+      "name": "ASD: CM-0.7Fs:EQ Y T +e-0.21Fs:EQ X T +e",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 10,
+          "factor": 1.0
+        },
+        {
+          "ref_id": 5,
+          "factor": -0.7
+        },
+        {
+          "ref_id": 3,
+          "factor": -0.21
+        }
+      ]
+    },
+    {
+      "id": 100,
+      "name": "ASD: CM+0.7Fs:EQ Y T +e+0.21Fs:EQ X T -e",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 10,
+          "factor": 1.0
+        },
+        {
+          "ref_id": 5,
+          "factor": 0.7
+        },
+        {
+          "ref_id": 4,
+          "factor": 0.21
+        }
+      ]
+    },
+    {
+      "id": 101,
+      "name": "ASD: CM+0.7Fs:EQ Y T +e-0.21Fs:EQ X T -e",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 10,
+          "factor": 1.0
+        },
+        {
+          "ref_id": 5,
+          "factor": 0.7
+        },
+        {
+          "ref_id": 4,
+          "factor": -0.21
+        }
+      ]
+    },
+    {
+      "id": 102,
+      "name": "ASD: CM-0.7Fs:EQ Y T +e+0.21Fs:EQ X T -e",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 10,
+          "factor": 1.0
+        },
+        {
+          "ref_id": 5,
+          "factor": -0.7
+        },
+        {
+          "ref_id": 4,
+          "factor": 0.21
+        }
+      ]
+    },
+    {
+      "id": 103,
+      "name": "ASD: CM-0.7Fs:EQ Y T +e-0.21Fs:EQ X T -e",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 10,
+          "factor": 1.0
+        },
+        {
+          "ref_id": 5,
+          "factor": -0.7
+        },
+        {
+          "ref_id": 4,
+          "factor": -0.21
+        }
+      ]
+    },
+    {
+      "id": 104,
+      "name": "ASD: CM+0.7Fs:EQ Y T -e+0.21Fs:EQ X T +e",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 10,
+          "factor": 1.0
+        },
+        {
+          "ref_id": 6,
+          "factor": 0.7
+        },
+        {
+          "ref_id": 3,
+          "factor": 0.21
+        }
+      ]
+    },
+    {
+      "id": 105,
+      "name": "ASD: CM+0.7Fs:EQ Y T -e-0.21Fs:EQ X T +e",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 10,
+          "factor": 1.0
+        },
+        {
+          "ref_id": 6,
+          "factor": 0.7
+        },
+        {
+          "ref_id": 3,
+          "factor": -0.21
+        }
+      ]
+    },
+    {
+      "id": 106,
+      "name": "ASD: CM-0.7Fs:EQ Y T -e+0.21Fs:EQ X T +e",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 10,
+          "factor": 1.0
+        },
+        {
+          "ref_id": 6,
+          "factor": -0.7
+        },
+        {
+          "ref_id": 3,
+          "factor": 0.21
+        }
+      ]
+    },
+    {
+      "id": 107,
+      "name": "ASD: CM-0.7Fs:EQ Y T -e-0.21Fs:EQ X T +e",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 10,
+          "factor": 1.0
+        },
+        {
+          "ref_id": 6,
+          "factor": -0.7
+        },
+        {
+          "ref_id": 3,
+          "factor": -0.21
+        }
+      ]
+    },
+    {
+      "id": 108,
+      "name": "ASD: CM+0.7Fs:EQ Y T -e+0.21Fs:EQ X T -e",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 10,
+          "factor": 1.0
+        },
+        {
+          "ref_id": 6,
+          "factor": 0.7
+        },
+        {
+          "ref_id": 4,
+          "factor": 0.21
+        }
+      ]
+    },
+    {
+      "id": 109,
+      "name": "ASD: CM+0.7Fs:EQ Y T -e-0.21Fs:EQ X T -e",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 10,
+          "factor": 1.0
+        },
+        {
+          "ref_id": 6,
+          "factor": 0.7
+        },
+        {
+          "ref_id": 4,
+          "factor": -0.21
+        }
+      ]
+    },
+    {
+      "id": 110,
+      "name": "ASD: CM-0.7Fs:EQ Y T -e+0.21Fs:EQ X T -e",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 10,
+          "factor": 1.0
+        },
+        {
+          "ref_id": 6,
+          "factor": -0.7
+        },
+        {
+          "ref_id": 4,
+          "factor": 0.21
+        }
+      ]
+    },
+    {
+      "id": 111,
+      "name": "ASD: CM-0.7Fs:EQ Y T -e-0.21Fs:EQ X T -e",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 10,
+          "factor": 1.0
+        },
+        {
+          "ref_id": 6,
+          "factor": -0.7
+        },
+        {
+          "ref_id": 4,
+          "factor": -0.21
+        }
+      ]
+    },
+    {
+      "id": 112,
+      "name": "ASD: 0.6CM+Pz:WIND +X",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 10,
+          "factor": 0.6
+        },
+        {
+          "ref_id": 13,
+          "factor": 1.0
+        }
+      ]
+    },
+    {
+      "id": 113,
+      "name": "ASD: 0.6CM+Pz:WIND -X",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 10,
+          "factor": 0.6
+        },
+        {
+          "ref_id": 14,
+          "factor": 1.0
+        }
+      ]
+    },
+    {
+      "id": 114,
+      "name": "ASD: 0.6CM+Pz:WIND +Y",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 10,
+          "factor": 0.6
+        },
+        {
+          "ref_id": 15,
+          "factor": 1.0
+        }
+      ]
+    },
+    {
+      "id": 115,
+      "name": "ASD: 0.6CM+Pz:WIND -Y",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 10,
+          "factor": 0.6
+        },
+        {
+          "ref_id": 16,
+          "factor": 1.0
+        }
+      ]
+    },
+    {
+      "id": 116,
+      "name": "ASD: 0.6CM+0.7Fs:EQ X T +e+0.21Fs:EQ Y T +e",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 10,
+          "factor": 0.6
+        },
+        {
+          "ref_id": 3,
+          "factor": 0.7
+        },
+        {
+          "ref_id": 5,
+          "factor": 0.21
+        }
+      ]
+    },
+    {
+      "id": 117,
+      "name": "ASD: 0.6CM+0.7Fs:EQ X T +e-0.21Fs:EQ Y T +e",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 10,
+          "factor": 0.6
+        },
+        {
+          "ref_id": 3,
+          "factor": 0.7
+        },
+        {
+          "ref_id": 5,
+          "factor": -0.21
+        }
+      ]
+    },
+    {
+      "id": 118,
+      "name": "ASD: 0.6CM-0.7Fs:EQ X T +e+0.21Fs:EQ Y T +e",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 10,
+          "factor": 0.6
+        },
+        {
+          "ref_id": 3,
+          "factor": -0.7
+        },
+        {
+          "ref_id": 5,
+          "factor": 0.21
+        }
+      ]
+    },
+    {
+      "id": 119,
+      "name": "ASD: 0.6CM-0.7Fs:EQ X T +e-0.21Fs:EQ Y T +e",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 10,
+          "factor": 0.6
+        },
+        {
+          "ref_id": 3,
+          "factor": -0.7
+        },
+        {
+          "ref_id": 5,
+          "factor": -0.21
+        }
+      ]
+    },
+    {
+      "id": 120,
+      "name": "ASD: 0.6CM+0.7Fs:EQ X T +e+0.21Fs:EQ Y T -e",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 10,
+          "factor": 0.6
+        },
+        {
+          "ref_id": 3,
+          "factor": 0.7
+        },
+        {
+          "ref_id": 6,
+          "factor": 0.21
+        }
+      ]
+    },
+    {
+      "id": 121,
+      "name": "ASD: 0.6CM+0.7Fs:EQ X T +e-0.21Fs:EQ Y T -e",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 10,
+          "factor": 0.6
+        },
+        {
+          "ref_id": 3,
+          "factor": 0.7
+        },
+        {
+          "ref_id": 6,
+          "factor": -0.21
+        }
+      ]
+    },
+    {
+      "id": 122,
+      "name": "ASD: 0.6CM-0.7Fs:EQ X T +e+0.21Fs:EQ Y T -e",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 10,
+          "factor": 0.6
+        },
+        {
+          "ref_id": 3,
+          "factor": -0.7
+        },
+        {
+          "ref_id": 6,
+          "factor": 0.21
+        }
+      ]
+    },
+    {
+      "id": 123,
+      "name": "ASD: 0.6CM-0.7Fs:EQ X T +e-0.21Fs:EQ Y T -e",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 10,
+          "factor": 0.6
+        },
+        {
+          "ref_id": 3,
+          "factor": -0.7
+        },
+        {
+          "ref_id": 6,
+          "factor": -0.21
+        }
+      ]
+    },
+    {
+      "id": 124,
+      "name": "ASD: 0.6CM+0.7Fs:EQ X T -e+0.21Fs:EQ Y T +e",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 10,
+          "factor": 0.6
+        },
+        {
+          "ref_id": 4,
+          "factor": 0.7
+        },
+        {
+          "ref_id": 5,
+          "factor": 0.21
+        }
+      ]
+    },
+    {
+      "id": 125,
+      "name": "ASD: 0.6CM+0.7Fs:EQ X T -e-0.21Fs:EQ Y T +e",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 10,
+          "factor": 0.6
+        },
+        {
+          "ref_id": 4,
+          "factor": 0.7
+        },
+        {
+          "ref_id": 5,
+          "factor": -0.21
+        }
+      ]
+    },
+    {
+      "id": 126,
+      "name": "ASD: 0.6CM-0.7Fs:EQ X T -e+0.21Fs:EQ Y T +e",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 10,
+          "factor": 0.6
+        },
+        {
+          "ref_id": 4,
+          "factor": -0.7
+        },
+        {
+          "ref_id": 5,
+          "factor": 0.21
+        }
+      ]
+    },
+    {
+      "id": 127,
+      "name": "ASD: 0.6CM-0.7Fs:EQ X T -e-0.21Fs:EQ Y T +e",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 10,
+          "factor": 0.6
+        },
+        {
+          "ref_id": 4,
+          "factor": -0.7
+        },
+        {
+          "ref_id": 5,
+          "factor": -0.21
+        }
+      ]
+    },
+    {
+      "id": 128,
+      "name": "ASD: 0.6CM+0.7Fs:EQ X T -e+0.21Fs:EQ Y T -e",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 10,
+          "factor": 0.6
+        },
+        {
+          "ref_id": 4,
+          "factor": 0.7
+        },
+        {
+          "ref_id": 6,
+          "factor": 0.21
+        }
+      ]
+    },
+    {
+      "id": 129,
+      "name": "ASD: 0.6CM+0.7Fs:EQ X T -e-0.21Fs:EQ Y T -e",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 10,
+          "factor": 0.6
+        },
+        {
+          "ref_id": 4,
+          "factor": 0.7
+        },
+        {
+          "ref_id": 6,
+          "factor": -0.21
+        }
+      ]
+    },
+    {
+      "id": 130,
+      "name": "ASD: 0.6CM-0.7Fs:EQ X T -e+0.21Fs:EQ Y T -e",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 10,
+          "factor": 0.6
+        },
+        {
+          "ref_id": 4,
+          "factor": -0.7
+        },
+        {
+          "ref_id": 6,
+          "factor": 0.21
+        }
+      ]
+    },
+    {
+      "id": 131,
+      "name": "ASD: 0.6CM-0.7Fs:EQ X T -e-0.21Fs:EQ Y T -e",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 10,
+          "factor": 0.6
+        },
+        {
+          "ref_id": 4,
+          "factor": -0.7
+        },
+        {
+          "ref_id": 6,
+          "factor": -0.21
+        }
+      ]
+    },
+    {
+      "id": 132,
+      "name": "ASD: 0.6CM+0.7Fs:EQ Y T +e+0.21Fs:EQ X T +e",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 10,
+          "factor": 0.6
+        },
+        {
+          "ref_id": 5,
+          "factor": 0.7
+        },
+        {
+          "ref_id": 3,
+          "factor": 0.21
+        }
+      ]
+    },
+    {
+      "id": 133,
+      "name": "ASD: 0.6CM+0.7Fs:EQ Y T +e-0.21Fs:EQ X T +e",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 10,
+          "factor": 0.6
+        },
+        {
+          "ref_id": 5,
+          "factor": 0.7
+        },
+        {
+          "ref_id": 3,
+          "factor": -0.21
+        }
+      ]
+    },
+    {
+      "id": 134,
+      "name": "ASD: 0.6CM-0.7Fs:EQ Y T +e+0.21Fs:EQ X T +e",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 10,
+          "factor": 0.6
+        },
+        {
+          "ref_id": 5,
+          "factor": -0.7
+        },
+        {
+          "ref_id": 3,
+          "factor": 0.21
+        }
+      ]
+    },
+    {
+      "id": 135,
+      "name": "ASD: 0.6CM-0.7Fs:EQ Y T +e-0.21Fs:EQ X T +e",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 10,
+          "factor": 0.6
+        },
+        {
+          "ref_id": 5,
+          "factor": -0.7
+        },
+        {
+          "ref_id": 3,
+          "factor": -0.21
+        }
+      ]
+    },
+    {
+      "id": 136,
+      "name": "ASD: 0.6CM+0.7Fs:EQ Y T +e+0.21Fs:EQ X T -e",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 10,
+          "factor": 0.6
+        },
+        {
+          "ref_id": 5,
+          "factor": 0.7
+        },
+        {
+          "ref_id": 4,
+          "factor": 0.21
+        }
+      ]
+    },
+    {
+      "id": 137,
+      "name": "ASD: 0.6CM+0.7Fs:EQ Y T +e-0.21Fs:EQ X T -e",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 10,
+          "factor": 0.6
+        },
+        {
+          "ref_id": 5,
+          "factor": 0.7
+        },
+        {
+          "ref_id": 4,
+          "factor": -0.21
+        }
+      ]
+    },
+    {
+      "id": 138,
+      "name": "ASD: 0.6CM-0.7Fs:EQ Y T +e+0.21Fs:EQ X T -e",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 10,
+          "factor": 0.6
+        },
+        {
+          "ref_id": 5,
+          "factor": -0.7
+        },
+        {
+          "ref_id": 4,
+          "factor": 0.21
+        }
+      ]
+    },
+    {
+      "id": 139,
+      "name": "ASD: 0.6CM-0.7Fs:EQ Y T +e-0.21Fs:EQ X T -e",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 10,
+          "factor": 0.6
+        },
+        {
+          "ref_id": 5,
+          "factor": -0.7
+        },
+        {
+          "ref_id": 4,
+          "factor": -0.21
+        }
+      ]
+    },
+    {
+      "id": 140,
+      "name": "ASD: 0.6CM+0.7Fs:EQ Y T -e+0.21Fs:EQ X T +e",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 10,
+          "factor": 0.6
+        },
+        {
+          "ref_id": 6,
+          "factor": 0.7
+        },
+        {
+          "ref_id": 3,
+          "factor": 0.21
+        }
+      ]
+    },
+    {
+      "id": 141,
+      "name": "ASD: 0.6CM+0.7Fs:EQ Y T -e-0.21Fs:EQ X T +e",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 10,
+          "factor": 0.6
+        },
+        {
+          "ref_id": 6,
+          "factor": 0.7
+        },
+        {
+          "ref_id": 3,
+          "factor": -0.21
+        }
+      ]
+    },
+    {
+      "id": 142,
+      "name": "ASD: 0.6CM-0.7Fs:EQ Y T -e+0.21Fs:EQ X T +e",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 10,
+          "factor": 0.6
+        },
+        {
+          "ref_id": 6,
+          "factor": -0.7
+        },
+        {
+          "ref_id": 3,
+          "factor": 0.21
+        }
+      ]
+    },
+    {
+      "id": 143,
+      "name": "ASD: 0.6CM-0.7Fs:EQ Y T -e-0.21Fs:EQ X T +e",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 10,
+          "factor": 0.6
+        },
+        {
+          "ref_id": 6,
+          "factor": -0.7
+        },
+        {
+          "ref_id": 3,
+          "factor": -0.21
+        }
+      ]
+    },
+    {
+      "id": 144,
+      "name": "ASD: 0.6CM+0.7Fs:EQ Y T -e+0.21Fs:EQ X T -e",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 10,
+          "factor": 0.6
+        },
+        {
+          "ref_id": 6,
+          "factor": 0.7
+        },
+        {
+          "ref_id": 4,
+          "factor": 0.21
+        }
+      ]
+    },
+    {
+      "id": 145,
+      "name": "ASD: 0.6CM+0.7Fs:EQ Y T -e-0.21Fs:EQ X T -e",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 10,
+          "factor": 0.6
+        },
+        {
+          "ref_id": 6,
+          "factor": 0.7
+        },
+        {
+          "ref_id": 4,
+          "factor": -0.21
+        }
+      ]
+    },
+    {
+      "id": 146,
+      "name": "ASD: 0.6CM-0.7Fs:EQ Y T -e+0.21Fs:EQ X T -e",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 10,
+          "factor": 0.6
+        },
+        {
+          "ref_id": 6,
+          "factor": -0.7
+        },
+        {
+          "ref_id": 4,
+          "factor": 0.21
+        }
+      ]
+    },
+    {
+      "id": 147,
+      "name": "ASD: 0.6CM-0.7Fs:EQ Y T -e-0.21Fs:EQ X T -e",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 10,
+          "factor": 0.6
+        },
+        {
+          "ref_id": 6,
+          "factor": -0.7
+        },
+        {
+          "ref_id": 4,
+          "factor": -0.21
+        }
+      ]
+    },
+    {
+      "id": 148,
       "name": "RNC-07 ultimate envelope",
       "combination_type": "Envelope",
       "terms": [
@@ -6812,6 +8167,378 @@
           "factor": 1.0
         }
       ]
+    },
+    {
+      "id": 149,
+      "name": "RNC-07 elastic envelope",
+      "combination_type": "Envelope",
+      "terms": [
+        {
+          "source": "combination",
+          "ref_id": 75,
+          "factor": 1.0
+        },
+        {
+          "source": "combination",
+          "ref_id": 76,
+          "factor": 1.0
+        },
+        {
+          "source": "combination",
+          "ref_id": 77,
+          "factor": 1.0
+        },
+        {
+          "source": "combination",
+          "ref_id": 78,
+          "factor": 1.0
+        },
+        {
+          "source": "combination",
+          "ref_id": 79,
+          "factor": 1.0
+        },
+        {
+          "source": "combination",
+          "ref_id": 80,
+          "factor": 1.0
+        },
+        {
+          "source": "combination",
+          "ref_id": 81,
+          "factor": 1.0
+        },
+        {
+          "source": "combination",
+          "ref_id": 82,
+          "factor": 1.0
+        },
+        {
+          "source": "combination",
+          "ref_id": 83,
+          "factor": 1.0
+        },
+        {
+          "source": "combination",
+          "ref_id": 84,
+          "factor": 1.0
+        },
+        {
+          "source": "combination",
+          "ref_id": 85,
+          "factor": 1.0
+        },
+        {
+          "source": "combination",
+          "ref_id": 86,
+          "factor": 1.0
+        },
+        {
+          "source": "combination",
+          "ref_id": 87,
+          "factor": 1.0
+        },
+        {
+          "source": "combination",
+          "ref_id": 88,
+          "factor": 1.0
+        },
+        {
+          "source": "combination",
+          "ref_id": 89,
+          "factor": 1.0
+        },
+        {
+          "source": "combination",
+          "ref_id": 90,
+          "factor": 1.0
+        },
+        {
+          "source": "combination",
+          "ref_id": 91,
+          "factor": 1.0
+        },
+        {
+          "source": "combination",
+          "ref_id": 92,
+          "factor": 1.0
+        },
+        {
+          "source": "combination",
+          "ref_id": 93,
+          "factor": 1.0
+        },
+        {
+          "source": "combination",
+          "ref_id": 94,
+          "factor": 1.0
+        },
+        {
+          "source": "combination",
+          "ref_id": 95,
+          "factor": 1.0
+        },
+        {
+          "source": "combination",
+          "ref_id": 96,
+          "factor": 1.0
+        },
+        {
+          "source": "combination",
+          "ref_id": 97,
+          "factor": 1.0
+        },
+        {
+          "source": "combination",
+          "ref_id": 98,
+          "factor": 1.0
+        },
+        {
+          "source": "combination",
+          "ref_id": 99,
+          "factor": 1.0
+        },
+        {
+          "source": "combination",
+          "ref_id": 100,
+          "factor": 1.0
+        },
+        {
+          "source": "combination",
+          "ref_id": 101,
+          "factor": 1.0
+        },
+        {
+          "source": "combination",
+          "ref_id": 102,
+          "factor": 1.0
+        },
+        {
+          "source": "combination",
+          "ref_id": 103,
+          "factor": 1.0
+        },
+        {
+          "source": "combination",
+          "ref_id": 104,
+          "factor": 1.0
+        },
+        {
+          "source": "combination",
+          "ref_id": 105,
+          "factor": 1.0
+        },
+        {
+          "source": "combination",
+          "ref_id": 106,
+          "factor": 1.0
+        },
+        {
+          "source": "combination",
+          "ref_id": 107,
+          "factor": 1.0
+        },
+        {
+          "source": "combination",
+          "ref_id": 108,
+          "factor": 1.0
+        },
+        {
+          "source": "combination",
+          "ref_id": 109,
+          "factor": 1.0
+        },
+        {
+          "source": "combination",
+          "ref_id": 110,
+          "factor": 1.0
+        },
+        {
+          "source": "combination",
+          "ref_id": 111,
+          "factor": 1.0
+        },
+        {
+          "source": "combination",
+          "ref_id": 112,
+          "factor": 1.0
+        },
+        {
+          "source": "combination",
+          "ref_id": 113,
+          "factor": 1.0
+        },
+        {
+          "source": "combination",
+          "ref_id": 114,
+          "factor": 1.0
+        },
+        {
+          "source": "combination",
+          "ref_id": 115,
+          "factor": 1.0
+        },
+        {
+          "source": "combination",
+          "ref_id": 116,
+          "factor": 1.0
+        },
+        {
+          "source": "combination",
+          "ref_id": 117,
+          "factor": 1.0
+        },
+        {
+          "source": "combination",
+          "ref_id": 118,
+          "factor": 1.0
+        },
+        {
+          "source": "combination",
+          "ref_id": 119,
+          "factor": 1.0
+        },
+        {
+          "source": "combination",
+          "ref_id": 120,
+          "factor": 1.0
+        },
+        {
+          "source": "combination",
+          "ref_id": 121,
+          "factor": 1.0
+        },
+        {
+          "source": "combination",
+          "ref_id": 122,
+          "factor": 1.0
+        },
+        {
+          "source": "combination",
+          "ref_id": 123,
+          "factor": 1.0
+        },
+        {
+          "source": "combination",
+          "ref_id": 124,
+          "factor": 1.0
+        },
+        {
+          "source": "combination",
+          "ref_id": 125,
+          "factor": 1.0
+        },
+        {
+          "source": "combination",
+          "ref_id": 126,
+          "factor": 1.0
+        },
+        {
+          "source": "combination",
+          "ref_id": 127,
+          "factor": 1.0
+        },
+        {
+          "source": "combination",
+          "ref_id": 128,
+          "factor": 1.0
+        },
+        {
+          "source": "combination",
+          "ref_id": 129,
+          "factor": 1.0
+        },
+        {
+          "source": "combination",
+          "ref_id": 130,
+          "factor": 1.0
+        },
+        {
+          "source": "combination",
+          "ref_id": 131,
+          "factor": 1.0
+        },
+        {
+          "source": "combination",
+          "ref_id": 132,
+          "factor": 1.0
+        },
+        {
+          "source": "combination",
+          "ref_id": 133,
+          "factor": 1.0
+        },
+        {
+          "source": "combination",
+          "ref_id": 134,
+          "factor": 1.0
+        },
+        {
+          "source": "combination",
+          "ref_id": 135,
+          "factor": 1.0
+        },
+        {
+          "source": "combination",
+          "ref_id": 136,
+          "factor": 1.0
+        },
+        {
+          "source": "combination",
+          "ref_id": 137,
+          "factor": 1.0
+        },
+        {
+          "source": "combination",
+          "ref_id": 138,
+          "factor": 1.0
+        },
+        {
+          "source": "combination",
+          "ref_id": 139,
+          "factor": 1.0
+        },
+        {
+          "source": "combination",
+          "ref_id": 140,
+          "factor": 1.0
+        },
+        {
+          "source": "combination",
+          "ref_id": 141,
+          "factor": 1.0
+        },
+        {
+          "source": "combination",
+          "ref_id": 142,
+          "factor": 1.0
+        },
+        {
+          "source": "combination",
+          "ref_id": 143,
+          "factor": 1.0
+        },
+        {
+          "source": "combination",
+          "ref_id": 144,
+          "factor": 1.0
+        },
+        {
+          "source": "combination",
+          "ref_id": 145,
+          "factor": 1.0
+        },
+        {
+          "source": "combination",
+          "ref_id": 146,
+          "factor": 1.0
+        },
+        {
+          "source": "combination",
+          "ref_id": 147,
+          "factor": 1.0
+        }
+      ]
     }
   ],
   "design": {
@@ -6822,6 +8549,861 @@
       "fyt": 411879300.0,
       "lam": 1.0,
       "transverse": "tied"
-    }
+    },
+    "footings": [
+      {
+        "node_id": 1,
+        "length_x": 1.5,
+        "width_y": 1.5,
+        "thickness": 0.5,
+        "offset_x": 0.0,
+        "offset_y": 0.0,
+        "column_x": 0.55,
+        "column_y": 0.55,
+        "steel_x": null,
+        "steel_y": null,
+        "pedestal_height": 1.0,
+        "soil_cover": 1.0,
+        "fc": 27458620.0,
+        "fy": 411879300.0,
+        "lam": 1.0,
+        "cover": 0.075,
+        "bar_x_diameter": 0.016,
+        "bar_x_spacing": 0.2,
+        "bar_y_diameter": 0.016,
+        "bar_y_spacing": 0.2,
+        "concrete_weight": 23535.96,
+        "soil_weight": 17651.97,
+        "bearing_allowable": 196133.0,
+        "friction": 0.45,
+        "fs_overturning": 1.5,
+        "fs_sliding": 1.5,
+        "depth": 1.5
+      },
+      {
+        "node_id": 2,
+        "length_x": 1.5,
+        "width_y": 1.5,
+        "thickness": 0.5,
+        "offset_x": 0.0,
+        "offset_y": 0.0,
+        "column_x": 0.55,
+        "column_y": 0.55,
+        "steel_x": null,
+        "steel_y": null,
+        "pedestal_height": 1.0,
+        "soil_cover": 1.0,
+        "fc": 27458620.0,
+        "fy": 411879300.0,
+        "lam": 1.0,
+        "cover": 0.075,
+        "bar_x_diameter": 0.016,
+        "bar_x_spacing": 0.2,
+        "bar_y_diameter": 0.016,
+        "bar_y_spacing": 0.2,
+        "concrete_weight": 23535.96,
+        "soil_weight": 17651.97,
+        "bearing_allowable": 196133.0,
+        "friction": 0.45,
+        "fs_overturning": 1.5,
+        "fs_sliding": 1.5,
+        "depth": 1.5
+      },
+      {
+        "node_id": 3,
+        "length_x": 1.5,
+        "width_y": 1.5,
+        "thickness": 0.5,
+        "offset_x": 0.0,
+        "offset_y": 0.0,
+        "column_x": 0.55,
+        "column_y": 0.55,
+        "steel_x": null,
+        "steel_y": null,
+        "pedestal_height": 1.0,
+        "soil_cover": 1.0,
+        "fc": 27458620.0,
+        "fy": 411879300.0,
+        "lam": 1.0,
+        "cover": 0.075,
+        "bar_x_diameter": 0.016,
+        "bar_x_spacing": 0.2,
+        "bar_y_diameter": 0.016,
+        "bar_y_spacing": 0.2,
+        "concrete_weight": 23535.96,
+        "soil_weight": 17651.97,
+        "bearing_allowable": 196133.0,
+        "friction": 0.45,
+        "fs_overturning": 1.5,
+        "fs_sliding": 1.5,
+        "depth": 1.5
+      },
+      {
+        "node_id": 4,
+        "length_x": 1.5,
+        "width_y": 1.5,
+        "thickness": 0.5,
+        "offset_x": 0.0,
+        "offset_y": 0.0,
+        "column_x": 0.55,
+        "column_y": 0.55,
+        "steel_x": null,
+        "steel_y": null,
+        "pedestal_height": 1.0,
+        "soil_cover": 1.0,
+        "fc": 27458620.0,
+        "fy": 411879300.0,
+        "lam": 1.0,
+        "cover": 0.075,
+        "bar_x_diameter": 0.016,
+        "bar_x_spacing": 0.2,
+        "bar_y_diameter": 0.016,
+        "bar_y_spacing": 0.2,
+        "concrete_weight": 23535.96,
+        "soil_weight": 17651.97,
+        "bearing_allowable": 196133.0,
+        "friction": 0.45,
+        "fs_overturning": 1.5,
+        "fs_sliding": 1.5,
+        "depth": 1.5
+      },
+      {
+        "node_id": 5,
+        "length_x": 1.5,
+        "width_y": 1.5,
+        "thickness": 0.5,
+        "offset_x": 0.0,
+        "offset_y": 0.0,
+        "column_x": 0.55,
+        "column_y": 0.55,
+        "steel_x": null,
+        "steel_y": null,
+        "pedestal_height": 1.0,
+        "soil_cover": 1.0,
+        "fc": 27458620.0,
+        "fy": 411879300.0,
+        "lam": 1.0,
+        "cover": 0.075,
+        "bar_x_diameter": 0.016,
+        "bar_x_spacing": 0.2,
+        "bar_y_diameter": 0.016,
+        "bar_y_spacing": 0.2,
+        "concrete_weight": 23535.96,
+        "soil_weight": 17651.97,
+        "bearing_allowable": 196133.0,
+        "friction": 0.45,
+        "fs_overturning": 1.5,
+        "fs_sliding": 1.5,
+        "depth": 1.5
+      },
+      {
+        "node_id": 6,
+        "length_x": 1.5,
+        "width_y": 1.5,
+        "thickness": 0.5,
+        "offset_x": 0.0,
+        "offset_y": 0.0,
+        "column_x": 0.55,
+        "column_y": 0.55,
+        "steel_x": null,
+        "steel_y": null,
+        "pedestal_height": 1.0,
+        "soil_cover": 1.0,
+        "fc": 27458620.0,
+        "fy": 411879300.0,
+        "lam": 1.0,
+        "cover": 0.075,
+        "bar_x_diameter": 0.016,
+        "bar_x_spacing": 0.2,
+        "bar_y_diameter": 0.016,
+        "bar_y_spacing": 0.2,
+        "concrete_weight": 23535.96,
+        "soil_weight": 17651.97,
+        "bearing_allowable": 196133.0,
+        "friction": 0.45,
+        "fs_overturning": 1.5,
+        "fs_sliding": 1.5,
+        "depth": 1.5
+      },
+      {
+        "node_id": 7,
+        "length_x": 1.5,
+        "width_y": 1.5,
+        "thickness": 0.5,
+        "offset_x": 0.0,
+        "offset_y": 0.0,
+        "column_x": 0.55,
+        "column_y": 0.55,
+        "steel_x": null,
+        "steel_y": null,
+        "pedestal_height": 1.0,
+        "soil_cover": 1.0,
+        "fc": 27458620.0,
+        "fy": 411879300.0,
+        "lam": 1.0,
+        "cover": 0.075,
+        "bar_x_diameter": 0.016,
+        "bar_x_spacing": 0.2,
+        "bar_y_diameter": 0.016,
+        "bar_y_spacing": 0.2,
+        "concrete_weight": 23535.96,
+        "soil_weight": 17651.97,
+        "bearing_allowable": 196133.0,
+        "friction": 0.45,
+        "fs_overturning": 1.5,
+        "fs_sliding": 1.5,
+        "depth": 1.5
+      },
+      {
+        "node_id": 8,
+        "length_x": 1.5,
+        "width_y": 1.5,
+        "thickness": 0.5,
+        "offset_x": 0.0,
+        "offset_y": 0.0,
+        "column_x": 0.55,
+        "column_y": 0.55,
+        "steel_x": null,
+        "steel_y": null,
+        "pedestal_height": 1.0,
+        "soil_cover": 1.0,
+        "fc": 27458620.0,
+        "fy": 411879300.0,
+        "lam": 1.0,
+        "cover": 0.075,
+        "bar_x_diameter": 0.016,
+        "bar_x_spacing": 0.2,
+        "bar_y_diameter": 0.016,
+        "bar_y_spacing": 0.2,
+        "concrete_weight": 23535.96,
+        "soil_weight": 17651.97,
+        "bearing_allowable": 196133.0,
+        "friction": 0.45,
+        "fs_overturning": 1.5,
+        "fs_sliding": 1.5,
+        "depth": 1.5
+      },
+      {
+        "node_id": 9,
+        "length_x": 1.5,
+        "width_y": 1.5,
+        "thickness": 0.5,
+        "offset_x": 0.0,
+        "offset_y": 0.0,
+        "column_x": 0.55,
+        "column_y": 0.55,
+        "steel_x": null,
+        "steel_y": null,
+        "pedestal_height": 1.0,
+        "soil_cover": 1.0,
+        "fc": 27458620.0,
+        "fy": 411879300.0,
+        "lam": 1.0,
+        "cover": 0.075,
+        "bar_x_diameter": 0.016,
+        "bar_x_spacing": 0.2,
+        "bar_y_diameter": 0.016,
+        "bar_y_spacing": 0.2,
+        "concrete_weight": 23535.96,
+        "soil_weight": 17651.97,
+        "bearing_allowable": 196133.0,
+        "friction": 0.45,
+        "fs_overturning": 1.5,
+        "fs_sliding": 1.5,
+        "depth": 1.5
+      }
+    ],
+    "footing_service_sets": [
+      {
+        "source": "combination",
+        "ref_id": 75
+      },
+      {
+        "source": "combination",
+        "ref_id": 76
+      },
+      {
+        "source": "combination",
+        "ref_id": 77
+      },
+      {
+        "source": "combination",
+        "ref_id": 78
+      },
+      {
+        "source": "combination",
+        "ref_id": 79
+      },
+      {
+        "source": "combination",
+        "ref_id": 80
+      },
+      {
+        "source": "combination",
+        "ref_id": 81
+      },
+      {
+        "source": "combination",
+        "ref_id": 82
+      },
+      {
+        "source": "combination",
+        "ref_id": 83
+      },
+      {
+        "source": "combination",
+        "ref_id": 84
+      },
+      {
+        "source": "combination",
+        "ref_id": 85
+      },
+      {
+        "source": "combination",
+        "ref_id": 86
+      },
+      {
+        "source": "combination",
+        "ref_id": 87
+      },
+      {
+        "source": "combination",
+        "ref_id": 88
+      },
+      {
+        "source": "combination",
+        "ref_id": 89
+      },
+      {
+        "source": "combination",
+        "ref_id": 90
+      },
+      {
+        "source": "combination",
+        "ref_id": 91
+      },
+      {
+        "source": "combination",
+        "ref_id": 92
+      },
+      {
+        "source": "combination",
+        "ref_id": 93
+      },
+      {
+        "source": "combination",
+        "ref_id": 94
+      },
+      {
+        "source": "combination",
+        "ref_id": 95
+      },
+      {
+        "source": "combination",
+        "ref_id": 96
+      },
+      {
+        "source": "combination",
+        "ref_id": 97
+      },
+      {
+        "source": "combination",
+        "ref_id": 98
+      },
+      {
+        "source": "combination",
+        "ref_id": 99
+      },
+      {
+        "source": "combination",
+        "ref_id": 100
+      },
+      {
+        "source": "combination",
+        "ref_id": 101
+      },
+      {
+        "source": "combination",
+        "ref_id": 102
+      },
+      {
+        "source": "combination",
+        "ref_id": 103
+      },
+      {
+        "source": "combination",
+        "ref_id": 104
+      },
+      {
+        "source": "combination",
+        "ref_id": 105
+      },
+      {
+        "source": "combination",
+        "ref_id": 106
+      },
+      {
+        "source": "combination",
+        "ref_id": 107
+      },
+      {
+        "source": "combination",
+        "ref_id": 108
+      },
+      {
+        "source": "combination",
+        "ref_id": 109
+      },
+      {
+        "source": "combination",
+        "ref_id": 110
+      },
+      {
+        "source": "combination",
+        "ref_id": 111
+      },
+      {
+        "source": "combination",
+        "ref_id": 112
+      },
+      {
+        "source": "combination",
+        "ref_id": 113
+      },
+      {
+        "source": "combination",
+        "ref_id": 114
+      },
+      {
+        "source": "combination",
+        "ref_id": 115
+      },
+      {
+        "source": "combination",
+        "ref_id": 116
+      },
+      {
+        "source": "combination",
+        "ref_id": 117
+      },
+      {
+        "source": "combination",
+        "ref_id": 118
+      },
+      {
+        "source": "combination",
+        "ref_id": 119
+      },
+      {
+        "source": "combination",
+        "ref_id": 120
+      },
+      {
+        "source": "combination",
+        "ref_id": 121
+      },
+      {
+        "source": "combination",
+        "ref_id": 122
+      },
+      {
+        "source": "combination",
+        "ref_id": 123
+      },
+      {
+        "source": "combination",
+        "ref_id": 124
+      },
+      {
+        "source": "combination",
+        "ref_id": 125
+      },
+      {
+        "source": "combination",
+        "ref_id": 126
+      },
+      {
+        "source": "combination",
+        "ref_id": 127
+      },
+      {
+        "source": "combination",
+        "ref_id": 128
+      },
+      {
+        "source": "combination",
+        "ref_id": 129
+      },
+      {
+        "source": "combination",
+        "ref_id": 130
+      },
+      {
+        "source": "combination",
+        "ref_id": 131
+      },
+      {
+        "source": "combination",
+        "ref_id": 132
+      },
+      {
+        "source": "combination",
+        "ref_id": 133
+      },
+      {
+        "source": "combination",
+        "ref_id": 134
+      },
+      {
+        "source": "combination",
+        "ref_id": 135
+      },
+      {
+        "source": "combination",
+        "ref_id": 136
+      },
+      {
+        "source": "combination",
+        "ref_id": 137
+      },
+      {
+        "source": "combination",
+        "ref_id": 138
+      },
+      {
+        "source": "combination",
+        "ref_id": 139
+      },
+      {
+        "source": "combination",
+        "ref_id": 140
+      },
+      {
+        "source": "combination",
+        "ref_id": 141
+      },
+      {
+        "source": "combination",
+        "ref_id": 142
+      },
+      {
+        "source": "combination",
+        "ref_id": 143
+      },
+      {
+        "source": "combination",
+        "ref_id": 144
+      },
+      {
+        "source": "combination",
+        "ref_id": 145
+      },
+      {
+        "source": "combination",
+        "ref_id": 146
+      },
+      {
+        "source": "combination",
+        "ref_id": 147
+      }
+    ],
+    "footing_strength_sets": [
+      {
+        "source": "combination",
+        "ref_id": 1
+      },
+      {
+        "source": "combination",
+        "ref_id": 2
+      },
+      {
+        "source": "combination",
+        "ref_id": 3
+      },
+      {
+        "source": "combination",
+        "ref_id": 4
+      },
+      {
+        "source": "combination",
+        "ref_id": 5
+      },
+      {
+        "source": "combination",
+        "ref_id": 6
+      },
+      {
+        "source": "combination",
+        "ref_id": 7
+      },
+      {
+        "source": "combination",
+        "ref_id": 8
+      },
+      {
+        "source": "combination",
+        "ref_id": 9
+      },
+      {
+        "source": "combination",
+        "ref_id": 10
+      },
+      {
+        "source": "combination",
+        "ref_id": 11
+      },
+      {
+        "source": "combination",
+        "ref_id": 12
+      },
+      {
+        "source": "combination",
+        "ref_id": 13
+      },
+      {
+        "source": "combination",
+        "ref_id": 14
+      },
+      {
+        "source": "combination",
+        "ref_id": 15
+      },
+      {
+        "source": "combination",
+        "ref_id": 16
+      },
+      {
+        "source": "combination",
+        "ref_id": 17
+      },
+      {
+        "source": "combination",
+        "ref_id": 18
+      },
+      {
+        "source": "combination",
+        "ref_id": 19
+      },
+      {
+        "source": "combination",
+        "ref_id": 20
+      },
+      {
+        "source": "combination",
+        "ref_id": 21
+      },
+      {
+        "source": "combination",
+        "ref_id": 22
+      },
+      {
+        "source": "combination",
+        "ref_id": 23
+      },
+      {
+        "source": "combination",
+        "ref_id": 24
+      },
+      {
+        "source": "combination",
+        "ref_id": 25
+      },
+      {
+        "source": "combination",
+        "ref_id": 26
+      },
+      {
+        "source": "combination",
+        "ref_id": 27
+      },
+      {
+        "source": "combination",
+        "ref_id": 28
+      },
+      {
+        "source": "combination",
+        "ref_id": 29
+      },
+      {
+        "source": "combination",
+        "ref_id": 30
+      },
+      {
+        "source": "combination",
+        "ref_id": 31
+      },
+      {
+        "source": "combination",
+        "ref_id": 32
+      },
+      {
+        "source": "combination",
+        "ref_id": 33
+      },
+      {
+        "source": "combination",
+        "ref_id": 34
+      },
+      {
+        "source": "combination",
+        "ref_id": 35
+      },
+      {
+        "source": "combination",
+        "ref_id": 36
+      },
+      {
+        "source": "combination",
+        "ref_id": 37
+      },
+      {
+        "source": "combination",
+        "ref_id": 38
+      },
+      {
+        "source": "combination",
+        "ref_id": 39
+      },
+      {
+        "source": "combination",
+        "ref_id": 40
+      },
+      {
+        "source": "combination",
+        "ref_id": 41
+      },
+      {
+        "source": "combination",
+        "ref_id": 42
+      },
+      {
+        "source": "combination",
+        "ref_id": 43
+      },
+      {
+        "source": "combination",
+        "ref_id": 44
+      },
+      {
+        "source": "combination",
+        "ref_id": 45
+      },
+      {
+        "source": "combination",
+        "ref_id": 46
+      },
+      {
+        "source": "combination",
+        "ref_id": 47
+      },
+      {
+        "source": "combination",
+        "ref_id": 48
+      },
+      {
+        "source": "combination",
+        "ref_id": 49
+      },
+      {
+        "source": "combination",
+        "ref_id": 50
+      },
+      {
+        "source": "combination",
+        "ref_id": 51
+      },
+      {
+        "source": "combination",
+        "ref_id": 52
+      },
+      {
+        "source": "combination",
+        "ref_id": 53
+      },
+      {
+        "source": "combination",
+        "ref_id": 54
+      },
+      {
+        "source": "combination",
+        "ref_id": 55
+      },
+      {
+        "source": "combination",
+        "ref_id": 56
+      },
+      {
+        "source": "combination",
+        "ref_id": 57
+      },
+      {
+        "source": "combination",
+        "ref_id": 58
+      },
+      {
+        "source": "combination",
+        "ref_id": 59
+      },
+      {
+        "source": "combination",
+        "ref_id": 60
+      },
+      {
+        "source": "combination",
+        "ref_id": 61
+      },
+      {
+        "source": "combination",
+        "ref_id": 62
+      },
+      {
+        "source": "combination",
+        "ref_id": 63
+      },
+      {
+        "source": "combination",
+        "ref_id": 64
+      },
+      {
+        "source": "combination",
+        "ref_id": 65
+      },
+      {
+        "source": "combination",
+        "ref_id": 66
+      },
+      {
+        "source": "combination",
+        "ref_id": 67
+      },
+      {
+        "source": "combination",
+        "ref_id": 68
+      },
+      {
+        "source": "combination",
+        "ref_id": 69
+      },
+      {
+        "source": "combination",
+        "ref_id": 70
+      },
+      {
+        "source": "combination",
+        "ref_id": 71
+      },
+      {
+        "source": "combination",
+        "ref_id": 72
+      },
+      {
+        "source": "combination",
+        "ref_id": 73
+      },
+      {
+        "source": "combination",
+        "ref_id": 74
+      }
+    ]
   }
 }

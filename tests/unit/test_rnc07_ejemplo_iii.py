@@ -161,7 +161,8 @@ def test_wind_of_managua_on_the_closed_building() -> None:
 def test_rnc07_combinations_use_the_period_cases_both_ways() -> None:
     project = load_project(EXAMPLE)
     names = [c.name for c in project.combinations]
-    assert len(names) == 75 and names[-1] == "RNC-07 ultimate envelope"
+    assert len(names) == 149 and names[-1] == "RNC-07 elastic envelope"
+    assert "RNC-07 ultimate envelope" in names  # and the elastic set (Art. 15 b) for the soil
     seismic = [n for n in names if "EQ" in n]
     assert len(seismic) > 50
     # Only the period cases (c 0.314) with their torque: the c 0.465 ones stay out.

@@ -89,6 +89,7 @@ _LENGTHS = (
     ("column_y", "Pedestal / column / plate, Y"),
     ("pedestal_height", "Pedestal height (0 = none)"),
     ("soil_cover", "Fill above the footing"),
+    ("depth", "Depth Df to the underside, kept when sizing (0 = free)"),
     ("cover", "Clear cover"),
     ("bar_x_diameter", "X bars: diameter"),
     ("bar_x_spacing", "X bars: spacing"),
@@ -122,7 +123,7 @@ _FACTORS = (
     ("fs_sliding", "FS against sliding"),
 )
 _SIGNED = {"offset_x", "offset_y", "center_x", "center_y"}
-_ZERO_OK = {"pedestal_height", "soil_cover", "top_bar_diameter"}
+_ZERO_OK = {"pedestal_height", "soil_cover", "top_bar_diameter", "depth"}
 
 
 def _float_field(key: str) -> FloatField:

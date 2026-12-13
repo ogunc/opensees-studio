@@ -24,6 +24,10 @@ is reinforced concrete and is checked after **ACI 318-19**.
   **Y bars** sit on them.
 - **qa** is the gross allowable soil pressure of the soil report: the footing,
   the pedestal and the fill weigh on it.
+- **Depth Df to the underside** (0 = free): from the support down to the bottom
+  of the footing. Sizing then keeps it, so the pedestal and the fill become
+  Df − h for whatever thickness it tries (the column going down to the footing
+  is the pedestal).
 
 # Checks
 Soil, with every alternative of the **service** load sets: largest pressure
@@ -39,6 +43,18 @@ that fit (22.6.5.2) plus γv of the column moment on an interior perimeter
 0.0018 Ag minimum steel, spacing ≤ min(3h, 450 mm) and the short-direction
 band of a rectangular footing (13.3.3); bearing of the footprint (22.8); and
 the development length of straight bars (25.4.2.3).
+
+When the column's reaction alone falls outside the footing (a large base
+moment, as a fixed-base frame under earthquake), the factored pressure is that
+of the reaction plus 0.9 × the weight of the footing, pedestal and fill, and
+that weight loads the slab back for shear and flexure; a note says so.
+
+With the column bars saved by Design → Concrete Reinforcement Design, the
+**column bars into the footing** are checked: their development fits in the
+depth over the bottom mat, in compression (16.3.5, ldc of 25.4.9.2) or, when
+the concrete design is a special moment frame, in tension with a 90° hook
+(18.13.2.2, ldh of 25.4.3.1 with ψr = 1.6). A thin footing raises the
+thickness when it sizes.
 
 A strength load that lifts the footing reads **Requires verification**: top
 steel is not designed. Combined footings, strip footings, mats and piles are

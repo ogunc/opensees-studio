@@ -11,6 +11,22 @@ refused instead of silently downgraded).
 
 ### Added
 
+- **Footings of the Example III models.** `rnc07_ejemplo_iii` and
+  `nscm_ejemplo_iii` carry a starting footing under every column on an assumed
+  soil (qa = 2 kg/cm², Df = 1.5 m; the code's example gives none) and the
+  elastic / ASD combinations the soil is checked with; Design → Footings sizes
+  them from the results and File → Export → Drawings adds S-100, S-5xx and S-602.
+
+- **Footing depth Df.** Design → Footings has *Depth Df to the underside*: when
+  set, sizing keeps the bottom of the footing there (pedestal and fill are
+  Df − h for every thickness it tries).
+
+- **Column bars into the footing.** With the column bars designed, Design →
+  Footings checks that they develop within the footing over the bottom mat: in
+  compression (ACI 318-19 16.3.5, 25.4.9.2), or hooked in tension in a special
+  moment frame (18.13.2.2, 25.4.3.1); sizing thickens the footing when they do
+  not fit.
+
 - **Automatic sheet size for the drawings.** File → Export → Drawings offers
   *Automatic* (now the default) besides A1, A2 and A3: each sheet goes on the
   smallest size it fits on, A3, then A2, then A1, so the notes and plans can be
@@ -114,6 +130,13 @@ refused instead of silently downgraded).
   (largest ratio 0.92 with RNC-07, 0.62 with the NSCM).
 
 ### Changed
+
+- **Footings under a large base moment.** When the column's factored reaction
+  alone falls outside the footing, the strength checks take the pressure of the
+  reaction plus 0.9 × the weight of footing, pedestal and fill (which loads the
+  slab back) instead of failing at any size. Sizing a footing is several times
+  faster (the pressure planes and strip integrals are cached), and the footings
+  chapter of the report is in Spanish when the report is.
 
 - **Minimum flexural steel only where it is needed.** Design → Concrete
   Frame Check applies As,min (9.6.1.2) to a face only when the member puts it

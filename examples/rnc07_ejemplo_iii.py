@@ -59,7 +59,17 @@ slab, a terrace) as two-way floor panels, the wind of Managua (Título IV: zone
 1, VR = 30 m/s, urban terrain R3, flat topography T3, closed building) as
 ``WIND ±X`` and ``WIND ±Y``, and the project has the RNC-07 combinations of
 the period cases (``EQ X T ±e``, ``EQ Y T ±e``) with the 100 % + 30 % rule and
-of the wind (1.6 Pz). The bars are chosen so every member passes;
+of the wind (1.6 Pz), and the elastic combinations (Art. 15 b, ``ASD:``) the
+soil of the footings is checked with.
+
+**Footings.** The example gives no soil: the model assumes a gross allowable
+bearing qa = 2 kg/cm² and the underside of the footings at Df = 1.5 m below
+the column base. Each column stands on an isolated footing (Design →
+Footings), saved as a starting 1.5 x 1.5 x 0.5 m that Size makes the smallest
+passing one, keeping Df (the column goes down to it as a 55 x 55 pedestal with
+fill around it); the soil takes the ``ASD:`` combinations and the concrete the
+ultimate ones. With the column bars designed, their development in the footing
+is checked too (in compression here). The bars are chosen so every member passes;
 ``tests/integration/test_ejemplo_iii_concrete_design.py`` checks it.
 """
 
@@ -95,7 +105,8 @@ from opensees_studio.core.combinations import CombinationTerm, LoadCombination
 from opensees_studio.core.loads import FloorLoad
 from opensees_studio.core.mass_source import effective_nodal_masses
 from opensees_studio.core.project import DesignBasis
-from opensees_studio.core.design.settings import ConcreteDesign, DesignSettings
+from opensees_studio.core.design.footing import FootingDesign
+from opensees_studio.core.design.settings import ConcreteDesign, DesignLoadSet, DesignSettings
 from opensees_studio.core.sections.concrete import (
     ConcreteSectionSpec,
     bar_size,
@@ -438,6 +449,71 @@ def wind_loads(
     return patterns, cases
 
 
+#: Footings (assumed, the example gives no soil): gross allowable bearing qa =
+#: 2 kg/cm² and the underside at Df = 1.5 m below the column base; the column
+#: (55 x 55) goes down to the footing as its pedestal, with fill to the base.
+BEARING = portable(2.0 * KGF_CM2)
+FOOTING_DEPTH = 1.5
+KGF_M3 = 9.80665  # N/m³ per kgf/m³
+
+
+def footings(project: Project) -> list[FootingDesign]:
+    """A starting footing under every column, for Design → Footings to size.
+
+    1.5 x 1.5 x 0.5 m with 16 mm bars at 200 mm; the size, thickness and bars
+    come from the results (Size in the dialog), keeping Df.
+    """
+    side = REINFORCEMENT[0][3]
+    thickness = 0.5
+    return [
+        FootingDesign(
+            node_id=n.id,
+            length_x=1.5,
+            width_y=1.5,
+            thickness=thickness,
+            column_x=side,
+            column_y=side,
+            pedestal_height=FOOTING_DEPTH - thickness,
+            soil_cover=FOOTING_DEPTH - thickness,
+            depth=FOOTING_DEPTH,
+            fc=FC,
+            fy=FY,
+            cover=0.075,
+            bar_x_diameter=0.016,
+            bar_x_spacing=0.2,
+            bar_y_diameter=0.016,
+            bar_y_spacing=0.2,
+            concrete_weight=portable(2400.0 * KGF_M3),
+            soil_weight=portable(1800.0 * KGF_M3),
+            bearing_allowable=BEARING,
+        )
+        for n in project.nodes
+        if all(n.restraint)
+    ]
+
+
+def footing_design(
+    project: Project, design: DesignSettings, combinations: list[LoadCombination]
+) -> DesignSettings:
+    """``design`` with the footings, the soil checked with the elastic (ASD) combinations
+    and the concrete with the ultimate ones (no envelopes)."""
+
+    def sets(service: bool) -> list[DesignLoadSet]:
+        return [
+            DesignLoadSet(source="combination", ref_id=c.id)
+            for c in combinations
+            if c.combination_type != "Envelope" and c.name.startswith("ASD") == service
+        ]
+
+    return design.model_copy(
+        update={
+            "footings": footings(project),
+            "footing_service_sets": sets(True),
+            "footing_strength_sets": sets(False),
+        }
+    )
+
+
 def code_combinations(
     code: str,
     roles: dict[str, list[int]],
@@ -455,7 +531,12 @@ def code_combinations(
         roles,
         peak_cases=peak_cases,
         case_names=case_names,
-        options={EARTHQUAKE_DIRECTIONS: directions, "orthogonal": True, **(options or {})},
+        options={
+            EARTHQUAKE_DIRECTIONS: directions,
+            "orthogonal": True,
+            "allowable": True,  # the soil of the footings is checked with these
+            **(options or {}),
+        },
     )
     combos = [
         LoadCombination(id=k, name=g.name, terms=list(g.terms))
@@ -591,6 +672,7 @@ def build_example() -> Project:
             "spectra": [spectrum],
             "analyses": cases,
             "combinations": combinations,
+            "design": footing_design(project, project.design, combinations),
         }
     )
 

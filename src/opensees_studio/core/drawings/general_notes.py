@@ -227,13 +227,21 @@ def general_notes(project: Any) -> GeneralNotes:
     if footings:
         bearing = min(f.bearing_allowable for f in footings)
         cover = min(f.cover for f in footings)
+        depths = sorted({round(float(getattr(f, "depth", 0.0)), 9) for f in footings})
+        depth_line = (
+            "PROFUNDIDAD DE DESPLANTE Df: "
+            + ", ".join(length_text(d, units) for d in depths)
+            + " BAJO LA BASE DE LAS COLUMNAS"
+            if depths and depths[0] > 0.0
+            else notes.pending("PROFUNDIDAD DE DESPLANTE")
+        )
         notes.add(
             "FUNDACIONES",
             [
                 f"CAPACIDAD ADMISIBLE DEL SUELO: {stress_text(bearing, units)}",
                 f"CONCRETO DE ZAPATAS: F'C = {stress_text(footings[0].fc, units)}",
                 f"RECUBRIMIENTO LIBRE DEL REFUERZO: {length_text(cover, units)}",
-                notes.pending("PROFUNDIDAD DE DESPLANTE"),
+                depth_line,
             ],
         )
     elif concrete or plates:

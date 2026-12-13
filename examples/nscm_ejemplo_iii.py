@@ -42,6 +42,15 @@ What changes with the NSCM:
   too, but not the special frame rules: the design settings choose the special
   moment frame, so Design → Concrete Reinforcement Design designs the bars and
   hoops to ACI 318 Chapter 18 (capacity shear, confinement, strong column, joints).
+- **Footings**: the same assumed soil as the RNC-07 model (qa = 2 kg/cm², Df =
+  1.5 m) and starting footings, the soil with the NSCM ASD combinations (7.6.1,
+  7.6.5) and the concrete with the LRFD ones. Neither ACI 318-19 18.13 nor
+  ASCE 7 12.13 asks the spread footings of a special frame for the
+  overstrength Ω0 (the code combinations, without the 25 % overturning
+  reduction of ASCE 7 12.13.4); what Chapter 18 adds is that the column bars
+  are developed in tension into the footing with 90° hooks turned towards the
+  column's centre (18.13.2.2), which Design → Footings checks with ldh once the
+  column bars are designed, and no tie beams on site class C (12.13.8.2).
 
 ``tests/integration/test_nscm_ejemplo_iii.py`` checks these numbers and the
 comparison with the RNC-07 model.
@@ -79,9 +88,9 @@ from opensees_studio.core.warehouse import portable
 from opensees_studio.services import load_project, save_project
 
 if __package__:
-    from .rnc07_ejemplo_iii import Z_LINES, build_frame, code_combinations, gravity_loads, wind_loads
+    from .rnc07_ejemplo_iii import Z_LINES, build_frame, code_combinations, footing_design, gravity_loads, wind_loads
 else:
-    from rnc07_ejemplo_iii import Z_LINES, build_frame, code_combinations, gravity_loads, wind_loads
+    from rnc07_ejemplo_iii import Z_LINES, build_frame, code_combinations, footing_design, gravity_loads, wind_loads
 
 #: W = CM + 0.15 CV per floor, tonnes-force (see the docstring).
 FLOOR_WEIGHTS = (125.22, 125.22, 125.22, 100.57)
@@ -242,6 +251,7 @@ def build_nscm_example() -> Project:
         update={
             "load_patterns": patterns + gravity + wind,
             "combinations": combinations,
+            "design": footing_design(project, project.design, combinations),
             "target_spectra": [target],
             "spectra": [spectrum],
             "analyses": cases,
