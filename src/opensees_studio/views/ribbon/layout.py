@@ -514,7 +514,13 @@ CONTEXTUAL_TABS: tuple[tuple[str, str, str, tuple[tuple[str, tuple[str, ...]], .
             ("Analyze", ("*_act_run", "_act_run_all", "_act_check_model")),
             (
                 "Check",
-                ("*_act_steel_check", "_act_concrete_check", "_act_drift_check", "_act_footings"),
+                (
+                    "*_act_steel_check",
+                    "_act_concrete_check",
+                    "_act_drift_check",
+                    "_act_storey_checks",
+                    "_act_footings",
+                ),
             ),
             ("Report", ("*_act_calc_memory", "_act_export_report")),
         ),

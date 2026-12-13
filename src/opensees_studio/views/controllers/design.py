@@ -16,6 +16,7 @@ from opensees_studio.commands import (
     SetConnectionsCommand,
     SetDesignSettingsCommand,
     SetGussetsCommand,
+    SetSpectrumScaleFactorsCommand,
 )
 from opensees_studio.core import LinearTimeSeries
 from opensees_studio.core.design.settings import DesignSettings
@@ -360,6 +361,26 @@ class DesignController(QObject):
         settings = dialog.settings()
         if settings != project.design:
             self._vm.apply_command(SetDesignSettingsCommand(self._vm, settings))
+
+    def storey_checks(self) -> None:
+        """Design → Storey Seismic Checks: spectrum scaling, irregularities, θ, Ax and ρ."""
+        from opensees_studio.views.dialogs.storey_checks import StoreyChecksDialog
+
+        project = self._vm.project
+        if project is None:
+            return
+        dialog = StoreyChecksDialog(project, self._results(), self._apply_scales, self._window)
+        dialog.run_check()
+        if dialog.exec() != QDialog.DialogCode.Accepted:
+            return
+        settings = dialog.settings()
+        if settings != project.design:
+            self._vm.apply_command(SetDesignSettingsCommand(self._vm, settings))
+
+    def _apply_scales(self, factors: dict[int, float]) -> None:
+        if self._vm.project is not None and factors:
+            self._vm.apply_command(SetSpectrumScaleFactorsCommand(self._vm, factors))
+            self._shell.log("Scale factors set on the response spectrum cases; run them again.")
 
     def tower_check(self) -> None:
         """Design → Tower Members: TIA-222-H chapter 4 over this session's results."""
