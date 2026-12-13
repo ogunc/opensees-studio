@@ -11,6 +11,17 @@ refused instead of silently downgraded).
 
 ### Added
 
+- **Floor walking vibration (AISC Design Guide 11, Chapter 4).** Design →
+  Floor Vibration lists floor bays: a slab of Design → Composite Beams, rolled
+  beams or open-web joists (Ichords, depth, yc; Eqs. 3-7 to 3-9b), rolled
+  girders (or none, beams on walls; joists on seats with Eq. 3-11), the
+  occupancy (Table 3-1 live load, Table 4-1 limit), damping (Table 4-2), floor
+  width and length, free edges and continuity. It computes the beam, girder and
+  combined panel modes, the effective panel weight and `ap/g = Po e^(-0.35 fn) /
+  (β W)`, flags floors below 3 Hz, and matches the Design Guide's Examples 4.1
+  and 4.2 within 1 %. The calculation memory prints every step of each bay, in
+  English and Spanish.
+
 - **Composite beams (AISC 360-22 Chapter I).** Design → Composite Beams lists
   slabs (solid, or on a deck with ribs perpendicular or parallel to the beam)
   and the members that act with them. For each beam it finds the effective

@@ -19,6 +19,7 @@ DESIGN_ACTIONS: tuple[ActionSpec, ...] = (
     _design("built_up", "B&uilt-Up Shapes…"),
     _design("double_angles", "D&ouble Angles…"),
     _design("composite_beams", "Co&mposite Beams (AISC 360-22 I)…"),
+    _design("floor_vibration", "Floor &Vibration (AISC DG11)…"),
     # Steel frame.
     _design("steel_check", "&Steel Frame Check (AISC 360-16)…"),
     _design("steel_ratios", "Display Steel &Ratios on Model"),
