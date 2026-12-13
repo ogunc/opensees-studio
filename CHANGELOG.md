@@ -11,6 +11,22 @@ refused instead of silently downgraded).
 
 ### Added
 
+- **Automatic sheet size for the drawings.** File → Export → Drawings offers
+  *Automatic* (now the default) besides A1, A2 and A3: each sheet goes on the
+  smallest size it fits on, A3, then A2, then A1, so the notes and plans can be
+  A3 while the concrete beam sheets take A2 or A1.
+
+- **Design basis in Project Information.** File → Project Information has the
+  seismic code, seismic parameters, wind code, wind speed and exposure, load
+  combinations code and design live load that the general notes of the
+  drawings (S-001) print instead of `POR DEFINIR`. The RNC-07 and NSCM Example
+  III models fill them in.
+
+- **Wind of Managua in the Example III models.** `rnc07_ejemplo_iii` and
+  `nscm_ejemplo_iii` gain `WIND ±X` and `WIND ±Y` (RNC-07 Título IV: zone 1,
+  VR = 30 m/s, urban terrain R3, flat topography T3, closed building) on the
+  floors' diaphragms and as suction on the roof, in their combinations.
+
 - **Concrete drawings.** File → Export → Drawings adds, when Design → Concrete
   Reinforcement Design saved bars, the beam sheets (S-3xx: each beam type as an
   elevation with its continuous and added bars, lengths, hooks, every stirrup
@@ -116,6 +132,12 @@ refused instead of silently downgraded).
   it now takes the capped plateau φPn,max.
 
 ### Results changed
+
+- **`rnc07_ejemplo_iii` and `nscm_ejemplo_iii`: live load and wind.** The
+  roof live load is the 200 kg/m² the RNC-07 example states (p. 141, a
+  terrace slab), not 100; the NSCM model's roof seismic weight follows
+  (100.57 t instead of 98.58 t, base shear 68.1 t) and its modal X case is
+  scaled by 1.231. Both gain the wind cases. See `docs/results-changes.md`.
 
 - **`rnc07_ejemplo_iii` and `nscm_ejemplo_iii`.** The frames now use the
   elastic twins of the wizard's reinforced sections (periods 0.3 % longer)

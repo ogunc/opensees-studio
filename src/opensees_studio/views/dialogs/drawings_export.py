@@ -23,7 +23,7 @@ from PySide6.QtWidgets import (
 )
 
 from opensees_studio.core.help import TOPIC_PROPERTY
-from opensees_studio.services.drawings.sheets import SIZES, pdf_available
+from opensees_studio.services.drawings.sheets import AUTO, SIZES, pdf_available
 from opensees_studio.views.i18n import tr
 
 
@@ -64,7 +64,10 @@ class DrawingsExportDialog(QDialog):
         layout.addWidget(self._sheets)
         form = QFormLayout()
         self._size = QComboBox()
-        self._size.addItems(list(SIZES))
+        # Automatic: each sheet on the smallest of A3, A2 and A1 it fits on.
+        self._size.addItem(tr("Automatic"), AUTO)
+        for size in SIZES:
+            self._size.addItem(size, size)
         form.addRow(tr("Sheet size:"), self._size)
         self._pdf = QCheckBox(tr("Also PDF"))
         available = pdf_available()
@@ -109,7 +112,7 @@ class DrawingsExportDialog(QDialog):
         return out
 
     def sheet_size(self) -> str:
-        return self._size.currentText()
+        return str(self._size.currentData())
 
     def pdf(self) -> bool:
         return self._pdf.isChecked()

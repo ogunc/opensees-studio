@@ -75,6 +75,35 @@ class Revision(BaseModel):
     description: str = ""
 
 
+class DesignBasis(BaseModel):
+    """The design basis the general notes of the drawings state (sheet S-001).
+
+    Free text, as the engineer wants it printed: an empty field reads
+    ``POR DEFINIR`` on the sheet and in the list the export shows.
+    """
+
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False, validate_assignment=True)
+    serialize_without_defaults = omit_when_default(
+        "seismic_code",
+        "wind_code",
+        "combinations",
+        "live_load",
+        "seismic_parameters",
+        "wind_parameters",
+    )
+
+    seismic_code: str = ""
+    """The seismic code, e.g. ``RNC-07 (Título II)``."""
+    wind_code: str = ""
+    combinations: str = ""
+    """The code of the load combinations."""
+    live_load: str = ""
+    """The design live loads, e.g. ``entrepisos 200 kg/m², azotea 200 kg/m²``."""
+    seismic_parameters: str = ""
+    wind_parameters: str = ""
+    """Design wind speed and exposure."""
+
+
 class ProjectMeta(BaseModel):
     """Project-level metadata."""
 
@@ -89,6 +118,7 @@ class ProjectMeta(BaseModel):
         "client",
         "location",
         "checked_by",
+        "design_basis",
     )
 
     name: str = "Untitled"
@@ -103,6 +133,8 @@ class ProjectMeta(BaseModel):
     location: str = ""
     checked_by: str = ""
     """Who checks the drawings: the title block's "checked" field."""
+    design_basis: DesignBasis = Field(default_factory=DesignBasis)
+    """Codes and loads the general notes of the drawings state (sheet S-001)."""
     units: UnitSystem = UnitSystem.SI_M_N
     """The unit system the model is built in — the units of every value the
     engineer typed. Never rewritten by a display change."""

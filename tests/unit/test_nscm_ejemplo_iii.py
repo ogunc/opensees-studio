@@ -13,10 +13,10 @@ from opensees_studio.services import load_project
 EXAMPLE = Path(__file__).resolve().parents[2] / "examples" / "nscm_ejemplo_iii.osmodel"
 TONF = 9806.65  # N
 HEIGHTS = np.array([2.7, 5.4, 8.1, 10.8])
-#: W = CM + 0.15 CV (Sec. 9.6): the example's dead load, Tabla 7.1.1 CV.
+#: W = CM + 0.15 CV (Sec. 9.6): the example's dead load, the example's CV (200 kg/m² on the floors and the roof).
 DEAD = np.array([131.57 - 10.17] * 3 + [101.95 - 5.37])
-LIVE = np.array([0.15 * 0.200 * 127.17] * 3 + [0.15 * 0.100 * 133.16])
-WEIGHTS = np.array([125.22, 125.22, 125.22, 98.58])
+LIVE = np.array([0.15 * 0.200 * 127.17] * 3 + [0.15 * 0.200 * 133.16])
+WEIGHTS = np.array([125.22, 125.22, 125.22, 100.57])
 
 
 def test_seismic_weight_is_dead_load_plus_015_live_load() -> None:
@@ -51,7 +51,7 @@ def test_model_static_forces() -> None:
         loads = sorted(pattern.nodal_loads, key=lambda load: project.node(load.node_id).coords[2])
         forces = np.array([load.forces[axis] for load in loads]) / TONF
         assert forces == pytest.approx(expected, rel=1e-6)
-        assert forces.sum() == pytest.approx(67.82, abs=0.005)
+        assert forces.sum() == pytest.approx(68.10, abs=0.005)
         torque = sum(load.forces[5] for load in loads) / TONF
         assert torque == pytest.approx((-1.0 if axis == 0 else 1.0) * shear * eccentricity)
 

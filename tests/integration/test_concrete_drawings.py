@@ -69,6 +69,9 @@ def test_every_concrete_sheet_draws_and_exports(designed, tmp_path: Path) -> Non
         assert not sheet.doc.audit().has_errors
         texts = " ".join(e.dxf.text for e in sheet.doc.modelspace().query("TEXT"))
         assert "CONT." in texts and "E φ10" in texts
+    # Automatic: the beam sheets do not fit on A3; the notes and the columns do.
+    assert build_sheet(designed, "S-301", "auto").size in ("A2", "A1")
+    assert build_sheet(designed, "S-001", "auto").size == "A3"
     result = export_drawings(designed, tmp_path, sheets=concrete, size="A1", pdf=False)
     assert sorted(p.name for p in result.files) == sorted(f"{s}.dxf" for s in concrete)
     paper = build_sheet(designed, "S-401", "A1").doc.layout("S-401")

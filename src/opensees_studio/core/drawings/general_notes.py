@@ -156,9 +156,15 @@ def general_notes(project: Any) -> GeneralNotes:
         codes.append("CONCRETO: ACI 318-19")
     if getattr(project, "masonry_walls", None):
         codes.append(notes.pending("MAMPOSTERÍA"))
-    codes.append(notes.pending("SISMO"))
-    codes.append(notes.pending("VIENTO"))
-    codes.append(notes.pending("COMBINACIONES DE CARGA (NORMA)"))
+    basis = getattr(meta, "design_basis", None)
+
+    def stated(label: str, value: str) -> str:
+        """As typed: upper case would spoil the units (kg/m², m/s, a0)."""
+        return f"{label}: {value.strip()}" if value.strip() else notes.pending(label)
+
+    codes.append(stated("SISMO", getattr(basis, "seismic_code", "")))
+    codes.append(stated("VIENTO", getattr(basis, "wind_code", "")))
+    codes.append(stated("COMBINACIONES DE CARGA (NORMA)", getattr(basis, "combinations", "")))
     notes.add("NORMAS DE DISEÑO", codes)
 
     loads = []
@@ -168,7 +174,7 @@ def general_notes(project: Any) -> GeneralNotes:
     loads.append("MAGNITUDES Y COMBINACIONES SEGÚN LA MEMORIA DE CÁLCULO.")
     if project.combinations:
         loads.append(f"{len(project.combinations)} COMBINACIONES DE CARGA EN EL MODELO.")
-    loads.append(notes.pending("CARGA VIVA DE DISEÑO"))
+    loads.append(stated("CARGA VIVA DE DISEÑO", getattr(basis, "live_load", "")))
     system_x = getattr(design, "seismic_system", "none") if design is not None else "none"
     if system_x in SEISMIC_SYSTEMS:
         loads.append(f"SISTEMA SISMORRESISTENTE: {SEISMIC_SYSTEMS[system_x]}")
@@ -176,11 +182,14 @@ def general_notes(project: Any) -> GeneralNotes:
     if system_y in SEISMIC_SYSTEMS and system_y != system_x:
         loads.append(f"SISTEMA SISMORRESISTENTE EN Y: {SEISMIC_SYSTEMS[system_y]}")
     sds = getattr(design, "sds", None) if design is not None else None
-    if sds:
+    seismic = getattr(basis, "seismic_parameters", "")
+    if seismic.strip():
+        loads.append(stated("PARÁMETROS SÍSMICOS", seismic))
+    elif sds:
         loads.append(f"SDS = {format_number(sds)}")
     else:
         loads.append(notes.pending("PARÁMETROS SÍSMICOS"))
-    loads.append(notes.pending("VELOCIDAD DE VIENTO Y EXPOSICIÓN"))
+    loads.append(stated("VELOCIDAD DE VIENTO Y EXPOSICIÓN", getattr(basis, "wind_parameters", "")))
     notes.add("CARGAS DE DISEÑO", loads)
 
     mats = []

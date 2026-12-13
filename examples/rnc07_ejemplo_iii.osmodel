@@ -5,6 +5,14 @@
     "description": "Edificio de concreto de 4 niveles, Managua (RNC-07 Anexo D, pp. 139-156).",
     "author": "",
     "location": "Managua",
+    "design_basis": {
+      "seismic_code": "RNC-07, TÍTULO II (ARTS. 18-33), ANEXO D EJEMPLOS III Y IV",
+      "wind_code": "RNC-07, TÍTULO IV (ARTS. 44-58)",
+      "combinations": "RNC-07, ART. 15",
+      "live_load": "ENTREPISOS CV = 200 kg/m² (CVR = 80 kg/m²); AZOTEA CV = 200 kg/m² (CVR = 40 kg/m²), RNC-07 TABLA 1",
+      "seismic_parameters": "ZONA C, SUELO II (S = 1.5), GRUPO B, a0 = 0.31, Q = 2, Ω = 2, ESTRUCTURA REGULAR",
+      "wind_parameters": "ZONA 1, VR = 30 m/s (GRUPO B), TERRENO R3, TOPOGRAFÍA T3 (FTR = 0.88), CONSTRUCCIÓN CERRADA"
+    },
     "units": "SI (m, N, kg, s, Pa)",
     "display_units": "Metric (m, tonf, tonf·s²/m, s, tonf/m²)"
   },
@@ -3657,7 +3665,7 @@
             41,
             40
           ],
-          "value": 980.665,
+          "value": 1961.33,
           "distribution": "two_way"
         },
         {
@@ -3667,7 +3675,7 @@
             44,
             43
           ],
-          "value": 980.665,
+          "value": 1961.33,
           "distribution": "two_way"
         },
         {
@@ -3677,7 +3685,7 @@
             42,
             41
           ],
-          "value": 980.665,
+          "value": 1961.33,
           "distribution": "two_way"
         },
         {
@@ -3687,7 +3695,387 @@
             45,
             44
           ],
-          "value": 980.665,
+          "value": 1961.33,
+          "distribution": "two_way"
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "name": "WIND +X",
+      "type": "Plain",
+      "time_series_id": 1,
+      "nodal_loads": [
+        {
+          "node_id": 46,
+          "forces": [
+            10607.4026071,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 47,
+          "forces": [
+            10607.4026071,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 48,
+          "forces": [
+            10607.4026071,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 49,
+          "forces": [
+            5329.38629675,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "element_loads": [],
+      "floor_loads": [
+        {
+          "nodes": [
+            37,
+            38,
+            41,
+            40
+          ],
+          "value": -268.276258864,
+          "distribution": "two_way"
+        },
+        {
+          "nodes": [
+            40,
+            41,
+            44,
+            43
+          ],
+          "value": -268.276258864,
+          "distribution": "two_way"
+        },
+        {
+          "nodes": [
+            38,
+            39,
+            42,
+            41
+          ],
+          "value": -268.276258864,
+          "distribution": "two_way"
+        },
+        {
+          "nodes": [
+            41,
+            42,
+            45,
+            44
+          ],
+          "value": -268.276258864,
+          "distribution": "two_way"
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "name": "WIND -X",
+      "type": "Plain",
+      "time_series_id": 1,
+      "nodal_loads": [
+        {
+          "node_id": 46,
+          "forces": [
+            -10607.4026071,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 47,
+          "forces": [
+            -10607.4026071,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 48,
+          "forces": [
+            -10607.4026071,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 49,
+          "forces": [
+            -5329.38629675,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "element_loads": [],
+      "floor_loads": [
+        {
+          "nodes": [
+            37,
+            38,
+            41,
+            40
+          ],
+          "value": -268.276258864,
+          "distribution": "two_way"
+        },
+        {
+          "nodes": [
+            40,
+            41,
+            44,
+            43
+          ],
+          "value": -268.276258864,
+          "distribution": "two_way"
+        },
+        {
+          "nodes": [
+            38,
+            39,
+            42,
+            41
+          ],
+          "value": -268.276258864,
+          "distribution": "two_way"
+        },
+        {
+          "nodes": [
+            41,
+            42,
+            45,
+            44
+          ],
+          "value": -268.276258864,
+          "distribution": "two_way"
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "name": "WIND +Y",
+      "type": "Plain",
+      "time_series_id": 1,
+      "nodal_loads": [
+        {
+          "node_id": 46,
+          "forces": [
+            0.0,
+            12728.8831285,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 47,
+          "forces": [
+            0.0,
+            12728.8831285,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 48,
+          "forces": [
+            0.0,
+            12728.8831285,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 49,
+          "forces": [
+            0.0,
+            6395.2635561,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "element_loads": [],
+      "floor_loads": [
+        {
+          "nodes": [
+            37,
+            38,
+            41,
+            40
+          ],
+          "value": -268.276258864,
+          "distribution": "two_way"
+        },
+        {
+          "nodes": [
+            40,
+            41,
+            44,
+            43
+          ],
+          "value": -268.276258864,
+          "distribution": "two_way"
+        },
+        {
+          "nodes": [
+            38,
+            39,
+            42,
+            41
+          ],
+          "value": -268.276258864,
+          "distribution": "two_way"
+        },
+        {
+          "nodes": [
+            41,
+            42,
+            45,
+            44
+          ],
+          "value": -268.276258864,
+          "distribution": "two_way"
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "name": "WIND -Y",
+      "type": "Plain",
+      "time_series_id": 1,
+      "nodal_loads": [
+        {
+          "node_id": 46,
+          "forces": [
+            0.0,
+            -12728.8831285,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 47,
+          "forces": [
+            0.0,
+            -12728.8831285,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 48,
+          "forces": [
+            0.0,
+            -12728.8831285,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 49,
+          "forces": [
+            0.0,
+            -6395.2635561,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "element_loads": [],
+      "floor_loads": [
+        {
+          "nodes": [
+            37,
+            38,
+            41,
+            40
+          ],
+          "value": -268.276258864,
+          "distribution": "two_way"
+        },
+        {
+          "nodes": [
+            40,
+            41,
+            44,
+            43
+          ],
+          "value": -268.276258864,
+          "distribution": "two_way"
+        },
+        {
+          "nodes": [
+            38,
+            39,
+            42,
+            41
+          ],
+          "value": -268.276258864,
+          "distribution": "two_way"
+        },
+        {
+          "nodes": [
+            41,
+            42,
+            45,
+            44
+          ],
+          "value": -268.276258864,
           "distribution": "two_way"
         }
       ]
@@ -4323,6 +4711,74 @@
       "test": "NormDispIncr",
       "tolerance": 1e-08,
       "max_iter": 25
+    },
+    {
+      "id": 13,
+      "name": "WIND +X",
+      "type": "Static",
+      "pattern_ids": [
+        10
+      ],
+      "n_steps": 1,
+      "load_factor_increment": 1.0,
+      "system": "BandGeneral",
+      "constraints": "Plain",
+      "integrator": "LoadControl",
+      "algorithm": "Linear",
+      "test": "NormDispIncr",
+      "tolerance": 1e-08,
+      "max_iter": 25
+    },
+    {
+      "id": 14,
+      "name": "WIND -X",
+      "type": "Static",
+      "pattern_ids": [
+        11
+      ],
+      "n_steps": 1,
+      "load_factor_increment": 1.0,
+      "system": "BandGeneral",
+      "constraints": "Plain",
+      "integrator": "LoadControl",
+      "algorithm": "Linear",
+      "test": "NormDispIncr",
+      "tolerance": 1e-08,
+      "max_iter": 25
+    },
+    {
+      "id": 15,
+      "name": "WIND +Y",
+      "type": "Static",
+      "pattern_ids": [
+        12
+      ],
+      "n_steps": 1,
+      "load_factor_increment": 1.0,
+      "system": "BandGeneral",
+      "constraints": "Plain",
+      "integrator": "LoadControl",
+      "algorithm": "Linear",
+      "test": "NormDispIncr",
+      "tolerance": 1e-08,
+      "max_iter": 25
+    },
+    {
+      "id": 16,
+      "name": "WIND -Y",
+      "type": "Static",
+      "pattern_ids": [
+        13
+      ],
+      "n_steps": 1,
+      "load_factor_increment": 1.0,
+      "system": "BandGeneral",
+      "constraints": "Plain",
+      "integrator": "LoadControl",
+      "algorithm": "Linear",
+      "test": "NormDispIncr",
+      "tolerance": 1e-08,
+      "max_iter": 25
     }
   ],
   "combinations": [
@@ -4358,6 +4814,98 @@
     },
     {
       "id": 3,
+      "name": "1.2CM+1.6Pz:WIND +X+CV",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 10,
+          "factor": 1.2
+        },
+        {
+          "ref_id": 13,
+          "factor": 1.6
+        },
+        {
+          "ref_id": 11,
+          "factor": 1.0
+        },
+        {
+          "ref_id": 12,
+          "factor": 1.0
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "name": "1.2CM+1.6Pz:WIND -X+CV",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 10,
+          "factor": 1.2
+        },
+        {
+          "ref_id": 14,
+          "factor": 1.6
+        },
+        {
+          "ref_id": 11,
+          "factor": 1.0
+        },
+        {
+          "ref_id": 12,
+          "factor": 1.0
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "name": "1.2CM+1.6Pz:WIND +Y+CV",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 10,
+          "factor": 1.2
+        },
+        {
+          "ref_id": 15,
+          "factor": 1.6
+        },
+        {
+          "ref_id": 11,
+          "factor": 1.0
+        },
+        {
+          "ref_id": 12,
+          "factor": 1.0
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "name": "1.2CM+1.6Pz:WIND -Y+CV",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 10,
+          "factor": 1.2
+        },
+        {
+          "ref_id": 16,
+          "factor": 1.6
+        },
+        {
+          "ref_id": 11,
+          "factor": 1.0
+        },
+        {
+          "ref_id": 12,
+          "factor": 1.0
+        }
+      ]
+    },
+    {
+      "id": 7,
       "name": "1.2CM+Fs:EQ X T +e+0.3Fs:EQ Y T +e+CV",
       "combination_type": "LinearAdd",
       "terms": [
@@ -4384,7 +4932,7 @@
       ]
     },
     {
-      "id": 4,
+      "id": 8,
       "name": "1.2CM+Fs:EQ X T +e-0.3Fs:EQ Y T +e+CV",
       "combination_type": "LinearAdd",
       "terms": [
@@ -4411,7 +4959,7 @@
       ]
     },
     {
-      "id": 5,
+      "id": 9,
       "name": "1.2CM-Fs:EQ X T +e+0.3Fs:EQ Y T +e+CV",
       "combination_type": "LinearAdd",
       "terms": [
@@ -4438,7 +4986,7 @@
       ]
     },
     {
-      "id": 6,
+      "id": 10,
       "name": "1.2CM-Fs:EQ X T +e-0.3Fs:EQ Y T +e+CV",
       "combination_type": "LinearAdd",
       "terms": [
@@ -4465,7 +5013,7 @@
       ]
     },
     {
-      "id": 7,
+      "id": 11,
       "name": "1.2CM+Fs:EQ X T +e+0.3Fs:EQ Y T -e+CV",
       "combination_type": "LinearAdd",
       "terms": [
@@ -4492,7 +5040,7 @@
       ]
     },
     {
-      "id": 8,
+      "id": 12,
       "name": "1.2CM+Fs:EQ X T +e-0.3Fs:EQ Y T -e+CV",
       "combination_type": "LinearAdd",
       "terms": [
@@ -4519,7 +5067,7 @@
       ]
     },
     {
-      "id": 9,
+      "id": 13,
       "name": "1.2CM-Fs:EQ X T +e+0.3Fs:EQ Y T -e+CV",
       "combination_type": "LinearAdd",
       "terms": [
@@ -4546,7 +5094,7 @@
       ]
     },
     {
-      "id": 10,
+      "id": 14,
       "name": "1.2CM-Fs:EQ X T +e-0.3Fs:EQ Y T -e+CV",
       "combination_type": "LinearAdd",
       "terms": [
@@ -4573,7 +5121,7 @@
       ]
     },
     {
-      "id": 11,
+      "id": 15,
       "name": "1.2CM+Fs:EQ X T -e+0.3Fs:EQ Y T +e+CV",
       "combination_type": "LinearAdd",
       "terms": [
@@ -4600,7 +5148,7 @@
       ]
     },
     {
-      "id": 12,
+      "id": 16,
       "name": "1.2CM+Fs:EQ X T -e-0.3Fs:EQ Y T +e+CV",
       "combination_type": "LinearAdd",
       "terms": [
@@ -4627,7 +5175,7 @@
       ]
     },
     {
-      "id": 13,
+      "id": 17,
       "name": "1.2CM-Fs:EQ X T -e+0.3Fs:EQ Y T +e+CV",
       "combination_type": "LinearAdd",
       "terms": [
@@ -4654,7 +5202,7 @@
       ]
     },
     {
-      "id": 14,
+      "id": 18,
       "name": "1.2CM-Fs:EQ X T -e-0.3Fs:EQ Y T +e+CV",
       "combination_type": "LinearAdd",
       "terms": [
@@ -4681,7 +5229,7 @@
       ]
     },
     {
-      "id": 15,
+      "id": 19,
       "name": "1.2CM+Fs:EQ X T -e+0.3Fs:EQ Y T -e+CV",
       "combination_type": "LinearAdd",
       "terms": [
@@ -4708,7 +5256,7 @@
       ]
     },
     {
-      "id": 16,
+      "id": 20,
       "name": "1.2CM+Fs:EQ X T -e-0.3Fs:EQ Y T -e+CV",
       "combination_type": "LinearAdd",
       "terms": [
@@ -4735,7 +5283,7 @@
       ]
     },
     {
-      "id": 17,
+      "id": 21,
       "name": "1.2CM-Fs:EQ X T -e+0.3Fs:EQ Y T -e+CV",
       "combination_type": "LinearAdd",
       "terms": [
@@ -4762,7 +5310,7 @@
       ]
     },
     {
-      "id": 18,
+      "id": 22,
       "name": "1.2CM-Fs:EQ X T -e-0.3Fs:EQ Y T -e+CV",
       "combination_type": "LinearAdd",
       "terms": [
@@ -4789,7 +5337,7 @@
       ]
     },
     {
-      "id": 19,
+      "id": 23,
       "name": "1.2CM+Fs:EQ Y T +e+0.3Fs:EQ X T +e+CV",
       "combination_type": "LinearAdd",
       "terms": [
@@ -4816,7 +5364,7 @@
       ]
     },
     {
-      "id": 20,
+      "id": 24,
       "name": "1.2CM+Fs:EQ Y T +e-0.3Fs:EQ X T +e+CV",
       "combination_type": "LinearAdd",
       "terms": [
@@ -4843,7 +5391,7 @@
       ]
     },
     {
-      "id": 21,
+      "id": 25,
       "name": "1.2CM-Fs:EQ Y T +e+0.3Fs:EQ X T +e+CV",
       "combination_type": "LinearAdd",
       "terms": [
@@ -4870,7 +5418,7 @@
       ]
     },
     {
-      "id": 22,
+      "id": 26,
       "name": "1.2CM-Fs:EQ Y T +e-0.3Fs:EQ X T +e+CV",
       "combination_type": "LinearAdd",
       "terms": [
@@ -4897,7 +5445,7 @@
       ]
     },
     {
-      "id": 23,
+      "id": 27,
       "name": "1.2CM+Fs:EQ Y T +e+0.3Fs:EQ X T -e+CV",
       "combination_type": "LinearAdd",
       "terms": [
@@ -4924,7 +5472,7 @@
       ]
     },
     {
-      "id": 24,
+      "id": 28,
       "name": "1.2CM+Fs:EQ Y T +e-0.3Fs:EQ X T -e+CV",
       "combination_type": "LinearAdd",
       "terms": [
@@ -4951,7 +5499,7 @@
       ]
     },
     {
-      "id": 25,
+      "id": 29,
       "name": "1.2CM-Fs:EQ Y T +e+0.3Fs:EQ X T -e+CV",
       "combination_type": "LinearAdd",
       "terms": [
@@ -4978,7 +5526,7 @@
       ]
     },
     {
-      "id": 26,
+      "id": 30,
       "name": "1.2CM-Fs:EQ Y T +e-0.3Fs:EQ X T -e+CV",
       "combination_type": "LinearAdd",
       "terms": [
@@ -5005,7 +5553,7 @@
       ]
     },
     {
-      "id": 27,
+      "id": 31,
       "name": "1.2CM+Fs:EQ Y T -e+0.3Fs:EQ X T +e+CV",
       "combination_type": "LinearAdd",
       "terms": [
@@ -5032,7 +5580,7 @@
       ]
     },
     {
-      "id": 28,
+      "id": 32,
       "name": "1.2CM+Fs:EQ Y T -e-0.3Fs:EQ X T +e+CV",
       "combination_type": "LinearAdd",
       "terms": [
@@ -5059,7 +5607,7 @@
       ]
     },
     {
-      "id": 29,
+      "id": 33,
       "name": "1.2CM-Fs:EQ Y T -e+0.3Fs:EQ X T +e+CV",
       "combination_type": "LinearAdd",
       "terms": [
@@ -5086,7 +5634,7 @@
       ]
     },
     {
-      "id": 30,
+      "id": 34,
       "name": "1.2CM-Fs:EQ Y T -e-0.3Fs:EQ X T +e+CV",
       "combination_type": "LinearAdd",
       "terms": [
@@ -5113,7 +5661,7 @@
       ]
     },
     {
-      "id": 31,
+      "id": 35,
       "name": "1.2CM+Fs:EQ Y T -e+0.3Fs:EQ X T -e+CV",
       "combination_type": "LinearAdd",
       "terms": [
@@ -5140,7 +5688,7 @@
       ]
     },
     {
-      "id": 32,
+      "id": 36,
       "name": "1.2CM+Fs:EQ Y T -e-0.3Fs:EQ X T -e+CV",
       "combination_type": "LinearAdd",
       "terms": [
@@ -5167,7 +5715,7 @@
       ]
     },
     {
-      "id": 33,
+      "id": 37,
       "name": "1.2CM-Fs:EQ Y T -e+0.3Fs:EQ X T -e+CV",
       "combination_type": "LinearAdd",
       "terms": [
@@ -5194,7 +5742,7 @@
       ]
     },
     {
-      "id": 34,
+      "id": 38,
       "name": "1.2CM-Fs:EQ Y T -e-0.3Fs:EQ X T -e+CV",
       "combination_type": "LinearAdd",
       "terms": [
@@ -5221,7 +5769,67 @@
       ]
     },
     {
-      "id": 35,
+      "id": 39,
+      "name": "0.9CM+1.6Pz:WIND +X",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 10,
+          "factor": 0.9
+        },
+        {
+          "ref_id": 13,
+          "factor": 1.6
+        }
+      ]
+    },
+    {
+      "id": 40,
+      "name": "0.9CM+1.6Pz:WIND -X",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 10,
+          "factor": 0.9
+        },
+        {
+          "ref_id": 14,
+          "factor": 1.6
+        }
+      ]
+    },
+    {
+      "id": 41,
+      "name": "0.9CM+1.6Pz:WIND +Y",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 10,
+          "factor": 0.9
+        },
+        {
+          "ref_id": 15,
+          "factor": 1.6
+        }
+      ]
+    },
+    {
+      "id": 42,
+      "name": "0.9CM+1.6Pz:WIND -Y",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 10,
+          "factor": 0.9
+        },
+        {
+          "ref_id": 16,
+          "factor": 1.6
+        }
+      ]
+    },
+    {
+      "id": 43,
       "name": "0.9CM+Fs:EQ X T +e+0.3Fs:EQ Y T +e",
       "combination_type": "LinearAdd",
       "terms": [
@@ -5240,7 +5848,7 @@
       ]
     },
     {
-      "id": 36,
+      "id": 44,
       "name": "0.9CM+Fs:EQ X T +e-0.3Fs:EQ Y T +e",
       "combination_type": "LinearAdd",
       "terms": [
@@ -5259,7 +5867,7 @@
       ]
     },
     {
-      "id": 37,
+      "id": 45,
       "name": "0.9CM-Fs:EQ X T +e+0.3Fs:EQ Y T +e",
       "combination_type": "LinearAdd",
       "terms": [
@@ -5278,7 +5886,7 @@
       ]
     },
     {
-      "id": 38,
+      "id": 46,
       "name": "0.9CM-Fs:EQ X T +e-0.3Fs:EQ Y T +e",
       "combination_type": "LinearAdd",
       "terms": [
@@ -5297,7 +5905,7 @@
       ]
     },
     {
-      "id": 39,
+      "id": 47,
       "name": "0.9CM+Fs:EQ X T +e+0.3Fs:EQ Y T -e",
       "combination_type": "LinearAdd",
       "terms": [
@@ -5316,7 +5924,7 @@
       ]
     },
     {
-      "id": 40,
+      "id": 48,
       "name": "0.9CM+Fs:EQ X T +e-0.3Fs:EQ Y T -e",
       "combination_type": "LinearAdd",
       "terms": [
@@ -5335,7 +5943,7 @@
       ]
     },
     {
-      "id": 41,
+      "id": 49,
       "name": "0.9CM-Fs:EQ X T +e+0.3Fs:EQ Y T -e",
       "combination_type": "LinearAdd",
       "terms": [
@@ -5354,7 +5962,7 @@
       ]
     },
     {
-      "id": 42,
+      "id": 50,
       "name": "0.9CM-Fs:EQ X T +e-0.3Fs:EQ Y T -e",
       "combination_type": "LinearAdd",
       "terms": [
@@ -5373,7 +5981,7 @@
       ]
     },
     {
-      "id": 43,
+      "id": 51,
       "name": "0.9CM+Fs:EQ X T -e+0.3Fs:EQ Y T +e",
       "combination_type": "LinearAdd",
       "terms": [
@@ -5392,7 +6000,7 @@
       ]
     },
     {
-      "id": 44,
+      "id": 52,
       "name": "0.9CM+Fs:EQ X T -e-0.3Fs:EQ Y T +e",
       "combination_type": "LinearAdd",
       "terms": [
@@ -5411,7 +6019,7 @@
       ]
     },
     {
-      "id": 45,
+      "id": 53,
       "name": "0.9CM-Fs:EQ X T -e+0.3Fs:EQ Y T +e",
       "combination_type": "LinearAdd",
       "terms": [
@@ -5430,7 +6038,7 @@
       ]
     },
     {
-      "id": 46,
+      "id": 54,
       "name": "0.9CM-Fs:EQ X T -e-0.3Fs:EQ Y T +e",
       "combination_type": "LinearAdd",
       "terms": [
@@ -5449,7 +6057,7 @@
       ]
     },
     {
-      "id": 47,
+      "id": 55,
       "name": "0.9CM+Fs:EQ X T -e+0.3Fs:EQ Y T -e",
       "combination_type": "LinearAdd",
       "terms": [
@@ -5468,7 +6076,7 @@
       ]
     },
     {
-      "id": 48,
+      "id": 56,
       "name": "0.9CM+Fs:EQ X T -e-0.3Fs:EQ Y T -e",
       "combination_type": "LinearAdd",
       "terms": [
@@ -5487,7 +6095,7 @@
       ]
     },
     {
-      "id": 49,
+      "id": 57,
       "name": "0.9CM-Fs:EQ X T -e+0.3Fs:EQ Y T -e",
       "combination_type": "LinearAdd",
       "terms": [
@@ -5506,7 +6114,7 @@
       ]
     },
     {
-      "id": 50,
+      "id": 58,
       "name": "0.9CM-Fs:EQ X T -e-0.3Fs:EQ Y T -e",
       "combination_type": "LinearAdd",
       "terms": [
@@ -5525,7 +6133,7 @@
       ]
     },
     {
-      "id": 51,
+      "id": 59,
       "name": "0.9CM+Fs:EQ Y T +e+0.3Fs:EQ X T +e",
       "combination_type": "LinearAdd",
       "terms": [
@@ -5544,7 +6152,7 @@
       ]
     },
     {
-      "id": 52,
+      "id": 60,
       "name": "0.9CM+Fs:EQ Y T +e-0.3Fs:EQ X T +e",
       "combination_type": "LinearAdd",
       "terms": [
@@ -5563,7 +6171,7 @@
       ]
     },
     {
-      "id": 53,
+      "id": 61,
       "name": "0.9CM-Fs:EQ Y T +e+0.3Fs:EQ X T +e",
       "combination_type": "LinearAdd",
       "terms": [
@@ -5582,7 +6190,7 @@
       ]
     },
     {
-      "id": 54,
+      "id": 62,
       "name": "0.9CM-Fs:EQ Y T +e-0.3Fs:EQ X T +e",
       "combination_type": "LinearAdd",
       "terms": [
@@ -5601,7 +6209,7 @@
       ]
     },
     {
-      "id": 55,
+      "id": 63,
       "name": "0.9CM+Fs:EQ Y T +e+0.3Fs:EQ X T -e",
       "combination_type": "LinearAdd",
       "terms": [
@@ -5620,7 +6228,7 @@
       ]
     },
     {
-      "id": 56,
+      "id": 64,
       "name": "0.9CM+Fs:EQ Y T +e-0.3Fs:EQ X T -e",
       "combination_type": "LinearAdd",
       "terms": [
@@ -5639,7 +6247,7 @@
       ]
     },
     {
-      "id": 57,
+      "id": 65,
       "name": "0.9CM-Fs:EQ Y T +e+0.3Fs:EQ X T -e",
       "combination_type": "LinearAdd",
       "terms": [
@@ -5658,7 +6266,7 @@
       ]
     },
     {
-      "id": 58,
+      "id": 66,
       "name": "0.9CM-Fs:EQ Y T +e-0.3Fs:EQ X T -e",
       "combination_type": "LinearAdd",
       "terms": [
@@ -5677,7 +6285,7 @@
       ]
     },
     {
-      "id": 59,
+      "id": 67,
       "name": "0.9CM+Fs:EQ Y T -e+0.3Fs:EQ X T +e",
       "combination_type": "LinearAdd",
       "terms": [
@@ -5696,7 +6304,7 @@
       ]
     },
     {
-      "id": 60,
+      "id": 68,
       "name": "0.9CM+Fs:EQ Y T -e-0.3Fs:EQ X T +e",
       "combination_type": "LinearAdd",
       "terms": [
@@ -5715,7 +6323,7 @@
       ]
     },
     {
-      "id": 61,
+      "id": 69,
       "name": "0.9CM-Fs:EQ Y T -e+0.3Fs:EQ X T +e",
       "combination_type": "LinearAdd",
       "terms": [
@@ -5734,7 +6342,7 @@
       ]
     },
     {
-      "id": 62,
+      "id": 70,
       "name": "0.9CM-Fs:EQ Y T -e-0.3Fs:EQ X T +e",
       "combination_type": "LinearAdd",
       "terms": [
@@ -5753,7 +6361,7 @@
       ]
     },
     {
-      "id": 63,
+      "id": 71,
       "name": "0.9CM+Fs:EQ Y T -e+0.3Fs:EQ X T -e",
       "combination_type": "LinearAdd",
       "terms": [
@@ -5772,7 +6380,7 @@
       ]
     },
     {
-      "id": 64,
+      "id": 72,
       "name": "0.9CM+Fs:EQ Y T -e-0.3Fs:EQ X T -e",
       "combination_type": "LinearAdd",
       "terms": [
@@ -5791,7 +6399,7 @@
       ]
     },
     {
-      "id": 65,
+      "id": 73,
       "name": "0.9CM-Fs:EQ Y T -e+0.3Fs:EQ X T -e",
       "combination_type": "LinearAdd",
       "terms": [
@@ -5810,7 +6418,7 @@
       ]
     },
     {
-      "id": 66,
+      "id": 74,
       "name": "0.9CM-Fs:EQ Y T -e-0.3Fs:EQ X T -e",
       "combination_type": "LinearAdd",
       "terms": [
@@ -5829,7 +6437,7 @@
       ]
     },
     {
-      "id": 67,
+      "id": 75,
       "name": "RNC-07 ultimate envelope",
       "combination_type": "Envelope",
       "terms": [
@@ -6161,6 +6769,46 @@
         {
           "source": "combination",
           "ref_id": 66,
+          "factor": 1.0
+        },
+        {
+          "source": "combination",
+          "ref_id": 67,
+          "factor": 1.0
+        },
+        {
+          "source": "combination",
+          "ref_id": 68,
+          "factor": 1.0
+        },
+        {
+          "source": "combination",
+          "ref_id": 69,
+          "factor": 1.0
+        },
+        {
+          "source": "combination",
+          "ref_id": 70,
+          "factor": 1.0
+        },
+        {
+          "source": "combination",
+          "ref_id": 71,
+          "factor": 1.0
+        },
+        {
+          "source": "combination",
+          "ref_id": 72,
+          "factor": 1.0
+        },
+        {
+          "source": "combination",
+          "ref_id": 73,
+          "factor": 1.0
+        },
+        {
+          "source": "combination",
+          "ref_id": 74,
           "factor": 1.0
         }
       ]

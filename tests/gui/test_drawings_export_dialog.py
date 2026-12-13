@@ -26,7 +26,9 @@ def test_ok_needs_a_folder_and_a_sheet(qtbot, tmp_path: Path) -> None:  # type: 
     dialog._folder.setText(str(tmp_path))
     assert ok.isEnabled()
     assert dialog.sheets() == ["S-001", "S-601"]
-    assert dialog.sheet_size() == "A1"
+    assert dialog.sheet_size() == "auto"  # Automatic: the smallest size each sheet fits on
+    dialog._size.setCurrentIndex(dialog._size.findData("A2"))
+    assert dialog.sheet_size() == "A2"
     assert dialog.folder() == tmp_path
     dialog._sheets.item(0).setCheckState(Qt.CheckState.Unchecked)
     assert dialog.sheets() == ["S-601"]
@@ -44,4 +46,7 @@ def test_project_information_keeps_the_workspace_and_edits_the_title_block(qtbot
     edited = dialog.meta()
     assert edited.workspace == "bridge"
     assert (edited.client, edited.location, edited.checked_by) == ("MTI", "Managua", "MB")
+    assert edited.design_basis.seismic_code == ""
+    dialog._basis["wind_code"].setText("RNC-07, Título IV")
+    assert dialog.meta().design_basis.wind_code == "RNC-07, Título IV"
     assert edited.units == meta.units

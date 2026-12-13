@@ -46,6 +46,33 @@ def test_footings_and_base_plates_fill_the_foundation_notes() -> None:
     assert "FUNDACIONES" not in text  # nothing designed, no concrete members
 
 
+def test_design_basis_fills_the_codes_and_loads(warehouse) -> None:  # type: ignore[no-untyped-def]
+    from opensees_studio.core.project import DesignBasis
+
+    warehouse.meta.design_basis = DesignBasis(
+        seismic_code="RNC-07",
+        wind_code="RNC-07, Título IV",
+        live_load="200 kg/m²",
+        seismic_parameters="zona C",
+    )
+    dumped = warehouse.meta.model_dump(mode="json")["design_basis"]
+    assert dumped == {
+        "seismic_code": "RNC-07",
+        "wind_code": "RNC-07, Título IV",
+        "live_load": "200 kg/m²",
+        "seismic_parameters": "zona C",
+    }
+    notes = general_notes(warehouse)
+    text = text_of(notes)
+    assert "SISMO: RNC-07" in text and "VIENTO: RNC-07, Título IV" in text
+    assert "CARGA VIVA DE DISEÑO: 200 kg/m²" in text  # as typed: units keep their case
+    assert "PARÁMETROS SÍSMICOS: zona C" in text
+    assert notes.undefined[:2] == [
+        "COMBINACIONES DE CARGA (NORMA)",
+        "VELOCIDAD DE VIENTO Y EXPOSICIÓN",
+    ]
+
+
 def test_title_block_dashes_where_empty(warehouse) -> None:  # type: ignore[no-untyped-def]
     warehouse.meta.revisions = [Revision(code=c, date="2026-12-10") for c in "ABCD"]
     warehouse.meta.client = "municipio"
@@ -59,7 +86,7 @@ def test_title_block_dashes_where_empty(warehouse) -> None:  # type: ignore[no-u
 def test_new_meta_fields_keep_old_files_identical() -> None:
     meta = ProjectMeta(name="x")
     dumped = meta.model_dump(mode="json")
-    for name in ("client", "location", "checked_by"):
+    for name in ("client", "location", "checked_by", "design_basis"):
         assert name not in dumped
     assert ProjectMeta(name="x", client="c").model_dump(mode="json")["client"] == "c"
 

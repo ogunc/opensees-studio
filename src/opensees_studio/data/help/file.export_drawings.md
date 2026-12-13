@@ -84,7 +84,7 @@ beam ends `B (i)` / `B (j)`).
 When Design → Concrete Reinforcement Design saved bars (rectangular RC beams
 and columns of a 3D model):
 
-- **S-301, S-302… Vigas de concreto**: four beam types per sheet (A1 or A2). A
+- **S-301, S-302… Vigas de concreto**: four beam types per sheet (A1 or A2; Automatic picks the one that fits). A
   beam type is a run of designed beams along one grid line at one level whose
   spans share their joints; equal runs (same spans, section, bars and stirrups)
   share a mark `V-1`, `V-2`… and the sheet lists every line and level where
@@ -128,7 +128,10 @@ documents that the responsible engineer reviews.
 # Options
 - **Sheets**: the list has S-001 and every plan, elevation and schedule the
   model gives; untick those you do not want.
-- **Sheet size**: A1, A2 or A3. If the notes or a view do not fit, choose a
-  larger one.
+- **Sheet size**: Automatic (the default), A1, A2 or A3. Automatic puts each
+  sheet on the smallest size it fits on, trying A3, then A2, then A1, so the
+  notes and the plans can be A3 while the concrete beam sheets go to A2 or A1.
+  With a fixed size, a sheet that does not fit stops the export: choose a
+  larger size or Automatic.
 - **Also PDF**: needs PyMuPDF (installed with the desktop application). The PDF
   is full size, black and white, with the pen widths of each layer.

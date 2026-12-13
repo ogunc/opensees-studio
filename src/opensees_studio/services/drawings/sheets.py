@@ -56,6 +56,8 @@ from opensees_studio.services.drawings.rc_members import concrete_drawing, has_c
 
 #: Sheet sizes offered (ISO 5457, landscape) and the sheets there are.
 SIZES = ("A1", "A2", "A3")
+#: The size that picks, sheet by sheet, the smallest of :data:`SIZES` the sheet fits on.
+AUTO = "auto"
 SHEETS = {"S-001": "Notas generales y simbología"}
 
 COLUMN_MIN = 150.0
@@ -222,7 +224,9 @@ def available_sheets(project: Any) -> list[tuple[str, str]]:
 
 
 def build_sheet(project: Any, sheet: str, size: str = "A1") -> Sheet:
-    """One sheet of :func:`available_sheets` on ``size``."""
+    """One sheet of :func:`available_sheets` on ``size`` (or :data:`AUTO`)."""
+    if size == AUTO:
+        return _smallest_fit(project, sheet)
     if size not in SIZES:
         raise DrawingError(f"Sheet size {size!r} is not one of {', '.join(SIZES)}.")
     if sheet == "S-001":
@@ -258,6 +262,17 @@ def build_sheet(project: Any, sheet: str, size: str = "A1") -> Sheet:
     return Sheet(sheet, size, doc, notes=notes)
 
 
+def _smallest_fit(project: Any, sheet: str) -> Sheet:
+    """``sheet`` on A3, else A2, else A1: the first it fits on."""
+    for size in reversed(SIZES):
+        try:
+            return build_sheet(project, sheet, size)
+        except DrawingError:
+            if size == SIZES[0]:
+                raise
+    raise AssertionError("unreachable")
+
+
 def build_sheets(project: Any, sheets: Sequence[str] = ("S-001",), size: str = "A1") -> list[Sheet]:
     return [build_sheet(project, sheet, size) for sheet in sheets]
 
@@ -279,6 +294,9 @@ def export_drawings(
     pdf: bool = True,
 ) -> ExportedDrawings:
     """Write each sheet as ``<sheet>.dxf`` (and ``<sheet>.pdf``) in ``folder``.
+
+    ``size`` is one of :data:`SIZES`, or :data:`AUTO` for the smallest each
+    sheet fits on (A3, then A2, then A1).
 
     Raises:
         DrawingError: a sheet does not fit, or its DXF has audit errors.
@@ -306,6 +324,7 @@ def export_drawings(
 
 
 __all__ = [
+    "AUTO",
     "SHEETS",
     "SIZES",
     "DrawingError",

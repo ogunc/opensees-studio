@@ -12,10 +12,10 @@ Managua (MTI, ED 140622) so the two codes can be compared side by side.
 What changes with the NSCM:
 
 - **Seismic weight** (Sec. 9.6): W = CM + 0.15 CV with the CV of Tabla 7.1.1
-  (residential 200 kg/m², slab roof up to 5 % slope 100 kg/m²), instead of the
-  RNC-07 incidental live load (80 and 40 kg/m²): 125.22 t per floor (121.40 t
-  of dead load + 0.15 x 0.200 x 127.17 m²) and 98.58 t on the roof (96.58 t +
-  0.15 x 0.100 x 133.16 m²).
+  on the live loads of the RNC-07 example (200 kg/m² on the floors and on the
+  roof slab, a terrace), instead of the RNC-07 incidental live load (80 and
+  40 kg/m²): 125.22 t per floor (121.40 t of dead load + 0.15 x 0.200 x
+  127.17 m²) and 100.57 t on the roof (96.58 t + 0.15 x 0.200 x 133.16 m²).
 - **Hazard and site**: a0 = 0.36667 g (Tabla 14.2, Managua, zone Z4), the
   example's soil II (Vs 360-750 m/s) is site class C (Tabla 6.3.1: Fas = 1.3,
   FSTc = 4/3), risk category II (I = 1).
@@ -34,7 +34,9 @@ What changes with the NSCM:
   up to 100 % of the static base shear (Ec. 8.2-14, ``scale_factor``).
 - **Drift** (Sec. 10.2): δ = Cd δe / I = 5.5 δe against 0.020 h.
 - **Combinations** (7.5.1, 7.5.4): the NSCM LRFD set on the same gravity
-  cases (``DEAD``, ``LIVE``, ``ROOF LIVE`` as CVT), with Ev = 0.2 a0 Fas CM
+  cases (``DEAD``, ``LIVE``, ``ROOF LIVE`` as CVT) and the wind cases
+  (``WIND ±X``, ``WIND ±Y``: the NSCM has no wind chapter, so the wind of the
+  RNC-07 model, Managua zone 1, closed building, as V with the NSCM factors), with Ev = 0.2 a0 Fas CM
   folded into the dead-load factor (1.2 + 0.095 and 0.9 - 0.095) and the
   100 % + 30 % rule; the RNC-07 bars pass Design → Concrete Frame Check here
   too, but not the special frame rules: the design settings choose the special
@@ -71,17 +73,18 @@ from opensees_studio.core.equivalent_lateral import (
 )
 from opensees_studio.core.mass_source import effective_nodal_masses
 from opensees_studio.core.nscm import approximate_period, site_amplification
+from opensees_studio.core.project import DesignBasis
 from opensees_studio.core.target_spectrum import TargetSpectrum, target_to_case_spectrum
 from opensees_studio.core.warehouse import portable
 from opensees_studio.services import load_project, save_project
 
 if __package__:
-    from .rnc07_ejemplo_iii import Z_LINES, build_frame, code_combinations, gravity_loads
+    from .rnc07_ejemplo_iii import Z_LINES, build_frame, code_combinations, gravity_loads, wind_loads
 else:
-    from rnc07_ejemplo_iii import Z_LINES, build_frame, code_combinations, gravity_loads
+    from rnc07_ejemplo_iii import Z_LINES, build_frame, code_combinations, gravity_loads, wind_loads
 
 #: W = CM + 0.15 CV per floor, tonnes-force (see the docstring).
-FLOOR_WEIGHTS = (125.22, 125.22, 125.22, 98.58)
+FLOOR_WEIGHTS = (125.22, 125.22, 125.22, 100.57)
 
 A0 = 0.36667  # g, Tabla 14.2, Managua
 SITE_CLASS = "C"
@@ -94,7 +97,24 @@ ECCENTRICITY = 0.05  # Sec. 9.8
 PERIOD = portable(approximate_period("concrete_mrf", Z_LINES[-1]))
 #: Ec. 8.2-14: Vb / Vt of the modal cases (their CQC base shear falls below the
 #: static one); ``tests/integration/test_nscm_ejemplo_iii.py`` recomputes them.
-RS_SCALE = {1: 1.227, 2: 1.203}
+RS_SCALE = {1: 1.231, 2: 1.203}
+
+
+#: What the general notes of the drawings state (sheet S-001).
+DESIGN_BASIS = DesignBasis(
+    seismic_code="NSCM, NORMA SISMORRESISTENTE PARA LA CIUDAD DE MANAGUA (MTI, ED 140622)",
+    seismic_parameters=(
+        "a0 = 0.36667 g (Z4), SITIO C (Fas = 1.3), CATEGORÍA DE RIESGO II (I = 1), "
+        "CDS D, PÓRTICO ESPECIAL DE CONCRETO Ro = 8, Ω0 = 3, Cd = 5.5"
+    ),
+    wind_code="RNC-07, TÍTULO IV (ARTS. 44-58)",
+    wind_parameters=(
+        "ZONA 1, VR = 30 m/s (GRUPO B), TERRENO R3, TOPOGRAFÍA T3 (FTR = 0.88), "
+        "CONSTRUCCIÓN CERRADA"
+    ),
+    combinations="NSCM 7.5 (LRFD), Ev = 0.2 a0 Fas CM",
+    live_load="ENTREPISOS Y AZOTEA (TERRAZA) CV = 200 kg/m²",
+)
 
 
 def elf_parameters() -> ElfParameters:
@@ -134,6 +154,7 @@ def build_nscm_example() -> Project:
                 location="Managua",
                 units=UnitSystem.SI_M_N,
                 display_units=UnitSystem.MKS_M_TONF,
+                design_basis=DESIGN_BASIS,
             ),
             # Seismic design category D: special RC moment frame (Tabla 5.5.1 C.5),
             # so Design → Concrete Reinforcement Design applies ACI 318 Chapter 18.
@@ -199,6 +220,8 @@ def build_nscm_example() -> Project:
         )
     gravity, gravity_cases = gravity_loads(project, len(patterns) + 1, len(cases) + 1)
     cases.extend(gravity_cases)
+    wind, wind_cases = wind_loads(project, len(patterns) + len(gravity) + 1, len(cases) + 1)
+    cases.extend(wind_cases)
     seismic = {pid: name for pid, (name, _axis, _sign) in enumerate(STATIC_CASES, start=1)}
     combinations = code_combinations(
         "nscm",
@@ -206,16 +229,18 @@ def build_nscm_example() -> Project:
             "D": [gravity_cases[0].id],
             "L": [gravity_cases[1].id],
             "Lr": [gravity_cases[2].id],
+            "W": [c.id for c in wind_cases],
             "E": list(seismic),
         },
         {cid: name.split()[1] for cid, name in seismic.items()},
         {c.id: c.name for c in cases},
         # Ev = 0.2 a0 Fas CM (Ec. 7.8-4), folded into the dead-load factor.
         {"a0_fas": portable(A0 * site_amplification(A0, SITE_CLASS))},
+        peak_cases=tuple(c.id for c in wind_cases),
     )
     return project.model_copy(
         update={
-            "load_patterns": patterns + gravity,
+            "load_patterns": patterns + gravity + wind,
             "combinations": combinations,
             "target_spectra": [target],
             "spectra": [spectrum],

@@ -177,3 +177,61 @@ CHANGELOG only.
 | rnc07_ejemplo_iii | 10 | (case) | False | True |
 | rnc07_ejemplo_iii | 11 | (case) | False | True |
 | rnc07_ejemplo_iii | 12 | (case) | False | True |
+
+## 2026-12-13: Ejemplo III (RNC-07 and NSCM): the roof live load is the 200 kg/m² the RNC-07 example states (was 100), so the NSCM roof seismic weight is 100.57 t (was 98.58 t) and its RS X scale factor 1.231 (was 1.227); both examples gain the RNC-07 wind of Managua (zone 1, R3, T3, closed) as WIND ±X / ±Y.
+
+| Example | Case | Quantity | Before | After |
+|---|---|---|---|---|
+| nscm_ejemplo_iii | 1 | disp_max | [0.00972732, 0.000547225, 8.63321e-05, 5.49366e-05, 0.00103306, 9.12042e-05] | [0.00979752, 0.000551133, 8.70997e-05, 5.52908e-05, 0.00103981, 9.18555e-05] |
+| nscm_ejemplo_iii | 1 | disp_norm | 0.0416997 | 0.0419739 |
+| nscm_ejemplo_iii | 1 | force_max | 184019 | 184858 |
+| nscm_ejemplo_iii | 1 | force_norm | 1.16459e+06 | 1.17218e+06 |
+| nscm_ejemplo_iii | 1 | reaction_sum | [-665057, -4.54747e-13, -1.56545e-11, 4.30069e-10, -1.46199e+06, 332528] | [-667848, 6.82121e-13, 9.6825e-12, 2.95632e-10, -1.46864e+06, 333924] |
+| nscm_ejemplo_iii | 2 | disp_max | [0.00972732, 0.000547225, 8.63321e-05, 5.49366e-05, 0.00103306, 9.12042e-05] | [0.00979752, 0.000551133, 8.70997e-05, 5.52908e-05, 0.00103981, 9.18555e-05] |
+| nscm_ejemplo_iii | 2 | disp_norm | 0.0416997 | 0.0419739 |
+| nscm_ejemplo_iii | 2 | force_max | 184019 | 184858 |
+| nscm_ejemplo_iii | 2 | force_norm | 1.16459e+06 | 1.17218e+06 |
+| nscm_ejemplo_iii | 2 | reaction_sum | [-665057, 2.27374e-13, 4.79788e-12, 1.44835e-10, -1.46199e+06, -332528] | [-667848, 2.27374e-13, -1.74075e-11, 1.02701e-10, -1.46864e+06, -333924] |
+| nscm_ejemplo_iii | 3 | disp_max | [0.000547225, 0.00800815, 0.000104584, 0.00080667, 5.76297e-05, 0.000109445] | [0.000551133, 0.00806536, 0.000105516, 0.000811523, 5.79151e-05, 0.000110227] |
+| nscm_ejemplo_iii | 3 | disp_norm | 0.0334828 | 0.033699 |
+| nscm_ejemplo_iii | 3 | force_max | 175407 | 176192 |
+| nscm_ejemplo_iii | 3 | force_norm | 1.21868e+06 | 1.22676e+06 |
+| nscm_ejemplo_iii | 3 | reaction_sum | [3.52429e-12, -665057, 5.94537e-11, 1.33239e+06, 1.61917e-10, -399034] | [6.82121e-13, -667848, -2.38717e-12, 1.33833e+06, 2.54471e-11, -400709] |
+| nscm_ejemplo_iii | 4 | disp_max | [0.000547225, 0.00800815, 0.000104584, 0.00080667, 5.76297e-05, 0.000109445] | [0.000551133, 0.00806536, 0.000105516, 0.000811523, 5.79151e-05, 0.000110227] |
+| nscm_ejemplo_iii | 4 | disp_norm | 0.0334828 | 0.033699 |
+| nscm_ejemplo_iii | 4 | force_max | 175407 | 176192 |
+| nscm_ejemplo_iii | 4 | force_norm | 1.21868e+06 | 1.22676e+06 |
+| nscm_ejemplo_iii | 4 | reaction_sum | [2.84217e-12, -665057, 1.67098e-11, 1.33239e+06, -3.27909e-10, 399034] | [-3.75167e-12, -667848, 1.69214e-11, 1.33833e+06, -2.23711e-10, 400709] |
+| nscm_ejemplo_iii | 5 | periods | [0.404122, 0.362104, 0.257328, 0.119302, 0.109855, 0.0780959, 0.0606788, 0.0581762, 0.0412608, 0.0398801, 0.0394848, 0.0278347] | [0.405921, 0.363673, 0.25844, 0.119733, 0.110249, 0.0783782, 0.0607776, 0.0582769, 0.0413318, 0.0398928, 0.039499, 0.0278444] |
+| nscm_ejemplo_iii | 6 | disp_max | [0.00927102, 2.37585e-17, 8.29214e-05] | [0.00933588, 2.15616e-17, 8.36492e-05] |
+| nscm_ejemplo_iii | 6 | disp_norm | 0.0414214 | 0.0416827 |
+| nscm_ejemplo_iii | 6 | force_max | 174843 | 175592 |
+| nscm_ejemplo_iii | 6 | force_norm | 1.17181e+06 | 1.17917e+06 |
+| nscm_ejemplo_iii | 6 | periods | [0.404122, 0.362104, 0.257328, 0.119302, 0.109855, 0.0780959, 0.0606788, 0.0581762, 0.0412608, 0.0398801, 0.0394848, 0.0278347] | [0.405921, 0.363673, 0.25844, 0.119733, 0.110249, 0.0783782, 0.0607776, 0.0582769, 0.0413318, 0.0398928, 0.039499, 0.0278444] |
+| nscm_ejemplo_iii | 6 | reaction_max | [240278, 2.8127e-09, 104407, 6.05185e-10, 174843, 3.29667e-09] | [240556, 3.26802e-09, 105188, 5.76719e-10, 175592, 3.55404e-09] |
+| nscm_ejemplo_iii | 6 | reaction_norm | 732472 | 736202 |
+| nscm_ejemplo_iii | 7 | disp_max | [1.52325e-16, 0.00730596, 9.96063e-05] | [8.03309e-17, 0.00735863, 0.000100511] |
+| nscm_ejemplo_iii | 7 | disp_norm | 0.0330466 | 0.0332604 |
+| nscm_ejemplo_iii | 7 | force_max | 161130 | 161839 |
+| nscm_ejemplo_iii | 7 | force_norm | 1.21769e+06 | 1.22575e+06 |
+| nscm_ejemplo_iii | 7 | periods | [0.404122, 0.362104, 0.257328, 0.119302, 0.109855, 0.0780959, 0.0606788, 0.0581762, 0.0412608, 0.0398801, 0.0394848, 0.0278347] | [0.405921, 0.363673, 0.25844, 0.119733, 0.110249, 0.0783782, 0.0607776, 0.0582769, 0.0413318, 0.0398928, 0.039499, 0.0278444] |
+| nscm_ejemplo_iii | 7 | reaction_max | [2.79658e-09, 238172, 128729, 161130, 2.78564e-09, 3.30472e-08] | [3.19118e-09, 237738, 129719, 161839, 1.41541e-09, 1.63639e-08] |
+| nscm_ejemplo_iii | 7 | reaction_norm | 724782 | 728568 |
+| nscm_ejemplo_iii | 10 | disp_max | [8.24921e-21, 5.30465e-21, 4.35773e-05, 1.95084e-05, 3.36665e-05, 5.66594e-23] | [1.64984e-20, 1.06093e-20, 8.71546e-05, 3.90169e-05, 6.7333e-05, 1.13319e-22] |
+| nscm_ejemplo_iii | 10 | disp_norm | 0.000112489 | 0.000224977 |
+| nscm_ejemplo_iii | 10 | force_max | 31072.6 | 62145.1 |
+| nscm_ejemplo_iii | 10 | force_norm | 133459 | 266918 |
+| nscm_ejemplo_iii | 10 | reaction_sum | [4.54747e-13, 2.27374e-13, 117680, -1.28384e-12, 4.25228e-12, -2.01948e-28] | [9.09495e-13, 4.54747e-13, 235360, -2.56768e-12, 8.50457e-12, -4.03897e-28] |
+| nscm_ejemplo_iii | 11 | (case) | False | True |
+| nscm_ejemplo_iii | 12 | (case) | False | True |
+| nscm_ejemplo_iii | 13 | (case) | False | True |
+| nscm_ejemplo_iii | 14 | (case) | False | True |
+| rnc07_ejemplo_iii | 12 | disp_max | [8.24921e-21, 5.30465e-21, 4.35773e-05, 1.95084e-05, 3.36665e-05, 5.66594e-23] | [1.64984e-20, 1.06093e-20, 8.71546e-05, 3.90169e-05, 6.7333e-05, 1.13319e-22] |
+| rnc07_ejemplo_iii | 12 | disp_norm | 0.000112489 | 0.000224977 |
+| rnc07_ejemplo_iii | 12 | force_max | 31072.6 | 62145.1 |
+| rnc07_ejemplo_iii | 12 | force_norm | 133459 | 266918 |
+| rnc07_ejemplo_iii | 12 | reaction_sum | [4.54747e-13, 2.27374e-13, 117680, -1.28384e-12, 4.25228e-12, -2.01948e-28] | [9.09495e-13, 4.54747e-13, 235360, -2.56768e-12, 8.50457e-12, -4.03897e-28] |
+| rnc07_ejemplo_iii | 13 | (case) | False | True |
+| rnc07_ejemplo_iii | 14 | (case) | False | True |
+| rnc07_ejemplo_iii | 15 | (case) | False | True |
+| rnc07_ejemplo_iii | 16 | (case) | False | True |

@@ -123,23 +123,45 @@ def test_model_period_cases_match_page_148_with_their_torque(
 
 
 def test_gravity_loads_carry_the_dead_and_live_load_of_the_plan() -> None:
-    """DEAD is the example's dead weight on the 12 x 10 m plan; LIVE 200 and ROOF LIVE 100 kg/m²."""
+    """DEAD is the example's dead weight on the 12 x 10 m plan; LIVE and ROOF LIVE 200 kg/m² (p. 141)."""
     project = load_project(EXAMPLE)
     area = 12.0 * 10.0
     totals = {
         p.name: sum(load.value for load in p.floor_loads) * area / 4.0 / TONF
         for p in project.load_patterns
-        if p.floor_loads
+        if p.floor_loads and not p.name.startswith("WIND")
     }
     assert totals["DEAD"] == pytest.approx(3 * 121.40 + 96.58)
     assert totals["LIVE"] == pytest.approx(3 * 0.200 * area)
-    assert totals["ROOF LIVE"] == pytest.approx(0.100 * area)
+    assert totals["ROOF LIVE"] == pytest.approx(0.200 * area)
+
+
+def test_wind_of_managua_on_the_closed_building() -> None:
+    """RNC-07 Título IV: zone 1, VR 30 m/s, R3 / T3 (FTR 0.88), closed (no internal pressure).
+
+    Below 10 m VD = 0.88 x 30 = 26.4 m/s, q = 0.0479 x 26.4² = 33.38 kg/m²; walls
+    0.8 + 0.4 = 1.2 q over a 2.70 m band of the 10 m (X) or 12 m (Y) face; the
+    flat roof's suction is -0.8 q at 10.8 m, (10.8 / 10)^0.156 = 1.012 higher.
+    """
+    project = load_project(EXAMPLE)
+    q = 0.0479 * (0.88 * 30.0) ** 2  # kg/m²
+    for name, axis, sign, face in (("WIND +X", 0, 1, 10.0), ("WIND -Y", 1, -1, 12.0)):
+        pattern = next(p for p in project.load_patterns if p.name == name)
+        loads = sorted(pattern.nodal_loads, key=lambda load: project.node(load.node_id).coords[2])
+        forces = [load.forces[axis] / TONF for load in loads]
+        assert forces[0] == pytest.approx(sign * 1.2 * q * face * 2.7 / 1000.0, rel=1e-6)
+        assert all(project.node(load.node_id).name.startswith("CM") for load in loads)
+        roof = pattern.floor_loads[0].value / 9.80665
+        assert roof == pytest.approx(-0.8 * 0.0479 * (0.88 * 30.0 * 1.08**0.156) ** 2, rel=1e-6)
+    combos = [c.name for c in project.combinations]
+    assert "0.9CM+1.6Pz:WIND -X" in combos and "0.9CM+1.6Pz:WIND +X" in combos
+    assert not any("-1.6Pz" in n for n in combos)  # each wind case with its own sign
 
 
 def test_rnc07_combinations_use_the_period_cases_both_ways() -> None:
     project = load_project(EXAMPLE)
     names = [c.name for c in project.combinations]
-    assert len(names) == 67 and names[-1] == "RNC-07 ultimate envelope"
+    assert len(names) == 75 and names[-1] == "RNC-07 ultimate envelope"
     seismic = [n for n in names if "EQ" in n]
     assert len(seismic) > 50
     # Only the period cases (c 0.314) with their torque: the c 0.465 ones stay out.

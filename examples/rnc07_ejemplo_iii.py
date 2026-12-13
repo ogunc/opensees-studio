@@ -53,10 +53,13 @@ both.
 with its bars (``REINFORCEMENT``): the analysis runs on its elastic twin, and
 Design → Concrete Frame Check (ACI 318-19) reads the bars of the fibre section.
 The frame carries the dead load (the example's dead weight over the plan, so
-the members weigh nothing of their own) and the live loads of Tabla 1 (200
-kg/m² on the floors, 100 kg/m² on the roof) as two-way floor panels, and the
-project has the RNC-07 combinations of the period cases (``EQ X T ±e``, ``EQ Y
-T ±e``) with the 100 % + 30 % rule. The bars are chosen so every member passes;
+the members weigh nothing of their own) and the maximum live loads the example
+states (p. 141, Tabla 1: 200 kg/m² on the floors and 200 kg/m² on the roof
+slab, a terrace) as two-way floor panels, the wind of Managua (Título IV: zone
+1, VR = 30 m/s, urban terrain R3, flat topography T3, closed building) as
+``WIND ±X`` and ``WIND ±Y``, and the project has the RNC-07 combinations of
+the period cases (``EQ X T ±e``, ``EQ Y T ±e``) with the 100 % + 30 % rule and
+of the wind (1.6 Pz). The bars are chosen so every member passes;
 ``tests/integration/test_ejemplo_iii_concrete_design.py`` checks it.
 """
 
@@ -91,6 +94,7 @@ from opensees_studio.core.code_combinations import EARTHQUAKE_DIRECTIONS, genera
 from opensees_studio.core.combinations import CombinationTerm, LoadCombination
 from opensees_studio.core.loads import FloorLoad
 from opensees_studio.core.mass_source import effective_nodal_masses
+from opensees_studio.core.project import DesignBasis
 from opensees_studio.core.design.settings import ConcreteDesign, DesignSettings
 from opensees_studio.core.sections.concrete import (
     ConcreteSectionSpec,
@@ -100,6 +104,7 @@ from opensees_studio.core.sections.concrete import (
 from opensees_studio.core.storeys import storeys_from_grid
 from opensees_studio.core.target_spectrum import TargetSpectrum, target_to_case_spectrum
 from opensees_studio.core.warehouse import portable
+from opensees_studio.core.wind import BuildingShape, rnc07_regional_speed, rnc07_wind_cases
 from opensees_studio.services import load_project, save_project
 
 X_LINES = (0.0, 6.0, 12.0)  # axes A, B, C
@@ -135,6 +140,25 @@ REINFORCEMENT: tuple[tuple[int, str, str, float, float, int, int, int, str, str,
     (1, "C-1 55x55", "column", 0.55, 0.55, 5, 5, 3, "φ25", "φ10", 0.10),
     (3, "T-2 25x60", "beam", 0.25, 0.60, 3, 3, 1, "φ28", "φ10", 0.10),
     (5, "T-1 30x60", "beam", 0.30, 0.60, 4, 4, 1, "φ28", "φ10", 0.10),
+)
+
+
+#: What the general notes of the drawings state (sheet S-001).
+DESIGN_BASIS = DesignBasis(
+    seismic_code="RNC-07, TÍTULO II (ARTS. 18-33), ANEXO D EJEMPLOS III Y IV",
+    seismic_parameters=(
+        "ZONA C, SUELO II (S = 1.5), GRUPO B, a0 = 0.31, Q = 2, Ω = 2, ESTRUCTURA REGULAR"
+    ),
+    wind_code="RNC-07, TÍTULO IV (ARTS. 44-58)",
+    wind_parameters=(
+        "ZONA 1, VR = 30 m/s (GRUPO B), TERRENO R3, TOPOGRAFÍA T3 (FTR = 0.88), "
+        "CONSTRUCCIÓN CERRADA"
+    ),
+    combinations="RNC-07, ART. 15",
+    live_load=(
+        "ENTREPISOS CV = 200 kg/m² (CVR = 80 kg/m²); AZOTEA CV = 200 kg/m² "
+        "(CVR = 40 kg/m²), RNC-07 TABLA 1"
+    ),
 )
 
 
@@ -279,6 +303,7 @@ def build_frame(floor_weights: tuple[float, ...] = FLOOR_WEIGHTS) -> Project:
             location="Managua",
             units=UnitSystem.SI_M_N,
             display_units=UnitSystem.MKS_M_TONF,
+            design_basis=DESIGN_BASIS,
         ),
         ndm=3,
         ndf=6,
@@ -301,8 +326,10 @@ def build_frame(floor_weights: tuple[float, ...] = FLOOR_WEIGHTS) -> Project:
 #: Tabla 1D without its live load) and of the roof (96.58 t) over the 12 x 10 m
 #: plan, as two-way floor panels (beams, columns, walls and finishes included).
 DEAD_LOAD = (121.40 / 120.0, 96.58 / 120.0)
-#: Live load (tf/m²): residential 200 kg/m² (Tabla 1); slab roof up to 5 % slope 100.
-LIVE_LOAD = (0.200, 0.100)
+#: Live load (tf/m²), the maximum load CV of the example (p. 141, Tabla 1):
+#: residential 200 kg/m² and the roof slab (slope up to 5 %, a terrace) 200 kg/m².
+#: The incidental loads (80 and 40 kg/m²) are only in the seismic weight (Art. 22).
+LIVE_LOAD = (0.200, 0.200)
 TF = 9806.65  # N per tonne-force
 
 
@@ -348,17 +375,85 @@ def gravity_loads(
     return patterns, cases
 
 
+#: Wind of RNC-07 Título IV in Managua: zone 1 (Tabla 5, VR = 30 m/s for Group
+#: B), urban terrain R3 (Tabla 6), flat topography T3 (Tabla 7, FTR = 0.88), and
+#: a closed building (Art. 55: no internal pressure).
+WIND_ZONE = 1
+WIND_ROUGHNESS = "R3"
+WIND_TOPOGRAPHY = "T3"
+
+
+def wind_loads(
+    project: Project, first_pattern: int, first_case: int
+) -> tuple[list[PlainLoadPattern], list[StaticCase]]:
+    """``WIND +X``, ``-X``, ``+Y`` and ``-Y``: RNC-07 wind on the closed building.
+
+    The walls (Tabla 8: windward 0.8, leeward -0.4 at mid height) load each floor
+    over its band of height, between the mid heights of the storeys above and
+    below, as one force at the retained node of the floor's diaphragm; the side
+    walls cancel. The flat roof's suction (-0.8) lifts the roof panels.
+    """
+    lx, ly = X_LINES[-1] - X_LINES[0], Y_LINES[-1] - Y_LINES[0]
+    shape = BuildingShape(width=lx, length=ly, eave_height=Z_LINES[-1], roof="flat")
+    winds = rnc07_wind_cases(
+        shape,
+        regional_speed=rnc07_regional_speed(WIND_ZONE, "B"),
+        roughness=WIND_ROUGHNESS,
+        topography=WIND_TOPOGRAPHY,
+        openings="closed",
+    )
+    retained = {round(n.coords[2], 6): n.id for n in project.nodes if n.name.startswith("CM")}
+    levels = Z_LINES[1:]
+    tops = [0.5 * (a + b) for a, b in zip(levels, levels[1:], strict=False)] + [levels[-1]]
+    bottoms = [0.5 * (a + b) for a, b in zip(Z_LINES, levels, strict=False)]
+    patterns: list[PlainLoadPattern] = []
+    for k, wind in enumerate(winds):
+        axis = 0 if wind.direction[1] == "X" else 1
+        sign = 1.0 if wind.direction[0] == "+" else -1.0
+        near, far = f"{wind.direction[1].lower()}0", f"{wind.direction[1].lower()}1"
+        windward, leeward = (near, far) if sign > 0 else (far, near)
+        across = ly if axis == 0 else lx
+        nodal = []
+        for z, lo, hi in zip(levels, bottoms, tops, strict=True):
+            # Both pressures push inwards: windward along the wind, leeward against it.
+            net = wind.walls[windward].mean(lo, hi) - wind.walls[leeward].mean(lo, hi)
+            force = [0.0] * 6
+            force[axis] = portable(sign * net * across * (hi - lo))
+            nodal.append(NodalLoad(node_id=retained[round(z, 6)], forces=tuple(force)))  # type: ignore[arg-type]
+        suction = portable(wind.roof[0].profile.at(0.5 * lx))  # inwards = downwards
+        roof = [FloorLoad(nodes=c, value=suction) for c in _panels(project, Z_LINES[-1])]
+        patterns.append(
+            PlainLoadPattern(
+                id=first_pattern + k,
+                name=wind.name,
+                time_series_id=1,
+                nodal_loads=nodal,
+                floor_loads=roof,
+            )
+        )
+    cases = [
+        StaticCase(id=first_case + k, name=p.name, pattern_ids=[p.id])
+        for k, p in enumerate(patterns)
+    ]
+    return patterns, cases
+
+
 def code_combinations(
     code: str,
     roles: dict[str, list[int]],
     directions: dict[int, str],
     case_names: dict[int, str],
     options: dict[str, object] | None = None,
+    peak_cases: tuple[int, ...] = (),
 ) -> list[LoadCombination]:
-    """The combinations of ``code`` with the 100 % + 30 % rule, and an envelope per group."""
+    """The combinations of ``code`` with the 100 % + 30 % rule, and an envelope per group.
+
+    ``peak_cases`` (the wind cases) act with their own sign only.
+    """
     generated = generate_for_code(
         code,
         roles,
+        peak_cases=peak_cases,
         case_names=case_names,
         options={EARTHQUAKE_DIRECTIONS: directions, "orthogonal": True, **(options or {})},
     )
@@ -474,20 +569,24 @@ def build_example() -> Project:
     )
     gravity, gravity_cases = gravity_loads(project, len(patterns) + 1, len(cases) + 1)
     cases.extend(gravity_cases)
+    wind, wind_cases = wind_loads(project, len(patterns) + len(gravity) + 1, len(cases) + 1)
+    cases.extend(wind_cases)
     period_cases = {c.id: c.name for c in cases if " T " in c.name}
     combinations = code_combinations(
         "rnc07",
         {
             "D": [gravity_cases[0].id],
             "L": [gravity_cases[1].id, gravity_cases[2].id],
+            "W": [c.id for c in wind_cases],
             "E": list(period_cases),
         },
         {cid: name.split()[1] for cid, name in period_cases.items()},
         {c.id: c.name for c in cases},
+        peak_cases=tuple(c.id for c in wind_cases),
     )
     return project.model_copy(
         update={
-            "load_patterns": patterns + gravity,
+            "load_patterns": patterns + gravity + wind,
             "target_spectra": [target],
             "spectra": [spectrum],
             "analyses": cases,

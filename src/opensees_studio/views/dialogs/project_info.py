@@ -20,7 +20,7 @@ from PySide6.QtWidgets import (
 )
 
 from opensees_studio.core.help import TOPIC_PROPERTY
-from opensees_studio.core.project import ProjectMeta, Revision
+from opensees_studio.core.project import DesignBasis, ProjectMeta, Revision
 from opensees_studio.views.screen_fit import FittedDialog
 
 
@@ -60,6 +60,24 @@ class ProjectInfoDialog(FittedDialog):
         self._description.setFixedHeight(60)
         form.addRow("Description:", self._description)
         layout.addLayout(form)
+
+        layout.addWidget(QLabel("Design basis (general notes of the drawings):"))
+        basis = meta.design_basis
+        basis_form = QFormLayout()
+        self._basis: dict[str, QLineEdit] = {}
+        for key, label in (
+            ("seismic_code", "Seismic code:"),
+            ("seismic_parameters", "Seismic parameters:"),
+            ("wind_code", "Wind code:"),
+            ("wind_parameters", "Wind speed and exposure:"),
+            ("combinations", "Load combinations code:"),
+            ("live_load", "Design live load:"),
+        ):
+            field = QLineEdit(getattr(basis, key))
+            field.setPlaceholderText("POR DEFINIR")
+            basis_form.addRow(label, field)
+            self._basis[key] = field
+        layout.addLayout(basis_form)
 
         layout.addWidget(QLabel("Revisions:"))
         self._revisions = QTableWidget(0, 4)
@@ -137,5 +155,8 @@ class ProjectInfoDialog(FittedDialog):
                 "checked_by": self._checked_by.text().strip(),
                 "date": self._date.text().strip(),
                 "revisions": revisions,
+                "design_basis": DesignBasis(
+                    **{key: field.text().strip() for key, field in self._basis.items()}
+                ),
             }
         )
