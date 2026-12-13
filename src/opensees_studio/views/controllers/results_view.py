@@ -75,6 +75,7 @@ class ResultsViewController(QObject):
         self._action = action
         #: The tables and curves of the case on screen (the Results dock).
         self.panel = ResultsPanel()
+        self.panel.case_results = lambda: self._results.current(self._vm.project)
         #: The reactions of the case on screen (the Reactions dock).
         self.reactions_panel = ReactionsPanel()
         #: Which results case the viewport represents: the layers (deformed

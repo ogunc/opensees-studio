@@ -3810,5 +3810,21 @@
  "Stirrup legs": "Ramas de estribo",
  "{n} Ø{d} mm": "{n} Ø{d} mm",
  "{axis} beam at {across} = {at} m": "Viga en {axis} en {across} = {at} m",
- "No results to design the beams with: run the analysis cases first.": "No hay resultados para diseñar las vigas: corré primero los casos de análisis."
+ "No results to design the beams with: run the analysis cases first.": "No hay resultados para diseñar las vigas: corré primero los casos de análisis.",
+ "Results workbook": "Libro de resultados",
+ "Export results workbook": "Exportar libro de resultados",
+ "Excel workbook": "Libro de Excel",
+ "OpenDocument spreadsheet": "Hoja de cálculo OpenDocument",
+ "Results workbook failed": "Falló el libro de resultados",
+ "Results Workbook (XLSX / ODS)": "Libro de resultados (XLSX / ODS)",
+ "Every result table of every case and combination, the reaction totals and the material quantities, one sheet per table": "Todas las tablas de resultados de todos los casos y combinaciones, las reacciones totales y las cantidades de materiales, una hoja por tabla",
+ "Material Quantities": "Cantidades de materiales",
+ "Steel, concrete and reinforcement of the model, by material and section": "Acero, concreto y acero de refuerzo del modelo, por material y sección",
+ "Lengths, areas, volumes and masses of the members and shells, in SI (m, m², m³, kg), by material and section": "Longitudes, áreas, volúmenes y masas de las barras y láminas, en SI (m, m², m³, kg), por material y sección",
+ "No members, shells or plane elements to measure": "No hay barras, láminas ni elementos planos para medir",
+ "Export Workbook": "Exportar libro",
+ "Every table, these included, to an XLSX or ODS file": "Todas las tablas, estas incluidas, a un archivo XLSX u ODS",
+ "Totals": "Totales",
+ "Quantities": "Cantidades",
+ "By material": "Por material"
 }

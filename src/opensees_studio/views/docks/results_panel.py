@@ -3,7 +3,8 @@
 One tab per table of :mod:`opensees_studio.services.result_tables`: static
 displacements, reactions and element forces; the pushover curve; modal
 frequencies; response spectrum peaks and modes; the time history of a chosen
-node; a Storeys tab when the project defines storeys. Cells keep the full double. The "Decimals" setting (default
+node; Totals, what the supports take altogether about the origin
+(:mod:`services.reaction_totals`); a Storeys tab when the project defines storeys. Cells keep the full double. The "Decimals" setting (default
 3, as everywhere, up to 15; scientific notation for very small or large values,
 ``core.number_format``) changes the display only, and "Export CSV..." writes the current
 tab at full precision with a header naming the units.
@@ -11,6 +12,7 @@ tab at full precision with a header naming the units.
 
 from __future__ import annotations
 
+from collections.abc import Callable, Mapping
 from pathlib import Path
 from typing import Any
 
@@ -55,6 +57,7 @@ from opensees_studio.services.results import (
     StaticResults,
     TransientResults,
 )
+from opensees_studio.services.summary_tables import totals_for_result
 from opensees_studio.views.i18n import tr
 from opensees_studio.views.theme import set_text_tone
 
@@ -113,6 +116,8 @@ class ResultsPanel(QWidget):
         self._transient: TransientResults | None = None
         self._project: Project | None = None
         self._results: Any | None = None
+        #: The current case results, from which a combination's totals are combined.
+        self.case_results: Callable[[], Mapping[int, Any]] = dict
         self._build_ui()
 
     def _build_ui(self) -> None:
@@ -242,6 +247,9 @@ class ResultsPanel(QWidget):
             self._tabs.addTab(self._history_tab(project), "Node history")
         else:
             self._title.setText("<i>(unsupported result type)</i>")
+        totals = totals_for_result(project, results, self.case_results())
+        if totals is not None:
+            self._add_table_tab(totals, "Totals")
         storeys = storey_table(results, project)
         if storeys is not None:
             self._add_table_tab(storeys, "Storeys")

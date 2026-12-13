@@ -2,7 +2,9 @@
 
 The page reads top to bottom like a calculation report: the project, the model
 in numbers, materials and sections, load patterns, analysis cases and
-combinations, then the results the session has for the model as it is now, and
+combinations, then the results the session has for the model as it is now
+(each case, then the reaction totals of every case and combination), the
+material quantities, and
 — when the project carries design settings (Design → Steel Frame Check) — the
 AISC 360-16 member check and the storey drift check over those results.
 Results reuse the Results panel's tables (:mod:`services.result_tables`), so the
@@ -37,6 +39,7 @@ from opensees_studio.services.design_cache import steel_frame_report
 from opensees_studio.services.footings import all_footing_reports, footing_load_sets
 from opensees_studio.services.member_steel import default_fu, default_fy
 from opensees_studio.services.memory_tables import Ids
+from opensees_studio.services.reaction_totals import reaction_totals
 from opensees_studio.services.result_tables import (
     ResultTable,
     display_text,
@@ -59,6 +62,7 @@ from opensees_studio.services.steel_design import (
     load_set_label,
     storey_drift_check,
 )
+from opensees_studio.services.summary_tables import quantity_tables, totals_table
 
 if TYPE_CHECKING:  # the layout module is imported where it is used
     from opensees_studio.services.report_layout import ReportOptions, ReportSection, RunningText
@@ -110,17 +114,49 @@ def _chopped(rows: Sequence[Sequence[Any]]) -> list[list[Any]]:
     return [[0.0 if isinstance(v, float) and abs(v) < floor else v for v in row] for row in out]
 
 
-def _result_table(table: ResultTable) -> str:
+def _result_table(table: ResultTable, max_rows: int = MAX_ROWS) -> str:
     out = [f"<h3>{_e(table.title)}</h3>"]
     out += [f'<p class="note">{_e(n)}</p>' for n in table.notes]
-    rows = _chopped(table.rows[:MAX_ROWS])
+    rows = _chopped(table.rows[:max_rows])
     out.append(_table(table.columns, rows))
-    if len(table.rows) > MAX_ROWS:
+    if len(table.rows) > max_rows:
         out.append(
-            f'<p class="note">{len(table.rows) - MAX_ROWS} more row(s) left out; '
+            f'<p class="note">{len(table.rows) - max_rows} more row(s) left out; '
             "export the full table from the Results panel (CSV).</p>"
         )
     return "".join(out)
+
+
+TOTALS_MAX_ROWS = 400
+"""The reaction totals are one row per case and combination: printed whole up to this."""
+
+
+def _quantities_section(project: Project) -> str:
+    """Material quantities: by material, by section, and the floor areas."""
+    tables = dict(quantity_tables(project))
+    by_section = tables["Quantities"]
+    if not by_section.rows:
+        return ""
+    out = ["<h2>Material quantities</h2>"]
+    out += [f'<p class="note">{_e(n)}</p>' for n in by_section.notes]
+    for name in ("By material", "Quantities", "Floor areas"):
+        if name in tables:
+            table = tables[name]
+            out.append(_result_table(ResultTable(table.title, table.columns, table.rows), 400))
+    return "".join(out)
+
+
+def _totals_section(project: Project, items: Sequence[Any]) -> str:
+    """Reaction totals of every case and combination (about the origin)."""
+    cases = {r.case_id: r for r in items if isinstance(r, StaticResults | ResponseSpectrumResults)}
+    if not cases:
+        return ""
+    table = totals_table(project, reaction_totals(project, cases))
+    if not table.rows:
+        return ""
+    title = table.title
+    table.title = "Per case and combination"
+    return f"<h2>{_e(title)}</h2>" + _result_table(table, TOTALS_MAX_ROWS)
 
 
 def _peaks(table: ResultTable, title: str, project: Project | None = None) -> ResultTable:
@@ -844,6 +880,8 @@ def _report_body(
             "before exporting the report.</p>"
         )
     parts += [_results_section(r, project) for r in items]
+    parts.append(_totals_section(project, items))
+    parts.append(_quantities_section(project))
     parts.append(
         _design_section(project, {getattr(r, "case_id", k): r for k, r in enumerate(items)})
     )

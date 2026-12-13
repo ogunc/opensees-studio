@@ -191,6 +191,66 @@ SPANISH: dict[str, str] = {
     "Connection checks (AISC 360 Chapter J)": (
         "Verificaciones de conexiones (AISC 360 Capítulo J)"
     ),
+    # reaction totals
+    "Reaction totals (about the origin)": "Reacciones totales (respecto al origen)",
+    "Per case and combination": "Por caso y combinación",
+    "Case or combination": "Caso o combinación",
+    "Bound": "Extremo",
+    "Max": "Máx",
+    "Min": "Mín",
+    "Static": "Estático",
+    "Response spectrum": "Espectro de respuesta",
+    "Linear Add": "Suma lineal",
+    "Envelope": "Envolvente",
+    "Absolute Add": "Suma absoluta",
+    "Response spectrum totals are combined over the modes from the inertia forces "
+    "(nodal mass), not added up from the peak reaction of each joint.": (
+        "Los totales del espectro de respuesta se combinan modo a modo a partir de las "
+        "fuerzas de inercia (masa nodal), no sumando la reacción máxima de cada nodo."
+    ),
+    # material quantities
+    "Material quantities": "Cantidades de materiales",
+    "Material quantities by section": "Cantidades de materiales por sección",
+    "Material quantities by material": "Cantidades de materiales por material",
+    "Floor areas (floor load panels)": "Áreas de losa (paneles de carga de piso)",
+    "Material kind": "Tipo de material",
+    "Material": "Material",
+    "Section": "Sección",
+    "Length": "Longitud",
+    "Area": "Área",
+    "Volume": "Volumen",
+    "Mass": "Masa",
+    "Density from": "Densidad según",
+    "Panels": "Paneles",
+    "Total": "Total",
+    "Steel": "Acero",
+    "Concrete": "Concreto",
+    "Masonry": "Mampostería",
+    "Reinforcement": "Acero de refuerzo",
+    "Other": "Otro",
+    "Frame": "Barra",
+    "Truss": "Barra de cercha",
+    "Shell": "Lámina",
+    "Plane": "Elemento plano",
+    "Bars": "Varillas",
+    "section": "sección",
+    "material": "material",
+    "nominal": "nominal",
+    "Reinforcement: the longitudinal bars of the fibre sections, without laps, hooks, "
+    "stirrups or ties.": (
+        "Acero de refuerzo: las varillas longitudinales de las secciones de fibras, sin "
+        "traslapes, ganchos, estribos ni amarres."
+    ),
+    "The concrete has no bars in the model (no fibre sections): "
+    "the reinforcement is not counted.": (
+        "El concreto no tiene varillas en el modelo (no hay secciones de fibras): "
+        "el acero de refuerzo no se cuenta."
+    ),
+    "Mass from a nominal density (7850 kg/m³ steel, 2400 concrete, 2000 masonry) "
+    "where neither the section nor the material gives one.": (
+        "Masa con una densidad nominal (7850 kg/m³ acero, 2400 concreto, 2000 mampostería) "
+        "donde ni la sección ni el material dan una."
+    ),
 }
 """English phrase → Spanish, matched on a whole text run (or a heading without its unit)."""
 
@@ -198,6 +258,16 @@ _PATTERNS: list[tuple[re.Pattern[str], str | Callable[[re.Match[str]], str]]] = 
     (re.compile(r"^Results — (.+)$"), r"Resultados — \1"),
     (re.compile(r"^(.+); results in (.+)$"), r"\1; resultados en \2"),
     (re.compile(r"^Elements: (.+)$"), r"Elementos: \1"),
+    (re.compile(r"^([FM][xyz]) from$"), r"\1 controlada por"),
+    (re.compile(r"^Not counted: (.+)\.$"), r"No contados: \1."),
+    (
+        re.compile(r"^Without a section or material to measure: (.+)\.$"),
+        r"Sin sección o material para medir: \1.",
+    ),
+    (
+        re.compile(r"^(\d+) combination\(s\) left out, some of their cases have no results(.*)$"),
+        r"\1 combinación(es) omitida(s), algunos de sus casos no tienen resultados\2",
+    ),
     (re.compile(r"^(\d)D, (\d+) DOF per joint \(Z up\)$"), r"\1D, \2 GDL por nodo (Z arriba)"),
     (re.compile(r"^Pushover curve \(node (\d+)\)$"), r"Curva pushover (nodo \1)"),
     (re.compile(r"^Transient: (\d+) steps, dt = (.+)$"), r"Transitorio: \1 pasos, dt = \2"),

@@ -386,7 +386,15 @@ RIBBON_LAYOUT: tuple[tuple[str, str, tuple[tuple[str, tuple[str, ...]], ...]], .
         "Report",
         (
             ("Settings", ("*_act_report_settings", "_act_preview_report")),
-            ("Export", ("*_act_export_report", "*_act_calc_memory")),
+            (
+                "Export",
+                (
+                    "*_act_export_report",
+                    "*_act_calc_memory",
+                    "_act_material_quantities",
+                    "_act_export_results_workbook",
+                ),
+            ),
         ),
     ),
     (

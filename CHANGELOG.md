@@ -11,6 +11,30 @@ refused instead of silently downgraded).
 
 ### Added
 
+- **File → Export → Results Workbook (XLSX / ODS).** Every result table of
+  every case and load combination in one spreadsheet, one sheet per kind of
+  table (displacements, support reactions, element forces, storeys, section
+  cuts, modal periods, spectrum modes, pushover curves) with the case or
+  combination in the first column, the header frozen and filtered, and every
+  digit kept. Written with the standard library: no new dependency. The legacy
+  binary `.xls` is not written; every Excel since 2007 opens `.xlsx`.
+
+- **Reaction totals.** ΣFx, ΣFy, ΣFz, ΣMx, ΣMy and ΣMz of the supports, moments
+  about the origin, per case and per combination: a Totals tab in the Results
+  panel, a sheet of the workbook and a chapter of the report. Support springs
+  count as supports; a joint tied only by a diaphragm does not. An envelope
+  gives the largest and smallest total of its terms and the combination that
+  gives each; a response spectrum case combines its totals mode by mode with
+  its own rule instead of adding up the peak reactions of the joints.
+
+- **Display → Material Quantities.** Count, length, area, volume and mass by
+  material and section, in m, m², m³ and kg: steel members, concrete members
+  and shells, the longitudinal bars of RC fibre sections (and of the Concrete
+  Section Wizard's elastic twins), and the floor areas of the floor load
+  panels. In the report, the calculation memory and the workbook too, in
+  English and Spanish. A reinforcement design can add its own rows (stirrups)
+  through `services.material_quantities.register_reinforcement_source`.
+
 - **Example `rnc07_ejemplo_iii`: the worked Examples III and IV of RNC-07
   Anexo D.** The four-storey concrete building in Managua (pp. 139-156) as a
   model: a 3D frame with a rigid diaphragm per floor carrying the example's

@@ -41,6 +41,16 @@ FILE_ACTIONS: tuple[ActionSpec, ...] = (
         "file.calc_memory", "Calculation &Memory…", "exports.calc_memory", needs=Needs.PROJECT
     ),
     ActionSpec(
+        "file.export_results_workbook",
+        "Results &Workbook (XLSX / ODS)…",
+        "exports.results_workbook",
+        needs=Needs.PROJECT,
+        tooltip=(
+            "Every result table of every case and combination, the reaction totals and "
+            "the material quantities, one sheet per table."
+        ),
+    ),
+    ActionSpec(
         "file.report_settings",
         "Report &Settings…",
         "exports.report_settings",
@@ -68,4 +78,5 @@ REPORT_MENU = (
     "file.preview_report",
     "file.export_report",
     "file.calc_memory",
+    "file.export_results_workbook",
 )

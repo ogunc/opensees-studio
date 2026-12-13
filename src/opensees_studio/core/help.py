@@ -306,6 +306,8 @@ ACTION_TOPICS: dict[str, str] = {
     "_act_export_drawings": "file.export_drawings",
     "_act_export_report": "file.export_report",
     "_act_calc_memory": "file.calc_memory",
+    "_act_export_results_workbook": "file.export_results_workbook",
+    "_act_material_quantities": "display.material_quantities",
     "_act_report_settings": "file.report_settings",
     "_act_preview_report": "file.preview_report",
     "_act_project_info": "file.project_info",

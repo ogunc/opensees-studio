@@ -31,6 +31,8 @@ COMMANDS = {
     "file.export_drawings": "exports.drawings",
     "file.export_report": "exports.report",
     "file.calc_memory": "exports.calc_memory",
+    "file.export_results_workbook": "exports.results_workbook",
+    "display.material_quantities": "exports.material_quantities",
 }
 
 
@@ -144,3 +146,47 @@ def test_drawings_are_written_and_what_is_pending_is_listed(qtbot, monkeypatch, 
     assert log and log[0].startswith("Exported drawings: S-001.dxf")
     assert "SISMO" in told[0]
     assert asked == []
+
+
+@pytest.mark.parametrize(("suffix", "chosen"), [(".xlsx", ""), ("", "OpenDocument (*.ods)")])
+def test_the_results_workbook_is_written_in_the_chosen_format(  # type: ignore[no-untyped-def]
+    qtbot, monkeypatch, tmp_path, suffix, chosen
+) -> None:
+    import zipfile
+
+    controller, log, asked = _controller(qtbot, _project())
+    target = tmp_path / f"results{suffix}"
+    monkeypatch.setattr(
+        QFileDialog, "getSaveFileName", staticmethod(lambda *a, **k: (str(target), chosen))
+    )
+    controller.results_workbook()
+    written = target if suffix else target.with_suffix(".ods")
+    with zipfile.ZipFile(written) as package:
+        assert package.testzip() is None
+    assert asked == ["report", "results"]
+    assert log[0].startswith(f"Results workbook written: {written}")
+    # Without results the quantities still go in, and the log says why nothing else did.
+    assert "only the quantities" in log[1]
+
+
+def test_material_quantities_shows_the_tables_and_offers_the_workbook(qtbot, monkeypatch) -> None:  # type: ignore[no-untyped-def]
+    from opensees_studio.views.dialogs.material_quantities import MaterialQuantitiesDialog
+
+    controller, _log, _asked = _controller(qtbot, _project())
+    shown: list[MaterialQuantitiesDialog] = []
+
+    def exec_(self: MaterialQuantitiesDialog) -> int:
+        shown.append(self)
+        return int(QDialog.DialogCode.Rejected)
+
+    monkeypatch.setattr(MaterialQuantitiesDialog, "exec", exec_)
+    controller.material_quantities()
+    (dialog,) = shown
+    assert [dialog.tabs.tabText(i) for i in range(dialog.tabs.count())] == [
+        "Quantities",
+        "By material",
+    ]
+    # The 200 GPa section without a material is steel: 0.01 m² × 4 m.
+    (model, _by_material) = dialog.models
+    assert model.table.rows[0][0] == "Steel"
+    assert model.table.rows[0][7] == pytest.approx(0.04)

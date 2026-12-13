@@ -169,7 +169,18 @@ script or Jupyter notebook — the GUI is one frontend, not the only one.
   numbered chapters, header and footer with *Page N of M*, tables kept off page
   breaks, and Report Settings to choose which chapters and tables go in and in
   what order, the units of the results, views of the structure, the cover's
-  title and the header and footer texts.
+  title and the header and footer texts. The report also prints the reaction
+  totals of every case and combination and the material quantities.
+- **Results workbook** — File → Export → Results Workbook: every result table of
+  every case and load combination (displacements, support reactions, element
+  forces, storeys, modal periods…) in one `.xlsx` or `.ods` file, one sheet per
+  kind of table with the case or combination in the first column, every digit
+  kept. It adds the **reaction totals** (ΣF and ΣM about the origin per case and
+  combination; an envelope's extreme total and what governs it) and the
+  material quantities.
+- **Material quantities** — Display → Material Quantities: steel (kg), concrete
+  (m³), the longitudinal bars of RC fibre sections, shell areas and the floor
+  areas of the floor load panels, by material and section, in SI.
 - **Section cuts** — Define → Section Cuts: the force and moment through a group
   (storey or pier shear, overturning moment), in the Results panel of static
   cases.
@@ -987,8 +998,10 @@ fails, the dialog shows the error message instead of a curve.
 - **Results panel**: *Significant digits* (default 6, up to 15) changes the
   display only. *Export CSV...* writes the current table at full precision
   with the units in the header. Tables: static displacements, reactions and
-  element forces, the pushover curve, modal frequencies, response spectrum
-  peaks and modes, and the time history of a chosen node.
+  element forces, the reaction totals (Totals tab), the pushover curve, modal
+  frequencies, response spectrum peaks and modes, and the time history of a
+  chosen node. File → Export → Results Workbook writes all of them for every
+  case and combination at once (XLSX or ODS).
 - **Assign > Frame > Geometric Transformation...**: Linear, PDelta or
   Corotational for the selected frames (vecxz in 3D as before). Also editable
   in the Properties dock. Default Linear.

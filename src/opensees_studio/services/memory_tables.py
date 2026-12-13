@@ -2,7 +2,8 @@
 
 Each design check that adds tables to the memory (the AISC 341 joints, the
 AISC 358 RBS connections, the SCBF gussets, joints and splices, the Chapter J
-connection checks, the SCBF capacity design) is a function here that returns its
+connection checks, the SCBF capacity design, and the material quantities of
+the model) is a function here that returns its
 :class:`Table` objects for a report, registered in :data:`MEMORY_SECTIONS` in
 the order the memory prints them. ``services/calc_memory.py`` renders the same
 tables as HTML, Markdown, LaTeX and OpenDocument, so a new check is one function
@@ -62,6 +63,7 @@ class Ids:
     def __init__(self, project: Any = None) -> None:
         from opensees_studio.core.labels import label_maps
 
+        self.project = project
         self._nodes, self._elements = label_maps(project) if project is not None else ({}, {})
 
     def node(self, node_id: int) -> str:
@@ -430,6 +432,31 @@ def _capacity_design(report: Any, ids: Ids) -> list[Table]:
 
 
 #: Every design check's tables, in the order the memory prints them.
+def _quantities(report: Any, ids: Ids) -> list[Table]:
+    """The steel, concrete and reinforcement of the model, by material and section (SI)."""
+    if ids.project is None:
+        return []
+    from opensees_studio.services.material_quantities import material_quantities
+
+    quantities = material_quantities(ids.project)
+    rows = [
+        [
+            row.material,
+            row.section,
+            str(row.count),
+            fmt(row.length) if row.length else "-",
+            fmt(row.area) if row.area else "-",
+            fmt(row.volume),
+            "-" if row.mass is None else fmt(row.mass),
+        ]
+        for row in quantities.rows
+    ]
+    if not rows:
+        return []
+    columns = ("material", "section", "count", "length_m", "area_m2", "volume_m3", "mass_kg")
+    return [_section("quantities", "Quantities", columns, rows)]
+
+
 MEMORY_SECTIONS: list[tuple[str, Callable[[Any, Ids], list[Table]]]] = [
     ("aisc341_joints", _joints),
     ("aisc358_rbs", _rbs_connections),
@@ -439,6 +466,7 @@ MEMORY_SECTIONS: list[tuple[str, Callable[[Any, Ids], list[Table]]]] = [
     ("scbf_column_splices", _column_splices),
     ("aisc360_chapter_j", _chapter_j),
     ("scbf_capacity_design", _capacity_design),
+    ("material_quantities", _quantities),
 ]
 
 

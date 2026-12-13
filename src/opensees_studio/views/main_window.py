@@ -806,12 +806,10 @@ class MainWindow(QMainWindow):
         m_import.addAction(act("file.import_ifc"))
         m_import.addAction(act("file.import_tcl"))
         m_export = m_file.addMenu("&Export")
-        m_export.addAction(act("file.export_script"))
-        m_export.addAction(act("file.export_ifc"))
-        m_export.addAction(act("file.export_s2k"))
-        m_export.addAction(act("file.export_drawings"))
-        m_export.addAction(act("file.export_report"))
-        m_export.addAction(act("file.calc_memory"))
+        for name in ("script", "ifc", "s2k", "drawings", "report", "results_workbook"):
+            m_export.addAction(act(f"file.export_{name}"))
+            if name == "report":
+                m_export.addAction(act("file.calc_memory"))
         m_file.addSeparator()
         m_file.addAction(act("file.run_batch"))
         m_file.addSeparator()
@@ -969,6 +967,7 @@ class MainWindow(QMainWindow):
 
         m_display = mb.addMenu("&Display")
         m_display.addAction(self.action("display.show_load_assigns"))
+        m_display.addAction(self.action("display.material_quantities"))
         m_display.addSeparator()
         m_display.addAction(self.action("display.select_results"))
         m_display.addSeparator()

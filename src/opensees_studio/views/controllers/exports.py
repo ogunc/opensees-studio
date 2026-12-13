@@ -415,6 +415,68 @@ class ExportsController(QObject):
             return
         self._shell.log(f"Calculation memory written: {path} ({len(members)} member(s)).")
 
+    def results_workbook(self) -> None:
+        """File → Export → Results Workbook: every result table to one XLSX or ODS file."""
+        from opensees_studio.services.results import CombinationResults
+        from opensees_studio.services.results_workbook import (
+            evaluate_combinations,
+            workbook_sheets,
+        )
+        from opensees_studio.services.workbook import write_workbook
+
+        project = self._vm.project
+        if project is None:
+            QMessageBox.information(
+                self._window, tr("Results workbook"), tr("Open or create a project first.")
+            )
+            return
+        stem = self._vm.path.stem if self._vm.path is not None else "model"
+        path, chosen = QFileDialog.getSaveFileName(
+            self._window,
+            tr("Export results workbook"),
+            f"{stem}-results.xlsx",
+            f"{tr('Excel workbook')} (*.xlsx);;{tr('OpenDocument spreadsheet')} (*.ods)",
+        )
+        if not path:
+            return
+        if Path(path).suffix.lower() not in (".xlsx", ".ods"):
+            path += ".ods" if "*.ods" in chosen else ".xlsx"
+        cases = {
+            int(r.case_id): r
+            for r in self._report_results()
+            if not isinstance(r, CombinationResults) and getattr(r, "case_id", None) is not None
+        }
+        cases.update(self._results())
+        self._window.setCursor(Qt.CursorShape.WaitCursor)
+        try:
+            combinations, left_out = evaluate_combinations(project, cases)
+            sheets = workbook_sheets(project, cases, combinations, left_out=left_out)
+            write_workbook(sheets, path)
+        except (OSError, ValueError) as exc:
+            QMessageBox.critical(self._window, tr("Results workbook failed"), str(exc))
+            return
+        finally:
+            self._window.unsetCursor()
+        self._shell.log(
+            f"Results workbook written: {path} ({len(sheets)} sheet(s), {len(cases)} case(s), "
+            f"{len(combinations)} combination(s))."
+        )
+        if not cases:
+            self._shell.log("No results for the model as it is now: only the quantities went in.")
+
+    def material_quantities(self) -> None:
+        """Display → Material Quantities: the quantity tables, with the workbook export."""
+        from opensees_studio.services.summary_tables import quantity_tables
+        from opensees_studio.views.dialogs.material_quantities import MaterialQuantitiesDialog
+
+        project = self._vm.project
+        if project is None:
+            return
+        dialog = MaterialQuantitiesDialog(
+            quantity_tables(project), export=self.results_workbook, parent=self._window
+        )
+        dialog.exec()
+
     @staticmethod
     def _memory_running_text(project: Any, language: str) -> Any:
         """The header and footer of the report settings, for the memory's PDF too."""

@@ -33,6 +33,13 @@ Format = Literal["html", "markdown", "latex"]
 _LABELS: dict[Language, dict[str, str]] = {
     "en": {
         "title": "Calculation Memory",
+        "quantities": "Material quantities",
+        "material": "Material",
+        "count": "Count",
+        "length_m": "Length [m]",
+        "area_m2": "Area [m²]",
+        "volume_m3": "Volume [m³]",
+        "mass_kg": "Mass [kg]",
         "subtitle": "AISC 360-16 steel member checks",
         "project": "Project",
         "author": "Author",
@@ -149,6 +156,13 @@ _LABELS: dict[Language, dict[str, str]] = {
     },
     "es": {
         "title": "Memoria de cálculo",
+        "quantities": "Cantidades de materiales",
+        "material": "Material",
+        "count": "Cantidad",
+        "length_m": "Longitud [m]",
+        "area_m2": "Área [m²]",
+        "volume_m3": "Volumen [m³]",
+        "mass_kg": "Masa [kg]",
         "subtitle": "Verificación de barras de acero AISC 360-16",
         "project": "Proyecto",
         "author": "Autor",
