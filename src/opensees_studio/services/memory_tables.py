@@ -431,6 +431,62 @@ def _capacity_design(report: Any, ids: Ids) -> list[Table]:
     return [_section("capacity_design", "Capacity", columns, _capacity_rows(report, ids))]
 
 
+def _composite_beams(report: Any, ids: Ids) -> list[Table]:
+    """Design → Composite Beams (AISC 360-22 Chapter I): a summary and each beam's checks."""
+    composite = getattr(report, "composite", None)
+    if composite is None or not composite.rows:
+        return []
+    rows: list[list[str]] = []
+    details: list[Table] = []
+    for row in composite.rows:
+        result = row.result
+        if result is None:
+            rows.append([row.label, row.shape, row.deck, fmt(row.span), *["-"] * 6, "not checked"])
+            continue
+        rows.append(
+            [
+                row.label,
+                row.shape,
+                row.deck,
+                fmt(row.span),
+                fmt(result.b),
+                str(result.studs_per_half),
+                f"{100.0 * result.composite:.0f} %",
+                fmt(result.inertia),
+                fmt(result.camber) if result.camber > 0.0 else "-",
+                fmt(result.ratio),
+                row.status,
+            ]
+        )
+        heading: tuple[tuple[PartKind, str], ...] = (
+            ("label", "composite_beam"),
+            ("plain", " "),
+            ("text", f"{row.label} - {row.shape}"),
+        )
+        lines = [
+            [check.name, check.equation, fmt(check.demand), fmt(check.capacity), fmt(check.ratio)]
+            for check in result.checks
+        ]
+        lines += [[name, text, "", "", "OK" if met else "NG"] for name, met, text in result.details]
+        lines += [[note, "", "", "", ""] for note in row.notes]
+        check_columns = ("check", "equation", "demand", "capacity", "ratio")
+        details.append(Table(heading, check_columns, lines, "CompositeBeam", level=3))
+    columns = (
+        "beam",
+        "shape",
+        "slab",
+        "span",
+        "effective_width",
+        "studs_half",
+        "composite_pct",
+        "composite_inertia",
+        "camber",
+        "ratio",
+        "status",
+    )
+    return [_section("composite_beams", "CompositeBeams", columns, rows), *details]
+
+
 #: Every design check's tables, in the order the memory prints them.
 def _quantities(report: Any, ids: Ids) -> list[Table]:
     """The steel, concrete and reinforcement of the model, by material and section (SI)."""
@@ -466,6 +522,7 @@ MEMORY_SECTIONS: list[tuple[str, Callable[[Any, Ids], list[Table]]]] = [
     ("scbf_column_splices", _column_splices),
     ("aisc360_chapter_j", _chapter_j),
     ("scbf_capacity_design", _capacity_design),
+    ("aisc360_composite_beams", _composite_beams),
     ("material_quantities", _quantities),
 ]
 

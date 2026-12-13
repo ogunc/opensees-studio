@@ -11,6 +11,23 @@ refused instead of silently downgraded).
 
 ### Added
 
+- **Composite beams (AISC 360-22 Chapter I).** Design → Composite Beams lists
+  slabs (solid, or on a deck with ribs perpendicular or parallel to the beam)
+  and the members that act with them. For each beam it finds the effective
+  width (I3.1a, from the spacing to the parallel beams in the model or the slab
+  edge), the strength of a headed stud (I8.2a, Rg and Rp by deck and position),
+  designs the studs per half span when none are given (between 25 % and full
+  composite action, and over 30 ft one of the Commentary's ductility
+  conditions), and checks the construction stage on the steel alone (I3.1b),
+  the positive moment (plastic I3.2a(a) or first yield with Seff), shear on the
+  steel (I4.3), the stud detailing (I8.2d) and the live load deflection with the
+  lower-bound (C-I3-1) or equivalent (C-I3-3, without the 0.75 factor of
+  360-16) moment of inertia, with the camber for 80 % of the dead load. It
+  matches the Manual's Design Examples I.1 and I.2 within 1 %. The Steel Deck
+  Slab Wizard has a concrete f'c field and offers its slab to this check; the
+  Steel Frame Check leaves a composite beam to it, and the calculation memory
+  prints its tables (in Spanish too).
+
 - **Example III on its foundation.** `rnc07_ejemplo_iii_fundacion` is the RNC-07
   building on what would be built: tie beams VF-1 30 × 60 joining the column
   bases, and every footing on soil springs (a zero-length element to a fixed

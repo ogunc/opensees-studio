@@ -1010,7 +1010,8 @@ class MainWindow(QMainWindow):
         members = ("member_classification", "built_up", "double_angles")
         m_design.addActions([self.action(f"design.{name}") for name in members])
         m_design.addSeparator()
-        steel = ["steel_check", "steel_ratios", "auto_select", "drift_check", "tower_check"]
+        steel = ["steel_check", "steel_ratios", "auto_select", "drift_check", "composite_beams"]
+        steel += ["tower_check"]
         steel += ["tank_check", "ground_tank", "bridge_live_load", "bridge_check", "girder_check"]
         m_design.addActions([self.action(f"design.{n}") for n in [*steel, "u_frames"]])
         m_design.addSeparator()

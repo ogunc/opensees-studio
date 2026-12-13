@@ -647,9 +647,13 @@ script or Jupyter notebook — the GUI is one frontend, not the only one.
   section changing together, applied in one undo step; Design →
   Generate Notional Loads writes the AISC 360 C2-1 `0.002 α Yi` pattern
   (α = 1.0 LRFD, 1.6 ASD); Design → Storey Drift Check compares amplified
-  storey drifts with ASCE 7, NCh433, Eurocode 8, RNC-07 or NSCM Managua. The report and the
-  calculation memory print the member, joint, connection, gusset, splice and
-  Chapter J checks. The settings are saved with the project.
+  storey drifts with ASCE 7, NCh433, Eurocode 8, RNC-07 or NSCM Managua;
+  Design → Composite Beams checks steel beams acting with a concrete slab
+  (AISC 360-22 Chapter I: effective width, headed studs, plastic or elastic
+  positive moment, construction stage, shear, live load deflection with ILB or
+  Iequiv, camber), the slab coming from the Steel Deck Slab Wizard. The report and the
+  calculation memory print the member, joint, connection, gusset, splice,
+  composite beam and Chapter J checks. The settings are saved with the project.
 - **Export** — the model, with or without one analysis case, as a plain
   OpenSeesPy script generated from the same command sequence the solver
   receives, so it reproduces the application's numbers; or as **IFC4** (File →
