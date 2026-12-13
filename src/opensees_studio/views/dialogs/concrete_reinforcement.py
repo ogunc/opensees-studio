@@ -14,6 +14,7 @@ from typing import Any
 from PySide6.QtWidgets import (
     QCheckBox,
     QDialogButtonBox,
+    QFormLayout,
     QHeaderView,
     QLabel,
     QPushButton,
@@ -33,6 +34,7 @@ from opensees_studio.services.concrete_reinforcement import (
     apply_design,
     design_reinforcement,
 )
+from opensees_studio.views.dialogs.concrete_design import frame_system_combo
 from opensees_studio.views.i18n import tr
 from opensees_studio.views.screen_fit import FittedDialog, MessageArea
 
@@ -80,6 +82,10 @@ class ConcreteReinforcementDialog(FittedDialog):
         )
         intro.setWordWrap(True)
         layout.addWidget(intro)
+        system_row = QFormLayout()
+        self._system = frame_system_combo(stored.frame_system)
+        system_row.addRow("Frame system:", self._system)
+        layout.addLayout(system_row)
         self._clear = QCheckBox("Remove the designed bars (check the section's own)")
         self._clear.setEnabled(bool(stored.members))
         layout.addWidget(self._clear)
@@ -108,9 +114,19 @@ class ConcreteReinforcementDialog(FittedDialog):
     def report(self) -> RcDesignReport | None:
         return self._report
 
+    def _base(self) -> DesignSettings | None:
+        """The project's settings with the frame system of the dialog."""
+        base: DesignSettings | None = self._project.design
+        system = self._system.currentData()
+        stored = (base or DesignSettings()).concrete or ConcreteDesign()
+        if stored.frame_system == system:
+            return base
+        concrete = stored.model_copy(update={"frame_system": system})
+        return (base or DesignSettings()).model_copy(update={"concrete": concrete})
+
     def settings(self) -> DesignSettings | None:
         """The project's settings with the designed bars (or without any), None if unchanged."""
-        base: DesignSettings | None = self._project.design
+        base = self._base()
         if self._clear.isChecked():
             current = base or DesignSettings()
             concrete = (current.concrete or ConcreteDesign()).model_copy(update={"members": []})
@@ -121,9 +137,7 @@ class ConcreteReinforcementDialog(FittedDialog):
 
     def run(self) -> None:
         self._clear.setChecked(False)
-        self._report = report = design_reinforcement(
-            self._project, self._results, self._project.design
-        )
+        self._report = report = design_reinforcement(self._project, self._results, self._base())
         self._table.setRowCount(len(report.rows))
         for row, item in enumerate(report.rows):
             top, bottom, ties = detail_cells(item.detail, 1.0)

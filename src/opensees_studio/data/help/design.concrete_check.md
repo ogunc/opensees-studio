@@ -38,9 +38,16 @@ zones or of the middle, a column with its layout and ties. The minimum steel of
 9.6.1.2 applies only to a face the member puts in tension, and not where φMn
 is at least 4/3 of the moment (9.6.1.3).
 
+With **Frame system** set to *Special moment frame (Chapter 18)* every member
+is also checked against Chapter 18 (rows starting *SMF*: dimensions, steel
+ratios, the moment rules of 18.6.3.2, hoop spacing, confinement Ash, capacity
+shear of beams and columns), and every beam-column joint gets the strong
+column ratio 1.2 ΣMnb/ΣMnc (18.7.3.2), the joint shear Vj/φVn with φ = 0.85
+and γ of Table 18.8.4.3 (18.8.4), and 20 db ≤ hc for beam bars through an
+interior joint (18.8.2.3). The joints are listed in the calculation memory.
+
 Not checked: slenderness (6.6.4: run P-Delta or a buckling analysis), crack
-control, development and splices, and the seismic detailing of special moment
-frames. **Show ratios on model** paints the members by their governing ratio;
+control, development and splices. **Show ratios on model** paints the members by their governing ratio;
 right-click a member there to preview, print or export its design calculation
 (see Display Steel Ratios on Model).
 Verified on a simply supported beam (flexure and shear by hand, Verification

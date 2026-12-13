@@ -76,6 +76,8 @@ class ConcreteReport:
     members: list[RcMemberResult] = field(default_factory=list)
     load_sets: list[str] = field(default_factory=list)
     notes: list[str] = field(default_factory=list)
+    joints: list[Any] = field(default_factory=list)
+    """Special moment frames: one ``concrete_special.RcJointResult`` per joint and direction."""
 
     @property
     def failing(self) -> list[RcMemberResult]:
@@ -86,10 +88,14 @@ class ConcreteReport:
         if not designed:
             return "No reinforced concrete member was checked."
         worst = max(designed, key=lambda m: m.ratio)
-        return (
+        joints = [j for j in self.joints if j.status == "NG"]
+        text = (
             f"{len(designed)} RC member(s) checked, {len(self.failing)} over the limit; "
             f"largest ratio {worst.ratio:.3f} ({worst.check}, member {worst.element_id})."
         )
+        if self.joints:
+            text += f" {len(self.joints)} joint check(s), {len(joints)} over the limit."
+        return text
 
 
 def _concrete_fc(material: Any) -> float | None:
@@ -342,9 +348,43 @@ def concrete_frame_check(
             governing.detail,
         )
         result.status = "NG" if result.ratio > settings.ratio_limit else "OK"
+    if concrete.frame_system == "special" and alternatives:
+        _special_frame(project, concrete, demands, report, default_shear, settings.ratio_limit)
     report.notes.append(
         f"Shear reinforcement: Av = {default_shear.av:g}, s = {default_shear.spacing:g}, "
         f"fyt = {default_shear.fyt:g} (project units) for every member without designed bars; "
         "slenderness (6.6.4) is not checked."
     )
     return report
+
+
+def _special_frame(
+    project: Any,
+    concrete: ConcreteDesign,
+    demands: LoadSetDemands,
+    report: ConcreteReport,
+    shear: ShearReinforcement,
+    limit: float,
+) -> None:
+    """Add the Chapter 18 checks to every member and the joints to the report."""
+    from opensees_studio.services.concrete_special import SpecialFrameChecks
+
+    checks = SpecialFrameChecks(project, concrete, demands, demands.alternatives)
+    for result in report.members:
+        if result.status == "not designed":
+            continue
+        for check in checks.member_checks(result.element_id, shear.fyt, shear.av, shear.spacing):
+            result.ratios[check.name] = max(result.ratios.get(check.name, 0.0), check.ratio)
+            if check.ratio > result.ratio:
+                result.ratio, result.check, result.clause = check.ratio, check.name, check.clause
+                result.detail, result.load_set, result.station = (
+                    check.detail,
+                    "capacity design",
+                    0.0,
+                )
+        result.status = "NG" if result.ratio > limit else "OK"
+    report.joints = checks.joints()
+    report.notes.append(
+        "Special moment frame (ACI 318-19 Chapter 18): capacity shear, end hoops and "
+        "confinement, 18.6.3.2, strong column (not at the roof) and joint shear."
+    )

@@ -572,7 +572,9 @@ script or Jupyter notebook — the GUI is one frontend, not the only one.
   each end and in the middle, in one or two layers, with its stirrups) and
   column (the lightest layout carrying axial force with biaxial bending, with
   its ties) from the results; the bars are saved per member, and the check and
-  the report's concrete chapter read them.
+  the report's concrete chapter read them. A special moment frame adds ACI 318
+  Chapter 18 to both: capacity shear, confined column ends, strong column and
+  the beam-column joints.
 - **Footings** — Design → Footings (ACI 318-19, Soil) checks an isolated
   footing under every support: soil pressure with one- or two-way eccentricity
   and partial contact, overturning and sliding with the service combinations;

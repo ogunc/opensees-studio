@@ -42,6 +42,15 @@ from opensees_studio.core.design.aci318 import (
     design_moment_capacity,
     interaction_curve,
 )
+from opensees_studio.core.design.aci318_ch18 import (
+    beam_capacity_shear,
+    beam_hoop_spacing,
+    column_capacity_shear,
+    confinement,
+    largest_moment_over,
+    moment_strengths,
+    smallest_moment_over,
+)
 
 
 @dataclass(frozen=True)
@@ -154,11 +163,15 @@ def stirrup_spacing(
     lam: float = 1.0,
     nu_over_ag: float = 0.0,
     s_cap: float | None = None,
+    no_vc: bool = False,
 ) -> float | None:
-    """Stirrup spacing for ``vu`` (22.5, 9.7.6.2.2, 9.6.3.4), in 25 mm steps; None: too small."""
+    """Stirrup spacing for ``vu`` (22.5, 9.7.6.2.2, 9.6.3.4), in 25 mm steps; None: too small.
+
+    ``no_vc``: the concrete takes no shear (the end zones of a special frame, 18.6.5.2).
+    """
     sqrt_fc = math.sqrt(fc / mpa) * mpa
     vc = max(0.0, (0.17 * lam * sqrt_fc + nu_over_ag / 6.0) * b * d)
-    vc = min(vc, 0.42 * lam * sqrt_fc * b * d)
+    vc = 0.0 if no_vc else min(vc, 0.42 * lam * sqrt_fc * b * d)
     vs = max(0.0, abs(vu) / 0.75 - vc)
     if vs > 0.66 * sqrt_fc * b * d:
         return None
@@ -189,13 +202,26 @@ def design_stirrups(
     nu_over_ag: float = 0.0,
     s_cap: float | None = None,
     s_min: float | None = None,
+    no_vc: bool = False,
 ) -> StirrupDesign:
     """The first stirrup size (two legs, then four) whose spacing is at least ``s_min``."""
     s_min = 75.0 * mm if s_min is None else s_min
     for legs in (2, 4):
         for bar in stirrups:
             s = stirrup_spacing(
-                vu, b, d, fc, fyt, mpa, mm, bar, legs, lam=lam, nu_over_ag=nu_over_ag, s_cap=s_cap
+                vu,
+                b,
+                d,
+                fc,
+                fyt,
+                mpa,
+                mm,
+                bar,
+                legs,
+                lam=lam,
+                nu_over_ag=nu_over_ag,
+                s_cap=s_cap,
+                no_vc=no_vc,
             )
             if s is not None and s >= s_min:
                 return StirrupDesign(bar, legs, s)
@@ -213,6 +239,16 @@ class BeamDemand:
     v: tuple[float, float, float]
 
 
+@dataclass(frozen=True)
+class SpecialFrame:
+    """What a beam of a special moment frame needs to know of its place in the frame."""
+
+    top_is_plus_y: bool
+    clear_span: float
+    gravity_shear: float
+    """Vg at the faces from the gravity loads (18.6.5.1)."""
+
+
 @dataclass
 class BeamDesign:
     plus_y: FaceDesign
@@ -222,6 +258,8 @@ class BeamDesign:
     stirrups_middle: StirrupDesign
     end_length: float
     notes: list[str] = field(default_factory=list)
+    capacity_shear: float | None = None
+    """Ve of 18.6.5.1 (special frames only)."""
 
     @property
     def ok(self) -> bool:
@@ -243,6 +281,7 @@ def design_beam(
     bars: Sequence[Bar],
     stirrups: Sequence[Bar],
     lam: float = 1.0,
+    special: SpecialFrame | None = None,
 ) -> BeamDesign:
     """Bars of both faces in three zones, and the stirrups of the ends and the middle.
 
@@ -285,14 +324,126 @@ def design_beam(
         notes.append("the bars do not fit in two layers: the section is too narrow")
     d = geometry.h - geometry.cover - largest.diameter / 2.0
     end_v = max(abs(demand.v[0]), abs(demand.v[2]))
-    ends = design_stirrups(end_v, geometry.b, d, fc, fyt, mpa, mm, stirrups, lam=lam)
-    middle = design_stirrups(abs(demand.v[1]), geometry.b, d, fc, fyt, mpa, mm, stirrups, lam=lam)
+    middle_v = abs(demand.v[1])
+    ve: float | None = None
+    end_cap: float | None = None
+    no_vc = False
+    if special is not None and plus_y.bar is not None and minus_y.bar is not None:
+        _special_moments(section, geometry, plus_y, minus_y, special, mm)
+        ve, sway = _capacity_shear(section, geometry, plus_y, minus_y, special, mm)
+        end_v, middle_v = max(end_v, ve), max(middle_v, ve)
+        no_vc = sway >= ve / 2.0
+        smallest = min(plus_y.bar.diameter, minus_y.bar.diameter)
+        end_cap = beam_hoop_spacing(d, smallest, mm)
+    ends = design_stirrups(
+        end_v, geometry.b, d, fc, fyt, mpa, mm, stirrups, lam=lam, s_cap=end_cap, no_vc=no_vc
+    )
+    if ends.spacing is None and special is not None:
+        # The hoops of a special frame's ends may go down to 50 mm before giving up.
+        ends = design_stirrups(
+            end_v,
+            geometry.b,
+            d,
+            fc,
+            fyt,
+            mpa,
+            mm,
+            stirrups,
+            lam=lam,
+            s_cap=end_cap,
+            no_vc=no_vc,
+            s_min=50.0 * mm,
+        )
+    middle = design_stirrups(middle_v, geometry.b, d, fc, fyt, mpa, mm, stirrups, lam=lam)
     if ends.spacing is None or middle.spacing is None:
         notes.append("Vs over 0.66 √f'c bw d (22.5.1.2): the section is too small for the shear")
-    design = BeamDesign(plus_y, minus_y, ends, middle, 2.0 * geometry.h, sorted(set(notes)))
+    design = BeamDesign(plus_y, minus_y, ends, middle, 2.0 * geometry.h, sorted(set(notes)), ve)
     if not design.ok and not design.notes:
         design.notes.append("the design does not reach the demand")
     return design
+
+
+def _zone_section(
+    section: RcSection,
+    geometry: RectGeometry,
+    plus_y: FaceDesign,
+    minus_y: FaceDesign,
+    zone: int,
+    mm: float,
+) -> RcSection:
+    assert plus_y.bar is not None and minus_y.bar is not None
+    bars = beam_bars(
+        geometry, (plus_y.bar, plus_y.counts[zone]), (minus_y.bar, minus_y.counts[zone]), mm
+    )
+    return with_bars(section, bars)
+
+
+def _sag_hog(pair: tuple[float, float], top_is_plus_y: bool) -> tuple[float, float]:
+    """``(sagging, hogging)`` from ``(Mn with +y compressed, Mn with -y compressed)``."""
+    return pair if top_is_plus_y else (pair[1], pair[0])
+
+
+def _special_moments(
+    section: RcSection,
+    geometry: RectGeometry,
+    plus_y: FaceDesign,
+    minus_y: FaceDesign,
+    special: SpecialFrame,
+    mm: float,
+) -> None:
+    """Add bars until 18.6.3.2 holds: Mn+ ≥ Mn-/2 at the faces, Mn ≥ Mn,max/4 anywhere."""
+    top, bottom = (plus_y, minus_y) if special.top_is_plus_y else (minus_y, plus_y)
+    width = geometry.b - 2.0 * geometry.cover
+    for _attempt in range(60):
+        strengths = [
+            _sag_hog(
+                moment_strengths(_zone_section(section, geometry, plus_y, minus_y, z, mm)),
+                special.top_is_plus_y,
+            )
+            for z in range(3)
+        ]
+        largest = max(max(strengths[0]), max(strengths[2]))
+        target: tuple[FaceDesign, int] | None = None
+        for zone in (0, 2):
+            sag, hog = strengths[zone]
+            if sag < hog / 2.0:
+                target = (bottom, zone)
+                break
+        if target is None:
+            for zone in range(3):
+                sag, hog = strengths[zone]
+                if sag < largest / 4.0:
+                    target = (bottom, zone)
+                    break
+                if hog < largest / 4.0:
+                    target = (top, zone)
+                    break
+        if target is None:
+            return
+        face, zone = target
+        assert face.bar is not None
+        if face.counts[zone] + 1 > 2 * bars_fitting(width, face.bar, mm):
+            return
+        counts = list(face.counts)
+        counts[zone] += 1
+        face.counts = (counts[0], counts[1], counts[2])
+
+
+def _capacity_shear(
+    section: RcSection,
+    geometry: RectGeometry,
+    plus_y: FaceDesign,
+    minus_y: FaceDesign,
+    special: SpecialFrame,
+    mm: float,
+) -> tuple[float, float]:
+    """``(Ve, its sway part)`` of 18.6.5.1 from the probable moments at both ends."""
+    ends = [
+        moment_strengths(_zone_section(section, geometry, plus_y, minus_y, z, mm), probable=True)
+        for z in (0, 2)
+    ]
+    ve = beam_capacity_shear(ends[0], ends[1], special.clear_span, special.gravity_shear)
+    return ve, ve - abs(special.gravity_shear)
 
 
 def _strengthen(
@@ -364,6 +515,13 @@ class ColumnDesign:
     ties: StirrupDesign
     rho: float
     notes: list[str] = field(default_factory=list)
+    legs_z: int = 2
+    """Tie legs crossing the shear along z (``ties.legs`` cross the one along y)."""
+    end_spacing: float | None = None
+    """Hoop spacing over ``end_length`` (special frames, 18.7.5)."""
+    end_length: float | None = None
+    capacity_shear: tuple[float, float] | None = None
+    """Ve along y and along z (18.7.6.1, special frames)."""
 
     @property
     def ok(self) -> bool:
@@ -478,6 +636,22 @@ def column_candidates(
     )
 
 
+@dataclass(frozen=True)
+class SpecialColumn:
+    """What a column of a special moment frame needs to know of its place in the frame."""
+
+    clear_height: float
+    min_moment: dict[str, float]
+    """The smallest Mn it must have about each curve (``y``, ``z``): 18.7.3.2."""
+
+
+def bar_spacing(geometry: RectGeometry, bar: Bar, n_top: int, n_side: int) -> float:
+    """hx: the largest centre-to-centre distance between adjacent bars around the column."""
+    zt = geometry.b - 2.0 * geometry.cover - bar.diameter
+    yt = geometry.h - 2.0 * geometry.cover - bar.diameter
+    return max(zt / max(1, n_top - 1), yt / (n_side + 1))
+
+
 def design_column(
     section: RcSection,
     geometry: RectGeometry,
@@ -490,26 +664,41 @@ def design_column(
     stirrups: Sequence[Bar],
     rho_max: float = 0.04,
     lam: float = 1.0,
+    special: SpecialColumn | None = None,
 ) -> ColumnDesign:
     """The lightest layout carrying ``demands`` (rows pu, m3, m2), and the ties.
 
     ``shear`` is ``(V2, V3, Nu)`` at the worst station: V2 acts along y (depth
-    ``h``), V3 along z (width ``b``).
+    ``h``), V3 along z (width ``b``). With ``special`` the layout also needs hx ≤
+    350 mm and the Mn of the strong-column rule, and the ties confine the ends.
     """
     candidates = column_candidates(geometry, bars, mm, rho_max)
+    if special is not None:
+        candidates = [
+            c for c in candidates if bar_spacing(geometry, c[1], c[2], c[3]) <= 350.0 * mm + 1e-9
+        ]
+    axial = [float(p) for p in demands[:, 0]] if len(demands) else [0.0]
     chosen: tuple[float, Bar, int, int] | None = None
     ratio = math.inf
     for candidate in candidates:
         _steel, bar, n_top, n_side = candidate
-        found = column_ratio(
-            with_bars(section, column_bars(geometry, bar, n_top, n_side)), demands, 1.0
-        )
-        if found <= 1.0:
-            chosen, ratio = candidate, found
-            break
+        trial = with_bars(section, column_bars(geometry, bar, n_top, n_side))
+        found = column_ratio(trial, demands, 1.0)
+        if found > 1.0:
+            continue
+        if special is not None and any(
+            smallest_moment_over(trial, axis, axial) < need
+            for axis, need in special.min_moment.items()
+        ):
+            continue
+        chosen, ratio = candidate, found
+        break
     notes: list[str] = []
     if chosen is None:
-        notes.append(f"no layout with ρ ≤ {rho_max:.0%} carries the demands: enlarge the section")
+        rule = " and the strong-column rule" if special is not None else ""
+        notes.append(
+            f"no layout with ρ ≤ {rho_max:.0%} carries the demands{rule}: enlarge the section"
+        )
         if candidates:
             chosen = candidates[-1]
             _steel, bar, n_top, n_side = chosen
@@ -520,33 +709,108 @@ def design_column(
     ag = geometry.b * geometry.h
     least = min(geometry.b, geometry.h)
     bar = chosen[1] if chosen else bars[0]
-    ties: StirrupDesign | None = None
-    for tie in stirrups:
-        cap = min(16.0 * bar.diameter, 48.0 * tie.diameter, least)
-        both = [
-            stirrup_spacing(
-                v,
-                width,
-                depth - geometry.cover - bar.diameter / 2.0,
-                section.fc,
-                fyt,
-                section.mpa,
-                mm,
-                tie,
-                2,
-                lam=lam,
-                nu_over_ag=max(0.0, nu) / ag,
-                s_cap=cap,
+    n_top, n_side = (chosen[2], chosen[3]) if chosen else (2, 0)
+    legs = (n_top, n_side + 2) if special is not None else (2, 2)
+    ve: tuple[float, float] | None = None
+    if special is not None and chosen is not None:
+        trial = with_bars(section, column_bars(geometry, bar, n_top, n_side))
+        ve = tuple(  # type: ignore[assignment]
+            column_capacity_shear(
+                largest_moment_over(trial, axis, axial, probable=True), special.clear_height
             )
-            for v, width, depth in ((v2, geometry.b, geometry.h), (v3, geometry.h, geometry.b))
-        ]
-        if all(s is not None and s >= 75.0 * mm for s in both):
-            ties = StirrupDesign(tie, 2, min(s for s in both if s is not None))
+            for axis in ("y", "z")
+        )
+    ties: StirrupDesign | None = None
+    end: tuple[float, float] | None = None
+    for s_least, tie in [(least_s, t) for least_s in (75.0, 50.0) for t in stirrups]:
+        if ties is not None:
             break
+        cap = min(16.0 * bar.diameter, 48.0 * tie.diameter, least)
+        if special is not None:
+            cap = min(cap, 6.0 * bar.diameter, 150.0 * mm)
+
+        def spacing(
+            forces: tuple[float, float],
+            cap_: float,
+            no_vc: bool,
+            legs_: tuple[int, int],
+            tie: Bar = tie,
+        ) -> float | None:
+            found = [
+                stirrup_spacing(
+                    v,
+                    width,
+                    depth - geometry.cover - bar.diameter / 2.0,
+                    section.fc,
+                    fyt,
+                    section.mpa,
+                    mm,
+                    tie,
+                    n,
+                    lam=lam,
+                    nu_over_ag=max(0.0, nu) / ag,
+                    s_cap=cap_,
+                    no_vc=no_vc,
+                )
+                for v, width, depth, n in (
+                    (forces[0], geometry.b, geometry.h, legs_[0]),
+                    (forces[1], geometry.h, geometry.b, legs_[1]),
+                )
+            ]
+            if any(f is None for f in found):
+                return None
+            return min(f for f in found if f is not None)
+
+        middle_forces = (max(v2, ve[0]) if ve else v2, max(v3, ve[1]) if ve else v3)
+        s_mid = spacing(middle_forces, cap, False, legs)
+        if s_mid is None or s_mid < 75.0 * mm:
+            continue
+        if special is not None and ve is not None:
+            hx = bar_spacing(geometry, bar, n_top, n_side)
+            conf = confinement(
+                b=geometry.b,
+                h=geometry.h,
+                cover=geometry.cover,
+                tie=tie.diameter,
+                bar=bar.diameter,
+                hx=hx,
+                clear_height=special.clear_height,
+                fc=section.fc,
+                fyt=fyt,
+                pu=max(axial),
+                mpa=section.mpa,
+                mm=mm,
+            )
+            no_vc = min(axial) < ag * section.fc / 20.0
+            by_shear = spacing(ve, conf.spacing_limit, no_vc, legs)
+            by_area = min(
+                legs[0] * tie.area / conf.ash_per_s[0], legs[1] * tie.area / conf.ash_per_s[1]
+            )
+            if by_shear is None:
+                continue
+            s_end = math.floor(min(by_shear, by_area) / (25.0 * mm) + 1e-9) * 25.0 * mm
+            if s_end < s_least * mm:
+                continue
+            end = (s_end, conf.length)
+        ties = StirrupDesign(tie, legs[0], s_mid)
     if ties is None:
-        ties = StirrupDesign(stirrups[-1], 2, None)
-        notes.append("Vs over 0.66 √f'c bw d (22.5.1.2): the section is too small for the shear")
+        ties = StirrupDesign(stirrups[-1], legs[0], None)
+        notes.append(
+            "the ties cannot carry the shear or confine the core: enlarge the section or f'c"
+        )
     if chosen is None:
         return ColumnDesign(None, 0, 0, ratio, ties, 0.0, notes)
     steel, bar, n_top, n_side = chosen
-    return ColumnDesign(bar, n_top, n_side, ratio, ties, steel / ag, notes)
+    return ColumnDesign(
+        bar,
+        n_top,
+        n_side,
+        ratio,
+        ties,
+        steel / ag,
+        notes,
+        legs_z=legs[1],
+        end_spacing=end[0] if end else None,
+        end_length=end[1] if end else None,
+        capacity_shear=ve,
+    )

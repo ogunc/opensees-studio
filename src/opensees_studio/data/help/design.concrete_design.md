@@ -51,7 +51,23 @@ section's own bars.
 - Ties: as for beams with Nu in Vc (22.5.6.1), and s ≤ 16 db, 48 dtie and the
   least dimension (25.7.2.1).
 
+# Special moment frame (Chapter 18)
+**Frame system** chooses the rules: *Ordinary* is the above; *Special moment
+frame* (seismic design category D to F, for example Managua under the NSCM)
+adds Chapter 18. It is saved with the project and Design → Concrete Frame
+Check uses the same choice.
+- Beams: bars of 16 mm or more and no larger than hc/20 of the columns they
+  run through (18.8.2.3), ρ ≤ 0.025, Mn+ ≥ Mn−/2 at the faces and Mn ≥
+  Mn,max/4 anywhere (18.6.3.2). End hoops over 2 h at s ≤ min(d/4, 6 db,
+  150 mm) (18.6.4.4), sized for the capacity shear Ve = (Mpr,i + Mpr,j)/ln + Vg
+  with Mpr at 1.25 fy and φ = 1 (18.6.5.1); Vc = 0 when the sway part is at
+  least half of Ve (18.6.5.2).
+- Columns: least side ≥ 300 mm, 1 % ≤ ρ ≤ 6 %, a tie leg on every bar so that
+  hx ≤ 350 mm (18.7.5.2), strong column ΣMnc ≥ 1.2 ΣMnb at each joint
+  (18.7.3.2, the beams' strengths split over the columns at the joint; not at
+  the roof), confined ends lo = max(h, ln/6, 450 mm) with s ≤ min(b/4, 6 db,
+  so) and Ash of Table 18.7.5.4, and the capacity shear 2 Mpr/ln (18.7.6).
+
 A member marked **NG** has no layout that works within these limits: enlarge
-its section. Not designed here: the special moment frame detailing of
-Chapter 18 (confinement, strong column, capacity shear), development lengths
-and splices, crack control and torsion reinforcement.
+its section. Not designed here: development lengths and splices, crack
+control and torsion reinforcement.

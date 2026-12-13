@@ -39,3 +39,27 @@ def test_the_dialog_designs_the_beam_and_keeps_its_bars(qtbot) -> None:  # type:
     cleared = again.settings()
     assert cleared is not None and cleared.concrete is not None
     assert cleared.concrete.members == []
+
+
+@pytest.mark.gui
+def test_the_frame_system_is_kept_with_the_settings(qtbot) -> None:  # type: ignore[no-untyped-def]
+    from opensees_studio.views.dialogs.concrete_design import ConcreteDesignDialog
+    from opensees_studio.views.dialogs.concrete_reinforcement import (
+        ConcreteReinforcementDialog,
+    )
+
+    project = aci_beam_project()
+    results = {1: OpenSeesRunner(project).run(project.analyses[0])}
+    dialog = ConcreteReinforcementDialog(project, results)
+    qtbot.addWidget(dialog)
+    assert dialog._system.currentData() == "ordinary"
+    dialog._system.setCurrentIndex(dialog._system.findData("special"))
+    settings = dialog.settings()
+    assert settings is not None and settings.concrete is not None
+    assert settings.concrete.frame_system == "special"
+
+    check = ConcreteDesignDialog(project.model_copy(update={"design": settings}), results)
+    qtbot.addWidget(check)
+    assert check._system.currentData() == "special"
+    kept = check.settings().concrete
+    assert kept is not None and kept.frame_system == "special"

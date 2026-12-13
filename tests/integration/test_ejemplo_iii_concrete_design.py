@@ -30,8 +30,11 @@ def test_every_member_passes_the_concrete_frame_check(
         for c in project.combinations
         if c.combination_type != "Envelope"
     ]
-    assert project.design is not None
-    settings = project.design.model_copy(update={"load_sets": load_sets})
+    assert project.design is not None and project.design.concrete is not None
+    # The section's bars to the ordinary rules: the NSCM example is saved as a
+    # special moment frame, whose Chapter 18 design is in test_concrete_reinforcement_run.
+    ordinary = project.design.concrete.model_copy(update={"frame_system": "ordinary"})
+    settings = project.design.model_copy(update={"load_sets": load_sets, "concrete": ordinary})
     report = concrete_frame_check(project, results, settings)
     assert len(report.load_sets) == len(load_sets) > 60
     assert "s = 0.1," in report.notes[0]  # the example's stirrups, not the default 150 mm

@@ -443,6 +443,13 @@ def build_example() -> Project:
         regularity="regular",
     )
     spectrum = target_to_case_spectrum(target, 1, units=project.meta.units)
+    # Sampled ordinates to 12 digits: their last digit differs between CI runners.
+    spectrum = spectrum.model_copy(
+        update={
+            "periods": [portable(v) for v in spectrum.periods],
+            "accelerations": [portable(v) for v in spectrum.accelerations],
+        }
+    )
     modal_id = len(cases) + 1
     cases.append(ModalCase(id=modal_id, name="Modal", n_modes=12))
     cases.append(

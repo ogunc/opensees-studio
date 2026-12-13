@@ -272,7 +272,12 @@ class ConcreteDesign(BaseModel):
         description="Reinforcement designed per member (Design → Concrete Reinforcement); "
         "the check reads it instead of the section's bars.",
     )
-    serialize_without_defaults = omit_when_default("members")
+    frame_system: Literal["ordinary", "special"] = Field(
+        default="ordinary",
+        description="'special': the special moment frame rules of ACI 318-19 Chapter 18 "
+        "are designed and checked too.",
+    )
+    serialize_without_defaults = omit_when_default("members", "frame_system")
 
     def detail_of(self, element_id: int) -> RcBeamDetail | RcColumnDetail | None:
         return next((m for m in self.members if m.element_id == element_id), None)

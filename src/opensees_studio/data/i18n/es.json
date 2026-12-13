@@ -3833,5 +3833,8 @@
  "Design Reinforcement": "Diseñar refuerzo",
  "Top (i / mid / j)": "Superior (i / centro / j)",
  "Ties": "Estribos",
- "{n} member(s) already have designed bars.": "{n} barra(s) ya tienen refuerzo diseñado."
+ "{n} member(s) already have designed bars.": "{n} barra(s) ya tienen refuerzo diseñado.",
+ "Frame system": "Sistema de pórtico",
+ "Ordinary (Chapters 9, 10, 22)": "Ordinario (capítulos 9, 10, 22)",
+ "Special moment frame (Chapter 18)": "Pórtico especial resistente a momento (capítulo 18)"
 }

@@ -37,7 +37,9 @@ What changes with the NSCM:
   cases (``DEAD``, ``LIVE``, ``ROOF LIVE`` as CVT), with Ev = 0.2 a0 Fas CM
   folded into the dead-load factor (1.2 + 0.095 and 0.9 - 0.095) and the
   100 % + 30 % rule; the RNC-07 bars pass Design → Concrete Frame Check here
-  too (the special frame detailing of ACI 318 Chapter 18 is not checked yet).
+  too, but not the special frame rules: the design settings choose the special
+  moment frame, so Design → Concrete Reinforcement Design designs the bars and
+  hoops to ACI 318 Chapter 18 (capacity shear, confinement, strong column, joints).
 
 ``tests/integration/test_nscm_ejemplo_iii.py`` checks these numbers and the
 comparison with the RNC-07 model.
@@ -132,7 +134,16 @@ def build_nscm_example() -> Project:
                 location="Managua",
                 units=UnitSystem.SI_M_N,
                 display_units=UnitSystem.MKS_M_TONF,
-            )
+            ),
+            # Seismic design category D: special RC moment frame (Tabla 5.5.1 C.5),
+            # so Design → Concrete Reinforcement Design applies ACI 318 Chapter 18.
+            "design": project.design.model_copy(
+                update={
+                    "concrete": project.design.concrete.model_copy(
+                        update={"frame_system": "special"}
+                    )
+                }
+            ),
         }
     )
     masses = effective_nodal_masses(project)
@@ -165,6 +176,13 @@ def build_nscm_example() -> Project:
         reduction=RO,
     )
     spectrum = target_to_case_spectrum(target, 1, units=project.meta.units)
+    # Sampled ordinates to 12 digits: their last digit differs between CI runners.
+    spectrum = spectrum.model_copy(
+        update={
+            "periods": [portable(v) for v in spectrum.periods],
+            "accelerations": [portable(v) for v in spectrum.accelerations],
+        }
+    )
     modal_id = len(cases) + 1
     cases.append(ModalCase(id=modal_id, name="Modal", n_modes=12))
     for offset, (name, direction) in enumerate((("RS X", 1), ("RS Y", 2)), start=1):

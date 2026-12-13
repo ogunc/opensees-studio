@@ -67,7 +67,14 @@ class RcColumnDetail(BaseModel):
     cover: PositiveFloat
     tie: str = "φ10"
     legs: PositiveInt = 2
+    """Legs crossing the shear along y (outside the end zones of a special frame too)."""
     spacing: PositiveFloat
+    """Tie spacing (outside the end zones when ``spacing_end`` is set)."""
+    legs_z: PositiveInt | None = None
+    """Legs crossing the shear along z, when they differ from ``legs`` (crossties)."""
+    spacing_end: PositiveFloat | None = None
+    """Hoop spacing over ``end_length`` from each end (special frame, 18.7.5)."""
+    end_length: PositiveFloat | None = None
 
     @property
     def bar_count(self) -> int:

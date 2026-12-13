@@ -85,3 +85,40 @@ def test_the_report_prints_the_designed_bars_in_both_languages() -> None:
     spanish = translate_html(page, "es")
     assert "Elementos de pórtico de concreto — ACI 318-19" in spanish
     assert "Flexión M3 con carga axial" in spanish or "Cortante V2" in spanish
+
+
+def test_the_nscm_example_is_designed_as_a_special_moment_frame() -> None:
+    """SDC D: Chapter 18 bars and hoops, then every member and joint passes its check."""
+    from opensees_studio.services.report import build_report
+    from opensees_studio.services.report_i18n import translate_html
+
+    project = load_project(EXAMPLES / "nscm_ejemplo_iii.osmodel")
+    assert project.design is not None and project.design.concrete is not None
+    assert project.design.concrete.frame_system == "special"
+    results = {c.id: OpenSeesRunner(project).run(c) for c in project.analyses if c.type == "Static"}
+    settings = project.design.model_copy(
+        update={
+            "load_sets": [
+                DesignLoadSet(source="combination", ref_id=c.id)
+                for c in project.combinations
+                if c.combination_type != "Envelope"
+            ]
+        }
+    )
+    report = design_reinforcement(project, results, settings)
+    assert len(report.rows) == 84 and all(r.status == "OK" for r in report.rows)
+    columns = [r.detail for r in report.rows if isinstance(r.detail, RcColumnDetail)]
+    beams = [r.detail for r in report.rows if isinstance(r.detail, RcBeamDetail)]
+    # 18.7.5: confined ends with closer hoops; 18.6.4.4: beam end hoops ≤ 150 mm.
+    assert all(c.spacing_end is not None and c.spacing_end <= c.spacing for c in columns)
+    assert all(c.end_length is not None and c.end_length >= 0.55 - 1e-9 for c in columns)
+    assert all(b.spacing_end <= 0.15 + 1e-9 for b in beams)
+    designed = apply_design(settings, report)
+    model = project.model_copy(update={"design": designed})
+    check = concrete_frame_check(model, results, designed)
+    assert all(m.status == "OK" for m in check.members)
+    assert check.joints and all(j.status == "OK" for j in check.joints)
+    assert any(name.startswith("SMF") for m in check.members for name in m.ratios)
+    page = build_report(model, results)
+    assert "Beam-column joints — ACI 318-19 Chapter 18" in page
+    assert "Nudos viga-columna — ACI 318-19 Capítulo 18" in translate_html(page, "es")

@@ -11,6 +11,15 @@ refused instead of silently downgraded).
 
 ### Added
 
+- **Special moment frames of concrete (ACI 318-19 Chapter 18).** A *Frame
+  system* choice in Design → Concrete Frame Check and Concrete Reinforcement
+  Design: a special moment frame designs beam bars and end hoops for the
+  capacity shear, columns with a tie on every bar, confined ends (lo, so, Ash)
+  and the strong-column rule, and checks the beam-column joints (strong
+  column, joint shear, 20 db). The calculation memory lists the joints. The
+  NSCM version of the RNC-07 Example III building (seismic design category D)
+  is now saved as a special moment frame.
+
 - **Design → Concrete Reinforcement Design (ACI 318-19).** Designs the bars
   of every rectangular reinforced concrete beam and column from the results:
   beams per face at each end and in the middle (required steel, As,min, one

@@ -21,9 +21,12 @@ from typing import Any
 
 import numpy as np
 
+from opensees_studio.core.design.aci318_ch18 import moment_strengths
 from opensees_studio.core.design.rc_design import (
     BeamDemand,
     FaceDesign,
+    SpecialColumn,
+    SpecialFrame,
     design_beam,
     design_column,
 )
@@ -44,10 +47,12 @@ from opensees_studio.services.concrete_design import (
 )
 from opensees_studio.services.rc_detail_sections import (
     bar_catalog,
+    detail_sections,
     positive_y_is_up,
     rect_geometry,
     zone_of,
 )
+from opensees_studio.services.rc_frame_geometry import DIRECTIONS, RcFrame, rc_frame
 from opensees_studio.services.steel_demands import _GRID
 
 #: A member within this angle of the vertical is a column, of the horizontal a beam.
@@ -111,21 +116,60 @@ def _group(face: FaceDesign, zone: int) -> BarGroup:
     return BarGroup(n=face.counts[zone], bar=name)
 
 
+@dataclass
+class _Member:
+    element: Any
+    name: str
+    kind: str
+    geometry: Any
+    rc: Any
+    rows: list[dict[str, np.ndarray]]
+
+
+@dataclass
+class _Context:
+    project: Any
+    concrete: ConcreteDesign
+    fyt: float
+    mm: float
+    beam_bars: list[Any]
+    column_bars: list[Any]
+    ties: list[Any]
+    frame: RcFrame | None
+    """The joints and clear spans, for a special moment frame only."""
+    beam_strengths: dict[int, dict[int, tuple[float, float]]] = field(default_factory=dict)
+    """Special frames: (Mn sagging, Mn hogging) of each designed beam at each end node."""
+
+
 def design_reinforcement(
     project: Any, results: Mapping[int, Any], settings: DesignSettings | None = None
 ) -> RcDesignReport:
-    """Design the bars and stirrups of every rectangular RC frame member."""
+    """Design the bars and stirrups of every rectangular RC frame member.
+
+    In a special moment frame (``ConcreteDesign.frame_system``) the beams go first,
+    so the columns can be designed for the strong-column rule at their joints.
+    """
     settings = settings or DesignSettings()
     concrete = settings.concrete or ConcreteDesign()
     units: UnitSystem = project.meta.units
-    mm = length_scale(UnitSystem.SI_MM_N, units)
     report = RcDesignReport()
     demands = load_set_demands(project, results, settings)
     report.notes += demands.notes
     report.load_sets += demands.labels
-    fyt = stirrups_of(project, concrete).fyt
     beam_bars, column_bars, ties = bar_catalog(units)
+    special = concrete.frame_system == "special"
+    context = _Context(
+        project,
+        concrete,
+        stirrups_of(project, concrete).fyt,
+        length_scale(UnitSystem.SI_MM_N, units),
+        beam_bars,
+        column_bars,
+        ties,
+        rc_frame(project, concrete) if special else None,
+    )
     sections = {s.id: s for s in project.sections}
+    members: list[_Member] = []
     for element in project.elements:
         if not isinstance(element, FRAME_ELEMENT_CLASSES):
             continue
@@ -153,113 +197,223 @@ def design_reinforcement(
             )
             continue
         rows = [demands.values(alt, element.id) for _label, alt in demands.alternatives]
-        cover = portable(geometry.cover)
-        if kind == "beam":
-            m_pos, m_neg, shear = [0.0] * 3, [0.0] * 3, [0.0] * 3
-            for values in rows:
-                for k, station in enumerate(_GRID):
-                    zone = zone_of(float(station))
-                    m = -float(values["M3"][k])  # compression on +y when positive
-                    if m > 0.0:
-                        m_pos[zone] = max(m_pos[zone], m)
-                    else:
-                        m_neg[zone] = max(m_neg[zone], -m)
-                    shear[zone] = max(shear[zone], abs(float(values["V2"][k])))
-            beam = design_beam(
-                rc,
-                geometry,
-                BeamDemand(tuple(m_pos), tuple(m_neg), tuple(shear)),  # type: ignore[arg-type]
-                fyt=fyt,
-                mm=mm,
-                bars=beam_bars,
-                stirrups=ties,
-                lam=concrete.lam,
-            )
-            up = positive_y_is_up(project, element)
-            top, bottom = (beam.plus_y, beam.minus_y) if up else (beam.minus_y, beam.plus_y)
-            detail: RcBeamDetail | None = None
-            if beam.ok:
-                detail = RcBeamDetail(
-                    element_id=element.id,
-                    top=(_group(top, 0), _group(top, 1), _group(top, 2)),
-                    bottom=(_group(bottom, 0), _group(bottom, 1), _group(bottom, 2)),
-                    top_is_positive_y=up,
-                    cover=cover,
-                    stirrup=beam.stirrups_end.bar.name,
-                    legs=max(beam.stirrups_end.legs, beam.stirrups_middle.legs),
-                    spacing_end=portable(beam.stirrups_end.spacing or 75.0 * mm),
-                    spacing_middle=portable(beam.stirrups_middle.spacing or 75.0 * mm),
-                    end_length=portable(beam.end_length),
-                )
-            required = {
-                f"{face} {zone}": portable(design.required[k])
-                for face, design in (("top", top), ("bottom", bottom))
-                for k, zone in enumerate(("i", "middle", "j"))
-            }
-            notes = beam.notes + top.notes + bottom.notes
-            report.rows.append(
-                RcDesignRow(
-                    element.id,
-                    name,
-                    "beam",
-                    detail,
-                    "OK" if beam.ok else "NG",
-                    required,
-                    sorted(set(notes)),
-                )
-            )
-            continue
-        last = len(_GRID) - 1
-        points = [
-            (float(v["N"][k]), -float(v["M3"][k]), float(v["M2"][k]))
-            for v in rows
-            for k in (0, last // 2, last)
-        ]
-        v2 = max(abs(float(v["V2"][k])) for v in rows for k in (0, last))
-        v3 = max(abs(float(v["V3"][k])) for v in rows for k in (0, last))
-        nu = max(0.0, min(float(v["N"][k]) for v in rows for k in (0, last)))
-        column = design_column(
-            rc,
-            geometry,
-            np.asarray(sorted(set(points)), dtype=float),
-            (v2, v3, nu),
-            fyt=fyt,
-            mm=mm,
-            bars=column_bars,
-            stirrups=ties,
-            lam=concrete.lam,
-        )
-        detail_c = (
-            RcColumnDetail(
-                element_id=element.id,
-                bar=column.bar.name,
-                n_top=column.n_top,
-                n_side=column.n_side,
-                cover=cover,
-                tie=column.ties.bar.name,
-                legs=column.ties.legs,
-                spacing=portable(column.ties.spacing or 75.0 * mm),
-            )
-            if column.bar is not None and column.ok
-            else None
-        )
-        report.rows.append(
-            RcDesignRow(
-                element.id,
-                name,
-                "column",
-                detail_c,
-                "OK" if column.ok else "NG",
-                {"ratio": portable(column.ratio), "rho": portable(column.rho)},
-                column.notes,
-            )
-        )
+        members.append(_Member(element, name, kind, geometry, rc, rows))
+    for member in members:
+        if member.kind == "beam":
+            report.rows.append(_beam_row(context, member))
+    for member in members:
+        if member.kind == "column":
+            report.rows.append(_column_row(context, member))
+    report.rows.sort(key=lambda r: r.element_id)
+    fyt_mpa = context.fyt * stress_scale(units, UnitSystem.SI_MM_N)
     report.notes.append(
-        f"Stirrup and tie yield fyt = {fyt * stress_scale(units, UnitSystem.SI_MM_N):g} MPa; "
-        "beam zones: the quarters at each end and the middle half; the special-frame "
-        "detailing of ACI 318 Chapter 18 is not applied."
+        f"Stirrup and tie yield fyt = {fyt_mpa:g} MPa; beam zones: the quarters at each end "
+        "and the middle half; "
+        + (
+            "special moment frame (ACI 318-19 Chapter 18): capacity shear, end hoops, "
+            "18.6.3.2, column confinement and the strong-column rule at every joint with a "
+            "column above."
+            if special
+            else "the special-frame detailing of ACI 318 Chapter 18 is not applied."
+        )
     )
     return report
+
+
+def _beam_row(context: _Context, member: _Member) -> RcDesignRow:
+    project, mm = context.project, context.mm
+    element, geometry, rc = member.element, member.geometry, member.rc
+    m_pos, m_neg, shear = [0.0] * 3, [0.0] * 3, [0.0] * 3
+    gravity = 0.0
+    for values in member.rows:
+        for k, station in enumerate(_GRID):
+            zone = zone_of(float(station))
+            m = -float(values["M3"][k])  # compression on +y when positive
+            if m > 0.0:
+                m_pos[zone] = max(m_pos[zone], m)
+            else:
+                m_neg[zone] = max(m_neg[zone], -m)
+            shear[zone] = max(shear[zone], abs(float(values["V2"][k])))
+        # The part of the shear that changes along the span is the gravity load's.
+        gravity = max(gravity, abs(float(values["V2"][0]) - float(values["V2"][-1])) / 2.0)
+    up = positive_y_is_up(project, element)
+    special = (
+        SpecialFrame(up, context.frame.beam_clear_span(element.id), gravity)
+        if context.frame is not None and element.id in context.frame.members
+        else None
+    )
+    beam = design_beam(
+        rc,
+        geometry,
+        BeamDemand(tuple(m_pos), tuple(m_neg), tuple(shear)),  # type: ignore[arg-type]
+        fyt=context.fyt,
+        mm=mm,
+        bars=_special_bars(context, element) if special is not None else context.beam_bars,
+        stirrups=context.ties,
+        lam=context.concrete.lam,
+        special=special,
+    )
+    top, bottom = (beam.plus_y, beam.minus_y) if up else (beam.minus_y, beam.plus_y)
+    detail: RcBeamDetail | None = None
+    if beam.ok:
+        detail = RcBeamDetail(
+            element_id=element.id,
+            top=(_group(top, 0), _group(top, 1), _group(top, 2)),
+            bottom=(_group(bottom, 0), _group(bottom, 1), _group(bottom, 2)),
+            top_is_positive_y=up,
+            cover=portable(geometry.cover),
+            stirrup=beam.stirrups_end.bar.name,
+            legs=max(beam.stirrups_end.legs, beam.stirrups_middle.legs),
+            spacing_end=portable(beam.stirrups_end.spacing or 75.0 * mm),
+            spacing_middle=portable(beam.stirrups_middle.spacing or 75.0 * mm),
+            end_length=portable(beam.end_length),
+        )
+        if special is not None:
+            sections = detail_sections(rc, geometry, detail, project.meta.units)
+            ends = {element.nodes[0]: sections[0], element.nodes[1]: sections[2]}
+            context.beam_strengths[element.id] = {
+                node: _sag_hog(moment_strengths(section), up) for node, section in ends.items()
+            }
+    required = {
+        f"{face} {zone}": portable(design.required[k])
+        for face, design in (("top", top), ("bottom", bottom))
+        for k, zone in enumerate(("i", "middle", "j"))
+    }
+    if beam.capacity_shear is not None:
+        required["Ve"] = portable(beam.capacity_shear)
+    notes = beam.notes + top.notes + bottom.notes
+    status = "OK" if beam.ok else "NG"
+    return RcDesignRow(
+        element.id, member.name, "beam", detail, status, required, sorted(set(notes))
+    )
+
+
+def _special_bars(context: _Context, element: Any) -> list[Any]:
+    """Beam bars of a special frame: 16 mm and up (the end hoops go at 6 db of the
+    smallest), and no larger than 1/20 of the column depth at either end (18.8.2.3)."""
+    frame = context.frame
+    assert frame is not None
+    beam = frame.members[element.id]
+    depths = [
+        frame.members[c].depth_along(beam.axis)
+        for node in element.nodes[:2]
+        if (joint := frame.joints.get(node)) is not None
+        for c in joint.below + joint.above
+    ]
+    largest = min(depths, default=float("inf")) / 20.0
+    chosen = [b for b in context.beam_bars if 15.0 * context.mm <= b.diameter <= largest + 1e-9]
+    return chosen or context.beam_bars
+
+
+def _sag_hog(pair: tuple[float, float], top_is_plus_y: bool) -> tuple[float, float]:
+    return pair if top_is_plus_y else (pair[1], pair[0])
+
+
+def _beam_moments_at(context: _Context, node: int, direction: str) -> float:
+    """ΣMnb of the beams of ``direction`` at joint ``node``, the worse sway sense."""
+    frame = context.frame
+    assert frame is not None
+    joint = frame.joints.get(node)
+    if joint is None:
+        return 0.0
+    axis = DIRECTIONS[direction]
+    here = np.asarray(context.project.node(node).coords, dtype=float)
+    sense_a = sense_b = 0.0
+    for beam_id in joint.beams[direction]:
+        strengths = context.beam_strengths.get(beam_id, {}).get(node)
+        if strengths is None:
+            continue
+        sag, hog = strengths
+        beam = frame.members[beam_id]
+        other = beam.element.nodes[1] if beam.element.nodes[0] == node else beam.element.nodes[0]
+        side = float((np.asarray(context.project.node(other).coords, dtype=float) - here) @ axis)
+        # Swaying one way, the beam on the negative side hogs where the other sags.
+        if side < 0.0:
+            sense_a, sense_b = sense_a + hog, sense_b + sag
+        else:
+            sense_a, sense_b = sense_a + sag, sense_b + hog
+    return max(sense_a, sense_b)
+
+
+def _special_column(context: _Context, element_id: int) -> tuple[SpecialColumn, list[str]]:
+    frame = context.frame
+    assert frame is not None
+    column = frame.members[element_id]
+    need: dict[str, float] = {}
+    notes: list[str] = []
+    for node in frame.column_ends(element_id):
+        joint = frame.joints.get(node)
+        if joint is None or not joint.above or not joint.below:
+            continue  # a footing, or the roof: no column above (18.7.3.2 not applied)
+        columns = len(joint.above) + len(joint.below)
+        for direction in ("X", "Y"):
+            beams = _beam_moments_at(context, node, direction)
+            if beams <= 0.0:
+                continue
+            axis = column.curve_for(DIRECTIONS[direction])
+            need[axis] = max(need.get(axis, 0.0), 1.2 * beams / columns)
+    if any(not frame.joints[n].above for n in frame.column_ends(element_id)[1:]):
+        notes.append("top storey: the strong-column rule is not applied at the roof joint")
+    return SpecialColumn(frame.column_clear_height(element_id), need), notes
+
+
+def _column_row(context: _Context, member: _Member) -> RcDesignRow:
+    mm = context.mm
+    rows = member.rows
+    last = len(_GRID) - 1
+    points = [
+        (float(v["N"][k]), -float(v["M3"][k]), float(v["M2"][k]))
+        for v in rows
+        for k in (0, last // 2, last)
+    ]
+    v2 = max(abs(float(v["V2"][k])) for v in rows for k in (0, last))
+    v3 = max(abs(float(v["V3"][k])) for v in rows for k in (0, last))
+    nu = max(0.0, min(float(v["N"][k]) for v in rows for k in (0, last)))
+    special: SpecialColumn | None = None
+    notes: list[str] = []
+    if context.frame is not None and member.element.id in context.frame.members:
+        special, notes = _special_column(context, member.element.id)
+    column = design_column(
+        member.rc,
+        member.geometry,
+        np.asarray(sorted(set(points)), dtype=float),
+        (v2, v3, nu),
+        fyt=context.fyt,
+        mm=mm,
+        bars=context.column_bars,
+        stirrups=context.ties,
+        lam=context.concrete.lam,
+        special=special,
+    )
+    detail = (
+        RcColumnDetail(
+            element_id=member.element.id,
+            bar=column.bar.name,
+            n_top=column.n_top,
+            n_side=column.n_side,
+            cover=portable(member.geometry.cover),
+            tie=column.ties.bar.name,
+            legs=column.ties.legs,
+            spacing=portable(column.ties.spacing or 75.0 * mm),
+            legs_z=column.legs_z if column.legs_z != column.ties.legs else None,
+            spacing_end=portable(column.end_spacing) if column.end_spacing else None,
+            end_length=portable(column.end_length) if column.end_length else None,
+        )
+        if column.bar is not None and column.ok
+        else None
+    )
+    required = {"ratio": portable(column.ratio), "rho": portable(column.rho)}
+    if special is not None:
+        required.update({f"Mn,min {k}": portable(v) for k, v in special.min_moment.items()})
+    return RcDesignRow(
+        member.element.id,
+        member.name,
+        "column",
+        detail,
+        "OK" if column.ok else "NG",
+        required,
+        column.notes + notes,
+    )
 
 
 def apply_design(settings: DesignSettings | None, report: RcDesignReport) -> DesignSettings:

@@ -33,6 +33,15 @@ from opensees_studio.views.screen_fit import FittedDialog, MessageArea
 COLUMNS = ("Member", "Section", "Ratio", "Governing check", "ACI 318-19", "Load set", "Station")
 
 
+def frame_system_combo(current: str) -> QComboBox:
+    """Ordinary, or special moment frame (the Chapter 18 rules designed and checked too)."""
+    combo = QComboBox()
+    combo.addItem(tr("Ordinary (Chapters 9, 10, 22)"), "ordinary")
+    combo.addItem(tr("Special moment frame (Chapter 18)"), "special")
+    combo.setCurrentIndex(max(0, combo.findData(current)))
+    return combo
+
+
 class ConcreteDesignDialog(FittedDialog):
     """Stirrups, λ and the transverse type; Check fills the table."""
 
@@ -76,6 +85,8 @@ class ConcreteDesignDialog(FittedDialog):
         self._transverse.addItem(tr("Spiral (φ = 0.75)"), "spiral")
         self._transverse.setCurrentIndex(max(0, self._transverse.findData(stored.transverse)))
         form.addRow("Transverse reinforcement:", self._transverse)
+        self._system = frame_system_combo(stored.frame_system)
+        form.addRow("Frame system:", self._system)
         layout.addLayout(form)
         run = QPushButton("Check")
         run.clicked.connect(self.run)
@@ -113,6 +124,8 @@ class ConcreteDesignDialog(FittedDialog):
             fyt=self._fyt.value(),
             lam=self._lam.value(),
             transverse=self._transverse.currentData(),
+            members=base.concrete.members if base.concrete else [],
+            frame_system=self._system.currentData(),
         )
         return base.model_copy(update={"concrete": concrete})
 
