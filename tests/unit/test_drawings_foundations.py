@@ -150,3 +150,33 @@ def test_sheets_audit_clean_without_overlapping_text(building, sheet_id: str) ->
         assert sheet.undefined == ["Proyección de anclas (Z-2)"]
         texts = {e.dxf.text for e in sheet.doc.modelspace().query("TEXT")}
         assert "PROYECCIÓN DE ANCLAS: POR DEFINIR" in texts
+
+
+def test_tie_beams_between_footings_are_drawn_from_edge_to_edge(building) -> None:  # type: ignore[no-untyped-def]
+    footings = {f.node_id: f for f in building.design.footings}
+    nodes = {n.id: n for n in building.nodes}
+    level = min(nodes[i].coords[2] for i in footings)
+    places = {tuple(nodes[i].coords[:2]): i for i in footings}
+    # A beam level with the footings, between two of them, 0.3 wide.
+    pairs = [
+        (a, b)
+        for a in footings
+        for b in footings
+        if a < b
+        and nodes[a].coords[1] == nodes[b].coords[1]
+        and tuple(nodes[a].coords[:2]) in places
+    ]
+    a, b = min(pairs, key=lambda ab: abs(nodes[ab[0]].coords[0] - nodes[ab[1]].coords[0]))
+    from opensees_studio.core.geometry.elements import ElasticBeamColumn
+
+    tie = ElasticBeamColumn(id=9999, name="VF-1", nodes=(a, b), section_id=1)
+    project = building.model_copy(update={"elements": [*building.elements, tie]})
+    assert nodes[a].coords[2] == level
+    plan = foundations.foundation_plan(project, {9999: 0.3})
+    (drawn,) = plan.ties
+    assert drawn.name == "VF-1"
+    span = abs(nodes[a].coords[0] - nodes[b].coords[0]) * 1000.0
+    clear = span - (footings[a].length_x + footings[b].length_x) * 1000.0 / 2.0
+    assert drawn.corners[1][0] - drawn.corners[0][0] == pytest.approx(clear)
+    assert abs(drawn.corners[0][1] - drawn.corners[3][1]) == pytest.approx(300.0)
+    assert foundations.foundation_plan(project).ties == []  # no widths: no tie beams

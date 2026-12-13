@@ -3869,5 +3869,6 @@
  "(find by name)": "(buscar por nombre)",
  "From the model (12.3.4)": "Según el modelo (12.3.4)",
  "1.0 (Table 12.3-3 shown to hold)": "1.0 (Tabla 12.3-3 demostrada)",
- "No results to check: define storeys and run the ELF cases (EQ X, EQ Y) first.": "No hay resultados para verificar: definí los pisos y corré antes los casos FLE (EQ X, EQ Y)."
+ "No results to check: define storeys and run the ELF cases (EQ X, EQ Y) first.": "No hay resultados para verificar: definí los pisos y corré antes los casos FLE (EQ X, EQ Y).",
+ "Joined by tie beams (sliding checked on all tied footings)": "Unida por vigas de amarre (deslizamiento verificado con todas las zapatas unidas)"
 }

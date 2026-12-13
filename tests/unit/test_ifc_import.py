@@ -52,6 +52,7 @@ LOADS_LEFT_OUT = {
     "building_office",
     "rnc07_ejemplo_iii",
     "nscm_ejemplo_iii",
+    "rnc07_ejemplo_iii_fundacion",
 }
 
 ROUND_TRIP = sorted(p.stem for p in EXAMPLES.glob("*.osmodel") if p.stem not in NOTHING_TO_EXPORT)

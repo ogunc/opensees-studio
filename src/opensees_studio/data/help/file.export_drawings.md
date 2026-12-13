@@ -53,7 +53,10 @@ When footings were designed (Design → Footings, Design → Combined Footings):
 - **S-100 Planta de fundaciones**: every footing's outline and pedestals with
   its mark, on the grid of the plans. Equal isolated footings (same size,
   pedestal, reinforcement, concrete, steel and level) share a mark `Z-1`,
-  `Z-2`…; each combined footing is `ZC-1`, `ZC-2`…
+  `Z-2`…; each combined footing is `ZC-1`, `ZC-2`…. Concrete beams with
+  designed bars that lie level with the footings, between two of them, are
+  the tie beams: drawn from footing edge to edge with their names (their bars
+  are on the beam sheets).
 - **S-501, S-502… Detalles de zapatas**: two footing types per sheet, each as
   its plan (both layers of bars and the cut A-A) and its section A-A (bars,
   pedestal, ground line, the anchor rods of a base plate designed at that

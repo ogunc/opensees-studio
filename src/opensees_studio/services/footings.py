@@ -44,14 +44,17 @@ from opensees_studio.core.design.combined_footing import (
 )
 from opensees_studio.core.design.footing import (
     REQUIRES_VERIFICATION,
+    TIED_SLIDING,
     Footing,
     FootingCheck,
     FootingDesign,
     FootingLoad,
     FootingResult,
     Pressure,
+    base_actions,
     check_footing,
     size_footing,
+    sliding_check,
 )
 from opensees_studio.core.design.settings import DesignLoadSet, DesignSettings
 from opensees_studio.core.units import UnitSystem, force_scale, length_scale, stress_scale
@@ -247,6 +250,7 @@ def footing_in_si(
         depth=design.depth * ln if design.depth > 0.0 else None,
         column_bar=column_bar * ln,
         column_bar_tension=column_bar_tension,
+        tied=design.tied,
     )
 
 
@@ -275,6 +279,9 @@ def design_from_si(design: FootingDesign, footing: Footing, units: UnitSystem) -
 def column_bars(project: Any, settings: DesignSettings, node_id: int) -> tuple[float, bool]:
     """``(diameter, in tension)`` of the designed column bars that end on ``node_id``.
 
+    On a node joined by a zero-length element (soil springs), the column on the
+    other node.
+
     The concrete column standing on the support with bars saved by Design →
     Concrete Reinforcement Design; in tension (with a hook) in a special moment
     frame (ACI 318-19 18.13.2.2). ``(0, False)`` without one.
@@ -285,15 +292,23 @@ def column_bars(project: Any, settings: DesignSettings, node_id: int) -> tuple[f
     from opensees_studio.core.sections.concrete import bar_size
 
     nodes = {n.id: n for n in project.nodes}
+    # A footing on soil springs: the support is the ground node, joined to the
+    # column's base by a zero-length element.
+    above = {node_id} | {
+        e.nodes[1] if e.nodes[0] == node_id else e.nodes[0]
+        for e in project.elements
+        if e.type in ("ZeroLength", "ZeroLengthSection") and node_id in e.nodes
+    }
     for element in project.elements:
         ends = tuple(getattr(element, "nodes", ()))
-        if len(ends) != 2 or node_id not in ends:
+        if len(ends) != 2 or not above & set(ends):
             continue
+        base = ends[0] if ends[0] in above else ends[1]
         detail = concrete.detail_of(element.id)
         if detail is None or detail.kind != "column":
             continue
-        other = nodes[ends[1] if ends[0] == node_id else ends[0]]
-        if other.coords[2] <= nodes[node_id].coords[2]:
+        other = nodes[ends[1] if ends[0] == base else ends[0]]
+        if other.coords[2] <= nodes[base].coords[2]:
             continue
         diameter = bar_size(detail.bar, project.meta.units)[0]
         return float(diameter), concrete.frame_system == "special"
@@ -441,6 +456,7 @@ def check_footings(
     units = project.meta.units
     coords = {n.id: n.coords for n in project.nodes}
     out: list[FootingReport] = []
+    checked: list[tuple[FootingReport, FootingResult, Footing, list[FootingLoad]]] = []
     for support in supports:
         if support.node_id not in wanted:
             continue
@@ -460,9 +476,38 @@ def check_footings(
             report.notes.append("No load set with static results: run the cases first.")
             continue
         bar, tension = column_bars(project, settings, support.node_id)
-        result = check_footing(footing_in_si(design, units, bar, tension), service, strength)
+        footing = footing_in_si(design, units, bar, tension)
+        result = check_footing(footing, service, strength)
+        checked.append((report, result, footing, service))
+    tied_sliding([(f, loads, r) for _rep, r, f, loads in checked if f.tied])
+    for report, result, _footing, _service in checked:
         _finish(report, result, settings, units)
     return out
+
+
+def tied_sliding(tied: list[tuple[Footing, list[FootingLoad], FootingResult]]) -> None:
+    """Sliding of the footings joined by tie beams, checked together.
+
+    The tie beams hand the horizontal force of one footing to the others, so
+    under each service load the friction of all of them, ``μ Σ N`` (each with its
+    weight), resists the sum of their horizontal forces. The check, with the
+    friction and FS of the first footing, is added to every tied footing.
+    """
+    if not tied:
+        return
+    totals: dict[str, list[float]] = {}
+    for footing, loads, _result in tied:
+        for load in loads:
+            act = base_actions(footing, load, with_weight=True)
+            total = totals.setdefault(load.label, [0.0, 0.0, 0.0])
+            total[0] += act.n
+            total[1] += act.hx
+            total[2] += act.hy
+    first = tied[0][0]
+    for label, (n, hx, hy) in totals.items():
+        check = sliding_check(first.friction, first.fs_sliding, n, hx, hy, label, TIED_SLIDING)
+        for _footing, _loads, result in tied:
+            result._keep(check)
 
 
 def _finish(
