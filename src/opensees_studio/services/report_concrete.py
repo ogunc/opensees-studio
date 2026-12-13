@@ -53,6 +53,14 @@ SPANISH_RC: dict[str, str] = {
     "Vj / φVn": "Vj / φVn",
     "20 db / hc": "20 db / hc",
     "Notes": "Notas",
+    "capacity design": "diseño por capacidad",
+    "detailing": "detallado",
+    "Special moment frame (ACI 318-19 Chapter 18): capacity shear, end hoops and "
+    "confinement, 18.6.3.2, strong column (not at the roof) and joint shear.": (
+        "Pórtico especial resistente a momento (ACI 318-19 capítulo 18): cortante por "
+        "capacidad, aros de extremo y confinamiento, 18.6.3.2, columna fuerte (no en la "
+        "azotea) y cortante de nudo."
+    ),
     "roof joint: strong-column rule not applied": "nudo de azotea: no se aplica columna fuerte",
     "SMF beam: Mn ≥ Mn,max / 4 anywhere": "Viga PEM: Mn ≥ Mn,máx / 4 en toda la viga",
     "SMF beam: Mn+ ≥ Mn- / 2 at the faces": "Viga PEM: Mn+ ≥ Mn- / 2 en las caras",

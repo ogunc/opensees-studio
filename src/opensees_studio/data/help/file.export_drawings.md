@@ -81,6 +81,37 @@ were designed, detail sheets follow the footing details, four details each:
 Equal designs share a mark; the details list where each one goes (joints `N`,
 beam ends `B (i)` / `B (j)`).
 
+When Design → Concrete Reinforcement Design saved bars (rectangular RC beams
+and columns of a 3D model):
+
+- **S-301, S-302… Vigas de concreto**: four beam types per sheet (A1 or A2). A
+  beam type is a run of designed beams along one grid line at one level whose
+  spans share their joints; equal runs (same spans, section, bars and stirrups)
+  share a mark `V-1`, `V-2`… and the sheet lists every line and level where
+  each goes. Each type is an elevation at 1:50 (1:100, 1:200 if it does not
+  fit): the column stubs and grid bubbles, the continuous bars of each face
+  (the fewest of its three zones) hooked at 90° into the end columns, the added
+  bars of each zone with count, size and length (over a support from the joint
+  to L/4 + max(d, 12 db), in the middle from L/4 − that to 3L/4 + that, ACI
+  318-19 9.7.3.3), every stirrup (the first at 50 mm from the face, closer over
+  2 h from each face) with the counts, the axis-to-axis spans, and the sections
+  A-A (end zone) and B-B (middle) of the first span at twice the scale.
+- **S-401, S-402… Cuadro de columnas**: eight column types per sheet, each as
+  its section with bars, hoop and crossties (a leg on every bar the design's
+  legs need, and on enough bars that every corner and alternate bar is
+  supported and none is more than 150 mm clear from a supported one, 25.7.2.3),
+  with the bars, the ties (the confined ends lo of a special moment frame), the
+  grid intersections, the levels and the clear height. Equal designs (section,
+  bars and ties) share a mark `C-1`, `C-2`…
+
+Both carry a notes column: f'c and fy, the special frame's hook and splice
+rules, and a table of development and splice lengths per bar size: ld of the
+simplified expressions of 25.4.2.3 (clear spacing and cover at least db,
+minimum stirrups; top bars ψt = 1.3), ldh of a standard 90° hook by 25.4.3.1
+(ψr = 1.6) or 18.8.5.1 in a special frame, and class B lap splices of 1.3 ld,
+rounded up to 50 mm. Check the conditions on site; the slab, the joints'
+details and the bar bending schedule are not drawn.
+
 # POR DEFINIR
 A value the model or a calculation does not give is never invented: it reads
 **POR DEFINIR** on the sheet (the seismic and wind codes and parameters, the

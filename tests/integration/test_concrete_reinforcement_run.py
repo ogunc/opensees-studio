@@ -121,4 +121,7 @@ def test_the_nscm_example_is_designed_as_a_special_moment_frame() -> None:
     assert any(name.startswith("SMF") for m in check.members for name in m.ratios)
     page = build_report(model, results)
     assert "Beam-column joints — ACI 318-19 Chapter 18" in page
-    assert "Nudos viga-columna — ACI 318-19 Capítulo 18" in translate_html(page, "es")
+    spanish = translate_html(page, "es")
+    assert "Nudos viga-columna — ACI 318-19 Capítulo 18" in spanish
+    assert "verificación(es) de nudo, 0 sobre el límite" in spanish
+    assert "diseño por capacidad" in spanish and "capacity design" not in spanish

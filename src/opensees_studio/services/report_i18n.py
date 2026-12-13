@@ -296,6 +296,37 @@ _PATTERNS: list[tuple[re.Pattern[str], str | Callable[[re.Match[str]], str]]] = 
     ),
 ]
 
+
+def _rc_summary(m: re.Match[str]) -> str:
+    """The concrete frame check's summary line."""
+    text = (
+        f"{m.group(1)} elemento(s) de concreto verificado(s), {m.group(2)} sobre el límite; "
+        f"mayor relación {m.group(3)} ({_phrase(m.group(4))}, elemento {m.group(5)})."
+    )
+    if m.group(6):
+        text += f" {m.group(6)} verificación(es) de nudo, {m.group(7)} sobre el límite."
+    return text
+
+
+_PATTERNS += [
+    (
+        re.compile(
+            r"^(\d+) RC member\(s\) checked, (\d+) over the limit; largest ratio ([\d.]+) "
+            r"\((.+), member (\d+)\)\.(?: (\d+) joint check\(s\), (\d+) over the limit\.)?$"
+        ),
+        _rc_summary,
+    ),
+    (
+        re.compile(
+            r"^Shear reinforcement: (.+) \(project units\) for every member without designed "
+            r"bars; slenderness \(6\.6\.4\) is not checked\.$"
+        ),
+        r"Refuerzo transversal: \1 (unidades del proyecto) en cada elemento sin refuerzo "
+        r"diseñado; no se verifica la esbeltez (6.6.4).",
+    ),
+]
+
+
 _WORDS = re.compile(r"\b(\d+) (joint|member|area|imposed)\b")
 _WORD_ES = {
     "joint": "nodal(es)",

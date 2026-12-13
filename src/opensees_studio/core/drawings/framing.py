@@ -32,7 +32,7 @@ from collections.abc import Iterable
 from dataclasses import dataclass, field
 from typing import Any
 
-from opensees_studio.core.drawings.general_notes import PENDING
+from opensees_studio.core.drawings.general_notes import PENDING, stress_text
 from opensees_studio.core.geometry.elements import FRAME_ELEMENT_CLASSES
 from opensees_studio.core.grid_view import GridLineRef, default_window, objects_on_line
 from opensees_studio.core.self_weight import (
@@ -174,15 +174,55 @@ def _label(project: Any, element: Any, sections: dict[int, Any], mm: float) -> s
     if isinstance(element, FRAME_ELEMENT_CLASSES):
         section = sections.get(getattr(element, "section_id", -1))
         if section is not None:
+            if _fibre_of(section, sections) is not None:
+                return str(section.name).split(ELASTIC_TWIN)[0]
             return section.name or f"SEC {section.id}"
         area = getattr(element, "A", None)
         return f"A = {area * mm * mm:.0f} mm²" if area else "-"
     return f"A = {element.area * mm * mm:.0f} mm²"
 
 
-def _grade(element: Any, sections: dict[int, Any], materials: dict[int, Any]) -> str | None:
+ELASTIC_TWIN = " (elastic"
+"""The Concrete Section Wizard names a fibre section's elastic twin ``<name> (elastic, …)``."""
+
+
+def _fibre_of(section: Any, sections: dict[int, Any]) -> Any | None:
+    """The fibre section an elastic twin stands for (by the wizard's name), if any."""
+    name = getattr(section, "name", "") or ""
+    if ELASTIC_TWIN not in name:
+        return None
+    stem = name.split(ELASTIC_TWIN)[0]
+    return next(
+        (s for s in sections.values() if getattr(s, "patches", None) and s.name == stem), None
+    )
+
+
+def _concrete_grade(fibre: Any, materials: dict[int, Any], units: UnitSystem) -> str | None:
+    """``CONCRETO f'c = …`` of a fibre section: the least f'c of its patches."""
+    strengths = [
+        abs(float(fpc))
+        for patch in fibre.patches
+        if (fpc := getattr(materials.get(patch.material_id), "fpc", None)) is not None
+    ]
+    if not strengths:
+        return None
+    return f"CONCRETO f'c = {stress_text(min(strengths), units)}"
+
+
+def _grade(
+    element: Any,
+    sections: dict[int, Any],
+    materials: dict[int, Any],
+    units: UnitSystem = UnitSystem.SI_M_N,
+) -> str | None:
     section = sections.get(getattr(element, "section_id", -1))
     material_id = getattr(section, "material_id", None) if section is not None else None
+    if material_id is None and section is not None:
+        fibre = section if getattr(section, "patches", None) else _fibre_of(section, sections)
+        if fibre is not None:
+            grade = _concrete_grade(fibre, materials, units)
+            if grade is not None:
+                return grade
     if material_id is None:
         material_id = getattr(element, "material_id", None)
     material = materials.get(material_id) if material_id is not None else None
@@ -212,7 +252,7 @@ def members(project: Any) -> list[_Member]:
                 (a[0], a[1], a[2]),
                 (b[0], b[1], b[2]),
                 _label(project, element, sections, mm),
-                _grade(element, sections, materials),
+                _grade(element, sections, materials, project.meta.units),
             )
         )
     return out

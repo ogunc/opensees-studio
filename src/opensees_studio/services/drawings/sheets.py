@@ -14,6 +14,9 @@ title block are the skill's template (:mod:`services.drawings.template`).
   when footings were designed (:mod:`services.drawings.foundations`).
 * **S-5xx base plate and shear tab details** after the footing details, when
   they were designed (:mod:`services.drawings.connections`).
+* **S-3xx concrete beams, S-4xx column schedule**: when Design → Concrete
+  Reinforcement Design saved bars (:mod:`services.drawings.concrete_beams`,
+  :mod:`services.drawings.concrete_columns`).
 
 No Qt. PyMuPDF only for the PDF.
 """
@@ -35,6 +38,10 @@ from opensees_studio.core.drawings.foundations import (
 from opensees_studio.core.drawings.framing import framing_sheets
 from opensees_studio.core.drawings.general_notes import GeneralNotes, general_notes, title_block
 from opensees_studio.services.drawings import template as t
+from opensees_studio.services.drawings.concrete_beams import PER_SHEET as BEAMS_PER_SHEET
+from opensees_studio.services.drawings.concrete_beams import beam_sheet, beam_sheet_ids
+from opensees_studio.services.drawings.concrete_columns import PER_SHEET as COLUMNS_PER_SHEET
+from opensees_studio.services.drawings.concrete_columns import column_sheet, column_sheet_ids
 from opensees_studio.services.drawings.connections import (
     connection_sheet,
     connection_sheet_list,
@@ -45,6 +52,7 @@ from opensees_studio.services.drawings.foundations import (
     foundation_plan_sheet,
 )
 from opensees_studio.services.drawings.framing import DrawingError, framing_sheet, schedule_sheet
+from opensees_studio.services.drawings.rc_members import concrete_drawing, has_concrete_details
 
 #: Sheet sizes offered (ISO 5457, landscape) and the sheets there are.
 SIZES = ("A1", "A2", "A3")
@@ -183,12 +191,32 @@ def general_notes_sheet(project: Any, size: str = "A1") -> Sheet:
     return Sheet("S-001", size, doc, list(notes.undefined))
 
 
+def _marks(marks: list[str]) -> str:
+    return marks[0] if len(marks) == 1 else f"{marks[0]} a {marks[-1]}"
+
+
+def concrete_sheets(project: Any) -> list[tuple[str, str]]:
+    """(sheet, title) of the concrete beam and column sheets, when bars were designed."""
+    drawing = concrete_drawing(project) if has_concrete_details(project) else None
+    if drawing is None:
+        return []
+    out = []
+    for k, sheet in enumerate(beam_sheet_ids(drawing)):
+        marks = drawing.beams[k * BEAMS_PER_SHEET : (k + 1) * BEAMS_PER_SHEET]
+        out.append((sheet, f"Vigas de concreto {_marks([m.mark for m in marks])}"))
+    for k, sheet in enumerate(column_sheet_ids(drawing)):
+        marks_c = drawing.columns[k * COLUMNS_PER_SHEET : (k + 1) * COLUMNS_PER_SHEET]
+        out.append((sheet, f"Cuadro de columnas {_marks([m.mark for m in marks_c])}"))
+    return out
+
+
 def available_sheets(project: Any) -> list[tuple[str, str]]:
     """(sheet, title) of every sheet ``project`` gives, S-001 first."""
     listed = [
         *foundation_sheets(project),
         *framing_sheets(project),
         *connection_sheet_list(project),
+        *concrete_sheets(project),
     ]
     return [("S-001", SHEETS["S-001"]), *sorted(listed, key=lambda item: item[0])]
 
@@ -212,6 +240,12 @@ def build_sheet(project: Any, sheet: str, size: str = "A1") -> Sheet:
     if sheet in {s for s, _ in connection_sheet_list(project)}:
         doc, undefined = connection_sheet(project, sheet, size)
         return Sheet(sheet, size, doc, undefined)
+    if sheet.startswith(("S-3", "S-4")) and sheet in {s for s, _ in concrete_sheets(project)}:
+        drawing = concrete_drawing(project)
+        assert drawing is not None
+        if sheet.startswith("S-3"):
+            return Sheet(sheet, size, beam_sheet(project, drawing, sheet, size))
+        return Sheet(sheet, size, column_sheet(project, drawing, sheet, size))
     if sheet == "S-601" and any(s == "S-601" for s, _ in framing_sheets(project)):
         doc, undefined = schedule_sheet(project, size)
         return Sheet(sheet, size, doc, undefined)
@@ -280,6 +314,7 @@ __all__ = [
     "available_sheets",
     "build_sheet",
     "build_sheets",
+    "concrete_sheets",
     "export_drawings",
     "general_notes_sheet",
     "pdf_available",

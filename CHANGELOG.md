@@ -11,6 +11,15 @@ refused instead of silently downgraded).
 
 ### Added
 
+- **Concrete drawings.** File → Export → Drawings adds, when Design → Concrete
+  Reinforcement Design saved bars, the beam sheets (S-3xx: each beam type as an
+  elevation with its continuous and added bars, lengths, hooks, every stirrup
+  and two sections) and the column schedule (S-4xx: each column type's section
+  with bars, hoop and crossties, ties and the confined ends, where it stands),
+  with a table of development and lap lengths per bar size (ACI 318-19
+  25.4.2.3, 25.4.3.1 / 18.8.5.1, class B splices). Equal designs share a mark
+  (V-1…, C-1…).
+
 - **Special moment frames of concrete (ACI 318-19 Chapter 18).** A *Frame
   system* choice in Design → Concrete Frame Check and Concrete Reinforcement
   Design: a special moment frame designs beam bars and end hoops for the

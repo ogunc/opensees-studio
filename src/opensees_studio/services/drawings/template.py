@@ -51,6 +51,8 @@ CAPAS = [  # nombre NCS/AIA, color en pantalla, tipo de linea, pluma en 1/100 mm
     ("S-ABLT", 1, "CONTINUOUS", 35),
     ("S-FNDN", 5, "CONTINUOUS", 50),
     ("S-FNDN-RBAR", 1, "CONTINUOUS", 70),
+    ("S-BEAM-RBAR", 1, "CONTINUOUS", 35),
+    ("S-COLS-RBAR", 1, "CONTINUOUS", 35),
     ("S-SLAB", 5, "CONTINUOUS", 35),
     ("S-SLAB-RBAR", 1, "CONTINUOUS", 70),
     ("S-WALL", 5, "CONTINUOUS", 50),

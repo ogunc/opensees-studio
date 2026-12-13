@@ -669,7 +669,9 @@ script or Jupyter notebook — the GUI is one frontend, not the only one.
   per grid line (S-2xx), the member schedule with weights (S-601) and, when
   footings were designed, the foundation plan (S-100), footing details (S-5xx)
   and footing schedule (S-602), then base plate and shear tab details (S-5xx,
-  AWS weld symbols). A value
+  AWS weld symbols), and when concrete bars were designed the beam elevations
+  with their bars, stirrups and sections (S-3xx) and the column schedule
+  (S-4xx) with the development and splice lengths. A value
   the model does not give reads POR DEFINIR and is listed after the export.
 - **Meshing** — Edit → Mesh: split members into pieces no longer than a target
   size (their section, material and distributed loads follow them), subdivide
