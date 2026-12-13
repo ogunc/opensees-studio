@@ -281,6 +281,7 @@ ACTION_TOPICS: dict[str, str] = {
     "_act_joint_connections": "design.joint_connections",
     "_act_built_up": "design.built_up",
     "_act_double_angles": "design.double_angles",
+    "_act_composite_beams": "design.composite_beams",
     "_act_base_plate": "design.base_plate",
     "_act_bolted": "design.bolted_connection",
     "_act_connections": "design.connections",

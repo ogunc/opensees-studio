@@ -3,7 +3,7 @@ title: Design → Storey Seismic Checks
 group: Design
 summary: Spectrum scaling, irregularities, stability θ, torsional amplification Ax and redundancy ρ per storey.
 see_also: define.seismic_loads, define.storeys, design.drift_check
-order: 511
+order: 519
 ---
 
 The checks a building needs once its seismic cases have run, storey by storey

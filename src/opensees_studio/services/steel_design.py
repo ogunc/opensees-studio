@@ -780,6 +780,8 @@ class DesignReport:
     scbf_joints: list[ScbfJointResult] = field(default_factory=list)
     column_splices: list[ColumnSpliceResult] = field(default_factory=list)
     chapter_j: list[ChapterJResult] = field(default_factory=list)
+    composite: Any = None
+    """``services.composite_beams.CompositeReport`` when the project has composite beams."""
     load_sets: list[str] = field(default_factory=list)
     notes: list[str] = field(default_factory=list)
 
@@ -1421,6 +1423,9 @@ def steel_frame_check(
     sections = {s.id: s for s in project.sections}
     cold_formed_checked = False
     not_steel_members = 0
+    from opensees_studio.services.composite_beams import COMPOSITE_NOTE, composite_element_ids
+
+    composite_ids = composite_element_ids(project, settings)
     checked = [
         e
         for e in project.elements
@@ -1438,6 +1443,9 @@ def steel_frame_check(
         if other is not None:
             result.notes.append(NOT_STEEL_NOTE.format(material=material_label(other)))
             not_steel_members += 1
+            continue
+        if element.id in composite_ids:
+            result.notes.append(COMPOSITE_NOTE)
             continue
         name = overrides.shape or (getattr(section, "name", "") or "")
         e = float(getattr(section, "E", 0.0) or 0.0) or 29000.0 * stress_scale(SOURCE_UNITS, units)
@@ -1856,6 +1864,10 @@ def steel_frame_check(
         report.column_splices = _column_splice_results(project, settings, units, fy=fy)
     if project.chapter_j_checks:
         report.chapter_j = _chapter_j_results(project, settings)
+    if composite_ids:
+        from opensees_studio.services.composite_beams import composite_beam_check
+
+        report.composite = composite_beam_check(project, results, settings)
     return report
 
 

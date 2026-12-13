@@ -1011,8 +1011,8 @@ class MainWindow(QMainWindow):
         m_design.addActions([self.action(f"design.{name}") for name in members])
         m_design.addSeparator()
         steel = ["steel_check", "steel_ratios", "auto_select", "drift_check", "storey_checks"]
-        steel += ["tower_check", "tank_check", "ground_tank", "bridge_live_load", "bridge_check"]
-        steel += ["girder_check"]
+        steel += ["composite_beams", "tower_check"]
+        steel += ["tank_check", "ground_tank", "bridge_live_load", "bridge_check", "girder_check"]
         m_design.addActions([self.action(f"design.{n}") for n in [*steel, "u_frames"]])
         m_design.addSeparator()
         m_connections = m_design.addMenu("Steel &Connections")

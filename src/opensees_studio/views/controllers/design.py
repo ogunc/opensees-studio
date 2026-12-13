@@ -207,6 +207,30 @@ class DesignController(QObject):
             + (f", {len(sections)} analysis section(s) added." if sections else ".")
         )
 
+    def composite_beams(self) -> None:
+        """Design → Composite Beams: slabs, beams and the AISC 360-22 Chapter I check."""
+        from opensees_studio.views.dialogs.composite_beams import CompositeBeamsDialog
+
+        project = self._vm.project
+        if project is None:
+            return
+        dialog = CompositeBeamsDialog(
+            project,
+            self._results(),
+            frozenset(self._shell.canvas().selection.elements),
+            self._window,
+        )
+        accepted = dialog.exec() == QDialog.DialogCode.Accepted
+        if accepted:
+            settings = dialog.settings()
+            if settings != (project.design or DesignSettings()):
+                self._vm.apply_command(SetDesignSettingsCommand(self._vm, settings))
+        report = dialog.report()
+        if report is not None and report.rows:
+            self._shell.log(f"Composite beams (AISC 360-22 Chapter I): {report.summary()}")
+        if dialog.select_failing_requested:
+            self._shell.canvas().selection.set_selection(set(), dialog.failing_elements())
+
     def built_up(self) -> None:
         """Design → Built-Up Shapes: welded I-shapes, and their analysis sections, one undo step."""
         from opensees_studio.views.dialogs.built_up_shapes import BuiltUpShapesDialog

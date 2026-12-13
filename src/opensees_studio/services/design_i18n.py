@@ -27,6 +27,55 @@ SPANISH_DESIGN: dict[str, str] = {
     "P-M interaction": "Interacción P-M",
     "Flexure and shear": "Flexión y corte",
     "Interaction": "Interacción",
+    # composite beams (AISC 360-22 Chapter I)
+    "Construction flexure (steel alone)": "Flexión en construcción (solo acero)",
+    "Positive flexure (composite)": "Flexión positiva (compuesta)",
+    "Shear (steel alone)": "Corte (solo acero)",
+    "Steel anchors (ΣQn)": "Conectores de corte (ΣQn)",
+    "Live load deflection": "Flecha por carga viva",
+    "I3.2a(a) plastic, PNA in the slab": "I3.2a(a) plástico, EN plástico en la losa",
+    "I3.2a(a) plastic, PNA in the top flange": "I3.2a(a) plástico, EN plástico en el ala superior",
+    "I3.2a(a) plastic, PNA in the web": "I3.2a(a) plástico, EN plástico en el alma",
+    "I3.2a(b) elastic (h/tw > 3.76 √(E/Fy))": "I3.2a(b) elástico (h/tw > 3.76 √(E/Fy))",
+    "I1.3(a) concrete strength": "I1.3(a) resistencia del concreto",
+    "I1.3(b) steel yield stress": "I1.3(b) fluencia del acero",
+    "I3.2c(a) rib height": "I3.2c(a) altura de la nervadura",
+    "I3.2c(a) rib width": "I3.2c(a) ancho de la nervadura",
+    "I3.2c(c) slab above the deck": "I3.2c(c) losa sobre el steel deck",
+    "I3.2c(b) stud above the deck": "I3.2c(b) conector sobre el steel deck",
+    "I3.2c(b) cover over the stud": "I3.2c(b) recubrimiento sobre el conector",
+    "I8.1 stud diameter": "I8.1 diámetro del conector",
+    "I8.1 stud on the flange": "I8.1 conector sobre el ala",
+    "I8.2 stud length": "I8.2 longitud del conector",
+    "I8.2d(e) maximum spacing": "I8.2d(e) separación máxima",
+    "I8.2d(d) minimum spacing": "I8.2d(d) separación mínima",
+    "I8.2c studs fit in the ribs": "I8.2c los conectores caben en las nervaduras",
+    "C to the top of steel": "C al borde superior del acero",
+    "below the top of steel": "bajo el borde superior del acero",
+    "depth of 0.85 f'c holding C": "profundidad de 0.85 f'c que equilibra C",
+    "Steel in compression": "Acero comprimido",
+    "Effective width": "Ancho efectivo",
+    "concrete force to the top of steel": "fuerza del concreto al borde superior del acero",
+    "transformed, uncracked": "transformada, no fisurada",
+    "first yield, loads before hardening on the steel": (
+        "primera fluencia, cargas previas al fraguado sobre el acero"
+    ),
+    "Composite beam: checked by Design → Composite Beams (AISC 360-22 Chapter I).": (
+        "Viga compuesta: verificada en Diseño → Vigas compuestas (AISC 360-22 Capítulo I)."
+    ),
+    "The member is not in the model any more.": "La barra ya no está en el modelo.",
+    "Not a horizontal beam bending in the vertical plane.": (
+        "No es una viga horizontal que flexiona en el plano vertical."
+    ),
+    "No slab width: no neighbouring beam and no slab edge given.": (
+        "Sin ancho de losa: no hay viga vecina ni borde de losa indicado."
+    ),
+    "The studs may lack slip capacity (Commentary I3.2d.1): span over 30 ft, less than "
+    "50 % composite and under 16 kip/ft of stud strength. Evaluate the slip or add studs.": (
+        "Los conectores pueden no tener capacidad de deslizamiento (Comentario I3.2d.1): luz "
+        "mayor de 30 ft, menos de 50 % de acción compuesta y menos de 16 kip/ft de resistencia "
+        "de conectores. Evalúe el deslizamiento o agregue conectores."
+    ),
     # calculation steps
     "Available strength": "Resistencia disponible",
     "Axial ratio": "Relación axial",
@@ -188,6 +237,24 @@ _PATTERNS: list[tuple[re.Pattern[str], str | Callable[[re.Match[str]], str]]] = 
         ),
         r"\1 barra(s) sin verificar: el material de su sección es hormigón o mampostería, "
         r"no acero.",
+    ),
+    (
+        re.compile(r"^f'c = (.+) ksi, limits 3 to (.+) ksi$"),
+        r"f'c = \1 ksi, límites 3 a \2 ksi",
+    ),
+    (re.compile(r"^average (.+)$"), r"promedio \1"),
+    (re.compile(r"^Slab (.+) is not defined\.$"), r"La losa \1 no está definida."),
+    (re.compile(r"^No AISC shape: (.+)$"), r"Sin perfil AISC: \1"),
+    (re.compile(r"^(.+) is not an I-shape\.$"), r"\1 no es un perfil I."),
+    (
+        re.compile(r"^(\d+) studs per half span do not fit in (\d+) ribs at (\d+) per rib\.$"),
+        r"\1 conectores por media luz no caben en \2 nervaduras a \3 por nervadura.",
+    ),
+    (
+        re.compile(
+            r"^Composite action (.+) is below 25 %: the Commentary's Iequiv does not apply\.$"
+        ),
+        r"La acción compuesta \1 es menor que 25 %: no se aplica la Iequiv del Comentario.",
     ),
     (re.compile(r"^Combination (.+)$"), r"Combinación \1"),
     (re.compile(r"^Case (.+)$"), r"Caso \1"),
