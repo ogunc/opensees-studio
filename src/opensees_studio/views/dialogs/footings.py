@@ -25,6 +25,7 @@ from PySide6.QtCore import Qt
 from PySide6.QtGui import QBrush, QColor
 from PySide6.QtWidgets import (
     QAbstractItemView,
+    QCheckBox,
     QFormLayout,
     QGroupBox,
     QHBoxLayout,
@@ -211,7 +212,7 @@ class FootingsDialog(FittedDialog):
         iso_layout.addWidget(self._table, 1)
         self._fields: dict[str, FloatField] = {}
         iso_layout.addWidget(
-            _scrolled(_form(_LENGTHS, lab, self._fields), "Footing of the selected supports"), 2
+            _scrolled(self._isolated_form(lab), "Footing of the selected supports"), 2
         )
         iso_buttons = QHBoxLayout()
         self._apply = QPushButton("Apply to the selected supports")
@@ -454,6 +455,12 @@ class FootingsDialog(FittedDialog):
             self._enabled.discard(node)
         self.run_check()
 
+    def _isolated_form(self, lab: Any) -> QFormLayout:
+        form = _form(_LENGTHS, lab, self._fields)
+        self._tied = QCheckBox("Joined by tie beams (sliding checked on all tied footings)")
+        form.addRow(self._tied)
+        return form
+
     def _selected_nodes(self) -> list[int]:
         rows = sorted({index.row() for index in self._table.selectedIndexes()})
         return [self._supports[r].node_id for r in rows]
@@ -465,10 +472,12 @@ class FootingsDialog(FittedDialog):
         design = self._designs[nodes[0]]
         for key, widget in self._fields.items():
             widget.setValue(float(getattr(design, key)))
+        self._tied.setChecked(design.tied)
         self._show_details()
 
     def apply_to_selected(self) -> None:
-        values = {key: w.value() for key, w in self._fields.items()}
+        values: dict[str, object] = {key: w.value() for key, w in self._fields.items()}
+        values["tied"] = self._tied.isChecked()
         busy = self._combined_nodes()
         for node in self._selected_nodes():
             if node in busy:

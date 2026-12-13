@@ -266,4 +266,21 @@ def test_depth_is_left_out_of_old_files() -> None:
         bearing_allowable=150e3,
     )  # fmt: skip
     assert "depth" not in FootingDesign(**common).model_dump()  # type: ignore[arg-type]
+    assert "tied" not in FootingDesign(**common).model_dump()  # type: ignore[arg-type]
     assert FootingDesign(**common, depth=1.5).model_dump()["depth"] == 1.5  # type: ignore[arg-type]
+
+
+def test_a_tied_footing_is_not_checked_for_sliding_alone() -> None:
+    load = FootingLoad((300e3, 0.0, 500e3), label="S")  # H = 0.6 N: slides alone
+    alone = check_footing(_footing(), [load], [])
+    assert alone.ratio("Sliding") > 1.0
+    tied = check_footing(_footing(tied=True), [load], [])  # type: ignore[arg-type]
+    assert not [c for c in tied.checks if c.name == "Sliding"]
+
+
+def test_a_column_pulling_up_is_held_by_09_of_the_weight() -> None:
+    footing = _footing(pedestal_height=900.0, soil_cover=900.0)
+    pull = 0.5 * 0.9 * footing.weight()
+    result = check_footing(footing, [], [FootingLoad((0.0, 0.0, -pull), label="U")])
+    assert result.ratio("Uplift under strength loads") == pytest.approx(0.5)
+    assert result.requires_verification  # the top bars are not designed

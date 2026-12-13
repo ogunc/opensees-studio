@@ -110,11 +110,22 @@ class PlanFooting:
     centre: tuple[float, float]
 
 
+@dataclass(frozen=True)
+class PlanTie:
+    """A tie beam between two footings: its outline from footing to footing, mm."""
+
+    name: str
+    corners: list[tuple[float, float]]
+    angle: float
+    """Direction of its axis in the plan, radians."""
+
+
 @dataclass
 class FoundationPlan:
     title: str
     footings: list[PlanFooting] = field(default_factory=list)
     axes: list[Axis] = field(default_factory=list)
+    ties: list[PlanTie] = field(default_factory=list)
 
 
 def bar_name(diameter_mm: float, units: UnitSystem) -> str:
@@ -250,8 +261,12 @@ def footing_types(project: Any) -> list[FootingType]:
     return out
 
 
-def foundation_plan(project: Any) -> FoundationPlan:
-    """Sheet S-100: every footing's outline and pedestals with its mark, and the grid."""
+def foundation_plan(project: Any, widths: dict[int, float] | None = None) -> FoundationPlan:
+    """Sheet S-100: every footing's outline and pedestals with its mark, and the grid.
+
+    ``widths`` (element id → width, project units) are the members that may be
+    tie beams: those level at the footings, between two of them, are drawn.
+    """
     units = project.meta.units
     mm = length_scale(units, UnitSystem.SI_MM_N)
     system = plan_system(project)
@@ -310,7 +325,71 @@ def foundation_plan(project: Any) -> FoundationPlan:
         grid = system.grid
         plan.axes = [Axis(line.id, float(line.ordinate) * mm, True) for line in grid.x_grid_lines]
         plan.axes += [Axis(line.id, float(line.ordinate) * mm, False) for line in grid.y_grid_lines]
+    plan.ties = _ties(project, plan, widths or {}, to_plan)
     return plan
+
+
+def _ties(
+    project: Any, plan: FoundationPlan, widths: dict[int, float], to_plan: Any
+) -> list[PlanTie]:
+    """The members of ``widths`` (element id → width) lying at the footings' level.
+
+    A tie beam joins the column bases: both its ends stand on a footing (the
+    footing's support or the node over it), level. It is drawn from the edge
+    of one footing to the edge of the other.
+    """
+    nodes = _nodes(project)
+    design = _design(project)
+    footings = [f for f in getattr(design, "footings", []) if f.node_id in nodes]
+    if not footings or not widths:
+        return []
+    by_place = {
+        (
+            round(float(nodes[f.node_id].coords[0]), 6),
+            round(float(nodes[f.node_id].coords[1]), 6),
+        ): f
+        for f in footings
+    }
+    level = min(float(nodes[f.node_id].coords[2]) for f in footings)
+    tol = 1e-6 * max(1.0, abs(level))
+    mm = length_scale(project.meta.units, UnitSystem.SI_MM_N)
+    out: list[PlanTie] = []
+    for element in project.elements:
+        width = widths.get(element.id)
+        ends = tuple(getattr(element, "nodes", ()))
+        if width is None or len(ends) != 2 or ends[0] not in nodes or ends[1] not in nodes:
+            continue
+        a, b = (nodes[n].coords for n in ends)
+        if abs(float(a[2]) - level) > tol + 0.05 / metres_per_unit(project.meta.units):
+            continue
+        if abs(float(a[2]) - float(b[2])) > tol:
+            continue
+        fa = by_place.get((round(float(a[0]), 6), round(float(a[1]), 6)))
+        fb = by_place.get((round(float(b[0]), 6), round(float(b[1]), 6)))
+        if fa is None or fb is None:
+            continue
+        pa, pb = to_plan(*map(float, a)), to_plan(*map(float, b))
+        length = math.dist(pa, pb)
+        if length <= 0.0:
+            continue
+        ux, uy = (pb[0] - pa[0]) / length, (pb[1] - pa[1]) / length
+        along_x = abs(ux) >= abs(uy)
+        trims = [(f.length_x if along_x else f.width_y) * mm / 2.0 for f in (fa, fb)]
+        if trims[0] + trims[1] >= length:
+            continue
+        s0 = (pa[0] + ux * trims[0], pa[1] + uy * trims[0])
+        s1 = (pb[0] - ux * trims[1], pb[1] - uy * trims[1])
+        half = width * mm / 2.0
+        nx, ny = -uy * half, ux * half
+        corners = [
+            (s0[0] + nx, s0[1] + ny),
+            (s1[0] + nx, s1[1] + ny),
+            (s1[0] - nx, s1[1] - ny),
+            (s0[0] - nx, s0[1] - ny),
+        ]
+        name = getattr(element, "name", "") or f"B{element.id}"
+        out.append(PlanTie(name, corners, math.atan2(uy, ux)))
+    return out
 
 
 def detail_sheets(project: Any) -> list[tuple[str, list[FootingType]]]:

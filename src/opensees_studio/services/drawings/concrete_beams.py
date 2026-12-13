@@ -183,7 +183,7 @@ class _Elevation:
         text = (
             f"E {span.stirrup}{' ' + legs if legs else ''}: 1@{mm_text(FIRST_STIRRUP)}, "
             f"{max(count_end - 1, 0)}@{mm_text(span.spacing_end)} C/EXTREMO, "
-            f"RESTO @{mm_text(span.spacing_middle)} (2h = {mm_text(span.end_length)})"
+            f"RESTO @{mm_text(span.spacing_middle)} (EXTREMO {mm_text(span.end_length)})"
         )
         self.text(text, ((f_l + f_r) / 2.0, -12.0 * esc))
 
@@ -325,7 +325,7 @@ def beam_notes(drawing: ConcreteDrawing) -> list[str]:
         "BARRAS CONTINUAS: TRASLAPAR LAS SUPERIORES EN EL CENTRO DE LA LUZ Y LAS INFERIORES "
         "SOBRE LOS APOYOS, CLASE B.",
         "EN APOYOS EXTREMOS LAS BARRAS TERMINAN CON GANCHO DE 90° DENTRO DEL NÚCLEO DE LA COLUMNA.",
-        "ESTRIBOS: EL PRIMERO A 50 mm DE LA CARA DE LA COLUMNA; ZONA DE EXTREMO 2h DESDE LA CARA.",
+        "ESTRIBOS: EL PRIMERO A 50 mm DE LA CARA DE LA COLUMNA; ZONA DE EXTREMO LA INDICADA (2h O L/4) DESDE LA CARA.",
     ]
     if drawing.special:
         lines.append(

@@ -3845,5 +3845,6 @@
  "Design live load": "Carga viva de diseño",
  "Automatic": "Automático",
  "POR DEFINIR": "POR DEFINIR",
- "Depth Df to the underside, kept when sizing (0 = free)": "Profundidad Df hasta el fondo, fija al dimensionar (0 = libre)"
+ "Depth Df to the underside, kept when sizing (0 = free)": "Profundidad Df hasta el fondo, fija al dimensionar (0 = libre)",
+ "Joined by tie beams (sliding checked on all tied footings)": "Unida por vigas de amarre (deslizamiento verificado con todas las zapatas unidas)"
 }

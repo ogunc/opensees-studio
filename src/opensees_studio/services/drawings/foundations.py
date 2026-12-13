@@ -63,9 +63,20 @@ def _dot(msp: Any, centre: tuple[float, float], diameter: float) -> None:
     polyline.dxf.const_width = diameter / 2.0
 
 
+def beam_widths(project: Any) -> dict[int, float]:
+    """Width of every concrete beam with a designed section (the tie beam candidates)."""
+    concrete = getattr(getattr(project, "design", None), "concrete", None)
+    if concrete is None:
+        return {}
+    from opensees_studio.services.rc_frame_geometry import rc_frame
+
+    frame = rc_frame(project, concrete)
+    return {eid: m.geometry.b for eid, m in frame.members.items() if m.kind == "beam"}
+
+
 def foundation_plan_sheet(project: Any, size: str) -> tuple[Any, list[str]]:
     """Sheet S-100."""
-    plan = foundation_plan(project)
+    plan = foundation_plan(project, beam_widths(project))
     if not plan.footings:
         raise DrawingError("S-100: no footing designed.")
     view = FramingView("S-100", plan.title, "plan", axes=list(plan.axes))
@@ -90,6 +101,25 @@ def foundation_plan_sheet(project: Any, size: str) -> tuple[Any, list[str]]:
                 labels.block(
                     [(min(xs), min(ys)), (max(xs), min(ys)), (max(xs), max(ys)), (min(xs), max(ys))]
                 )
+        for tie in plan.ties:
+            msp.add_lwpolyline(tie.corners, close=True, dxfattribs={"layer": "S-FNDN"})
+            labels.block(tie.corners)
+        for tie in plan.ties:
+            a, b = tie.corners[0], tie.corners[1]
+            angle = tie.angle
+            if math.cos(angle) < -1e-9 or (abs(math.cos(angle)) <= 1e-9 and math.sin(angle) < 0):
+                angle += math.pi
+            mid = ((a[0] + b[0]) / 2.0, (a[1] + b[1]) / 2.0)
+            off = math.dist(tie.corners[1], tie.corners[2]) / 2.0 + 2.0 * esc
+            normal = (-math.sin(angle) * off, math.cos(angle) * off)
+            labels.place_first(
+                tie.name,
+                [
+                    (mid[0] + normal[0], mid[1] + normal[1]),
+                    (mid[0] - normal[0], mid[1] - normal[1]),
+                ],
+                angle,
+            )
         for footing in plan.footings:
             xs = [p[0] for p in footing.corners]
             ys = [p[1] for p in footing.corners]

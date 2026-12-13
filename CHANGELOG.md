@@ -11,6 +11,26 @@ refused instead of silently downgraded).
 
 ### Added
 
+- **Example III on its foundation.** `rnc07_ejemplo_iii_fundacion` is the RNC-07
+  building on what would be built: tie beams VF-1 30 × 60 joining the column
+  bases, and every footing on soil springs (a zero-length element to a fixed
+  ground node: ks A vertical with ks = 40 FS qa, stiff horizontally, no rocking
+  spring, so the tie beams take the whole base moment). Designed, every member
+  passes and no footing lifts (2.95 to 3.2 m against 3.45 to 4.25 m fixed at
+  the base); the fixed-base `rnc07_ejemplo_iii` stays as the code's example.
+
+- **Tied footings.** Design → Footings has *Joined by tie beams*: those footings
+  are checked for sliding together (μ Σ N against |Σ H| under each service
+  load) instead of one by one.
+
+- **Uplift under strength loads.** A strength load that pulls a column up is
+  checked against 0.9 × the weight of the footing, pedestal and fill, and the
+  column bars are then developed in tension with a hook (ACI 318-19 25.4.3.1).
+
+- **Tie beams on the foundation plan.** Sheet S-100 draws the concrete beams
+  level with the footings between two of them, from footing edge to edge, with
+  their names.
+
 - **Footings of the Example III models.** `rnc07_ejemplo_iii` and
   `nscm_ejemplo_iii` carry a starting footing under every column on an assumed
   soil (qa = 2 kg/cm², Df = 1.5 m; the code's example gives none) and the
@@ -130,6 +150,12 @@ refused instead of silently downgraded).
   (largest ratio 0.92 with RNC-07, 0.62 with the NSCM).
 
 ### Changed
+
+- **Beam end stirrups run to the end quarter.** Design → Concrete Reinforcement
+  Design chooses the end stirrups for the shear of the quarter of the span at
+  each end, so their zone is now at least L/4 long (2 h when longer); it was
+  2 h, and Design → Concrete Frame Check found the middle spacing short just
+  past it. The drawings label the zone *EXTREMO*.
 
 - **Footings under a large base moment.** When the column's factored reaction
   alone falls outside the footing, the strength checks take the pressure of the
