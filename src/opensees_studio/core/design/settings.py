@@ -19,6 +19,7 @@ from opensees_studio.core._base import omit_when_default
 from opensees_studio.core.design.base_plate import BasePlateDesign
 from opensees_studio.core.design.built_up_model import BuiltUpShape
 from opensees_studio.core.design.combined_footing import CombinedFootingDesign
+from opensees_studio.core.design.composite_model import CompositeSettings
 from opensees_studio.core.design.double_angle_model import DoubleAngle
 from opensees_studio.core.design.footing import FootingDesign
 from opensees_studio.core.design.girder_bridge_model import GirderBridgeDesign
@@ -27,6 +28,7 @@ from opensees_studio.core.design.rc_detail_model import (
     RcColumnDetail,
     RcMemberDetail,
 )
+from opensees_studio.core.design.settings_base import DesignLoadSet as DesignLoadSet
 from opensees_studio.core.design.shear_tab_model import ShearTabDesign
 
 #: ASCE 7-22 Table 12.12-1 and other common allowable storey drift ratios.
@@ -242,15 +244,6 @@ class DeflectionLimit(BaseModel):
     )
 
 
-class DesignLoadSet(BaseModel):
-    """One analysis case or load combination the check envelopes."""
-
-    model_config = ConfigDict(extra="forbid", allow_inf_nan=False, validate_assignment=True)
-
-    source: Literal["case", "combination"]
-    ref_id: PositiveInt
-
-
 class ConcreteDesign(BaseModel):
     """ACI 318-19 settings of Design → Concrete Frame Check (project units)."""
 
@@ -316,6 +309,7 @@ class DesignSettings(BaseModel):
         "deflection_preset",
         "deflection_limits",
         "girder_bridge",
+        "composite",
     )
 
     code: Literal["AISC 360-16"] = "AISC 360-16"
@@ -463,6 +457,11 @@ class DesignSettings(BaseModel):
     def double_angles_by_name(self) -> dict[str, DoubleAngle]:
         """Double angles by upper-case name (names are matched case-blind)."""
         return {pair.name.strip().upper(): pair for pair in self.double_angles}
+
+    composite: CompositeSettings | None = Field(
+        default=None,
+        description="Slabs and composite beams of Design → Composite Beams (AISC 360-22 I).",
+    )
 
     girder_bridge: GirderBridgeDesign | None = Field(
         default=None,

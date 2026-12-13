@@ -153,8 +153,23 @@ class LibraryController(QObject):
         if dialog.exec() != QDialog.DialogCode.Accepted:
             return
         result = dialog.built_deck()
-        if result is not None:
+        if result is None:
+            return
+        deck = dialog.composite_deck()
+        stack = self._vm.undo_stack
+        stack.beginMacro("Steel deck slab")
+        try:
             self._add_materials_and_sections("Steel deck slab", result.materials, [result.section])
+            if deck is not None:
+                from opensees_studio.commands import SetDesignSettingsCommand
+                from opensees_studio.core.design.composite_model import with_deck
+                from opensees_studio.core.design.settings import DesignSettings
+
+                design = project.design or DesignSettings()
+                updated = design.model_copy(update={"composite": with_deck(design.composite, deck)})
+                self._vm.apply_command(SetDesignSettingsCommand(self._vm, updated))
+        finally:
+            stack.endMacro()
 
     def section_designer(self) -> None:
         """Define → Section Designer: a drawn or imported section, added in one undo step."""
