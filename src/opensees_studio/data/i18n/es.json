@@ -3826,5 +3826,12 @@
  "Every table, these included, to an XLSX or ODS file": "Todas las tablas, estas incluidas, a un archivo XLSX u ODS",
  "Totals": "Totales",
  "Quantities": "Cantidades",
- "By material": "Por material"
+ "By material": "Por material",
+ "Concrete Reinforcement Design (ACI 318-19)": "Diseño del refuerzo de concreto (ACI 318-19)",
+ "Designs the bars and stirrups of every rectangular reinforced concrete frame member over the load sets of Design → Concrete Frame Check: beams per face at each end and in the middle, columns for axial force with biaxial bending. OK keeps the bars; the frame check then reads them instead of the section's.": "Diseña las barras y los estribos de cada barra de pórtico de concreto armado rectangular con los conjuntos de carga de Diseño → Verificación de pórticos de hormigón: vigas por cara en cada extremo y en el centro, columnas a carga axial con flexión biaxial. Aceptar guarda las barras; la verificación las lee en lugar de las de la sección.",
+ "Remove the designed bars (check the section's own)": "Quitar las barras diseñadas (chequear las de la sección)",
+ "Design Reinforcement": "Diseñar refuerzo",
+ "Top (i / mid / j)": "Superior (i / centro / j)",
+ "Ties": "Estribos",
+ "{n} member(s) already have designed bars.": "{n} barra(s) ya tienen refuerzo diseñado."
 }

@@ -317,9 +317,12 @@ _CLAUSE = re.compile(r"^(AISI S100-16 )?[A-J]\d[\w.\-]*( |$)")
 
 def _phrase(text: str) -> str:
     from opensees_studio.services.design_i18n import SPANISH_DESIGN, translate_design
+    from opensees_studio.services.report_concrete import SPANISH_RC
 
     if text in SPANISH:
         return SPANISH[text]
+    if text in SPANISH_RC:
+        return SPANISH_RC[text]
     if text in SPANISH_DESIGN:
         return SPANISH_DESIGN[text]
     if _CLAUSE.match(text):

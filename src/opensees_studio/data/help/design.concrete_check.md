@@ -2,7 +2,7 @@
 title: Design → Concrete Frame Check (ACI 318-19)
 group: Design
 summary: Reinforced concrete members: axial force and bending, shear, torsion, minimum steel.
-see_also: define.concrete_section, design.steel_check
+see_also: define.concrete_section, design.concrete_design, design.steel_check
 order: 480
 ---
 
@@ -30,6 +30,13 @@ combination or every static case).
 - **Torsion threshold** — φ 0.083 λ √f'c Acp²/pcp (22.7.4.1); above it the
   member is flagged for torsion design, which is not done here.
 - **Beams** — As,min (9.6.1.2) and εt ≥ 0.004 (9.3.3.1).
+
+A member whose bars were designed by Design → Concrete Reinforcement Design is
+checked with those bars (its section shows *(designed bars)*): at each end and
+in the middle of a beam with the bars of that zone and the stirrups of the end
+zones or of the middle, a column with its layout and ties. The minimum steel of
+9.6.1.2 applies only to a face the member puts in tension, and not where φMn
+is at least 4/3 of the moment (9.6.1.3).
 
 Not checked: slenderness (6.6.4: run P-Delta or a buckling analysis), crack
 control, development and splices, and the seismic detailing of special moment

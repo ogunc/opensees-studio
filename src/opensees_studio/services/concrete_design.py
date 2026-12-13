@@ -30,6 +30,12 @@ from opensees_studio.core.design.settings import ConcreteDesign, DesignSettings
 from opensees_studio.core.geometry.elements import FRAME_ELEMENT_CLASSES
 from opensees_studio.core.sections import ElasticSection, FiberSection
 from opensees_studio.core.units import UnitSystem, stress_scale
+from opensees_studio.services.rc_detail_sections import (
+    detail_sections,
+    detail_shear,
+    rect_geometry,
+    zone_of,
+)
 from opensees_studio.services.results import ResponseSpectrumResults
 from opensees_studio.services.section_properties import expand_fibres_with_materials
 from opensees_studio.services.steel_demands import _GRID, STATIONS, Alternative, Field
@@ -148,7 +154,7 @@ def rc_section(project: Any, fibre: FiberSection, settings: ConcreteDesign) -> R
     )
 
 
-def _shear(project: Any, settings: ConcreteDesign) -> ShearReinforcement:
+def stirrups_of(project: Any, settings: ConcreteDesign) -> ShearReinforcement:
     mpa = stress_scale(UnitSystem.SI_MM_N, project.meta.units)
     from opensees_studio.core.units import length_scale
 
@@ -160,6 +166,62 @@ def _shear(project: Any, settings: ConcreteDesign) -> ShearReinforcement:
     )
 
 
+@dataclass
+class LoadSetDemands:
+    """The diagrams of every case the load sets need, and their combinations."""
+
+    fields: dict[int, Field] = field(default_factory=dict)
+    alternatives: list[tuple[str, Alternative]] = field(default_factory=list)
+    labels: list[str] = field(default_factory=list)
+    notes: list[str] = field(default_factory=list)
+
+    def values(self, alternative: Alternative, element_id: int) -> dict[str, np.ndarray]:
+        """N, V2, V3, T, M2 and M3 of ``element_id`` at the stations, combined."""
+        out: dict[str, np.ndarray] = {}
+        for component in ("N", "V2", "V3", "T", "M2", "M3"):
+            total = np.zeros(STATIONS)
+            for cid, factor in alternative.items():
+                per_case = self.fields[cid].get(component, {}).get(element_id)
+                if per_case is not None:
+                    total = total + factor * per_case
+            out[component] = total
+        return out
+
+
+def _length(project: Any, element: Any) -> float:
+    i, j = (np.asarray(project.node(n).coords, dtype=float) for n in element.nodes[:2])
+    return float(np.linalg.norm(j - i))
+
+
+def load_set_demands(
+    project: Any, results: Mapping[int, Any], settings: DesignSettings
+) -> LoadSetDemands:
+    """Expand the load sets of ``settings`` (or the default ones) over ``results``."""
+    out = LoadSetDemands()
+    for load_set in settings.load_sets or default_load_sets(project):
+        label = load_set_label(project, load_set)
+        try:
+            options = expand(project, load_set.source, load_set.ref_id)
+        except UnsupportedLoadSetError as exc:
+            out.notes.append(f"{label} not checked: {exc}.")
+            continue
+        needed = sorted({cid for alt in options for cid in alt})
+        if any(cid not in results for cid in needed):
+            out.notes.append(f"{label} not checked: run its cases first.")
+            continue
+        for cid in needed:
+            if cid not in out.fields:
+                found = results[cid]
+                out.fields[cid] = (
+                    spectrum_field(project, found)
+                    if isinstance(found, ResponseSpectrumResults)
+                    else static_field(project, found)
+                )
+        out.labels.append(label)
+        out.alternatives += [(label, alt) for alt in options]
+    return out
+
+
 def concrete_frame_check(
     project: Any, results: Mapping[int, Any], settings: DesignSettings | None = None
 ) -> ConcreteReport:
@@ -167,37 +229,20 @@ def concrete_frame_check(
     settings = settings or DesignSettings()
     concrete = settings.concrete or ConcreteDesign()
     report = ConcreteReport()
-    fields: dict[int, Field] = {}
-    alternatives: list[tuple[str, Alternative]] = []
-    for load_set in settings.load_sets or default_load_sets(project):
-        label = load_set_label(project, load_set)
-        try:
-            options = expand(project, load_set.source, load_set.ref_id)
-        except UnsupportedLoadSetError as exc:
-            report.notes.append(f"{label} not checked: {exc}.")
-            continue
-        needed = sorted({cid for alt in options for cid in alt})
-        if any(cid not in results for cid in needed):
-            report.notes.append(f"{label} not checked: run its cases first.")
-            continue
-        for cid in needed:
-            if cid not in fields:
-                found = results[cid]
-                fields[cid] = (
-                    spectrum_field(project, found)
-                    if isinstance(found, ResponseSpectrumResults)
-                    else static_field(project, found)
-                )
-        report.load_sets.append(label)
-        alternatives += [(label, alt) for alt in options]
+    demands = load_set_demands(project, results, settings)
+    report.notes += demands.notes
+    report.load_sets += demands.labels
+    alternatives = demands.alternatives
 
     sections = {s.id: s for s in project.sections}
-    shear = _shear(project, concrete)
+    shear = default_shear = stirrups_of(project, concrete)
+    fyt = shear.fyt
     curves_cache: dict[int, tuple[RcSection, dict[str, Any]]] = {}
     for element in project.elements:
         if not isinstance(element, FRAME_ELEMENT_CLASSES):
             continue
         result = RcMemberResult(element_id=element.id)
+        shear = default_shear
         section = sections.get(getattr(element, "section_id", -1))
         fibre = design_fibre_section(project, section)
         if fibre is None:
@@ -211,23 +256,36 @@ def concrete_frame_check(
                 {"y": interaction_curve(rc, "y"), "z": interaction_curve(rc, "z")},
             )
         rc, curves = curves_cache[fibre.id]
+        zones = [(rc, curves)]
+        detail = concrete.detail_of(element.id)
+        geometry = rect_geometry(fibre) if detail is not None else None
+        if detail is not None and geometry is not None:
+            zones = [
+                (z, {"y": interaction_curve(z, "y"), "z": interaction_curve(z, "z")})
+                for z in detail_sections(rc, geometry, detail, project.meta.units)
+            ]
+        elif detail is not None:
+            detail = None
+            result.notes.append("Designed bars ignored: the section is not a rectangle.")
+        length = _length(project, element)
         report.members.append(result)
         result.section = fibre.name or f"#{fibre.id}"
         if not alternatives:
             result.notes.append("No load set with results.")
             continue
         worst: tuple[float, Any, str, float] | None = None
+        senses = [{1.0: 0.0, -1.0: 0.0} for _ in zones]  # largest Mu of each sense per zone
         for label, alt in alternatives:
-            values: dict[str, np.ndarray] = {}
-            for component in ("N", "V2", "V3", "T", "M2", "M3"):
-                total = np.zeros(STATIONS)
-                for cid, factor in alt.items():
-                    per_case = fields[cid].get(component, {}).get(element.id)
-                    if per_case is not None:
-                        total = total + factor * per_case
-                values[component] = total
+            values = demands.values(alt, element.id)
             for k, station in enumerate(_GRID):
                 m2 = float(values["M2"][k])
+                index = zone_of(float(station)) if len(zones) == 3 else 0
+                rc, curves = zones[index]
+                moment = -float(values["M3"][k])
+                sense = 1.0 if moment >= 0.0 else -1.0
+                senses[index][sense] = max(senses[index][sense], abs(moment))
+                if detail is not None:
+                    shear = detail_shear(detail, float(station), length, fyt, project.meta.units)
                 outcome = check_station(
                     rc,
                     curves,
@@ -268,10 +326,13 @@ def concrete_frame_check(
                 for note in outcome.notes:
                     if note not in result.notes:
                         result.notes.append(note)
-        for check in beam_checks(rc, "y", curves["y"]):
-            result.ratios[check.name] = max(result.ratios.get(check.name, 0.0), check.ratio)
-            if worst is None or check.ratio > worst[0]:
-                worst = (check.ratio, check, "detailing", 0.0)
+        for (rc, curves), demand in zip(zones, senses, strict=True):
+            for check in beam_checks(rc, "y", curves["y"], demand):
+                result.ratios[check.name] = max(result.ratios.get(check.name, 0.0), check.ratio)
+                if worst is None or check.ratio > worst[0]:
+                    worst = (check.ratio, check, "detailing", 0.0)
+        if detail is not None:
+            result.section += " (designed bars)"
         if worst is None:
             continue
         result.ratio, governing, result.load_set, result.station = worst
@@ -282,7 +343,8 @@ def concrete_frame_check(
         )
         result.status = "NG" if result.ratio > settings.ratio_limit else "OK"
     report.notes.append(
-        f"Shear reinforcement: Av = {shear.av:g}, s = {shear.spacing:g}, fyt = {shear.fyt:g} "
-        "(project units) for every member; slenderness (6.6.4) is not checked."
+        f"Shear reinforcement: Av = {default_shear.av:g}, s = {default_shear.spacing:g}, "
+        f"fyt = {default_shear.fyt:g} (project units) for every member without designed bars; "
+        "slenderness (6.6.4) is not checked."
     )
     return report

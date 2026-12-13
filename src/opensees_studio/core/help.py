@@ -273,6 +273,7 @@ ACTION_TOPICS: dict[str, str] = {
     "_act_dark_mode": "options.dark_mode",
     "_act_use_ribbon": "options.ribbon",
     "_act_concrete_check": "design.concrete_check",
+    "_act_concrete_design": "design.concrete_design",
     "_act_footings": "design.footings",
     "_act_footing_pressures": "design.footing_pressures",
     "_act_vis_footings": "view.visibility",

@@ -324,13 +324,25 @@ def check_station(
 
 
 def beam_checks(
-    section: RcSection, axis: Literal["y", "z"], curve: list[CurvePoint]
+    section: RcSection,
+    axis: Literal["y", "z"],
+    curve: list[CurvePoint],
+    demands: dict[float, float] | None = None,
 ) -> list[Check]:
-    """Minimum flexural steel (9.6.1.2) and the tension-controlled limit (9.3.3.1)."""
+    """Minimum flexural steel (9.6.1.2) and the tension-controlled limit (9.3.3.1).
+
+    With ``demands`` (the largest moment of each sense, by its sign) the minimum
+    applies only to a face the beam puts in tension, and not where φMn is at
+    least 4/3 of that moment (9.6.1.3).
+    """
     out: list[Check] = []
     sqrt_fc_mpa = math.sqrt(section.fc / section.mpa)
     fy_mpa = section.fy / section.mpa
     for sign in (1.0, -1.0):
+        if demands is not None:
+            mu = demands.get(sign, 0.0)
+            if mu <= 0.0 or design_moment_capacity(curve, 0.0, section, sign)[0] >= 4 / 3 * mu:
+                continue
         h, d = section_depths(section, axis, sign)
         bw = section.gross_area / h
         column = 0 if axis == "y" else 1

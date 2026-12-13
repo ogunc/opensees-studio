@@ -11,6 +11,17 @@ refused instead of silently downgraded).
 
 ### Added
 
+- **Design → Concrete Reinforcement Design (ACI 318-19).** Designs the bars
+  of every rectangular reinforced concrete beam and column from the results:
+  beams per face at each end and in the middle (required steel, As,min, one
+  bar size per face in one or two layers, then checked by strain
+  compatibility until φMn ≥ Mu and εt ≥ 0.004) with their stirrups at the
+  ends and in the middle; columns with the lightest layout of the Concrete
+  Section Wizard that carries axial force with biaxial bending, 1 % ≤ ρ ≤
+  4 %, with their ties. OK saves the bars per member; Design → Concrete Frame
+  Check then checks those bars, and the report has a concrete chapter with the
+  reinforcement of every member and its check (in Spanish too).
+
 - **File → Export → Results Workbook (XLSX / ODS).** Every result table of
   every case and load combination in one spreadsheet, one sheet per kind of
   table (displacements, support reactions, element forces, storeys, section
@@ -69,6 +80,11 @@ refused instead of silently downgraded).
   (largest ratio 0.92 with RNC-07, 0.62 with the NSCM).
 
 ### Changed
+
+- **Minimum flexural steel only where it is needed.** Design → Concrete
+  Frame Check applies As,min (9.6.1.2) to a face only when the member puts it
+  in tension, and not where φMn is at least 4/3 of the moment (9.6.1.3); it
+  used to flag the compression face of a beam too.
 
 - **The concrete frame check is about fifteen times faster.** The design
   curve of a section (φPn, φMn) is built once per curve and sign, not once per

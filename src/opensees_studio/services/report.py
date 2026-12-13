@@ -40,6 +40,7 @@ from opensees_studio.services.footings import all_footing_reports, footing_load_
 from opensees_studio.services.member_steel import default_fu, default_fy
 from opensees_studio.services.memory_tables import Ids
 from opensees_studio.services.reaction_totals import reaction_totals
+from opensees_studio.services.report_concrete import concrete_section
 from opensees_studio.services.result_tables import (
     ResultTable,
     display_text,
@@ -726,6 +727,7 @@ def _design_section(project: Project, results: Mapping[int, Any]) -> str:
             f"amplification {format_number(settings.drift_amplification)}</h3>"
         )
         out.append(_table(["Load set", "Storey", "Drift ratio", "Ratio to limit"], drift_rows))
+    out.append(concrete_section(project, results, settings, _table))
     out.append(_footings_section(project, results, settings))
     return "".join(out)
 

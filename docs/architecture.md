@@ -73,7 +73,7 @@ handler: `"transforms.move"` is `window.transforms.move`.
 |---|---|---|
 | `TransformsController` | `transforms` | Edit → Copy, Paste, Move, Replicate, Mirror, Extrude |
 | `BuildingController` | `building` | Define → Storeys, Mass Source, Seismic Loads; Assign → Diaphragm, Rigid Link, Remove Constraints |
-| `DesignController` | `design` | The Design menu (19 commands): basis, Direct Analysis, notional loads, members, steel and concrete checks, connections, base plates, footings |
+| `DesignController` | `design` | The Design menu: basis, Direct Analysis, notional loads, members, steel and concrete checks, concrete reinforcement design, connections, base plates, footings |
 | `LoadsController` | `loads` | Assign → point, imposed displacement, distributed, trapezoidal, frame point, temperature, tendon, surface and floor loads; joint patterns; Edit → Delete Loads |
 | `MembersController` | `members` | Assign → section, material, geometric transformation, local axes, beam integration, releases, end offsets, insertion point, property modifiers, auto mesh; plastic hinge, RC wall, pile soil springs |
 | `ExportsController` | `exports` | File → Export: OpenSees script, IFC, SAP2000 text, drawings (`services.drawings`: the template of the `planos-estructurales-cad` skill, sheets from `core.drawings`), report, calculation memory. Gets `results` and `report_results` as hooks (the window owns the results) |

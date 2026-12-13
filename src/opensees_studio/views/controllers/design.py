@@ -615,6 +615,27 @@ class DesignController(QObject):
             if dialog.show_ratios_requested:
                 self._show_ratios(report, settings, concrete=True)
 
+    def concrete_design(self) -> None:
+        """Design → Concrete Reinforcement Design: bars and stirrups of every RC member."""
+        from opensees_studio.views.dialogs.concrete_reinforcement import (
+            ConcreteReinforcementDialog,
+        )
+
+        project = self._vm.project
+        if project is None:
+            return
+        dialog = ConcreteReinforcementDialog(project, self._results(), self._window)
+        if dialog.exec() != QDialog.DialogCode.Accepted:
+            return
+        settings = dialog.settings()
+        if settings is not None and settings != project.design:
+            self._vm.apply_command(SetDesignSettingsCommand(self._vm, settings))
+        report = dialog.report()
+        if report is not None:
+            self._shell.log(f"Concrete reinforcement design (ACI 318-19): {report.summary()}")
+            for note in report.notes:
+                self._shell.log(note)
+
     def footings(self) -> None:
         """Design → Footings: an isolated footing under every support, ACI 318-19 and the soil."""
         from opensees_studio.views.dialogs.footings import FootingsDialog

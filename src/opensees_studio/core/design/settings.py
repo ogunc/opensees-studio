@@ -22,6 +22,11 @@ from opensees_studio.core.design.combined_footing import CombinedFootingDesign
 from opensees_studio.core.design.double_angle_model import DoubleAngle
 from opensees_studio.core.design.footing import FootingDesign
 from opensees_studio.core.design.girder_bridge_model import GirderBridgeDesign
+from opensees_studio.core.design.rc_detail_model import (
+    RcBeamDetail,
+    RcColumnDetail,
+    RcMemberDetail,
+)
 from opensees_studio.core.design.shear_tab_model import ShearTabDesign
 
 #: ASCE 7-22 Table 12.12-1 and other common allowable storey drift ratios.
@@ -262,6 +267,15 @@ class ConcreteDesign(BaseModel):
     )
     lam: float = Field(default=1.0, gt=0.0, le=1.0, description="Lightweight factor λ.")
     transverse: Literal["tied", "spiral"] = "tied"
+    members: list[RcMemberDetail] = Field(
+        default_factory=list,
+        description="Reinforcement designed per member (Design → Concrete Reinforcement); "
+        "the check reads it instead of the section's bars.",
+    )
+    serialize_without_defaults = omit_when_default("members")
+
+    def detail_of(self, element_id: int) -> RcBeamDetail | RcColumnDetail | None:
+        return next((m for m in self.members if m.element_id == element_id), None)
 
 
 class DesignSettings(BaseModel):

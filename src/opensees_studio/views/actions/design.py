@@ -42,7 +42,20 @@ DESIGN_ACTIONS: tuple[ActionSpec, ...] = (
     _design("bolted", "Bolted Connection (&Prying, Bolt Group)…", "bolted_connection"),
     # Concrete and foundations.
     _design("concrete_check", "Co&ncrete Frame Check (ACI 318-19)…"),
+    _design("concrete_design", "Concrete &Reinforcement Design (ACI 318-19)…"),
     _design("concrete_tank", "Concrete &Tank Reinforcement (ACI 350-20)…"),
     _design("footings", "&Footings (ACI 318-19, Soil)…"),
     _design("footing_pressures", "Footing &Pressure Plan…"),
+)
+
+#: The concrete and foundation commands, in the order of the Design menu.
+CONCRETE_MENU = tuple(
+    f"design.{name}"
+    for name in (
+        "concrete_check",
+        "concrete_design",
+        "concrete_tank",
+        "footings",
+        "footing_pressures",
+    )
 )

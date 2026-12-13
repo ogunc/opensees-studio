@@ -69,7 +69,7 @@ from opensees_studio.services.shell_fields import shell_elements
 from opensees_studio.viewmodels import AnalysisRunner, ProjectViewModel
 from opensees_studio.viewmodels.results_session import ResultsSession
 from opensees_studio.viewmodels.stability_checker import StabilityChecker
-from opensees_studio.views.actions import ALL_ACTIONS, REPORT_MENU, ActionState
+from opensees_studio.views.actions import ALL_ACTIONS, CONCRETE_MENU, REPORT_MENU, ActionState
 from opensees_studio.views.actions.registry import ActionRegistry
 from opensees_studio.views.canvas3d import ModelCanvas, SnapMode
 from opensees_studio.views.canvas3d.design_ratio_renderer import DesignRatioRenderer
@@ -1028,8 +1028,7 @@ class MainWindow(QMainWindow):
         m_calculators = m_design.addMenu("Connection Calc&ulators")
         m_calculators.addActions([self.action("design.base_plate"), self.action("design.bolted")])
         m_design.addSeparator()
-        concrete = ("concrete_check", "concrete_tank", "footings", "footing_pressures")
-        m_design.addActions([self.action(f"design.{name}") for name in concrete])
+        m_design.addActions([self.action(a) for a in CONCRETE_MENU])
         for menu, topic_id in (
             (m_connections, "design.joint_connections"),
             (m_calculators, "design.base_plate"),
