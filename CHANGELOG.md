@@ -21,6 +21,16 @@ refused instead of silently downgraded).
   their exceptions, NSCM's ΦP and ΦE, RNC-07 Art. 23 regularity and ASCE 7
   redundancy ρ. The report prints the chapter, in Spanish too.
 
+- **Wind loads on any model.** Define → Wind Loads (Storey Forces) gives a
+  building drawn by hand the wind of RNC-07 Título IV (zone, group, roughness,
+  topography) or ASCE 7-16 chapter 27 (V, exposure, Kzt, Kd, Ke, G): the
+  windward and leeward wall pressures of the Warehouse Wizard on the box
+  around the model, gathered per storey and applied to each floor's
+  diaphragm or joints, as `WIND X` / `WIND Y` load cases that the combination
+  generators read as wind. ASCE 7 adds the torsion cases of Figure 27.3-8
+  Case 2 (`WIND X ±e`: 75 % at 0.15 B); a 2D frame takes its tributary width.
+  The roof uplift and the pressures on cladding are not applied yet.
+
 - **Floor walking vibration (AISC Design Guide 11, Chapter 4).** Design →
   Floor Vibration lists floor bays: a slab of Design → Composite Beams, rolled
   beams or open-web joists (Ichords, depth, yc; Eqs. 3-7 to 3-9b), rolled
