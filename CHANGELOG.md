@@ -9,6 +9,8 @@ refused instead of silently downgraded).
 
 ## [Unreleased]
 
+## [0.0.93] - 2026-12-14
+
 ### Added
 
 - **Top bars of isolated footings.** Where a strength load pulls a column up
