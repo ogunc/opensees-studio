@@ -379,6 +379,7 @@ ACTION_TOPICS: dict[str, str] = {
     "_act_assign_group": "assign.group",
     "_act_mass_source": "define.mass_source",
     "_act_seismic_loads": "define.seismic_loads",
+    "_act_wind_loads": "define.wind_loads",
     "_act_create_shell": "define.create_shell",
     "_act_shell_formulation": "assign.shell_formulation",
     "_act_frame_wizard": "define.portal_frame",

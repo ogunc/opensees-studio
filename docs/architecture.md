@@ -72,7 +72,7 @@ handler: `"transforms.move"` is `window.transforms.move`.
 | Controller | Window attribute | Commands |
 |---|---|---|
 | `TransformsController` | `transforms` | Edit → Copy, Paste, Move, Replicate, Mirror, Extrude |
-| `BuildingController` | `building` | Define → Storeys, Mass Source, Seismic Loads; Assign → Diaphragm, Rigid Link, Remove Constraints |
+| `BuildingController` | `building` | Define → Storeys, Mass Source, Seismic Loads, Wind Loads; Assign → Diaphragm, Rigid Link, Remove Constraints |
 | `DesignController` | `design` | The Design menu: basis, Direct Analysis, notional loads, members, steel and concrete checks, concrete reinforcement design, connections, base plates, footings |
 | `LoadsController` | `loads` | Assign → point, imposed displacement, distributed, trapezoidal, frame point, temperature, tendon, surface and floor loads; joint patterns; Edit → Delete Loads |
 | `MembersController` | `members` | Assign → section, material, geometric transformation, local axes, beam integration, releases, end offsets, insertion point, property modifiers, auto mesh; plastic hinge, RC wall, pile soil springs |
