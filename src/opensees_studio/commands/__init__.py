@@ -5,6 +5,7 @@ from opensees_studio.commands.analysis import (
     DeleteAnalysisCasesCommand,
     RenameAnalysisCaseCommand,
     ReplaceDirectAnalysisCasesCommand,
+    SetSpectrumScaleFactorsCommand,
     UpdateAnalysisCaseCommand,
 )
 from opensees_studio.commands.base import ProjectCommand
@@ -177,6 +178,7 @@ __all__ = [
     "SetProjectMetaCommand",
     "SetRestraintCommand",
     "SetSectionCutsCommand",
+    "SetSpectrumScaleFactorsCommand",
     "SetSpringCommand",
     "SetStoreysCommand",
     "SetSupportSpringsCommand",

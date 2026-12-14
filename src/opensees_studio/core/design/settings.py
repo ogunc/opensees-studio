@@ -30,6 +30,7 @@ from opensees_studio.core.design.rc_detail_model import (
 )
 from opensees_studio.core.design.settings_base import DesignLoadSet as DesignLoadSet
 from opensees_studio.core.design.shear_tab_model import ShearTabDesign
+from opensees_studio.core.design.storey_checks_model import StoreyCheckSettings
 
 #: ASCE 7-22 Table 12.12-1 and other common allowable storey drift ratios.
 DRIFT_PRESETS: dict[str, tuple[float, float]] = {
@@ -309,6 +310,7 @@ class DesignSettings(BaseModel):
         "deflection_preset",
         "deflection_limits",
         "girder_bridge",
+        "storey_checks",
         "composite",
     )
 
@@ -428,6 +430,14 @@ class DesignSettings(BaseModel):
         description=(
             "Lists of candidate shapes (Design → Auto Select Lists); a member names one in "
             "SteelMemberDesign.auto_select."
+        ),
+    )
+
+    storey_checks: StoreyCheckSettings | None = Field(
+        default=None,
+        description=(
+            "Per-storey seismic checks (Design → Storey Seismic Checks): spectrum scaling, "
+            "irregularities, θ, Ax, ρ; None = the defaults, cases found by name."
         ),
     )
 

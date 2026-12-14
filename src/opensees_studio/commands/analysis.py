@@ -136,3 +136,27 @@ class UpdateAnalysisCaseCommand(ProjectCommand):
         if self._old is not None and self._index is not None:
             self.project.analyses[self._index] = self._old
         self._notify()
+
+
+class SetSpectrumScaleFactorsCommand(ProjectCommand):
+    """Set the scale factor of response spectrum cases, by case id, as one undo step."""
+
+    def __init__(self, vm: ProjectViewModel, factors: dict[int, float]) -> None:
+        super().__init__(vm, f"Scale {len(factors)} response spectrum case(s)")
+        self._factors = dict(factors)
+        self._old: dict[int, Any] = {}
+
+    def redo(self) -> None:
+        self._old = {}
+        for i, case in enumerate(self.project.analyses):
+            if case.id in self._factors:
+                self._old[i] = case
+                self.project.analyses[i] = case.model_copy(
+                    update={"scale_factor": self._factors[case.id]}
+                )
+        self._notify()
+
+    def undo(self) -> None:
+        for i, case in self._old.items():
+            self.project.analyses[i] = case
+        self._notify()

@@ -57,7 +57,13 @@ from opensees_studio.services.results import (
     StaticResults,
     TransientResults,
 )
+from opensees_studio.services.storey_checks import (
+    check_tables,
+    scale_factor_updates,
+    storey_checks,
+)
 from opensees_studio.services.summary_tables import totals_for_result
+from opensees_studio.views.docks.storey_checks_view import StoreyChecksView
 from opensees_studio.views.i18n import tr
 from opensees_studio.views.theme import set_text_tone
 
@@ -118,6 +124,8 @@ class ResultsPanel(QWidget):
         self._results: Any | None = None
         #: The current case results, from which a combination's totals are combined.
         self.case_results: Callable[[], Mapping[int, Any]] = dict
+        #: Writes spectral scale factors (case id → factor); None leaves the button off.
+        self.apply_scales: Callable[[dict[int, float]], None] | None = None
         self._build_ui()
 
     def _build_ui(self) -> None:
@@ -253,6 +261,7 @@ class ResultsPanel(QWidget):
         storeys = storey_table(results, project)
         if storeys is not None:
             self._add_table_tab(storeys, "Storeys")
+            self._add_checks_tab(project)
         cuts = section_cut_table(results, project)
         if cuts is not None:
             self._add_table_tab(cuts, "Section cuts")
@@ -264,8 +273,11 @@ class ResultsPanel(QWidget):
         return [model.table] if model is not None else []
 
     def current_model(self) -> ResultTableModel | None:
-        view = self._tabs.currentWidget()
-        view = view.findChild(QTableView) if view is not None else None
+        page = self._tabs.currentWidget()
+        if isinstance(page, StoreyChecksView):
+            view = page.current_view()
+        else:
+            view = page.findChild(QTableView) if page is not None else None
         model = view.model() if view is not None else None
         return model if isinstance(model, ResultTableModel) else None
 
@@ -323,6 +335,22 @@ class ResultsPanel(QWidget):
         else:
             layout.addWidget(QLabel("<i>(no data)</i>"))
         self._tabs.addTab(w, name)
+
+    def _add_checks_tab(self, project: Project | None) -> None:
+        """The Seismic checks tab: scaling, irregularities, θ, Ax, ρ (needs the ELF cases)."""
+        if project is None:
+            return
+        checks = storey_checks(project, self.case_results())
+        if checks is None:
+            return
+        view = StoreyChecksView(
+            check_tables(project, checks),
+            self._table_view,
+            scale_factor_updates(project, checks),
+            self.apply_scales,
+        )
+        view.tabs.currentChanged.connect(lambda _i: self._export.setEnabled(bool(self.tables())))
+        self._tabs.addTab(view, tr("Seismic checks"))
 
     def _transient_summary(self, r: TransientResults) -> QWidget:
         w = QWidget()

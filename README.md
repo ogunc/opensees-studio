@@ -155,6 +155,12 @@ script or Jupyter notebook — the GUI is one frontend, not the only one.
   inter-storey drift ratio, storey shear and base shear, for static cases, mode
   shapes, pushovers and response spectrum cases (each quantity combined over the
   modes by SRSS or CQC). Checked against a hand-built OpenSeesPy model.
+  A **Seismic checks** tab next to it (and Design → Storey Seismic Checks)
+  scales each response spectrum case to the equivalent lateral force base shear
+  (ASCE 7-16 12.9.1.4, NSCM 8.2-14, RNC-07 Art. 33 a) with an *Apply scale
+  factors* button, and checks per storey the stability coefficient θ, the
+  torsional (Ax) and vertical irregularities, NSCM's Φ factors, RNC-07 Art. 23
+  regularity and ASCE 7 redundancy ρ; the report prints it, in Spanish too.
 - **Groups** — Define → Groups and Assign → Assign to Group (Ctrl+Shift+G): named,
   coloured sets of joints and elements to select again with Select → By Group.
   Deleting a member takes it out of its groups.
@@ -648,7 +654,9 @@ script or Jupyter notebook — the GUI is one frontend, not the only one.
   Generate Notional Loads writes the AISC 360 C2-1 `0.002 α Yi` pattern
   (α = 1.0 LRFD, 1.6 ASD); Design → Storey Drift Check compares amplified
   storey drifts with ASCE 7, NCh433, Eurocode 8, RNC-07 or NSCM Managua;
-  Design → Composite Beams checks steel beams acting with a concrete slab
+  Design → Storey Seismic Checks scales the response spectrum and checks
+  irregularities, θ, Ax and ρ per storey; Design → Composite Beams checks steel
+  beams acting with a concrete slab
   (AISC 360-22 Chapter I: effective width, headed studs, plastic or elastic
   positive moment, construction stage, shear, live load deflection with ILB or
   Iequiv, camber), the slab coming from the Steel Deck Slab Wizard; Design →

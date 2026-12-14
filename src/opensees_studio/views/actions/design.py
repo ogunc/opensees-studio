@@ -25,6 +25,7 @@ DESIGN_ACTIONS: tuple[ActionSpec, ...] = (
     _design("steel_ratios", "Display Steel &Ratios on Model"),
     _design("auto_select", "Auto Select Sec&tions…"),
     _design("drift_check", "Storey &Drift Check…"),
+    _design("storey_checks", "Storey &Seismic Checks…"),
     _design("tower_check", "&Tower Members…"),
     _design("tank_check", "Tan&k Members (AWWA D100-21)…"),
     _design("ground_tank", "&Ground Tank (AWWA D100-21)…"),

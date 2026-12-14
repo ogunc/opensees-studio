@@ -41,6 +41,7 @@ from opensees_studio.services.memory_tables import Ids
 from opensees_studio.services.reaction_totals import reaction_totals
 from opensees_studio.services.report_concrete import concrete_section
 from opensees_studio.services.report_footings import footings_section
+from opensees_studio.services.report_storey_checks import storey_checks_section
 from opensees_studio.services.result_tables import (
     ResultTable,
     display_text,
@@ -830,6 +831,11 @@ def _report_body(
         )
     parts += [_results_section(r, project) for r in items]
     parts.append(_totals_section(project, items))
+    parts.append(
+        storey_checks_section(
+            project, {getattr(r, "case_id", k): r for k, r in enumerate(items)}, _result_table
+        )
+    )
     parts.append(_quantities_section(project))
     parts.append(
         _design_section(project, {getattr(r, "case_id", k): r for k, r in enumerate(items)})

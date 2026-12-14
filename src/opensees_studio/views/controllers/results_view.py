@@ -9,6 +9,7 @@ from PySide6.QtCore import QObject
 from PySide6.QtGui import QAction
 from PySide6.QtWidgets import QComboBox, QInputDialog, QLabel, QMessageBox, QToolButton
 
+from opensees_studio.commands import SetSpectrumScaleFactorsCommand
 from opensees_studio.core.reactions import ReactionRow
 from opensees_studio.services.batch import StoredResults, stored_results
 from opensees_studio.services.combination import MissingCaseResultsError
@@ -76,6 +77,7 @@ class ResultsViewController(QObject):
         #: The tables and curves of the case on screen (the Results dock).
         self.panel = ResultsPanel()
         self.panel.case_results = lambda: self._results.current(self._vm.project)
+        self.panel.apply_scales = self.apply_scale_factors
         #: The reactions of the case on screen (the Reactions dock).
         self.reactions_panel = ReactionsPanel()
         #: Which results case the viewport represents: the layers (deformed
@@ -102,6 +104,24 @@ class ResultsViewController(QObject):
         #: Re-draws the step-based layer at a step. Only a layer that knows how
         #: sets it; until one does, the arrows stay disabled.
         self.step_apply: Callable[[int], None] | None = None
+
+    def apply_scale_factors(self, factors: dict[int, float]) -> None:
+        """Write the scale factors the storey checks ask for into the spectral cases."""
+        project = self._vm.project
+        if project is None or not factors:
+            return
+        names = {c.id: c.name for c in project.analyses}
+        self._vm.apply_command(SetSpectrumScaleFactorsCommand(self._vm, factors))
+        if all(
+            getattr(c, "scale_factor", None) == factors.get(c.id)
+            for c in project.analyses
+            if c.id in factors
+        ):
+            self._shell.log(
+                "Scale factors set: "
+                + ", ".join(f"{names.get(cid, cid)} {value:g}" for cid, value in factors.items())
+                + ". Run the response spectrum cases again."
+            )
 
     def on_finished(self, results) -> None:  # type: ignore[no-untyped-def]
         """A run ended, or a case or combination was picked: show it and say so."""
