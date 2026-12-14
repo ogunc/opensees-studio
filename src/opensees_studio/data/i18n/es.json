@@ -3973,5 +3973,7 @@
  "Girder panel continuity": "Continuidad del paño de la viga principal",
  "Girder carries one beam at mid-span (Δg × 4/π)": "La viga principal carga una viga a media luz (Δg × 4/π)",
  "Bay": "Paño",
- "Add a slab first in Design → Composite Beams or Define → Steel Deck Slab Wizard.": "Agregue primero una losa en Diseño → Vigas compuestas o Definir → Asistente de losa con lámina de acero."
+ "Add a slab first in Design → Composite Beams or Define → Steel Deck Slab Wizard.": "Agregue primero una losa en Diseño → Vigas compuestas o Definir → Asistente de losa con lámina de acero.",
+ "Top bars (both ways): diameter, 0 = none": "Varillas superiores (ambos sentidos): diámetro, 0 = ninguna",
+ "Support at the underside (the pedestal is in the model)": "Apoyo en el fondo de la zapata (el pedestal está en el modelo)"
 }

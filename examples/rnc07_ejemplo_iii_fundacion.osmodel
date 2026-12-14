@@ -1386,11 +1386,11 @@
     },
     {
       "id": 50,
-      "name": "A1-G",
+      "name": "A1-F",
       "coords": [
         0.0,
         0.0,
-        0.0
+        -1.5
       ],
       "mass": [
         0.0,
@@ -1401,21 +1401,21 @@
         0.0
       ],
       "restraint": [
-        true,
-        true,
-        true,
-        true,
-        true,
-        true
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
       ]
     },
     {
       "id": 51,
-      "name": "B1-G",
+      "name": "A1-G",
       "coords": [
-        6.0,
         0.0,
-        0.0
+        0.0,
+        -1.5
       ],
       "mass": [
         0.0,
@@ -1436,11 +1436,11 @@
     },
     {
       "id": 52,
-      "name": "C1-G",
+      "name": "B1-F",
       "coords": [
-        12.0,
+        6.0,
         0.0,
-        0.0
+        -1.5
       ],
       "mass": [
         0.0,
@@ -1451,21 +1451,21 @@
         0.0
       ],
       "restraint": [
-        true,
-        true,
-        true,
-        true,
-        true,
-        true
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
       ]
     },
     {
       "id": 53,
-      "name": "A2-G",
+      "name": "B1-G",
       "coords": [
+        6.0,
         0.0,
-        5.0,
-        0.0
+        -1.5
       ],
       "mass": [
         0.0,
@@ -1486,11 +1486,11 @@
     },
     {
       "id": 54,
-      "name": "B2-G",
+      "name": "C1-F",
       "coords": [
-        6.0,
-        5.0,
-        0.0
+        12.0,
+        0.0,
+        -1.5
       ],
       "mass": [
         0.0,
@@ -1501,21 +1501,21 @@
         0.0
       ],
       "restraint": [
-        true,
-        true,
-        true,
-        true,
-        true,
-        true
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
       ]
     },
     {
       "id": 55,
-      "name": "C2-G",
+      "name": "C1-G",
       "coords": [
         12.0,
-        5.0,
-        0.0
+        0.0,
+        -1.5
       ],
       "mass": [
         0.0,
@@ -1536,11 +1536,11 @@
     },
     {
       "id": 56,
-      "name": "A3-G",
+      "name": "A2-F",
       "coords": [
         0.0,
-        10.0,
-        0.0
+        5.0,
+        -1.5
       ],
       "mass": [
         0.0,
@@ -1551,21 +1551,21 @@
         0.0
       ],
       "restraint": [
-        true,
-        true,
-        true,
-        true,
-        true,
-        true
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
       ]
     },
     {
       "id": 57,
-      "name": "B3-G",
+      "name": "A2-G",
       "coords": [
-        6.0,
-        10.0,
-        0.0
+        0.0,
+        5.0,
+        -1.5
       ],
       "mass": [
         0.0,
@@ -1586,11 +1586,236 @@
     },
     {
       "id": 58,
+      "name": "B2-F",
+      "coords": [
+        6.0,
+        5.0,
+        -1.5
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 59,
+      "name": "B2-G",
+      "coords": [
+        6.0,
+        5.0,
+        -1.5
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "id": 60,
+      "name": "C2-F",
+      "coords": [
+        12.0,
+        5.0,
+        -1.5
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 61,
+      "name": "C2-G",
+      "coords": [
+        12.0,
+        5.0,
+        -1.5
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "id": 62,
+      "name": "A3-F",
+      "coords": [
+        0.0,
+        10.0,
+        -1.5
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 63,
+      "name": "A3-G",
+      "coords": [
+        0.0,
+        10.0,
+        -1.5
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "id": 64,
+      "name": "B3-F",
+      "coords": [
+        6.0,
+        10.0,
+        -1.5
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 65,
+      "name": "B3-G",
+      "coords": [
+        6.0,
+        10.0,
+        -1.5
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "id": 66,
+      "name": "C3-F",
+      "coords": [
+        12.0,
+        10.0,
+        -1.5
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 67,
       "name": "C3-G",
       "coords": [
         12.0,
         10.0,
-        0.0
+        -1.5
       ],
       "mass": [
         0.0,
@@ -1771,7 +1996,7 @@
       "id": 15,
       "name": "Soil Uz",
       "type": "Elastic",
-      "E": 241008230.4,
+      "E": 218943267.9,
       "eta": 0.0,
       "Eneg": null
     },
@@ -1803,7 +2028,7 @@
       "id": 19,
       "name": "Soil Uz",
       "type": "Elastic",
-      "E": 218943267.9,
+      "E": 119150797.5,
       "eta": 0.0,
       "Eneg": null
     },
@@ -1835,7 +2060,7 @@
       "id": 23,
       "name": "Soil Uz",
       "type": "Elastic",
-      "E": 241008230.4,
+      "E": 218943267.9,
       "eta": 0.0,
       "Eneg": null
     },
@@ -1867,7 +2092,7 @@
       "id": 27,
       "name": "Soil Uz",
       "type": "Elastic",
-      "E": 204821691.9,
+      "E": 84964815.6,
       "eta": 0.0,
       "Eneg": null
     },
@@ -1899,7 +2124,7 @@
       "id": 31,
       "name": "Soil Uz",
       "type": "Elastic",
-      "E": 233535563.1,
+      "E": 165281279.1,
       "eta": 0.0,
       "Eneg": null
     },
@@ -1931,7 +2156,7 @@
       "id": 35,
       "name": "Soil Uz",
       "type": "Elastic",
-      "E": 204821691.9,
+      "E": 84964815.6,
       "eta": 0.0,
       "Eneg": null
     },
@@ -1963,7 +2188,7 @@
       "id": 39,
       "name": "Soil Uz",
       "type": "Elastic",
-      "E": 241008230.4,
+      "E": 218943267.9,
       "eta": 0.0,
       "Eneg": null
     },
@@ -1995,7 +2220,7 @@
       "id": 43,
       "name": "Soil Uz",
       "type": "Elastic",
-      "E": 218943267.9,
+      "E": 119150797.5,
       "eta": 0.0,
       "Eneg": null
     },
@@ -2027,7 +2252,7 @@
       "id": 47,
       "name": "Soil Uz",
       "type": "Elastic",
-      "E": 241008230.4,
+      "E": 218943267.9,
       "eta": 0.0,
       "Eneg": null
     },
@@ -3654,11 +3879,24 @@
     },
     {
       "id": 85,
-      "name": "Z-A1",
-      "type": "ZeroLength",
+      "name": "P-A1",
+      "type": "ElasticBeamColumn",
       "nodes": [
         50,
         1
+      ],
+      "section_id": 2,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 86,
+      "name": "Z-A1",
+      "type": "ZeroLength",
+      "nodes": [
+        51,
+        50
       ],
       "material_ids": [
         13,
@@ -3675,12 +3913,25 @@
       "do_rayleigh": false
     },
     {
-      "id": 86,
+      "id": 87,
+      "name": "P-B1",
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        52,
+        2
+      ],
+      "section_id": 2,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 88,
       "name": "Z-B1",
       "type": "ZeroLength",
       "nodes": [
-        51,
-        2
+        53,
+        52
       ],
       "material_ids": [
         17,
@@ -3697,12 +3948,25 @@
       "do_rayleigh": false
     },
     {
-      "id": 87,
+      "id": 89,
+      "name": "P-C1",
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        54,
+        3
+      ],
+      "section_id": 2,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 90,
       "name": "Z-C1",
       "type": "ZeroLength",
       "nodes": [
-        52,
-        3
+        55,
+        54
       ],
       "material_ids": [
         21,
@@ -3719,12 +3983,25 @@
       "do_rayleigh": false
     },
     {
-      "id": 88,
+      "id": 91,
+      "name": "P-A2",
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        56,
+        4
+      ],
+      "section_id": 2,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 92,
       "name": "Z-A2",
       "type": "ZeroLength",
       "nodes": [
-        53,
-        4
+        57,
+        56
       ],
       "material_ids": [
         25,
@@ -3741,12 +4018,25 @@
       "do_rayleigh": false
     },
     {
-      "id": 89,
+      "id": 93,
+      "name": "P-B2",
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        58,
+        5
+      ],
+      "section_id": 2,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 94,
       "name": "Z-B2",
       "type": "ZeroLength",
       "nodes": [
-        54,
-        5
+        59,
+        58
       ],
       "material_ids": [
         29,
@@ -3763,12 +4053,25 @@
       "do_rayleigh": false
     },
     {
-      "id": 90,
+      "id": 95,
+      "name": "P-C2",
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        60,
+        6
+      ],
+      "section_id": 2,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 96,
       "name": "Z-C2",
       "type": "ZeroLength",
       "nodes": [
-        55,
-        6
+        61,
+        60
       ],
       "material_ids": [
         33,
@@ -3785,12 +4088,25 @@
       "do_rayleigh": false
     },
     {
-      "id": 91,
+      "id": 97,
+      "name": "P-A3",
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        62,
+        7
+      ],
+      "section_id": 2,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 98,
       "name": "Z-A3",
       "type": "ZeroLength",
       "nodes": [
-        56,
-        7
+        63,
+        62
       ],
       "material_ids": [
         37,
@@ -3807,12 +4123,25 @@
       "do_rayleigh": false
     },
     {
-      "id": 92,
+      "id": 99,
+      "name": "P-B3",
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        64,
+        8
+      ],
+      "section_id": 2,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 100,
       "name": "Z-B3",
       "type": "ZeroLength",
       "nodes": [
-        57,
-        8
+        65,
+        64
       ],
       "material_ids": [
         41,
@@ -3829,12 +4158,25 @@
       "do_rayleigh": false
     },
     {
-      "id": 93,
+      "id": 101,
+      "name": "P-C3",
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        66,
+        9
+      ],
+      "section_id": 2,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 102,
       "name": "Z-C3",
       "type": "ZeroLength",
       "nodes": [
-        58,
-        9
+        67,
+        66
       ],
       "material_ids": [
         45,
@@ -3851,7 +4193,7 @@
       "do_rayleigh": false
     },
     {
-      "id": 94,
+      "id": 103,
       "name": "VF-1AB",
       "local_axis_angle": 90.0,
       "type": "ElasticBeamColumn",
@@ -3865,7 +4207,7 @@
       "consistent_mass": false
     },
     {
-      "id": 95,
+      "id": 104,
       "name": "VF-1BC",
       "local_axis_angle": 90.0,
       "type": "ElasticBeamColumn",
@@ -3879,7 +4221,7 @@
       "consistent_mass": false
     },
     {
-      "id": 96,
+      "id": 105,
       "name": "VF-2AB",
       "local_axis_angle": 90.0,
       "type": "ElasticBeamColumn",
@@ -3893,7 +4235,7 @@
       "consistent_mass": false
     },
     {
-      "id": 97,
+      "id": 106,
       "name": "VF-2BC",
       "local_axis_angle": 90.0,
       "type": "ElasticBeamColumn",
@@ -3907,7 +4249,7 @@
       "consistent_mass": false
     },
     {
-      "id": 98,
+      "id": 107,
       "name": "VF-3AB",
       "local_axis_angle": 90.0,
       "type": "ElasticBeamColumn",
@@ -3921,7 +4263,7 @@
       "consistent_mass": false
     },
     {
-      "id": 99,
+      "id": 108,
       "name": "VF-3BC",
       "local_axis_angle": 90.0,
       "type": "ElasticBeamColumn",
@@ -3935,7 +4277,7 @@
       "consistent_mass": false
     },
     {
-      "id": 100,
+      "id": 109,
       "name": "VF-A12",
       "local_axis_angle": 90.0,
       "type": "ElasticBeamColumn",
@@ -3949,7 +4291,7 @@
       "consistent_mass": false
     },
     {
-      "id": 101,
+      "id": 110,
       "name": "VF-A23",
       "local_axis_angle": 90.0,
       "type": "ElasticBeamColumn",
@@ -3963,7 +4305,7 @@
       "consistent_mass": false
     },
     {
-      "id": 102,
+      "id": 111,
       "name": "VF-B12",
       "local_axis_angle": 90.0,
       "type": "ElasticBeamColumn",
@@ -3977,7 +4319,7 @@
       "consistent_mass": false
     },
     {
-      "id": 103,
+      "id": 112,
       "name": "VF-B23",
       "local_axis_angle": 90.0,
       "type": "ElasticBeamColumn",
@@ -3991,7 +4333,7 @@
       "consistent_mass": false
     },
     {
-      "id": 104,
+      "id": 113,
       "name": "VF-C12",
       "local_axis_angle": 90.0,
       "type": "ElasticBeamColumn",
@@ -4005,7 +4347,7 @@
       "consistent_mass": false
     },
     {
-      "id": 105,
+      "id": 114,
       "name": "VF-C23",
       "local_axis_angle": 90.0,
       "type": "ElasticBeamColumn",
@@ -4389,60 +4731,6 @@
       "nodal_loads": [],
       "element_loads": [
         {
-          "element_id": 94,
-          "wy": -4236.4728,
-          "wz": 0.0,
-          "wx": 0.0
-        },
-        {
-          "element_id": 95,
-          "wy": -4236.4728,
-          "wz": 0.0,
-          "wx": 0.0
-        },
-        {
-          "element_id": 96,
-          "wy": -4236.4728,
-          "wz": 0.0,
-          "wx": 0.0
-        },
-        {
-          "element_id": 97,
-          "wy": -4236.4728,
-          "wz": 0.0,
-          "wx": 0.0
-        },
-        {
-          "element_id": 98,
-          "wy": -4236.4728,
-          "wz": 0.0,
-          "wx": 0.0
-        },
-        {
-          "element_id": 99,
-          "wy": -4236.4728,
-          "wz": 0.0,
-          "wx": 0.0
-        },
-        {
-          "element_id": 100,
-          "wy": -4236.4728,
-          "wz": 0.0,
-          "wx": 0.0
-        },
-        {
-          "element_id": 101,
-          "wy": -4236.4728,
-          "wz": 0.0,
-          "wx": 0.0
-        },
-        {
-          "element_id": 102,
-          "wy": -4236.4728,
-          "wz": 0.0,
-          "wx": 0.0
-        },
-        {
           "element_id": 103,
           "wy": -4236.4728,
           "wz": 0.0,
@@ -4456,6 +4744,60 @@
         },
         {
           "element_id": 105,
+          "wy": -4236.4728,
+          "wz": 0.0,
+          "wx": 0.0
+        },
+        {
+          "element_id": 106,
+          "wy": -4236.4728,
+          "wz": 0.0,
+          "wx": 0.0
+        },
+        {
+          "element_id": 107,
+          "wy": -4236.4728,
+          "wz": 0.0,
+          "wx": 0.0
+        },
+        {
+          "element_id": 108,
+          "wy": -4236.4728,
+          "wz": 0.0,
+          "wx": 0.0
+        },
+        {
+          "element_id": 109,
+          "wy": -4236.4728,
+          "wz": 0.0,
+          "wx": 0.0
+        },
+        {
+          "element_id": 110,
+          "wy": -4236.4728,
+          "wz": 0.0,
+          "wx": 0.0
+        },
+        {
+          "element_id": 111,
+          "wy": -4236.4728,
+          "wz": 0.0,
+          "wx": 0.0
+        },
+        {
+          "element_id": 112,
+          "wy": -4236.4728,
+          "wz": 0.0,
+          "wx": 0.0
+        },
+        {
+          "element_id": 113,
+          "wy": -4236.4728,
+          "wz": 0.0,
+          "wx": 0.0
+        },
+        {
+          "element_id": 114,
           "wy": -4236.4728,
           "wz": 0.0,
           "wx": 0.0
@@ -9656,48 +9998,18 @@
     },
     "footings": [
       {
-        "node_id": 50,
-        "length_x": 3.2,
-        "width_y": 3.2,
-        "thickness": 1.0,
-        "offset_x": 0.0,
-        "offset_y": 0.0,
-        "column_x": 0.55,
-        "column_y": 0.55,
-        "steel_x": null,
-        "steel_y": null,
-        "pedestal_height": 0.5,
-        "soil_cover": 0.5,
-        "fc": 27458620.0,
-        "fy": 411879300.0,
-        "lam": 1.0,
-        "cover": 0.075,
-        "bar_x_diameter": 0.016,
-        "bar_x_spacing": 0.1,
-        "bar_y_diameter": 0.016,
-        "bar_y_spacing": 0.1,
-        "concrete_weight": 23535.96,
-        "soil_weight": 17651.97,
-        "bearing_allowable": 196133.0,
-        "friction": 0.45,
-        "fs_overturning": 1.5,
-        "fs_sliding": 1.5,
-        "depth": 1.5,
-        "tied": true
-      },
-      {
         "node_id": 51,
         "length_x": 3.05,
         "width_y": 3.05,
-        "thickness": 0.75,
+        "thickness": 0.7,
         "offset_x": 0.0,
         "offset_y": 0.0,
         "column_x": 0.55,
         "column_y": 0.55,
         "steel_x": null,
         "steel_y": null,
-        "pedestal_height": 0.75,
-        "soil_cover": 0.75,
+        "pedestal_height": 0.8,
+        "soil_cover": 0.8,
         "fc": 27458620.0,
         "fy": 411879300.0,
         "lam": 1.0,
@@ -9713,42 +10025,15 @@
         "fs_overturning": 1.5,
         "fs_sliding": 1.5,
         "depth": 1.5,
-        "tied": true
-      },
-      {
-        "node_id": 52,
-        "length_x": 3.2,
-        "width_y": 3.2,
-        "thickness": 1.0,
-        "offset_x": 0.0,
-        "offset_y": 0.0,
-        "column_x": 0.55,
-        "column_y": 0.55,
-        "steel_x": null,
-        "steel_y": null,
-        "pedestal_height": 0.5,
-        "soil_cover": 0.5,
-        "fc": 27458620.0,
-        "fy": 411879300.0,
-        "lam": 1.0,
-        "cover": 0.075,
-        "bar_x_diameter": 0.016,
-        "bar_x_spacing": 0.1,
-        "bar_y_diameter": 0.016,
-        "bar_y_spacing": 0.1,
-        "concrete_weight": 23535.96,
-        "soil_weight": 17651.97,
-        "bearing_allowable": 196133.0,
-        "friction": 0.45,
-        "fs_overturning": 1.5,
-        "fs_sliding": 1.5,
-        "depth": 1.5,
-        "tied": true
+        "tied": true,
+        "top_bar_diameter": 0.012,
+        "top_bar_spacing": 0.45,
+        "support_at_base": true
       },
       {
         "node_id": 53,
-        "length_x": 2.95,
-        "width_y": 2.95,
+        "length_x": 2.25,
+        "width_y": 2.25,
         "thickness": 0.75,
         "offset_x": 0.0,
         "offset_y": 0.0,
@@ -9773,51 +10058,22 @@
         "fs_overturning": 1.5,
         "fs_sliding": 1.5,
         "depth": 1.5,
-        "tied": true
-      },
-      {
-        "node_id": 54,
-        "length_x": 3.15,
-        "width_y": 3.15,
-        "thickness": 0.75,
-        "offset_x": 0.0,
-        "offset_y": 0.0,
-        "column_x": 0.55,
-        "column_y": 0.55,
-        "steel_x": null,
-        "steel_y": null,
-        "pedestal_height": 0.75,
-        "soil_cover": 0.75,
-        "fc": 27458620.0,
-        "fy": 411879300.0,
-        "lam": 1.0,
-        "cover": 0.075,
-        "bar_x_diameter": 0.012,
-        "bar_x_spacing": 0.075,
-        "bar_y_diameter": 0.012,
-        "bar_y_spacing": 0.075,
-        "concrete_weight": 23535.96,
-        "soil_weight": 17651.97,
-        "bearing_allowable": 196133.0,
-        "friction": 0.45,
-        "fs_overturning": 1.5,
-        "fs_sliding": 1.5,
-        "depth": 1.5,
-        "tied": true
+        "tied": true,
+        "support_at_base": true
       },
       {
         "node_id": 55,
-        "length_x": 2.95,
-        "width_y": 2.95,
-        "thickness": 0.75,
+        "length_x": 3.05,
+        "width_y": 3.05,
+        "thickness": 0.7,
         "offset_x": 0.0,
         "offset_y": 0.0,
         "column_x": 0.55,
         "column_y": 0.55,
         "steel_x": null,
         "steel_y": null,
-        "pedestal_height": 0.75,
-        "soil_cover": 0.75,
+        "pedestal_height": 0.8,
+        "soil_cover": 0.8,
         "fc": 27458620.0,
         "fy": 411879300.0,
         "lam": 1.0,
@@ -9833,42 +10089,15 @@
         "fs_overturning": 1.5,
         "fs_sliding": 1.5,
         "depth": 1.5,
-        "tied": true
-      },
-      {
-        "node_id": 56,
-        "length_x": 3.2,
-        "width_y": 3.2,
-        "thickness": 1.0,
-        "offset_x": 0.0,
-        "offset_y": 0.0,
-        "column_x": 0.55,
-        "column_y": 0.55,
-        "steel_x": null,
-        "steel_y": null,
-        "pedestal_height": 0.5,
-        "soil_cover": 0.5,
-        "fc": 27458620.0,
-        "fy": 411879300.0,
-        "lam": 1.0,
-        "cover": 0.075,
-        "bar_x_diameter": 0.016,
-        "bar_x_spacing": 0.1,
-        "bar_y_diameter": 0.016,
-        "bar_y_spacing": 0.1,
-        "concrete_weight": 23535.96,
-        "soil_weight": 17651.97,
-        "bearing_allowable": 196133.0,
-        "friction": 0.45,
-        "fs_overturning": 1.5,
-        "fs_sliding": 1.5,
-        "depth": 1.5,
-        "tied": true
+        "tied": true,
+        "top_bar_diameter": 0.012,
+        "top_bar_spacing": 0.45,
+        "support_at_base": true
       },
       {
         "node_id": 57,
-        "length_x": 3.05,
-        "width_y": 3.05,
+        "length_x": 1.9,
+        "width_y": 1.9,
         "thickness": 0.75,
         "offset_x": 0.0,
         "offset_y": 0.0,
@@ -9893,29 +10122,30 @@
         "fs_overturning": 1.5,
         "fs_sliding": 1.5,
         "depth": 1.5,
-        "tied": true
+        "tied": true,
+        "support_at_base": true
       },
       {
-        "node_id": 58,
-        "length_x": 3.2,
-        "width_y": 3.2,
-        "thickness": 1.0,
+        "node_id": 59,
+        "length_x": 2.65,
+        "width_y": 2.65,
+        "thickness": 0.75,
         "offset_x": 0.0,
         "offset_y": 0.0,
         "column_x": 0.55,
         "column_y": 0.55,
         "steel_x": null,
         "steel_y": null,
-        "pedestal_height": 0.5,
-        "soil_cover": 0.5,
+        "pedestal_height": 0.75,
+        "soil_cover": 0.75,
         "fc": 27458620.0,
         "fy": 411879300.0,
         "lam": 1.0,
         "cover": 0.075,
-        "bar_x_diameter": 0.016,
-        "bar_x_spacing": 0.1,
-        "bar_y_diameter": 0.016,
-        "bar_y_spacing": 0.1,
+        "bar_x_diameter": 0.012,
+        "bar_x_spacing": 0.075,
+        "bar_y_diameter": 0.012,
+        "bar_y_spacing": 0.075,
         "concrete_weight": 23535.96,
         "soil_weight": 17651.97,
         "bearing_allowable": 196133.0,
@@ -9923,7 +10153,136 @@
         "fs_overturning": 1.5,
         "fs_sliding": 1.5,
         "depth": 1.5,
-        "tied": true
+        "tied": true,
+        "support_at_base": true
+      },
+      {
+        "node_id": 61,
+        "length_x": 1.9,
+        "width_y": 1.9,
+        "thickness": 0.75,
+        "offset_x": 0.0,
+        "offset_y": 0.0,
+        "column_x": 0.55,
+        "column_y": 0.55,
+        "steel_x": null,
+        "steel_y": null,
+        "pedestal_height": 0.75,
+        "soil_cover": 0.75,
+        "fc": 27458620.0,
+        "fy": 411879300.0,
+        "lam": 1.0,
+        "cover": 0.075,
+        "bar_x_diameter": 0.012,
+        "bar_x_spacing": 0.075,
+        "bar_y_diameter": 0.012,
+        "bar_y_spacing": 0.075,
+        "concrete_weight": 23535.96,
+        "soil_weight": 17651.97,
+        "bearing_allowable": 196133.0,
+        "friction": 0.45,
+        "fs_overturning": 1.5,
+        "fs_sliding": 1.5,
+        "depth": 1.5,
+        "tied": true,
+        "support_at_base": true
+      },
+      {
+        "node_id": 63,
+        "length_x": 3.05,
+        "width_y": 3.05,
+        "thickness": 0.7,
+        "offset_x": 0.0,
+        "offset_y": 0.0,
+        "column_x": 0.55,
+        "column_y": 0.55,
+        "steel_x": null,
+        "steel_y": null,
+        "pedestal_height": 0.8,
+        "soil_cover": 0.8,
+        "fc": 27458620.0,
+        "fy": 411879300.0,
+        "lam": 1.0,
+        "cover": 0.075,
+        "bar_x_diameter": 0.012,
+        "bar_x_spacing": 0.075,
+        "bar_y_diameter": 0.012,
+        "bar_y_spacing": 0.075,
+        "concrete_weight": 23535.96,
+        "soil_weight": 17651.97,
+        "bearing_allowable": 196133.0,
+        "friction": 0.45,
+        "fs_overturning": 1.5,
+        "fs_sliding": 1.5,
+        "depth": 1.5,
+        "tied": true,
+        "top_bar_diameter": 0.012,
+        "top_bar_spacing": 0.45,
+        "support_at_base": true
+      },
+      {
+        "node_id": 65,
+        "length_x": 2.25,
+        "width_y": 2.25,
+        "thickness": 0.75,
+        "offset_x": 0.0,
+        "offset_y": 0.0,
+        "column_x": 0.55,
+        "column_y": 0.55,
+        "steel_x": null,
+        "steel_y": null,
+        "pedestal_height": 0.75,
+        "soil_cover": 0.75,
+        "fc": 27458620.0,
+        "fy": 411879300.0,
+        "lam": 1.0,
+        "cover": 0.075,
+        "bar_x_diameter": 0.012,
+        "bar_x_spacing": 0.075,
+        "bar_y_diameter": 0.012,
+        "bar_y_spacing": 0.075,
+        "concrete_weight": 23535.96,
+        "soil_weight": 17651.97,
+        "bearing_allowable": 196133.0,
+        "friction": 0.45,
+        "fs_overturning": 1.5,
+        "fs_sliding": 1.5,
+        "depth": 1.5,
+        "tied": true,
+        "support_at_base": true
+      },
+      {
+        "node_id": 67,
+        "length_x": 3.05,
+        "width_y": 3.05,
+        "thickness": 0.7,
+        "offset_x": 0.0,
+        "offset_y": 0.0,
+        "column_x": 0.55,
+        "column_y": 0.55,
+        "steel_x": null,
+        "steel_y": null,
+        "pedestal_height": 0.8,
+        "soil_cover": 0.8,
+        "fc": 27458620.0,
+        "fy": 411879300.0,
+        "lam": 1.0,
+        "cover": 0.075,
+        "bar_x_diameter": 0.012,
+        "bar_x_spacing": 0.075,
+        "bar_y_diameter": 0.012,
+        "bar_y_spacing": 0.075,
+        "concrete_weight": 23535.96,
+        "soil_weight": 17651.97,
+        "bearing_allowable": 196133.0,
+        "friction": 0.45,
+        "fs_overturning": 1.5,
+        "fs_sliding": 1.5,
+        "depth": 1.5,
+        "tied": true,
+        "top_bar_diameter": 0.012,
+        "top_bar_spacing": 0.45,
+        "support_at_base": true
       }
     ],
     "footing_service_sets": [

@@ -11,6 +11,17 @@ refused instead of silently downgraded).
 
 ### Added
 
+- **Top bars of isolated footings.** Where a strength load pulls a column up
+  and the footing's weight holds it down, the slab hangs from the column:
+  Design → Footings checks the hogging moment at the column face against
+  *Top bars (both ways)* and sizing picks them. Such a footing no longer reads
+  *requires verification*.
+
+- **Footing support at the underside.** *Support at the underside* is for a
+  model that has the pedestal down to the footing: the reaction is not moved
+  down again (`rnc07_ejemplo_iii_fundacion` models the pedestals, so the tie
+  beams also take the pedestal's shear times Df).
+
 - **Seismic checks per storey.** Design → Storey Seismic Checks and a
   *Seismic checks* tab in the Results panel (next to *Storeys*), for ASCE 7-16,
   NSCM and RNC-07: the base shear of each response spectrum case against the
@@ -61,11 +72,12 @@ refused instead of silently downgraded).
 
 - **Example III on its foundation.** `rnc07_ejemplo_iii_fundacion` is the RNC-07
   building on what would be built: tie beams VF-1 30 × 60 joining the column
-  bases, and every footing on soil springs (a zero-length element to a fixed
-  ground node: ks A vertical with ks = 40 FS qa, stiff horizontally, no rocking
-  spring, so the tie beams take the whole base moment). Designed, every member
-  passes and no footing lifts (2.95 to 3.2 m against 3.45 to 4.25 m fixed at
-  the base); the fixed-base `rnc07_ejemplo_iii` stays as the code's example.
+  bases, pedestals down to the footings, and every footing on soil springs (a
+  zero-length element to a fixed ground node: ks A vertical with
+  ks = 40 FS qa, stiff horizontally, no rocking spring, so the tie beams take
+  the whole base moment). Designed, every member and footing passes and no
+  footing lifts (1.9 to 3.05 m against 3.45 to 4.25 m fixed at the base); the
+  fixed-base `rnc07_ejemplo_iii` stays as the code's example.
 
 - **Tied footings.** Design → Footings has *Joined by tie beams*: those footings
   are checked for sliding together (μ Σ N against |Σ H| under each service
@@ -229,6 +241,10 @@ refused instead of silently downgraded).
   it now takes the capped plateau φPn,max.
 
 ### Results changed
+
+- **`rnc07_ejemplo_iii_fundacion`: pedestals.** The model gains the pedestals
+  down to the underside of the footings and the springs follow the resized
+  footings. See `docs/results-changes.md`.
 
 - **`rnc07_ejemplo_iii` and `nscm_ejemplo_iii`: live load and wind.** The
   roof live load is the 200 kg/m² the RNC-07 example states (p. 141, a

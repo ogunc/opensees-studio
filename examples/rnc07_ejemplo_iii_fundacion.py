@@ -15,33 +15,39 @@ cases and combinations) standing on what would be built:
   along every axis at the base level (z = 0): ``VF-{X}{Y}{Y}`` along Y and
   ``VF-{Y}{X}{X}`` along X, with their own weight in ``DEAD`` (0.3 x 0.6 x 2.4
   t/m³).
-- **Footings on soil springs**: every column base is joined to a fixed ground
+- **Pedestals** ``P-{axis}``: the column section from the column base (z = 0,
+  where the tie beams join it) down to the underside of the footing, Df = 1.5 m
+  below, node ``{axis}-F``.
+- **Footings on soil springs**: each ``{axis}-F`` is joined to a fixed ground
   node ``{axis}-G`` by a zero-length element ``Z-{axis}`` with the springs of
   its footing on a Winkler soil: vertical ``ks A``, horizontal and torsion
   stiff, and no rocking spring. The modulus of subgrade reaction is the assumed
   ks = 40 FS qa (Bowles, FS = 3): 2.4 kg/cm³ with qa = 2 kg/cm². The footings
-  are the ones Design → Footings sizes on this model (``FOOTING_SIZES``), so
-  the springs and the footings agree, and they are *Joined by tie beams*: they
-  slide together.
+  are the ones Design → Footings sizes on this model (``FOOTING_SIZES``, the
+  corner ones with top bars), so the springs and the footings agree; they are
+  *Joined by tie beams* (they slide together) and their support is at the
+  underside (the pedestal is in the model).
 
 How the moment goes down: at a column base the moment splits between the tie
 beams (4 EI / L each) and the rocking of the footing (ks I), by stiffness. With
 rocking springs the footing would take about 40 % of it, but only while the
 whole footing presses on the soil: a soil that only pushes loses that
 stiffness as soon as an edge lifts, and the moment goes to the tie beams. So
-the footing holds no moment here and the tie beams take all of it, turning it
-into a couple of vertical shears on the neighbouring footings. The vertical
-springs are linear, which is the compression-only soil while no footing
-lifts: the soil is already pressed by the footing's weight, so it stays in
-compression while the column's pull is less than that weight.
-``tests/integration/test_rnc07_fundacion.py`` checks that under every service
-(``ASD:``) combination each footing presses on the soil, and that under the
-strength ones the corner columns' pull (0.9 CM - Fs) stays below 0.9 x the
-weight of their footing and fill.
+the footing holds no moment here and the tie beams take all of it, the
+column's and the pedestal's (its shear times Df), turning it into a couple of
+vertical shears on the neighbouring footings. The vertical springs are
+linear, which is the compression-only soil while no footing lifts: the soil
+is already pressed by the footing's weight, so it stays in compression while
+the column's pull is less than that weight. ``tests/integration/
+test_rnc07_fundacion.py`` checks that under every service (``ASD:``)
+combination each footing presses on the soil, that under the strength ones
+the corner columns' pull (0.9 CM - Fs) stays below 0.9 x the weight of their
+footing and fill, and that the top bars of those footings take the slab
+hanging from the column.
 
 The footings are the ground nodes (restrained, with the column found through
-the zero-length element), so Design → Footings, the memoria and the
-foundation sheets work as on a fixed base.
+the zero-length element and the pedestal), so Design → Footings, the memoria
+and the foundation sheets work as on a fixed base.
 """
 
 from __future__ import annotations
@@ -59,9 +65,9 @@ from opensees_studio.core.warehouse import portable
 from opensees_studio.services import load_project, save_project
 
 if __package__:
-    from .rnc07_ejemplo_iii import AXIS_X, AXIS_Y, BEARING, FC, FY, TF, X_LINES, Y_LINES, build_example, footing_design
+    from .rnc07_ejemplo_iii import AXIS_X, AXIS_Y, BEARING, COLUMN, FC, FOOTING_DEPTH, FY, TF, X_LINES, Y_LINES, build_example, footing_design
 else:
-    from rnc07_ejemplo_iii import AXIS_X, AXIS_Y, BEARING, FC, FY, TF, X_LINES, Y_LINES, build_example, footing_design
+    from rnc07_ejemplo_iii import AXIS_X, AXIS_Y, BEARING, COLUMN, FC, FOOTING_DEPTH, FY, TF, X_LINES, Y_LINES, build_example, footing_design
 
 #: Tie beam (fibre section 7, elastic twin 8): 30 x 60, 4 + 4 φ20, φ10 at 150 mm.
 TIE_BEAM = 8
@@ -74,18 +80,18 @@ SUBGRADE = portable(40.0 * 3.0 * BEARING)
 STIFF = 1.0e12
 
 #: Footing per column line as Design → Footings sizes it on this model: side of
-#: the square plan and thickness (m), and the bars both ways (diameter and
-#: spacing, m). The springs use the same plan.
-FOOTING_SIZES: dict[str, tuple[float, float, float, float]] = {
-    "A1": (3.2, 1.0, 0.016, 0.1),
-    "B1": (3.05, 0.75, 0.012, 0.075),
-    "C1": (3.2, 1.0, 0.016, 0.1),
-    "A2": (2.95, 0.75, 0.012, 0.075),
-    "B2": (3.15, 0.75, 0.012, 0.075),
-    "C2": (2.95, 0.75, 0.012, 0.075),
-    "A3": (3.2, 1.0, 0.016, 0.1),
-    "B3": (3.05, 0.75, 0.012, 0.075),
-    "C3": (3.2, 1.0, 0.016, 0.1),
+#: the square plan and thickness (m), the bottom bars and the top bars both ways
+#: (diameter and spacing, m; top 0 = none). The springs use the same plan.
+FOOTING_SIZES: dict[str, tuple[float, float, float, float, float, float]] = {
+    "A1": (3.05, 0.7, 0.012, 0.075, 0.012, 0.45),
+    "B1": (2.25, 0.75, 0.012, 0.075, 0.0, 0.2),
+    "C1": (3.05, 0.7, 0.012, 0.075, 0.012, 0.45),
+    "A2": (1.9, 0.75, 0.012, 0.075, 0.0, 0.2),
+    "B2": (2.65, 0.75, 0.012, 0.075, 0.0, 0.2),
+    "C2": (1.9, 0.75, 0.012, 0.075, 0.0, 0.2),
+    "A3": (3.05, 0.7, 0.012, 0.075, 0.012, 0.45),
+    "B3": (2.25, 0.75, 0.012, 0.075, 0.0, 0.2),
+    "C3": (3.05, 0.7, 0.012, 0.075, 0.012, 0.45),
 }
 #: The springs act along Ux, Uy, Uz and about Z; the footing does not hold the
 #: column's rotation (no rocking spring): the tie beams take the whole moment.
@@ -151,19 +157,26 @@ def add_foundation(project: Project) -> Project:
         i, j = X_LINES.index(x), Y_LINES.index(y)
         axis = f"{AXIS_X[i]}{AXIS_Y[j]}"
         joint[(i, j)] = base.id
-        nodes.append(Node(id=nid, name=f"{axis}-G", coords=base.coords, restraint=(True,) * 6))
+        underside = (x, y, -FOOTING_DEPTH)
+        footing, ground = nid, nid + 1
+        nodes.append(Node(id=footing, name=f"{axis}-F", coords=underside))
+        nodes.append(Node(id=ground, name=f"{axis}-G", coords=underside, restraint=(True,) * 6))
+        # The pedestal, from the column base (and the tie beams) down to the footing.
+        elements.append(
+            ElasticBeamColumn(id=eid, name=f"P-{axis}", nodes=(footing, base.id), section_id=COLUMN)
+        )
         soil = springs(FOOTING_SIZES[axis][0], mid)
         materials.extend(soil)  # type: ignore[arg-type]
         elements.append(
             ZeroLengthElement(
-                id=eid,
+                id=eid + 1,
                 name=f"Z-{axis}",
-                nodes=(nid, base.id),
+                nodes=(ground, footing),
                 material_ids=tuple(m.id for m in soil),
                 dofs=SPRING_DOFS,
             )
         )
-        nid, eid, mid = nid + 1, eid + 1, mid + len(soil)
+        nid, eid, mid = nid + 2, eid + 2, mid + len(soil)
 
     ties: list[int] = []
 
@@ -222,7 +235,7 @@ def add_foundation(project: Project) -> Project:
 
 def _sized(footing: FootingDesign, project: Project) -> FootingDesign:
     node = next(n for n in project.nodes if n.id == footing.node_id)
-    side, thickness, bar, spacing = FOOTING_SIZES[node.name.removesuffix("-G")]
+    side, thickness, bar, spacing, top, top_spacing = FOOTING_SIZES[node.name.removesuffix("-G")]
     return footing.model_copy(
         update={
             "length_x": side,
@@ -232,7 +245,10 @@ def _sized(footing: FootingDesign, project: Project) -> FootingDesign:
             "bar_x_spacing": spacing,
             "bar_y_diameter": bar,
             "bar_y_spacing": spacing,
+            "top_bar_diameter": top,
+            "top_bar_spacing": top_spacing,
             "tied": True,
+            "support_at_base": True,
             "pedestal_height": portable(footing.depth - thickness),
             "soil_cover": portable(footing.depth - thickness),
         }

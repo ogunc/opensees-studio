@@ -97,7 +97,8 @@ class FootingType:
             f"{bar_name(self.bar_y[0], units)} @ {self.bar_y[1]:.0f} EN Y INF.",
         ]
         if self.top_bar is not None:
-            out.append(f"{bar_name(self.top_bar[0], units)} @ {self.top_bar[1]:.0f} SUP.")
+            both = " AMBOS SENTIDOS" if self.kind == "isolated" else ""
+            out.append(f"{bar_name(self.top_bar[0], units)} @ {self.top_bar[1]:.0f} SUP.{both}")
         return out
 
 
@@ -171,7 +172,11 @@ def footing_types(project: Any) -> list[FootingType]:
         node = nodes.get(f.node_id)
         if node is None:
             continue
-        top = (float(node.coords[2]) - f.pedestal_height) * metres
+        top = (
+            float(node.coords[2]) + f.thickness
+            if f.support_at_base
+            else float(node.coords[2]) - f.pedestal_height
+        ) * metres
         pedestal = Pedestal(0.0, 0.0, f.column_x * mm, f.column_y * mm, f.pedestal_height * mm)
         anchors = _anchors(project, f.node_id, mm)
         key = (
@@ -187,6 +192,8 @@ def footing_types(project: Any) -> list[FootingType]:
             round(f.bar_x_spacing * mm),
             round(f.bar_y_diameter * mm, 1),
             round(f.bar_y_spacing * mm),
+            round(f.top_bar_diameter * mm, 1),
+            round(f.top_bar_spacing * mm),
             stress_text(f.fc, units),
             stress_text(f.fy, units),
             round(top, 3),
@@ -206,7 +213,11 @@ def footing_types(project: Any) -> list[FootingType]:
             soil_cover=f.soil_cover * mm,
             bar_x=(f.bar_x_diameter * mm, f.bar_x_spacing * mm),
             bar_y=(f.bar_y_diameter * mm, f.bar_y_spacing * mm),
-            top_bar=None,
+            top_bar=(
+                (f.top_bar_diameter * mm, f.top_bar_spacing * mm)
+                if f.top_bar_diameter > 0.0
+                else None
+            ),
             pedestals=[pedestal],
             fc=stress_text(f.fc, units),
             fy=stress_text(f.fy, units),
@@ -334,8 +345,8 @@ def _ties(
 ) -> list[PlanTie]:
     """The members of ``widths`` (element id → width) lying at the footings' level.
 
-    A tie beam joins the column bases: both its ends stand on a footing (the
-    footing's support or the node over it), level. It is drawn from the edge
+    A tie beam joins the column bases: each end stands on a footing, at its
+    support (or Df above it when the support is the footing's underside). It is drawn from the edge
     of one footing to the edge of the other.
     """
     nodes = _nodes(project)
@@ -350,8 +361,13 @@ def _ties(
         ): f
         for f in footings
     }
-    level = min(float(nodes[f.node_id].coords[2]) for f in footings)
-    tol = 1e-6 * max(1.0, abs(level))
+    tol = 0.05 / metres_per_unit(project.meta.units)
+
+    def column_base(f: Any) -> float:
+        """The level of the column base over the footing (its support, or Df above it)."""
+        z = float(nodes[f.node_id].coords[2])
+        return z + f.depth if getattr(f, "support_at_base", False) else z
+
     mm = length_scale(project.meta.units, UnitSystem.SI_MM_N)
     out: list[PlanTie] = []
     for element in project.elements:
@@ -360,13 +376,11 @@ def _ties(
         if width is None or len(ends) != 2 or ends[0] not in nodes or ends[1] not in nodes:
             continue
         a, b = (nodes[n].coords for n in ends)
-        if abs(float(a[2]) - level) > tol + 0.05 / metres_per_unit(project.meta.units):
-            continue
-        if abs(float(a[2]) - float(b[2])) > tol:
-            continue
         fa = by_place.get((round(float(a[0]), 6), round(float(a[1]), 6)))
         fb = by_place.get((round(float(b[0]), 6), round(float(b[1]), 6)))
         if fa is None or fb is None:
+            continue
+        if abs(float(a[2]) - column_base(fa)) > tol or abs(float(b[2]) - column_base(fb)) > tol:
             continue
         pa, pb = to_plan(*map(float, a)), to_plan(*map(float, b))
         length = math.dist(pa, pb)
@@ -441,7 +455,7 @@ def schedule_rows(project: Any) -> list[list[str]]:
             else "-"
         )
         bottom = ", ".join(ftype.callouts(units)[:2]).replace(" INF.", "")
-        top = ftype.callouts(units)[2].replace(" SUP.", "") if ftype.top_bar else "-"
+        top = ftype.callouts(units)[2].split(" SUP.")[0] if ftype.top_bar else "-"
         rows.append(
             [
                 ftype.mark,

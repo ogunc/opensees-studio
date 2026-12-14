@@ -96,6 +96,8 @@ _LENGTHS = (
     ("bar_x_spacing", "X bars: spacing"),
     ("bar_y_diameter", "Y bars: diameter"),
     ("bar_y_spacing", "Y bars: spacing"),
+    ("top_bar_diameter", "Top bars (both ways): diameter, 0 = none"),
+    ("top_bar_spacing", "Top bars: spacing"),
 )
 _COMBINED_LENGTHS = (
     ("center_x", "Centre X"),
@@ -459,6 +461,8 @@ class FootingsDialog(FittedDialog):
         form = _form(_LENGTHS, lab, self._fields)
         self._tied = QCheckBox("Joined by tie beams (sliding checked on all tied footings)")
         form.addRow(self._tied)
+        self._at_base = QCheckBox("Support at the underside (the pedestal is in the model)")
+        form.addRow(self._at_base)
         return form
 
     def _selected_nodes(self) -> list[int]:
@@ -473,11 +477,13 @@ class FootingsDialog(FittedDialog):
         for key, widget in self._fields.items():
             widget.setValue(float(getattr(design, key)))
         self._tied.setChecked(design.tied)
+        self._at_base.setChecked(design.support_at_base)
         self._show_details()
 
     def apply_to_selected(self) -> None:
         values: dict[str, object] = {key: w.value() for key, w in self._fields.items()}
         values["tied"] = self._tied.isChecked()
+        values["support_at_base"] = self._at_base.isChecked()
         busy = self._combined_nodes()
         for node in self._selected_nodes():
             if node in busy:

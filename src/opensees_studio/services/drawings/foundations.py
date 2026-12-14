@@ -204,12 +204,15 @@ def _detail(msp: Any, doc: Any, ftype: FootingType, units: Any, esc: float, ox: 
     for k in range(bar_count(L, c, sy)):
         _dot(msp, (sx0 - L / 2 + c + k * sy, -h + c + dx + dy / 2), dy)
     if ftype.top_bar is not None:
-        dt, _st = ftype.top_bar
+        dt, st = ftype.top_bar
         msp.add_line(
             (sx0 - L / 2 + c, -c - dt / 2),
             (sx0 + L / 2 - c, -c - dt / 2),
             dxfattribs={"layer": "S-FNDN-RBAR"},
         )
+        if ftype.kind == "isolated":  # the Y top bars, cut, under the X ones
+            for k in range(bar_count(L, c, st)):
+                _dot(msp, (sx0 - L / 2 + c + k * st, -c - dt - dt / 2), dt)
     if ftype.anchors is not None and ftype.pedestals:
         p = ftype.pedestals[0]
         a = ftype.anchors

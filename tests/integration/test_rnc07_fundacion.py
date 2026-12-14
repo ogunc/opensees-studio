@@ -15,7 +15,7 @@ import pytest
 
 pytest.importorskip("openseespy.opensees")
 
-from opensees_studio.core.design.footing import STRENGTH_UPLIFT, TIED_SLIDING
+from opensees_studio.core.design.footing import STRENGTH_UPLIFT, TIED_SLIDING, TOP_FLEXURE
 from opensees_studio.core.design.settings import DesignLoadSet
 from opensees_studio.core.drawings import foundations
 from opensees_studio.services import load_project
@@ -55,24 +55,29 @@ def test_the_tie_beams_take_the_whole_base_moment(solved) -> None:  # type: igno
     names = {e.name: e for e in project.elements}
     ground = [n for n in project.nodes if n.name.endswith("-G")]
     assert len(ground) == 9 and all(all(n.restraint) for n in ground)
+    assert {n.coords[2] for n in ground} == {-1.5}  # the underside of the footings
     for node in ground:
         reaction = _last(res.node_reaction[node.id])
         assert reaction[3] == pytest.approx(0.0, abs=1.0)  # no rocking spring: no moment
         assert reaction[4] == pytest.approx(0.0, abs=1.0)
-    # At B2 the column's base moment equals the two X tie beams' end moments.
+    # At B2 the two X tie beams take the column's base moment and the pedestal's
+    # (its shear times Df: the pedestal is pinned on the footing).
     column = _last(res.element_forces[names["C1-B2"].id])
+    pedestal = _last(res.element_forces[names["P-B2"].id])
     left = _last(res.element_forces[names["VF-2AB"].id])
     right = _last(res.element_forces[names["VF-2BC"].id])
     tf_m = 9806.65
     assert abs(column[4]) > 30.0 * tf_m
-    assert abs(left[11]) + abs(right[5]) == pytest.approx(abs(column[4]), rel=0.02)
+    assert abs(pedestal[4]) == pytest.approx(0.0, abs=1.0)  # bottom of the pedestal
+    ties = abs(left[11]) + abs(right[5])
+    assert ties == pytest.approx(abs(column[4]) + abs(pedestal[10]), rel=0.02)
 
 
 def test_designed_members_pass_and_no_footing_lifts(solved) -> None:  # type: ignore[no-untyped-def]
     project, results = solved
     check = concrete_frame_check(project, results, project.design)
     checked = [m for m in check.members if m.status != "not designed"]
-    assert len(checked) == 96 and not check.failing  # 84 + 12 tie beams
+    assert len(checked) == 105 and not check.failing  # 84 + 12 tie beams + 9 pedestals
     reports = check_footings(project, results, project.design)
     assert len(reports) == 9
     names = {n.id: n.name for n in project.nodes}
@@ -83,11 +88,11 @@ def test_designed_members_pass_and_no_footing_lifts(solved) -> None:  # type: ig
         assert by_name[TIED_SLIDING].ratio < 1.0 and "Sliding" not in by_name
         corner = names[report.node_id][:2] in ("A1", "C1", "A3", "C3")
         if corner:
-            # The column pulls up under 0.9 CM - Fs; 0.9 W holds the footing down.
+            # The column pulls up under 0.9 CM - Fs; 0.9 W holds the footing down
+            # and the slab hangs from the column on its top bars.
             assert 0.0 < by_name[STRENGTH_UPLIFT].ratio < 1.0
-            assert report.status == "requires verification"  # top bars not designed
-        else:
-            assert report.status == "OK"
+            assert by_name[TOP_FLEXURE].ratio <= 1.0
+        assert report.status == "OK"
         assert report.ratio <= 1.0
     bar, tension = column_bars(project, project.design, reports[0].node_id)
     assert bar > 0.0 and not tension  # found through the zero-length springs

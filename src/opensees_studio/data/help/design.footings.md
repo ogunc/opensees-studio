@@ -33,10 +33,17 @@ is reinforced concrete and is checked after **ACI 318-19**.
   tied footings* sums, under each service load, the friction μ N of every tied
   footing (each with its weight) against the sum of their horizontal forces.
 
-A footing on soil springs (the column base joined to a fixed ground node by a
+- **Top bars (both ways)** (0 = none): needed where a column pulls up (see
+  below). Sizing picks them when a strength load needs them.
+- **Support at the underside**: the support node is the bottom of the footing
+  and the model has the pedestal (a member from the column base down to it),
+  so the reaction is not moved down by the pedestal and the thickness. Df is
+  still from the column base to the underside.
+
+A footing on soil springs (the footing node joined to a fixed ground node by a
 zero-length element, as `rnc07_ejemplo_iii_fundacion` does) is the support at
 the ground node: its reaction is the springs' force, and the column bars are
-those of the column on the other node of the zero-length element.
+those of the member standing on the other node of the zero-length element.
 
 # Checks
 Soil, with every alternative of the **service** load sets: largest pressure
@@ -68,8 +75,11 @@ thickness when it sizes.
 A strength load that pulls the column up is checked as **Uplift under strength
 loads**: the pull against 0.9 × the weight of the footing, pedestal and fill,
 which holds it down (above 1 the footing lifts). The column bars are then
-developed in tension with a 90° hook (25.4.3.1). The footing reads **Requires
-verification** all the same: its top steel is not designed. Combined footings, strip footings, mats and piles are
+developed in tension with a 90° hook (25.4.3.1). The soil carries only the
+balance 0.9 W − T while 0.9 × the weight of the slab and the fill presses on
+the slab, so the slab hangs from the column: **Flexure (top bars)** checks the
+hogging moment at the column face, each direction, against the top bars
+(13.2.7.1; NG without them), with their spacing (7.7.2.3). Combined footings, strip footings, mats and piles are
 not covered.
 
 # Combined footings

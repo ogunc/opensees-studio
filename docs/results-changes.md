@@ -235,3 +235,79 @@ CHANGELOG only.
 | rnc07_ejemplo_iii | 14 | (case) | False | True |
 | rnc07_ejemplo_iii | 15 | (case) | False | True |
 | rnc07_ejemplo_iii | 16 | (case) | False | True |
+
+## 2026-12-14: Pedestals down to the footings' underside and the footings resized (top bars): the springs follow the plan
+
+| Example | Case | Quantity | Before | After |
+|---|---|---|---|---|
+| rnc07_ejemplo_iii_fundacion | 1 | disp_max | [0.0411463, 2.93745e-09, 0.00257109, 1.45015e-05, 0.00420194, 7.57814e-15] | [0.0564903, 1.88653e-06, 0.00496233, 9.81259e-05, 0.00651854, 5.11234e-08] |
+| rnc07_ejemplo_iii_fundacion | 1 | disp_norm | 0.191008 | 0.279311 |
+| rnc07_ejemplo_iii_fundacion | 1 | force_max | 602366 | 680916 |
+| rnc07_ejemplo_iii_fundacion | 1 | force_norm | 4.46641e+06 | 5.60182e+06 |
+| rnc07_ejemplo_iii_fundacion | 2 | disp_max | [1.62137e-09, 0.0345002, 0.00298599, 0.00341688, 8.73511e-06, 5.79987e-15] | [3.19614e-07, 0.0486165, 0.00531348, 0.00592713, 5.78239e-05, 2.83523e-07] |
+| rnc07_ejemplo_iii_fundacion | 2 | disp_norm | 0.160853 | 0.241567 |
+| rnc07_ejemplo_iii_fundacion | 2 | force_max | 598000 | 764320 |
+| rnc07_ejemplo_iii_fundacion | 2 | force_norm | 4.70317e+06 | 5.95438e+06 |
+| rnc07_ejemplo_iii_fundacion | 3 | disp_max | [0.0302465, 0.00296728, 0.00173549, 0.000300874, 0.00309133, 0.000494546] | [0.0413893, 0.00391005, 0.00334957, 0.000502684, 0.00481209, 0.000651675] |
+| rnc07_ejemplo_iii_fundacion | 3 | disp_norm | 0.129715 | 0.189604 |
+| rnc07_ejemplo_iii_fundacion | 3 | force_max | 450952 | 483806 |
+| rnc07_ejemplo_iii_fundacion | 3 | force_norm | 3.04218e+06 | 3.8112e+06 |
+| rnc07_ejemplo_iii_fundacion | 3 | reaction_sum | [-1.52875e+06, 0, 0, 9.0506e-10, 5.50635e-08, 1.52875e+06] | [-1.52875e+06, 0, 5.82077e-11, -1.69707e-09, 4.95634e-08, 1.53084e+06] |
+| rnc07_ejemplo_iii_fundacion | 4 | disp_max | [0.0302465, 0.00296728, 0.00173549, 0.000300874, 0.00309133, 0.000494546] | [0.0413893, 0.00391005, 0.00334957, 0.000502684, 0.00481209, 0.000651675] |
+| rnc07_ejemplo_iii_fundacion | 4 | disp_norm | 0.129715 | 0.189604 |
+| rnc07_ejemplo_iii_fundacion | 4 | force_max | 450952 | 483806 |
+| rnc07_ejemplo_iii_fundacion | 4 | force_norm | 3.04218e+06 | 3.8112e+06 |
+| rnc07_ejemplo_iii_fundacion | 4 | reaction_sum | [-1.52875e+06, 0, -5.82077e-11, 1.21252e-09, 3.25895e-08, -1.52875e+06] | [-1.52875e+06, 7.27596e-12, -5.82077e-11, 1.34479e-09, 3.1513e-09, -1.53084e+06] |
+| rnc07_ejemplo_iii_fundacion | 5 | disp_max | [0.00296728, 0.0268483, 0.00204047, 0.00266125, 0.000309147, 0.000593456] | [0.00391005, 0.0375082, 0.0035866, 0.00460403, 0.000494493, 0.00078201] |
+| rnc07_ejemplo_iii_fundacion | 5 | disp_norm | 0.109912 | 0.164833 |
+| rnc07_ejemplo_iii_fundacion | 5 | force_max | 442310 | 544941 |
+| rnc07_ejemplo_iii_fundacion | 5 | force_norm | 3.21198e+06 | 4.05977e+06 |
+| rnc07_ejemplo_iii_fundacion | 5 | reaction_sum | [1.09139e-11, -1.52875e+06, 1.74623e-10, -2.36141e-08, 4.18103e-10, -1.8345e+06] | [3.63798e-12, -1.52875e+06, 2.32831e-10, -5.56465e-08, 4.27511e-10, -1.83701e+06] |
+| rnc07_ejemplo_iii_fundacion | 6 | disp_max | [0.00296728, 0.0268483, 0.00204047, 0.00266125, 0.000309147, 0.000593456] | [0.00391005, 0.0375082, 0.0035866, 0.00460403, 0.000494493, 0.00078201] |
+| rnc07_ejemplo_iii_fundacion | 6 | disp_norm | 0.109912 | 0.164833 |
+| rnc07_ejemplo_iii_fundacion | 6 | force_max | 442310 | 544941 |
+| rnc07_ejemplo_iii_fundacion | 6 | force_norm | 3.21198e+06 | 4.05977e+06 |
+| rnc07_ejemplo_iii_fundacion | 6 | reaction_sum | [3.63798e-12, -1.52875e+06, 0, -1.40026e-08, -1.13345e-09, 1.8345e+06] | [-1.81899e-11, -1.52875e+06, 5.82077e-11, -7.75653e-08, -9.19463e-10, 1.83701e+06] |
+| rnc07_ejemplo_iii_fundacion | 7 | periods | [0.480111, 0.440311, 0.29129, 0.134697, 0.123169, 0.0871234, 0.0675026, 0.0641443, 0.045362, 0.0424551, 0.0417847, 0.0294812] | [0.583311, 0.542055, 0.3482, 0.156848, 0.143563, 0.100481, 0.0747404, 0.0703208, 0.0498119, 0.0441703, 0.0432601, 0.0305385] |
+| rnc07_ejemplo_iii_fundacion | 8 | disp_max | [0.0234345, 1.67326e-09, 0.00146257] | [0.0334438, 1.11518e-06, 0.00292635] |
+| rnc07_ejemplo_iii_fundacion | 8 | disp_norm | 0.108589 | 0.16596 |
+| rnc07_ejemplo_iii_fundacion | 8 | force_max | 350443 | 402509 |
+| rnc07_ejemplo_iii_fundacion | 8 | force_norm | 2.56887e+06 | 3.35118e+06 |
+| rnc07_ejemplo_iii_fundacion | 8 | periods | [0.480111, 0.440311, 0.29129, 0.134697, 0.123169, 0.0871234, 0.0675026, 0.0641443, 0.045362, 0.0424551, 0.0417847, 0.0294812] | [0.583311, 0.542055, 0.3482, 0.156848, 0.143563, 0.100481, 0.0747404, 0.0703208, 0.0498119, 0.0441703, 0.0432601, 0.0305385] |
+| rnc07_ejemplo_iii_fundacion | 8 | reaction_max | [450420, 1673.26, 287409, 4.73224e-10, 2.05211e-09, 0.00431674] | [448501, 12102.3, 402509, 4.51846e-10, 5.39886e-09, 2.66412] |
+| rnc07_ejemplo_iii_fundacion | 8 | reaction_norm | 1.14965e+06 | 1.28256e+06 |
+| rnc07_ejemplo_iii_fundacion | 9 | disp_max | [9.25507e-10, 0.0196928, 0.00170176] | [1.8919e-07, 0.0288551, 0.00313625] |
+| rnc07_ejemplo_iii_fundacion | 9 | disp_norm | 0.0917081 | 0.143885 |
+| rnc07_ejemplo_iii_fundacion | 9 | force_max | 341348 | 452426 |
+| rnc07_ejemplo_iii_fundacion | 9 | force_norm | 2.70774e+06 | 3.55939e+06 |
+| rnc07_ejemplo_iii_fundacion | 9 | periods | [0.480111, 0.440311, 0.29129, 0.134697, 0.123169, 0.0871234, 0.0675026, 0.0641443, 0.045362, 0.0424551, 0.0417847, 0.0294812] | [0.583311, 0.542055, 0.3482, 0.156848, 0.143563, 0.100481, 0.0747404, 0.0703208, 0.0498119, 0.0441703, 0.0432601, 0.0305385] |
+| rnc07_ejemplo_iii_fundacion | 9 | reaction_max | [925.507, 449807, 341348, 2.03124e-09, 1.8242e-10, 0.00331067] | [6946.57, 447536, 452426, 5.64847e-09, 3.2977e-10, 14.7949] |
+| rnc07_ejemplo_iii_fundacion | 9 | reaction_norm | 1.23736e+06 | 1.3938e+06 |
+| rnc07_ejemplo_iii_fundacion | 10 | disp_max | [3.54761e-08, 3.18631e-08, 0.00489834, 0.000229121, 0.000286782, 3.49739e-14] | [2.57713e-05, 1.46981e-05, 0.00678441, 0.000232623, 0.000285768, 3.93971e-07] |
+| rnc07_ejemplo_iii_fundacion | 10 | disp_norm | 0.0187147 | 0.0310617 |
+| rnc07_ejemplo_iii_fundacion | 10 | force_max | 950367 | 954053 |
+| rnc07_ejemplo_iii_fundacion | 10 | force_norm | 3.61969e+06 | 4.32915e+06 |
+| rnc07_ejemplo_iii_fundacion | 11 | disp_max | [5.45021e-09, 4.83009e-09, 0.000709098, 2.39737e-05, 3.56753e-05, 7.09268e-15] | [5.64231e-06, 3.11615e-06, 0.000988937, 2.55607e-05, 3.64652e-05, 7.77032e-08] |
+| rnc07_ejemplo_iii_fundacion | 11 | disp_norm | 0.00274437 | 0.00456691 |
+| rnc07_ejemplo_iii_fundacion | 11 | force_max | 148933 | 149224 |
+| rnc07_ejemplo_iii_fundacion | 11 | force_norm | 532855 | 637950 |
+| rnc07_ejemplo_iii_fundacion | 12 | disp_max | [7.46101e-10, 9.93419e-10, 0.000283703, 4.33219e-05, 7.06949e-05, 2.31403e-16] | [7.82446e-08, 1.35863e-07, 0.000377301, 4.35186e-05, 7.07049e-05, 4.93706e-10] |
+| rnc07_ejemplo_iii_fundacion | 12 | disp_norm | 0.000979805 | 0.00157937 |
+| rnc07_ejemplo_iii_fundacion | 12 | force_max | 60161.4 | 60154.9 |
+| rnc07_ejemplo_iii_fundacion | 12 | force_norm | 273421 | 296236 |
+| rnc07_ejemplo_iii_fundacion | 13 | disp_max | [0.000526677, 1.37731e-10, 5.55212e-05, 5.92569e-06, 6.01005e-05, 9.79944e-17] | [0.000766325, 4.40317e-08, 0.000102137, 5.9526e-06, 0.000102869, 7.5715e-10] |
+| rnc07_ejemplo_iii_fundacion | 13 | disp_norm | 0.0025432 | 0.00394548 |
+| rnc07_ejemplo_iii_fundacion | 13 | force_max | 9611.91 | 12462.2 |
+| rnc07_ejemplo_iii_fundacion | 13 | force_norm | 71053 | 88714.5 |
+| rnc07_ejemplo_iii_fundacion | 14 | disp_max | [0.000526677, 1.37731e-10, 5.55212e-05, 5.92569e-06, 6.01005e-05, 9.79944e-17] | [0.000766325, 4.40317e-08, 0.000102137, 5.9526e-06, 0.000102869, 7.5715e-10] |
+| rnc07_ejemplo_iii_fundacion | 14 | disp_norm | 0.0025432 | 0.00394548 |
+| rnc07_ejemplo_iii_fundacion | 14 | force_max | 9611.91 | 12462.2 |
+| rnc07_ejemplo_iii_fundacion | 14 | force_norm | 71053 | 88714.5 |
+| rnc07_ejemplo_iii_fundacion | 15 | disp_max | [1.06085e-10, 0.000531878, 7.04202e-05, 5.87936e-05, 9.66985e-06, 8.99991e-17] | [1.07025e-08, 0.000794935, 0.000122469, 0.000112107, 9.67121e-06, 4.65696e-09] |
+| rnc07_ejemplo_iii_fundacion | 15 | disp_norm | 0.00257782 | 0.00410616 |
+| rnc07_ejemplo_iii_fundacion | 15 | force_max | 13099.1 | 15649.2 |
+| rnc07_ejemplo_iii_fundacion | 15 | force_norm | 84411.1 | 107750 |
+| rnc07_ejemplo_iii_fundacion | 16 | disp_max | [1.06085e-10, 0.000531878, 7.04202e-05, 5.87936e-05, 9.66985e-06, 8.99991e-17] | [1.07025e-08, 0.000794935, 0.000122469, 0.000112107, 9.67121e-06, 4.65696e-09] |
+| rnc07_ejemplo_iii_fundacion | 16 | disp_norm | 0.00257782 | 0.00410616 |
+| rnc07_ejemplo_iii_fundacion | 16 | force_max | 13099.1 | 15649.2 |
+| rnc07_ejemplo_iii_fundacion | 16 | force_norm | 84411.1 | 107750 |

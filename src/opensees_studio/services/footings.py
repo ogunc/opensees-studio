@@ -250,7 +250,10 @@ def footing_in_si(
         depth=design.depth * ln if design.depth > 0.0 else None,
         column_bar=column_bar * ln,
         column_bar_tension=column_bar_tension,
+        top_bar_diameter=design.top_bar_diameter * ln,
+        top_bar_spacing=design.top_bar_spacing * ln,
         tied=design.tied,
+        support_at_base=design.support_at_base,
     )
 
 
@@ -272,6 +275,8 @@ def design_from_si(design: FootingDesign, footing: Footing, units: UnitSystem) -
             "bar_x_spacing": footing.bar_x_spacing / ln,
             "bar_y_diameter": footing.bar_y_diameter / ln,
             "bar_y_spacing": footing.bar_y_spacing / ln,
+            "top_bar_diameter": footing.top_bar_diameter / ln,
+            "top_bar_spacing": footing.top_bar_spacing / ln,
         }
     )
 

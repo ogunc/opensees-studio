@@ -150,6 +150,12 @@ class Footing:
     column_bar_tension: bool = False
     """Those bars are developed in tension with a 90° hook (ACI 318-19 18.13.2.2,
     special moment frames), else in compression (16.3.5)."""
+    support_at_base: bool = False
+    """The support is at the underside of the footing (the analysis models the
+    pedestal down to it): the reaction is not moved down to the underside."""
+    top_bar_diameter: float = 0.0
+    """Top bars, the same both ways (0 = none): needed where a column pulls up."""
+    top_bar_spacing: float = 200.0
     tied: bool = False
     """Joined to the other footings by tie beams: they slide together, so the
     footing alone is not checked for sliding (:data:`TIED_SLIDING`, checked over
@@ -175,6 +181,18 @@ class Footing:
     def d_y(self) -> float:
         """Effective depth of the Y bars (on the X bars)."""
         return self.thickness - self.cover - self.bar_x_diameter - self.bar_y_diameter / 2.0
+
+    @property
+    def d_top(self) -> float:
+        """Effective depth of the top bars (the lower layer, conservatively, both ways)."""
+        return self.thickness - self.cover - 1.5 * self.top_bar_diameter
+
+    def top_steel_area(self, direction: str) -> float:
+        """Top bars running along ``direction`` over the whole footing width, mm²."""
+        if self.top_bar_diameter <= 0.0:
+            return 0.0
+        width = self.width_y if direction == "x" else self.length_x
+        return math.pi * self.top_bar_diameter**2 / 4.0 * width / self.top_bar_spacing
 
     def steel_area(self, direction: str) -> float:
         """Bars running along ``direction`` over the whole footing width, mm²."""
@@ -262,7 +280,11 @@ def base_actions(footing: Footing, load: FootingLoad, *, with_weight: bool) -> B
     force = -np.asarray(load.force, dtype=float)
     moment = -np.asarray(load.moment, dtype=float)
     arm = np.array(
-        [footing.offset_x, footing.offset_y, footing.pedestal_height + footing.thickness]
+        [
+            footing.offset_x,
+            footing.offset_y,
+            0.0 if footing.support_at_base else footing.pedestal_height + footing.thickness,
+        ]
     )
     moment = moment + np.cross(arm, force)
     n = -force[2] + (footing.weight() if with_weight else 0.0)
@@ -275,7 +297,10 @@ def top_moments(footing: Footing, load: FootingLoad) -> tuple[float, float]:
     """``(Mx, My)`` the support passes into the top of the footing (for punching)."""
     force = -np.asarray(load.force, dtype=float)
     moment = -np.asarray(load.moment, dtype=float) + np.cross(
-        np.array([0.0, 0.0, footing.pedestal_height]), force
+        np.array(
+            [0.0, 0.0, -footing.thickness if footing.support_at_base else footing.pedestal_height]
+        ),
+        force,
     )
     return float(moment[0]), float(moment[1])
 
@@ -617,11 +642,6 @@ def _service_checks(f: Footing, out: FootingResult, load: FootingLoad) -> None:
 STRENGTH_UPLIFT = "Uplift under strength loads"
 """A strength load pulls the column up: T against 0.9 × the weight of the footing,
 pedestal and fill (the footing does not lift while it holds)."""
-UPLIFT_NOTE = (
-    "A strength load pulls the column up (net tension): the footing is held down by "
-    "0.9 × its weight and the fill (Uplift under strength loads), but its top "
-    "reinforcement is not designed. Requires verification."
-)
 
 TIED_SLIDING = "Sliding of the tied footings"
 """The sliding check of footings joined by tie beams: μ Σ N / |Σ H| of all of them."""
@@ -705,6 +725,72 @@ def soil_checks(f: Any, out: FootingResult, act: BaseActions, label: str) -> Non
     )  # fmt: skip
 
 
+TOP_FLEXURE = "Flexure (top bars)"
+TOP_SPACING = "Bar spacing (top bars)"
+
+
+def _top_checks(f: Footing, out: FootingResult, act: BaseActions, held: float, label: str) -> None:
+    """The column pulls up and 0.9 × the weight holds the footing down: top bars.
+
+    The soil carries the pull's balance, ``0.9 W - T`` (with the moment), while
+    0.9 × the weight of the slab and the fill presses down on the slab, so the
+    slab hangs from the column: the moment at the column face is hogging,
+    taken by the top bars (ACI 318-19 13.2.7.1, 22.3).
+    """
+    total = replace(act, n=act.n + held)
+    pressure = soil_pressure(f.length_x, f.width_y, total.n, total.ex, total.ey)
+    if pressure is None:
+        out._keep(
+            FootingCheck(
+                TOP_FLEXURE, math.inf, "Equilibrium", "resultant outside the footing", label
+            )
+        )
+        return
+    pedestal = f.cx * f.cy * f.pedestal_height * f.concrete_weight
+    deduct = DEAD_FACTOR_MIN * (f.weight() - pedestal) / f.area
+    hx, hy = f.length_x / 2.0, f.width_y / 2.0
+    for direction in ("x", "y"):
+        if direction == "x":
+            width, flex, o, half = f.width_y, f.flex_cx or f.cx, f.offset_x, hx
+        else:
+            width, flex, o, half = f.length_x, f.flex_cy or f.cy, f.offset_y, hy
+        worst = 0.0
+        for sign in (1.0, -1.0):
+            section = o + sign * flex / 2.0
+            lo, hi = (section, half) if sign > 0 else (-half, section)
+            if hi <= lo:
+                continue
+            _force, moment = pressure.strip(direction, lo, hi, section)
+            worst = max(worst, deduct * width * (hi - lo) ** 2 / 2.0 - moment)
+        if worst <= 0.0:
+            continue
+        steel = f.top_steel_area(direction)
+        if steel <= 0.0:
+            out._keep(
+                FootingCheck(
+                    TOP_FLEXURE, math.inf, "ACI 318-19 13.2.7.1",
+                    f"Mu = {format_number(worst / 1e6)} kN·m hogging, no top bars", label,
+                )
+            )  # fmt: skip
+            continue
+        phi_mn, phi = flexural_strength(steel, width, f.d_top, f.fc, f.fy)
+        out._keep(
+            FootingCheck(
+                TOP_FLEXURE, worst / phi_mn if phi_mn > 0 else math.inf, "ACI 318-19 13.2.7.1",
+                f"Mu = {format_number(worst / 1e6)} kN·m, φMn = {format_number(phi_mn / 1e6)} "
+                f"kN·m (φ = {phi:.2f}, {direction.upper()} bars)", label,
+            )
+        )  # fmt: skip
+    if f.top_bar_diameter > 0.0:
+        s_max = min(3.0 * f.thickness, 450.0)
+        out._keep(
+            FootingCheck(
+                TOP_SPACING, f.top_bar_spacing / s_max, "ACI 318-19 7.7.2.3",
+                f"s = {f.top_bar_spacing:.0f} mm, s,max = {s_max:.0f} mm",
+            )
+        )  # fmt: skip
+
+
 def _strength_checks(f: Footing, out: FootingResult, load: FootingLoad) -> None:
     act = base_actions(f, load, with_weight=False)
     if act.n <= 0.0:
@@ -717,8 +803,8 @@ def _strength_checks(f: Footing, out: FootingResult, load: FootingLoad) -> None:
                 f"{format_number(held / 1e3)} kN", load.label,
             )
         )  # fmt: skip
-        out.requires_verification = UPLIFT_NOTE
-        out._note(out.requires_verification)
+        if held > -act.n:
+            _top_checks(f, out, act, held, load.label)
         return
     pressure = soil_pressure(f.length_x, f.width_y, act.n, act.ex, act.ey)
     weight, deduct = 0.0, 0.0
@@ -875,12 +961,27 @@ def _ok(result: FootingResult, names: Sequence[str], limit: float) -> bool:
     return all(result.ratio(name) <= limit for name in names)
 
 
-def _steel_ok(result: FootingResult, limit: float) -> bool:
+def _steel_ok(result: FootingResult, limit: float, *, top: bool = False) -> bool:
+    """The bottom bars' checks (or, with ``top``, the top bars') within ``limit``."""
     return all(
         c.ratio <= limit
         for c in result.checks
         if c.name.startswith(("Flexure", "Minimum steel", "Short-direction", "Bar spacing"))
+        and ("(top bars)" in c.name) == top
     )
+
+
+def _top_bars(trial: Footing, strength: Sequence[FootingLoad], limit: float) -> Footing | None:
+    """``trial`` with the lightest top bars that pass, itself when none are needed."""
+    if _steel_ok(check_footing(trial, [], strength), limit, top=True):
+        return trial
+    for db in BAR_DIAMETERS:
+        top = int(min(3.0 * trial.thickness, 450.0) // 25) * 25
+        for spacing in range(top, 74, -25):
+            found = replace(trial, top_bar_diameter=db, top_bar_spacing=float(spacing))
+            if _steel_ok(check_footing(found, [], strength), limit, top=True):
+                return found
+    return None
 
 
 def size_footing(
@@ -915,7 +1016,7 @@ def size_footing(
                     bar_y_diameter=db, bar_y_spacing=float(spacing),
                 )  # fmt: skip
                 if _steel_ok(check_footing(trial, [], strength), limit):
-                    return trial
+                    return _top_bars(trial, strength, limit)
         return None
 
     length = max(round(min_side / step) * step, step)
@@ -990,8 +1091,17 @@ class FootingDesign(BaseModel):
     tied: bool = False
     """Joined to the other tied footings by tie beams: sliding is checked on all
     of them together (μ Σ N / |Σ H|), not on this footing alone."""
+    top_bar_diameter: float = Field(default=0.0, ge=0.0)
+    """Top bars, the same both ways (0 = none): where a column pulls up."""
+    top_bar_spacing: PositiveFloat = 0.2
+    support_at_base: bool = False
+    """The support node is the underside of the footing: the model has the
+    pedestal (a member from the column base down to it), so its reaction is
+    already there. ``depth`` stays the column base to the underside."""
 
-    serialize_without_defaults = omit_when_default("depth", "tied")
+    serialize_without_defaults = omit_when_default(
+        "depth", "tied", "top_bar_diameter", "top_bar_spacing", "support_at_base"
+    )
 
     def plate_support_area(self) -> float:
         """A2 this footing gives a base plate on it: the pedestal top, else the footing plan.
