@@ -659,7 +659,9 @@ script or Jupyter notebook — the GUI is one frontend, not the only one.
   beams acting with a concrete slab
   (AISC 360-22 Chapter I: effective width, headed studs, plastic or elastic
   positive moment, construction stage, shear, live load deflection with ILB or
-  Iequiv, camber), the slab coming from the Steel Deck Slab Wizard. The report and the
+  Iequiv, camber), the slab coming from the Steel Deck Slab Wizard; Design →
+  Floor Vibration checks floor bays for walking (AISC Design Guide 11 Chapter
+  4, beams or open-web joists and girders). The report and the
   calculation memory print the member, joint, connection, gusset, splice,
   composite beam and Chapter J checks. The settings are saved with the project.
 - **Export** — the model, with or without one analysis case, as a plain

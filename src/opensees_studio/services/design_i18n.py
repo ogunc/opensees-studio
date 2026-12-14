@@ -76,6 +76,27 @@ SPANISH_DESIGN: dict[str, str] = {
         "mayor de 30 ft, menos de 50 % de acción compuesta y menos de 16 kip/ft de resistencia "
         "de conectores. Evalúe el deslizamiento o agregue conectores."
     ),
+    # floor walking vibration (AISC DG11 Chapter 4)
+    "S (live + slab + superimposed) + self weight": (
+        "S (viva + losa + sobreimpuesta) + peso propio"
+    ),
+    "centroid above the steel's": "centroide sobre el del acero",
+    "transformed, 1.35 Ec (3.2)": "transformada, 1.35 Ec (3.2)",
+    "Lj wj/S + self weight": "Lj wj/S + peso propio",
+    "Cj (Ds/Dj)^¼ Lj ≤ ⅔ floor width (4-3)": "Cj (Ds/Dj)^¼ Lj ≤ ⅔ ancho del piso (4-3)",
+    "Cg (Dj/Dg)^¼ Lg ≤ ⅔ floor length (4-4)": "Cg (Dj/Dg)^¼ Lg ≤ ⅔ largo del piso (4-4)",
+    "⅔ Lj (edge girder)": "⅔ Lj (viga principal de borde)",
+    "Table 4-1": "Tabla 4-1",
+    "The beams span less than half the girder: check the beam panel mode and the combined "
+    "mode separately (DG11 4.1.2).": (
+        "Las vigas salvan menos de la mitad de la viga principal: verifique por separado el "
+        "modo del paño de vigas y el modo combinado (DG11 4.1.2)."
+    ),
+    "A joist needs its chord area, Ichords and depth.": (
+        "Una vigueta necesita el área de sus cuerdas, Ichords y su peralte."
+    ),
+    "A girder needs its span.": "Una viga principal necesita su luz.",
+    "No floor bay was checked.": "No se verificó ningún paño de piso.",
     # calculation steps
     "Available strength": "Resistencia disponible",
     "Axial ratio": "Relación axial",
@@ -255,6 +276,22 @@ _PATTERNS: list[tuple[re.Pattern[str], str | Callable[[re.Match[str]], str]]] = 
             r"^Composite action (.+) is below 25 %: the Commentary's Iequiv does not apply\.$"
         ),
         r"La acción compuesta \1 es menor que 25 %: no se aplica la Iequiv del Comentario.",
+    ),
+    (
+        re.compile(
+            r"^fn = (.+) Hz is below 3 Hz: avoid it, or check rhythmic excitation \(DG11 Chapter 5\)\.$"
+        ),
+        r"fn = \1 Hz es menor que 3 Hz: evítelo, o verifique la excitación rítmica (DG11 Capítulo 5).",
+    ),
+    (
+        re.compile(r"^fn = (.+) Hz is above 9 Hz: a high-frequency floor \(DG11 Chapter 6\)\.$"),
+        r"fn = \1 Hz es mayor que 9 Hz: un piso de alta frecuencia (DG11 Capítulo 6).",
+    ),
+    (
+        re.compile(
+            r"^(\d+) floor bay\(s\) checked, (\d+) not satisfied; largest ap/ao (.+) \((.+)\)\.$"
+        ),
+        r"\1 paño(s) de piso verificado(s), \2 no cumplen; mayor ap/ao \3 (\4).",
     ),
     (re.compile(r"^Combination (.+)$"), r"Combinación \1"),
     (re.compile(r"^Case (.+)$"), r"Caso \1"),
