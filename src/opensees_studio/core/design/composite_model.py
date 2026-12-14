@@ -18,6 +18,7 @@ from pydantic import BaseModel, ConfigDict, Field, PositiveFloat, PositiveInt
 
 from opensees_studio.core._base import omit_when_default
 from opensees_studio.core.design.settings_base import DesignLoadSet
+from opensees_studio.core.design.vibration_model import FloorBay
 
 DeckOrientation = Literal["perpendicular", "parallel", "solid"]
 
@@ -104,6 +105,7 @@ class CompositeSettings(BaseModel):
         "live_cases",
         "live_limit",
         "deflection_method",
+        "floor_bays",
     )
 
     decks: list[CompositeDeck] = Field(default_factory=list)
@@ -125,6 +127,9 @@ class CompositeSettings(BaseModel):
     )
     live_limit: PositiveFloat = Field(default=360.0, description="Live load deflection span / n.")
     deflection_method: Literal["lower_bound", "equivalent"] = "lower_bound"
+    floor_bays: list[FloorBay] = Field(
+        default_factory=list, description="Bays checked for walking (AISC DG11 Chapter 4)."
+    )
 
     def deck(self, name: str) -> CompositeDeck | None:
         wanted = name.strip().upper()

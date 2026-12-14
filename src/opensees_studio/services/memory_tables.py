@@ -487,6 +487,67 @@ def _composite_beams(report: Any, ids: Ids) -> list[Table]:
     return [_section("composite_beams", "CompositeBeams", columns, rows), *details]
 
 
+def _floor_vibration(report: Any, ids: Ids) -> list[Table]:
+    """Design → Floor Vibration (AISC DG11 Chapter 4): a summary and each bay's steps."""
+    project = ids.project
+    composite = getattr(getattr(project, "design", None), "composite", None)
+    if project is None or composite is None or not composite.floor_bays:
+        return []
+    from opensees_studio.services.floor_vibration import floor_vibration_check
+
+    rows: list[list[str]] = []
+    details: list[Table] = []
+    for row in floor_vibration_check(project).rows:
+        bay, result = row.bay, row.result
+        beam = bay.beam_shape if bay.beam_kind == "rolled" else "joist"
+        if result is None:
+            rows.append([bay.name, beam, bay.girder_shape or "-", *["-"] * 7, "not checked"])
+            continue
+        girder = result.girder
+        rows.append(
+            [
+                bay.name,
+                beam,
+                bay.girder_shape or "-",
+                fmt(result.beam.frequency),
+                fmt(girder.frequency) if girder is not None else "-",
+                fmt(result.fn),
+                fmt(result.weight),
+                fmt(bay.damping),
+                fmt(100.0 * result.acceleration),
+                fmt(100.0 * result.limit),
+                row.status,
+            ]
+        )
+        heading: tuple[tuple[PartKind, str], ...] = (
+            ("label", "floor_bay"),
+            ("plain", " "),
+            ("text", bay.name),
+        )
+        steps = [*result.beam.steps, *(girder.steps if girder is not None else []), *result.steps]
+        lines = [
+            [s.label, s.formula, s.substitution, "" if s.value is None else fmt(s.value)]
+            for s in steps
+        ]
+        lines += [[note, "", "", ""] for note in [*row.notes, *result.notes]]
+        step_columns = ("label", "formula", "substitution", "value")
+        details.append(Table(heading, step_columns, lines, "FloorBay", level=3))
+    columns = (
+        "bay",
+        "beam",
+        "girder",
+        "fj",
+        "fg",
+        "fn",
+        "panel_weight",
+        "damping",
+        "ap_g",
+        "ao_g",
+        "status",
+    )
+    return [_section("floor_vibration", "FloorVibration", columns, rows), *details]
+
+
 #: Every design check's tables, in the order the memory prints them.
 def _quantities(report: Any, ids: Ids) -> list[Table]:
     """The steel, concrete and reinforcement of the model, by material and section (SI)."""
@@ -523,6 +584,7 @@ MEMORY_SECTIONS: list[tuple[str, Callable[[Any, Ids], list[Table]]]] = [
     ("aisc360_chapter_j", _chapter_j),
     ("scbf_capacity_design", _capacity_design),
     ("aisc360_composite_beams", _composite_beams),
+    ("dg11_floor_vibration", _floor_vibration),
     ("material_quantities", _quantities),
 ]
 
