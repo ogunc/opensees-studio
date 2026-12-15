@@ -8,6 +8,7 @@ of opening an OpenGL context, which is what lets the budget test run in CI.
 
     python tools/render_bench.py            # table
     python tools/render_bench.py --json     # machine-readable, for the budget test
+    python tools/render_bench.py --gl       # also draw each model and time a frame
 
 `tests/tools/test_render_budget.py` reads `tools/render-budget.txt` and fails
 when a model needs more actors or more time than recorded there. The budget is a
@@ -199,6 +200,8 @@ MODELS: tuple[tuple[str, int, int, int, bool, bool], ...] = (
     # Near the roadmap target and big enough to show per-member work: this is the
     # case where a regression in the per-element paths is visible.
     ("grid-14x14x8-supported", 14, 14, 8, True, False),
+    # The roadmap target: 10 164 joints and 29 084 frames.
+    ("grid-22x22x21-supported", 22, 22, 21, True, False),
 )
 
 
@@ -211,9 +214,36 @@ def run() -> list[BenchResult]:
     return results
 
 
+def frame_ms(project: Project, frames: int = 20) -> float:
+    """Mean time to draw one frame while the camera turns, in a real OpenGL window.
+
+    Needs a display (``xvfb-run`` on a server, where Mesa's software rasterizer
+    gives an upper bound: a GPU is several times faster). Not part of the budget
+    test, which must run without OpenGL.
+    """
+    import pyvista as pv
+
+    plotter = pv.Plotter(off_screen=True, window_size=(1280, 800))
+    try:
+        ModelRenderer(plotter).render(project)
+        plotter.show(auto_close=False)
+        camera = plotter.camera
+        plotter.render()
+        started = time.perf_counter()
+        for _ in range(frames):
+            camera.Azimuth(2.0)
+            plotter.render()
+        return (time.perf_counter() - started) * 1000.0 / frames
+    finally:
+        plotter.close()
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--json", action="store_true", help="print the results as JSON")
+    parser.add_argument(
+        "--gl", action="store_true", help="also time a drawn frame (needs a display)"
+    )
     args = parser.parse_args(argv)
 
     results = run()
@@ -227,6 +257,11 @@ def main(argv: list[str] | None = None) -> int:
             f"{result.name:26} {result.nodes:6d} {result.frames:7d} "
             f"{result.build_ms:9.1f} {result.actors:7d} {result.labels:7d}"
         )
+    if args.gl:
+        print(f"\n{'model':26} {'frame ms':>9} {'fps':>6}")
+        for label, nx, ny, nz, restrained, loads in MODELS:
+            ms = frame_ms(build_model(nx, ny, nz, restrained=restrained, loads=loads))
+            print(f"{label:26} {ms:9.1f} {1000.0 / ms:6.1f}")
     return 0
 
 

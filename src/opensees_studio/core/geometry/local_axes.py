@@ -22,13 +22,26 @@ import numpy as np
 Vector3 = tuple[float, float, float]
 
 
+def cross3(a: Sequence[float] | np.ndarray, b: Sequence[float] | np.ndarray) -> np.ndarray:
+    """``a × b`` of two 3-vectors: ``np.cross``'s result, without its overhead.
+
+    The same products and differences in the same order as ``np.cross``, so the
+    result is equal to the last bit; ``np.cross`` costs some 30 µs a call on two
+    small vectors, which made it the slowest step of preparing a large model.
+    """
+    a0, a1, a2 = float(a[0]), float(a[1]), float(a[2])
+    b0, b1, b2 = float(b[0]), float(b[1]), float(b[2])
+    return np.array([a1 * b2 - a2 * b1, a2 * b0 - a0 * b2, a0 * b1 - a1 * b0])
+
+
 def rotate_about_axis(vector: np.ndarray, axis: np.ndarray, angle_deg: float) -> np.ndarray:
     """Rotate ``vector`` about the unit ``axis`` by ``angle_deg`` (right-hand rule)."""
     if angle_deg == 0.0:
         return vector
     angle = math.radians(angle_deg)
     c, s = math.cos(angle), math.sin(angle)
-    return vector * c + np.cross(axis, vector) * s + axis * float(axis @ vector) * (1.0 - c)
+    turned: np.ndarray = vector * c + cross3(axis, vector) * s
+    return turned + axis * float(axis @ vector) * (1.0 - c)
 
 
 def frame_vecxz(p_i: Sequence[float], p_j: Sequence[float], angle_deg: float = 0.0) -> Vector3:
@@ -71,9 +84,9 @@ def frame_local_axes(
         # (see core.plane), so a horizontal member's local y points up (+Z).
         y = np.array([-x[2], 0.0, x[0]])
         return x, y, np.array([0.0, -1.0, 0.0])
-    y = np.cross(np.asarray(frame_vecxz(p_i, p_j, angle_deg)), x)
+    y = cross3(frame_vecxz(p_i, p_j, angle_deg), x)
     norm = float(np.linalg.norm(y))
     if norm < 1e-12:
         return None
     y /= norm
-    return x, y, np.cross(x, y)
+    return x, y, cross3(x, y)

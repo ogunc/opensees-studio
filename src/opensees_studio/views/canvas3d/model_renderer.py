@@ -51,7 +51,7 @@ from opensees_studio.core.color_by import Categories, element_categories
 from opensees_studio.core.design.footing_solids import footing_solids
 from opensees_studio.core.diaphragms import constrained_node_ids
 from opensees_studio.core.frame_members import member_layout
-from opensees_studio.core.geometry.local_axes import frame_local_axes
+from opensees_studio.core.geometry.local_axes import cross3, frame_local_axes
 from opensees_studio.core.labels import element_label, node_label, section_label
 from opensees_studio.core.load_display import (
     KIND_COLORS,
@@ -358,6 +358,20 @@ def _dof_indices(ndm: int, ndf: int) -> tuple[int, ...]:
         return tuple(range(ndf))
 
 
+LARGE_MODEL_ELEMENTS = 5_000
+"""Above this many elements the view anti-aliases with FXAA instead of SSAA.
+
+SSAA draws every frame at several times the window's pixels, which halves the
+frame rate of a large model (tools/render_bench.py --gl: 85 ms against 41 ms a
+frame for 10k joints and 29k frames on a software rasterizer); FXAA smooths the
+edges in one screen pass."""
+
+
+def anti_aliasing_for(elements: int) -> str:
+    """The anti-aliasing a model of ``elements`` elements is drawn with."""
+    return "fxaa" if elements > LARGE_MODEL_ELEMENTS else "ssaa"
+
+
 class ModelRenderer:
     """Glyphed-PolyData renderer with mode-aware deformation support."""
 
@@ -443,8 +457,18 @@ class ModelRenderer:
         # plan view at Z=3 doesn't see the Z=0 grid cluttering the view.
         self._working_plane: tuple[str, float] | None = None
 
+        self._anti_aliasing = ""
+        self._set_anti_aliasing("ssaa")
+
+    def _set_anti_aliasing(self, mode: str) -> None:
+        """Supersampling for a small model, FXAA for a large one (see ``anti_aliasing_for``)."""
+        if mode == self._anti_aliasing:
+            return
         with contextlib.suppress(Exception):
-            self._plotter.enable_anti_aliasing("ssaa")
+            if self._anti_aliasing:
+                self._plotter.disable_anti_aliasing()
+            self._plotter.enable_anti_aliasing(mode)
+        self._anti_aliasing = mode
 
     # ── public API ───────────────────────────────────────────────────
     def render(self, project: Project | None) -> None:
@@ -476,6 +500,7 @@ class ModelRenderer:
             return
         perf.gauge("render.nodes", len(project.nodes))
         perf.gauge("render.elements", len(project.elements))
+        self._set_anti_aliasing(anti_aliasing_for(len(project.elements)))
         # Grid renders even when there are no nodes yet - so the user sees
         # the grid before they place any geometry.
         if self._settings.show_grids:
@@ -1349,11 +1374,12 @@ class ModelRenderer:
 
         templates: dict[tuple[Any, ...], Template | None] = {}
         swept = SweptMeshes.empty()
+        coords = {node.id: node.coords for node in project.nodes}
         for el in project.elements:
             if not isinstance(el, _FRAME_CLASSES) or len(el.nodes) != 2:
                 continue
             try:
-                layout = member_layout(project, el)
+                layout = member_layout(project, el, coords)
                 regions = member_regions(project, el)
             except (ValueError, KeyError):
                 continue
@@ -1640,11 +1666,12 @@ class ModelRenderer:
             3.0, self._settings.release_size_percent / 100.0 * self._viewport_height_px()
         )
         by_color: dict[str, list[np.ndarray]] = {}
+        coords = {node.id: node.coords for node in project.nodes}
         for element in project.elements:
             if not isinstance(element, FrameMember) or not element.releases.any:
                 continue
             try:
-                layout = member_layout(project, element)
+                layout = member_layout(project, element, coords)
             except (ValueError, KeyError):
                 continue
             if layout is None:
@@ -1686,6 +1713,7 @@ class ModelRenderer:
         if self._node_original_points is None:
             return
         arms: list[tuple[np.ndarray, np.ndarray]] = []
+        coords = {node.id: node.coords for node in project.nodes}
         for element in project.elements:
             if not isinstance(element, FrameMember):
                 continue
@@ -1696,7 +1724,7 @@ class ModelRenderer:
             ):
                 continue
             try:
-                layout = member_layout(project, element)
+                layout = member_layout(project, element, coords)
             except (ValueError, KeyError):
                 continue
             if layout is None:
@@ -2321,12 +2349,12 @@ class ModelRenderer:
                 if abs(float(x[2])) > abs(float(x[0]))
                 else np.array([0.0, 0.0, 1.0])
             )
-            y = np.cross(vecxz, x)
+            y = cross3(vecxz, x)
             y_norm = float(np.linalg.norm(y))
             if y_norm < 1e-12:
                 return None
             y /= y_norm
-            return pi, axis, (x, y, np.cross(x, y))
+            return pi, axis, (x, y, cross3(x, y))
         # The same axes the runner emits (including a member's local-axis rotation).
         axes3 = frame_local_axes(
             3,

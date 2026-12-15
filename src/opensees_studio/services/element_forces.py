@@ -419,6 +419,7 @@ def extract_diagram_set(
     from opensees_studio.core import CorotTrussElement, TrussElement
 
     truss_types = (TrussElement, CorotTrussElement)
+    coords = {node.id: node.coords for node in project.nodes}
 
     for el in project.elements:
         # A diagram is drawn between two ends: a quad or a shell returns a
@@ -453,7 +454,7 @@ def extract_diagram_set(
                 if not prepared:
                     prepared = True
                     try:
-                        layout = member_layout(project, el)
+                        layout = member_layout(project, el, coords)
                     except ValueError:
                         layout = None
                     loads = member_loads.get(el.id)

@@ -38,6 +38,11 @@ refused instead of silently downgraded).
   Only the frames along the earthquake yield. SEAOC Vol. 4 Example 3, line 4:
   the column forces of Table 3-10 within 0.5 kips. The capacity-design table of
   the report is now "Capacity design of braced frames".
+- **Faster large models (#446).** Above 5 000 elements the viewport uses
+  FXAA instead of SSAA anti-aliasing, which halves the time to draw a frame;
+  preparing a run of a large model and drawing its loads are about three and
+  1.6 times faster. `tools/render_bench.py` gained a model of the target size
+  (10k joints, 29k frames) and a `--gl` option that times a drawn frame.
 - **Design → Slabs (ACI 318-19, #445).** Two-way slabs modelled with shells:
   design strips (laid out from the column grid, 8.4.1.5) with the shell
   moments integrated across their width, strip reinforcement (8.5 to 8.7),

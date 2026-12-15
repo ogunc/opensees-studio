@@ -431,6 +431,7 @@ def plan_frame_members(project: Project, pattern_ids: set[int] | None = None) ->
     constrained = constrained_joints(project)
     element_release = _ELEMENT_RELEASE[ndm]
 
+    coords = {node.id: node.coords for node in project.nodes}
     for el in project.elements:
         if not isinstance(el, FrameMember):
             continue
@@ -441,7 +442,7 @@ def plan_frame_members(project: Project, pattern_ids: set[int] | None = None) ->
                 tension_only=_tension_only_bar(project, el, material_tags.take()),
             )
             continue
-        layout = member_layout(project, el)
+        layout = member_layout(project, el, coords)
         member = MemberPlan(layout=layout, nodes=(el.nodes[0], el.nodes[1]))
         plan.members[el.id] = member
         # Released ends the element itself releases: those at a constrained joint, and

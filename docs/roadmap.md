@@ -137,9 +137,14 @@ Status legend: ✅ done · 🟡 partial · ⬜ planned · ✂️ deferred / out-
     `tests/tools/test_node_selection.py`.
   - ⬜ Incremental rebuild: an edit still tears down and rebuilds every category,
     not just the one that changed.
-  - ⬜ Reaching 10k / 20k at 30 fps needs, after those, GPU-side trimming
-    (fewer/lighter primitives) and a real-frame measurement, which the CPU-side
-    benchmark cannot give.
+  - ✅ Target-size model in the benchmark (10 164 nodes / 29 084 frames):
+    geometry 120 ms in 6 actors; `--gl` times a drawn frame. FXAA instead of
+    SSAA above 5 000 elements: 85 → about 40 ms a frame on software rendering
+    (about 25 fps without a GPU). Preparing the run of a 4 000-node model went
+    from 4.4 to 1.3 s (joint coordinates read once per member layout, a
+    plain cross product instead of `np.cross`).
+  - ⬜ 30 fps on a real GPU at the target size is still to be confirmed on a
+    desktop machine.
 
 ## Phase 8 — Earthquake Engineering 🟡
 - ✅ `HystereticMaterial`, `BeamWithHinges`, `FiberSection` → all

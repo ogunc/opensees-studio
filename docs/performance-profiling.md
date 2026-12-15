@@ -77,6 +77,12 @@ busy” from “a Python loop is doing quadratic work”.
 ## Repeatable benchmark
 
 `tools/render_bench.py` measures the renderer alone and is the CI budget ratchet.
+Its largest model, `grid-22x22x21-supported` (10 164 nodes, 29 084 frames),
+is the roadmap target size. `python tools/render_bench.py --gl` also opens an
+off-screen window and times one drawn frame per model; on software rendering
+(llvmpipe, 1280 × 800) the target model draws in about 40 ms. Above 5 000
+elements the viewport switches from SSAA to FXAA anti-aliasing
+(`model_renderer.anti_aliasing_for`), which halves that frame time.
 `tools/perf_bench.py` measures the surrounding stages on a synthetic grid with
 supports and loads:
 

@@ -21,7 +21,7 @@ Pure NumPy, no OpenSees: the runner and the canvas both call it.
 from __future__ import annotations
 
 import math
-from collections.abc import Iterable, Sequence
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any
 
@@ -283,13 +283,18 @@ class MemberLayout:
         return np.asarray(self.joint_i + self.transverse + distance * self.x, dtype=float)
 
 
-def member_layout(project: Project, element: Any) -> MemberLayout | None:
+def member_layout(
+    project: Project, element: Any, coords: Mapping[int, Any] | None = None
+) -> MemberLayout | None:
     """The layout of frame member ``element``; None for a zero-length member.
 
     Raises ``ValueError`` when the rigid zones leave no flexible length, or a
-    cardinal point needs a section size that is not known.
+    cardinal point needs a section size that is not known. A loop over many
+    members passes ``coords`` (joint id → coordinates), built once: looking the
+    two joints up in the project's list costs as much as the rest.
     """
-    coords = {node.id: node.coords for node in project.nodes}
+    if coords is None:
+        coords = {node.id: node.coords for node in project.nodes}
     p_i = np.asarray(coords[element.nodes[0]], dtype=float)
     p_j = np.asarray(coords[element.nodes[1]], dtype=float)
     if project.ndm == 2:
