@@ -23,6 +23,8 @@ with f'm in psi. :mod:`.tms402_check` applies them to the walls of a project.
   axial load ``D + 0.75 L + 0.525 QE``; ``α`` is 1.5, 3 or 4
   (:func:`strain_multiple`).
 
+The clauses and equations were checked against the text of TMS 402-16.
+
 The same equations stand in the 2008 MSJC Code (3.3.3.5, 3.3.4.1), the edition
 of the worked examples the tests reproduce (Taly 2011, Klingner 2010).
 """
@@ -212,16 +214,18 @@ def shear_strength(
     return Shear(vnm, vns, vn_max, min((vnm + vns) * gamma_g, vn_max), ratio)
 
 
-def strain_multiple(wall_class: WallClass, ratio_m_vd: float) -> float | None:
-    """``α`` of 9.3.3.2 for in-plane loads; None where there is no limit.
+def strain_multiple(wall_class: WallClass, ratio_m_vd: float) -> float:
+    """``α`` of 9.3.3.2 for in-plane loads.
 
-    For ``Mu / Vu dv ≥ 1``: 1.5 ordinary, 3 intermediate, 4 special walls; for
-    a squat wall (below 1) the special and intermediate walls take 1.5 and the
-    ordinary ones have no limit.
+    For ``Mu / Vu dv ≥ 1``: 1.5 ordinary (9.3.3.2.1), 3 intermediate
+    (9.3.3.2.2), 4 special walls (9.3.3.2.3). Below 1 a wall has no limit only
+    when it is designed with ``R ≤ 1.5`` (9.3.3.2.4); every reinforced shear
+    wall of ASCE 7 Table 12.2-1 has ``R ≥ 2``, so it takes the 1.5 of
+    9.3.3.2.1, whatever its class.
     """
     if ratio_m_vd >= 1.0:
         return {"ordinary": 1.5, "intermediate": 3.0, "special": 4.0}[wall_class]
-    return None if wall_class == "ordinary" else 1.5
+    return 1.5
 
 
 def critical_axial_capacity(section: Section, alpha: float) -> float:
@@ -276,18 +280,46 @@ def interaction_points(section: Section, count: int = 40) -> list[tuple[float, f
     return points
 
 
-def spacing_limit(wall_class: WallClass, length: float, height: float, inch: float) -> float:
-    """Largest spacing of the bars (7.3.2.3 to 7.3.2.6), the same both ways."""
+def spacing_limit(
+    wall_class: WallClass, length: float, height: float, inch: float
+) -> tuple[float, float]:
+    """Largest spacing of the ``(vertical, horizontal)`` bars, running bond.
+
+    Special walls: the smallest of ``L/3``, ``h/3`` and 48 in. both ways
+    (7.3.2.6 a, b). Intermediate walls: 48 in. for the vertical bars
+    (7.3.2.5) and the 120 in. of 7.3.2.3.1 for the bond beams. Ordinary walls:
+    120 in. both ways (7.3.2.3.1).
+    """
     if wall_class == "special":
-        return min(length / 3.0, height / 3.0, 48.0 * inch)
+        limit = min(length / 3.0, height / 3.0, 48.0 * inch)
+        return limit, limit
     if wall_class == "intermediate":
-        return 48.0 * inch
-    return 120.0 * inch
+        return 48.0 * inch, 120.0 * inch
+    return 120.0 * inch, 120.0 * inch
 
 
-def special_ratios_ok(rho_v: float, rho_h: float) -> bool:
-    """7.3.2.6 (c): each direction at least 0.0007, their sum at least 0.002."""
-    return rho_v >= 0.0007 - 1e-12 and rho_h >= 0.0007 - 1e-12 and rho_v + rho_h >= 0.002 - 1e-12
+def special_ratios_ok(rho_v: float, rho_h: float, rho_h_required: float = 0.0) -> bool:
+    """7.3.2.6 (c), running bond: each direction at least 0.0007, their sum
+    at least 0.002, and the vertical at least a third of the shear
+    reinforcement required (``rho_h_required``)."""
+    tol = 1e-12
+    return (
+        rho_v >= 0.0007 - tol
+        and rho_h >= 0.0007 - tol
+        and rho_v + rho_h >= 0.002 - tol
+        and rho_v >= rho_h_required / 3.0 - tol
+    )
+
+
+def required_shear_ratio(
+    *, vu: float, phi: float, vnm: float, gamma_g: float, fy: float, dv: float, thickness: float
+) -> float:
+    """``Av / (s t)`` that Equation 9-21 needs for ``φ Vn ≥ vu`` (0 when the
+    masonry alone is enough)."""
+    vns = vu / (phi * gamma_g) - vnm
+    if vns <= 0.0:
+        return 0.0
+    return vns / (0.5 * fy * dv) / thickness
 
 
 def total_area(bars: Sequence[Bar]) -> float:
@@ -311,6 +343,7 @@ __all__ = [
     "critical_axial_capacity",
     "interaction_points",
     "nominal_moment",
+    "required_shear_ratio",
     "section_forces",
     "shear_strength",
     "spacing_limit",

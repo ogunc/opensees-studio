@@ -11,6 +11,14 @@ refused instead of silently downgraded).
 
 ### Changed
 
+- **Masonry → Reinforced Walls checked against the TMS 402-16 text.** A squat
+  wall (Mu/(Vu dv) below 1) of any class now has the maximum flexural
+  reinforcement of α = 1.5 (9.3.3.2.4: no limit only with R ≤ 1.5), where an
+  ordinary wall had none; an intermediate wall's horizontal bars may be 120 in.
+  apart (7.3.2.3.1; the 48 in. of 7.3.2.5 is for the vertical bars only); and a
+  special wall's vertical reinforcement must be at least a third of the shear
+  reinforcement required (7.3.2.6 c). The other clauses and equations (φ,
+  εmu, stress block, Equations 9-15 to 9-21, 7.3.2.6.1.1) were confirmed.
 - **Deck diaphragm collectors.** Design → Deck Diaphragms designs a collector
   for the level force of ASCE 7-16 12.10.2.1, the largest of Ω0 Fx, Ω0 Fpx and
   Fpx,min but not more than Fpx,max, instead of Ω0 times the diaphragm shear

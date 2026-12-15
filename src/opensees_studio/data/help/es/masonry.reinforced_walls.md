@@ -56,16 +56,23 @@ machones entre aberturas grandes.
   φ = 0.8, dv la longitud del muro. En un muro **especial** el cortante de
   diseño **Vu,d** es el de 1.25 Mn, a lo sumo 2.5 Vu (7.3.2.6.1.1).
 - **Refuerzo máximo a flexión** (9.3.3.2): con la mampostería en εmu y la
-  barra extrema en α εy (α = 1.5, 3 o 4 según la clase, o sin límite en un
-  muro ordinario bajo), el muro debe resistir aún D + 0.75 L.
-- **Separación**: 120 in (3048 mm) en muros ordinarios, 48 in (1219 mm) en
-  intermedios y la menor de L/3, H/3 y 48 in en especiales.
-- **Muros especiales**: ρv y ρh de al menos 0.0007 cada una y 0.002 juntas
-  (7.3.2.6).
+  barra extrema en α εy, el muro debe resistir aún D + 0.75 L. Con
+  Mu/(Vu dv) ≥ 1, α es 1.5 en muros ordinarios, 3 en intermedios y 4 en
+  especiales (9.3.3.2.1 a 9.3.3.2.3); un muro bajo toma 1.5 sea cual sea su
+  clase, porque un muro de cortante reforzado se diseña con R > 1.5
+  (9.3.3.2.4).
+- **Separación**: 120 in (3048 mm) en ambas direcciones en muros ordinarios
+  (7.3.2.3.1); 48 in (1219 mm) para las barras verticales y 120 in para las
+  horizontales en intermedios (7.3.2.5); la menor de L/3, H/3 y 48 in en
+  ambas direcciones en especiales (7.3.2.6 a, b).
+- **Muros especiales** (7.3.2.6 c): ρv y ρh de al menos 0.0007 cada una y
+  0.002 juntas, y ρv de al menos un tercio de la cuantía horizontal que pide el
+  cortante.
 
-Las fórmulas reproducen los ejemplos resueltos de Taly (2011, ejemplos 7.16 a
-7.18) y Klingner (2010, 6.4.3), escritos para el MSJC 2008, cuyas ecuaciones
-conserva la TMS 402-16.
+Las cláusulas se revisaron contra el texto de la TMS 402-16. Las fórmulas
+reproducen los ejemplos resueltos de Taly (2011, ejemplos 7.16 a 7.18) y
+Klingner (2010, 6.4.3), escritos para el MSJC 2008, cuyas ecuaciones conserva
+la TMS 402-16.
 
 **Guardar reporte…** escribe la memoria (PDF, HTML o Markdown) en el idioma de
 la interfaz: los datos, las barras de cada muro y cada revisión.

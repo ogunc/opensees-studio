@@ -15,12 +15,14 @@ import pytest
 from opensees_studio.core.masonry import MasonryWall
 from opensees_studio.core.masonry.simplified import SimplifiedCheckSettings
 from opensees_studio.core.masonry.tms402 import (
+    PHI_SHEAR,
     Bar,
     Section,
     axial_strength,
     bar_layout,
     critical_axial_capacity,
     nominal_moment,
+    required_shear_ratio,
     section_forces,
     shear_strength,
     spacing_limit,
@@ -142,17 +144,42 @@ def test_axial_strength_and_slenderness() -> None:
 
 
 def test_strain_multiples_and_spacing_and_ratios() -> None:
+    # TMS 402-16 9.3.3.2.1 to 9.3.3.2.4.
     assert strain_multiple("special", 1.2) == 4.0
     assert strain_multiple("intermediate", 1.0) == 3.0
     assert strain_multiple("ordinary", 1.0) == 1.5
-    assert strain_multiple("ordinary", 0.5) is None
-    assert strain_multiple("special", 0.5) == 1.5
-    # Taly 7.16: 8 ft x 18 ft special wall: min(32, 72, 48) = 32 in.
-    assert spacing_limit("special", 96.0, 216.0, 1.0) == pytest.approx(32.0)
-    assert spacing_limit("intermediate", 96.0, 216.0, 1.0) == 48.0
+    for wall_class in ("ordinary", "intermediate", "special"):
+        assert strain_multiple(wall_class, 0.5) == 1.5
+    # Taly 7.16: 8 ft x 18 ft special wall: min(32, 72, 48) = 32 in. both ways.
+    assert spacing_limit("special", 96.0, 216.0, 1.0) == pytest.approx((32.0, 32.0))
+    # 7.3.2.5: 48 in. vertical only; bond beams keep the 120 in. of 7.3.2.3.1.
+    assert spacing_limit("intermediate", 96.0, 216.0, 1.0) == (48.0, 120.0)
+    assert spacing_limit("ordinary", 96.0, 216.0, 1.0) == (120.0, 120.0)
     assert special_ratios_ok(0.0013, 0.0007)
     assert not special_ratios_ok(0.0010, 0.0007)
     assert not special_ratios_ok(0.0020, 0.0006)
+    # 7.3.2.6 (c): vertical at least a third of the shear reinforcement required.
+    assert special_ratios_ok(0.0013, 0.0030, 0.0039)
+    assert not special_ratios_ok(0.0012, 0.0030, 0.0039)
+
+
+def test_required_shear_ratio_meets_phi_vn() -> None:
+    an, fm, fy, dv, t = 96.0 * 7.625, 2000.0, 60_000.0, 96.0, 7.625
+    shear = shear_strength(
+        an=an, fm=fm, mu=1.0e6, vu=1.0e4, dv=dv, pu=0.0, av=0.0, s=1.0, fy=fy, psi=1.0
+    )
+    vu = 1.5 * PHI_SHEAR * shear.vnm
+    rho = required_shear_ratio(
+        vu=vu, phi=PHI_SHEAR, vnm=shear.vnm, gamma_g=1.0, fy=fy, dv=dv, thickness=t
+    )
+    vns = 0.5 * rho * t * fy * dv
+    assert PHI_SHEAR * (shear.vnm + vns) == pytest.approx(vu)
+    assert (
+        required_shear_ratio(
+            vu=0.5 * shear.vnm, phi=PHI_SHEAR, vnm=shear.vnm, gamma_g=1.0, fy=fy, dv=dv, thickness=t
+        )
+        == 0.0
+    )
 
 
 def test_bar_layout_spreads_bars_between_the_covers() -> None:

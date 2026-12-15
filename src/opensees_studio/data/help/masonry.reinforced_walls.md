@@ -54,16 +54,21 @@ openings by hand.
   design shear **Vu,d** is the shear of 1.25 Mn, at most 2.5 Vu
   (7.3.2.6.1.1).
 - **Maximum flexural reinforcement** (9.3.3.2): with the masonry at εmu and
-  the extreme bar at α εy (α = 1.5, 3 or 4 by class, or no limit for an
-  ordinary squat wall), the wall must still hold D + 0.75 L.
-- **Spacing**: 120 in. (3048 mm) for ordinary walls, 48 in. (1219 mm) for
-  intermediate walls, and the least of L/3, H/3 and 48 in. for special walls.
-- **Special walls**: ρv and ρh at least 0.0007 each and 0.002 together
-  (7.3.2.6).
+  the extreme bar at α εy, the wall must still hold D + 0.75 L. Where
+  Mu/(Vu dv) ≥ 1, α is 1.5 for ordinary, 3 for intermediate and 4 for special
+  walls (9.3.3.2.1 to 9.3.3.2.3); a squat wall takes 1.5 whatever its class,
+  because a reinforced shear wall is designed with R > 1.5 (9.3.3.2.4).
+- **Spacing**: 120 in. (3048 mm) both ways for ordinary walls (7.3.2.3.1);
+  48 in. (1219 mm) for the vertical bars and 120 in. for the horizontal ones of
+  intermediate walls (7.3.2.5); the least of L/3, H/3 and 48 in. both ways for
+  special walls (7.3.2.6 a, b).
+- **Special walls** (7.3.2.6 c): ρv and ρh at least 0.0007 each and 0.002
+  together, and ρv at least a third of the horizontal ratio the shear needs.
 
-The formulas reproduce the worked examples of Taly (2011, Examples 7.16 to
-7.18) and Klingner (2010, 6.4.3), written for the 2008 MSJC Code, whose
-equations TMS 402-16 keeps.
+The clauses were checked against the text of TMS 402-16. The formulas
+reproduce the worked examples of Taly (2011, Examples 7.16 to 7.18) and
+Klingner (2010, 6.4.3), written for the 2008 MSJC Code, whose equations
+TMS 402-16 keeps.
 
 **Save Report…** writes the memory (PDF, HTML or Markdown) in the interface
 language: the data, the bars of each wall and every check.

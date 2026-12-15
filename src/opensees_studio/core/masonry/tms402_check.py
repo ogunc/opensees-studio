@@ -84,7 +84,9 @@ class WallDesign:
     rho_v: float
     rho_h: float
     spacing_limit: float
-    """Largest spacing allowed, mm."""
+    """Largest spacing of the vertical bars, mm."""
+    spacing_limit_h: float
+    """Largest spacing of the horizontal bars, mm."""
     spacing_v: float
     spacing_h: float
     notes: tuple[str, ...] = ()
@@ -95,8 +97,9 @@ class WallDesign:
 
     @property
     def spacing_ok(self) -> bool:
-        tol = 1e-6 * self.spacing_limit
-        return max(self.spacing_v, self.spacing_h) <= self.spacing_limit + tol
+        return self.spacing_v <= self.spacing_limit * (1.0 + 1e-6) and (
+            self.spacing_h <= self.spacing_limit_h * (1.0 + 1e-6)
+        )
 
     @property
     def ratio(self) -> float:
@@ -241,10 +244,21 @@ def tms402_check(
             )
             rho_v = section.steel_area / an
             rho_h = spec.horizontal_area_mm2 / (section.thickness * step_h)
-            limit = tms402.spacing_limit(
+            limit, limit_h = tms402.spacing_limit(
                 design.wall_class, section.length, row.height * mm, INCH_MM
             )
-            if design.wall_class == "special" and not tms402.special_ratios_ok(rho_v, rho_h):
+            rho_h_required = tms402.required_shear_ratio(
+                vu=vu_design,
+                phi=tms402.PHI_SHEAR,
+                vnm=shear.vnm,
+                gamma_g=gamma_g,
+                fy=design.fy_mpa,
+                dv=section.length,
+                thickness=section.thickness,
+            )
+            if design.wall_class == "special" and not tms402.special_ratios_ok(
+                rho_v, rho_h, rho_h_required
+            ):
                 notes.append("reinforcement ratios below 7.3.2.6 (c)")
             out.append(
                 WallDesign(
@@ -277,6 +291,7 @@ def tms402_check(
                     rho_v,
                     rho_h,
                     limit,
+                    limit_h,
                     step_v,
                     step_h,
                     tuple(notes),
