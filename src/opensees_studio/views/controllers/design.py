@@ -514,6 +514,27 @@ class DesignController(QObject):
         dialog.run_check()
         dialog.exec()
 
+    def target_displacement(self) -> None:
+        """Design → Target Displacement: ASCE 41-23 7.4.3 on a pushover case of this session."""
+        from opensees_studio.views.dialogs.target_displacement import TargetDisplacementDialog
+
+        project = self._vm.project
+        if project is None:
+            return
+        dialog = TargetDisplacementDialog(project, self._results(), self._window)
+        dialog.compute()
+        if dialog.exec() != QDialog.DialogCode.Accepted:
+            return
+        settings = (project.design or DesignSettings()).model_copy(
+            update={"nsp": dialog.settings()}
+        )
+        if settings != project.design:
+            self._vm.apply_command(SetDesignSettingsCommand(self._vm, settings))
+        if dialog.outcome is not None:
+            self._shell.log(
+                f"Target displacement (ASCE 41-23 Eq. 7-29): {format_number(dialog.outcome.delta_t)}"
+            )
+
     def _apply_scales(self, factors: dict[int, float]) -> None:
         if self._vm.project is not None and factors:
             self._vm.apply_command(SetSpectrumScaleFactorsCommand(self._vm, factors))

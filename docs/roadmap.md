@@ -823,7 +823,9 @@ Status legend: ✅ done · 🟡 partial · ⬜ planned · ✂️ deferred / out-
   neither in CI nor in an installed pre-commit today
 
 ## Out-of-scope (for now)
-- ✂️ Code-checking (TBDY-2018, ASCE 41, Eurocode 8)
+- ✂️ Code-checking (TBDY-2018, Eurocode 8). ASCE 41-23 is in scope since #436: the
+  NSP target displacement (Design → Target Displacement) first, hinges and
+  IO/LS/CP acceptance next.
 - ✂️ Soil-structure interaction GUI
 - ✂️ Cloud / collaborative editing
 - ✂️ Native shell-element rendering / pre-processing (quads exist as a

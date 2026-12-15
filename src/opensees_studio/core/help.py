@@ -298,6 +298,7 @@ ACTION_TOPICS: dict[str, str] = {
     "_act_storey_checks": "design.storey_checks",
     "_act_record_suite": "design.record_suite",
     "_act_isolation_system": "design.isolation_system",
+    "_act_target_displacement": "design.target_displacement",
     "_act_damped_structure": "design.damped_structure",
     "_act_tower_check": "design.tower_check",
     "_act_tank_check": "design.tank_check",

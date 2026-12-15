@@ -38,6 +38,7 @@ from opensees_studio.core.units import UnitSystem, unit_system_label
 from opensees_studio.services.design_cache import steel_frame_report
 from opensees_studio.services.member_steel import default_fu, default_fy
 from opensees_studio.services.memory_tables import Ids
+from opensees_studio.services.nsp_check import nsp_section
 from opensees_studio.services.reaction_totals import reaction_totals
 from opensees_studio.services.report_concrete import concrete_section
 from opensees_studio.services.report_footings import footings_section
@@ -735,6 +736,7 @@ def _design_section(project: Project, results: Mapping[int, Any]) -> str:
         out.append(_table(["Load set", "Storey", "Drift ratio", "Ratio to limit"], drift_rows))
     out.append(concrete_section(project, results, settings, _table))
     out.append(footings_section(project, results, settings, _table))
+    out.append(nsp_section(project, results, _table))
     return "".join(out)
 
 
