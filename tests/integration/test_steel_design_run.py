@@ -646,14 +646,29 @@ def test_a_column_splice_reports_f2_6d() -> None:
     assert splice.status == "checked"
 
 
-def test_ocbf_brace_slenderness_uses_f1_1() -> None:
+def test_ocbf_brace_slenderness_is_for_v_braces_only() -> None:
+    """F1.5b: a single diagonal is not in a V configuration and takes no F1-1 limit."""
     project = _portal()
     project.elements.append(ElasticBeamColumn(id=5, nodes=(1, 3), section_id=2))
     report = steel_frame_check(project, _results(project), DesignSettings(seismic_system="OCBF"))
     brace = next(member for member in report.members if member.element_id == 5)
+    assert "OCBF brace slenderness (F1.5b)" not in brace.ratios
+    assert any("not this brace" in note for note in brace.notes)
+
+
+def test_ocbf_brace_slenderness_uses_f1_1() -> None:
+    """An inverted V: both braces meet the beam at mid-span, from below."""
+    project = _portal()
+    project.nodes.append(Node(id=5, coords=(120.0, 0.0, 144.0)))
+    project.elements[1] = ElasticBeamColumn(id=2, nodes=(2, 5), section_id=2)
+    project.elements.append(ElasticBeamColumn(id=6, nodes=(5, 3), section_id=2))
+    project.elements.append(ElasticBeamColumn(id=5, nodes=(1, 5), section_id=2))
+    project.elements.append(ElasticBeamColumn(id=7, nodes=(4, 5), section_id=2))
+    report = steel_frame_check(project, _results(project), DesignSettings(seismic_system="OCBF"))
+    brace = next(member for member in report.members if member.element_id == 5)
     limit = 4.0 * math.sqrt(29000.0 / 50.0)
     brace_shape = ishape_in_units("W18X50", project.meta.units)
-    brace_length = math.sqrt(240.0**2 + 144.0**2)
+    brace_length = math.sqrt(120.0**2 + 144.0**2)
     assert brace.ratios["OCBF brace slenderness (F1.5b)"] == pytest.approx(
         (brace_length / min(brace_shape.rx, brace_shape.ry)) / limit
     )

@@ -144,6 +144,7 @@ from opensees_studio.core.material_kinds import (
     steel_with_fy,
 )
 from opensees_studio.core.number_format import format_number
+from opensees_studio.core.plane import VERTICAL_AXIS
 from opensees_studio.core.project import Project
 from opensees_studio.core.sections import ElasticSection
 from opensees_studio.core.sections.cold_formed import ColdFormedShape
@@ -1026,6 +1027,36 @@ def _capacity_alternatives(
     return out, records, notes
 
 
+def _v_configuration(
+    project: Any,
+    brace: Any,
+    elements_at_node: Mapping[int, list[Any]],
+    roles: Mapping[int, str],
+) -> bool:
+    """Whether a brace is in a V or inverted-V configuration (AISC 341-22 F1.5b).
+
+    It is when one of its ends meets a beam away from any column and every brace
+    meeting there comes from the same side of the beam: an X across one storey
+    meets no beam, and a two-storey X has braces above and below the beam.
+    """
+    elevation = {n.id: float(n.coords[VERTICAL_AXIS]) for n in project.nodes}
+    for node in brace.nodes[:2]:
+        incident = elements_at_node.get(int(node), [])
+        kinds = {roles.get(other.id) for other in incident}
+        if "column" in kinds or "beam" not in kinds:
+            continue
+        sides = {
+            np.sign(elevation[other_end] - elevation[node])
+            for other in incident
+            if roles.get(other.id) == "brace"
+            for other_end in other.nodes[:2]
+            if other_end != node
+        }
+        if len(sides) == 1:
+            return True
+    return False
+
+
 def _prefix_check(check: MemberCheck, prefix: str) -> None:
     """Name every limit state of ``check`` under the capacity-design prefix."""
     check.ratios = {prefix + key: value for key, value in check.ratios.items()}
@@ -1701,12 +1732,15 @@ def steel_frame_check(
                         if note not in check.notes:
                             check.notes.append(note)
                     elif system == "OCBF" and role == "brace":
+                        v_brace = _v_configuration(
+                            project, element, elements_at_node, element_roles
+                        )
                         radius = min(
                             float(getattr(shape, "rx", math.inf)),
                             float(getattr(shape, "ry", math.inf)),
                             float(getattr(shape, "rz", math.inf)),
                         )
-                        if radius > 0.0 and math.isfinite(radius):
+                        if v_brace and radius > 0.0 and math.isfinite(radius):
                             lc = max(
                                 k_major * lx,
                                 k_minor * ly,
@@ -1740,9 +1774,11 @@ def steel_frame_check(
                                 )
                             )
                         note = (
-                            "OCBF F1.5b applies to braces in V or inverted-V "
-                            "configurations; this check applies it to every OCBF brace "
-                            "(conservative). F1.6a: brace connections shall use the "
+                            "OCBF F1.5b limits the slenderness of braces in V or inverted-V "
+                            "configurations (a brace meeting a beam away from the columns "
+                            "with no brace on the other side): "
+                            + ("checked here. " if v_brace else "not this brace. ")
+                            + "F1.6a: brace connections shall use the "
                             "overstrength seismic load; the exception caps tension at "
                             "Ry Fy Ag/alpha_s and compression at the expected "
                             "compression/alpha_s."

@@ -161,16 +161,11 @@ def test_column_compression_strength(cantilever) -> None:  # type: ignore[no-unt
     assert strong.available == pytest.approx(2530.0, rel=0.005)
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="the program applies the V / inverted-V slenderness limit of AISC 341 F1.5b, "
-    "4 sqrt(E/Fy) = 100, to every OCBF brace (its note says so, conservative); these are X "
-    "braces, which the manual checks against KL/r < 200 only (p. 198): KL/r = 101 to 105",
-)
 def test_x_braces_pass_the_ocbf_slenderness_check(frame) -> None:  # type: ignore[no-untyped-def]
     project, results = frame
     members, _report = _check(project, results, (1, 2, 3, 4))
-    assert members["BF1-BR-3a1"].ratios["OCBF brace slenderness (F1.5b)"] <= 1.0
+    # X braces: F1.5b (V and inverted V only) does not apply; KL/r < 200 (p. 198).
+    assert "OCBF brace slenderness (F1.5b)" not in members["BF1-BR-3a1"].ratios
 
 
 def test_displacements_are_pinned(frame) -> None:  # type: ignore[no-untyped-def]

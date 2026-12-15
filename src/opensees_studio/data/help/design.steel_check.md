@@ -246,10 +246,11 @@ checked with its whole unbraced length, not a quarter of it.
   is modelled at the joint its `φd Mpe` gives the ratio; otherwise the joint
   is reported as a simple connection to verify (0.025 rad rotation, B3.4a).
   The connection design of Chapter J and AISC 358 is not implied.
-  With **OCBF**, diagonal braces check `Lc/r <= 4 sqrt(E/Fy)` (F1.5b); the
-  member notes state that the limit is for V and inverted-V configurations
-  and that the check applies it to every OCBF brace (conservative for other
-  layouts). The check also reports whether the **O0 overstrength
+  With **OCBF**, braces in a V or inverted-V configuration check
+  `Lc/r <= 4 sqrt(E/Fy)` (F1.5b): a brace is one when an end meets a beam away
+  from the columns and every brace meeting there comes from the same side of
+  the beam (an X across one storey meets no beam; a two-storey X has braces
+  above and below). The member note says whether the limit applied. The check also reports whether the **O0 overstrength
   combinations** are among the selected load sets (F1.5c): when they are, the
   beam and connection ratios envelope them; when they are not, the note says
   the beam is not checked for F1.5c. Beams with a brace framing in away from

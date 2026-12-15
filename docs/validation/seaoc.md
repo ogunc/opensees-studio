@@ -299,7 +299,7 @@ program's ELF is the frame's force.
 | W30x211: φMn, H1-1b | 2820 kip-ft, 0.99 (p. 206) | 2816 kip-ft, 0.98 | ✓ | |
 | W30x211: φPn | 2530 kips (strong axis, KL = 40 ft, p. 206) | 1984 kips | ≈ | the model braces the weak axis at the panel points (20 ft), which governs; braced at 10.8 ft or less the program gives 2534 kips. The manual says the column "will be braced out of plane" without the spacing |
 | δxe at the panel points | 0.7, 1.5, 2.58 in (Table 6-3) | 0.28, 0.63, 1.06 | ≈ | see below |
-| OCBF brace slenderness | KL/r = 101 < 200 (p. 198) | 4 √(E/Fy) = 100 applied: ratio 1.01 to 1.05, NG | ✗ | AISC 341 F1.5b limits braces in V or inverted-V frames; the program applies it to every OCBF brace (its note says so, as conservative), so X braces are flagged |
+| OCBF brace slenderness | KL/r = 101 < 200 (p. 198) | F1.5b not applied (X braces) | ✓ | AISC 341 F1.5b limits braces in V or inverted-V frames only; the program finds V braces from the joints (a brace meeting a beam away from the columns, braces from one side) |
 | Multi-tiered OCBF provisions | not in AISC 341-10 | noted, not checked | — | AISC 341-16 F1.4c; the program's report says it does not check them |
 | Critical panel, column moments from brace yielding | pp. 202-206 | — | — | needs a nonlinear analysis |
 
