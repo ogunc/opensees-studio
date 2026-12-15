@@ -42,6 +42,7 @@ from opensees_studio.core.number_format import format_number
 from opensees_studio.core.units import labels_for, metres_per_unit, newtons_per_unit
 from opensees_studio.services.concrete_walls import WallReport, concrete_wall_check
 from opensees_studio.services.design_i18n import translate_design
+from opensees_studio.views.dialogs.coupling_beams_tab import CouplingBeamsTab
 from opensees_studio.views.dialogs.parametric_wizard import number_field
 from opensees_studio.views.float_field import FloatField
 from opensees_studio.views.i18n import current_language, tr
@@ -50,6 +51,17 @@ from opensees_studio.views.screen_fit import FittedDialog
 _FAIL = QColor("#f8d7da")
 
 _WALL_HEADERS = ("Wall", "Members", "hw/lw", "Ωv", "ωv", "Boundary elements", "Ratio", "Status")
+_COUPLING_HEADERS = (
+    "Coupling beam",
+    "ln/h",
+    "Vu",
+    "Diagonals required",
+    "α",
+    "φVn",
+    "Ratio",
+    "Governs",
+    "Status",
+)
 _MEMBER_HEADERS = (
     "Member",
     "Bottom",
@@ -138,11 +150,27 @@ class ConcreteWallsDialog(FittedDialog):
         self.tabs = QTabWidget()
         root.addWidget(self.tabs, 1)
         self._build_walls()
+        m = self._metre
+        self.coupling = CouplingBeamsTab(
+            project,
+            concrete.coupling_beams,
+            self._selected,
+            {
+                "height": 1.8 * m,
+                "width": 0.25 * m,
+                "fc": 28.0 * self._mpa,
+                "fy": 420.0 * self._mpa,
+                "cover": 0.04 * m,
+            },
+            self._labels.length,
+            self._labels.stress,
+        )
+        self.tabs.addTab(self.coupling, tr("Coupling Beams"))
         self._build_results()
         buttons = QDialogButtonBox(
             QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel
         )
-        self.select_failing = QPushButton(tr("Select Failing Walls"))
+        self.select_failing = QPushButton(tr("Select Failing Members"))
         self.select_failing.setEnabled(False)
         self.select_failing.clicked.connect(self._on_select_failing)
         buttons.addButton(self.select_failing, QDialogButtonBox.ButtonRole.ActionRole)
@@ -420,13 +448,19 @@ class ConcreteWallsDialog(FittedDialog):
         splitter.addWidget(self.member_table)
         self.detail = QTextBrowser()
         splitter.addWidget(self.detail)
+        self.coupling_table = QTableWidget(0, len(_COUPLING_HEADERS))
+        self.coupling_table.setHorizontalHeaderLabels([tr(h) for h in _COUPLING_HEADERS])
+        self.coupling_table.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
+        splitter.addWidget(self.coupling_table)
         layout.addWidget(splitter, 1)
         self.tabs.addTab(page, tr("Check"))
 
     def settings(self) -> DesignSettings:
         """The project's design settings with the walls of the dialog."""
         concrete = self._design.concrete or ConcreteDesign()
-        concrete = concrete.model_copy(update={"walls": self.walls()})
+        concrete = concrete.model_copy(
+            update={"walls": self.walls(), "coupling_beams": self.coupling.beams()}
+        )
         empty = concrete == ConcreteDesign()
         return self._design.model_copy(update={"concrete": None if empty else concrete})
 
@@ -437,7 +471,10 @@ class ConcreteWallsDialog(FittedDialog):
         if self._report is None:
             return set()
         failing = {w.name for w in self._report.walls if w.status == "NG"}
-        return {e for p in self._piers if p.name in failing for e in p.element_ids}
+        out = {e for p in self._piers if p.name in failing for e in p.element_ids}
+        beams = {c.name for c in self._report.coupling if c.status == "NG"}
+        out |= {e for b in self.coupling.beams() if b.name in beams for e in b.element_ids}
+        return out
 
     def _on_select_failing(self) -> None:
         self.select_failing_requested = True
@@ -447,15 +484,23 @@ class ConcreteWallsDialog(FittedDialog):
         """Run the check on the walls the dialog holds now."""
         self._report = concrete_wall_check(self._project, self._results, self.settings())
         report = self._report
-        failing = sum(1 for w in report.walls if w.status == "NG")
-        largest = max((w.ratio for w in report.walls), default=0.0)
+        items: list[tuple[str, float]] = [(w.status, w.ratio) for w in report.walls]
+        items += [(c.status, c.ratio) for c in report.coupling]
+        failing = sum(1 for status, _ratio in items if status == "NG")
+        largest = max((ratio for _status, ratio in items), default=0.0)
         self.summary.setText(
-            tr("{n} walls checked, {failing} fail, largest ratio {ratio}.").format(
-                n=len(report.walls), failing=failing, ratio=format_number(largest)
+            tr(
+                "{n} walls and {m} coupling beams checked, {failing} fail, largest ratio {ratio}."
+            ).format(
+                n=len(report.walls),
+                m=len(report.coupling),
+                failing=failing,
+                ratio=format_number(largest),
             )
-            if report.walls
+            if items
             else tr("No wall defined: add one on the Walls tab.")
         )
+        self._fill_coupling()
         self.select_failing.setEnabled(failing > 0)
         self.table.setRowCount(len(report.walls))
         for r, wall in enumerate(report.walls):
@@ -483,6 +528,31 @@ class ConcreteWallsDialog(FittedDialog):
         if report.walls:
             self.table.setCurrentCell(0, 0)
             self._show_detail(0)
+
+    def _fill_coupling(self) -> None:
+        rows = self._report.coupling if self._report is not None else []
+        language = current_language()
+        self.coupling_table.setRowCount(len(rows))
+        for r, beam in enumerate(rows):
+            values = (
+                beam.name,
+                format_number(beam.ln / beam.h) if beam.h else "",
+                format_number(beam.vu),
+                tr("Yes") if beam.diagonals_required else tr("No"),
+                format_number(beam.alpha) if beam.alpha else "",
+                format_number(beam.phi_vn),
+                format_number(beam.ratio),
+                translate_design(beam.governing, language),
+                tr(beam.status),
+            )
+            for c, text in enumerate(values):
+                item = QTableWidgetItem(text)
+                if beam.status == "NG":
+                    item.setBackground(_FAIL)
+                if beam.notes:
+                    item.setToolTip("\n".join(translate_design(n, language) for n in beam.notes))
+                self.coupling_table.setItem(r, c, item)
+        self.coupling_table.resizeColumnsToContents()
 
     def _show_detail(self, r: int) -> None:
         if self._report is None or not 0 <= r < len(self._report.walls):

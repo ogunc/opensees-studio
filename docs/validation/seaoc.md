@@ -342,6 +342,35 @@ element trigger (18.10.6.2).
 | Sliding shear | φVn = 0.75 × 6430 kips (p. 21) | 0.75 × 6430 | ✓ | 22.9 with μ = 1.0 and Nu = 0.686 PD |
 | Bar cut-offs and lap splices | Part 5 | — | — | development and splice lengths are not computed |
 
+## Vol. 3, Design Example 2: wall with coupling beams
+
+A six-storey wall of three piers on grid lines C, D and E (26 ft apart) joined
+by nine diagonally reinforced coupling beams, 72 in clear, 16 in wide, 72 in
+deep (120 in at the 2nd floor), f'c = 4 ksi, fy = 60 ksi (Figure 2-1, p. 30).
+Model `seaoc_v3_e2_coupled_wall`: a wide-column frame in 2D, the piers on their
+centroids (10 ft piers with a 24 in column on the grid line: centroid 4.13 ft
+from it, as the eccentricities of Table 2-3; the 20 ft D pier below the 4th
+floor, a 10 ft D pier above it and no E pier there), the beams on their axes
+below each floor with stiff offsets to the piers, 0.3 EI of the piers and 0.1
+of the beams (flexure and shear, p. 29), the floors tying the piers in X, the
+lateral forces of Figure 2-1 and the coupling beams saved with the diagonal
+bars of Table 2-1 and the whole-section confinement of Part 9.4. The manual's
+analysis is an ETABS model that is not published; gravity is added by hand
+there and is left out here.
+
+| Quantity | Manual | Program | Agrees | Note |
+|---|---|---|---|---|
+| Storey displacements, QE | 0.176, 0.358, 0.556, 0.912, 1.30, 1.66 in (Figure 2-2) | 0.135, 0.333, 0.550, 0.888, 1.258, 1.567 in | ✓ | within 8 % from the 3rd floor up; the 2nd floor 23 % lower |
+| Earthquake axial force of pier C, Σ Vu of the C-D beams | 1600 kips (Figure 2-2) | 1904 kips | ≈ | the wide-column model couples the piers 19 % more |
+| Vu of each coupling beam | 151 to 454 kips (Table 2-1) | 254 to 421 kips | ✗ | the distribution depends on the model (beam flexibility inside the piers, rigid offsets): within ±25 %, the roof beam 265 vs 151 kips; xfail |
+| Diagonal bars required (18.10.7.2) | 4 of 9 beams, Vu > 4√f'c Acw (Table 2-1) | the same four with the manual's Vu | ✓ | 0.33λ√f'c Acw in MPa is 4√f'c Acw in psi |
+| Vn = 2 Avd fy sin α ≤ 10√f'c Acw | φVn = 175 to 495 kips (Table 2-1) | Vn × 0.75 within 1 % | ✓ | the manual takes φ = 0.75; ACI 318-19 21.2.4.4 (and 318-11 9.3.4) take 0.85, so the program's φVn is 13 % higher |
+| φVn / Vu with the manual's Vu | 0.99 to 1.23 | 1.12 to 1.39 | ✓ | from φ; with the program's own Vu four beams exceed 1.0 (roof 1.34) |
+| Whole-section confinement Ash (Part 9.4) | 0.336 and 2.83 in² at s = 4 in (p. 67) | 0.336 and 2.83 in² | ✓ | 18.10.7.4(d); legs at 7.9 in ≤ 200 mm |
+| Confinement of each diagonal group (Part 9.3) | 0.216 and 0.348 in² (p. 64) | 0.216 and 0.348 in² | ✓ | 18.10.7.4(c), unit test |
+| Wall piers: P-M, Mpr, plastic mechanism, shear | Parts 5 to 8 | — | — | the piers are flanged sections (a column at one end); the wall check takes rectangular sections only |
+| Development of the diagonals (1.25 ld) | Part 9.1 | — | — | not computed |
+
 ## Vol. 1 in short
 
 Thirteen code-application examples of Volume 1 (ASCE 7-10 chapter 12) are rebuilt as

@@ -1,7 +1,7 @@
 ---
 title: Design → Concrete Walls (ACI 318-19 18.10)
 group: Design
-summary: Special structural walls modelled as wide columns: flexure with axial force, amplified shear, distributed steel, special boundary elements, end ties and sliding, per ACI 318-19 18.10.
+summary: Special structural walls modelled as wide columns and their coupling beams: flexure with axial force, amplified shear, distributed steel, special boundary elements, end ties, sliding and diagonal coupling beams, per ACI 318-19 18.10.
 see_also: design.concrete_check, design.concrete_design, define.load_combinations, design.storey_checks
 order: 482
 ---
@@ -51,11 +51,36 @@ the walls in the design settings (undoable).
   where the end steel ratio passes `2.8 / fy` (MPa).
 - **Sliding** at the base — shear friction of 22.9 with μ = 1.0.
 
+# Coupling beams
+On the **Coupling Beams** tab, select the frame members of one coupling beam
+(those that span the clear length between the piers; stiff offsets or links
+reach the piers' axes) and press **Add Coupling Beam From Selection**. Give its
+depth `h`, width `bw`, clear length (0: the members' length), f'c, fy, the
+diagonal bar and the bars of each group, the angle α (or the distance from the
+faces to each group's centroid at the pier, `tan α = (h − 2 offset) / ln`) and
+the ties: around the **whole section** (18.10.7.4(d): vertical legs and
+horizontal legs across the section) or around **each diagonal group**
+(18.10.7.4(c): the outside dimensions of the cage). Without a diagonal bar the
+beam is checked as a beam with its stirrups.
+
+- **Diagonal bars required** (18.10.7.2) — `ln/h < 2` and `Vu ≥ 0.33λ√f'c Acw`.
+- **Shear** — `Vn = 2 Avd fy sin α ≤ 0.83√f'c Acw` with φ = 0.85 (21.2.4.4);
+  without diagonals `Vn = Av fyt d / s` (Vc = 0) with φ = 0.75.
+- **Bars per group** (at least four), **confinement** `Ash` in both directions
+  (`0.09` and `0.3 (Ag/Ach − 1)` times `s bc f'c / fyt`), the hoop spacing and
+  the spacing of the legs (200 mm for the whole section, 350 mm for a group).
+
+The shear of a coupling beam is the largest in-plane shear of its members, not
+amplified. Where `ln/h ≥ 4` the beam is a beam of a special moment frame
+(18.6): check it with the Concrete Frame Check.
+
+# Results
 The **Check** tab lists each wall (hw/lw, Ωv, ωv, whether special boundary
 elements are required, the largest ratio), its members with the governing
-forces, and every check with its clause. **Select Failing Walls** closes the
-dialog and selects their members.
+forces, every check with its clause, and each coupling beam (ln/h, Vu, whether
+diagonals are required, α, φVn, ratio). **Select Failing Members** closes the
+dialog and selects the members of the walls and beams that fail.
 
 # Not computed
-Coupling beams, flanged (T, L) walls, development and splice lengths, bar
+Flanged (T, L) walls, development and splice lengths, bar
 cut-offs and walls modelled with shells or MVLEM elements.

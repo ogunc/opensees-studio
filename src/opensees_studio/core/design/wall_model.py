@@ -120,3 +120,78 @@ class WallPier(BaseModel):
 
     def section_of(self, element_id: int) -> WallSection:
         return self.sections.get(element_id, self.section)
+
+
+class CouplingBeam(BaseModel):
+    """A coupling beam between two wall piers (ACI 318-19 18.10.7).
+
+    Its frame members span the clear length between the piers (rigid offsets or
+    links reach the piers' axes). Reinforced with two intersecting groups of
+    diagonal bars (``diagonal_bar`` set) or as a beam of 18.6 (stirrups only).
+    """
+
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
+
+    name: str
+    element_ids: list[PositiveInt] = Field(min_length=1)
+    height: PositiveFloat
+    """``h``, the overall depth of the beam."""
+    width: PositiveFloat
+    """``bw``, the web width (the wall thickness)."""
+    clear_length: PositiveFloat | None = None
+    """``ln``; None: the length of its members."""
+    in_plane: Literal["M3", "M2"] = "M3"
+    """The members' moment in the wall's plane (shear V2 for M3, V3 for M2)."""
+    fc: PositiveFloat
+    fy: PositiveFloat
+    """``fy`` of the diagonal (or longitudinal) bars."""
+    fyt: PositiveFloat | None = None
+    """``fyt`` of the ties and stirrups; None: ``fy``."""
+    cover: PositiveFloat
+    """Clear cover to the outside of the ties."""
+    diagonal_bar: str | None = None
+    diagonal_bars: PositiveInt = 4
+    """Bars in each diagonal group (18.10.7.4(b): at least four)."""
+    alpha: PositiveFloat | None = None
+    """Angle of the diagonals with the beam's axis, degrees; None: from
+    ``diagonal_offset``."""
+    diagonal_offset: PositiveFloat | None = None
+    """From the top (and bottom) face to the centroid of a diagonal group at the
+    pier's face: ``tan α = (h - 2 offset) / ln``."""
+    confinement: Literal["section", "diagonals"] = "section"
+    """18.10.7.4(d) (the whole section) or (c) (each diagonal group)."""
+    group_width: PositiveFloat | None = None
+    """(c): outside width of a diagonal group's cage, across ``bw``."""
+    group_depth: PositiveFloat | None = None
+    """(c): outside depth of a diagonal group's cage, in the beam's plane."""
+    tie: str | None = None
+    tie_spacing: PositiveFloat | None = None
+    """Along the beam (the diagonals for (c))."""
+    tie_legs_vertical: PositiveInt = 2
+    """Legs crossing ``bw`` (vertical legs of hoops and crossties, (d)) or
+    crossing a group's width ((c))."""
+    tie_legs_horizontal: PositiveInt = 2
+    """Legs crossing ``h`` ((d)) or a group's depth ((c))."""
+    stirrup: str | None = None
+    """Without diagonals: the stirrups of 18.6.5."""
+    stirrup_spacing: PositiveFloat | None = None
+    stirrup_legs: PositiveInt = 2
+    serialize_without_defaults = omit_when_default(
+        "clear_length",
+        "in_plane",
+        "fyt",
+        "diagonal_bar",
+        "diagonal_bars",
+        "alpha",
+        "diagonal_offset",
+        "confinement",
+        "group_width",
+        "group_depth",
+        "tie",
+        "tie_spacing",
+        "tie_legs_vertical",
+        "tie_legs_horizontal",
+        "stirrup",
+        "stirrup_spacing",
+        "stirrup_legs",
+    )

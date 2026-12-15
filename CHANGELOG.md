@@ -56,6 +56,14 @@ refused instead of silently downgraded).
   earthquake cases, as in SEAOC Vol. 4 Example 3 (Tables 3-13 and 3-14). The
   Steel Frame Check leaves the braces to it and the calculation memory prints
   the table, in Spanish too.
+- **Coupling beams (ACI 318-19 18.10.7).** The coupling beams of special walls
+  (`DesignSettings.concrete.coupling_beams`, `services.coupling_beams`) are
+  checked with the wall check: when diagonal bars are required (18.10.7.2),
+  Vn = 2 Avd fy sin α ≤ 0.83√f'c Acw with φ = 0.85 (21.2.4.4), four bars per
+  group, and the confinement of each diagonal group (18.10.7.4(c)) or of the
+  whole section (18.10.7.4(d)): Ash, hoop spacing and leg spacing; without
+  diagonals, shear as a beam with Vc = 0. SEAOC Vol. 3 Design Example 2
+  (`examples/seaoc_v3_e2_coupled_wall`) is the validation case.
 
 - **SMF joints in 3D models.** The strong-column/weak-beam ratio (AISC 341-22
   E3.4a), the panel zone (E3.6e) and the continuity plates (E3.6f) now run on

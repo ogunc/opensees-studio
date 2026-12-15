@@ -40,6 +40,7 @@ from opensees_studio.core.labels import element_label
 from opensees_studio.core.sections.concrete import bar_size
 from opensees_studio.core.units import UnitSystem, length_scale, stress_scale
 from opensees_studio.services.concrete_design import load_set_demands
+from opensees_studio.services.coupling_beams import CouplingResult, coupling_beam_checks
 from opensees_studio.services.results import ResponseSpectrumResults, StaticResults
 from opensees_studio.services.steel_demands import Alternative
 
@@ -98,6 +99,7 @@ class WallResult:
 @dataclass
 class WallReport:
     walls: list[WallResult] = field(default_factory=list)
+    coupling: list[CouplingResult] = field(default_factory=list)
     load_sets: list[str] = field(default_factory=list)
     notes: list[str] = field(default_factory=list)
 
@@ -228,7 +230,7 @@ def concrete_wall_check(
     settings = settings or DesignSettings()
     concrete = settings.concrete or ConcreteDesign()
     report = WallReport()
-    if not concrete.walls:
+    if not concrete.walls and not concrete.coupling_beams:
         return report
     demands = load_set_demands(project, results, settings)
     report.notes += demands.notes
@@ -237,6 +239,7 @@ def concrete_wall_check(
     for pier in concrete.walls:
         result = _check_wall(project, results, settings, concrete, demands, pier, u)
         report.walls.append(result)
+    report.coupling = coupling_beam_checks(project, concrete, demands, settings.ratio_limit)
     return report
 
 

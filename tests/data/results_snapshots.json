@@ -5174,6 +5174,25 @@
     ]
    }
   },
+  "seaoc_v3_e2_coupled_wall": {
+   "1": {
+    "disp_max": [
+     1.566669866,
+     0.1599345528,
+     0.002139892398
+    ],
+    "disp_norm": 5.590203077,
+    "force_max": 138274.9702,
+    "force_norm": 350759.8288,
+    "kind": "StaticResults",
+    "n_steps": 1,
+    "reaction_sum": [
+     -1329.0,
+     -2.842170943e-14,
+     -207917.3753
+    ]
+   }
+  },
   "seaoc_v4_e1_smf": {
    "1": {
     "disp_max": [
