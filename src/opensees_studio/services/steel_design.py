@@ -724,6 +724,7 @@ class DesignReport:
     chapter_j: list[ChapterJResult] = field(default_factory=list)
     composite: Any = None
     """``services.composite_beams.CompositeReport`` when the project has composite beams."""
+    joists: Any = None  # services.joist_check.JoistReport when the project has SJI joists
     brbf: Any = None
     """``services.brbf_check.BrbfReport`` when the project has buckling-restrained braces."""
     ebf: Any = None
@@ -1455,9 +1456,9 @@ def steel_frame_check(
     sections = {s.id: s for s in project.sections}
     cold_formed_checked = False
     not_steel_members = 0
-    from opensees_studio.services.composite_beams import COMPOSITE_NOTE, composite_element_ids
+    from opensees_studio.services.special_members import special_member_notes as special
 
-    composite_ids = composite_element_ids(project, settings)
+    special_notes = special(project, settings)
     brb_ids = {b.element_id for b in settings.brbf.braces} if settings.brbf else set()
     checked = [
         e
@@ -1477,8 +1478,8 @@ def steel_frame_check(
             result.notes.append(NOT_STEEL_NOTE.format(material=material_label(other)))
             not_steel_members += 1
             continue
-        if element.id in composite_ids:
-            result.notes.append(COMPOSITE_NOTE)
+        if (special_note := special_notes.get(element.id)) is not None:
+            result.notes.append(special_note)
             continue
         if element.id in brb_ids:
             result.notes.append(BRB_NOTE)
@@ -1913,10 +1914,9 @@ def steel_frame_check(
         report.column_splices = _column_splice_results(project, settings, units, fy=fy)
     if project.chapter_j_checks:
         report.chapter_j = _chapter_j_results(project, settings)
-    if composite_ids:
-        from opensees_studio.services.composite_beams import composite_beam_check
+    from opensees_studio.services.special_members import attach_special_reports
 
-        report.composite = composite_beam_check(project, results, settings)
+    attach_special_reports(report, project, results, settings)
     if brb_ids:
         from opensees_studio.services.brbf_check import brbf_check
 

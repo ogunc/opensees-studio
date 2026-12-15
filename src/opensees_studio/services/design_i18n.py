@@ -129,6 +129,20 @@ SPANISH_DESIGN: dict[str, str] = {
         "mayor de 30 ft, menos de 50 % de acción compuesta y menos de 16 kip/ft de resistencia "
         "de conectores. Evalúe el deslizamiento o agregue conectores."
     ),
+    # SJI joists and joist girders
+    "Total load (load table)": "Carga total (tabla de cargas)",
+    "Panel point load": "Carga en los nudos del panel",
+    "SJI 100-2020 LRFD table, factored": "Tabla LRFD SJI 100-2020, factorada",
+    "SJI 100-2020 ASD table, service": "Tabla ASD SJI 100-2020, de servicio",
+    "designation P (factored)": "P de la designación (factorada)",
+    "designation P (service)": "P de la designación (de servicio)",
+    "SJI joist: checked by Design → Steel Joists (SJI 100-2020 load tables).": (
+        "Vigueta SJI: verificada en Diseño → Viguetas de acero (tablas de carga SJI 100-2020)."
+    ),
+    "No joist was checked.": "No se verificó ninguna vigueta.",
+    "No joist: assign members in Design → Steel Joists.": (
+        "Sin viguetas: asigne barras en Diseño → Viguetas de acero."
+    ),
     # floor walking vibration (AISC DG11 Chapter 4)
     "S (live + slab + superimposed) + self weight": (
         "S (viva + losa + sobreimpuesta) + peso propio"
@@ -397,6 +411,30 @@ _PATTERNS: list[tuple[re.Pattern[str], str | Callable[[re.Match[str]], str]]] = 
             f"{m[1]} vínculo(s) verificado(s), {m[2]} no cumplen; mayor relación de corte "
             f"{m[3]} ({m[4]})" + (f", mayor rotación del vínculo {m[5]} rad" if m[5] else "") + "."
         ),
+    ),
+    (
+        re.compile(
+            r"^(\d+) joist\(s\) checked, (\d+) not satisfied; largest ratio (.+) \((.+)\)\.$"
+        ),
+        r"\1 vigueta(s) verificada(s), \2 no cumplen; mayor relación \3 (\4).",
+    ),
+    (
+        re.compile(r"^5\.10, L/(.+): red load × 360/(.+)$"),
+        r"5.10, L/\1: carga roja × 360/\2",
+    ),
+    (
+        re.compile(
+            r"^(.+) \((LRFD|ASD)\) is not in the catalog: import the load tables in Design → Steel Joists\.$"
+        ),
+        r"\1 (\2) no está en el catálogo: importe las tablas de carga en Diseño → Viguetas de acero.",
+    ),
+    (
+        re.compile(r"^(.+): a span of (.+) ft is past the table \((.+) ft\)\.$"),
+        r"\1: una luz de \2 ft supera la tabla (\3 ft).",
+    ),
+    (
+        re.compile(r"^(.+): its P is (factored|service) but the design method is (LRFD|ASD)\.$"),
+        r"\1: su P es \2 pero el método de diseño es \3.",
     ),
     (re.compile(r"^Combination (.+)$"), r"Combinación \1"),
     (re.compile(r"^Case (.+)$"), r"Caso \1"),

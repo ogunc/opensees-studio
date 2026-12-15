@@ -11,6 +11,16 @@ refused instead of silently downgraded).
 
 ### Added
 
+- **SJI steel joists.** Design → Steel Joists (SJI) checks K and LH joists
+  against the SJI 100-2020 load tables (total load interpolated between spans,
+  short spans capped, live load deflection L/360 or L/n with the red load
+  prorated) and joist girders against their designation's panel point load and
+  I = 0.027 N P L d. The program ships no SJI tables: the dialog imports them
+  from the user's own copy of the load tables PDF (or a CSV,
+  `python -m opensees_studio.services.joist_catalog`) into a catalog saved
+  with the project. The Steel Frame Check leaves those members to this check,
+  and the report and calculation memory print it in English and Spanish.
+
 - **EBF capacity design.** The Steel Frame Check designs the braces, the
   beams outside the links and the columns of eccentrically braced frames for
   the adjusted link shear 1.25 Ry Vn (AISC 341-22 F3.3): each link's

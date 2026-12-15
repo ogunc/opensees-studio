@@ -21,13 +21,13 @@ from opensees_studio.core.design.brbf_model import BrbfSettings
 from opensees_studio.core.design.built_up_model import BuiltUpShape
 from opensees_studio.core.design.combined_footing import CombinedFootingDesign
 from opensees_studio.core.design.composite_model import CompositeSettings
-from opensees_studio.core.design.joist_model import JoistSettings
 from opensees_studio.core.design.damper_model import DampedStructure
 from opensees_studio.core.design.double_angle_model import DoubleAngle
 from opensees_studio.core.design.ebf_model import EbfSettings
 from opensees_studio.core.design.footing import FootingDesign
 from opensees_studio.core.design.girder_bridge_model import GirderBridgeDesign
 from opensees_studio.core.design.isolation_model import IsolationDesign
+from opensees_studio.core.design.joist_model import JoistSettings
 from opensees_studio.core.design.nsp_model import NspSettings
 from opensees_studio.core.design.rc_detail_model import (
     RcBeamDetail,

@@ -592,6 +592,44 @@ def _ebf_links(report: Any, ids: Ids) -> list[Table]:
     return [_section("ebf_links", "EbfLinks", columns, rows)]
 
 
+def _joists(report: Any, ids: Ids) -> list[Table]:
+    """Design → Steel Joists (SJI 100-2020): a summary and each member's checks."""
+    joists = getattr(report, "joists", None)
+    if joists is None or not joists.rows:
+        return []
+    rows: list[list[str]] = []
+    details: list[Table] = []
+    for row in joists.rows:
+        result = row.result
+        if result is None or not result.checks:
+            rows.append([row.label, row.designation, fmt(row.span), "-", "-", "not checked"])
+            continue
+        rows.append(
+            [
+                row.label,
+                row.designation,
+                fmt(row.span),
+                fmt(result.inertia) if result.inertia > 0.0 else "-",
+                fmt(result.ratio),
+                row.status,
+            ]
+        )
+        heading: tuple[tuple[PartKind, str], ...] = (
+            ("label", "joist"),
+            ("plain", " "),
+            ("text", f"{row.label} - {row.designation}"),
+        )
+        lines = [
+            [check.name, check.equation, fmt(check.demand), fmt(check.capacity), fmt(check.ratio)]
+            for check in result.checks
+        ]
+        lines += [[note, "", "", "", ""] for note in row.notes]
+        check_columns = ("check", "equation", "demand", "capacity", "ratio")
+        details.append(Table(heading, check_columns, lines, "Joist", level=3))
+    columns = ("member", "designation", "span_ft", "joist_inertia", "ratio", "status")
+    return [_section("sji_joists", "SjiJoists", columns, rows), *details]
+
+
 def _floor_vibration(report: Any, ids: Ids) -> list[Table]:
     """Design → Floor Vibration (AISC DG11 Chapter 4): a summary and each bay's steps."""
     project = ids.project
@@ -692,6 +730,7 @@ MEMORY_SECTIONS: list[tuple[str, Callable[[Any, Ids], list[Table]]]] = [
     ("aisc341_brbf_braces", _brbf_braces),
     ("aisc341_ebf_links", _ebf_links),
     ("dg11_floor_vibration", _floor_vibration),
+    ("sji_joists", _joists),
     ("material_quantities", _quantities),
 ]
 

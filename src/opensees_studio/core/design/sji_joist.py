@@ -27,6 +27,7 @@ ft, in., kips); callers convert.
 
 from __future__ import annotations
 
+import itertools
 import math
 import re
 from dataclasses import dataclass, field
@@ -76,7 +77,7 @@ def _interpolate(
         return None
     if span <= pairs[0][0]:
         return pairs[0][1]
-    for (s0, v0), (s1, v1) in zip(pairs, pairs[1:], strict=False):
+    for (s0, v0), (s1, v1) in itertools.pairwise(pairs):
         if s0 <= span <= s1:
             return v0 + (v1 - v0) * (span - s0) / (s1 - s0) if s1 > s0 else v0
     return None

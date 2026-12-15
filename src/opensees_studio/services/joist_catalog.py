@@ -24,6 +24,7 @@ from __future__ import annotations
 
 import csv
 import io
+import itertools
 import re
 import sys
 from collections.abc import Iterable, Sequence
@@ -84,7 +85,7 @@ def parse_page(words: Sequence[Word]) -> list[JoistCatalogEntry]:
     if method is None or len(columns) < 2:
         return []
     centres = [_centre(c) for c in columns]
-    gap = min(b - a for a, b in zip(centres, centres[1:], strict=False))
+    gap = min(b - a for a, b in itertools.pairwise(centres))
     reach = 0.45 * gap
     designation_y = max(c[3] for c in columns)
     span_label = next((w for w in words if w[4].lower().startswith("span")), None)
@@ -114,7 +115,7 @@ def parse_page(words: Sequence[Word]) -> list[JoistCatalogEntry]:
 
     data = _lines(w for w in numeric if w[1] > span_label[3] - 1.0)
     if len(data) >= 3:
-        steps = [b[0][1] - a[0][1] for a, b in zip(data, data[1:], strict=False)]
+        steps = [b[0][1] - a[0][1] for a, b in itertools.pairwise(data)]
         usual = sorted(steps)[len(steps) // 2]
         if steps[-1] > 2.5 * usual and len(data[-1]) == 1:
             data = data[:-1]  # the printed page number
@@ -163,7 +164,7 @@ def read_pdf(path: str | Path, pages: Iterable[int] | None = None) -> CatalogImp
     import pymupdf
 
     out = CatalogImport()
-    with pymupdf.open(str(path)) as doc:
+    with pymupdf.open(str(path)) as doc:  # type: ignore[no-untyped-call]
         wanted = list(pages) if pages is not None else list(range(1, doc.page_count + 1))
         for number in wanted:
             if not 1 <= number <= doc.page_count:
@@ -263,7 +264,7 @@ def from_csv(text: str) -> list[JoistCatalogEntry]:
             {"depth": float(line["depth"] or 0), "weight": float(line["weight"] or 0), "rows": []},
         )
         red = line["red"].strip()
-        entry["rows"].append(  # type: ignore[union-attr]
+        entry["rows"].append(  # type: ignore[attr-defined]
             (float(line["span"]), float(line["total"]), float(red) if red else None)
         )
     out = []

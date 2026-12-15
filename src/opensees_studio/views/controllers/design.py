@@ -231,6 +231,27 @@ class DesignController(QObject):
         if dialog.select_failing_requested:
             self._shell.canvas().selection.set_selection(set(), dialog.failing_elements())
 
+    def steel_joists(self) -> None:
+        """Design → Steel Joists: SJI catalog, joists and joist girders, and their check."""
+        from opensees_studio.views.dialogs.steel_joists import SteelJoistsDialog
+
+        project = self._vm.project
+        if project is None:
+            return
+        dialog = SteelJoistsDialog(
+            project,
+            self._results(),
+            frozenset(self._shell.canvas().selection.elements),
+            self._window,
+        )
+        if dialog.exec() == QDialog.DialogCode.Accepted:
+            settings = dialog.settings()
+            if settings != (project.design or DesignSettings()):
+                self._vm.apply_command(SetDesignSettingsCommand(self._vm, settings))
+        report = dialog.report()
+        if report is not None and report.rows:
+            self._shell.log(f"Steel joists (SJI 100-2020): {report.summary()}")
+
     def floor_vibration(self) -> None:
         """Design → Floor Vibration: floor bays and the AISC DG11 Chapter 4 walking check."""
         from opensees_studio.views.dialogs.floor_vibration import FloorVibrationDialog
