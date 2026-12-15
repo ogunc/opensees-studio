@@ -5624,6 +5624,216 @@
     "solver": "fullGenLapack"
    }
   },
+  "seaoc_v4_e5_ebf": {
+   "1": {
+    "disp_max": [
+     2.016469653,
+     0.2192107903,
+     0.004329840547
+    ],
+    "disp_norm": 6.547652547,
+    "force_max": 2572.68467,
+    "force_norm": 9064.799567,
+    "kind": "StaticResults",
+    "n_steps": 1,
+    "reaction_sum": [
+     -271.1622069,
+     1.687538997e-14,
+     -4.767741757e-12
+    ]
+   },
+   "2": {
+    "kind": "ModalResults",
+    "periods": [
+     1.224494081,
+     0.4643770445
+    ],
+    "solver": "fullGenLapack"
+   }
+  },
+  "seaoc_v4_e5_ebf_x": {
+   "1": {
+    "disp_max": [
+     1.854999116,
+     0.1870643146,
+     0.003013601268
+    ],
+    "disp_norm": 4.90550174,
+    "force_max": 5289.694303,
+    "force_norm": 12450.05656,
+    "kind": "StaticResults",
+    "n_steps": 1,
+    "reaction_sum": [
+     -271.1622069,
+     4.263256415e-14,
+     3.126388037e-13
+    ]
+   },
+   "2": {
+    "kind": "ModalResults",
+    "periods": [
+     1.157025318,
+     0.4250513536
+    ],
+    "solver": "fullGenLapack"
+   }
+  },
+  "seaoc_v4_e6_ocbf": {
+   "1": {
+    "disp_max": [
+     0.0007457728669,
+     0.01041415658,
+     3.951119147e-06
+    ],
+    "disp_norm": 0.02113101944,
+    "force_max": 26.21522128,
+    "force_norm": 91.56393064,
+    "kind": "StaticResults",
+    "n_steps": 1,
+    "reaction_sum": [
+     -1.110223025e-16,
+     53.6,
+     -1.382180909e-14
+    ]
+   },
+   "2": {
+    "disp_max": [
+     0.0002961953191,
+     0.003241085302,
+     1.758744392e-06
+    ],
+    "disp_norm": 0.007490603382,
+    "force_max": 14.61896065,
+    "force_norm": 35.61413292,
+    "kind": "StaticResults",
+    "n_steps": 1,
+    "reaction_sum": [
+     1.804112415e-16,
+     30.71720968,
+     -5.218048216e-15
+    ]
+   },
+   "3": {
+    "disp_max": [
+     0.0001113093831,
+     0.001554351728,
+     5.897192757e-07
+    ],
+    "disp_norm": 0.003153883499,
+    "force_max": 3.912719594,
+    "force_norm": 13.6662583,
+    "kind": "StaticResults",
+    "n_steps": 1,
+    "reaction_sum": [
+     1.387778781e-17,
+     8.0,
+     1.822044103e-16
+    ]
+   },
+   "4": {
+    "disp_max": [
+     1.060773382,
+     0.08033209999,
+     0.001878096364
+    ],
+    "disp_norm": 2.033872203,
+    "force_max": 559.4798511,
+    "force_norm": 1651.509014,
+    "kind": "StaticResults",
+    "n_steps": 1,
+    "reaction_sum": [
+     -136.153699,
+     -2.842170943e-14,
+     9.718673118e-12
+    ]
+   },
+   "5": {
+    "kind": "ModalResults",
+    "periods": [
+     0.5954643952,
+     0.104350288
+    ],
+    "solver": "fullGenLapack"
+   }
+  },
+  "seaoc_v4_e6_ocbf_cantilever": {
+   "1": {
+    "disp_max": [
+     0.0007626727844,
+     0.01048315138,
+     4.411640186e-06
+    ],
+    "disp_norm": 0.01927762399,
+    "force_max": 26.8,
+    "force_norm": 93.17982939,
+    "kind": "StaticResults",
+    "n_steps": 1,
+    "reaction_sum": [
+     -7.285838599e-17,
+     53.6,
+     6.113165529e-15
+    ]
+   },
+   "2": {
+    "disp_max": [
+     0.0002840832487,
+     0.002841136006,
+     1.867144018e-06
+    ],
+    "disp_norm": 0.006432401802,
+    "force_max": 14.10809694,
+    "force_norm": 34.63616698,
+    "kind": "StaticResults",
+    "n_steps": 1,
+    "reaction_sum": [
+     9.540979118e-17,
+     29.66236349,
+     1.376676551e-14
+    ]
+   },
+   "3": {
+    "disp_max": [
+     0.0001138317589,
+     0.00156464946,
+     6.584537591e-07
+    ],
+    "disp_norm": 0.002877257312,
+    "force_max": 4.0,
+    "force_norm": 13.90743722,
+    "kind": "StaticResults",
+    "n_steps": 1,
+    "reaction_sum": [
+     -1.496198998e-17,
+     8.0,
+     7.918720441e-16
+    ]
+   },
+   "4": {
+    "disp_max": [
+     3.488103659,
+     0.0649318806,
+     0.01320152641
+    ],
+    "disp_norm": 5.120084059,
+    "force_max": 16338.44388,
+    "force_norm": 32824.67149,
+    "kind": "StaticResults",
+    "n_steps": 1,
+    "reaction_sum": [
+     -136.153699,
+     -3.131891335e-14,
+     4.360207575e-11
+    ]
+   },
+   "5": {
+    "kind": "ModalResults",
+    "periods": [
+     1.076833494,
+     0.1102084153
+    ],
+    "solver": "fullGenLapack"
+   }
+  },
   "seaoc_v4_e8_smf_base": {
    "1": {
     "disp_max": [

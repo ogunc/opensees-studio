@@ -104,6 +104,17 @@ refused instead of silently downgraded).
   the manual departs from DG1 in the plate thickness and the rod strength.
   Of Design Example 7 (deck diaphragms) only the composite collector is
   compared.
+- **SEAOC validation, Vol. 4 Examples 5 and 6.** `examples/seaoc_v4_e5_ebf`
+  (eccentrically braced frames) and `examples/seaoc_v4_e6_ocbf` (multi-panel
+  OCBF) rebuild two worked examples of the 2012 IBC SEAOC Structural/Seismic
+  Design Manual, compared in [docs/validation/seaoc.md](docs/validation/seaoc.md).
+  EBF: the ELF, the link, beam, brace and column axial forces and the AISC 360
+  strengths agree; the manual's two periods look swapped and its drifts are
+  15 to 20 % larger than its own periods give. OCBF: brace and column forces,
+  the Ω0 column loads, the cantilever moment of the critical-panel analysis and
+  the strengths agree; the manual's drifts are those of the frame without its
+  compression braces. The program flags the X braces with the V-brace
+  slenderness limit of AISC 341 F1.5b.
 - Validation examples from the 2012 IBC SEAOC Structural/Seismic Design Manual, Vol. 1 (Design Examples 2, 12, 18, 26, 30-37, 44): `examples/seaoc_v1_*`, with the manual against the program in `docs/validation/seaoc.md` and a test each.
 - **SEAOC validation, Vol. 5 (isolation and dampers).** `examples/seaoc_v5_e1_lrb`,
   `seaoc_v5_e1_fp` and `seaoc_v5_e1_effective` (Design Example 1, isolated
