@@ -22,6 +22,7 @@ from opensees_studio.core.design.built_up_model import BuiltUpShape
 from opensees_studio.core.design.combined_footing import CombinedFootingDesign
 from opensees_studio.core.design.composite_model import CompositeSettings
 from opensees_studio.core.design.damper_model import DampedStructure
+from opensees_studio.core.design.diaphragm_model import DiaphragmSettings
 from opensees_studio.core.design.double_angle_model import DoubleAngle
 from opensees_studio.core.design.ebf_model import EbfSettings
 from opensees_studio.core.design.footing import FootingDesign
@@ -351,6 +352,7 @@ class DesignSettings(BaseModel):
         "damped",
         "slabs",
         "spsw",
+        "diaphragms",
     )
 
     code: Literal["AISC 360-16", "AISC 360-22"] = Field(
@@ -551,6 +553,10 @@ class DesignSettings(BaseModel):
     spsw: SpswSettings | None = Field(
         default=None,
         description="Web plates of special plate shear walls of Design → SPSW Panels (AISC 341-22 F5).",
+    )
+    diaphragms: DiaphragmSettings | None = Field(
+        default=None,
+        description="Steel deck floor diaphragms of Design → Deck Diaphragms (ASCE 7 12.10, SDI).",
     )
 
     girder_bridge: GirderBridgeDesign | None = Field(

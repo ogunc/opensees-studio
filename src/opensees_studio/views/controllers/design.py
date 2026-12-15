@@ -335,6 +335,22 @@ class DesignController(QObject):
         if report is not None and report.rows:
             self._shell.log(f"SPSW panels (AISC 341-22 F5): {report.summary()}")
 
+    def deck_diaphragms(self) -> None:
+        """Design → Deck Diaphragms: Fpx, chords, collectors and the SDI deck shear."""
+        from opensees_studio.views.dialogs.deck_diaphragms import DeckDiaphragmsDialog
+
+        project = self._vm.project
+        if project is None:
+            return
+        dialog = DeckDiaphragmsDialog(project, self._results(), self._window)
+        if dialog.exec() == QDialog.DialogCode.Accepted:
+            settings = dialog.settings()
+            if settings != (project.design or DesignSettings()):
+                self._vm.apply_command(SetDesignSettingsCommand(self._vm, settings))
+        report = dialog.report()
+        if report is not None and report.rows:
+            self._shell.log(f"Deck diaphragms (ASCE 7 12.10, SDI): {report.summary()}")
+
     def built_up(self) -> None:
         """Design → Built-Up Shapes: welded I-shapes, and their analysis sections, one undo step."""
         from opensees_studio.views.dialogs.built_up_shapes import BuiltUpShapesDialog

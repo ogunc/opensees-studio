@@ -286,6 +286,7 @@ ACTION_TOPICS: dict[str, str] = {
     "_act_brb_braces": "design.brb_braces",
     "_act_ebf_links": "design.ebf_links",
     "_act_spsw_panels": "design.spsw_panels",
+    "_act_deck_diaphragms": "design.deck_diaphragms",
     "_act_floor_vibration": "design.floor_vibration",
     "_act_steel_joists": "design.steel_joists",
     "_act_base_plate": "design.base_plate",

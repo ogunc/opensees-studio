@@ -11,6 +11,17 @@ refused instead of silently downgraded).
 
 ### Added
 
+- **Deck diaphragms.** Design → Deck Diaphragms: per storey and direction, the
+  diaphragm force Fpx of ASCE 7-16 Eq. 12.10-1 to 12.10-3 from the ELF case and
+  the level weights of the model, the end and unit shear, the chord force and
+  the collector force with Ω0 of a diaphragm spanning between two lines of
+  resistance, and the strength of its wide rib roof deck by the SDI Diaphragm
+  Design Manual, 4th edition (AISI S310-13: edge, interior and corner
+  connections with arc spot welds, screws or button punches, plate buckling,
+  seismic φ and Ω) and its stiffness G'. Reproduces DDM4 Example 17 (except its
+  plate buckling value, which takes I for I³) and Table 11-5. Results in the
+  report and the calculation memory.
+
 - **SPSW panels.** Design → SPSW Panels (AISC 341-22 F5): each panel is the
   group of tension strips (truss elements) of one web plate; the boundary
   elements are the frame members on its four sides. The check gives φVn =

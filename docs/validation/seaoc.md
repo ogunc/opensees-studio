@@ -215,19 +215,30 @@ plate 28 × 22 × 2 1/2 in, six 1 1/2 in F1554 Gr. 105 rods at f = 10 in).
 
 ## Vol. 4, Design Example 7: steel deck diaphragms
 
-Most of Example 7 is outside the program: the diaphragm forces Fpx of ASCE 7
-12.10.1 (Tables 7A-2 and 7B-1), the diaphragm shears, chord and collector
-forces worked by hand on the floor plan, and the deck and fastener capacities
-of the SDI tables. What the program does compute is the strength of the
-collector W18x46 on grid 4 at the 2nd floor of Example 7B (no example model;
-`tests/unit/test_seaoc_v4_e7_collector.py`).
+Design → Deck Diaphragms computes the diaphragm forces Fpx of ASCE 7-16
+12.10.1 from the ELF case and the level weights of the model, the shear,
+chord and collector forces of a simple-span diaphragm, and the deck strength
+and stiffness by the equations of the SDI Diaphragm Design Manual (4th ed.,
+AISI S310). Its formulas reproduce DDM4 Example 17 and the control values of
+DDM4 Table 11-5 (`tests/unit/test_deck_diaphragm.py`), and Fpx on the
+Appendix 1 building follows Eq. 12.10-1 to 12.10-3
+(`tests/integration/test_deck_diaphragms.py`). Example 7's own numbers
+(Tables 7A-2 and 7B-1 and its floor plan, with openings and several lines of
+resistance) are not compared yet. The program also computes the strength of
+the collector W18x46 on grid 4 at the 2nd floor of Example 7B (no example
+model; `tests/unit/test_seaoc_v4_e7_collector.py`).
+
+DDM4 Example 17 prints a plate buckling strength of 11,032 plf: it takes the
+inertia `I` instead of `I³` inside Eq. 2.3-2, which gives 4,821 plf (the
+manual's own tables use `I³`). It does not change the example, which the
+connections govern.
 
 | Quantity | Manual | Program | | Note |
 |---|---|---|---|---|
 | Composite φMn, b = 90 in, ΣQn = 264 kips | a = 1.15 in, 549.6 kip-ft (p. 253) | 1.15 in, 538.4 kip-ft | ✓ | the manual interpolates AISC Manual Table 3-19 |
 | Axial φPn, braced at mid-span | 262 kips, constrained-axis torsional buckling (p. 252) | 157 kips, minor-axis buckling over 15 ft | ≈ | the program has no constrained-axis buckling (top flange held by the deck), so it is conservative |
 | H1-1a with Pu = 82.5 kips, Mu = 141.6 kip-ft | 0.54 (p. 253) | 0.76 | ≈ | from φPn above |
-| Fpx, diaphragm shear, chords, deck capacity | Tables 7A-2, 7B-1 and the SDI tables | — | — | not computed by the program |
+| Fpx, diaphragm shear, chords, deck capacity | Tables 7A-2, 7B-1 and the SDI tables | Design → Deck Diaphragms | — | not compared yet with the example (formulas checked against DDM4 Example 17) |
 
 ## Vol. 4, Design Example 5: eccentrically braced frames (EBF)
 

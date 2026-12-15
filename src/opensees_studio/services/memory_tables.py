@@ -634,6 +634,46 @@ def _spsw_panels(report: Any, ids: Ids) -> list[Table]:
     return [_section("spsw_panels", "SpswPanels", columns, rows)]
 
 
+def _deck_diaphragms(report: Any, ids: Ids) -> list[Table]:
+    """Design → Deck Diaphragms: Fpx (ASCE 7 12.10), chord, collector and the SDI deck shear."""
+    found = getattr(report, "diaphragms", None)
+    if found is None or not found.rows:
+        return []
+    rows = [
+        [
+            row.name,
+            fmt(row.force),
+            fmt(row.weight),
+            fmt(row.fpx),
+            fmt(row.unit_shear),
+            fmt(row.chord),
+            fmt(row.collector),
+            fmt(row.v_deck),
+            fmt(row.available),
+            fmt(row.ratio),
+            fmt(row.g_prime),
+            row.status,
+        ]
+        for row in found.rows
+    ]
+    strength = Raw("Sn/Ω [kip/ft]" if getattr(found, "method", "LRFD") == "ASD" else "φSn [kip/ft]")
+    columns: tuple[Column, ...] = (
+        "diaphragm",
+        Raw("Fx"),
+        Raw("wpx"),
+        Raw("Fpx"),
+        Raw("v"),
+        "chord",
+        Raw("Ω0 v Lc"),
+        Raw("v [kip/ft]"),
+        strength,
+        "ratio",
+        Raw("G' [kip/in]"),
+        "status",
+    )
+    return [_section("deck_diaphragms", "DeckDiaphragms", columns, rows)]
+
+
 def _joists(report: Any, ids: Ids) -> list[Table]:
     """Design → Steel Joists (SJI 100-2020): a summary and each member's checks."""
     joists = getattr(report, "joists", None)
@@ -772,6 +812,7 @@ MEMORY_SECTIONS: list[tuple[str, Callable[[Any, Ids], list[Table]]]] = [
     ("aisc341_brbf_braces", _brbf_braces),
     ("aisc341_ebf_links", _ebf_links),
     ("aisc341_spsw_panels", _spsw_panels),
+    ("deck_diaphragms", _deck_diaphragms),
     ("dg11_floor_vibration", _floor_vibration),
     ("sji_joists", _joists),
     ("material_quantities", _quantities),

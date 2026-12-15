@@ -372,6 +372,7 @@ RIBBON_LAYOUT: tuple[tuple[str, str, tuple[tuple[str, tuple[str, ...]], ...]], .
                     "_act_brb_braces",
                     "_act_ebf_links",
                     "_act_spsw_panels",
+                    "_act_deck_diaphragms",
                 ),
             ),
             (

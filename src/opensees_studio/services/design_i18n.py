@@ -232,6 +232,46 @@ SPANISH_DESIGN: dict[str, str] = {
         "Flexión eje menor: la menor resistencia de los dos sentidos del momento "
         "(puntas de ala o alma en compresión)."
     ),
+    # SPSW panels (AISC 341-22 F5)
+    "The strips are not elements of the model, or do not span a panel.": (
+        "Las franjas no son elementos del modelo o no abarcan un panel."
+    ),
+    "No I-shaped VBE on both sides of the strips: the panel is not checked.": (
+        "No hay un VBE de perfil I a ambos lados de las franjas: el panel no se verifica."
+    ),
+    "The strips are more than 5° away from the angle α of the check (Design Guide 20).": (
+        "Las franjas se apartan más de 5° del ángulo α de la verificación (Design Guide 20)."
+    ),
+    "The web plate shear exceeds φVn (F5.5b).": "El corte de la placa de alma supera φVn (F5.5b).",
+    "A boundary element is below the stiffness of F5.4a.": (
+        "Un elemento de borde no alcanza la rigidez de F5.4a."
+    ),
+    "F5.5c (a): twice the simple-span moment of the web yielding exceeds φMp of the HBE.": (
+        "F5.5c (a): el doble del momento de viga simple de la fluencia del alma supera φMp del HBE."
+    ),
+    "The SPSW check reads walls in the X-Z plane of a 2D model; this model is 3D.": (
+        "La verificación SPSW lee muros en el plano X-Z de un modelo 2D; este modelo es 3D."
+    ),
+    "No load set with an earthquake case: the web shear is the largest of every load set.": (
+        "Ningún conjunto de cargas con un caso sísmico: el corte del alma es el mayor de todos."
+    ),
+    "storey shear": "corte de piso",
+    "strips": "franjas",
+    "given": "dado",
+    "No SPSW panels.": "Sin paneles SPSW.",
+    # deck diaphragms (ASCE 7 12.10, SDI)
+    "No deck diaphragms.": "Sin diafragmas de steel deck.",
+    "The storey is not in the model.": "El piso no está en el modelo.",
+    "SDS not given in the design settings: 1.0 used.": (
+        "SDS no dado en la configuración de diseño: se usa 1.0."
+    ),
+    "No seismic system in the design settings: Ω0 of the collector unknown.": (
+        "Sin sistema sísmico en la configuración de diseño: Ω0 del colector desconocido."
+    ),
+    "interior panel (S310 D1-1)": "panel interior (S310 D1-1)",
+    "edge panel (S310 D1-3)": "panel de borde (S310 D1-3)",
+    "corner fastener (S310 D1-2)": "fijador de esquina (S310 D1-2)",
+    "plate buckling (DDM4 2.3-2)": "pandeo de la placa (DDM4 2.3-2)",
 }
 
 #: Phrases inside an equation or a step name, after its clause number. Longest first.
@@ -329,6 +369,26 @@ _PATTERNS: list[tuple[re.Pattern[str], str | Callable[[re.Match[str]], str]]] = 
     (
         re.compile(r"^f'c = (.+) ksi, limits 3 to (.+) ksi$"),
         r"f'c = \1 ksi, límites 3 a \2 ksi",
+    ),
+    (
+        re.compile(
+            r"^(\d+) SPSW panel\(s\) checked, (\d+) not satisfied; largest web shear ratio (.+) \((.+)\)\.$"
+        ),
+        r"\1 panel(es) SPSW verificados, \2 no cumplen; mayor relación de corte del alma \3 (\4).",
+    ),
+    (
+        re.compile(
+            r"^(\d+) deck diaphragm\(s\) checked, (\d+) not satisfied; largest deck shear ratio (.+) \((.+)\)\.$"
+        ),
+        r"\1 diafragma(s) de steel deck verificados, \2 no cumplen; mayor relación de corte \3 (\4).",
+    ),
+    (
+        re.compile(r"^No ELF case along ([XY]) with results: run it first\.$"),
+        r"Sin caso de fuerzas laterales equivalentes según \1 con resultados: córralo primero.",
+    ),
+    (
+        re.compile(r"^Fewer than (\d+) strips \(Design Guide 20, 3\.3\.1\)\.$"),
+        r"Menos de \1 franjas (Design Guide 20, 3.3.1).",
     ),
     (re.compile(r"^average (.+)$"), r"promedio \1"),
     (re.compile(r"^Slab (.+) is not defined\.$"), r"La losa \1 no está definida."),

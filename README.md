@@ -690,9 +690,13 @@ script or Jupyter notebook — the GUI is one frontend, not the only one.
   Panels checks the web plates of special plate shear walls modelled as tension
   strips (AISC 341-22 F5: φVn = 0.42 Fy tw Lcf sin 2α, solid or perforated,
   the boundary element stiffness of F5.4a and the tension field the web puts on
-  the HBEs and VBEs). The report and the
+  the HBEs and VBEs); Design → Deck Diaphragms gives the floor diaphragm force
+  Fpx (ASCE 7-16 12.10), the shear, chord and collector forces (Ω0) of each
+  diaphragm and checks its steel roof deck against the SDI Diaphragm Design
+  Manual (AISI S310: edge, interior and corner connection strength, plate
+  buckling, stiffness G'). The report and the
   calculation memory print the member, joint, connection, gusset, splice,
-  composite beam, BRB, EBF link, SPSW panel and Chapter J checks. The settings are saved with the project.
+  composite beam, BRB, EBF link, SPSW panel, deck diaphragm and Chapter J checks. The settings are saved with the project.
 - **Export** — the model, with or without one analysis case, as a plain
   OpenSeesPy script generated from the same command sequence the solver
   receives, so it reproduces the application's numbers; or as **IFC4** (File →
