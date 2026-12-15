@@ -1,0 +1,123 @@
+"""SEAOC 2012 IBC SSDM Vol. 4, Design Example 3 (BRBF): the program against the manual.
+
+The book values are the manual's (page numbers of Vol. 4). The manual's
+displacements and brace forces come from its 3D computer model; the program's
+model is rebuilt from the sizes the example publishes. See
+``docs/validation/seaoc.md``.
+"""
+
+from __future__ import annotations
+
+import math
+from pathlib import Path
+
+import numpy as np
+import pytest
+
+pytest.importorskip("openseespy.opensees")
+
+from opensees_studio.core.equivalent_lateral import equivalent_lateral_forces
+from opensees_studio.services import load_project
+from opensees_studio.services.opensees_runner import OpenSeesRunner
+from opensees_studio.services.storey_checks import storey_checks
+
+EXAMPLES = Path(__file__).resolve().parents[2] / "examples"
+FT = 12.0
+
+#: Table 3-4 (p. 80): storey forces, 2nd floor to roof, kips.
+BOOK_FORCES = (35.0, 75.0, 118.0, 164.0, 210.0, 128.0)
+#: Table 3-2 (p. 76), EQ X +e: displacement at line 1 and line 5, 2nd floor to roof, in.
+BOOK_LINE_1 = (0.18, 0.36, 0.55, 0.76, 0.97, 1.10)
+BOOK_LINE_5 = (0.22, 0.44, 0.68, 0.94, 1.19, 1.35)
+#: Table 3-12 (p. 92): elastic storey drift of the frame on line 4, 1st to 6th storey, in.
+BOOK_LINE_4_DRIFTS = (0.23, 0.26, 0.26, 0.28, 0.27, 0.17)
+#: Table 3-13 (p. 93): brace force on line 4, 1st to 6th storey, kips.
+BOOK_BRACE_FORCES = (159.2, 151.0, 135.0, 108.6, 72.0, 29.9)
+
+
+@pytest.fixture(scope="module")
+def building():  # type: ignore[no-untyped-def]
+    project = load_project(EXAMPLES / "seaoc_v4_e3_brbf.osmodel")
+    runner = OpenSeesRunner(project)
+    return project, {case.id: runner.run(case) for case in project.analyses}
+
+
+def _case(project, name: str) -> int:  # type: ignore[no-untyped-def]
+    return next(c.id for c in project.analyses if c.name == name)
+
+
+def _line_x(project, results, case: int, y_ft: float) -> list[float]:  # type: ignore[no-untyped-def]
+    """X displacement of each floor on the line y = ``y_ft`` (rigid diaphragm)."""
+    out = []
+    for k in range(2, 8):
+        node = next(n for n in project.nodes if n.name == f"CM{k}")
+        u = np.atleast_2d(np.asarray(results[case].node_disp[node.id]))[-1]
+        out.append(float(u[0] - u[5] * (y_ft * FT - node.coords[1])))
+    return out
+
+
+def test_equivalent_lateral_force_matches_table_3_4() -> None:
+    from examples.seaoc_v4_e3_brbf import elf_parameters
+
+    project = load_project(EXAMPLES / "seaoc_v4_e3_brbf.osmodel")
+    result = equivalent_lateral_forces(project, 0, elf_parameters())
+    assert result.coefficient == pytest.approx(0.101, abs=5e-4)  # Eq. 12.8-3, p. 78
+    assert result.base_shear == pytest.approx(730.0, rel=0.005)
+    assert "k = 1.12" in result.notes[0]
+    assert [level.force for level in result.levels] == pytest.approx(BOOK_FORCES, rel=0.02)
+
+
+def test_displacements_match_table_3_2(building) -> None:  # type: ignore[no-untyped-def]
+    project, results = building
+    case = _case(project, "EQ X +e")
+    line_1 = _line_x(project, results, case, 0.0)
+    line_5 = _line_x(project, results, case, 120.0)
+    # The model is 8 to 13 % more flexible than the manual's (see the docs).
+    assert line_1 == pytest.approx(BOOK_LINE_1, rel=0.14)
+    assert line_5 == pytest.approx(BOOK_LINE_5, rel=0.14)
+    assert line_5[-1] / ((line_1[-1] + line_5[-1]) / 2.0) == pytest.approx(1.10, abs=0.02)
+
+
+def test_line_4_drifts_and_brace_forces(building) -> None:  # type: ignore[no-untyped-def]
+    project, results = building
+    case = _case(project, "EQ X +e")
+    floors = [0.0, *_line_x(project, results, case, 90.0)]
+    drifts = np.diff(floors)
+    assert drifts == pytest.approx(BOOK_LINE_4_DRIFTS, abs=0.025)
+    forces = []
+    for storey in range(1, 7):
+        element = next(e for e in project.elements if e.name == f"BRB4-C4D4-{storey}a")
+        forces.append(abs(float(np.atleast_2d(results[case].element_forces[element.id])[0][0])))
+    assert forces == pytest.approx(BOOK_BRACE_FORCES, rel=0.09)
+
+
+def test_periods_are_pinned(building) -> None:  # type: ignore[no-untyped-def]
+    # The manual reports 0.97 s (X) and 0.87 s (Y) for its final design (p. 76),
+    # but a Rayleigh quotient of its own Table 3-2 gives 0.83 s in X: see the docs.
+    project, results = building
+    modal = results[_case(project, "Modal")]
+    periods = [2.0 * math.pi / math.sqrt(v) for v in modal.eigenvalues[:2]]
+    assert periods == pytest.approx([0.868, 0.725], abs=0.005)
+
+
+def test_storey_checks(building) -> None:  # type: ignore[no-untyped-def]
+    project, results = building
+    checks = storey_checks(project, results)
+    assert checks is not None
+    x, y = checks.directions
+    for d in (x, y):
+        assert max(row.torsion_ratio or 0.0 for row in d.rows) < 1.2  # no type 1a, p. 76
+        assert max(5.0 * row.drift / row.height for row in d.rows) < 0.020  # p. 92
+    assert y.redundancy == 1.0  # two braced bays on lines A and F: 12.3.4.2 b
+
+
+@pytest.mark.xfail(
+    strict=True,
+    reason="the program evaluates only ASCE 7 12.3.4.2 b (two perimeter bays); the manual takes "
+    "ρ = 1.0 in X by 12.3.4.2 a, removing one brace in its 3D model (Table 3-3)",
+)
+def test_redundancy_in_x_is_one(building) -> None:  # type: ignore[no-untyped-def]
+    project, results = building
+    checks = storey_checks(project, results)
+    assert checks is not None
+    assert checks.directions[0].redundancy == 1.0

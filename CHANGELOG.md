@@ -9,6 +9,27 @@ refused instead of silently downgraded).
 
 ## [Unreleased]
 
+### Added
+
+- **SEAOC validation examples.** `examples/seaoc_*` rebuild worked examples of
+  the 2012 IBC SEAOC Structural/Seismic Design Manual, starting with Vol. 4
+  Design Example 1 (six-storey steel special moment frame with RBS
+  connections), and [docs/validation/seaoc.md](docs/validation/seaoc.md)
+  compares the manual's numbers with the program's: the equivalent lateral
+  forces, the RBS geometry and probable moment and the storey checks agree;
+  the shear at the RBS hinge and the panel zone (demand and φ) do not, and are
+  pinned in the tests as known differences. Design Example 2 (SCBF on line 1)
+  agrees on the brace and column forces and the brace strengths; the SCBF
+  capacity design (global Fy and Ry, one amplification factor for the whole
+  frame) and the round HSS wall limit do not. Design Example 3 (BRBF, 3D)
+  agrees on the storey forces, the line-4 drifts and brace forces, and the
+  displacements within about 10 %. Design Example 4 (plate shear wall, strip
+  model) gives the manual's period, with deflections 15 to 22 % smaller.
+  Design Examples 8 and 9 (base plates) reproduce the Design Guide 1 numbers;
+  the manual departs from DG1 in the plate thickness and the rod strength.
+  Of Design Example 7 (deck diaphragms) only the composite collector is
+  compared.
+
 ## [0.0.93] - 2026-12-14
 
 ### Added
