@@ -43,6 +43,7 @@ from opensees_studio.services.nsp_check import nsp_section
 from opensees_studio.services.reaction_totals import reaction_totals
 from opensees_studio.services.report_concrete import concrete_section
 from opensees_studio.services.report_footings import footings_section
+from opensees_studio.services.report_slabs import slabs_section
 from opensees_studio.services.report_storey_checks import storey_checks_section
 from opensees_studio.services.result_tables import (
     ResultTable,
@@ -855,6 +856,7 @@ def _report_body(
     by_case = {getattr(r, "case_id", k): r for k, r in enumerate(items)}
     parts.append(_design_section(project, by_case))
     parts.append(moment_connections_section(project, by_case, _table))
+    parts.append(slabs_section(project, by_case, _table))
     return "".join(parts)
 
 

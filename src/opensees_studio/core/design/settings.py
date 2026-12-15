@@ -36,6 +36,7 @@ from opensees_studio.core.design.rc_detail_model import (
 )
 from opensees_studio.core.design.settings_base import DesignLoadSet as DesignLoadSet
 from opensees_studio.core.design.shear_tab_model import ShearTabDesign
+from opensees_studio.core.design.slab_model import SlabDesign
 from opensees_studio.core.design.storey_checks_model import StoreyCheckSettings
 from opensees_studio.core.design.wall_model import CouplingBeam, PileDesign, WallPier
 
@@ -347,6 +348,7 @@ class DesignSettings(BaseModel):
         "isolation",
         "nsp",
         "damped",
+        "slabs",
     )
 
     code: Literal["AISC 360-16", "AISC 360-22"] = Field(
@@ -529,6 +531,10 @@ class DesignSettings(BaseModel):
     nsp: NspSettings | None = Field(
         default=None,
         description="Design → Target Displacement: ASCE 41-23 7.4.3 on a pushover case.",
+    )
+    slabs: list[SlabDesign] = Field(
+        default_factory=list,
+        description="Design → Slabs: strips, columns and materials of two-way slabs (ACI 318-19).",
     )
 
     isolation: IsolationDesign | None = Field(

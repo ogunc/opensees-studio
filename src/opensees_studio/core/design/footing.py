@@ -75,6 +75,7 @@ import numpy as np
 from pydantic import BaseModel, ConfigDict, Field, PositiveFloat, PositiveInt
 
 from opensees_studio.core._base import omit_when_default
+from opensees_studio.core.design import two_way_shear
 from opensees_studio.core.number_format import format_number
 
 PHI_SHEAR = 0.75
@@ -460,13 +461,8 @@ def _biaxial(length: float, width: float, n: float, ex: float, ey: float) -> Pre
 
 
 # ───────────────────────────── concrete helpers ─────────────────────────────
-def size_effect(d: float) -> float:
-    """``λs`` of ACI 318-19 22.5.5.1.3 (d in mm)."""
-    return min(1.0, math.sqrt(2.0 / (1.0 + 0.004 * d)))
-
-
-def _sqrt_fc(fc: float) -> float:
-    return math.sqrt(min(fc, 69.0))  # √f'c ≤ 8.3 MPa (22.5.3.1)
+size_effect = two_way_shear.size_effect
+_sqrt_fc = two_way_shear.sqrt_fc
 
 
 def beta1(fc: float) -> float:
@@ -502,8 +498,11 @@ def required_steel(mu: float, b: float, d: float, fc: float, fy: float) -> float
 
 
 def min_steel_ratio(fy: float) -> float:
-    """ACI 318-19 Table 24.4.3.2 (slabs and footings), on the gross area."""
-    return 0.0020 if fy < 420.0 else max(0.0018 * 420.0 / fy, 0.0014)
+    """ACI 318-19 Table 24.4.3.2 (slabs and footings), on the gross area.
+
+    Grade 60 (60 ksi = 413.7 MPa) is the SI table's Grade 420.
+    """
+    return 0.0020 if fy < 413.0 else max(0.0018 * 420.0 / max(420.0, fy), 0.0014)
 
 
 def development_length(db: float, fc: float, fy: float, lam: float = 1.0) -> float:
@@ -904,9 +903,7 @@ def _strength_checks(f: Footing, out: FootingResult, load: FootingLoad) -> None:
     if sum(sides) >= 2 and b0 > 0.0:
         alpha_s = {4: 40.0, 3: 30.0, 2: 20.0}[sum(sides)]
         beta = max(f.cx, f.cy) / min(f.cx, f.cy)
-        lam_s = size_effect(d)
-        vc = min(0.33, 0.17 * (1.0 + 2.0 / beta), 0.083 * (2.0 + alpha_s * d / b0))
-        vc *= lam_s * f.lam * sqrt_fc
+        vc = two_way_shear.punching_vc(f.fc, d, b0, beta, alpha_s, f.lam)
         # With the weight: column + pedestal - (soil - weight of the slab) inside.
         inside = pressure.force(x0, x1, y0, y1) - deduct * (x1 - x0) * (y1 - y0)
         vu_force = act.n + weight - deduct * f.area - inside
@@ -914,9 +911,8 @@ def _strength_checks(f: Footing, out: FootingResult, load: FootingLoad) -> None:
         mx, my = top_moments(f, load)
         if sum(sides) == 4:
             for moment, span, across in ((my, b1, b2), (mx, b2, b1)):
-                gamma_v = 1.0 - 1.0 / (1.0 + 2.0 / 3.0 * math.sqrt(span / across))
-                jc = d * span**3 / 6.0 + span * d**3 / 6.0 + d * across * span**2 / 2.0
-                vu += gamma_v * abs(moment) * (span / 2.0) / jc
+                critical = two_way_shear.critical_section(span - d, across - d, d, "interior")
+                vu += critical.gamma_v * abs(moment) * critical.c_ab / critical.jc
         elif abs(mx) + abs(my) > 1e-9 * max(act.n, 1.0) * max(f.cx, f.cy):
             out._note(
                 "The punching perimeter reaches the footing's edge: its shear is checked, the "

@@ -307,6 +307,7 @@ ACTION_TOPICS: dict[str, str] = {
     "_act_concrete_tank": "design.concrete_tank",
     "_act_concrete_walls": "design.concrete_walls",
     "_act_concrete_piles": "design.concrete_piles",
+    "_act_slabs": "design.slabs",
     "_act_bridge_live_load": "design.bridge_live_load",
     "_act_bridge_check": "design.bridge_check",
     "_act_u_frames": "design.u_frames",

@@ -616,6 +616,25 @@ class DesignController(QObject):
         if dialog.select_failing_requested:
             self._shell.canvas().selection.set_selection(set(), dialog.failing_elements())
 
+    def slabs(self) -> None:
+        """Design → Slabs: strips, two-way shear and deflection of a shell slab (ACI 318-19)."""
+        from opensees_studio.views.dialogs.slabs import SlabsDialog
+
+        project = self._vm.project
+        if project is None:
+            return
+        dialog = SlabsDialog(project, self._results(), self._window)
+        if dialog.exec() == QDialog.DialogCode.Accepted:
+            settings = dialog.settings()
+            if settings != (project.design or DesignSettings()):
+                self._vm.apply_command(SetDesignSettingsCommand(self._vm, settings))
+        report = dialog.report()
+        if report is not None:
+            self._shell.log(
+                f"Slab (ACI 318-19): {len(report.strips)} strip sections, "
+                f"{len(report.punching)} columns, largest ratio {format_number(report.worst)}"
+            )
+
     def concrete_piles(self) -> None:
         """Design → Concrete Piles: define cast-in-place piles and check them (ACI 318-19)."""
         from opensees_studio.views.dialogs.concrete_piles import ConcretePilesDialog

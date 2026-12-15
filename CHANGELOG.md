@@ -38,6 +38,13 @@ refused instead of silently downgraded).
   Only the frames along the earthquake yield. SEAOC Vol. 4 Example 3, line 4:
   the column forces of Table 3-10 within 0.5 kips. The capacity-design table of
   the report is now "Capacity design of braced frames".
+- **Design → Slabs (ACI 318-19, #445).** Two-way slabs modelled with shells:
+  design strips (laid out from the column grid, 8.4.1.5) with the shell
+  moments integrated across their width, strip reinforcement (8.5 to 8.7),
+  two-way shear at each column with the unbalanced moment (22.6, 8.4.4.2) and
+  the cracked long-term deflection (Ie of 24.2.3.5, λΔ). The punching
+  strength is the one footings use. Validated against StructurePoint's flat
+  plate example.
 - **Area auto-mesh and semirigid diaphragms (#444).** Assign → Frame → Auto
   Mesh… on shells gives them a maximum cell size: Run replaces each such area
   by a grid of shells, with matching divisions on shared edges and a grid line

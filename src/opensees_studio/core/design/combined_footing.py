@@ -46,6 +46,7 @@ from dataclasses import dataclass, replace
 import numpy as np
 from pydantic import BaseModel, ConfigDict, Field, PositiveFloat, PositiveInt
 
+from opensees_studio.core.design import two_way_shear
 from opensees_studio.core.design.footing import (
     PHI_BEARING,
     PHI_SHEAR,
@@ -452,14 +453,12 @@ def _punching(
         return
     alpha_s = {4: 40.0, 3: 30.0, 2: 20.0}[sum(sides)]
     beta = max(column.cx, column.cy) / min(column.cx, column.cy)
-    vc = min(0.33, 0.17 * (1.0 + 2.0 / beta), 0.083 * (2.0 + alpha_s * d / b0))
-    vc *= size_effect(d) * f.lam * _sqrt_fc(f.fc)
+    vc = two_way_shear.punching_vc(f.fc, d, b0, beta, alpha_s, f.lam)
     vu = (pu - pressure.force(x0, x1, y0, y1)) / (b0 * d)
     if sum(sides) == 4:
         for m, span, across in ((moment[1], b1, b2), (moment[0], b2, b1)):
-            gamma_v = 1.0 - 1.0 / (1.0 + 2.0 / 3.0 * math.sqrt(span / across))
-            jc = d * span**3 / 6.0 + span * d**3 / 6.0 + d * across * span**2 / 2.0
-            vu += gamma_v * abs(m) * (span / 2.0) / jc
+            critical = two_way_shear.critical_section(span - d, across - d, d, "interior")
+            vu += critical.gamma_v * abs(m) * critical.c_ab / critical.jc
     out._keep(
         FootingCheck(
             "Two-way shear (punching)", vu / (PHI_SHEAR * vc), "ACI 318-19 22.6.5.2, 8.4.4.2",
