@@ -195,3 +195,42 @@ class CouplingBeam(BaseModel):
         "stirrup_spacing",
         "stirrup_legs",
     )
+
+
+class PileDesign(BaseModel):
+    """A cast-in-place concrete pile (ACI 318-19 18.13.5.7): its members and reinforcement.
+
+    Its frame members run down from the bottom of the cap (the highest joint);
+    springs of the soil (Assign → Pile Soil Springs) give the forces along it.
+    """
+
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
+
+    name: str
+    element_ids: list[PositiveInt] = Field(min_length=1)
+    diameter: PositiveFloat
+    cover: PositiveFloat
+    """Clear cover to the spiral or ties."""
+    bar: str
+    """Longitudinal bars, evenly around the circle."""
+    bars: PositiveInt = Field(ge=4)
+    spiral: str
+    """Spiral or hoop bar."""
+    pitch: PositiveFloat
+    """Spiral pitch or hoop spacing in the confinement zone at the top."""
+    pitch_below: PositiveFloat | None = None
+    """Spacing in the rest of the reinforced length; None: ``pitch``."""
+    transverse: Literal["spiral", "hoops"] = "spiral"
+    reinforced_length: PositiveFloat | None = None
+    """Length of the longitudinal bars from the top; None: the whole pile."""
+    fc: PositiveFloat
+    fy: PositiveFloat
+    fyt: PositiveFloat | None = None
+    """None: ``fy``."""
+    sdc: Literal["C", "D"] = "D"
+    """``C``: SDC C; ``D``: SDC D, E or F."""
+    soft_site: bool = False
+    """Site Class E or F (SDC D-F): the third column of Table 18.13.5.7.1."""
+    serialize_without_defaults = omit_when_default(
+        "pitch_below", "transverse", "reinforced_length", "fyt", "sdc", "soft_site"
+    )

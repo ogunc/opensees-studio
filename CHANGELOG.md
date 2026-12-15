@@ -56,6 +56,14 @@ refused instead of silently downgraded).
   earthquake cases, as in SEAOC Vol. 4 Example 3 (Tables 3-13 and 3-14). The
   Steel Frame Check leaves the braces to it and the calculation memory prints
   the table, in Spanish too.
+- **Cast-in-place piles (ACI 318-19 18.13.5).** Design → Concrete Piles checks
+  uncased drilled piles modelled as frame members (`DesignSettings.concrete.piles`,
+  `services.concrete_piles`): flexure with axial force on the circular section's
+  fibres and shear at every station, the minimum longitudinal ratio and bars,
+  the minimum reinforced length of Table 18.13.5.7.1 (including the length to
+  where 0.4 Mcr exceeds Mu), the transverse bar size, spacing and ρs in the
+  confinement zone and below it. A spiral that does not meet 25.7.3 takes the
+  tied φ factors. Checked against SEAOC Vol. 3 Design Example 5.
 - **Coupling beams (ACI 318-19 18.10.7).** The coupling beams of special walls
   (`DesignSettings.concrete.coupling_beams`, `services.coupling_beams`) are
   checked with the wall check: when diagonal bars are required (18.10.7.2),

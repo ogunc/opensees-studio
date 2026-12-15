@@ -371,6 +371,29 @@ there and is left out here.
 | Wall piers: P-M, Mpr, plastic mechanism, shear | Parts 5 to 8 | — | — | the piers are flanged sections (a column at one end); the wall check takes rectangular sections only |
 | Development of the diagonals (1.25 ld) | Part 9.1 | — | — | not computed |
 
+## Vol. 3, Design Example 5: cast-in-place piles
+
+A 16 in drilled pile, 48 ft long, six #6 bars and a #3 spiral at 4 in, f'c = 5
+ksi, fy = 60 ksi, Site Class D, SDC D (pp. 105-112). The manual's lateral
+analysis is LPILE on soil properties it does not publish, so there is no
+`.osmodel` of the example: the section quantities are compared in
+`tests/unit/test_aci318_piles.py`, and `tests/integration/test_concrete_piles.py`
+runs the same pile on assumed 50 pci springs with the head fixed against
+rotation and the Table 5-6 load of 240 kips and 18.2 kips, to check the chain
+from the forces along the pile to Table 18.13.5.7.1 (Design → Concrete Piles).
+
+| Quantity | Manual | Program | Agrees | Note |
+|---|---|---|---|---|
+| Bar circle radius | 4.25 in (Figure 5-6) | 4.25 in | ✓ | 3 in clear to the spiral |
+| φPn,max | 521 kips (p. 109) | 521 kips | ✓ | the 3.6 in clear pitch exceeds 75 mm (25.7.3.1), so tied factors |
+| P-M design points of Table 5-6 | inside the diagram (Figure 5-4) | inside | ✓ | fibre interaction diagram |
+| φVn, Nu = 0 | 53.4 kips (p. 111) | 53.9 kips | ✓ | d = 0.8D; 1 % |
+| 0.4 Mcr (flexural length) | 85 kip-in (p. 111) | 85.3 kip-in | ✓ | 0.62λ√f'c Sm |
+| Transverse ρs and spacing | 0.011 ≥ 0.005, s ≤ 4 in (Table 5-8) | the same | ✓ | SDC D: half of 0.12 f'c/fyt |
+| Minimum reinforced length | 24 ft = L/2 (p. 108) | 288 in | ✓ | L/2 governs over 3D, 3.5 m and the flexural length |
+| Moments and shears along the pile | LPILE (Table 5-6) | — | — | soil not published; springs assumed in the integration test |
+| Development length of the bars | Part 7 | — | — | not computed |
+
 ## Vol. 1 in short
 
 Thirteen code-application examples of Volume 1 (ASCE 7-10 chapter 12) are rebuilt as

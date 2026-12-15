@@ -534,6 +534,32 @@ class DesignController(QObject):
         if dialog.select_failing_requested:
             self._shell.canvas().selection.set_selection(set(), dialog.failing_elements())
 
+    def concrete_piles(self) -> None:
+        """Design → Concrete Piles: define cast-in-place piles and check them (ACI 318-19)."""
+        from opensees_studio.views.dialogs.concrete_piles import ConcretePilesDialog
+
+        project = self._vm.project
+        if project is None:
+            return
+        dialog = ConcretePilesDialog(
+            project,
+            self._results(),
+            frozenset(self._shell.canvas().selection.elements),
+            self._window,
+        )
+        if dialog.exec() == QDialog.DialogCode.Accepted:
+            settings = dialog.settings()
+            if settings != (project.design or DesignSettings()):
+                self._vm.apply_command(SetDesignSettingsCommand(self._vm, settings))
+        report = dialog.report()
+        if report is not None and report.piles:
+            failing = sum(1 for p in report.piles if p.status == "NG")
+            self._shell.log(
+                f"Concrete piles (ACI 318-19 18.13.5): {len(report.piles)} checked, {failing} fail"
+            )
+        if dialog.select_failing_requested:
+            self._shell.canvas().selection.set_selection(set(), dialog.failing_elements())
+
     def concrete_tank(self) -> None:
         """Design → Concrete Tank Reinforcement: ACI 350-20 over this session's results."""
         from opensees_studio.views.dialogs.concrete_tank_design import ConcreteTankDesignDialog

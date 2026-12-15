@@ -33,7 +33,7 @@ from opensees_studio.core.design.rc_detail_model import (
 from opensees_studio.core.design.settings_base import DesignLoadSet as DesignLoadSet
 from opensees_studio.core.design.shear_tab_model import ShearTabDesign
 from opensees_studio.core.design.storey_checks_model import StoreyCheckSettings
-from opensees_studio.core.design.wall_model import CouplingBeam, WallPier
+from opensees_studio.core.design.wall_model import CouplingBeam, PileDesign, WallPier
 
 #: ASCE 7-22 Table 12.12-1 and other common allowable storey drift ratios.
 DRIFT_PRESETS: dict[str, tuple[float, float]] = {
@@ -282,8 +282,12 @@ class ConcreteDesign(BaseModel):
         default_factory=list,
         description="Coupling beams of the special walls (ACI 318-19 18.10.7).",
     )
+    piles: list[PileDesign] = Field(
+        default_factory=list,
+        description="Cast-in-place concrete piles (ACI 318-19 18.13.5.7).",
+    )
     serialize_without_defaults = omit_when_default(
-        "members", "frame_system", "walls", "coupling_beams"
+        "members", "frame_system", "walls", "coupling_beams", "piles"
     )
 
     def detail_of(self, element_id: int) -> RcBeamDetail | RcColumnDetail | None:
