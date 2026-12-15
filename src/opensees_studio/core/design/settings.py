@@ -25,6 +25,7 @@ from opensees_studio.core.design.double_angle_model import DoubleAngle
 from opensees_studio.core.design.ebf_model import EbfSettings
 from opensees_studio.core.design.footing import FootingDesign
 from opensees_studio.core.design.girder_bridge_model import GirderBridgeDesign
+from opensees_studio.core.design.isolation_model import IsolationDesign
 from opensees_studio.core.design.rc_detail_model import (
     RcBeamDetail,
     RcColumnDetail,
@@ -331,6 +332,7 @@ class DesignSettings(BaseModel):
         "composite",
         "brbf",
         "ebf",
+        "isolation",
     )
 
     code: Literal["AISC 360-16"] = "AISC 360-16"
@@ -499,6 +501,11 @@ class DesignSettings(BaseModel):
     ebf: EbfSettings | None = Field(
         default=None,
         description="Links of eccentrically braced frames of Design → EBF Links (AISC 341-22 F3).",
+    )
+
+    isolation: IsolationDesign | None = Field(
+        default=None,
+        description="Isolation system of Design → Isolation System (ASCE 7-16 17.5).",
     )
 
     girder_bridge: GirderBridgeDesign | None = Field(

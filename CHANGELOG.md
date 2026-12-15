@@ -75,6 +75,13 @@ refused instead of silently downgraded).
   earthquake cases, as in SEAOC Vol. 4 Example 3 (Tables 3-13 and 3-14). The
   Steel Frame Check leaves the braces to it and the calculation memory prints
   the table, in Spanish too.
+- **Isolation system (ASCE 7-16 Chapter 17).** Design → Isolation System works
+  the equivalent lateral force procedure of §17.5 for isolator types given by
+  Qd, K2, Dy and their λ factors (`DesignSettings.isolation`,
+  `core.design.asce7_isolation`): kM and βM at DM, DM by iteration, DTM, Vb,
+  Vst and Vs with the limits of §17.5.4.3 and the forces over the height, for
+  the upper and the lower bound, and the conditions of §17.4.1. Checked
+  against SEAOC Vol. 5 Design Example 1.
 - **Cast-in-place piles (ACI 318-19 18.13.5).** Design → Concrete Piles checks
   uncased drilled piles modelled as frame members (`DesignSettings.concrete.piles`,
   `services.concrete_piles`): flexure with axial force on the circular section's

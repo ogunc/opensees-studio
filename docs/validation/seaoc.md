@@ -811,6 +811,22 @@ either; the models are a rigid floor on the bearings (its fixed-base period,
 | Response history results (Tables 1-19 to 1-27: isolator loads, displacements, base shears, uplift) | | | — | the scaled records are not published |
 | Isolator gravity loads (1.4D: 634, 316 kips) | | | — | the superstructure's framing weight is not published |
 
+### The Chapter 17 procedure of ASCE 7-16 (Design → Isolation System)
+
+Design → Isolation System works §17.5 of ASCE 7-16, where the design
+earthquake is gone and everything is at the MCER displacement DM, once with
+the upper and once with the lower bound loops (`core/design/asce7_isolation.py`,
+`tests/unit/test_asce7_isolation.py`). The manual's system (Table 1-1: 8 LRB
+with Qd 81.1 kips, K2 3.5 k/in, K1 82.2 k/in; 24 NR at 3.9 k/in) with its ±5 %
+bounds of p. 41:
+
+| Quantity | Manual (ASCE 7-10 practice) | Program (ASCE 7-16) | | Note |
+|---|---|---|---|---|
+| TM, DM with the manual's kMmin = 150.2 k/in and βM = 10 % | 2.8 s, 20.8 in (p. 42) | 2.83 s, 20.76 in | ✓ | the same Eqs. 17.5-1/17.5-2 and Table 17.5-1 |
+| Lower bound DM, converged | 20.8 in | 19.3 in | ≈ | 7-16 §17.2.8.6 takes βM with the same bound's kM (13.5 %); the manual takes it with kMmax (10 %) and its composite loop, which dissipates 6 % less than 4 Qd (D - Dy) |
+| Upper bound DM, kM | — | 17.8 in, 166 k/in | | the manual's kMmax at 20.8 in is 166.0 k/in |
+| Vb, Vs, F1, Fx | at DD (7-10) | at DM (7-16) | — | not comparable: 7-10 designs the structure for DD and the isolators for DM |
+
 ### Why the friction pendulum forces are slightly higher
 
 The manual's bilinear loop is a straight line after sliding, F = (μ + D / R) W.

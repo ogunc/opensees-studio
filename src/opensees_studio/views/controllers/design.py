@@ -448,6 +448,25 @@ class DesignController(QObject):
         if settings != project.design:
             self._vm.apply_command(SetDesignSettingsCommand(self._vm, settings))
 
+    def isolation_system(self) -> None:
+        """Design → Isolation System: ASCE 7-16 Section 17.5 for both bounds."""
+        from opensees_studio.views.dialogs.isolation_system import IsolationSystemDialog
+
+        project = self._vm.project
+        if project is None:
+            return
+        dialog = IsolationSystemDialog(project, self._window)
+        if dialog.exec() == QDialog.DialogCode.Accepted:
+            settings = dialog.settings()
+            if settings != (project.design or DesignSettings()):
+                self._vm.apply_command(SetDesignSettingsCommand(self._vm, settings))
+        report = dialog.report()
+        if report is not None:
+            self._shell.log(
+                f"Isolation system (ASCE 7-16 17.5): DM {format_number(report.governing('dm'))}, "
+                f"Vb {format_number(report.governing('vb'))}"
+            )
+
     def storey_checks(self) -> None:
         """Design → Storey Seismic Checks: spectrum scaling, irregularities, θ, Ax and ρ."""
         from opensees_studio.views.dialogs.storey_checks import StoreyChecksDialog
