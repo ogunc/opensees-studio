@@ -27,6 +27,7 @@ from typing import Any
 import numpy as np
 
 from opensees_studio.services.results import (
+    BucklingResults,
     InfluenceLineResults,
     ModalResults,
     PushoverResults,
@@ -46,6 +47,7 @@ AnyResults = (
     | ResponseSpectrumResults
     | TransientResults
     | InfluenceLineResults
+    | BucklingResults
 )
 
 
@@ -150,6 +152,20 @@ def write_results(results: AnyResults, out_dir: str | Path) -> dict[str, Any]:
             entry["solver"] = results.solver
             entry["n_free_dof"] = int(results.n_free_dof)
             f.create_dataset("eigenvalues", data=np.asarray(results.eigenvalues, dtype=float))
+            shapes = f.create_group("mode_shapes")
+            for mode, vectors in results.mode_shapes.items():
+                _write_int_dict(shapes, str(mode), vectors)
+        elif isinstance(results, BucklingResults):
+            entry["completed_steps"] = len(results.load_factors)
+            entry["solver"] = results.solver
+            entry["n_equations"] = int(results.n_equations)
+            entry["warnings"] = list(results.warnings)
+            f.create_dataset("load_factors", data=np.asarray(results.load_factors, dtype=float))
+            ids = sorted(results.axial_forces)
+            f.create_dataset("axial_element_ids", data=np.asarray(ids, dtype=np.int64))
+            f.create_dataset(
+                "axial_forces", data=np.asarray([results.axial_forces[i] for i in ids], dtype=float)
+            )
             shapes = f.create_group("mode_shapes")
             for mode, vectors in results.mode_shapes.items():
                 _write_int_dict(shapes, str(mode), vectors)
@@ -259,6 +275,22 @@ def load_results(entry: dict[str, Any], out_dir: str | Path) -> AnyResults:
                 },
                 solver=str(entry.get("solver", "")),
                 n_free_dof=int(entry.get("n_free_dof", 0)),
+            )
+        if kind == "BucklingResults":
+            shapes = f["mode_shapes"]
+            ids = np.asarray(f["axial_element_ids"][()], dtype=int)
+            forces = np.asarray(f["axial_forces"][()], dtype=float)
+            return BucklingResults(
+                case_id=case_id,
+                case_name=case_name,
+                load_factors=np.asarray(f["load_factors"][()], dtype=float),
+                mode_shapes={
+                    int(m): _read_int_dict(shapes, m) for m in sorted(shapes.keys(), key=int)
+                },
+                axial_forces={int(i): float(v) for i, v in zip(ids, forces, strict=True)},
+                solver=str(entry.get("solver", "")),
+                n_equations=int(entry.get("n_equations", 0)),
+                warnings=[str(w) for w in entry.get("warnings", [])],
             )
         if kind == "ResponseSpectrumResults":
             mode_groups = f["modes"]

@@ -688,6 +688,41 @@ class StagedCase(_SolverOptions):
         return out
 
 
+class BucklingCase(Entity):
+    """Linear buckling: the load factors at which the reference load makes the structure buckle.
+
+    The reference load is ``pattern_ids`` scaled by ``pattern_factors``, as in a
+    static case. A first-order solve gives each member's axial force; the case
+    then solves ``(K + λ KG) φ = 0`` for the ``n_modes`` smallest positive
+    factors λ, ``K`` being the elastic stiffness and ``KG`` the consistent
+    geometric stiffness of the frames and trusses under those forces. λ times the
+    reference load is the elastic critical load of mode φ.
+    """
+
+    type: Literal["Buckling"] = "Buckling"
+    pattern_ids: list[PositiveInt] = Field(..., min_length=1)
+    pattern_factors: list[float] = Field(
+        default_factory=list,
+        description="Factor of each pattern of pattern_ids, in order; empty = every one 1.0.",
+    )
+    n_modes: PositiveInt = Field(default=6, le=100)
+
+    serialize_without_defaults = omit_when_default("pattern_factors")
+
+    @model_validator(mode="after")
+    def _one_factor_per_pattern(self) -> BucklingCase:
+        if self.pattern_factors and len(self.pattern_factors) != len(self.pattern_ids):
+            raise ValueError(
+                f"Buckling case {self.id}: {len(self.pattern_factors)} pattern factors for "
+                f"{len(self.pattern_ids)} patterns; give one per pattern or none."
+            )
+        return self
+
+    def factor_of(self, index: int) -> float:
+        """The factor of the ``index``-th pattern of ``pattern_ids``."""
+        return float(self.pattern_factors[index]) if self.pattern_factors else 1.0
+
+
 AnalysisCase = Annotated[
     StagedCase
     | StaticCase
@@ -695,6 +730,7 @@ AnalysisCase = Annotated[
     | TransientCase
     | PushoverCase
     | ResponseSpectrumCase
-    | InfluenceLineCase,
+    | InfluenceLineCase
+    | BucklingCase,
     Field(discriminator="type"),
 ]

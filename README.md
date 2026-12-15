@@ -389,6 +389,12 @@ script or Jupyter notebook — the GUI is one frontend, not the only one.
   Display → Influence Line plots any of them against the load's position and
   moves a vehicle (axle loads and spacings, e.g. the HL-93 truck) across it in
   both directions, reporting the extreme effects and where the front axle stood.
+- **Linear buckling** — a *Buckling* case gives the elastic critical load
+  factors of a reference load and the buckled shapes, from the consistent
+  geometric stiffness of every frame and truss (Euler columns and Timoshenko
+  and Gere's portal frame within 0.5 % with four members each). The Results
+  panel lists the factors and each member's critical axial force; Display →
+  Mode Shapes animates the shapes.
 - **Staged construction** — a *Staged construction* case builds groups of
   elements stage by stage, removes shoring and formwork, and applies each
   stage's loads on the deformed, stressed state of the stages before. New

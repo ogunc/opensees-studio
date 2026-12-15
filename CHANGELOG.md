@@ -56,6 +56,16 @@ refused instead of silently downgraded).
   (W10x68 link: Vp 125 k, φVn 113 k, stiffeners every 17.2 in at 0.05 rad). The
   calculation memory prints the table, in Spanish too.
 
+- **Linear buckling analysis.** Analyze → Cases → Add → *Buckling* gives the
+  load factors λ at which a reference load (load patterns, with their factors)
+  makes the structure buckle, and the buckled shapes. It solves
+  `(K + λ KG) φ = 0` with the consistent geometric stiffness of every frame
+  and truss, over the same constraints, releases and diaphragms as the other
+  analyses; an Euler column and Timoshenko and Gere's portal frame come out
+  within 0.5 % with four members each. The Results panel and the report list
+  the factors and each member's axial force and critical axial force in mode 1;
+  Display → Mode Shapes animates the buckled shapes. Scripts and the analysis
+  command line get `BucklingCase` and `BucklingResults` (issue #441).
 - **SEAOC validation examples.** `examples/seaoc_*` rebuild worked examples of
   the 2012 IBC SEAOC Structural/Seismic Design Manual, starting with Vol. 4
   Design Example 1 (six-storey steel special moment frame with RBS

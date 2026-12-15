@@ -58,6 +58,7 @@ from opensees_studio.services import (
     orphaned_untitled_snapshots,
 )
 from opensees_studio.services.results import (
+    BucklingResults,
     InfluenceLineResults,
     ModalResults,
     PushoverResults,
@@ -2374,7 +2375,7 @@ class MainWindow(QMainWindow):
         has_selected_nodes = bool(self._canvas.selection.nodes)
         has_selected_elements = bool(self._canvas.selection.elements)
         has_static = self.results.static() is not None
-        has_modal = isinstance(self.results.latest, ModalResults)
+        has_modal = isinstance(self.results.latest, ModalResults | BucklingResults)
         has_transient = isinstance(self.results.latest, TransientResults)
         has_pushover = isinstance(self.results.latest, PushoverResults)
         has_rs = isinstance(self.results.latest, ResponseSpectrumResults)

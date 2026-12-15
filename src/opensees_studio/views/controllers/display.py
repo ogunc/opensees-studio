@@ -32,6 +32,7 @@ from opensees_studio.services.element_diagrams import (
 from opensees_studio.services.element_forces import ForceComponent
 from opensees_studio.services.element_forces import auto_scale as force_diagram_auto_scale
 from opensees_studio.services.results import (
+    BucklingResults,
     CombinationResults,
     InfluenceLineResults,
     ModalResults,
@@ -240,18 +241,29 @@ class DisplayController(QObject):
         self.register_units_refresh(view, after=lambda: _apply(view.current_scale))
 
     def show_mode_shape(self) -> None:
-        """Display → Animate Mode Shape: the modal result on screen, one mode at a time."""
-        if not isinstance(self._results.latest, ModalResults) or self._vm.project is None:
+        """Display → Animate Mode Shape: the modal or buckling result on screen, one mode at a time."""
+        latest = self._results.latest
+        if not isinstance(latest, ModalResults | BucklingResults) or self._vm.project is None:
             QMessageBox.information(
                 self._window,
                 "Mode Shape",
-                "Run a Modal analysis first.",
+                "Run a Modal or Buckling analysis first.",
             )
             return
         self.tear_down()
-        n_modes = len(self._results.latest.eigenvalues)
-        freqs = list(self._results.latest.frequencies)
-        animator = ModeShapeAnimator(n_modes, freqs)
+        if isinstance(latest, BucklingResults):
+            factors = [float(f) for f in latest.load_factors]
+            labels = [
+                tr("Mode {n}  —  λ = {factor}").format(n=i + 1, factor=format_number(f))
+                for i, f in enumerate(factors)
+            ]
+            animator = ModeShapeAnimator(
+                len(factors), [], labels=labels, title=tr("Buckled Shape Animator")
+            )
+        else:
+            n_modes = len(latest.eigenvalues)
+            freqs = list(latest.frequencies)
+            animator = ModeShapeAnimator(n_modes, freqs)
         dock = QDockWidget("Mode Shape Animator", self._window)
         dock.setWidget(animator)
         self._window.addDockWidget(Qt.DockWidgetArea.RightDockWidgetArea, dock)
@@ -260,7 +272,7 @@ class DisplayController(QObject):
 
         def _apply(mode: int, scale: float, phase: float) -> None:
             self.set_title(f"Mode Shape {mode}")
-            if not isinstance(self._results.latest, ModalResults):
+            if not isinstance(self._results.latest, ModalResults | BucklingResults):
                 return
             src = modal_to_deformation(
                 self._vm.project, self._results.latest, mode=mode, scale=scale, phase=phase
@@ -989,7 +1001,7 @@ class DisplayController(QObject):
         project = self._vm.project
         results = self._results.latest
         view = self.dock.widget() if self.dock is not None else None
-        if project is None or not isinstance(results, ModalResults):
+        if project is None or not isinstance(results, ModalResults | BucklingResults):
             return None
         if not isinstance(view, ModeShapeAnimator):
             return None
@@ -997,10 +1009,12 @@ class DisplayController(QObject):
         rows = node_mode_shape(project, results, node_id, mode)
         if rows is None:
             return None
-        periods = results.periods
         subtitle = tr("Mode {n}").format(n=mode)
-        if mode - 1 < len(periods):
-            subtitle += f" · T = {format_number(float(periods[mode - 1]))} s"
+        if isinstance(results, BucklingResults):
+            if mode - 1 < len(results.load_factors):
+                subtitle += f" · λ = {format_number(float(results.load_factors[mode - 1]))}"
+        elif mode - 1 < len(results.periods):
+            subtitle += f" · T = {format_number(float(results.periods[mode - 1]))} s"
         return self._node_box(
             self._joint_title(node_id),
             subtitle,

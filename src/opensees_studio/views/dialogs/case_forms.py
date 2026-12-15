@@ -33,6 +33,7 @@ from opensees_studio.core import (
     SYSTEM_NOTES,
     SYSTEMS,
     AnalysisCase,
+    BucklingCase,
     ConstructionStage,
     InfluenceLineCase,
     LoadPattern,
@@ -403,6 +404,49 @@ class ModalCaseForm(CaseFormBase):
             name=self._name_edit.text(),
             n_modes=self._n_modes.value(),
             solver=str(self._solver.currentData()),
+        )
+
+
+# ─────────────────────────── Buckling ───────────────────────────
+class BucklingCaseForm(CaseFormBase):
+    type_label = "Buckling — critical load factors and buckled shapes"
+
+    def __init__(
+        self,
+        patterns: list[LoadPattern],
+        analyses: list[AnalysisCase],
+        parent: QWidget | None = None,
+    ) -> None:
+        super().__init__(patterns, analyses, parent)
+        self._patterns_picker = _make_pattern_picker(patterns)
+        self._n_modes = _int_spin(6, maximum=100)
+        self._layout.addRow(QLabel("<b>Reference load (multi-select):</b>"))
+        self._layout.addRow(self._patterns_picker)
+        self._layout.addRow("Number of modes:", self._n_modes)
+        self._layout.addRow(
+            _note(
+                "<i>Each mode buckles at its load factor times the reference load. The "
+                "frames and trusses take the consistent geometric stiffness of their axial "
+                "force under that load; shells and links take none.</i>"
+            )
+        )
+        self._factors: dict[int, float] = {}
+
+    def _populate_specific(self, c: AnalysisCase) -> None:
+        assert isinstance(c, BucklingCase)
+        self._factors = {pid: c.factor_of(k) for k, pid in enumerate(c.pattern_ids)}
+        _select_pattern_ids(self._patterns_picker, c.pattern_ids)
+        self._n_modes.setValue(c.n_modes)
+
+    def _read_specific(self, cid: int) -> BucklingCase:
+        pattern_ids = _selected_pattern_ids(self._patterns_picker) or [1]
+        factors = [self._factors.get(pid, 1.0) for pid in pattern_ids]
+        return BucklingCase(
+            id=cid,
+            name=self._name_edit.text(),
+            pattern_ids=pattern_ids,
+            pattern_factors=[] if all(f == 1.0 for f in factors) else factors,
+            n_modes=self._n_modes.value(),
         )
 
 
@@ -926,6 +970,7 @@ FORM_REGISTRY: dict[str, type[CaseFormBase]] = {
     "Pushover": PushoverCaseForm,
     "ResponseSpectrum": ResponseSpectrumCaseForm,
     "InfluenceLine": InfluenceLineCaseForm,
+    "Buckling": BucklingCaseForm,
 }
 
 

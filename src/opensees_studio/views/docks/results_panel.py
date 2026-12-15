@@ -36,6 +36,7 @@ from opensees_studio.core.number_format import DECIMALS, format_number
 from opensees_studio.services.result_tables import (
     HISTORY_KINDS,
     ResultTable,
+    buckling_tables,
     combination_tables,
     display_text,
     influence_stops_table,
@@ -49,6 +50,7 @@ from opensees_studio.services.result_tables import (
     write_csv,
 )
 from opensees_studio.services.results import (
+    BucklingResults,
     CombinationResults,
     InfluenceLineResults,
     ModalResults,
@@ -211,6 +213,15 @@ class ResultsPanel(QWidget):
                 f"<b>Modal — case #{results.case_id} '{results.case_name}'</b>{solver}"
             )
             self._add_table_tab(modal_tables(results)[0], "Frequencies")
+        elif isinstance(results, BucklingResults):
+            self._title.setText(
+                f"<b>Buckling — case #{results.case_id} '{results.case_name}'</b>  "
+                f"({results.solver} eigen solver, {results.n_equations} equations)"
+            )
+            for table, name in zip(
+                buckling_tables(results, project), ("Load factors", "Members"), strict=True
+            ):
+                self._add_table_tab(table, name)
         elif isinstance(results, ResponseSpectrumResults):
             damping = (
                 f", damping {format_number(results.damping_ratio)}"

@@ -4045,5 +4045,17 @@
  "Tie legs along the length": "Ramas de estribo a lo largo",
  "Tie legs across the thickness": "Ramas de estribo en el espesor",
  "Boundary elements": "Elementos de borde",
- "Flexure": "Flexión"
+ "Flexure": "Flexión",
+ "<b>Reference load (multi-select):</b>": "<b>Carga de referencia (selección múltiple):</b>",
+ "Mode {n}  —  λ = {factor}": "Modo {n}  —  λ = {factor}",
+ "Buckled Shape Animator": "Animación de modos de pandeo",
+ "Buckling — critical load factors and buckled shapes": "Pandeo — factores de carga crítica y modos de pandeo",
+ "<i>Each mode buckles at its load factor times the reference load. The frames and trusses take the consistent geometric stiffness of their axial force under that load; shells and links take none.</i>": "<i>Cada modo pandea con su factor de carga por la carga de referencia. Las barras y cerchas toman la rigidez geométrica consistente de su fuerza axial bajo esa carga; las cáscaras y los vínculos no toman ninguna.</i>",
+ "Run a Modal or Buckling analysis first.": "Primero ejecute un análisis modal o de pandeo.",
+ "Load factors": "Factores de carga",
+ "Buckling load factors": "Factores de carga de pandeo",
+ "Load factor λ": "Factor de carga λ",
+ "Member axial forces": "Fuerzas axiales de las barras",
+ "N reference": "N de referencia",
+ "N critical, mode 1": "N crítica, modo 1"
 }

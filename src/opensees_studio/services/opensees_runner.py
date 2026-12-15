@@ -48,6 +48,7 @@ import numpy as np
 
 from opensees_studio.core import (
     BeamWithHingesElement,
+    BucklingCase,
     CatalogMaterial,
     ConstantTimeSeries,
     CorotTrussElement,
@@ -118,6 +119,7 @@ from opensees_studio.core.storey_results import cut_force, storey_cuts
 from opensees_studio.core.support_springs import nodal_springs
 from opensees_studio.core.thermal import equivalent_nodal_loads, fixed_end_forces
 from opensees_studio.diagnostics.performance import perf
+from opensees_studio.services.buckling import run_buckling
 from opensees_studio.services.catalog_emitters import CatalogContext, emit_catalog_material
 from opensees_studio.services.element_emitters import (
     SKIP_BEARING_ORIENT_ENV as SKIP_BEARING_ORIENT_ENV,
@@ -465,6 +467,9 @@ class OpenSeesRunner:
         if isinstance(case, InfluenceLineCase):
             with perf.span("analysis.influence_line"):
                 return self._run_influence_line(case)
+        if isinstance(case, BucklingCase):
+            with perf.span("analysis.buckling"):
+                return run_buckling(self, case)
         if isinstance(case, TransientCase):
             target = results_dir or Path(tempfile.mkdtemp(prefix="osstudio_"))
             with perf.span("analysis.transient"):

@@ -44,6 +44,7 @@ from opensees_studio.services.report_footings import footings_section
 from opensees_studio.services.report_storey_checks import storey_checks_section
 from opensees_studio.services.result_tables import (
     ResultTable,
+    buckling_tables,
     display_text,
     modal_tables,
     pushover_tables,
@@ -53,6 +54,7 @@ from opensees_studio.services.result_tables import (
     storey_table,
 )
 from opensees_studio.services.results import (
+    BucklingResults,
     ModalResults,
     PushoverResults,
     ResponseSpectrumResults,
@@ -749,6 +751,8 @@ def _results_section(results: Any, project: Project) -> str:
         tables += [curve, _peaks(disp, "Peak displacements (final step)", project)]
     elif isinstance(results, ModalResults):
         tables += modal_tables(results)
+    elif isinstance(results, BucklingResults):
+        tables += buckling_tables(results, project)
     elif isinstance(results, ResponseSpectrumResults):
         combined, *rest = response_spectrum_tables(results, project)
         tables += [_peaks(combined, "Peak combined displacements", project), rest[-1]]

@@ -93,6 +93,30 @@ class PushoverResults:
 
 
 @dataclass
+class BucklingResults:
+    """Outputs of a linear buckling analysis (:class:`~opensees_studio.core.BucklingCase`).
+
+    Mode ``k`` buckles at ``load_factors[k - 1]`` times the reference load.
+    ``mode_shapes`` has the layout of :attr:`ModalResults.mode_shapes`
+    (1-indexed, node id to an ndf-vector in OpenSees' DOF order with the global
+    sign), scaled so that the largest component is 1.
+    """
+
+    case_id: int
+    case_name: str
+    load_factors: np.ndarray
+    """Shape (n_modes,), ascending, every one positive."""
+    mode_shapes: dict[int, dict[int, np.ndarray]] = field(default_factory=dict)
+    axial_forces: dict[int, float] = field(default_factory=dict)
+    """element_id → axial force under the reference load (tension positive), for
+    each frame and truss: the critical axial force of mode k is ``λk`` times it."""
+    solver: str = ""
+    """``dense`` (LAPACK) or ``sparse`` (ARPACK, shift-invert)."""
+    n_equations: int = 0
+    warnings: list[str] = field(default_factory=list)
+
+
+@dataclass
 class ModalResults:
     """Outputs of an eigenvalue analysis."""
 

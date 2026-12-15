@@ -27,6 +27,7 @@ from opensees_studio.core import (
     ForceBeamColumn,
     Project,
 )
+from opensees_studio.core.labels import element_label
 from opensees_studio.core.mass_source import effective_nodal_masses
 from opensees_studio.core.number_format import DECIMALS, format_number
 from opensees_studio.core.plane import dof_indices
@@ -45,6 +46,7 @@ from opensees_studio.core.storeys import (
 )
 from opensees_studio.core.units import UnitConverter, UnitLabels, UnitSystem
 from opensees_studio.services.results import (
+    BucklingResults,
     CombinationResults,
     InfluenceLineResults,
     ModalResults,
@@ -423,6 +425,29 @@ def modal_tables(r: ModalResults) -> list[ResultTable]:
             ]
         )
     return [table]
+
+
+def buckling_tables(r: BucklingResults, project: Project | None = None) -> list[ResultTable]:
+    """The load factor of each mode, and each member's axial force and mode-1 critical force."""
+    modes = ResultTable("Buckling load factors", ["Mode", "Load factor λ [-]"], notes=r.warnings)
+    for i, factor in enumerate(r.load_factors):
+        modes.rows.append([i + 1, float(factor)])
+    layout = Layout.of(project)
+    force = layout.labels.force
+    scale = layout.converter.factor("force")
+    members = ResultTable(
+        "Member axial forces",
+        ["Element", f"N reference [{force}]", f"N critical, mode 1 [{force}]"],
+    )
+    first = float(r.load_factors[0]) if r.load_factors.size else None
+    elements = {el.id: el for el in project.elements} if project is not None else {}
+    for element_id in sorted(r.axial_forces):
+        n_force = r.axial_forces[element_id]
+        element = elements.get(element_id)
+        label = element_label(element) if element is not None else str(element_id)
+        critical = first * n_force * scale if first is not None and n_force < 0.0 else ""
+        members.rows.append([label, n_force * scale, critical])
+    return [modes, members]
 
 
 def response_spectrum_tables(
