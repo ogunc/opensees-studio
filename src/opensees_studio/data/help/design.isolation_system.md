@@ -58,6 +58,19 @@ that fully activates the system (the larger of the upper bound loop at yield
 and 1.5 times the nominal yield level). The forces over the height are
 F1 = (Vb − Vst)/RI at the base level and Fx = Cvx Vs with k = 14 βM Tfb.
 
+**Procedure.** With Response spectrum or Response history (§17.6) the Results
+tab adds the minimums of §17.6.4 for each bound: DM0 = DM / √(1 + (Tfb/TM)²)
+(Eq. 17.6-1) and the minimum DTM, 80 % of Eq. 17.5-3 with DM0; the minimum
+base shear below the isolators, 90 % of Vb; for response history the minimum
+Vs above, the larger of 80 % of Vb (100 % with **Structure above irregular**)
+over RI and the limits of §17.5.4.3; the drift limit (0.015 hsx for the
+spectrum, 0.020 hsx for response history, Cd = RI) and the drift ratio 0.010/RI
+past which P-delta is to be investigated. For the spectrum the floor is the
+storey shears of Eq. 17.5-9 with Vb from the analysis, which the note recalls.
+Give the base shears (Vs before dividing by RI) and DTM your analysis gave and
+the tab shows the factors of §17.6.4.3 that scale the results up to the
+minimums, and whether DTM passes.
+
 The list at the end says which conditions of §17.4.1 for using this procedure
 hold: site class, TM ≤ 5 s, at most four storeys and 65 ft, βM ≤ 30 %, TM > 3 Tfb
 and kM greater than a third of the stiffness at 0.2 DM. Items 6 and 7b-7c

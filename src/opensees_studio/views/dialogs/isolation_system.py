@@ -150,6 +150,22 @@ class IsolationSystemDialog(FittedDialog):
         form.addRow("PT", self.pt)
         form.addRow(tr("Factored wind base shear"), self.wind_shear)
         form.addRow(self.abrupt)
+        self.procedure = QComboBox()
+        for key, text in (
+            ("ELF", "Equivalent lateral force (17.5)"),
+            ("RS", "Response spectrum (17.6)"),
+            ("RHA", "Response history (17.6)"),
+        ):
+            self.procedure.addItem(tr(text), key)
+        self.irregular = QCheckBox(tr("Structure above irregular"))
+        self.dynamic_vb = field(force)
+        self.dynamic_vs = field(force)
+        self.dynamic_dtm = field(length)
+        form.addRow(tr("Procedure"), self.procedure)
+        form.addRow(self.irregular)
+        form.addRow(tr("Vb of the dynamic analysis (0: none)"), self.dynamic_vb)
+        form.addRow(tr("Vs of the dynamic analysis, before RI (0: none)"), self.dynamic_vs)
+        form.addRow(tr("DTM of the dynamic analysis (0: none)"), self.dynamic_dtm)
         left = QWidget()
         left.setLayout(form)
         layout.addWidget(left)
@@ -252,6 +268,11 @@ class IsolationSystemDialog(FittedDialog):
         self.pt.setValue(design.pt)
         self.wind_shear.setValue(design.wind_shear)
         self.abrupt.setChecked(design.abrupt)
+        self.procedure.setCurrentIndex(self.procedure.findData(design.procedure))
+        self.irregular.setChecked(design.irregular)
+        self.dynamic_vb.setValue(design.dynamic_vb)
+        self.dynamic_vs.setValue(design.dynamic_vs)
+        self.dynamic_dtm.setValue(design.dynamic_dtm)
         self.isolator_table.setRowCount(0)
         for iso in design.isolators:
             self._add_row(self.isolator_table, _isolator_row(iso))
@@ -312,6 +333,11 @@ class IsolationSystemDialog(FittedDialog):
             pt=self.pt.value(),
             wind_shear=self.wind_shear.value(),
             abrupt=self.abrupt.isChecked(),
+            procedure=self.procedure.currentData(),
+            irregular=self.irregular.isChecked(),
+            dynamic_vb=self.dynamic_vb.value(),
+            dynamic_vs=self.dynamic_vs.value(),
+            dynamic_dtm=self.dynamic_dtm.value(),
         )
 
     def settings(self) -> DesignSettings:
@@ -375,6 +401,34 @@ class IsolationSystemDialog(FittedDialog):
         )
         self.detail.setHtml(self._html(report))
 
+    def _dynamic_html(self, report: IsolationReport) -> str:
+        f, length = self._force, self._length
+        u, lo = report.dynamic
+        rows = [
+            (f"DM0 [{length}]", u.dm0, lo.dm0, "17.6-1"),
+            (f"{tr('Minimum DTM')} [{length}]", u.dtm_min, lo.dtm_min, "17.6.4.1"),
+            (f"{tr('Minimum Vb below the isolators')} [{f}]", u.vb_min, lo.vb_min, "17.6.4.1"),
+            (f"{tr('Minimum Vs above')} [{f}]", u.vs_min, lo.vs_min, "17.6.4.2"),
+            (tr("Scale factor on Vb"), u.vb_scale, lo.vb_scale, "17.6.4.3"),
+            (tr("Scale factor on Vs"), u.vs_scale, lo.vs_scale, "17.6.4.3"),
+            (tr("Drift limit / hsx"), u.drift_limit, lo.drift_limit, "17.6.4.4"),
+            (tr("P-delta past drift ratio"), u.pdelta_drift, lo.pdelta_drift, "17.6.4.4"),
+        ]
+        out = [
+            f"<p><b>{tr('Minimums of a dynamic analysis (17.6.4)')}</b></p>",
+            "<table border='1' cellspacing='0' cellpadding='3'>",
+        ]
+        for name, a, b, eq in rows:
+            out.append(
+                f"<tr><td>{name}</td><td>{_optional_number(a)}</td>"
+                f"<td>{_optional_number(b)}</td><td>{eq}</td></tr>"
+            )
+        out.append("</table>")
+        if u.dtm_ok is not None:
+            ok = bool(u.dtm_ok and lo.dtm_ok)
+            out.append(f"<p>DTM: {'✓' if ok else '✗'}</p>")
+        return "".join(out)
+
     def _html(self, report: IsolationReport) -> str:
         f, length = self._force, self._length
         u, lo = report.upper, report.lower
@@ -426,6 +480,8 @@ class IsolationSystemDialog(FittedDialog):
                     f"<td>{format_number(fl.force)}</td></tr>"
                 )
             out.append("</table>")
+        if report.dynamic:
+            out.append(self._dynamic_html(report))
         out.append(
             f"<p><b>{tr('Equivalent lateral force procedure permitted (17.4.1)')}</b></p><ul>"
         )
@@ -435,6 +491,10 @@ class IsolationSystemDialog(FittedDialog):
         out.append("</ul>")
         out.extend(f"<p>{tr(n)}</p>" for n in report.notes)
         return "".join(out)
+
+
+def _optional_number(value: float | None) -> str:
+    return "—" if value is None else format_number(value)
 
 
 def _isolator_row(iso: IsolatorType) -> tuple[str, ...]:

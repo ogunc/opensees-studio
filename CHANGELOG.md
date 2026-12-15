@@ -80,6 +80,10 @@ refused instead of silently downgraded).
   earthquake cases, as in SEAOC Vol. 4 Example 3 (Tables 3-13 and 3-14). The
   Steel Frame Check leaves the braces to it and the calculation memory prints
   the table, in Spanish too.
+- **Isolation system, dynamic procedures (ASCE 7-16 17.6.4).** For a response
+  spectrum or response history analysis, Design → Isolation System gives the
+  minimum DTM (with DM0 of Eq. 17.6-1), Vb and Vs, the drift limit with Cd = RI,
+  and the scale factors of §17.6.4.3 from the analysis' base shears.
 - **Isolators From Model.** Design → Isolation System reads the isolator types
   from the model's bearings (elastomeric, friction pendulum, flat slider) and
   shear links, grouping equal loops.

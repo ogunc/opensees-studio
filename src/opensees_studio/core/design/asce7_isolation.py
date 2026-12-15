@@ -224,6 +224,22 @@ class ElfCheck:
     value: str
 
 
+@dataclass(frozen=True)
+class DynamicMinimums:
+    """Section 17.6.4 for one bound: the floors on the dynamic analysis' results."""
+
+    bound: Bound
+    dm0: float
+    dtm_min: float
+    vb_min: float
+    vs_min: float | None
+    drift_limit: float
+    pdelta_drift: float
+    vb_scale: float | None
+    vs_scale: float | None
+    dtm_ok: bool | None
+
+
 @dataclass
 class IsolationReport:
     upper: BoundResult
@@ -231,6 +247,7 @@ class IsolationReport:
     ri: float
     elf: list[ElfCheck]
     notes: list[str]
+    dynamic: list[DynamicMinimums] = field(default_factory=list)
 
     def governing(self, name: str) -> float:
         return float(max(getattr(self.upper, name), getattr(self.lower, name)))
@@ -345,4 +362,52 @@ def isolation_elf(design: IsolationDesign, g: float, metre: float = 1.0) -> Isol
         "Without approved qualification tests λmax ≥ 1.8 and λmin ≤ 0.60 (17.2.8.4); "
         "the λ factors are used as given.",
     ]
-    return IsolationReport(upper, lower, ri, elf, notes)
+    dynamic = (
+        [dynamic_minimums(design, b, ri) for b in (upper, lower)]
+        if design.procedure != "ELF"
+        else []
+    )
+    if design.procedure == "RS":
+        notes.append(
+            "Response spectrum (17.6.4.2): the design shear of every storey shall not be less "
+            "than that of Eq. 17.5-9 with Vb equal to the base shear of the spectrum analysis."
+        )
+    return IsolationReport(upper, lower, ri, elf, notes, dynamic)
+
+
+def dynamic_minimums(design: IsolationDesign, b: BoundResult, ri: float) -> DynamicMinimums:
+    """Section 17.6.4: the minimum forces and displacements of a dynamic analysis.
+
+    DTM not less than 80 % of Eq. 17.5-3 with DM0 = DM / sqrt(1 + (T/TM)²) in
+    place of DM (Eq. 17.6-1, T = Tfb); Vb below the isolators not less than 90 %
+    of Eq. 17.5-5; above, for response history, Vb not less than 80 % (100 % when
+    irregular) and Vs not less than the limits of 17.5.4.3, and for response
+    spectrum Vs not less than the shears of Eq. 17.5-9 (not a single number:
+    ``vs_min`` is None). Drift 0.015 hsx (spectrum) or 0.020 hsx (history) with
+    Cd = RI; P-delta to be checked past a drift ratio of 0.010 / RI. The scale
+    factors of 17.6.4.3 are given when the dynamic values are.
+    """
+    dm0 = b.dm / math.sqrt(1.0 + (design.period_fixed / b.tm) ** 2)
+    e = design.eccentricity if design.eccentricity is not None else 0.05 * design.plan_long
+    y = design.distance if design.distance is not None else 0.5 * design.plan_long
+    dtm_min = 0.8 * total_displacement(dm0, y, e, design.plan_short, design.plan_long, design.pt)
+    below = 0.9 * b.vb
+    vs_min: float | None
+    if design.procedure == "RHA":
+        above_vb = (1.0 if design.irregular else 0.8) * b.vb
+        limits = [v for k, v in b.limits.items() if k.startswith("17.5.4.3")]
+        vs_min = max([above_vb / ri, *limits])
+        drift = 0.020
+    else:
+        vs_min = None
+        drift = 0.015
+    vb_scale = max(1.0, below / design.dynamic_vb) if design.dynamic_vb > 0.0 else None
+    vs_scale = (
+        max(1.0, vs_min / (design.dynamic_vs / ri))
+        if design.dynamic_vs > 0.0 and vs_min is not None
+        else None
+    )
+    dtm_ok = design.dynamic_dtm >= dtm_min if design.dynamic_dtm > 0.0 else None
+    return DynamicMinimums(
+        b.bound, dm0, dtm_min, below, vs_min, drift, 0.010 / ri, vb_scale, vs_scale, dtm_ok
+    )

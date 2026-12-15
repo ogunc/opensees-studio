@@ -86,3 +86,16 @@ def test_isolators_are_read_from_the_models_bearings(qtbot) -> None:
     assert sorted(i.count for i in dialog.isolators()) == [8, 24]
     dialog.check()
     assert dialog.report() is not None
+
+
+def test_dynamic_procedure_shows_the_minimums(qtbot) -> None:
+    dialog = IsolationSystemDialog(_project(DESIGN))
+    qtbot.addWidget(dialog)
+    dialog.procedure.setCurrentIndex(dialog.procedure.findData("RHA"))
+    dialog.dynamic_vb.setValue(1000.0)
+    dialog.check()
+    report = dialog.report()
+    assert report is not None and len(report.dynamic) == 2
+    assert "17.6.4" in dialog.detail.toHtml()
+    isolation = dialog.settings().isolation
+    assert isolation is not None and isolation.procedure == "RHA"

@@ -62,6 +62,11 @@ class IsolationDesign(BaseModel):
         "pt",
         "eccentricity",
         "distance",
+        "procedure",
+        "irregular",
+        "dynamic_vb",
+        "dynamic_vs",
+        "dynamic_dtm",
     )
 
     isolators: list[IsolatorType] = Field(default_factory=list)
@@ -94,4 +99,22 @@ class IsolationDesign(BaseModel):
     wind_shear: NonNegativeFloat = Field(default=0.0, description="Factored wind base shear.")
     abrupt: bool = Field(
         default=False, description="Abrupt yield or slip: exponent 1 - 3.5 βM in Eq. 17.5-7."
+    )
+    procedure: Literal["ELF", "RS", "RHA"] = Field(
+        default="ELF",
+        description="Analysis procedure (17.4): the minimums of 17.6.4 apply to RS and RHA.",
+    )
+    irregular: bool = Field(
+        default=False, description="Structure above irregular (17.6.4.2: Vb at 100 % for RHA)."
+    )
+    dynamic_vb: NonNegativeFloat = Field(
+        default=0.0,
+        description="Base shear below the isolators from the dynamic analysis (0: none).",
+    )
+    dynamic_vs: NonNegativeFloat = Field(
+        default=0.0,
+        description="Base shear above the isolators from the dynamic analysis, before RI.",
+    )
+    dynamic_dtm: NonNegativeFloat = Field(
+        default=0.0, description="Total maximum isolator displacement from the dynamic analysis."
     )

@@ -162,3 +162,32 @@ def test_the_design_saves_only_what_is_given() -> None:
     assert "storeys" not in dumped and "pt" not in dumped
     assert IsolationDesign.model_validate(dumped) == design
     assert math.isfinite(iso.isolation_elf(design, G).upper.dm)
+
+
+def test_dynamic_minimums_of_17_6_4_for_response_history() -> None:
+    report = iso.isolation_elf(
+        _design(procedure="RHA", dynamic_vb=1000.0, dynamic_vs=1000.0, dynamic_dtm=30.0), G, 39.37
+    )
+    assert [d.bound for d in report.dynamic] == ["upper", "lower"]
+    for b, d in zip((report.upper, report.lower), report.dynamic, strict=True):
+        assert d.dm0 == pytest.approx(b.dm / math.sqrt(1.0 + (0.53 / b.tm) ** 2))
+        ratio = b.dtm / b.dm
+        assert d.dtm_min == pytest.approx(0.8 * d.dm0 * ratio)
+        assert d.vb_min == pytest.approx(0.9 * b.vb)
+        limits = [v for k, v in b.limits.items() if k.startswith("17.5.4.3")]
+        assert d.vs_min == pytest.approx(max(0.8 * b.vb / report.ri, *limits))
+        assert d.vb_scale == pytest.approx(d.vb_min / 1000.0)
+        assert d.vs_scale == pytest.approx(max(1.0, d.vs_min / (1000.0 / report.ri)))
+        assert d.drift_limit == 0.020
+        assert d.pdelta_drift == pytest.approx(0.010 / report.ri)
+        assert d.dtm_ok is True
+    irregular = iso.isolation_elf(_design(procedure="RHA", irregular=True), G, 39.37)
+    assert irregular.dynamic[0].vs_min >= report.dynamic[0].vs_min  # type: ignore[operator]
+
+
+def test_response_spectrum_has_no_single_vs_floor() -> None:
+    report = iso.isolation_elf(_design(procedure="RS"), G, 39.37)
+    assert all(d.vs_min is None and d.drift_limit == 0.015 for d in report.dynamic)
+    assert all(d.vb_scale is None and d.dtm_ok is None for d in report.dynamic)
+    assert any("17.5-9" in n for n in report.notes)
+    assert iso.isolation_elf(_design(), G, 39.37).dynamic == []

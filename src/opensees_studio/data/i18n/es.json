@@ -4195,5 +4195,21 @@
  "Without approved qualification tests λmax ≥ 1.8 and λmin ≤ 0.60 (17.2.8.4); the λ factors are used as given.": "Sin ensayos de calificación aprobados, λmax ≥ 1.8 y λmin ≤ 0.60 (17.2.8.4); los factores λ se usan como se ingresan.",
  "Isolators From Model": "Aisladores del modelo",
  "The model has no bearing or shear link.": "El modelo no tiene apoyos ni vínculos de corte.",
- "Sliding bearings: each carries W / N, N being the number of units.": "Apoyos deslizantes: cada uno carga W / N, con N el número de unidades."
+ "Sliding bearings: each carries W / N, N being the number of units.": "Apoyos deslizantes: cada uno carga W / N, con N el número de unidades.",
+ "Equivalent lateral force (17.5)": "Fuerza lateral equivalente (17.5)",
+ "Response spectrum (17.6)": "Espectro de respuesta (17.6)",
+ "Response history (17.6)": "Respuesta en el tiempo (17.6)",
+ "Structure above irregular": "Estructura superior irregular",
+ "Vb of the dynamic analysis (0: none)": "Vb del análisis dinámico (0: ninguno)",
+ "Vs of the dynamic analysis, before RI (0: none)": "Vs del análisis dinámico, antes de RI (0: ninguno)",
+ "DTM of the dynamic analysis (0: none)": "DTM del análisis dinámico (0: ninguno)",
+ "Minimum DTM": "DTM mínimo",
+ "Minimum Vb below the isolators": "Vb mínimo bajo los aisladores",
+ "Minimum Vs above": "Vs mínimo arriba",
+ "Scale factor on Vb": "Factor de escala de Vb",
+ "Scale factor on Vs": "Factor de escala de Vs",
+ "Drift limit / hsx": "Límite de deriva / hsx",
+ "P-delta past drift ratio": "P-delta a partir de la deriva",
+ "Minimums of a dynamic analysis (17.6.4)": "Mínimos de un análisis dinámico (17.6.4)",
+ "Response spectrum (17.6.4.2): the design shear of every storey shall not be less than that of Eq. 17.5-9 with Vb equal to the base shear of the spectrum analysis.": "Espectro de respuesta (17.6.4.2): el cortante de diseño de cada piso no debe ser menor que el de la Ec. 17.5-9 con Vb igual al cortante basal del análisis espectral."
 }
