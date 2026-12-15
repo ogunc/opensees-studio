@@ -76,28 +76,21 @@ def _with_level3(project, results, d_left: float, d_right: float) -> LateralFiel
     return LateralField(disp=disp, storey_shear=shear, base_shear=np.array([1.0, 0.0]))
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="δavg of Eq. 12.8-14 is the mean of |δL| and |δR|; the manual's commentary takes "
-    "the algebraic average when the ends move opposite ways (δavg = 0.70 in for "
-    "δL = -0.40, δR = 1.80 in, p. 35), which gives a larger Ax",
-)
 def test_ax_uses_the_algebraic_average(solved) -> None:  # type: ignore[no-untyped-def]
     project, results = solved
     field = _with_level3(project, results, -0.40, 1.80)
     levels = tuple(storey_levels(project))
     data = StoreyData(levels=levels, weights=np.ones(len(levels)), gravity=None)
     checks = direction_checks(project, check_settings(project), 0, "EQ X", field, [field], data)
-    # (1.80 / (1.2 x 0.70))² = 4.59, capped at 3.0; the program's mean of |δ| (1.10 in)
-    # gives (1.80 / 1.32)² = 1.86.
+    # (1.80 / (1.2 x 0.70))² = 4.59, capped at 3.0 (the mean of |δ|, 1.10 in, gave 1.86).
     assert checks.rows[2].ax == pytest.approx(3.0)
 
 
-def test_ax_when_the_ends_move_opposite_ways(solved) -> None:  # type: ignore[no-untyped-def]
-    """What the program gives for the commentary's case: δavg = (0.40 + 1.80) / 2 = 1.10 in."""
+def test_torsion_ratio_when_the_ends_move_opposite_ways(solved) -> None:  # type: ignore[no-untyped-def]
+    """Table 12.3-1 with the commentary's ends: 1.80 / 0.70 = 2.57, extreme (H1b)."""
     project, results = solved
     field = _with_level3(project, results, -0.40, 1.80)
     levels = tuple(storey_levels(project))
     data = StoreyData(levels=levels, weights=np.ones(len(levels)), gravity=None)
     checks = direction_checks(project, check_settings(project), 0, "EQ X", field, [field], data)
-    assert checks.rows[2].ax == pytest.approx((1.80 / (1.2 * 1.10)) ** 2, rel=1e-6)
+    assert "H1b" in checks.rows[2].irregularities

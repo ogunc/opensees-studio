@@ -4589,13 +4589,13 @@
    "2": {
     "combination": "CQC",
     "disp_max": [
-     41.5638867,
+     26.61053552,
      0.0,
      0.0
     ],
-    "disp_norm": 51.98958977,
+    "disp_norm": 41.03024942,
     "force_max": 3290.593712,
-    "force_norm": 9021.71934,
+    "force_norm": 9017.463926,
     "kind": "ResponseSpectrumResults",
     "periods": [
      10.0,
@@ -4614,7 +4614,7 @@
      0.0,
      3290.593712
     ],
-    "reaction_norm": 9021.092984
+    "reaction_norm": 9016.837866
    }
   },
   "seaoc_v1_e30_base_shear": {

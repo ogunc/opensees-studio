@@ -109,7 +109,7 @@ def test_a_code_spectrum_becomes_a_tabulated_case_spectrum() -> None:
     assert (spectrum.id, spectrum.name) == (7, "ASCE C")
     assert spectrum.periods == sorted(spectrum.periods)
     assert spectrum.periods[0] > 0.0  # a ResponseSpectrum requires strictly positive
-    assert spectrum.periods[-1] == pytest.approx(8.0)  # up to TL
+    assert spectrum.periods[-1] == pytest.approx(32.0)  # on past TL, to 4 TL
     assert max(spectrum.accelerations) == pytest.approx(0.8 * G, rel=1e-3)
 
 
@@ -174,7 +174,7 @@ def test_a_tbdy_target_converts_too() -> None:
 
     spectrum = target_to_case_spectrum(target, 9, units=UnitSystem.SI_M_N)
 
-    assert spectrum.periods[-1] == pytest.approx(6.0)  # TBDY's own TL
+    assert spectrum.periods[-1] == pytest.approx(24.0)  # 4 TL, TBDY fixes TL = 6 s
     # The first tabulated point sits on the rising branch: 0.4 SDS at T = 0,
     # climbing to SDS at T0 (just above the base value at 0.001 s).
     assert 0.4 * 1.2 * G <= spectrum.accelerations[0] < 1.2 * G
@@ -187,3 +187,12 @@ def test_the_project_hands_out_the_next_case_spectrum_id() -> None:
     assert project.next_spectrum_id() == 1
     project.spectra.append(ResponseSpectrum(id=4, periods=[0.1, 1.0], accelerations=[1.0, 0.5]))
     assert project.next_spectrum_id() == 5
+
+
+def test_the_case_table_follows_sd1_tl_over_t_squared_past_tl() -> None:
+    """SEAOC 2012 SSDM Vol. 1 Example 2: Sa(10 s) = SD1 TL / T², not Sa(TL)."""
+    target = TargetSpectrum(id=2, kind="asce7_16", sds=0.8, sd1=0.4, tl=8.0)
+    spectrum = target_to_case_spectrum(target, 1, units=UnitSystem.SI_M_N)
+    for period in (10.0, 16.0, 30.0):
+        sa = float(np.interp(period, spectrum.periods, spectrum.accelerations))
+        assert sa == pytest.approx(0.4 * 8.0 / period**2 * G, rel=1e-3)

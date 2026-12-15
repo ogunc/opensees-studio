@@ -94,12 +94,6 @@ def test_scale_factors_with_the_manuals_vt(model) -> None:  # type: ignore[no-un
         assert own.needed == pytest.approx(scales[axis].elf_shear / BOOK_VT[axis])
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="scale_check takes the case's scale factor as the code scaling only; with the "
-    "elastic spectrum and R / Ie typed as the scale factor (Ie / R = 0.1875, the note of "
-    "p. 109) it asks for 1.0, which would drop the R / Ie reduction",
-)
 def test_scale_factor_typed_as_ie_over_r(model) -> None:  # type: ignore[no-untyped-def]
     project, _results, scales = model
     elastic = scales["X"].spectrum_shear * 8.0 / 1.5

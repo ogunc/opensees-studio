@@ -140,6 +140,22 @@ refused instead of silently downgraded).
 - **AISC 341-22 Table D1.1 limits.** Round HSS walls (cases 3, 6, 16, 18) are
   linear in `E / (Ry Fy)`, not in its square root, and cases 2 (0.65/0.76) and
   15 (0.64/1.67) take the values of the 2022 table.
+- **Torsional irregularity and Ax (ASCE 7 Table 12.3-1, Eq. 12.8-14).** The
+  average of the two ends is algebraic: when they move opposite ways it is
+  smaller than the mean of their magnitudes, and the ratio and Ax are larger
+  (SEAOC Vol. 1 Ex. 12: Ax 3.0, the program gave 1.86). A pure rotation is an
+  extreme torsional irregularity.
+- **Response spectrum scale check.** *Needed* multiplies the case's own scale
+  factor by max(1, V / Vt), so an elastic spectrum with Ie / R in the scale
+  factor keeps it (it used to ask for 1.0, and Apply dropped R / Ie).
+- **ASCE 7 case spectra past TL.** A response spectrum case made from an ASCE 7
+  target goes on along SD1 TL / T² up to 4 TL; it used to stop at TL and hold
+  Sa(TL) for every longer period.
+
+### Results changed
+
+- `seaoc_v1_e2_spectrum`, case RS X: the 10 s oscillator takes SD1 TL / T²
+  instead of Sa(TL) (see `docs/results-changes.md`).
 
 ## [0.0.93] - 2026-12-14
 

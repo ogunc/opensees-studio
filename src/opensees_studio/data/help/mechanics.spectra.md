@@ -51,5 +51,6 @@ object:
 "Use as case spectrum" turns the spectrum on screen into the tabulated curve a
 case reads, sampling the code's own corner periods (T0, Ts, TL) so the plateau
 and both decay branches survive, and converting g into the project's acceleration
-unit. A response-spectrum *case* then points at it by id (Analyze → Cases), and
+unit. An ASCE 7 or TBDY curve goes on past TL, along `SD1 TL / T²`, to 4 TL:
+the case holds the last ordinate beyond its table. A response-spectrum *case* then points at it by id (Analyze → Cases), and
 the modal combination (SRSS or CQC) does the rest.

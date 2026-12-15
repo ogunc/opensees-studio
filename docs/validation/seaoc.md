@@ -262,21 +262,11 @@ models whose analysis produces the manual's quantities: where the manual only
 gives displacements or rigidities, the storey or wall stiffnesses are solved so
 that the program's own ELF and ±e cases reproduce them, and the program's
 storey checks then run on the result. Forces and displacements agree with the
-manual in every example. What the program computes differently:
+manual in every example. Three differences found by the validation are fixed
+(algebraic average of the two ends for Ax and the 1a/1b ratio, Example 12; the
+case spectrum past TL, Example 2; the scale check with Ie/R in the case's scale
+factor, Example 37), and the tests now assert the manual's values.
 
-- ✗ **Algebraic average for Ax and the 1a/1b ratio** (Example 12, p. 35):
-  `core.storey_checks._torsion` averages the absolute values of the two ends;
-  when they move in opposite directions the manual (and ASCE 7) take the
-  algebraic average. For δL = −0.40 in, δR = 1.80 in the program gives
-  Ax = 1.86 instead of 3.0 (unconservative).
-- ✗ **Code spectrum beyond TL** (Example 2): `target_to_case_spectrum`
-  tabulates an ASCE 7 target only up to TL and the case holds the last value
-  beyond it, so a mode with T = 10 s gets Sa = 0.0425 g instead of
-  SD1 TL / T² = 0.0272 g (conservative).
-- ✗ **Spectrum scale check and R/Ie in the scale factor** (Example 37): the
-  check assumes the case's scale factor holds only the code scaling; with the
-  elastic spectrum and Ie/R typed as the scale factor it asks for 1.0, and
-  Apply would drop the R/Ie reduction.
 - — Not computed: the drift limit divided by ρ (Example 44, typed by hand),
   the removal analysis of 12.3.4.2 a for ρ (Example 26), Ax applied to the
   eccentricity (Example 33, typed by hand), a base level above the lowest node
@@ -305,18 +295,14 @@ fixed bases makes it one structure for Check Model and carries nothing).
 | Sa at T = 0.12 s | 0.55 g (p. 4) | 0.540 g | ≈ | 0.12 s is just below the exact T0 = 0.1236 s, on the rising branch; the manual rounds T0 |
 | Sa at T = 10 s (target spectrum) | 0.03 g (p. 4) | 0.0272 g | ✓ | Eq. 11.4-7 |
 | Oscillators up to TL: peak displacement, base shear | — | Sa g / ω² and W Sa within 0.1 % | ✓ | e.g. T = 1 s: 3.325 in, 34.0 kips |
-| Response spectrum case at T = 10 s (beyond TL) | 0.03 g (p. 4) | 0.0425 g (base shear 4.25 kips instead of 2.72) | ✗ | see below |
+| Response spectrum case at T = 10 s (beyond TL) | 0.03 g (p. 4) | 0.0272 g (base shear 2.72 kips) | ✓ | see below |
 
-### Why the spectrum case is wrong beyond TL
+### The spectrum case beyond TL
 
-`target_to_case_spectrum` (`core/target_spectrum.py`) tabulates an ASCE 7 or
-TBDY target only from 0.001 s to TL, and a response spectrum case clamps Sa
-beyond the last period of its table. A mode with T > TL therefore gets
-Sa(TL) instead of SD1 TL / T²: 56 % too much at 10 s here. The target spectrum
-itself (`sa_at`, the plot) is right; only the case table stops at TL. It is
-conservative, and it matters only for periods above TL (8 s here; tall or
-isolated structures). Pinned as an `xfail` in
-`tests/integration/test_seaoc_v1_e2_spectrum.py`.
+A response spectrum case clamps Sa beyond the last period of its table. The
+table made from an ASCE 7 target (`target_to_case_spectrum`) used to stop at
+TL, so a mode with T > TL got Sa(TL), 56 % too much at 10 s here. It now goes
+on along SD1 TL / T² to 4 TL, and the 10 s oscillator gets the manual's value.
 
 ## Vol. 1, Design Example 12: torsional irregularity 1a / 1b
 
@@ -337,24 +323,21 @@ assumed (script docstring). SDC D, Cd = 5.5.
 | Irregularity, second storey | Types 1a and 1b (p. 34) | H1b | ✓ | |
 | A2 = (δmax / 1.2 δavg)² | 1.04 (p. 34) | 1.043 | ✓ | |
 | A1 | — (not computed) | 1.0 | | (1.20 / 1.32)² < 1, not less than 1.0 |
-| δavg with ends moving opposite ways | algebraic, 0.70 in for δL = -0.40, δR = 1.80 in (commentary, p. 35) | 1.10 in (mean of the absolute values) | ✗ | see below |
+| δavg with ends moving opposite ways | algebraic, 0.70 in for δL = -0.40, δR = 1.80 in (commentary, p. 35) | 0.70 in, Ax = 3.0 | ✓ | see below |
 | ρ | — | 1.3 | ✓ | 12.3.4.2: extreme torsional irregularity |
 
 The storey checks also flag storey 1 as an extreme soft storey (V1b): that
 follows from the example's displacements (storey 1 drifts more than twice
 storey 2) and is not discussed by the example.
 
-### Why δavg differs when the ends move opposite ways
+### δavg when the ends move opposite ways
 
-The program takes δavg (Eq. 12.8-14) and Δavg (Table 12.3-1) as the mean of
-the absolute values of the two ends. The manual's commentary says that when
-one end moves backwards the average must be algebraic: for δL = -0.40 and
-δR = 1.80 in, δavg = 0.70 in, so A = (1.80 / 0.84)² = 4.6, capped at 3.0;
-the program gives δavg = 1.10 in and A = 1.86. For ends that move the same
-way both readings agree. The test feeds the commentary's displacements to the
-program's check and pins the difference as an `xfail`. Since the program's
-value is lower (unconservative) in that case, this looks worth changing in
-the program.
+The manual's commentary says that when one end moves backwards the average of
+Eq. 12.8-14 and Table 12.3-1 is algebraic: for δL = -0.40 and δR = 1.80 in,
+δavg = 0.70 in, so A = (1.80 / 0.84)² = 4.6, capped at 3.0. The program took
+the mean of the absolute values (1.10 in, A = 1.86, unconservative) until the
+validation; it now takes the algebraic average (a pure rotation, average zero,
+is an unbounded ratio: extreme torsional irregularity).
 
 ## Vol. 1, Design Example 18: soft storey, vertical irregularity types 1a and 1b
 
@@ -605,7 +588,7 @@ also fed to the same check (`core.storey_checks.scale_check`).
 | Model: Vt, factor X | — | 7125 kips, 1.063 (7-10 would need none: 0.85 V = 6440 < Vt) | — | the manual's building is not given |
 | Model: Vt, factor Y | — | 10,400 kips, 1.0 | — | |
 | Drift scaling Cd / Ie and the 0.85 Cs W floor (Eq. 12.8-6) | 3.33, no extra factor (pp. 110-111) | — | — | the program does not scale modal drifts; the manual prints 0.55 S1 (Cs = 0.0620) where Eq. 12.8-6 has 0.5 S1 (0.0563): no effect on the result |
-| Scale factor check when the case's scale factor holds Ie / R | — | asks for 1.0 | ✗ | see below |
+| Scale factor check when the case's scale factor holds Ie / R | 0.1875 × 1.063 | 0.199 | ✓ | see below |
 
 ### Why the factors are the manual's over 0.85
 
@@ -618,17 +601,13 @@ manual rounds it to 0.86 s and Cs to 0.087.
 
 ### The scale factor convention
 
-`scale_check` takes the response spectrum case's scale factor as the code
-scaling only (*Needed* = max(1, V / Vt unscaled), Vt unscaled = Vt / scale
-factor): the case's spectrum must already be the design spectrum, divided by
-R / Ie, as in this model. If the engineer follows the note of p. 109 the other
-way (elastic spectrum, R / Ie in the case's scale factor, Ie / R = 0.1875, the
-usual practice in other programs), the check reports *Needed* = 1.0 and status
-"Scale", and **Apply scale factors** would write 1.0 into the case, dropping
-the R / Ie reduction (forces 5.3 times too large). The right factor there is
-0.1875 × 1.063 = 0.199. The help page (`design.storey_checks`) does not say
-which convention the check assumes. Pinned as an `xfail` in
-`tests/integration/test_seaoc_v1_e37_rs_scaling.py`.
+`scale_check` multiplies the case's scale factor by max(1, V / Vt), so
+whatever the factor already holds stays in it. With the design spectrum (R / Ie
+already applied) that is the plain code factor; with the elastic spectrum and
+Ie / R = 0.1875 typed as the scale factor (the note of p. 109) it is
+0.1875 × 1.063 = 0.199. Before the validation the check took the case's factor
+as the code scaling only and asked for 1.0 in the second case, which **Apply
+scale factors** would have written into the case, dropping R / Ie.
 
 ## Vol. 1, Design Example 44: storey drift limit with ρ
 

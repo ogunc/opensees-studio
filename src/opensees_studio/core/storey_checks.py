@@ -44,6 +44,7 @@ No Qt, no OpenSees.
 from __future__ import annotations
 
 import itertools
+import math
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
@@ -397,11 +398,22 @@ def _torsion(
         return None, None, 0.0
     ends = np.array([top[0] + top[1] * r_lo, top[0] + top[1] * r_hi])
     drifts = ends - np.array([bottom[0] + bottom[1] * r_lo, bottom[0] + bottom[1] * r_hi])
-    mean_drift = float(np.mean(np.abs(drifts)))
-    mean_disp = float(np.mean(np.abs(ends)))
-    drift_ratio = float(np.max(np.abs(drifts))) / mean_drift if mean_drift > 0.0 else None
-    disp_ratio = float(np.max(np.abs(ends))) / mean_disp if mean_disp > 0.0 else None
-    return drift_ratio, disp_ratio, top[1] - bottom[1]
+    return _end_ratio(drifts), _end_ratio(ends), top[1] - bottom[1]
+
+
+def _end_ratio(ends: np.ndarray) -> float | None:
+    """``max |δ| / |δavg|`` with ``δavg`` the algebraic average of the two ends.
+
+    ASCE 7 Table 12.3-1 and Eq. 12.8-14 average the displacements of the two
+    ends; when they move opposite ways the average is the algebraic one, smaller
+    than the mean of their magnitudes (C12.8.4.3, SEAOC 2012 SSDM Vol. 1 p. 35).
+    A pure rotation (average zero) is an unbounded ratio.
+    """
+    peak = float(np.max(np.abs(ends)))
+    if peak <= 0.0:
+        return None
+    average = abs(float(np.mean(ends)))
+    return peak / average if average > 1e-12 * peak else math.inf
 
 
 def direction_checks(
@@ -651,11 +663,19 @@ def _redundancy(
 def scale_check(
     settings: StoreyCheckSettings, axis: str, elf_shear: float, spectrum: SpectrumShear
 ) -> ScaleCheck:
-    """Scale factor of a response spectrum case (ASCE 7 12.9.1.4.1, NSCM 8.2-14, RNC-07 33 a)."""
+    """Scale factor of a response spectrum case (ASCE 7 12.9.1.4.1, NSCM 8.2-14, RNC-07 33 a).
+
+    The case's scale factor is multiplied by ``target / Vt`` when the modal
+    shear falls short and kept otherwise, so whatever it already holds (``Ie /
+    R`` on an elastic spectrum, ``g``, an earlier scaling) stays in it.
+    """
     share = 0.8 if settings.code == "rnc07" else 1.0
     target = share * elf_shear
-    unscaled = spectrum.shear / spectrum.scale_factor if spectrum.scale_factor > 0.0 else 0.0
-    needed = max(1.0, target / unscaled) if unscaled > 0.0 else spectrum.scale_factor
+    current = spectrum.scale_factor
+    if spectrum.shear > 0.0 and current > 0.0:
+        needed = current * max(1.0, target / spectrum.shear)
+    else:
+        needed = current
     return ScaleCheck(
         axis=axis,
         case=spectrum.case,

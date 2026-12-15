@@ -100,12 +100,6 @@ def test_response_spectrum_displacements_and_shears_up_to_tl(model) -> None:  # 
         assert abs(rs.node_reaction[base][0]) == pytest.approx(WEIGHT * sa, rel=1e-3), period
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="the case spectrum made from an ASCE 7 target (target_to_case_spectrum) is "
-    "tabulated only up to TL and the case clamps beyond its last period, so Sa(10 s) is "
-    "Sa(TL) = 0.0425 g instead of SD1 TL / T² = 0.0272 g (p. 4: 0.03 g)",
-)
 def test_response_spectrum_beyond_tl(model) -> None:  # type: ignore[no-untyped-def]
     project, results = model
     rs = results["RS X"]

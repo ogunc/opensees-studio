@@ -23,17 +23,22 @@ since Art. 33 a compares the modal base shear with 0.8 a W0 / (Ω Q').
 
 **Spectrum scaling.** The modal base shear Vt is compared with 100 % of the ELF
 base shear V (ASCE 7 12.9.1.4.1, NSCM Ec. 8.2-14) or with 80 % of it (RNC-07
-Art. 33 a). *Needed* is the factor the case should carry, `max(1, target /
-Vt unscaled)`, so it does not grow when applied twice. **Apply scale factors**
+Art. 33 a). *Needed* is the factor the case should carry: its current
+factor times `target / Vt` when Vt falls short, else the current factor, so it
+does not grow when applied twice and keeps what the factor already holds (`Ie /
+R` typed on an elastic spectrum, `g`, an earlier scaling). **Apply scale factors**
 writes it into every spectral case that needs it (one undo step); the results
 then go stale, so run the cases again. The ELF case must use T no greater than
 Cu Ta (ASCE 7, NSCM).
 
 **Torsion.** With the ±e cases (Ax = 1), the drift at the two ends of each floor
-across the load: above 1.2 times their mean is a torsional irregularity (ASCE 7
+across the load: above 1.2 times their average is a torsional irregularity (ASCE 7
 Table 12.3-1 type 1a, NSCM Tipo 1, ϕP = 0.9), above 1.4 an extreme one (1b,
 1Ex, ϕP = 0.8). **Ax** = (δmax / 1.2 δavg)², between 1 and 3, applies at every
-level once there is a torsional irregularity, in category C to F. The floor's
+level once there is a torsional irregularity, in category C to F. The average
+of the two ends is algebraic: when they move opposite ways it is smaller than
+the mean of their sizes (C12.8.4.3), and a floor that only turns has an
+unbounded ratio. The floor's
 displacement across it is the straight line through its joints, exact with a
 rigid diaphragm.
 

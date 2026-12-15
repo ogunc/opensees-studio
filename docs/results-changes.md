@@ -311,3 +311,12 @@ CHANGELOG only.
 | rnc07_ejemplo_iii_fundacion | 16 | disp_norm | 0.00257782 | 0.00410616 |
 | rnc07_ejemplo_iii_fundacion | 16 | force_max | 13099.1 | 15649.2 |
 | rnc07_ejemplo_iii_fundacion | 16 | force_norm | 84411.1 | 107750 |
+
+## 2026-12-15: ASCE 7 case spectra go on past TL along SD1 TL / T² (to 4 TL); Sa at the 10 s oscillator drops from Sa(TL) to SD1 TL / T²
+
+| Example | Case | Quantity | Before | After |
+|---|---|---|---|---|
+| seaoc_v1_e2_spectrum | 2 | disp_max | [41.5639, 0, 0] | [26.6105, 0, 0] |
+| seaoc_v1_e2_spectrum | 2 | disp_norm | 51.9896 | 41.0302 |
+| seaoc_v1_e2_spectrum | 2 | force_norm | 9021.72 | 9017.46 |
+| seaoc_v1_e2_spectrum | 2 | reaction_norm | 9021.09 | 9016.84 |
