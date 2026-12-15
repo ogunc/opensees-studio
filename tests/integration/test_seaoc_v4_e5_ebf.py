@@ -225,3 +225,49 @@ def test_member_strengths_match_manual_table_6_1() -> None:
     assert flexure_major(column, steel, "LRFD", unbraced=length).available / FT == pytest.approx(
         8.0 / (9.0 * 1.61e-3), rel=0.01
     )
+
+
+def test_capacity_design_matches_pp_165_to_174(frames) -> None:  # type: ignore[no-untyped-def]
+    """F3.3 capacity design of the inverted V: brace, beam outside the link, column.
+
+    The manual: brace 1.69 x 182 = 308 kips (p. 174), beam outside the link
+    1.48 x 138 = 204 kips (p. 172), first-storey column 0.88 x 603.5 = 531 kips
+    (p. 165). AISC 341-22 F3.3 has no 0.88 for columns (341-10 did), so the
+    column is compared with 603.5. The brace and the beam differ by the link
+    shear itself: 107 kips in the model against the manual's 102 (Table 5-15),
+    so the same adjusted shear gives an α 5 % smaller.
+    """
+    from opensees_studio.core.design.ebf_model import EbfLink, EbfSettings
+    from opensees_studio.services.ebf_capacity import ebf_capacity_alternatives
+    from opensees_studio.services.ebf_check import ebf_check
+    from opensees_studio.services.steel_design import CapacityDesign, static_field
+
+    project, results = frames["V"]
+    ids = {e.name: e.id for e in project.elements}
+    links = [ids[f"V-LINK-{floor}"] for floor in FLOORS[1:]]
+    design = project.design.model_copy(
+        update={"ebf": EbfSettings(links=[EbfLink(element_id=i) for i in links])}
+    )
+    case = next(c for c in project.analyses if c.name == "EQ")
+    by_id = {case.id: results["EQ"]}
+    report = ebf_check(project, by_id, design)
+    fields = {case.id: static_field(project, results["EQ"])}
+    extra: dict = {}
+    ebf_capacity_alternatives(
+        project,
+        fields,
+        [("EQ", {case.id: 1.0})],
+        design,
+        report,
+        extra=extra,
+        record=CapacityDesign,
+    )
+    field = extra[-1]
+
+    def peak(name: str) -> float:
+        values = field["N"][ids[name]]
+        return abs(float(values[int(np.argmax(np.abs(values)))]))
+
+    assert peak("V-CL-1") == pytest.approx(603.5, rel=0.03)
+    assert peak("V-BR-1a") == pytest.approx(308.0, rel=0.06)
+    assert peak("V-BO-2nda") == pytest.approx(204.0, rel=0.06)

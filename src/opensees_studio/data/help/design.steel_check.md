@@ -239,6 +239,13 @@ checked with its whole unbraced length, not a quarter of it.
   the most used brace (plan within 45°) yield in a load set; the others keep
   their analysis force. Moments and shears keep the analysis value (F4.3
   exception (a)); the capacity checks appear with the `BRBF capacity` prefix.
+  With **EBF links** (Design → EBF Links) each link has `α = 1.25 Ry Vn / VE`,
+  `VE` its shear from the earthquake terms of the load set (F3.3): the braces
+  at its ends take α on all their forces, the beams outside it `0.88 α`
+  (exception (a)), and a column, on its axial force, `Σ 1.25 Ry Vn / Σ VE` of
+  the links whose beam reaches its column line at or above its top; column
+  moments and shears keep the analysis (exception (b)). No factor is below 1.
+  These checks appear with the `EBF capacity` prefix, braces included.
   Each
   joint where a brace ends and at least one beam and one column frame in also
   reports the **F2.6b** required moment: the lesser of `1.1 Ry Mp` of the beam

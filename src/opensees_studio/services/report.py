@@ -583,7 +583,7 @@ def _design_section(project: Project, results: Mapping[int, Any]) -> str:
             ]
             for item in report.capacity_design
         ]
-        out.append("<h3>Capacity design of braced frames (AISC 341-22 F2.3, F4.3)</h3>")
+        out.append("<h3>Capacity design of braced frames (AISC 341-22 F2.3, F3.3, F4.3)</h3>")
         out += [
             f"<p class='note'>{_e(ids.element(item.brace_element_id))}: {_e(note)}</p>"
             for item in report.capacity_design

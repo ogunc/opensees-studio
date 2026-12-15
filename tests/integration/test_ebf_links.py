@@ -135,3 +135,47 @@ def test_steel_frame_check_carries_the_link_report() -> None:
     report = steel_frame_check(project, results, project.design)
     assert report.ebf is not None and len(report.ebf.rows) == 1
     assert any(m.element_id == 4 for m in report.members)
+
+
+def test_capacity_design_amplifies_braces_beams_and_columns(checked) -> None:  # type: ignore[no-untyped-def]
+    from opensees_studio.services.ebf_capacity import ebf_capacity_alternatives
+    from opensees_studio.services.steel_design import CapacityDesign, static_field
+
+    project, results, report = checked
+    (row,) = report.rows
+    fields = {1: static_field(project, results[1])}
+    extra: dict = {}
+    out, records = ebf_capacity_alternatives(
+        project,
+        fields,
+        [("EQ", {1: 1.0})],
+        project.design,
+        report,
+        extra=extra,
+        record=CapacityDesign,
+    )
+    (label, alt), (record,) = out[0], records
+    assert label == "EQ (EBF capacity)" and list(alt.values()) == [1.0]
+    field = extra[next(iter(alt))]
+    alpha = row.adjusted / row.v_e
+    assert record.factor == pytest.approx(alpha) and record.brace_element_id == 4
+    analysis = fields[1]
+    for brace in (6, 7):
+        assert field["N"][brace] == pytest.approx(alpha * analysis["N"][brace])
+        assert field["M3"][brace] == pytest.approx(alpha * analysis["M3"][brace])
+    for beam in (3, 5):  # outside the link: 0.88 α (F3.3 exception (a))
+        assert field["M3"][beam] == pytest.approx(0.88 * alpha * analysis["M3"][beam])
+    for column in (1, 2):  # one link above: its α on the axial force, moments as analysed
+        assert field["N"][column] == pytest.approx(alpha * analysis["N"][column])
+        assert field["M3"][column] == pytest.approx(analysis["M3"][column])
+    assert field["V2"][4] == pytest.approx(analysis["V2"][4])
+
+
+def test_steel_frame_check_designs_members_for_the_link_capacity() -> None:
+    project = _frame(load=200.0)
+    runner = OpenSeesRunner(project)
+    results = {case.id: runner.run(case) for case in project.analyses}
+    report = steel_frame_check(project, results, project.design)
+    assert [c.brace_element_id for c in report.capacity_design] == [4]
+    braces = [m for m in report.members if m.element_id in (6, 7)]
+    assert braces and all(m.capacity_ratio > 0.0 for m in braces)

@@ -64,9 +64,11 @@ For each link:
 - **Adjusted link shear** (F3.3): `1.25 Ry Vn`, and `α = 1.25 Ry Vn / VE`,
   the factor on the forces of the earthquake case that reaches it. The braces,
   the columns and the beams outside the link (0.88 of it, exception (a)) are
-  designed for the earthquake forces times α.
+  designed for the earthquake forces times α: the Steel Frame Check does it
+  with the `EBF capacity` load sets (a column takes `Σ 1.25 Ry Vn / Σ VE` of
+  the links above it on its axial force).
 
 The calculation memory of the Steel Frame Check includes the table. Not
-checked here: the braces, beams and columns by capacity design, the link
+checked here: the link
 bracing (F3.4b), the link-to-column connections (F3.6e) and the stiffener
 welds.

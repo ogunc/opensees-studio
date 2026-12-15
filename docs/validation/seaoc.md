@@ -256,7 +256,11 @@ QE.
 | Column C-1, QE: P, V, M | 339 kips, 3.0 kips, 38 kip-ft (Table 5-18) | 337.3 kips, 1.8 kips, 21.5 kip-ft | ≈ | P agrees; the moment depends on how the joints are modelled, which the manual does not say (its own p. 177 says 15 % of the link moment, 50.4 kip-ft) |
 | W10x77 brace, Lb = 17 ft: φPn, φMnx | 649 kips, 335 kip-ft (p = 1.54e-3, bx = 2.65e-3, p. 176) | 651.3 kips, 335.6 kip-ft | ✓ | AISC 360 E3, F2 |
 | W12x96 column, Lb = 11 ft: φPn, φMnx | 1110 kips, 552 kip-ft (p = 0.901e-3, bx = 1.61e-3, p. 178) | 1110.5 kips, 550.8 kip-ft | ✓ | |
-| Link Vp, Mp, e / (Mp/Vp), Vmh = 1.25 Ry Vp, amplification α, link stiffeners | Tables 5-6 to 5-10, 5-20; pp. 172-186 | — | — | the program has no EBF design (only R = 8, Ω0 = 2, Cd = 4) |
+| Link, 2nd floor (W10x68, e = 48 in): Vp, Vmh = 1.25 Ry Vp | 125 kips, 172 kips (pp. 165, 170) | 124.9 kips, 171.8 kips | ✓ | Design → EBF Links (F3.5b, F3.3) |
+| Amplification α = Vmh / VQE, 2nd-floor link | 1.69 (p. 174), 1.48 with 0.88 (p. 172) | 1.60, 1.41 with 0.88 | ≈ | the link shear VQE: 107 kips in the model, 102 in the manual |
+| Brace BR-1 by capacity, PEmh | 1.69 × 182 = 308 kips (p. 174) | 292 kips | ≈ | Steel Frame Check, `EBF capacity`: the 5 % of α |
+| Beam outside the link by capacity, PEmh | 1.48 × 138 = 204 kips (p. 172) | 194 kips | ≈ | 0.88 α (F3.3 exception (a)) |
+| Column C-1 by capacity, PEmh, 1st storey | 0.88 × 603.5 = 531 kips (p. 165) | 591 kips | ✓ | Σ Vmh / Σ VQE of the links above times the analysis force; AISC 341-22 has no 0.88 for columns (341-10 F3.3 did), so 591 compares with 603.5 |
 | Stability coefficient θ | 0.05 to 0.07 (Table 5-14) | — | — | the model carries no gravity |
 
 **Periods and drifts.** The member forces agree within a few percent and the

@@ -108,6 +108,8 @@ class LinkRow:
     """Largest link shear of the earthquake cases."""
     adjusted: float = 0.0
     """Adjusted link shear strength 1.25 Ry Vn (F3.3)."""
+    component: str = ""
+    """The station field of the link shear (``V2`` or ``V3``)."""
     notes: list[str] = field(default_factory=list)
 
     @property
@@ -230,7 +232,7 @@ def _drift_case_ids(project: Any, ebf: EbfSettings, notes: list[str]) -> list[in
     return [c.id for c in cases if guess_load_role(c.name or "") == "E"]
 
 
-class _Frame:
+class LinkFrame:
     """Joints, frame elements and roles of the model."""
 
     def __init__(self, project: Any, settings: DesignSettings) -> None:
@@ -248,28 +250,33 @@ class _Frame:
         v = b - a
         return v / float(np.linalg.norm(v))
 
+    def walk(self, link: Any, start: int) -> tuple[int, list[int]]:
+        """From a link end along its beam to a column: the last joint and the beams passed."""
+        axis = self.axis(link)
+        node, seen, passed = start, {link.id}, []
+        while True:
+            items = self.at_node.get(node, [])
+            if any(self.roles[e.id] == "column" for e in items):
+                break
+            ahead = [
+                e
+                for e in items
+                if e.id not in seen and abs(float(np.dot(self.axis(e), axis))) > _IN_LINE
+            ]
+            if not ahead:
+                break
+            seen.add(ahead[0].id)
+            passed.append(ahead[0].id)
+            nodes = [int(n) for n in ahead[0].nodes]
+            node = nodes[1] if nodes[0] == node else nodes[0]
+        return node, passed
+
+    def is_column_joint(self, node: int) -> bool:
+        return any(self.roles[e.id] == "column" for e in self.at_node.get(node, []))
+
     def bay(self, link: Any) -> float:
         """Column to column along the beam the link is part of."""
-        axis = self.axis(link)
-        ends = []
-        for start in (int(link.nodes[0]), int(link.nodes[1])):
-            node, came, seen = start, link.id, {link.id}
-            while True:
-                items = self.at_node.get(node, [])
-                if any(self.roles[e.id] == "column" for e in items):
-                    break
-                ahead = [
-                    e
-                    for e in items
-                    if e.id not in seen and abs(float(np.dot(self.axis(e), axis))) > _IN_LINE
-                ]
-                if not ahead:
-                    break
-                came = ahead[0].id
-                seen.add(came)
-                nodes = [int(n) for n in ahead[0].nodes]
-                node = nodes[1] if nodes[0] == node else nodes[0]
-            ends.append(self.coords[node])
+        ends = [self.coords[self.walk(link, int(n))[0]] for n in link.nodes[:2]]
         return float(np.linalg.norm(ends[1] - ends[0]))
 
     def braces(self, link: Any) -> list[tuple[int, int]]:
@@ -292,7 +299,7 @@ def _translation(project: Any, results: StaticResults, node_id: int) -> np.ndarr
     return translation_from_dofs(row, project.ndm, project.ndf)
 
 
-def _drift_ratio(frame: _Frame, link: Any, results: StaticResults) -> float | None:
+def _drift_ratio(frame: LinkFrame, link: Any, results: StaticResults) -> float | None:
     """The largest storey drift ratio, along the link, over the braces at its ends."""
     axis = frame.axis(link).copy()
     axis[_UP] = 0.0
@@ -311,7 +318,7 @@ def _drift_ratio(frame: _Frame, link: Any, results: StaticResults) -> float | No
     return worst
 
 
-def _peak(fields: _Fields, alt: Mapping[int, float], component: str, eid: int) -> float | None:
+def peak_shear(fields: Any, alt: Mapping[int, float], component: str, eid: int) -> float | None:
     total: np.ndarray | None = None
     for cid, factor in alt.items():
         found = fields.get(cid)
@@ -329,7 +336,7 @@ def _check_link(
     link: EbfLink,
     element: Any,
     *,
-    frame: _Frame,
+    frame: LinkFrame,
     fields: _Fields,
     alternatives: list[tuple[str, dict[int, float]]],
     drift_ids: list[int],
@@ -364,6 +371,7 @@ def _check_link(
     if not about_major or not shear:
         row.notes.append("The link is bent about its minor axis in this model: not checked.")
         return row
+    row.component = shear
 
     def strength(pr: float) -> LinkStrength:
         return link_strength(
@@ -380,8 +388,8 @@ def _check_link(
 
     worst = -1.0
     for label, alt in alternatives:
-        vr = _peak(fields, alt, shear, element.id)
-        pr = _peak(fields, alt, "N", element.id)
+        vr = peak_shear(fields, alt, shear, element.id)
+        pr = peak_shear(fields, alt, "N", element.id)
         if vr is None:
             continue
         found = strength(pr or 0.0)
@@ -401,7 +409,7 @@ def _check_link(
     bay = link.bay or frame.bay(element)
     for cid in drift_ids:
         found_case = results.get(cid)
-        ve = _peak(fields, {cid: 1.0}, shear, element.id)
+        ve = peak_shear(fields, {cid: 1.0}, shear, element.id)
         if ve is not None:
             row.v_e = max(row.v_e, ve)
         if not isinstance(found_case, StaticResults):
@@ -484,7 +492,7 @@ def ebf_check(
         f"outside the links ({BEAM_OUTSIDE_FACTOR:g} of it) and the columns: α is the factor "
         "on the earthquake forces that reaches it."
     )
-    frame = _Frame(project, settings)
+    frame = LinkFrame(project, settings)
     elements = {e.id: e for e in project.elements}
     for link in ebf.links:
         element = elements.get(link.element_id)
@@ -509,4 +517,4 @@ def ebf_check(
     return report
 
 
-__all__ = ["EbfReport", "LinkRow", "ebf_check", "link_shape"]
+__all__ = ["EbfReport", "LinkFrame", "LinkRow", "ebf_check", "link_shape", "peak_shear"]

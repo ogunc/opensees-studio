@@ -210,8 +210,8 @@ SPANISH: dict[str, str] = {
     "SCBF brace connections (AISC 341-22 F2.6c)": (
         "Conexiones de riostras SCBF (AISC 341-22 F2.6c)"
     ),
-    "Capacity design of braced frames (AISC 341-22 F2.3, F4.3)": (
-        "Diseño por capacidad de pórticos arriostrados (AISC 341-22 F2.3, F4.3)"
+    "Capacity design of braced frames (AISC 341-22 F2.3, F3.3, F4.3)": (
+        "Diseño por capacidad de pórticos arriostrados (AISC 341-22 F2.3, F3.3, F4.3)"
     ),
     "SCBF beam-to-column connections (AISC 341-22 F2.6b)": (
         "Conexiones viga-columna SCBF (AISC 341-22 F2.6b)"
