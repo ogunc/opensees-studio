@@ -155,6 +155,9 @@ class GeneratorsController(QObject):
         )
 
         ndm, ndf = TEMPLATE_NDF[key]
+        if key == "soil":
+            self._soil_block(units, dlg.soil_spec())
+            return
         self._vm.new_project(ndm, ndf, dead_case=True, units=units, default_materials=True)
         self._shell.log(f"New model: {TEMPLATES[key]} ({unit_system_label(units)}).")
         if key == "grid":
@@ -199,6 +202,37 @@ class GeneratorsController(QObject):
             if key == "beam":
                 self._front_view()
             self._shell.canvas().reframe()
+
+    def _soil_block(self, units: UnitSystem, spec: Any) -> None:
+        """File → New Model → Soil Block: bricks (or plane-strain quads) on a fixed base."""
+        from opensees_studio.core.soil_block import plan_soil_block
+
+        ndm = 2 if spec.ny == 0 else 3
+        self._vm.new_project(ndm, ndm, dead_case=True, units=units, default_materials=False)
+        project = self._vm.project
+        assert project is not None
+        try:
+            plan = plan_soil_block(
+                spec,
+                units,
+                first_node=project.next_node_id(),
+                first_element=project.next_element_id(),
+                material_id=project.next_material_id(),
+            )
+            insert_generated(
+                self._vm,
+                GeneratedModel(
+                    materials=[plan.material] if plan.material is not None else [],
+                    nodes=plan.nodes,
+                    elements=plan.elements,
+                ),
+                text="New model: Soil Block",
+            )
+        except Exception as exc:
+            QMessageBox.critical(self._window, "Cannot create the model", str(exc))
+            return
+        self._shell.log(f"Soil block: {plan.summary()} (ndm = {ndm}, ndf = {ndm}).")
+        self._shell.canvas().reframe()
 
     def new_2d_frame(self) -> None:
         """Planar frame model — (ndm=2, ndf=3): Ux, Uz, Ry per joint, then the wizard.

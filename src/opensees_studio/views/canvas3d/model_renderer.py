@@ -23,6 +23,7 @@ import pyvista as pv
 from opensees_studio.core import (
     BEARING_CLASSES,
     BeamWithHingesElement,
+    BrickElement,
     CorotTrussElement,
     DispBeamColumn,
     ElasticBeamColumn,
@@ -37,6 +38,7 @@ from opensees_studio.core import (
     ShellDKGTElement,
     ShellMITC4Element,
     TrapezoidalElementLoad,
+    Tri31Element,
     TrussElement,
     UniformElementLoad,
     ZeroLengthElement,
@@ -51,6 +53,7 @@ from opensees_studio.core.color_by import Categories, element_categories
 from opensees_studio.core.design.footing_solids import footing_solids
 from opensees_studio.core.diaphragms import constrained_node_ids
 from opensees_studio.core.frame_members import member_layout
+from opensees_studio.core.geometry.faces import element_faces
 from opensees_studio.core.geometry.local_axes import cross3, frame_local_axes
 from opensees_studio.core.labels import element_label, node_label, section_label
 from opensees_studio.core.load_display import (
@@ -309,6 +312,8 @@ LEGEND_MAX_ENTRIES = 15
 
 _SURFACE_CLASSES = (
     QuadElement,
+    Tri31Element,
+    BrickElement,
     ShellMITC4Element,
     ShellDKGTElement,
 )
@@ -428,7 +433,7 @@ class ModelRenderer:
         self._surface_pd: pv.PolyData | None = None
         self._surface_actor: Any = None
         self._surface_ids_ordered: list[int] = []
-        self._surface_id_to_row: dict[int, int] = {}
+        self._surface_id_to_row: dict[int, list[int]] = {}
         self._node_label_actor: Any = None
         self._element_label_actor: Any = None
 
@@ -660,8 +665,7 @@ class ModelRenderer:
         if self._surface_pd is not None and self._surface_ids_ordered:
             surface_states = self._surface_base.copy()
             for eid in element_ids:
-                row = self._surface_id_to_row.get(eid)
-                if row is not None:
+                for row in self._surface_id_to_row.get(eid, ()):
                     surface_states[row] = self._surface_selected
             self._surface_pd.cell_data["_oss_state"] = surface_states
             self._surface_pd.Modified()
@@ -1082,15 +1086,13 @@ class ModelRenderer:
             return
         cells: list[int] = []
         ids: list[int] = []
-        for el in surfaces:
+        for eid, face in element_faces(surfaces):  # a brick is its outer faces
             try:
-                rows = [self._node_id_to_row[nid] for nid in el.nodes[:4]]
+                rows = [self._node_id_to_row[nid] for nid in face]
             except KeyError:
                 continue
-            if len(rows) not in (3, 4):
-                continue
-            cells.extend([len(rows), *rows])  # a face cell: size then its corners
-            ids.append(el.id)
+            cells.extend([4, *rows])  # a face cell: size then its corners
+            ids.append(eid)
         if not ids:
             return
         pd = pv.PolyData()
@@ -1104,7 +1106,9 @@ class ModelRenderer:
 
         self._surface_pd = pd
         self._surface_ids_ordered = ids
-        self._surface_id_to_row = {eid: i for i, eid in enumerate(ids)}
+        self._surface_id_to_row = {}
+        for i, eid in enumerate(ids):
+            self._surface_id_to_row.setdefault(eid, []).append(i)
         self._surface_base = base
         self._surface_selected = len(categories.colors)
         self._surface_actor = self._plotter.add_mesh(

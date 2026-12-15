@@ -58,6 +58,7 @@ from opensees_studio.core.diaphragms import (
 from opensees_studio.core.duplicates import ZERO_LENGTH_CLASSES, default_tolerance
 from opensees_studio.core.geometry.elements import (
     BeamWithHingesElement,
+    BrickElement,
     CorotTrussElement,
     DispBeamColumn,
     ElasticBeamColumn,
@@ -65,6 +66,7 @@ from opensees_studio.core.geometry.elements import (
     QuadElement,
     ShellDKGTElement,
     ShellMITC4Element,
+    Tri31Element,
     TrussElement,
     ZeroLengthElement,
 )
@@ -420,7 +422,9 @@ def _element_rows(
         return [row]
     if isinstance(element, FRAME_CLASSES):
         return _frame_rows((ids[0], ids[1]), points[ids[0]], points[ids[1]], ndm, ndf)
-    if isinstance(element, (QuadElement, ShellMITC4Element, ShellDKGTElement)):
+    if isinstance(
+        element, (QuadElement, Tri31Element, BrickElement, ShellMITC4Element, ShellDKGTElement)
+    ):
         pts = np.array([points[n] for n in ids])
         complement = _complement_rows(_rigid_body_matrix(pts, ndm, ndf))
         rows = []
@@ -567,7 +571,18 @@ def check_model(
             )
             rejected.append(el)
             continue
-        if isinstance(el, QuadElement) and (ndm, ndf) != (2, 2):
+        if isinstance(el, BrickElement) and (ndm, ndf) != (3, 3):
+            findings.append(
+                Finding(
+                    Severity.ERROR,
+                    "dof_mismatch",
+                    f"{label} is a 3D solid and needs ndm=3, ndf=3 (the model has ndm={ndm}, ndf={ndf}).",
+                    element_ids=(el.id,),
+                )
+            )
+            rejected.append(el)
+            continue
+        if isinstance(el, (QuadElement, Tri31Element)) and (ndm, ndf) != (2, 2):
             findings.append(
                 Finding(
                     Severity.ERROR,

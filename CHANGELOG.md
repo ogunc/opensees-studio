@@ -60,6 +60,13 @@ refused instead of silently downgraded).
   Only the frames along the earthquake yield. SEAOC Vol. 4 Example 3, line 4:
   the column forces of Table 3-10 within 0.5 kips. The capacity-design table of
   the report is now "Capacity design of braced frames".
+- **Solids and soil blocks (#450).** New elements `Brick` (OpenSees
+  `stdBrick`, `bbarBrick`, `SSPbrick`) and `Tri31` (`tri31`), and File → New
+  Model → Soil Block: a block of bricks on a fixed base with its sides on
+  rollers and its weight as a body force, or a 2D plane-strain mesh. The
+  viewport draws solids by their outer faces and selects them by click (label
+  `V`). Verified against the closed-form settlement of a soil column under its
+  own weight, also with a PressureIndependMultiYield soil in its elastic stage.
 - **Masonry → Reinforced Walls (TMS 402, #448).** Strength design of the
   reinforced masonry walls with TMS 402-16 chapter 9: flexure and axial load by
   strain compatibility, axial strength with slenderness, shear (Vnm + Vns,

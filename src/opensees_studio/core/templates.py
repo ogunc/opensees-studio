@@ -38,6 +38,7 @@ TEMPLATES: dict[str, str] = {
     "frame3d": "3D Frame",
     "warehouse": "Warehouse",
     "building": "Building",
+    "soil": "Soil Block",
 }
 
 #: (ndm, ndf) each template's model is created with.
@@ -50,6 +51,7 @@ TEMPLATE_NDF: dict[str, tuple[int, int]] = {
     "frame3d": (3, 6),
     "warehouse": (3, 6),
     "building": (3, 6),
+    "soil": (3, 3),
 }
 
 _PINNED_2D = (True, False, True, False, False, False)  # Ux, Uz

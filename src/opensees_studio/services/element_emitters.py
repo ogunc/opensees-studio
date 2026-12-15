@@ -26,6 +26,7 @@ from opensees_studio.core import (
     BEARING_CLASSES,
     SLIDING_BEARING_CLASSES,
     BeamWithHingesElement,
+    BrickElement,
     CorotTrussElement,
     DispBeamColumn,
     ElasticBeamColumn,
@@ -35,6 +36,7 @@ from opensees_studio.core import (
     QuadElement,
     ShellDKGTElement,
     ShellMITC4Element,
+    Tri31Element,
     TripleFrictionPendulumElement,
     TrussElement,
     TwoNodeLinkElement,
@@ -326,7 +328,7 @@ def _quad(el: QuadElement, ctx: ElementContext) -> None:
     # element quad         eleTag n1 n2 n3 n4 thk type matTag <pressure rho b1 b2>
     # element bbarQuad     eleTag n1 n2 n3 n4 thk matTag
     # element enhancedQuad eleTag n1 n2 n3 n4 thk type matTag
-    behaviour = _quad_behaviour(el, ctx)
+    behaviour = _plane_behaviour(el.behaviour, el.material_id, ctx)
     if el.variant == "quad":
         ctx.ops.element(
             "quad",
@@ -346,24 +348,48 @@ def _quad(el: QuadElement, ctx: ElementContext) -> None:
         ctx.ops.element("enhancedQuad", el.id, *el.nodes, el.thickness, behaviour, el.material_id)
 
 
-def _quad_behaviour(el: QuadElement, ctx: ElementContext) -> str:
-    """The plane type the quad asks its material for.
+def _plane_behaviour(behaviour: str, material_id: int, ctx: ElementContext) -> str:
+    """The plane type a quad or triangle asks its material for.
 
     The multi-yield soil materials copy themselves only for ``PlaneStrain``
     (OpenSees refuses ``PlaneStrain2D`` for them and the element is not
     built); every other material keeps the name it has always been given.
     """
-    if el.behaviour != "PlaneStrain2D":
-        return el.behaviour
-    material = next((m for m in ctx.project.materials if m.id == el.material_id), None)
+    if behaviour != "PlaneStrain2D":
+        return behaviour
+    material = next((m for m in ctx.project.materials if m.id == material_id), None)
     if getattr(material, "gid_name", "") in _PLANE_STRAIN_ONLY:
         return "PlaneStrain"
-    return el.behaviour
+    return behaviour
 
 
 _PLANE_STRAIN_ONLY = frozenset(
     {"PressureIndependMultiYield", "PressureDependMultiYield", "PressureDependMultiYield02"}
 )
+
+
+@element_emitter(Tri31Element)
+def _tri31(el: Tri31Element, ctx: ElementContext) -> None:
+    # element tri31 eleTag n1 n2 n3 thk type matTag <pressure rho b1 b2>
+    behaviour = _plane_behaviour(el.behaviour, el.material_id, ctx)
+    ctx.ops.element(
+        "tri31",
+        el.id,
+        *el.nodes,
+        el.thickness,
+        behaviour,
+        el.material_id,
+        el.pressure,
+        el.rho,
+        el.b1,
+        el.b2,
+    )
+
+
+@element_emitter(BrickElement)
+def _brick(el: BrickElement, ctx: ElementContext) -> None:
+    # element stdBrick|bbarBrick|SSPbrick eleTag n1 ... n8 matTag <b1 b2 b3>
+    ctx.ops.element(el.variant, el.id, *el.nodes, el.material_id, el.b1, el.b2, el.b3)
 
 
 @element_emitter(BeamWithHingesElement)

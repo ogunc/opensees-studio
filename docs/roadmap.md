@@ -831,7 +831,10 @@ Status legend: ✅ done · 🟡 partial · ⬜ planned · ✂️ deferred / out-
 - ✂️ Code-checking (TBDY-2018, Eurocode 8). ASCE 41-23 is in scope since #436: the
   NSP target displacement (Design → Target Displacement) first, hinges and
   IO/LS/CP acceptance next.
-- ✂️ Soil-structure interaction GUI
+- ✂️ Soil-structure interaction GUI beyond the solids of #450 (File → New
+  Model → Soil Block: stdBrick, bbarBrick, SSPbrick and tri31 elements, the
+  multi-yield soils in their elastic stage). Staged plasticity
+  (updateMaterialStage) and u-p elements (QuadUP) are not in yet.
 - ✂️ Cloud / collaborative editing
 - ✂️ Native shell-element rendering / pre-processing (quads exist as a
   primitive, but a proper shell workflow is its own phase)
