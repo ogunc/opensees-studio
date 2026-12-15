@@ -305,6 +305,10 @@ def expand(
     )
 
 
+#: The steel frame check's note on a member that is a buckling-restrained brace.
+BRB_NOTE = "Buckling-restrained brace: checked by Design → BRB Braces (AISC 341-22 F4)."
+
+
 # ──────────────────────────── station fields ────────────────────────────
 
 
@@ -719,6 +723,8 @@ class DesignReport:
     chapter_j: list[ChapterJResult] = field(default_factory=list)
     composite: Any = None
     """``services.composite_beams.CompositeReport`` when the project has composite beams."""
+    brbf: Any = None
+    """``services.brbf_check.BrbfReport`` when the project has buckling-restrained braces."""
     load_sets: list[str] = field(default_factory=list)
     notes: list[str] = field(default_factory=list)
 
@@ -1385,6 +1391,7 @@ def steel_frame_check(
     from opensees_studio.services.composite_beams import COMPOSITE_NOTE, composite_element_ids
 
     composite_ids = composite_element_ids(project, settings)
+    brb_ids = {b.element_id for b in settings.brbf.braces} if settings.brbf else set()
     checked = [
         e
         for e in project.elements
@@ -1405,6 +1412,9 @@ def steel_frame_check(
             continue
         if element.id in composite_ids:
             result.notes.append(COMPOSITE_NOTE)
+            continue
+        if element.id in brb_ids:
+            result.notes.append(BRB_NOTE)
             continue
         name = overrides.shape or (getattr(section, "name", "") or "")
         e = float(getattr(section, "E", 0.0) or 0.0) or 29000.0 * stress_scale(SOURCE_UNITS, units)
@@ -1830,6 +1840,10 @@ def steel_frame_check(
         from opensees_studio.services.composite_beams import composite_beam_check
 
         report.composite = composite_beam_check(project, results, settings)
+    if brb_ids:
+        from opensees_studio.services.brbf_check import brbf_check
+
+        report.brbf = brbf_check(project, results, settings)
     return report
 
 

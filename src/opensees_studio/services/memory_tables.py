@@ -2,7 +2,7 @@
 
 Each design check that adds tables to the memory (the AISC 341 joints, the
 AISC 358 RBS connections, the SCBF gussets, joints and splices, the Chapter J
-connection checks, the SCBF capacity design, and the material quantities of
+connection checks, the SCBF capacity design, the BRB braces, and the material quantities of
 the model) is a function here that returns its
 :class:`Table` objects for a report, registered in :data:`MEMORY_SECTIONS` in
 the order the memory prints them. ``services/calc_memory.py`` renders the same
@@ -487,6 +487,58 @@ def _composite_beams(report: Any, ids: Ids) -> list[Table]:
     return [_section("composite_beams", "CompositeBeams", columns, rows), *details]
 
 
+def _brbf_braces(report: Any, ids: Ids) -> list[Table]:
+    """Design → BRB Braces (AISC 341-22 F4): strength, adjusted strengths and core strain."""
+    brbf = getattr(report, "brbf", None)
+    if brbf is None or not brbf.rows:
+        return []
+    rows: list[list[str]] = []
+    for row in brbf.rows:
+        d = row.deformation
+        deformation = (
+            [fmt(d.delta_b), f"{100.0 * d.drift_ratio:.2f} %", fmt(d.scale), fmt(d.two_delta_bm)]
+            if d is not None
+            else ["-"] * 4
+        )
+        strain = f"{100.0 * d.strain:.2f} %" if d is not None else "-"
+        if d is not None and row.tested_strain is not None:
+            sign = "≤" if row.strain_ok else ">"
+            strain += f" {sign} {100.0 * row.tested_strain:.2f} %"
+        rows.append(
+            [
+                ids.element(row.element_id),
+                fmt(row.asc),
+                fmt(row.lysc),
+                fmt(row.pu),
+                fmt(row.strength),
+                fmt(row.ratio),
+                fmt(row.tension),
+                fmt(row.compression),
+                *deformation,
+                strain,
+                row.status,
+            ]
+        )
+    strength = Raw("Pysc/Ω" if getattr(brbf, "method", "LRFD") == "ASD" else "φPysc")
+    columns: tuple[Column, ...] = (
+        "brace",
+        Raw("Asc"),
+        Raw("Lysc"),
+        Raw("Pu"),
+        strength,
+        "ratio",
+        Raw("ωRyPysc"),
+        Raw("βωRyPysc"),
+        Raw("Δb"),
+        Raw("2Cdδxe/(Ie h)"),
+        "scale_factor",
+        Raw("2Δbm"),
+        "core_strain",
+        "status",
+    )
+    return [_section("brbf_braces", "BrbBraces", columns, rows)]
+
+
 def _floor_vibration(report: Any, ids: Ids) -> list[Table]:
     """Design → Floor Vibration (AISC DG11 Chapter 4): a summary and each bay's steps."""
     project = ids.project
@@ -584,6 +636,7 @@ MEMORY_SECTIONS: list[tuple[str, Callable[[Any, Ids], list[Table]]]] = [
     ("aisc360_chapter_j", _chapter_j),
     ("scbf_capacity_design", _capacity_design),
     ("aisc360_composite_beams", _composite_beams),
+    ("aisc341_brbf_braces", _brbf_braces),
     ("dg11_floor_vibration", _floor_vibration),
     ("material_quantities", _quantities),
 ]

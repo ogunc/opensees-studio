@@ -30,6 +30,10 @@ floor, on a rigid diaphragm.
 **Earthquake.** ELF of ASCE 7 with SDS = 1.0, SD1 = 0.6, R = 8, Ie = 1 and
 Ta = Ct hn^x = 0.03 x 72^0.75 = 0.74 s (p. 74): Cs = 0.101, V = 730 kips,
 k = 1.12 (Table 3-4), 5 % accidental eccentricity both ways.
+
+**BRB design** (Design → BRB Braces). Every brace carries the data of pp. 84-92:
+Fysc = 38 ksi for the strength and 46 ksi for the adjusted strengths,
+Lysc = 0.7 Lwp, Keff = 1.43, ω = 1.54 and β = 1.04 tested at 1.3 % strain.
 """
 
 from __future__ import annotations
@@ -61,6 +65,7 @@ from opensees_studio.core import (
     make_grid_lines,
 )
 from opensees_studio.core.aisc import get_shape, shape_to_elastic_section
+from opensees_studio.core.design.brbf_model import BrbBrace, BrbfSettings
 from opensees_studio.core.design.settings import DesignSettings
 from opensees_studio.core.design.storey_checks_model import StoreyCheckSettings
 from opensees_studio.core.equivalent_lateral import (
@@ -99,6 +104,10 @@ FRAMES: dict[str, tuple[tuple[float, float], ...]] = {
 #: Table 3-9: BRB core area Asc by storey, 1st to 6th, in².
 CORE_AREAS = (5.0, 5.0, 4.5, 3.5, 2.5, 2.0)
 KEFF = 1.43  # p. 91
+#: The BRB data of pp. 84-92: Fysc 42 +/- 4 ksi (38 for strength, 46 for the
+#: adjusted strengths), Lysc = 0.7 Lwp, and the manufacturer's omega and beta
+#: at a core strain of 1.3 %.
+FYSC, FYSC_MAX, YIELD_RATIO, OMEGA, BETA, TESTED_STRAIN = 38.0, 46.0, 0.7, 1.54, 1.04, 0.013
 #: Table 3-11, by storey.
 COLUMNS = ("W14X211", "W14X211", "W14X132", "W14X132", "W14X68", "W14X68")
 BEAM = "W18X65"
@@ -287,7 +296,23 @@ def build_seaoc_v4_e3() -> Project:
         StaticCase(id=p.id, name=p.name, pattern_ids=[p.id]) for p in patterns
     ]
     cases.append(ModalCase(id=len(cases) + 1, name="Modal", n_modes=6))
+    braces = [
+        BrbBrace(
+            element_id=e.id,
+            asc=CORE_AREAS[int(e.name.rsplit("-", 1)[1][:-1]) - 1],
+            fysc=FYSC,
+            fysc_max=FYSC_MAX,
+            keff=KEFF,
+            yield_ratio=YIELD_RATIO,
+            omega=OMEGA,
+            beta=BETA,
+            tested_strain=TESTED_STRAIN,
+        )
+        for e in project.elements
+        if isinstance(e, TrussElement) and e.name.startswith("BRB")
+    ]
     design = DesignSettings(
+        brbf=BrbfSettings(braces=braces, cd=CD),
         fy=50.0,
         fu=65.0,
         sds=SDS,

@@ -64,6 +64,22 @@ SPANISH_DESIGN: dict[str, str] = {
         "Viga compuesta: verificada en Diseño → Vigas compuestas (AISC 360-22 Capítulo I)."
     ),
     "The member is not in the model any more.": "La barra ya no está en el modelo.",
+    # buckling-restrained braces (AISC 341-22 F4)
+    "Buckling-restrained brace: checked by Design → BRB Braces (AISC 341-22 F4).": (
+        "Riostra de pandeo restringido: verificada en Diseño → Riostras BRB (AISC 341-22 F4)."
+    ),
+    "The element is not in the model any more.": "El elemento ya no está en el modelo.",
+    "Horizontal: no storey drift to read the deformation at.": (
+        "Horizontal: no hay deriva de piso con la cual leer la deformación."
+    ),
+    "No design earthquake case with results: the strain is not checked.": (
+        "No hay caso de sismo de diseño con resultados: no se verifica la deformación unitaria."
+    ),
+    "No design earthquake case with results: run the earthquake cases (ρ = 1) to check the "
+    "core strain.": (
+        "No hay caso de sismo de diseño con resultados: ejecute los casos de sismo (ρ = 1) "
+        "para verificar la deformación unitaria del núcleo."
+    ),
     "Not a horizontal beam bending in the vertical plane.": (
         "No es una viga horizontal que flexiona en el plano vertical."
     ),
@@ -292,6 +308,41 @@ _PATTERNS: list[tuple[re.Pattern[str], str | Callable[[re.Match[str]], str]]] = 
             r"^(\d+) floor bay\(s\) checked, (\d+) not satisfied; largest ap/ao (.+) \((.+)\)\.$"
         ),
         r"\1 paño(s) de piso verificado(s), \2 no cumplen; mayor ap/ao \3 (\4).",
+    ),
+    (
+        re.compile(
+            r"^β = (.+) > (.+): along each line the braces in tension must take 30 % to 70 % "
+            r"of the force \(F4\.4c\)\.$"
+        ),
+        r"β = \1 > \2: en cada línea las riostras traccionadas deben tomar del 30 % al 70 % "
+        r"de la fuerza (F4.4c).",
+    ),
+    (
+        re.compile(
+            r"^Core strain (.+) % beyond the (.+) % of the tests: ω and β must be taken from "
+            r"tests at this strain \(F4\.2b\)\.$"
+        ),
+        r"Deformación unitaria del núcleo \1 % mayor que el \2 % de los ensayos: ω y β deben "
+        r"tomarse de ensayos a esta deformación (F4.2b).",
+    ),
+    (
+        re.compile(r"^Drift case (.+) is not in the project\.$"),
+        r"El caso de deriva \1 no está en el proyecto.",
+    ),
+    (
+        re.compile(r"^(.+) not used: run its cases first\.$"),
+        r"\1 sin usar: ejecute antes sus casos.",
+    ),
+    (
+        re.compile(
+            r"^(\d+) brace\(s\) checked, (\d+) not satisfied; largest ratio (.+) \((.+)\)"
+            r"(?:, largest core strain (.+) %)?\.$"
+        ),
+        lambda m: (
+            f"{m[1]} riostra(s) verificada(s), {m[2]} no cumplen; mayor relación {m[3]} ({m[4]})"
+            + (f", mayor deformación unitaria del núcleo {m[5]} %" if m[5] else "")
+            + "."
+        ),
     ),
     (re.compile(r"^Combination (.+)$"), r"Combinación \1"),
     (re.compile(r"^Case (.+)$"), r"Caso \1"),

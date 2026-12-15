@@ -17,6 +17,7 @@ from pydantic import BaseModel, ConfigDict, Field, PositiveFloat, PositiveInt
 
 from opensees_studio.core._base import omit_when_default
 from opensees_studio.core.design.base_plate import BasePlateDesign
+from opensees_studio.core.design.brbf_model import BrbfSettings
 from opensees_studio.core.design.built_up_model import BuiltUpShape
 from opensees_studio.core.design.combined_footing import CombinedFootingDesign
 from opensees_studio.core.design.composite_model import CompositeSettings
@@ -312,6 +313,7 @@ class DesignSettings(BaseModel):
         "girder_bridge",
         "storey_checks",
         "composite",
+        "brbf",
     )
 
     code: Literal["AISC 360-16"] = "AISC 360-16"
@@ -471,6 +473,11 @@ class DesignSettings(BaseModel):
     composite: CompositeSettings | None = Field(
         default=None,
         description="Slabs and composite beams of Design → Composite Beams (AISC 360-22 I).",
+    )
+
+    brbf: BrbfSettings | None = Field(
+        default=None,
+        description="Buckling-restrained braces of Design → BRB Braces (AISC 341-22 F4).",
     )
 
     girder_bridge: GirderBridgeDesign | None = Field(

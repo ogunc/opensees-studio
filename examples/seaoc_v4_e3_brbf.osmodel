@@ -7127,6 +7127,850 @@
       "cd": 5.0,
       "elf_x": "EQ X",
       "elf_y": "EQ Y"
+    },
+    "brbf": {
+      "braces": [
+        {
+          "element_id": 5,
+          "asc": 5.0,
+          "fysc": 38.0,
+          "fysc_max": 46.0,
+          "keff": 1.43,
+          "omega": 1.54,
+          "beta": 1.04,
+          "tested_strain": 0.013
+        },
+        {
+          "element_id": 6,
+          "asc": 5.0,
+          "fysc": 38.0,
+          "fysc_max": 46.0,
+          "keff": 1.43,
+          "omega": 1.54,
+          "beta": 1.04,
+          "tested_strain": 0.013
+        },
+        {
+          "element_id": 11,
+          "asc": 5.0,
+          "fysc": 38.0,
+          "fysc_max": 46.0,
+          "keff": 1.43,
+          "omega": 1.54,
+          "beta": 1.04,
+          "tested_strain": 0.013
+        },
+        {
+          "element_id": 12,
+          "asc": 5.0,
+          "fysc": 38.0,
+          "fysc_max": 46.0,
+          "keff": 1.43,
+          "omega": 1.54,
+          "beta": 1.04,
+          "tested_strain": 0.013
+        },
+        {
+          "element_id": 17,
+          "asc": 4.5,
+          "fysc": 38.0,
+          "fysc_max": 46.0,
+          "keff": 1.43,
+          "omega": 1.54,
+          "beta": 1.04,
+          "tested_strain": 0.013
+        },
+        {
+          "element_id": 18,
+          "asc": 4.5,
+          "fysc": 38.0,
+          "fysc_max": 46.0,
+          "keff": 1.43,
+          "omega": 1.54,
+          "beta": 1.04,
+          "tested_strain": 0.013
+        },
+        {
+          "element_id": 23,
+          "asc": 3.5,
+          "fysc": 38.0,
+          "fysc_max": 46.0,
+          "keff": 1.43,
+          "omega": 1.54,
+          "beta": 1.04,
+          "tested_strain": 0.013
+        },
+        {
+          "element_id": 24,
+          "asc": 3.5,
+          "fysc": 38.0,
+          "fysc_max": 46.0,
+          "keff": 1.43,
+          "omega": 1.54,
+          "beta": 1.04,
+          "tested_strain": 0.013
+        },
+        {
+          "element_id": 29,
+          "asc": 2.5,
+          "fysc": 38.0,
+          "fysc_max": 46.0,
+          "keff": 1.43,
+          "omega": 1.54,
+          "beta": 1.04,
+          "tested_strain": 0.013
+        },
+        {
+          "element_id": 30,
+          "asc": 2.5,
+          "fysc": 38.0,
+          "fysc_max": 46.0,
+          "keff": 1.43,
+          "omega": 1.54,
+          "beta": 1.04,
+          "tested_strain": 0.013
+        },
+        {
+          "element_id": 35,
+          "asc": 2.0,
+          "fysc": 38.0,
+          "fysc_max": 46.0,
+          "keff": 1.43,
+          "omega": 1.54,
+          "beta": 1.04,
+          "tested_strain": 0.013
+        },
+        {
+          "element_id": 36,
+          "asc": 2.0,
+          "fysc": 38.0,
+          "fysc_max": 46.0,
+          "keff": 1.43,
+          "omega": 1.54,
+          "beta": 1.04,
+          "tested_strain": 0.013
+        },
+        {
+          "element_id": 41,
+          "asc": 5.0,
+          "fysc": 38.0,
+          "fysc_max": 46.0,
+          "keff": 1.43,
+          "omega": 1.54,
+          "beta": 1.04,
+          "tested_strain": 0.013
+        },
+        {
+          "element_id": 42,
+          "asc": 5.0,
+          "fysc": 38.0,
+          "fysc_max": 46.0,
+          "keff": 1.43,
+          "omega": 1.54,
+          "beta": 1.04,
+          "tested_strain": 0.013
+        },
+        {
+          "element_id": 47,
+          "asc": 5.0,
+          "fysc": 38.0,
+          "fysc_max": 46.0,
+          "keff": 1.43,
+          "omega": 1.54,
+          "beta": 1.04,
+          "tested_strain": 0.013
+        },
+        {
+          "element_id": 48,
+          "asc": 5.0,
+          "fysc": 38.0,
+          "fysc_max": 46.0,
+          "keff": 1.43,
+          "omega": 1.54,
+          "beta": 1.04,
+          "tested_strain": 0.013
+        },
+        {
+          "element_id": 53,
+          "asc": 4.5,
+          "fysc": 38.0,
+          "fysc_max": 46.0,
+          "keff": 1.43,
+          "omega": 1.54,
+          "beta": 1.04,
+          "tested_strain": 0.013
+        },
+        {
+          "element_id": 54,
+          "asc": 4.5,
+          "fysc": 38.0,
+          "fysc_max": 46.0,
+          "keff": 1.43,
+          "omega": 1.54,
+          "beta": 1.04,
+          "tested_strain": 0.013
+        },
+        {
+          "element_id": 59,
+          "asc": 3.5,
+          "fysc": 38.0,
+          "fysc_max": 46.0,
+          "keff": 1.43,
+          "omega": 1.54,
+          "beta": 1.04,
+          "tested_strain": 0.013
+        },
+        {
+          "element_id": 60,
+          "asc": 3.5,
+          "fysc": 38.0,
+          "fysc_max": 46.0,
+          "keff": 1.43,
+          "omega": 1.54,
+          "beta": 1.04,
+          "tested_strain": 0.013
+        },
+        {
+          "element_id": 65,
+          "asc": 2.5,
+          "fysc": 38.0,
+          "fysc_max": 46.0,
+          "keff": 1.43,
+          "omega": 1.54,
+          "beta": 1.04,
+          "tested_strain": 0.013
+        },
+        {
+          "element_id": 66,
+          "asc": 2.5,
+          "fysc": 38.0,
+          "fysc_max": 46.0,
+          "keff": 1.43,
+          "omega": 1.54,
+          "beta": 1.04,
+          "tested_strain": 0.013
+        },
+        {
+          "element_id": 71,
+          "asc": 2.0,
+          "fysc": 38.0,
+          "fysc_max": 46.0,
+          "keff": 1.43,
+          "omega": 1.54,
+          "beta": 1.04,
+          "tested_strain": 0.013
+        },
+        {
+          "element_id": 72,
+          "asc": 2.0,
+          "fysc": 38.0,
+          "fysc_max": 46.0,
+          "keff": 1.43,
+          "omega": 1.54,
+          "beta": 1.04,
+          "tested_strain": 0.013
+        },
+        {
+          "element_id": 77,
+          "asc": 5.0,
+          "fysc": 38.0,
+          "fysc_max": 46.0,
+          "keff": 1.43,
+          "omega": 1.54,
+          "beta": 1.04,
+          "tested_strain": 0.013
+        },
+        {
+          "element_id": 78,
+          "asc": 5.0,
+          "fysc": 38.0,
+          "fysc_max": 46.0,
+          "keff": 1.43,
+          "omega": 1.54,
+          "beta": 1.04,
+          "tested_strain": 0.013
+        },
+        {
+          "element_id": 83,
+          "asc": 5.0,
+          "fysc": 38.0,
+          "fysc_max": 46.0,
+          "keff": 1.43,
+          "omega": 1.54,
+          "beta": 1.04,
+          "tested_strain": 0.013
+        },
+        {
+          "element_id": 84,
+          "asc": 5.0,
+          "fysc": 38.0,
+          "fysc_max": 46.0,
+          "keff": 1.43,
+          "omega": 1.54,
+          "beta": 1.04,
+          "tested_strain": 0.013
+        },
+        {
+          "element_id": 89,
+          "asc": 4.5,
+          "fysc": 38.0,
+          "fysc_max": 46.0,
+          "keff": 1.43,
+          "omega": 1.54,
+          "beta": 1.04,
+          "tested_strain": 0.013
+        },
+        {
+          "element_id": 90,
+          "asc": 4.5,
+          "fysc": 38.0,
+          "fysc_max": 46.0,
+          "keff": 1.43,
+          "omega": 1.54,
+          "beta": 1.04,
+          "tested_strain": 0.013
+        },
+        {
+          "element_id": 95,
+          "asc": 3.5,
+          "fysc": 38.0,
+          "fysc_max": 46.0,
+          "keff": 1.43,
+          "omega": 1.54,
+          "beta": 1.04,
+          "tested_strain": 0.013
+        },
+        {
+          "element_id": 96,
+          "asc": 3.5,
+          "fysc": 38.0,
+          "fysc_max": 46.0,
+          "keff": 1.43,
+          "omega": 1.54,
+          "beta": 1.04,
+          "tested_strain": 0.013
+        },
+        {
+          "element_id": 101,
+          "asc": 2.5,
+          "fysc": 38.0,
+          "fysc_max": 46.0,
+          "keff": 1.43,
+          "omega": 1.54,
+          "beta": 1.04,
+          "tested_strain": 0.013
+        },
+        {
+          "element_id": 102,
+          "asc": 2.5,
+          "fysc": 38.0,
+          "fysc_max": 46.0,
+          "keff": 1.43,
+          "omega": 1.54,
+          "beta": 1.04,
+          "tested_strain": 0.013
+        },
+        {
+          "element_id": 107,
+          "asc": 2.0,
+          "fysc": 38.0,
+          "fysc_max": 46.0,
+          "keff": 1.43,
+          "omega": 1.54,
+          "beta": 1.04,
+          "tested_strain": 0.013
+        },
+        {
+          "element_id": 108,
+          "asc": 2.0,
+          "fysc": 38.0,
+          "fysc_max": 46.0,
+          "keff": 1.43,
+          "omega": 1.54,
+          "beta": 1.04,
+          "tested_strain": 0.013
+        },
+        {
+          "element_id": 114,
+          "asc": 5.0,
+          "fysc": 38.0,
+          "fysc_max": 46.0,
+          "keff": 1.43,
+          "omega": 1.54,
+          "beta": 1.04,
+          "tested_strain": 0.013
+        },
+        {
+          "element_id": 115,
+          "asc": 5.0,
+          "fysc": 38.0,
+          "fysc_max": 46.0,
+          "keff": 1.43,
+          "omega": 1.54,
+          "beta": 1.04,
+          "tested_strain": 0.013
+        },
+        {
+          "element_id": 118,
+          "asc": 5.0,
+          "fysc": 38.0,
+          "fysc_max": 46.0,
+          "keff": 1.43,
+          "omega": 1.54,
+          "beta": 1.04,
+          "tested_strain": 0.013
+        },
+        {
+          "element_id": 119,
+          "asc": 5.0,
+          "fysc": 38.0,
+          "fysc_max": 46.0,
+          "keff": 1.43,
+          "omega": 1.54,
+          "beta": 1.04,
+          "tested_strain": 0.013
+        },
+        {
+          "element_id": 125,
+          "asc": 5.0,
+          "fysc": 38.0,
+          "fysc_max": 46.0,
+          "keff": 1.43,
+          "omega": 1.54,
+          "beta": 1.04,
+          "tested_strain": 0.013
+        },
+        {
+          "element_id": 126,
+          "asc": 5.0,
+          "fysc": 38.0,
+          "fysc_max": 46.0,
+          "keff": 1.43,
+          "omega": 1.54,
+          "beta": 1.04,
+          "tested_strain": 0.013
+        },
+        {
+          "element_id": 129,
+          "asc": 5.0,
+          "fysc": 38.0,
+          "fysc_max": 46.0,
+          "keff": 1.43,
+          "omega": 1.54,
+          "beta": 1.04,
+          "tested_strain": 0.013
+        },
+        {
+          "element_id": 130,
+          "asc": 5.0,
+          "fysc": 38.0,
+          "fysc_max": 46.0,
+          "keff": 1.43,
+          "omega": 1.54,
+          "beta": 1.04,
+          "tested_strain": 0.013
+        },
+        {
+          "element_id": 136,
+          "asc": 4.5,
+          "fysc": 38.0,
+          "fysc_max": 46.0,
+          "keff": 1.43,
+          "omega": 1.54,
+          "beta": 1.04,
+          "tested_strain": 0.013
+        },
+        {
+          "element_id": 137,
+          "asc": 4.5,
+          "fysc": 38.0,
+          "fysc_max": 46.0,
+          "keff": 1.43,
+          "omega": 1.54,
+          "beta": 1.04,
+          "tested_strain": 0.013
+        },
+        {
+          "element_id": 140,
+          "asc": 4.5,
+          "fysc": 38.0,
+          "fysc_max": 46.0,
+          "keff": 1.43,
+          "omega": 1.54,
+          "beta": 1.04,
+          "tested_strain": 0.013
+        },
+        {
+          "element_id": 141,
+          "asc": 4.5,
+          "fysc": 38.0,
+          "fysc_max": 46.0,
+          "keff": 1.43,
+          "omega": 1.54,
+          "beta": 1.04,
+          "tested_strain": 0.013
+        },
+        {
+          "element_id": 147,
+          "asc": 3.5,
+          "fysc": 38.0,
+          "fysc_max": 46.0,
+          "keff": 1.43,
+          "omega": 1.54,
+          "beta": 1.04,
+          "tested_strain": 0.013
+        },
+        {
+          "element_id": 148,
+          "asc": 3.5,
+          "fysc": 38.0,
+          "fysc_max": 46.0,
+          "keff": 1.43,
+          "omega": 1.54,
+          "beta": 1.04,
+          "tested_strain": 0.013
+        },
+        {
+          "element_id": 151,
+          "asc": 3.5,
+          "fysc": 38.0,
+          "fysc_max": 46.0,
+          "keff": 1.43,
+          "omega": 1.54,
+          "beta": 1.04,
+          "tested_strain": 0.013
+        },
+        {
+          "element_id": 152,
+          "asc": 3.5,
+          "fysc": 38.0,
+          "fysc_max": 46.0,
+          "keff": 1.43,
+          "omega": 1.54,
+          "beta": 1.04,
+          "tested_strain": 0.013
+        },
+        {
+          "element_id": 158,
+          "asc": 2.5,
+          "fysc": 38.0,
+          "fysc_max": 46.0,
+          "keff": 1.43,
+          "omega": 1.54,
+          "beta": 1.04,
+          "tested_strain": 0.013
+        },
+        {
+          "element_id": 159,
+          "asc": 2.5,
+          "fysc": 38.0,
+          "fysc_max": 46.0,
+          "keff": 1.43,
+          "omega": 1.54,
+          "beta": 1.04,
+          "tested_strain": 0.013
+        },
+        {
+          "element_id": 162,
+          "asc": 2.5,
+          "fysc": 38.0,
+          "fysc_max": 46.0,
+          "keff": 1.43,
+          "omega": 1.54,
+          "beta": 1.04,
+          "tested_strain": 0.013
+        },
+        {
+          "element_id": 163,
+          "asc": 2.5,
+          "fysc": 38.0,
+          "fysc_max": 46.0,
+          "keff": 1.43,
+          "omega": 1.54,
+          "beta": 1.04,
+          "tested_strain": 0.013
+        },
+        {
+          "element_id": 169,
+          "asc": 2.0,
+          "fysc": 38.0,
+          "fysc_max": 46.0,
+          "keff": 1.43,
+          "omega": 1.54,
+          "beta": 1.04,
+          "tested_strain": 0.013
+        },
+        {
+          "element_id": 170,
+          "asc": 2.0,
+          "fysc": 38.0,
+          "fysc_max": 46.0,
+          "keff": 1.43,
+          "omega": 1.54,
+          "beta": 1.04,
+          "tested_strain": 0.013
+        },
+        {
+          "element_id": 173,
+          "asc": 2.0,
+          "fysc": 38.0,
+          "fysc_max": 46.0,
+          "keff": 1.43,
+          "omega": 1.54,
+          "beta": 1.04,
+          "tested_strain": 0.013
+        },
+        {
+          "element_id": 174,
+          "asc": 2.0,
+          "fysc": 38.0,
+          "fysc_max": 46.0,
+          "keff": 1.43,
+          "omega": 1.54,
+          "beta": 1.04,
+          "tested_strain": 0.013
+        },
+        {
+          "element_id": 180,
+          "asc": 5.0,
+          "fysc": 38.0,
+          "fysc_max": 46.0,
+          "keff": 1.43,
+          "omega": 1.54,
+          "beta": 1.04,
+          "tested_strain": 0.013
+        },
+        {
+          "element_id": 181,
+          "asc": 5.0,
+          "fysc": 38.0,
+          "fysc_max": 46.0,
+          "keff": 1.43,
+          "omega": 1.54,
+          "beta": 1.04,
+          "tested_strain": 0.013
+        },
+        {
+          "element_id": 184,
+          "asc": 5.0,
+          "fysc": 38.0,
+          "fysc_max": 46.0,
+          "keff": 1.43,
+          "omega": 1.54,
+          "beta": 1.04,
+          "tested_strain": 0.013
+        },
+        {
+          "element_id": 185,
+          "asc": 5.0,
+          "fysc": 38.0,
+          "fysc_max": 46.0,
+          "keff": 1.43,
+          "omega": 1.54,
+          "beta": 1.04,
+          "tested_strain": 0.013
+        },
+        {
+          "element_id": 191,
+          "asc": 5.0,
+          "fysc": 38.0,
+          "fysc_max": 46.0,
+          "keff": 1.43,
+          "omega": 1.54,
+          "beta": 1.04,
+          "tested_strain": 0.013
+        },
+        {
+          "element_id": 192,
+          "asc": 5.0,
+          "fysc": 38.0,
+          "fysc_max": 46.0,
+          "keff": 1.43,
+          "omega": 1.54,
+          "beta": 1.04,
+          "tested_strain": 0.013
+        },
+        {
+          "element_id": 195,
+          "asc": 5.0,
+          "fysc": 38.0,
+          "fysc_max": 46.0,
+          "keff": 1.43,
+          "omega": 1.54,
+          "beta": 1.04,
+          "tested_strain": 0.013
+        },
+        {
+          "element_id": 196,
+          "asc": 5.0,
+          "fysc": 38.0,
+          "fysc_max": 46.0,
+          "keff": 1.43,
+          "omega": 1.54,
+          "beta": 1.04,
+          "tested_strain": 0.013
+        },
+        {
+          "element_id": 202,
+          "asc": 4.5,
+          "fysc": 38.0,
+          "fysc_max": 46.0,
+          "keff": 1.43,
+          "omega": 1.54,
+          "beta": 1.04,
+          "tested_strain": 0.013
+        },
+        {
+          "element_id": 203,
+          "asc": 4.5,
+          "fysc": 38.0,
+          "fysc_max": 46.0,
+          "keff": 1.43,
+          "omega": 1.54,
+          "beta": 1.04,
+          "tested_strain": 0.013
+        },
+        {
+          "element_id": 206,
+          "asc": 4.5,
+          "fysc": 38.0,
+          "fysc_max": 46.0,
+          "keff": 1.43,
+          "omega": 1.54,
+          "beta": 1.04,
+          "tested_strain": 0.013
+        },
+        {
+          "element_id": 207,
+          "asc": 4.5,
+          "fysc": 38.0,
+          "fysc_max": 46.0,
+          "keff": 1.43,
+          "omega": 1.54,
+          "beta": 1.04,
+          "tested_strain": 0.013
+        },
+        {
+          "element_id": 213,
+          "asc": 3.5,
+          "fysc": 38.0,
+          "fysc_max": 46.0,
+          "keff": 1.43,
+          "omega": 1.54,
+          "beta": 1.04,
+          "tested_strain": 0.013
+        },
+        {
+          "element_id": 214,
+          "asc": 3.5,
+          "fysc": 38.0,
+          "fysc_max": 46.0,
+          "keff": 1.43,
+          "omega": 1.54,
+          "beta": 1.04,
+          "tested_strain": 0.013
+        },
+        {
+          "element_id": 217,
+          "asc": 3.5,
+          "fysc": 38.0,
+          "fysc_max": 46.0,
+          "keff": 1.43,
+          "omega": 1.54,
+          "beta": 1.04,
+          "tested_strain": 0.013
+        },
+        {
+          "element_id": 218,
+          "asc": 3.5,
+          "fysc": 38.0,
+          "fysc_max": 46.0,
+          "keff": 1.43,
+          "omega": 1.54,
+          "beta": 1.04,
+          "tested_strain": 0.013
+        },
+        {
+          "element_id": 224,
+          "asc": 2.5,
+          "fysc": 38.0,
+          "fysc_max": 46.0,
+          "keff": 1.43,
+          "omega": 1.54,
+          "beta": 1.04,
+          "tested_strain": 0.013
+        },
+        {
+          "element_id": 225,
+          "asc": 2.5,
+          "fysc": 38.0,
+          "fysc_max": 46.0,
+          "keff": 1.43,
+          "omega": 1.54,
+          "beta": 1.04,
+          "tested_strain": 0.013
+        },
+        {
+          "element_id": 228,
+          "asc": 2.5,
+          "fysc": 38.0,
+          "fysc_max": 46.0,
+          "keff": 1.43,
+          "omega": 1.54,
+          "beta": 1.04,
+          "tested_strain": 0.013
+        },
+        {
+          "element_id": 229,
+          "asc": 2.5,
+          "fysc": 38.0,
+          "fysc_max": 46.0,
+          "keff": 1.43,
+          "omega": 1.54,
+          "beta": 1.04,
+          "tested_strain": 0.013
+        },
+        {
+          "element_id": 235,
+          "asc": 2.0,
+          "fysc": 38.0,
+          "fysc_max": 46.0,
+          "keff": 1.43,
+          "omega": 1.54,
+          "beta": 1.04,
+          "tested_strain": 0.013
+        },
+        {
+          "element_id": 236,
+          "asc": 2.0,
+          "fysc": 38.0,
+          "fysc_max": 46.0,
+          "keff": 1.43,
+          "omega": 1.54,
+          "beta": 1.04,
+          "tested_strain": 0.013
+        },
+        {
+          "element_id": 239,
+          "asc": 2.0,
+          "fysc": 38.0,
+          "fysc_max": 46.0,
+          "keff": 1.43,
+          "omega": 1.54,
+          "beta": 1.04,
+          "tested_strain": 0.013
+        },
+        {
+          "element_id": 240,
+          "asc": 2.0,
+          "fysc": 38.0,
+          "fysc_max": 46.0,
+          "keff": 1.43,
+          "omega": 1.54,
+          "beta": 1.04,
+          "tested_strain": 0.013
+        }
+      ]
     }
   }
 }

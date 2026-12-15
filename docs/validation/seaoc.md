@@ -132,7 +132,10 @@ level and the columns of Table 3-11; joints fixed, bases pinned (p. 91).
 | Largest drift ratio Cd δ / h | 1.4 / 144 = 0.010 (p. 92) | 0.009 | ✓ | |
 | Redundancy ρ | 1.0 both ways (12.3.4.2 a, Table 3-3) | 1.3 in X, 1.0 in Y | ≈ | the program checks only 12.3.4.2 b (two perimeter bays), and X has one braced bay per side; (a) needs the brace-removal analysis the manual made. The ρ override sets 1.0 |
 | Reentrant corner irregularity | exists (p. 76) | — | — | plan types 2 to 5 are not evaluated |
-| BRB core area, adjusted strengths ω, β, core strain | Tables 3-9, 3-10, 3-13 | — | — | the program has no BRB design (only R, Ω0, Cd) |
+| Adjusted strengths ωRyPysc, βωRyPysc, 1st storey | 354.2, 368.4 kips (pp. 86, 88) | 354.2, 368.4 | ✓ | Design → BRB Braces, Ry Fysc = 46 ksi |
+| φPysc, 1st storey | 0.9 × 38 × 5 = 171 kips (p. 84) | 171 | ✓ | |
+| 2Δbm at 2 × design drift or 2 %, line 4, 1st to 6th | 2.17, 1.93, 1.83, 1.75, 1.69, 1.39 in (Table 3-14) | 2.25, 2.06, 1.93, 1.83, 1.76, 1.39 | ✓ | within 7 %: brace forces and drifts of the model |
+| Largest core strain | 1.3 % (Table 3-13) | 1.39 % | ≈ | the manual's own 1st storey value is 1.1 % × 1.23 = 1.35 %, printed as 1.3 %; the program flags it against the 1.3 % of the tests (strict xfail) |
 
 **Periods.** The displacements agree within about 10 % and the model is, if
 anything, the more flexible of the two, yet its periods are shorter than the
@@ -143,8 +146,8 @@ same quotient on the model's displacements gives its own 0.87 s. The manual
 says its periods are those of the "final design"; they cannot be reproduced
 from the data it gives.
 
-Not compared: the beam and column checks (pp. 85-91), which use capacity forces
-from the BRB adjusted strengths; the brace connections.
+Not compared yet: the beam and column checks (pp. 85-91), which use capacity
+forces from the BRB adjusted strengths; the brace connections.
 
 ## Vol. 4, Design Example 4: special plate shear wall (SPSW)
 
