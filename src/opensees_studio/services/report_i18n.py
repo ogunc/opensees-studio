@@ -197,6 +197,7 @@ SPANISH: dict[str, str] = {
     "clear": "libre",
     "node inside": "nodo dentro",
     "Steel frame check — AISC 360-16": "Verificación de pórticos de acero — AISC 360-16",
+    "Steel frame check — AISC 360-22": "Verificación de pórticos de acero — AISC 360-22",
     "Strong-column/weak-beam and panel zone (AISC 341-22 E3.4a, AISC 360-22 J10.6)": (
         "Columna fuerte/viga débil y zona de panel (AISC 341-22 E3.4a, AISC 360-22 J10.6)"
     ),

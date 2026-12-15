@@ -54,7 +54,7 @@ from opensees_studio.core.aisc import SOURCE_UNITS, get_shape, load_shapes
 from opensees_studio.core.analysis import ResponseSpectrumCase, StaticCase
 from opensees_studio.core.combination_pruning import Pruning, effective_project, prune
 from opensees_studio.core.combinations import guess_load_role
-from opensees_studio.core.design import aisi_s100
+from opensees_studio.core.design import aisc360_torsion, aisi_s100
 from opensees_studio.core.design.aisc341 import (
     Role,
     ca,
@@ -1591,11 +1591,15 @@ def steel_frame_check(
             v_major=v_major,
             v_minor=v_minor,
             about_major=about_major,
+            edition=settings.code,
         )
         # Without AISC 341 ratios to add, the load sets are screened with arrays
         # and only the stations that can govern are checked one by one.
         screened = None
-        if member_seismic == "none" and not (system in ("SCBF", "OCBF") and role == "brace"):
+        # The arrays carry no torsion: an HSS under AISC 360-22 (H3) goes station by station.
+        torsion = settings.code == "AISC 360-22" and aisc360_torsion.is_hss(shape)
+        braced = system in ("SCBF", "OCBF") and role == "brace"
+        if member_seismic == "none" and not torsion and not braced:
             if terms is None:
                 terms = AlternativeTerms([alt for _, alt in alternatives])
             plan = plan_demands(

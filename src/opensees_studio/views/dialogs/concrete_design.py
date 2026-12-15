@@ -49,7 +49,8 @@ class ConcreteDesignDialog(FittedDialog):
         self, project: Any, results: dict[int, Any], parent: QWidget | None = None
     ) -> None:
         super().__init__(parent)
-        self.setWindowTitle("Concrete Frame Check (ACI 318-19)")
+        stored_code = ((project.design or DesignSettings()).concrete or ConcreteDesign()).code
+        self.setWindowTitle(tr("Concrete Frame Check ({code})").format(code=stored_code))
         self.setProperty(TOPIC_PROPERTY, "design.concrete_check")
         self._project = project
         self._results = results
@@ -71,6 +72,14 @@ class ConcreteDesignDialog(FittedDialog):
         intro.setWordWrap(True)
         layout.addWidget(intro)
         form = QFormLayout()
+        self._code = QComboBox()
+        self._code.addItems(["ACI 318-19", "ACI 318-25"])
+        self._code.setCurrentText(stored.code)
+        self._code.setToolTip(
+            "Edition of ACI 318 the report cites. Every provision this check uses has the "
+            "same values in 318-19 and 318-25."
+        )
+        form.addRow("Edition:", self._code)
         self._av = self._field(stored.stirrup_area or 157.0 * mm * mm)
         form.addRow(f"Stirrup legs area Av [{labels.length}²]:", self._av)
         self._s = self._field(stored.stirrup_spacing or 150.0 * mm)
@@ -92,7 +101,9 @@ class ConcreteDesignDialog(FittedDialog):
         run.clicked.connect(self.run)
         layout.addWidget(run)
         self._table = QTableWidget(0, len(COLUMNS))
-        self._table.setHorizontalHeaderLabels(list(COLUMNS))
+        self._table.setHorizontalHeaderLabels(
+            [stored.code if name == "ACI 318-19" else name for name in COLUMNS]
+        )
         self._table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
         self._table.setMinimumHeight(200)
         layout.addWidget(self._table)
@@ -119,6 +130,7 @@ class ConcreteDesignDialog(FittedDialog):
     def settings(self) -> DesignSettings:
         base = self._project.design or DesignSettings()
         concrete = ConcreteDesign(
+            code="ACI 318-25" if self._code.currentText() == "ACI 318-25" else "ACI 318-19",
             stirrup_area=self._av.value(),
             stirrup_spacing=self._s.value(),
             fyt=self._fyt.value(),
@@ -126,6 +138,7 @@ class ConcreteDesignDialog(FittedDialog):
             transverse=self._transverse.currentData(),
             members=base.concrete.members if base.concrete else [],
             frame_system=self._system.currentData(),
+            walls=base.concrete.walls if base.concrete else [],
         )
         return base.model_copy(update={"concrete": concrete})
 

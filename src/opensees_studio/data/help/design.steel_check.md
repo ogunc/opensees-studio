@@ -163,6 +163,15 @@ checked with its whole unbraced length, not a quarter of it.
   in the project's stress unit) for a member with no grade and no steel
   material; **ratio limit** above which a member is
   reported **NG**.
+- **Edition**: AISC 360-16 (what every project had before the choice existed)
+  or **AISC 360-22**. The member equations of Chapters D to H are the same in
+  both; the 2022 edition adds **H3 torsion of round and rectangular HSS**: the
+  torsional strength `Tn = Fcr C` (H3-1, φ 0.90, Ω 1.67, `Fcr` by H3-2 to H3-5,
+  `C` of the User Note) gives a **Torsion** ratio, and when `Tr > 0.2 Tc` the
+  **P-M-V-T interaction** of H3-6 (`Pr/Pc + Mrx/Mcx + Mry/Mcy + (Vr/Vc + Tr/Tc)²`,
+  the larger shear ratio of the two axes). An HSS under 360-22 is checked
+  station by station, so it takes a little longer. Other shapes ignore torsion
+  in both editions.
 - **Overrides for the selected members**: the AISC shape, K about each axis, the
   unbraced lengths **Lx** (major-axis buckling), **Ly** (minor-axis buckling)
   and **Lb** (the compression flange, lateral-torsional buckling), each 0 =

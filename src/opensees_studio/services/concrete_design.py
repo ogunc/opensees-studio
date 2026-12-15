@@ -78,6 +78,8 @@ class ConcreteReport:
     notes: list[str] = field(default_factory=list)
     joints: list[Any] = field(default_factory=list)
     """Special moment frames: one ``concrete_special.RcJointResult`` per joint and direction."""
+    code: str = "ACI 318-19"
+    """The ACI 318 edition of the settings, which the report and the ratio view cite."""
 
     @property
     def failing(self) -> list[RcMemberResult]:
@@ -231,10 +233,16 @@ def load_set_demands(
 def concrete_frame_check(
     project: Any, results: Mapping[int, Any], settings: DesignSettings | None = None
 ) -> ConcreteReport:
-    """Check every RC frame member against ACI 318-19 over the chosen load sets."""
+    """Check every RC frame member against ACI 318 over the chosen load sets.
+
+    The edition (``ConcreteDesign.code``) only changes what the report cites:
+    the provisions the check uses (9.6, 9.7.6, 10.6.1, Table 21.2.1, 21.2.2,
+    22.2, 22.4, 22.5, 22.7.4, 18.6 to 18.8) have the same values in 318-19
+    and 318-25. The joint φ = 0.85 is 21.2.4.3 in 318-19 and 21.2.4.4 in 318-25.
+    """
     settings = settings or DesignSettings()
     concrete = settings.concrete or ConcreteDesign()
-    report = ConcreteReport()
+    report = ConcreteReport(code=concrete.code)
     demands = load_set_demands(project, results, settings)
     report.notes += demands.notes
     report.load_sets += demands.labels
@@ -385,6 +393,6 @@ def _special_frame(
         result.status = "NG" if result.ratio > limit else "OK"
     report.joints = checks.joints()
     report.notes.append(
-        "Special moment frame (ACI 318-19 Chapter 18): capacity shear, end hoops and "
+        f"Special moment frame ({report.code} Chapter 18): capacity shear, end hoops and "
         "confinement, 18.6.3.2, strong column (not at the roof) and joint shear."
     )

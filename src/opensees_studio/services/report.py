@@ -293,7 +293,7 @@ def _design_section(project: Project, results: Mapping[int, Any]) -> str:
     fu = settings.fu if settings.fu is not None else default_fu(project.meta.units)
     load_sets = settings.load_sets or default_load_sets(project)
     out = [
-        "<h2>Steel frame check — AISC 360-16</h2>",
+        f"<h2>Steel frame check — {settings.code}</h2>",
         _table(
             ["Setting", "Value"],
             [

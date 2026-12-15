@@ -28,3 +28,27 @@ def test_the_dialog_checks_the_beam(qtbot) -> None:  # type: ignore[no-untyped-d
     assert dialog._ratios.isEnabled()
     settings = dialog.settings()
     assert settings.concrete is not None and settings.concrete.transverse == "tied"
+
+
+@pytest.mark.gui
+def test_the_edition_is_stored_cited_and_the_walls_are_kept(qtbot) -> None:  # type: ignore[no-untyped-def]
+    from opensees_studio.core.design.settings import ConcreteDesign, DesignSettings
+    from opensees_studio.core.design.wall_model import WallPier
+    from opensees_studio.views.dialogs.concrete_design import ConcreteDesignDialog
+
+    project = aci_beam_project()
+    pier = WallPier.model_construct(name="W1", element_ids=[1])  # carried as is
+    project.design = (project.design or DesignSettings()).model_copy(
+        update={"concrete": ConcreteDesign.model_construct(walls=[pier])}
+    )
+    results = {1: OpenSeesRunner(project).run(project.analyses[0])}
+    dialog = ConcreteDesignDialog(project, results)
+    qtbot.addWidget(dialog)
+    assert dialog._code.currentText() == "ACI 318-19"
+    dialog._code.setCurrentText("ACI 318-25")
+    dialog.run()
+    report = dialog.report()
+    assert report is not None and report.code == "ACI 318-25"
+    settings = dialog.settings()
+    assert settings.concrete is not None and settings.concrete.code == "ACI 318-25"
+    assert settings.concrete.walls == [pier]

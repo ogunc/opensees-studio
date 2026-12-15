@@ -28,6 +28,16 @@ refused instead of silently downgraded).
   Only the frames along the earthquake yield. SEAOC Vol. 4 Example 3, line 4:
   the column forces of Table 3-10 within 0.5 kips. The capacity-design table of
   the report is now "Capacity design of braced frames".
+- **AISC 360-22 as an edition of the steel frame check.** Design → Steel Frame
+  Check has an Edition choice (360-16 stays the default, so existing projects
+  keep their ratios). Under 360-22 a round or rectangular HSS also gets the H3
+  torsion check (H3-1 to H3-5) and the H3-6 interaction of axial force, both
+  bending axes, shear and torsion when `Tr > 0.2 Tc`. The report, the
+  calculation memory and the ratio view name the edition (#449).
+- **ACI 318-25 as an edition of the concrete frame check.** Design → Concrete
+  Frame Check has an Edition choice (318-19 stays the default). Every provision
+  the check uses was compared with the 318-25 text and has the same values, so
+  the edition only changes what the report and the memory cite (#449).
 - **Import ETABS text (.e2k).** File → Import → ETABS Text reads a building
   drawn on storeys: points and lines placed on each storey become joints and
   frames, with the storeys, grid lines, rigid diaphragms, materials, frame
@@ -202,6 +212,9 @@ refused instead of silently downgraded).
   applied to every OCBF brace and flagged X braces (SEAOC Vol. 4 Ex. 6, ratios
   1.01 to 1.05). A brace is in a V when an end meets a beam away from the
   columns and every brace meeting there comes from the same side.
+- Design → Concrete Frame Check no longer drops the special walls of
+  Design → Concrete Walls when its settings are saved.
+
 - **SMF hinge shear and panel zone (AISC 358 / 341).** The shear at an RBS
   hinge is now Eq. 2.4-3, `2 Mpr / Lh + Vgravity`, with `Lh` between the
   hinges (the span less half of each column depth and `2 Sh`) and the

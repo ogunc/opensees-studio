@@ -345,7 +345,7 @@ class DesignController(QObject):
         report = dialog.report()
         if report is not None:
             self._shell.log(
-                f"Steel frame check (AISC 360-16, {settings.method}): {report.summary()}"
+                f"Steel frame check ({settings.code}, {settings.method}): {report.summary()}"
             )
             for note in report.notes:
                 self._shell.log(note)
@@ -433,7 +433,9 @@ class DesignController(QObject):
             )
             QMessageBox.information(self._window, "Display Steel Ratios", reason)
             return
-        self._shell.log(f"Steel frame check (AISC 360-16, {settings.method}): {report.summary()}")
+        self._shell.log(
+            f"Steel frame check ({settings.code}, {settings.method}): {report.summary()}"
+        )
         self._show_ratios(report, settings)
 
     def drift_check(self) -> None:

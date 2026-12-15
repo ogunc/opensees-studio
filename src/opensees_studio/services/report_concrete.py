@@ -78,6 +78,14 @@ SPANISH_RC: dict[str, str] = {
     "SMF column: ρ ≤ 0.06": "Columna PEM: ρ ≤ 0.06",
     "SMF column: ρ ≥ 0.01": "Columna PEM: ρ ≥ 0.01",
 }
+#: The same headings and notes under ACI 318-25.
+SPANISH_RC.update(
+    {
+        key.replace("ACI 318-19", "ACI 318-25"): value.replace("ACI 318-19", "ACI 318-25")
+        for key, value in list(SPANISH_RC.items())
+        if "ACI 318-19" in key
+    }
+)
 
 
 def _bars(
@@ -109,7 +117,7 @@ def concrete_section(
     concrete = settings.concrete or ConcreteDesign()
     ids = Ids(project)
     mm = length_scale(UnitSystem.SI_MM_N, project.meta.units)
-    out = ["<h2>Concrete frame members — ACI 318-19</h2>", f"<p>{report.summary()}</p>"]
+    out = [f"<h2>Concrete frame members — {report.code}</h2>", f"<p>{report.summary()}</p>"]
     out += [f"<p class='note'>{note}</p>" for note in report.notes]
     members = sorted(report.members, key=lambda m: m.element_id)
     rows = []
@@ -163,7 +171,7 @@ def concrete_section(
             )
         )
     if report.joints:
-        out.append("<h3>Beam-column joints — ACI 318-19 Chapter 18</h3>")
+        out.append(f"<h3>Beam-column joints — {report.code} Chapter 18</h3>")
         out.append(
             table(
                 [

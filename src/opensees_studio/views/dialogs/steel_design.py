@@ -102,7 +102,7 @@ class SteelDesignDialog(FittedDialog):
         self._members = {m.element_id: m for m in settings.members}
         self._settings = settings
         self._report: DesignReport | None = None
-        self.setWindowTitle("Steel Frame Check — AISC 360-16")
+        self.setWindowTitle(tr("Steel Frame Check — {code}").format(code=settings.code))
         self.setProperty(TOPIC_PROPERTY, "design.steel_check")
         self._build_ui()
         self._load_settings(settings)
@@ -138,6 +138,13 @@ class SteelDesignDialog(FittedDialog):
         self._method = QComboBox()
         self._method.addItems(["LRFD", "ASD"])
         form.addRow("Method:", self._method)
+        self._code = QComboBox()
+        self._code.addItems(["AISC 360-16", "AISC 360-22"])
+        self._code.setToolTip(
+            "Edition of AISC 360. The 2022 edition adds the H3 torsion of round and "
+            "rectangular HSS; the other member equations are the same."
+        )
+        form.addRow("Edition:", self._code)
         stress = labels_for(self._project.meta.units).stress
         self._fy = FloatField()
         self._fy.setRange(1e-9, 1e15)
@@ -278,6 +285,7 @@ class SteelDesignDialog(FittedDialog):
 
     def _load_settings(self, settings: DesignSettings) -> None:
         self._method.setCurrentText(settings.method)
+        self._code.setCurrentText(settings.code)
         units = self._project.meta.units
         self._fy.setValue(settings.fy if settings.fy is not None else default_fy(units))
         self._fu.setValue(settings.fu if settings.fu is not None else default_fu(units))
@@ -378,6 +386,7 @@ class SteelDesignDialog(FittedDialog):
         return base.model_copy(
             update={
                 "method": self._method.currentText(),
+                "code": self._code.currentText(),
                 "fy": None if abs(fy - default_fy(units)) <= 1e-9 * fy else fy,
                 "fu": None if abs(fu - default_fu(units)) <= 1e-9 * fu else fu,
                 "ratio_limit": self._limit.value(),

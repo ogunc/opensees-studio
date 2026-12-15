@@ -14,6 +14,17 @@ elastic section while the design uses the bars. Stations, load sets and
 combinations are those of Design → Steel Frame Check (25 stations, every
 combination or every static case).
 
+# Edition
+**Edition** picks ACI 318-19 or **ACI 318-25**. The choice is what the report,
+the calculation memory and the ratio view cite: every provision this check
+uses (9.6, 9.7.6, 10.6.1, Tables 21.2.1 and 21.2.2, 22.2, 22.4, 22.5, 22.7.4
+and, for special moment frames, 18.6 to 18.8) was compared with the 318-25 text
+and has the same values. Two 318-25 changes do not reach this check: the lower
+bound `λ √f'c bw d` on Vc (22.5.5.1.1), which only matters below Eq. (a) of
+Table 22.5.5.1 that the check uses, and the joint φ = 0.85 moving from
+21.2.4.3 to 21.2.4.4. A project saved before the choice existed stays on
+318-19, and its file is unchanged.
+
 # What it checks (ACI 318-19, SI expressions in consistent units)
 - **Axial force and bending** — strain compatibility, εcu = 0.003 and the
   0.85 f'c stress block over a = β1 c (22.2), bars elastic-perfectly plastic,

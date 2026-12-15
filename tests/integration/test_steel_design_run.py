@@ -1007,3 +1007,28 @@ def test_gravity_compresses_the_flange_on_the_positive_side_of_the_bending_axis(
     assert "the sheeting is on the tension flange" not in notes["+"]
     assert "the sheeting braces the compression flange" not in notes["-"]
     assert "I6.2.1" in notes["-"]
+
+
+def test_360_22_checks_the_torsion_of_an_hss() -> None:
+    """A torque at the free-to-twist end: H3 under 360-22, nothing under 360-16."""
+    from opensees_studio.core.design import aisc360_torsion
+
+    project = _beam(3, section_name="HSS12X6X1_2", shape="HSS12X6X1_2")
+    torque = 150.0  # kip-in, about the member axis at the roller
+    dead = project.load_patterns[0]
+    project.load_patterns[0] = dead.model_copy(
+        update={"nodal_loads": [NodalLoad(node_id=5, forces=(0.0, 0.0, 0.0, torque, 0.0, 0.0))]}
+    )
+    results = _results(project)
+    old = steel_frame_check(project, results, DesignSettings())
+    new = steel_frame_check(project, results, DesignSettings(code="AISC 360-22"))
+    middle_old = next(m for m in old.members if m.element_id == 2)
+    middle_new = next(m for m in new.members if m.element_id == 2)
+    assert "Torsion" not in middle_old.ratios
+    from opensees_studio.services.steel_design import shape_in_units
+
+    hss = shape_in_units("HSS12X6X1_2", KIP_IN)
+    _, tc, _, _ = aisc360_torsion.torsional_strength(hss, 50.0, E, SPAN / 4, "LRFD")
+    assert middle_new.ratios["Torsion"] == pytest.approx(1.4 * torque / tc, rel=1e-6)
+    # The other ratios are those of the 360-16 check.
+    assert middle_new.ratios["Major flexure"] == pytest.approx(middle_old.ratios["Major flexure"])

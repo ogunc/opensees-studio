@@ -250,9 +250,17 @@ class DeflectionLimit(BaseModel):
 
 
 class ConcreteDesign(BaseModel):
-    """ACI 318-19 settings of Design → Concrete Frame Check (project units)."""
+    """ACI 318 settings of Design → Concrete Frame Check (project units)."""
 
     model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
+
+    code: Literal["ACI 318-19", "ACI 318-25"] = Field(
+        default="ACI 318-19",
+        description=(
+            "Edition of ACI 318. Every provision the check uses has the same values in "
+            "318-25; the report cites the chosen edition."
+        ),
+    )
 
     stirrup_area: PositiveFloat | None = Field(
         default=None, description="Av of one stirrup set; None = two 10 mm legs (157 mm²)."
@@ -288,7 +296,7 @@ class ConcreteDesign(BaseModel):
         description="Cast-in-place concrete piles (ACI 318-19 18.13.5.7).",
     )
     serialize_without_defaults = omit_when_default(
-        "members", "frame_system", "walls", "coupling_beams", "piles"
+        "code", "members", "frame_system", "walls", "coupling_beams", "piles"
     )
 
     def detail_of(self, element_id: int) -> RcBeamDetail | RcColumnDetail | None:
@@ -335,7 +343,13 @@ class DesignSettings(BaseModel):
         "isolation",
     )
 
-    code: Literal["AISC 360-16"] = "AISC 360-16"
+    code: Literal["AISC 360-16", "AISC 360-22"] = Field(
+        default="AISC 360-16",
+        description=(
+            "Edition of AISC 360 for the steel frame check. 360-22 adds the H3 torsion "
+            "of round and rectangular HSS; the other member equations are the same."
+        ),
+    )
     stability_method: StabilityMethod = Field(
         default="unset",
         description=(

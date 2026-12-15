@@ -57,6 +57,8 @@ class MemberSetup:
     v_major: str
     v_minor: str
     about_major: bool
+    edition: str = "AISC 360-16"
+    """The AISC 360 edition of the design settings (360-22 adds H3 torsion of HSS)."""
 
 
 def station_demand(
@@ -82,6 +84,7 @@ def station_demand(
         shear_major=values[setup.v_major][k] if setup.v_major else 0.0,
         shear_minor=values[setup.v_minor][k] if setup.v_minor else 0.0,
         cb=cb,
+        torsion=values["T"][k] if setup.edition == "AISC 360-22" and "T" in values else 0.0,
     )
 
 
@@ -95,6 +98,8 @@ def station_check(setup: MemberSetup, demand: Demand, *, records: bool) -> Membe
     if setup.cold:
         # One ksi in the project's stresses, for the Fy limit of B4.1.
         extra["ksi"] = setup.ksi
+    if not setup.cold and setup.edition != "AISC 360-16":
+        extra["edition"] = setup.edition
     if _sheeted(setup):
         # True when this station's moment compresses the sheeted flange.
         extra["sheeted"] = setup.sheeted_side * demand.moment_major >= 0.0

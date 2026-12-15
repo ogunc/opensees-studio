@@ -36,6 +36,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Any, Literal, Protocol
 
+from opensees_studio.core.design import aisc360_torsion
 from opensees_studio.core.design.calc import CalcStep, LimitStateCheck
 from opensees_studio.core.design.stability import b1, pe1, tau_b
 from opensees_studio.core.number_format import format_number
@@ -897,6 +898,8 @@ class Demand:
     shear_major: float
     shear_minor: float
     cb: float = 1.0
+    torsion: float = 0.0
+    """Required torsional strength ``Tr``; read only by the AISC 360-22 HSS check (H3)."""
 
 
 @dataclass
@@ -1109,8 +1112,14 @@ def check_member(
     p_delta: bool = False,
     memo: StrengthMemo | None = None,
     records: bool = True,
+    edition: str = "AISC 360-16",
 ) -> MemberCheck:
     """Ratios of axial, flexure, shear and H1 interaction for one demand.
+
+    With ``edition`` AISC 360-22, a round or rectangular HSS also gets the
+    torsion of H3.1 and, when ``Tr > 0.2 Tc``, the H3-6 interaction
+    (:mod:`core.design.aisc360_torsion`); the other limit states are the same
+    equations in both editions.
 
     With ``p_delta``, a member in compression gets its moments amplified by
     ``B1`` of AISC 360-16 C2.1b (A-8-3 in the 2022 edition): the analysis is
@@ -1180,6 +1189,9 @@ def check_member(
     )
     check.ratios["P-M interaction"] = ratio
     check.equations["P-M interaction"] = equation
+    if edition == "AISC 360-22" and aisc360_torsion.is_hss(shape):
+        _torsion(check, shape, steel, method, demand, length_x, memo, records)
+        _h3_interaction(check, demand, mrx, mry, (axial, major, minor, v_major, v_minor), records)
     if not records:
         return check
     p = _share(demand.axial, axial.available)
@@ -1214,3 +1226,81 @@ def check_member(
     for strength in (axial, major, minor, v_major, v_minor):
         check.notes.extend(strength.notes)
     return check
+
+
+def _torsion(
+    check: MemberCheck,
+    shape: SteelShape,
+    steel: Steel,
+    method: Method,
+    demand: Demand,
+    length: float,
+    memo: StrengthMemo | None,
+    records: bool,
+) -> None:
+    """H3.1: the torsional strength of an HSS and the ratio ``Tr / Tc``."""
+
+    def compute() -> Strength:
+        nominal, available, equation, fcr = aisc360_torsion.torsional_strength(
+            shape, steel.Fy, steel.E, length, method
+        )
+        steps = (
+            _step("Critical stress", "Fcr (H3.1)", format_number(fcr), fcr),
+            _step(
+                "Torsional constant",
+                "C (User Note H3.1)",
+                format_number(aisc360_torsion.torsional_constant(shape)),
+                aisc360_torsion.torsional_constant(shape),
+            ),
+            _step("Nominal strength", "Tn = Fcr C", format_number(nominal), nominal),
+        )
+        return Strength(nominal, available, equation, steps=steps)
+
+    strength = memoized(memo, ("torsion", length), compute)
+    check.ratios["Torsion"] = _share(demand.torsion, strength.available)
+    check.equations["Torsion"] = strength.equation
+    if records:
+        _record(check, "Torsion", strength, demand.torsion, memo)
+
+
+def _h3_interaction(
+    check: MemberCheck,
+    demand: Demand,
+    mrx: float,
+    mry: float,
+    strengths: tuple[Strength, Strength, Strength, Strength, Strength],
+    records: bool,
+) -> None:
+    """H3.2: H3-6 when ``Tr`` exceeds 20 % of ``Tc``; below it H1 stands alone."""
+    t = check.ratios["Torsion"]
+    if t <= 0.2:
+        return
+    axial, major, minor, v_major, v_minor = strengths
+    ratio, equation = aisc360_torsion.combined_ratio(
+        _share(demand.axial, axial.available),
+        _share(mrx, major.available),
+        _share(mry, minor.available),
+        _share(demand.shear_major, v_major.available),
+        _share(demand.shear_minor, v_minor.available),
+        t,
+    )
+    check.ratios["P-M-V-T interaction"] = ratio
+    check.equations["P-M-V-T interaction"] = equation
+    if records:
+        check.checks.append(
+            LimitStateCheck(
+                "P-M-V-T interaction",
+                equation,
+                ratio,
+                1.0,
+                ratio,
+                (
+                    _step(
+                        "Interaction",
+                        "Pr/Pc + Mrx/Mcx + Mry/Mcy + (Vr/Vc + Tr/Tc)^2",
+                        format_number(ratio),
+                        ratio,
+                    ),
+                ),
+            )
+        )
