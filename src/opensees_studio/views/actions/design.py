@@ -20,6 +20,7 @@ DESIGN_ACTIONS: tuple[ActionSpec, ...] = (
     _design("double_angles", "D&ouble Angles…"),
     _design("composite_beams", "Co&mposite Beams (AISC 360-22 I)…"),
     _design("floor_vibration", "Floor &Vibration (AISC DG11)…"),
+    _design("steel_joists", "Steel &Joists (SJI)…"),
     _design("brb_braces", "B&RB Braces (AISC 341-22 F4)…"),
     _design("ebf_links", "&EBF Links (AISC 341-22 F3)…"),
     # Steel frame.
@@ -75,6 +76,7 @@ STEEL_MENU = tuple(
         "damped_structure",
         "composite_beams",
         "floor_vibration",
+        "steel_joists",
         "brb_braces",
         "ebf_links",
         "tower_check",

@@ -27,6 +27,7 @@ from opensees_studio.core.design.ebf_model import EbfSettings
 from opensees_studio.core.design.footing import FootingDesign
 from opensees_studio.core.design.girder_bridge_model import GirderBridgeDesign
 from opensees_studio.core.design.isolation_model import IsolationDesign
+from opensees_studio.core.design.joist_model import JoistSettings
 from opensees_studio.core.design.nsp_model import NspSettings
 from opensees_studio.core.design.rc_detail_model import (
     RcBeamDetail,
@@ -340,6 +341,7 @@ class DesignSettings(BaseModel):
         "girder_bridge",
         "storey_checks",
         "composite",
+        "joists",
         "brbf",
         "ebf",
         "isolation",
@@ -510,6 +512,10 @@ class DesignSettings(BaseModel):
     composite: CompositeSettings | None = Field(
         default=None,
         description="Slabs and composite beams of Design → Composite Beams (AISC 360-22 I).",
+    )
+    joists: JoistSettings | None = Field(
+        default=None,
+        description="SJI joist catalog and members of Design → Steel Joists (SJI 100-2020).",
     )
 
     brbf: BrbfSettings | None = Field(

@@ -677,7 +677,10 @@ script or Jupyter notebook — the GUI is one frontend, not the only one.
   positive moment, construction stage, shear, live load deflection with ILB or
   Iequiv, camber), the slab coming from the Steel Deck Slab Wizard; Design →
   Floor Vibration checks floor bays for walking (AISC Design Guide 11 Chapter
-  4, beams or open-web joists and girders); Design → BRB Braces checks
+  4, beams or open-web joists and girders); Design → Steel Joists (SJI)
+  checks K and LH joists and joist girders against the SJI 100-2020 load
+  tables, read from the user's own load tables PDF into a catalog saved with
+  the project; Design → BRB Braces checks
   buckling-restrained braces (AISC 341-22 F4: core strength, adjusted strengths
   ω Ry Pysc and β ω Ry Pysc, core strain at twice the design drift or 2 %
   against the tested strain); Design → EBF Links checks the links of
