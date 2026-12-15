@@ -44,8 +44,15 @@ from tests.ifc_samples import analytical_portal, physical_frame
 
 EXAMPLES = Path(__file__).resolve().parents[2] / "examples"
 
-#: Examples with nothing IFC has a member for (plane quads, a zero-length section).
-NOTHING_TO_EXPORT = {"beam_quad_2d", "moment_curvature"}
+#: Examples with nothing IFC has a member for (plane quads, a zero-length section,
+#: only isolation bearings and links).
+NOTHING_TO_EXPORT = {
+    "beam_quad_2d",
+    "moment_curvature",
+    "seaoc_v5_e1_effective",
+    "seaoc_v5_e1_fp",
+    "seaoc_v5_e1_lrb",
+}
 #: Loads on a node no member touches (a diaphragm's retained node) are not exported.
 LOADS_LEFT_OUT = {
     "building_3storey_diaphragm",
@@ -55,6 +62,7 @@ LOADS_LEFT_OUT = {
     "rnc07_ejemplo_iii_fundacion",
     "seaoc_v4_e1_smf",
     "seaoc_v4_e3_brbf",
+    "seaoc_v5_e2_smf_dampers",
 }
 
 ROUND_TRIP = sorted(p.stem for p in EXAMPLES.glob("*.osmodel") if p.stem not in NOTHING_TO_EXPORT)

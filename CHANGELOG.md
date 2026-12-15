@@ -29,6 +29,21 @@ refused instead of silently downgraded).
   the manual departs from DG1 in the plate thickness and the rod strength.
   Of Design Example 7 (deck diaphragms) only the composite collector is
   compared.
+- **SEAOC validation, Vol. 5 (isolation and dampers).** `examples/seaoc_v5_e1_lrb`,
+  `seaoc_v5_e1_fp` and `seaoc_v5_e1_effective` (Design Example 1, isolated
+  building) and `examples/seaoc_v5_e2_smf_dampers` (Design Example 2, SMF with
+  viscous dampers) rebuild two worked examples of the 2012 IBC SEAOC
+  Structural/Seismic Design Manual, compared in
+  [docs/validation/seaoc.md](docs/validation/seaoc.md). Isolation: the
+  lead-rubber loops (Keff and energy, nominal and bounds), the friction pendulum
+  test loops, TD, DD and DM agree; the torsion amplification of the model's
+  bearings is 1.10 against the 1.15 of Eq. 17.5-5, and the program's friction
+  pendulum element is 0.6 to 2 % stiffer than the manual's straight bilinear
+  line. Dampers: the ELF, the P-Delta deflections and periods, the
+  first mode shape and the dampers' damping ratio (24.9 % and 12.4 % against
+  25 % and 12 %) agree; the program's modal analysis has no P-Delta, so its
+  periods are 4 to 8 % shorter. Chapters 17 and 18 of ASCE 7 are not part of
+  the program, and the manual's response history records are not published.
 
 ## [0.0.93] - 2026-12-14
 
