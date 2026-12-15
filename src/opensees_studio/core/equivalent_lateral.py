@@ -31,7 +31,7 @@ from typing import TYPE_CHECKING
 
 import numpy as np
 
-from opensees_studio.core.diaphragms import constrained_node_ids
+from opensees_studio.core.diaphragms import constrained_node_ids, rigid_diaphragms
 from opensees_studio.core.mass_source import effective_nodal_masses
 from opensees_studio.core.number_format import format_number
 from opensees_studio.core.plane import VERTICAL_AXIS
@@ -244,7 +244,7 @@ def _floor_diaphragms(
     """
     floor = set(level_nodes)
     found: list[tuple[int, tuple[int, ...]]] = []
-    for diaphragm in project.diaphragms:
+    for diaphragm in rigid_diaphragms(project):
         if diaphragm.perp_dirn != 3:
             continue
         node = diaphragm.retained_node

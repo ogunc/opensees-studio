@@ -35,7 +35,11 @@ import numpy as np
 
 from opensees_studio.core import Project
 from opensees_studio.core.combinations import model_fingerprint
-from opensees_studio.core.diaphragms import IN_PLANE_SLOTS, constrained_node_ids
+from opensees_studio.core.diaphragms import (
+    IN_PLANE_SLOTS,
+    constrained_node_ids,
+    rigid_diaphragms,
+)
 from opensees_studio.core.plane import dof_labels, dof_signs, to_solver_coords
 from opensees_studio.core.support_springs import nodal_springs
 
@@ -314,7 +318,7 @@ def _connectivity_components(project: Project) -> list[tuple[list[int], bool]]:
     for link in project.rigid_links:
         if link.retained_node in node_ids and link.constrained_node in node_ids:
             union(link.retained_node, link.constrained_node)
-    for diaphragm in project.diaphragms:
+    for diaphragm in rigid_diaphragms(project):
         if diaphragm.retained_node not in node_ids:
             continue
         for nid in constrained_node_ids(project, diaphragm):
@@ -608,7 +612,7 @@ class _MotionExpander:
         self.rigid_links = list(project.rigid_links)
         self.diaphragms = [
             (diaphragm, constrained_node_ids(project, diaphragm))
-            for diaphragm in project.diaphragms
+            for diaphragm in rigid_diaphragms(project)
         ]
         self.unresolved: list[int] = []
 

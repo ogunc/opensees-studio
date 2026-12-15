@@ -97,7 +97,11 @@ from opensees_studio.core import (
     Project,
 )
 from opensees_studio.core.area_loads import pattern_distributed_loads
-from opensees_studio.core.diaphragms import constrained_node_ids, diaphragms_supported
+from opensees_studio.core.diaphragms import (
+    constrained_node_ids,
+    diaphragms_supported,
+    rigid_diaphragms,
+)
 from opensees_studio.core.frame_members import MemberLayout, member_layout, split_member_loads
 from opensees_studio.core.geometry.frame_options import RELEASE_AXIS, RELEASE_DOFS
 from opensees_studio.core.plane import dof_indices, to_solver_coords, to_solver_vector3
@@ -325,7 +329,7 @@ def constrained_joints(project: Project) -> dict[int, str]:
     for link in project.rigid_links:
         joints.setdefault(link.constrained_node, "a rigid link")
     if project.diaphragms and diaphragms_supported(project):
-        for d in project.diaphragms:
+        for d in rigid_diaphragms(project):
             for nid in constrained_node_ids(project, d):
                 joints.setdefault(nid, "a rigid diaphragm")
     return joints

@@ -40,7 +40,12 @@ from typing import TYPE_CHECKING
 import numpy as np
 from pydantic import BaseModel, ConfigDict, Field, PositiveInt
 
-from opensees_studio.core.diaphragms import IN_PLANE_SLOTS, centre_of_mass, constrained_node_ids
+from opensees_studio.core.diaphragms import (
+    IN_PLANE_SLOTS,
+    centre_of_mass,
+    constrained_node_ids,
+    rigid_diaphragms,
+)
 from opensees_studio.core.geometry.local_axes import frame_local_axes
 from opensees_studio.core.loads import PlainLoadPattern
 from opensees_studio.core.units import gravity
@@ -249,7 +254,7 @@ def effective_nodal_masses(project: Project) -> dict[int, np.ndarray]:
 def _lump_at_diaphragms(project: Project, masses: dict[int, np.ndarray]) -> None:
     """Move each diaphragm's in-plane mass to its retained node, when that is exact."""
     coords = {n.id: np.asarray(n.coords, dtype=float) for n in project.nodes}
-    for diaphragm in project.diaphragms:
+    for diaphragm in rigid_diaphragms(project):
         retained = diaphragm.retained_node
         if retained not in masses:
             continue

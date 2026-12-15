@@ -67,7 +67,7 @@ from opensees_studio.core.analysis import (
 )
 from opensees_studio.core.combinations import CombinationTerm, CombinationType, LoadCombination
 from opensees_studio.core.constraints import RigidDiaphragm
-from opensees_studio.core.diaphragms import IN_PLANE_SLOTS, constrained_node_ids
+from opensees_studio.core.diaphragms import IN_PLANE_SLOTS, constrained_node_ids, rigid_diaphragms
 from opensees_studio.core.geometry.elements import ElasticBeamColumn, ShellMITC4Element
 from opensees_studio.core.geometry.frame_options import (
     EndRelease,
@@ -2815,7 +2815,7 @@ class _Writer:
         diaphragm_rows: list[list[tuple[str, str]]] = []
         diaphragm_assignments: list[list[tuple[str, str]]] = []
         diaphragm_names = _Names()
-        for diaphragm in p.diaphragms:
+        for diaphragm in rigid_diaphragms(p):  # SAP2000's diaphragm is rigid
             constrained = constrained_node_ids(p, diaphragm)
             if not constrained:
                 self.report.skipped["empty rigid diaphragm"] += 1
