@@ -636,7 +636,8 @@ script or Jupyter notebook — the GUI is one frontend, not the only one.
   Member Classification shows the physical members (collinear elements of one
   section), their role and the unbraced lengths Lx, Ly and Lb from their bracing
   points; the check uses those lengths, so a meshed member keeps its real ones.
-- **Design** — AISC 360-16 member check (LRFD or ASD) of the steel members
+- **Design** — AISC 360-16 or 360-22 member check (LRFD or ASD), or EN 1993-1-1:2022
+  (Eurocode 3: I and H shapes and hollow sections), of the steel members
   (a section of a concrete or masonry material is left out) for W, M, S, HP,
   channels, tees, equal-leg, unequal-leg and double angles, rectangular and round HSS and pipes:
   tension (D2), compression (E3, E4, E7), flexure (F2–F10), shear (G2–G6) and

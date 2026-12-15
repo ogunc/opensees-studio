@@ -139,12 +139,22 @@ class SteelDesignDialog(FittedDialog):
         self._method.addItems(["LRFD", "ASD"])
         form.addRow("Method:", self._method)
         self._code = QComboBox()
-        self._code.addItems(["AISC 360-16", "AISC 360-22"])
+        self._code.addItems(["AISC 360-16", "AISC 360-22", "EN 1993-1-1:2022"])
         self._code.setToolTip(
-            "Edition of AISC 360. The 2022 edition adds the H3 torsion of round and "
-            "rectangular HSS; the other member equations are the same."
+            "Code of the member check. AISC 360-22 adds the H3 torsion of round and "
+            "rectangular HSS to 360-16. EN 1993-1-1:2022 (Eurocode 3) checks I and H "
+            "shapes and hollow sections with the partial factors γM; the method, Ry, "
+            "P-δ and the AISC 341 seismic system do not apply to it."
         )
         form.addRow("Edition:", self._code)
+        self._gamma = [FloatField() for _ in range(3)]
+        gammas = QHBoxLayout()
+        for field, name in zip(self._gamma, ("γM0", "γM1", "γM2"), strict=True):
+            field.setRange(0.5, 3.0)
+            field.setToolTip(tr("EN 1993-1-1 partial factor {name} (8.1).").format(name=name))
+            gammas.addWidget(QLabel(name))
+            gammas.addWidget(field)
+        form.addRow("Partial factors:", gammas)
         stress = labels_for(self._project.meta.units).stress
         self._fy = FloatField()
         self._fy.setRange(1e-9, 1e15)
@@ -286,6 +296,8 @@ class SteelDesignDialog(FittedDialog):
     def _load_settings(self, settings: DesignSettings) -> None:
         self._method.setCurrentText(settings.method)
         self._code.setCurrentText(settings.code)
+        for field, value in zip(self._gamma, settings.gamma_m, strict=True):
+            field.setValue(value)
         units = self._project.meta.units
         self._fy.setValue(settings.fy if settings.fy is not None else default_fy(units))
         self._fu.setValue(settings.fu if settings.fu is not None else default_fu(units))
@@ -387,6 +399,7 @@ class SteelDesignDialog(FittedDialog):
             update={
                 "method": self._method.currentText(),
                 "code": self._code.currentText(),
+                "gamma_m": tuple(field.value() for field in self._gamma),
                 "fy": None if abs(fy - default_fy(units)) <= 1e-9 * fy else fy,
                 "fu": None if abs(fu - default_fu(units)) <= 1e-9 * fu else fu,
                 "ratio_limit": self._limit.value(),

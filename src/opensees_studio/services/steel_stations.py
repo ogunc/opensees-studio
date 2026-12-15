@@ -19,7 +19,7 @@ from typing import Any
 
 import numpy as np
 
-from opensees_studio.core.design import aisi_s100
+from opensees_studio.core.design import aisc360_torsion, aisi_s100, ec3
 from opensees_studio.core.design.aisc360 import (
     Demand,
     MemberCheck,
@@ -29,6 +29,9 @@ from opensees_studio.core.design.aisc360 import (
     check_member,
 )
 from opensees_studio.core.design.station_ratios import aisc_ratios, aisi_ratios
+
+#: One ksi in MPa (the frame check carries one ksi in the project's stresses).
+KSI_IN_MPA = 6.894757293168361
 
 
 @dataclass
@@ -58,7 +61,16 @@ class MemberSetup:
     v_minor: str
     about_major: bool
     edition: str = "AISC 360-16"
-    """The AISC 360 edition of the design settings (360-22 adds H3 torsion of HSS)."""
+    """The code of the design settings: an AISC 360 edition (360-22 adds H3 torsion of
+    HSS) or :data:`core.design.ec3.EDITION`."""
+    gamma_m: tuple[float, float, float] = (1.0, 1.0, 1.25)
+    """The EN 1993-1-1 partial factors, read only under that code."""
+
+
+def scalar_only(code: str, shape: Any) -> bool:
+    """True when the arrays of :func:`screen` cannot stand for the scalar check: the
+    torsion of an HSS under AISC 360-22 (H3), and every member under EN 1993-1-1."""
+    return code == ec3.EDITION or (code == "AISC 360-22" and aisc360_torsion.is_hss(shape))
 
 
 def station_demand(
@@ -93,7 +105,24 @@ def _sheeted(setup: MemberSetup) -> bool:
 
 
 def station_check(setup: MemberSetup, demand: Demand, *, records: bool) -> MemberCheck:
-    """The member check of one demand: AISI S100 for a cold-formed member, else AISC 360."""
+    """The member check of one demand: AISI S100 for a cold-formed member, else AISC 360
+    or EN 1993-1-1 by the settings' code."""
+    if not setup.cold and setup.edition == ec3.EDITION:
+        return ec3.check_member(
+            setup.shape,
+            setup.steel,
+            demand,
+            length_x=setup.length_x,
+            length_y=setup.length_y,
+            length_ltb=setup.length_ltb,
+            k_x=setup.k_x,
+            k_y=setup.k_y,
+            net_area=setup.net_area,
+            mpa=setup.ksi / KSI_IN_MPA,
+            mm=setup.inch / 25.4,
+            factors=ec3.PartialFactors(*setup.gamma_m),
+            records=records,
+        )
     extra: dict[str, Any] = {}
     if setup.cold:
         # One ksi in the project's stresses, for the Fy limit of B4.1.

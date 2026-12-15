@@ -364,3 +364,21 @@ def test_lx_and_ly_are_entered_as_overrides(qtbot) -> None:  # type: ignore[no-u
     one._apply_overrides()
     member = {m.element_id: m for m in one.settings().members}[2]
     assert (member.length_major, member.length_minor, member.length_ltb) == (4.0, None, 3.0)
+
+
+@pytest.mark.gui
+def test_the_eurocode_and_its_partial_factors_round_trip(qtbot) -> None:  # type: ignore[no-untyped-def]
+    project = _beam_project()
+    dialog = SteelDesignDialog(project, _results(project))
+    qtbot.addWidget(dialog)
+    dialog._code.setCurrentText("EN 1993-1-1:2022")
+    dialog._gamma[1].setValue(1.1)
+    settings = dialog.settings()
+    assert settings.code == "EN 1993-1-1:2022"
+    assert settings.gamma_m == (1.0, 1.1, 1.25)
+    report = dialog.run_check()
+    assert all(m.equation.startswith("Eq.") for m in report.members)
+    again = SteelDesignDialog(project.model_copy(update={"design": settings}), _results(project))
+    qtbot.addWidget(again)
+    assert again._code.currentText() == "EN 1993-1-1:2022"
+    assert again._gamma[1].value() == pytest.approx(1.1)

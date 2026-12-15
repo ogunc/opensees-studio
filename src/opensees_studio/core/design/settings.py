@@ -353,14 +353,20 @@ class DesignSettings(BaseModel):
         "slabs",
         "spsw",
         "diaphragms",
+        "gamma_m",
     )
 
-    code: Literal["AISC 360-16", "AISC 360-22"] = Field(
+    code: Literal["AISC 360-16", "AISC 360-22", "EN 1993-1-1:2022"] = Field(
         default="AISC 360-16",
         description=(
-            "Edition of AISC 360 for the steel frame check. 360-22 adds the H3 torsion "
-            "of round and rectangular HSS; the other member equations are the same."
+            "Code of the steel frame check. AISC 360-22 adds the H3 torsion of round and "
+            "rectangular HSS to 360-16; EN 1993-1-1:2022 (Eurocode 3) checks I shapes and "
+            "hollow sections with the partial factors below (core.design.ec3)."
         ),
+    )
+    gamma_m: tuple[PositiveFloat, PositiveFloat, PositiveFloat] = Field(
+        default=(1.0, 1.0, 1.25),
+        description="EN 1993-1-1 partial factors gamma_M0, gamma_M1, gamma_M2 (8.1).",
     )
     stability_method: StabilityMethod = Field(
         default="unset",

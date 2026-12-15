@@ -54,7 +54,7 @@ from opensees_studio.core.aisc import SOURCE_UNITS, get_shape, load_shapes
 from opensees_studio.core.analysis import ResponseSpectrumCase, StaticCase
 from opensees_studio.core.combination_pruning import Pruning, effective_project, prune
 from opensees_studio.core.combinations import guess_load_role
-from opensees_studio.core.design import aisc360_torsion, aisi_s100
+from opensees_studio.core.design import aisi_s100, ec3
 from opensees_studio.core.design.aisc341 import (
     Role,
     ca,
@@ -182,6 +182,7 @@ from opensees_studio.services.steel_demands import (
 )
 from opensees_studio.services.steel_stations import (
     MemberSetup,
+    scalar_only,
     screen,
     station_check,
     station_demand,
@@ -1521,9 +1522,13 @@ def steel_frame_check(
             settings.ry if cold is not None else member_ry(settings, shape_family(shape), overrides)
         )
         result.shape = shape.name
-        # AISC 341 is for hot-rolled members: a cold-formed one takes none of it.
-        system = "none" if cold is not None else settings.seismic_system
-        member_seismic = "none" if cold is not None else seismic_check
+        if settings.code == ec3.EDITION and cold is None and not ec3.supported(shape):
+            result.notes.append(ec3.unsupported_note(shape))
+            continue
+        # AISC 341 is for hot-rolled members under AISC 360: not cold-formed, not EN 1993.
+        aisc341 = cold is None and settings.code != ec3.EDITION
+        system = settings.seismic_system if aisc341 else "none"
+        member_seismic = seismic_check if aisc341 else "none"
         k_major, k_minor = overrides.k_major, overrides.k_minor
         if direct and (k_major != 1.0 or k_minor != 1.0):
             result.notes.append(
@@ -1595,12 +1600,13 @@ def steel_frame_check(
             v_minor=v_minor,
             about_major=about_major,
             edition=settings.code,
+            gamma_m=settings.gamma_m,
         )
         # Without AISC 341 ratios to add, the load sets are screened with arrays
         # and only the stations that can govern are checked one by one.
         screened = None
-        # The arrays carry no torsion: an HSS under AISC 360-22 (H3) goes station by station.
-        torsion = settings.code == "AISC 360-22" and aisc360_torsion.is_hss(shape)
+        # The arrays carry no torsion (AISC 360-22 HSS) and no EN 1993-1-1: station by station.
+        torsion = scalar_only(settings.code, shape)
         braced = system in ("SCBF", "OCBF") and role == "brace"
         if member_seismic == "none" and not torsion and not braced:
             if terms is None:
@@ -1689,10 +1695,7 @@ def steel_frame_check(
                             float(getattr(shape, "rz", math.inf)),
                         )
                         if radius > 0.0 and math.isfinite(radius):
-                            lc = max(
-                                k_major * lx,
-                                k_minor * ly,
-                            )
+                            lc = max(k_major * lx, k_minor * ly)
                             slenderness = lc / radius
                             key = "SCBF brace slenderness (F2.5b)"
                             check.ratios[key] = slenderness / 200.0
@@ -1766,10 +1769,7 @@ def steel_frame_check(
                             float(getattr(shape, "rz", math.inf)),
                         )
                         if v_brace and radius > 0.0 and math.isfinite(radius):
-                            lc = max(
-                                k_major * lx,
-                                k_minor * ly,
-                            )
+                            lc = max(k_major * lx, k_minor * ly)
                             slenderness = lc / radius
                             limit = ocbf_brace_slenderness_limit(steel.E, steel.Fy)
                             key = "OCBF brace slenderness (F1.5b)"

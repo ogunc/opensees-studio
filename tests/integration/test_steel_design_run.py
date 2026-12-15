@@ -1032,3 +1032,37 @@ def test_360_22_checks_the_torsion_of_an_hss() -> None:
     assert middle_new.ratios["Torsion"] == pytest.approx(1.4 * torque / tc, rel=1e-6)
     # The other ratios are those of the 360-16 check.
     assert middle_new.ratios["Major flexure"] == pytest.approx(middle_old.ratios["Major flexure"])
+
+
+def test_en_1993_checks_a_rolled_beam_with_the_eurocode() -> None:
+    """EN 1993-1-1:2022: Mpl with gamma_M0 = 1 is AISC's yielding without the 0.9, and the
+    lateral-torsional buckling of the unbraced span governs, as in AISC."""
+    from opensees_studio.core.design import ec3
+
+    project = _beam(3)
+    results = _results(project)
+    braced = [SteelMemberDesign(element_id=e.id, length_ltb=1.0) for e in project.elements]
+    aisc = steel_frame_check(project, results, DesignSettings(members=braced))
+    eurocode = steel_frame_check(project, results, DesignSettings(code=ec3.EDITION))
+    middle_aisc = next(m for m in aisc.members if m.element_id == 2)
+    middle_ec3 = next(m for m in eurocode.members if m.element_id == 2)
+    bending = middle_ec3.ratios["Bending My (8.2.5)"]
+    assert bending == pytest.approx(0.9 * middle_aisc.ratios["Major flexure"], rel=1e-9)
+    assert middle_ec3.check == "Lateral-torsional buckling (8.3.2)"
+    assert middle_ec3.ratio > bending
+    assert "Section class 1" in " ".join(middle_ec3.notes)
+    # Gamma_M1 scales the buckling resistance.
+    strict = steel_frame_check(
+        project, results, DesignSettings(code=ec3.EDITION, gamma_m=(1.0, 1.1, 1.25))
+    )
+    middle_strict = next(m for m in strict.members if m.element_id == 2)
+    assert middle_strict.ratio == pytest.approx(1.1 * middle_ec3.ratio, rel=1e-9)
+
+
+def test_en_1993_leaves_out_the_shapes_it_does_not_cover() -> None:
+    from opensees_studio.core.design import ec3
+
+    project = _beam(3, section_name="L4X4X1_2", shape="L4X4X1_2")
+    report = steel_frame_check(project, _results(project), DesignSettings(code=ec3.EDITION))
+    assert all(m.status == "not designed" for m in report.members)
+    assert all(ec3.EDITION in " ".join(m.notes) for m in report.members)

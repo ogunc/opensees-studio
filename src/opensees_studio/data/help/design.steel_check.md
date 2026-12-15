@@ -172,6 +172,33 @@ checked with its whole unbraced length, not a quarter of it.
   the larger shear ratio of the two axes). An HSS under 360-22 is checked
   station by station, so it takes a little longer. Other shapes ignore torsion
   in both editions.
+
+  **EN 1993-1-1:2022** (Eurocode 3, second generation) checks the members by
+  the Eurocode instead. It covers I and H shapes (rolled, or welded when built
+  up), rectangular and circular hollow sections; any other shape is left
+  **not designed** with a note. Each station gets:
+  - the **section class** of 7.5.2 under its own axial force and moments (the
+    root radius of a rolled shape comes from its tabulated area). A class 4
+    section is reported as not covered: its effective section needs
+    EN 1993-1-5;
+  - tension, compression, bending about each axis and shear (8.2.3 to 8.2.6),
+    with the moment reduced for shear above 0.5 Vpl,Rd (8.2.8), and bending
+    with axial force: MN,Rd and Eq. 8.56 for class 1 and 2, the sum of elastic
+    stresses for class 3 (8.2.9);
+  - flexural buckling about both axes, with the curves of Table 8.3 (an AISC
+    HSS is cold formed, curve c; a pipe is hot finished), torsional buckling of
+    I shapes (8.3.1);
+  - lateral-torsional buckling of I shapes with fork supports (8.3.2.3): Mcr
+    of a doubly symmetric I with C1 taken as the Cb of the moment diagram over
+    **Lb**, and fM = 1;
+  - bending and compression, Eq. 8.88 and 8.89, with the interaction factors of
+    Table 8.7 and Cm = CmLT = 1 (the uniform-moment value, on the safe side).
+
+  **Partial factors** γM0, γM1, γM2 are the recommended 1.00, 1.00 and 1.25
+  (8.1); change them for a National Annex. The method (LRFD/ASD), Ry, the P-δ
+  amplification and the AISC 341 seismic system do not apply under the
+  Eurocode. Fy and Fu are the member's grade as for AISC: give the section an
+  S275 or S355 material to check it with that steel.
 - **Overrides for the selected members**: the AISC shape, K about each axis, the
   unbraced lengths **Lx** (major-axis buckling), **Ly** (minor-axis buckling)
   and **Lb** (the compression flange, lateral-torsional buckling), each 0 =

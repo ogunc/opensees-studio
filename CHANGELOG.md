@@ -32,6 +32,14 @@ refused instead of silently downgraded).
   against φMp, F5.5c) and on the VBEs (F5.3b). It reproduces Example II of
   Design Guide 20 and Tables 4-5 to 4-7 of SEAOC Vol. 4 Example 4. Results in
   the report and the calculation memory.
+- **Eurocode 3 in the Steel Frame Check.** Design → Steel Frame Check has
+  EN 1993-1-1:2022 as a third edition: section classification (7.5.2),
+  section resistances with shear and axial reductions (8.2.3 to 8.2.9),
+  flexural and torsional buckling (8.3.1), lateral-torsional buckling of I
+  shapes (8.3.2.3) and the Eq. 8.88/8.89 interaction with the factors of Table
+  8.7, for I and H shapes and hollow sections, with editable partial factors
+  γM0, γM1, γM2 (recommended 1.00, 1.00, 1.25). Checked against the published
+  buckling curves and closed forms (#449).
 
 - **SJI steel joists.** Design → Steel Joists (SJI) checks K and LH joists
   against the SJI 100-2020 load tables (total load interpolated between spans,
