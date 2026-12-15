@@ -49,6 +49,15 @@ refused instead of silently downgraded).
   Only the frames along the earthquake yield. SEAOC Vol. 4 Example 3, line 4:
   the column forces of Table 3-10 within 0.5 kips. The capacity-design table of
   the report is now "Capacity design of braced frames".
+- **Masonry → Reinforced Walls (TMS 402, #448).** Strength design of the
+  reinforced masonry walls with TMS 402-16 chapter 9: flexure and axial load by
+  strain compatibility, axial strength with slenderness, shear (Vnm + Vns,
+  γg), capacity design of special walls (1.25 Mn, at most 2.5 Vu), maximum
+  flexural reinforcement, bar spacing and the minimum ratios of special walls.
+  The forces are the storey shears and overturning moments of the simplified
+  check. The bars are given per wall; Save Report writes the memory in English
+  or Spanish. Reproduces Taly (2011) Examples 7.16 to 7.18 and Klingner (2010)
+  6.4.3.
 - **Faster large models (#446).** Above 5 000 elements the viewport uses
   FXAA instead of SSAA anti-aliasing, which halves the time to draw a frame;
   preparing a run of a large model and drawing its loads are about three and
