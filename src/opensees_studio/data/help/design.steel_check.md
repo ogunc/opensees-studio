@@ -232,7 +232,14 @@ checked with its whole unbraced length, not a quarter of it.
   has no signs, every seismic force takes the largest ratio. The report and
   the memory show the governing brace (largest ratio), its state, the
   analysis and expected forces and the ratio; the capacity checks appear in
-  the member ratios with the `SCBF capacity` prefix. Each
+  the member ratios with the `SCBF capacity` prefix. With **buckling-restrained
+  braces** (Design → BRB Braces) the same statics run with each brace at its
+  adjusted strength (F4.3): `ω Ry Pysc` in tension, `β ω Ry Pysc` in
+  compression, as the analysis loads it. Only the braces of the frames along
+  the most used brace (plan within 45°) yield in a load set; the others keep
+  their analysis force. Moments and shears keep the analysis value (F4.3
+  exception (a)); the capacity checks appear with the `BRBF capacity` prefix.
+  Each
   joint where a brace ends and at least one beam and one column frame in also
   reports the **F2.6b** required moment: the lesser of `1.1 Ry Mp` of the beam
   and `1.1 Σ Ry Fy Z` of the columns, divided by `αs`. When an RBS connection

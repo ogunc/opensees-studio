@@ -157,3 +157,49 @@ def test_brb_strain_within_the_tested_one(building) -> None:  # type: ignore[no-
     project, results = building
     report = brbf_check(project, results)
     assert not report.failing
+
+
+#: Table 3-10 (p. 89): PEmh = βωRyPysc sin θ of the brace below each level, roof to 2nd,
+#: and the reaction of the unbalanced load of each inverted-V beam, kips.
+BOOK_PEMH = (0.0, 92.0, 115.0, 161.0, 207.0, 230.0)
+BOOK_UNBALANCED = (-1.8, -2.2, -3.1, -4.0, -4.4, -4.4)
+
+
+def test_brbf_capacity_column_forces_of_line_4(building) -> None:  # type: ignore[no-untyped-def]
+    """F4.3: the column below each level takes the braces above at their adjusted strength.
+
+    The manual sums PEmh and the unbalanced-load reactions from the roof down
+    (Table 3-10): 1st storey 805 - 19.9 = 785 kips in compression.
+    """
+    from opensees_studio.core.geometry.elements import FRAME_ELEMENT_CLASSES
+    from opensees_studio.services.brbf_capacity import brbf_capacity_alternatives
+    from opensees_studio.services.steel_design import CapacityDesign, _member_role, static_field
+
+    project, results = building
+    case = _case(project, "EQ X +e")
+    fields = {case: static_field(project, results[case])}
+    roles = {
+        e.id: _member_role(project, e, project.design)
+        for e in project.elements
+        if isinstance(e, FRAME_ELEMENT_CLASSES)
+    }
+    extra: dict = {}
+    alternatives, records = brbf_capacity_alternatives(
+        project,
+        fields,
+        [("EQ X", {case: 1.0})],
+        project.design,
+        roles,
+        extra=extra,
+        record=CapacityDesign,
+    )
+    assert len(alternatives) == 1 and len(records) == 1
+    # The frames along Y (lines A and F) do not yield in an X earthquake.
+    assert len(records[0].skipped) == 48
+    axial = extra[min(extra)]["N"]
+    names = {e.name: e.id for e in project.elements}
+    pemh = np.cumsum(BOOK_PEMH)
+    unbalanced = np.cumsum(BOOK_UNBALANCED)
+    book = [float(p + u) for p, u in zip(pemh, unbalanced, strict=True)][::-1]  # 1st to 6th
+    compression = [-float(axial[names[f"C4-C4-{k}"]][0]) for k in range(1, 7)]
+    assert compression == pytest.approx(book, abs=0.6)

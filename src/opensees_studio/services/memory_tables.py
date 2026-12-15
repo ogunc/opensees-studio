@@ -2,7 +2,7 @@
 
 Each design check that adds tables to the memory (the AISC 341 joints, the
 AISC 358 RBS connections, the SCBF gussets, joints and splices, the Chapter J
-connection checks, the SCBF capacity design, the BRB braces, and the material quantities of
+connection checks, the SCBF and BRBF capacity design, the BRB braces, and the material quantities of
 the model) is a function here that returns its
 :class:`Table` objects for a report, registered in :data:`MEMORY_SECTIONS` in
 the order the memory prints them. ``services/calc_memory.py`` renders the same

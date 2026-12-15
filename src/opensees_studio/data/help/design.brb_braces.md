@@ -62,6 +62,7 @@ For each brace:
 - β above 1.3 adds the reminder of F4.4c (braces in tension take 30 % to 70 %
   of the force along each line).
 
-The calculation memory of the Steel Frame Check includes the table. Not
-checked here: the beams and columns by capacity design, the unbalanced load
+The calculation memory of the Steel Frame Check includes the table. The
+Steel Frame Check designs the beams and columns for the adjusted brace
+strengths (F4.3; see its page). Not checked: the moment of the unbalanced load
 on V-braced beams (F4.4a), the gussets and the brace connections.

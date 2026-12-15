@@ -232,9 +232,9 @@ def test_the_memory_carries_the_scbf_capacity_design() -> None:
         )
     ]
     english = build_member_memory(_project(), report, language="en", fmt="html")
-    assert "SCBF capacity design" in english and "Case EQ" in english
+    assert "Capacity design of braced frames" in english and "Case EQ" in english
     spanish = build_member_memory(_project(), report, language="es", fmt="markdown")
-    assert "Diseño por capacidad SCBF" in spanish
+    assert "Diseño por capacidad de pórticos arriostrados" in spanish
 
 
 def test_the_memory_carries_the_scbf_beam_column_joints() -> None:

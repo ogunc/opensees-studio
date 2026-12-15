@@ -587,7 +587,7 @@ class MemberResult:
     notes: list[str] = field(default_factory=list)
     checks: list[LimitStateCheck] = field(default_factory=list)
     capacity_ratio: float = 0.0
-    """Worst ratio of the SCBF capacity-design alternative (AISC 341-22 F2.3)."""
+    """Worst ratio of the capacity-design alternatives (AISC 341-22 F2.3, F4.3)."""
     grade: str = ""
     """The steel grade the member was checked with; empty for the project's Fy / Fu."""
     member_id: int = 0
@@ -640,7 +640,7 @@ class GussetResult:
 
 @dataclass
 class CapacityDesign:
-    """One load set's SCBF capacity-design amplification (AISC 341-22 F2.3)."""
+    """One load set's capacity-design amplification (SCBF F2.3, BRBF F4.3)."""
 
     load_set: str
     brace_element_id: int
@@ -1339,6 +1339,22 @@ def steel_frame_check(
     capacity, capacity_records, capacity_notes = _capacity_alternatives(
         project, fields, alternatives, settings, units, extra=capacity_fields
     )
+    brbf_capacity: list[tuple[str, Alternative]] = []
+    if settings.brbf is not None and settings.brbf.braces:
+        from opensees_studio.services.brbf_capacity import brbf_capacity_alternatives
+
+        frames = [e for e in project.elements if isinstance(e, FRAME_ELEMENT_CLASSES)]
+        roles = {e.id: _member_role(project, e, settings) for e in frames}
+        brbf_capacity, more = brbf_capacity_alternatives(
+            project,
+            fields,
+            alternatives,
+            settings,
+            roles,
+            extra=capacity_fields,
+            record=CapacityDesign,
+        )
+        capacity_records = [*capacity_records, *more]
     fields.update(capacity_fields)
     report.capacity_design = capacity_records
     report.notes.extend(capacity_notes)
@@ -1346,6 +1362,7 @@ def steel_frame_check(
         (label, alt, "") for label, alt in alternatives
     ]
     evaluations += [(label, alt, "SCBF capacity ") for label, alt in capacity]
+    evaluations += [(label, alt, "BRBF capacity ") for label, alt in brbf_capacity]
     if settings.seismic_system == "OCBF":
         report.notes.append(
             "OCBF F1.5b limits V/inverted-V brace slenderness to 4 sqrt(E/Fy); "

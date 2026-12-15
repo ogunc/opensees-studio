@@ -61,7 +61,7 @@ def test_report_carries_the_scbf_capacity_design() -> None:
     project.analyses[0].name = "EQ"
     project.design = DesignSettings(seismic_system="SCBF")
     page = build_report(project, _results(project))
-    assert "SCBF capacity design (AISC 341-22 F2.3)" in page
+    assert "Capacity design of braced frames (AISC 341-22 F2.3, F4.3)" in page
     assert "SCBF capacity" in page
 
 

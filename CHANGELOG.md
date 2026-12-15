@@ -11,6 +11,15 @@ refused instead of silently downgraded).
 
 ### Added
 
+- **BRBF capacity design.** The Steel Frame Check designs the beams and
+  columns of buckling-restrained braced frames for the adjusted brace strengths
+  (AISC 341-22 F4.3): each brace of Design → BRB Braces at ω Ry Pysc in tension
+  or β ω Ry Pysc in compression, the column and beam axial forces by the same
+  statics as the SCBF capacity design, moments and shears from the analysis.
+  Only the frames along the earthquake yield. SEAOC Vol. 4 Example 3, line 4:
+  the column forces of Table 3-10 within 0.5 kips. The capacity-design table of
+  the report is now "Capacity design of braced frames".
+
 - **Energy balance of a time history.** A transient case can record the input,
   kinetic, deformation (strain plus hysteretic) and damping energy at every
   step (Record the energy balance). Display → Time History → Energy balance
@@ -47,6 +56,7 @@ refused instead of silently downgraded).
   Design → Concrete Walls defines each wall from the selected frame members,
   edits its section and bars, and shows every wall, its members and each
   check with its clause.
+
 - **Buckling-restrained braces.** Design → BRB Braces (AISC 341-22 F4): each
   brace is an element of the model (usually a truss of area Keff Asc) with the
   manufacturer's data, Asc, Fysc, the expected Ry Fysc, the yielding length,
