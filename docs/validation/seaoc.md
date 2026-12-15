@@ -823,6 +823,7 @@ bounds of p. 41:
 | Quantity | Manual (ASCE 7-10 practice) | Program (ASCE 7-16) | | Note |
 |---|---|---|---|---|
 | TM, DM with the manual's kMmin = 150.2 k/in and βM = 10 % | 2.8 s, 20.8 in (p. 42) | 2.83 s, 20.76 in | ✓ | the same Eqs. 17.5-1/17.5-2 and Table 17.5-1 |
+| Isolators From Model on `seaoc_v5_e1_lrb` | 8 LRB, 24 NR, Keff 160.0 k/in at 17 in (Table 1-1) | the same, 160.0 k/in | ✓ | `tests/unit/test_isolation_from_model.py` |
 | Lower bound DM, converged | 20.8 in | 19.3 in | ≈ | 7-16 §17.2.8.6 takes βM with the same bound's kM (13.5 %); the manual takes it with kMmax (10 %) and its composite loop, which dissipates 6 % less than 4 Qd (D - Dy) |
 | Upper bound DM, kM | — | 17.8 in, 166 k/in | | the manual's kMmax at 20.8 in is 166.0 k/in |
 | Vb, Vs, F1, Fx | at DD (7-10) | at DM (7-16) | — | not comparable: 7-10 designs the structure for DD and the isolators for DM |

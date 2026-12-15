@@ -72,3 +72,17 @@ def test_an_isolator_is_added_and_removed(qtbot) -> None:
     assert dialog.error.text()
     dialog.remove_isolator.click()
     assert dialog.settings().isolation is None
+
+
+def test_isolators_are_read_from_the_models_bearings(qtbot) -> None:
+    from pathlib import Path
+
+    from opensees_studio.services import load_project
+
+    example = Path(__file__).resolve().parents[2] / "examples" / "seaoc_v5_e1_lrb.osmodel"
+    dialog = IsolationSystemDialog(load_project(example))
+    qtbot.addWidget(dialog)
+    dialog.from_model.click()
+    assert sorted(i.count for i in dialog.isolators()) == [8, 24]
+    dialog.check()
+    assert dialog.report() is not None

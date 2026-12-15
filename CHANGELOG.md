@@ -80,6 +80,9 @@ refused instead of silently downgraded).
   earthquake cases, as in SEAOC Vol. 4 Example 3 (Tables 3-13 and 3-14). The
   Steel Frame Check leaves the braces to it and the calculation memory prints
   the table, in Spanish too.
+- **Isolators From Model.** Design → Isolation System reads the isolator types
+  from the model's bearings (elastomeric, friction pendulum, flat slider) and
+  shear links, grouping equal loops.
 - **Isolation system (ASCE 7-16 Chapter 17).** Design → Isolation System works
   the equivalent lateral force procedure of §17.5 for isolator types given by
   Qd, K2, Dy and their λ factors (`DesignSettings.isolation`,

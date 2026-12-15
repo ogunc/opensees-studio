@@ -28,6 +28,7 @@ from PySide6.QtWidgets import (
 )
 
 from opensees_studio.core.design.asce7_isolation import IsolationReport, isolation_elf
+from opensees_studio.core.design.isolation_from_model import isolators_from_model
 from opensees_studio.core.design.isolation_model import (
     IsolationDesign,
     IsolationStorey,
@@ -165,8 +166,11 @@ class IsolationSystemDialog(FittedDialog):
         )
         self.remove_isolator = QPushButton(tr("Remove Isolator Type"))
         self.remove_isolator.clicked.connect(lambda: self._remove_row(self.isolator_table))
+        self.from_model = QPushButton(tr("Isolators From Model"))
+        self.from_model.clicked.connect(self._on_from_model)
         row.addWidget(self.add_isolator)
         row.addWidget(self.remove_isolator)
+        row.addWidget(self.from_model)
         row.addStretch(1)
         right.addLayout(row)
         right.addWidget(QLabel(tr("Levels above the base level")))
@@ -192,6 +196,17 @@ class IsolationSystemDialog(FittedDialog):
         right.addWidget(self.error)
         layout.addLayout(right, 1)
         self.tabs.addTab(page, tr("System"))
+
+    def _on_from_model(self) -> None:
+        """Replace the isolator types with the model's bearings (λ = 1.0)."""
+        isolators, notes = isolators_from_model(self._project, self.weight.value())
+        if not isolators:
+            self.error.setText(" ".join(tr(n) for n in notes))
+            return
+        self.isolator_table.setRowCount(0)
+        for iso in isolators:
+            self._add_row(self.isolator_table, _isolator_row(iso))
+        self.error.setText(" ".join(tr(n) for n in notes))
 
     def _add_row(self, table: QTableWidget, values: tuple[str, ...]) -> None:
         r = table.rowCount()
@@ -239,25 +254,7 @@ class IsolationSystemDialog(FittedDialog):
         self.abrupt.setChecked(design.abrupt)
         self.isolator_table.setRowCount(0)
         for iso in design.isolators:
-            self._add_row(
-                self.isolator_table,
-                (
-                    iso.name,
-                    str(iso.count),
-                    *(
-                        repr(v)
-                        for v in (
-                            iso.qd,
-                            iso.k2,
-                            iso.dy,
-                            iso.lambda_qd_max,
-                            iso.lambda_qd_min,
-                            iso.lambda_k2_max,
-                            iso.lambda_k2_min,
-                        )
-                    ),
-                ),
-            )
+            self._add_row(self.isolator_table, _isolator_row(iso))
         self.storey_table.setRowCount(0)
         for s in design.storeys:
             self._add_row(self.storey_table, (s.name, repr(s.weight), repr(s.height)))
@@ -438,6 +435,19 @@ class IsolationSystemDialog(FittedDialog):
         out.append("</ul>")
         out.extend(f"<p>{tr(n)}</p>" for n in report.notes)
         return "".join(out)
+
+
+def _isolator_row(iso: IsolatorType) -> tuple[str, ...]:
+    values = (
+        iso.qd,
+        iso.k2,
+        iso.dy,
+        iso.lambda_qd_max,
+        iso.lambda_qd_min,
+        iso.lambda_k2_max,
+        iso.lambda_k2_min,
+    )
+    return (iso.name, str(iso.count), *(repr(v) for v in values))
 
 
 def _new_isolator() -> tuple[str, ...]:

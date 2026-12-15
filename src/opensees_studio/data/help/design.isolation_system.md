@@ -24,6 +24,15 @@ upper (max) and lower (min) bound. Without approved qualification tests the
 standard asks for λmax ≥ 1.8 and λmin ≤ 0.60 (Eqs. 17.2-1 and 17.2-2); the
 factors are used as you give them.
 
+**Isolators From Model** replaces the rows with the model's bearings, equal
+loops grouped into one type: an elastomeric bearing gives its Qd, K2 = α1 Kinit
+and Dy = Qd / (Kinit − K2); a friction pendulum Qd = μW and K2 = W/Reff, a flat
+slider Qd = μW, both with each unit carrying W / N (its own axial load is not
+known before an analysis) and μ the sliding coefficient of its friction model
+(μfast when it depends on velocity); a two-node link with a linear elastic
+material in a shear direction (a plain rubber bearing) K2 = that stiffness. The
+λ factors start at 1.0.
+
 **Structure above.** W (the effective seismic weight above the isolation
 interface), Ws (W without the base level; 0 takes W, as §17.5.4.2 requires
 when the isolators are more than 3 ft below the base level framing), R of

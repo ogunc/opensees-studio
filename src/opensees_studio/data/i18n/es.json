@@ -4192,5 +4192,8 @@
  "5. TM > 3 Tfb": "5. TM > 3 Tfb",
  "7a. kM > kM(0.2 DM) / 3": "7a. kM > kM(0.2 DM) / 3",
  "Items 6 (no irregularity, 17.2.2), 7b (restoring force, 17.2.4.4) and 7c (no displacement stop short of DTM) of 17.4.1 are not checked.": "No se verifican los ítems 6 (sin irregularidad, 17.2.2), 7b (fuerza restitutiva, 17.2.4.4) y 7c (sin tope de desplazamiento antes de DTM) de 17.4.1.",
- "Without approved qualification tests λmax ≥ 1.8 and λmin ≤ 0.60 (17.2.8.4); the λ factors are used as given.": "Sin ensayos de calificación aprobados, λmax ≥ 1.8 y λmin ≤ 0.60 (17.2.8.4); los factores λ se usan como se ingresan."
+ "Without approved qualification tests λmax ≥ 1.8 and λmin ≤ 0.60 (17.2.8.4); the λ factors are used as given.": "Sin ensayos de calificación aprobados, λmax ≥ 1.8 y λmin ≤ 0.60 (17.2.8.4); los factores λ se usan como se ingresan.",
+ "Isolators From Model": "Aisladores del modelo",
+ "The model has no bearing or shear link.": "El modelo no tiene apoyos ni vínculos de corte.",
+ "Sliding bearings: each carries W / N, N being the number of units.": "Apoyos deslizantes: cada uno carga W / N, con N el número de unidades."
 }
