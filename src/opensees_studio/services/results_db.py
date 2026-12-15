@@ -49,6 +49,7 @@ import numpy as np
 from opensees_studio.services.persistence import app_data_dir
 from opensees_studio.services.results import (
     CombinationResults,
+    IdaResults,
     ModalResults,
     PushoverResults,
     ResponseSpectrumResults,
@@ -122,6 +123,10 @@ CREATE TABLE IF NOT EXISTS modal (
     run_id INTEGER NOT NULL, mode INTEGER NOT NULL,
     eigenvalue REAL, period REAL, frequency REAL
 );
+CREATE TABLE IF NOT EXISTS ida_curve (
+    run_id INTEGER NOT NULL, point INTEGER NOT NULL,
+    scale_factor REAL, im REAL, edp REAL, collapsed INTEGER
+);
 CREATE INDEX IF NOT EXISTS idx_node_disp       ON node_disp(run_id, node_id);
 CREATE INDEX IF NOT EXISTS idx_node_reaction   ON node_reaction(run_id, node_id);
 CREATE INDEX IF NOT EXISTS idx_element_forces  ON element_forces(run_id, element_id);
@@ -190,6 +195,8 @@ def record_results(
             return _record_spectrum(con, results, project_path)
         if isinstance(results, TransientResults):
             return _record_transient(con, results, project_path, project)
+        if isinstance(results, IdaResults):
+            return _record_ida(con, results, project_path)
     return None
 
 
@@ -325,6 +332,7 @@ _RESULT_TABLES = (
     "section_cut_forces",
     "mode_shapes",
     "modal",
+    "ida_curve",
 )
 
 _DOF_COLUMNS = ["ux", "uy", "uz", "rx", "ry", "rz"]
@@ -422,6 +430,37 @@ def _record_pushover(
         dedupe_key=f"case:{results.case_id}",
     )
     _write_static_bodies(con, run_id, results, steps)
+    return run_id
+
+
+def _record_ida(
+    con: sqlite3.Connection,
+    results: IdaResults,
+    project_path: str | Path | None,
+) -> int:
+    run_id = _insert_run(
+        con,
+        kind="ida",
+        case_id=results.case_id,
+        case_name=results.case_name,
+        case_type="IDA",
+        project_path=project_path,
+        n_steps=len(results.im),
+        notes=f"transient case {results.transient_case_id}, IM {results.im_label}",
+        dedupe_key=f"case:{results.case_id}",
+    )
+    rows = [
+        (
+            run_id,
+            point,
+            float(results.scale_factors[point]),
+            float(results.im[point]),
+            float(results.edp[point]) if np.isfinite(results.edp[point]) else None,
+            int(results.collapsed[point]),
+        )
+        for point in range(len(results.im))
+    ]
+    con.executemany("INSERT INTO ida_curve VALUES (?, ?, ?, ?, ?, ?)", rows)
     return run_id
 
 

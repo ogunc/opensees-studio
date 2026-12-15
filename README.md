@@ -395,6 +395,11 @@ script or Jupyter notebook — the GUI is one frontend, not the only one.
   and Gere's portal frame within 0.5 % with four members each). The Results
   panel lists the factors and each member's critical axial force; Display →
   Mode Shapes animates the shapes.
+- **Nonlinear response history in series** — an *IDA* case runs a transient case
+  at growing record scales and gives the IM-EDP curve up to collapse; a
+  transient case can record its energy balance; Define → Ground Motions scales a
+  suite by ASCE 7-16 16.2.3 (maximum-direction spectra) and Design → Record Suite
+  checks the suite's mean storey drift (16.4.1.2).
 - **Staged construction** — a *Staged construction* case builds groups of
   elements stage by stage, removes shoring and formwork, and applies each
   stage's loads on the deformed, stressed state of the stages before. New

@@ -543,6 +543,15 @@ class Project(BaseModel):
                     errors.append(f"{prefix}: preload case {cid} must be Static.")
                 else:
                     visit(preload, (*chain, current.id))
+            transient_id = getattr(current, "transient_case_id", None)
+            if transient_id is not None:
+                transient = cases.get(transient_id)
+                if transient is None:
+                    errors.append(f"{prefix}: missing transient case {transient_id}.")
+                elif transient.type != "Transient":
+                    errors.append(f"{prefix}: case {transient_id} must be a Transient case.")
+                else:
+                    visit(transient, (*chain, current.id))
 
         visit(case, ())
         if getattr(case, "type", "") == "Staged":

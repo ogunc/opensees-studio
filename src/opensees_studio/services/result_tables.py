@@ -48,6 +48,7 @@ from opensees_studio.core.units import UnitConverter, UnitLabels, UnitSystem
 from opensees_studio.services.results import (
     BucklingResults,
     CombinationResults,
+    IdaResults,
     InfluenceLineResults,
     ModalResults,
     PushoverResults,
@@ -448,6 +449,61 @@ def buckling_tables(r: BucklingResults, project: Project | None = None) -> list[
         critical = first * n_force * scale if first is not None and n_force < 0.0 else ""
         members.rows.append([label, n_force * scale, critical])
     return [modes, members]
+
+
+def ida_table(r: IdaResults) -> ResultTable:
+    """The IM-EDP points of an IDA, sorted by intensity."""
+    table = ResultTable(
+        "IDA curve",
+        ["Scale factor [-]", f"IM: {r.im_label}", "Peak storey drift ratio [-]", "Collapse"],
+        notes=list(r.warnings),
+    )
+    order = np.argsort(r.im, kind="stable")
+    for i in order:
+        edp: float | str = float(r.edp[i]) if np.isfinite(r.edp[i]) else "not converged"
+        table.rows.append(
+            [float(r.scale_factors[i]), float(r.im[i]), edp, "yes" if r.collapsed[i] else "no"]
+        )
+    collapse = r.collapse_im()
+    if collapse is not None:
+        table.notes.append(f"Collapse from IM = {format_number(collapse)}.")
+    return table
+
+
+#: Row label of each term of :class:`services.energy.EnergyBalance`.
+ENERGY_LABELS = {
+    "input": "Input energy",
+    "kinetic": "Kinetic energy",
+    "deformation": "Deformation energy (strain + hysteretic)",
+    "damping": "Damping energy",
+    "error": "Balance error",
+}
+
+
+def energy_table(r: TransientResults, project: Project | None = None) -> ResultTable | None:
+    """The energy terms at the end of the run and at their peak, or None when not recorded."""
+    energy = r.energy()
+    if energy is None:
+        return None
+    layout = Layout.of(project)
+    unit = layout.labels.moment
+    scale = layout.converter.factor("moment")
+    notes = []
+    if energy.damping_from_balance:
+        notes.append("Modal damping: the damping energy is what closes the balance.")
+    if energy.skipped_elements:
+        notes.append(f"Elements without global forces, left out: {len(energy.skipped_elements)}.")
+    table = ResultTable(
+        "Energy balance",
+        ["Energy", f"End of run [{unit}]", f"Largest [{unit}]"],
+        notes=notes,
+    )
+    for name, label in ENERGY_LABELS.items():
+        values = getattr(energy, name)
+        peak = float(values[np.argmax(np.abs(values))]) if values.size else 0.0
+        table.rows.append([label, float(values[-1]) * scale, peak * scale])
+    table.rows.append(["Balance error / largest input [%]", 100.0 * energy.relative_error(), ""])
+    return table
 
 
 def response_spectrum_tables(

@@ -463,6 +463,17 @@ class DesignController(QObject):
         if settings != project.design:
             self._vm.apply_command(SetDesignSettingsCommand(self._vm, settings))
 
+    def record_suite(self) -> None:
+        """Design → Record Suite: the storey drift of a suite of time histories (ASCE 7-16 16.4)."""
+        from opensees_studio.views.dialogs.record_suite import RecordSuiteDialog
+
+        project = self._vm.project
+        if project is None:
+            return
+        dialog = RecordSuiteDialog(project, self._results(), self._window)
+        dialog.run_check()
+        dialog.exec()
+
     def _apply_scales(self, factors: dict[int, float]) -> None:
         if self._vm.project is not None and factors:
             self._vm.apply_command(SetSpectrumScaleFactorsCommand(self._vm, factors))

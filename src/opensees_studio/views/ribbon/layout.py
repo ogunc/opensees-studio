@@ -535,6 +535,7 @@ CONTEXTUAL_TABS: tuple[tuple[str, str, str, tuple[tuple[str, tuple[str, ...]], .
                     "_act_concrete_check",
                     "_act_drift_check",
                     "_act_storey_checks",
+                    "_act_record_suite",
                     "_act_footings",
                 ),
             ),

@@ -28,6 +28,7 @@ DESIGN_ACTIONS: tuple[ActionSpec, ...] = (
     _design("auto_select", "Auto Select Sec&tions…"),
     _design("drift_check", "Storey &Drift Check…"),
     _design("storey_checks", "Storey &Seismic Checks…"),
+    _design("record_suite", "Record S&uite (ASCE 7-16 Ch. 16)…"),
     _design("tower_check", "&Tower Members…"),
     _design("tank_check", "Tan&k Members (AWWA D100-21)…"),
     _design("ground_tank", "&Ground Tank (AWWA D100-21)…"),
@@ -52,6 +53,30 @@ DESIGN_ACTIONS: tuple[ActionSpec, ...] = (
     _design("concrete_tank", "Concrete &Tank Reinforcement (ACI 350-20)…"),
     _design("footings", "&Footings (ACI 318-19, Soil)…"),
     _design("footing_pressures", "Footing &Pressure Plan…"),
+)
+
+#: The steel member and structure checks, in the order of the Design menu.
+STEEL_MENU = tuple(
+    f"design.{name}"
+    for name in (
+        "steel_check",
+        "steel_ratios",
+        "auto_select",
+        "drift_check",
+        "storey_checks",
+        "record_suite",
+        "composite_beams",
+        "floor_vibration",
+        "brb_braces",
+        "ebf_links",
+        "tower_check",
+        "tank_check",
+        "ground_tank",
+        "bridge_live_load",
+        "bridge_check",
+        "girder_check",
+        "u_frames",
+    )
 )
 
 #: The concrete and foundation commands, in the order of the Design menu.

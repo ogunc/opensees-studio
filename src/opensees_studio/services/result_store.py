@@ -28,6 +28,7 @@ import numpy as np
 
 from opensees_studio.services.results import (
     BucklingResults,
+    IdaResults,
     InfluenceLineResults,
     ModalResults,
     PushoverResults,
@@ -48,6 +49,7 @@ AnyResults = (
     | TransientResults
     | InfluenceLineResults
     | BucklingResults
+    | IdaResults
 )
 
 
@@ -169,6 +171,15 @@ def write_results(results: AnyResults, out_dir: str | Path) -> dict[str, Any]:
             shapes = f.create_group("mode_shapes")
             for mode, vectors in results.mode_shapes.items():
                 _write_int_dict(shapes, str(mode), vectors)
+        elif isinstance(results, IdaResults):
+            entry["completed_steps"] = len(results.im)
+            entry["transient_case_id"] = int(results.transient_case_id)
+            entry["im_label"] = results.im_label
+            entry["collapse_drift"] = float(results.collapse_drift)
+            entry["warnings"] = list(results.warnings)
+            for name in ("scale_factors", "im", "edp"):
+                f.create_dataset(name, data=np.asarray(getattr(results, name), dtype=float))
+            f.create_dataset("collapsed", data=np.asarray(results.collapsed, dtype=np.int8))
         elif isinstance(results, ResponseSpectrumResults):
             entry["completed_steps"] = len(results.modes)
             entry["direction"] = results.direction
@@ -290,6 +301,19 @@ def load_results(entry: dict[str, Any], out_dir: str | Path) -> AnyResults:
                 axial_forces={int(i): float(v) for i, v in zip(ids, forces, strict=True)},
                 solver=str(entry.get("solver", "")),
                 n_equations=int(entry.get("n_equations", 0)),
+                warnings=[str(w) for w in entry.get("warnings", [])],
+            )
+        if kind == "IdaResults":
+            return IdaResults(
+                case_id=case_id,
+                case_name=case_name,
+                transient_case_id=int(entry.get("transient_case_id", 0)),
+                im_label=str(entry.get("im_label", "")),
+                scale_factors=np.asarray(f["scale_factors"][()], dtype=float),
+                im=np.asarray(f["im"][()], dtype=float),
+                edp=np.asarray(f["edp"][()], dtype=float),
+                collapsed=np.asarray(f["collapsed"][()], dtype=bool),
+                collapse_drift=float(entry.get("collapse_drift", 0.0)),
                 warnings=[str(w) for w in entry.get("warnings", [])],
             )
         if kind == "ResponseSpectrumResults":

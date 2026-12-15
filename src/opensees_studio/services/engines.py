@@ -66,6 +66,7 @@ OPENSEES_CASE_TYPES = frozenset(
         "ResponseSpectrum",
         "InfluenceLine",
         "Buckling",
+        "IDA",
     }
 )
 

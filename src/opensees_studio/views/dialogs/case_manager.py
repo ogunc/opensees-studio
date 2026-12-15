@@ -30,6 +30,7 @@ from opensees_studio.core import (
     AnalysisCase,
     BucklingCase,
     ConstructionStage,
+    IdaCase,
     InfluenceLineCase,
     ModalCase,
     PushoverCase,
@@ -69,6 +70,7 @@ _DEFAULTS: dict[str, Callable[[int], AnalysisCase]] = {
     ),
     "InfluenceLine": lambda cid: InfluenceLineCase(id=cid, name="Influence line", path=[1]),
     "Buckling": lambda cid: BucklingCase(id=cid, name="Buckling", pattern_ids=[1]),
+    "IDA": lambda cid: IdaCase(id=cid, name="IDA", transient_case_id=1),
     "ResponseSpectrum": lambda cid: ResponseSpectrumCase(
         id=cid,
         name="ResponseSpectrum",

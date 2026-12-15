@@ -15,8 +15,12 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 import numpy as np
+
+if TYPE_CHECKING:
+    from opensees_studio.services.energy import EnergyBalance
 
 
 @dataclass
@@ -216,6 +220,17 @@ class TransientResults:
         with h5py.File(self.h5_path, "r") as f:
             return f[f"elements/{element_id}/forces"][:]
 
+    def energy(self) -> EnergyBalance | None:
+        """The energy balance of the run, or None when the case did not record it."""
+        import h5py
+
+        from opensees_studio.services.energy import read_energy
+
+        if not self.h5_path.exists():
+            return None
+        with h5py.File(self.h5_path, "r") as f:
+            return read_energy(f)
+
 
 @dataclass
 class ResponseSpectrumResults:
@@ -343,3 +358,36 @@ def eigen_solver_note(results: object) -> str | None:
     if isinstance(results, ResponseSpectrumResults) and results.solver:
         return f"Eigen solver: {results.solver}."
     return None
+
+
+@dataclass
+class IdaResults:
+    """Outputs of an incremental dynamic analysis: one IM-EDP point per level run.
+
+    The points are in the order they ran (the levels, then the bisections
+    between the last level that stood and the first that collapsed);
+    :meth:`curve` sorts them by intensity.
+    """
+
+    case_id: int
+    case_name: str
+    transient_case_id: int
+    im_label: str
+    scale_factors: np.ndarray
+    im: np.ndarray
+    edp: np.ndarray
+    """Largest peak storey drift ratio of each level (``inf`` when it did not converge)."""
+    collapsed: np.ndarray
+    """True where the run stopped early or the EDP passed ``collapse_drift``."""
+    collapse_drift: float
+    warnings: list[str] = field(default_factory=list)
+
+    def curve(self) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+        """(IM, EDP, collapsed) sorted by IM."""
+        order = np.argsort(self.im, kind="stable")
+        return self.im[order], self.edp[order], self.collapsed[order]
+
+    def collapse_im(self) -> float | None:
+        """The smallest IM that collapsed, or None when every level stood."""
+        failed = self.im[self.collapsed]
+        return float(failed.min()) if failed.size else None

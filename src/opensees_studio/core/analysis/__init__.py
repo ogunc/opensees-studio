@@ -402,7 +402,12 @@ class TransientCase(_SolverOptions):
     # Modal damping — OpenSees ``modalDamping`` over the first N modes. Additive:
     # a case without it saves byte-identical to before (both fields omitted).
     serialize_without_defaults = omit_when_default(
-        "numberer", "system_args", "algorithm_args", "modal_damping", "modal_damping_modes"
+        "numberer",
+        "system_args",
+        "algorithm_args",
+        "modal_damping",
+        "modal_damping_modes",
+        "energy_balance",
     )
     modal_damping: float | None = Field(
         default=None,
@@ -417,6 +422,14 @@ class TransientCase(_SolverOptions):
     modal_damping_modes: PositiveInt = Field(
         default=10,
         description="Number of modes the modal damping is applied to (capped at the free DOF).",
+    )
+    energy_balance: bool = Field(
+        default=False,
+        description=(
+            "Record the energy balance of the run (input, kinetic, deformation and "
+            "damping energy at every step, ``services.energy``). Off by default: it "
+            "reads every element's forces at every step."
+        ),
     )
     # Chained analysis — preload + pattern removal before the transient.
     preload_case_ids: list[PositiveInt] = Field(
@@ -723,6 +736,48 @@ class BucklingCase(Entity):
         return float(self.pattern_factors[index]) if self.pattern_factors else 1.0
 
 
+#: Scale factors of a new IDA case: 0.2 to 3.0 times the record.
+DEFAULT_IDA_FACTORS = (0.2, 0.4, 0.6, 0.8, 1.0, 1.25, 1.5, 2.0, 2.5, 3.0)
+
+
+class IdaCase(Entity):
+    """Incremental dynamic analysis: one transient case run at growing record scales.
+
+    Each level runs the transient case ``transient_case_id`` with its ground
+    motion patterns (uniform excitation, imposed support motion) multiplied by
+    one of ``scale_factors``, in increasing order. The engineering demand
+    parameter (EDP) of a level is the largest peak storey drift ratio over the
+    storeys and directions; the intensity measure (IM) is the scale factor
+    times ``im_per_unit`` (for instance Sa(T1) of the record as applied, so
+    the IM is Sa(T1) of the scaled record). A level whose run stops early, or
+    whose EDP passes ``collapse_drift``, is a collapse: the factors above it
+    are not run, and ``refinements`` bisections between the last level that
+    stood and the first that collapsed find the collapse intensity closer
+    (Vamvatsikos and Cornell 2002, hunt and fill).
+    """
+
+    type: Literal["IDA"] = "IDA"
+    transient_case_id: PositiveInt
+    scale_factors: list[PositiveFloat] = Field(
+        default_factory=lambda: list(DEFAULT_IDA_FACTORS), min_length=1
+    )
+    collapse_drift: PositiveFloat = Field(
+        default=0.10, description="Peak storey drift ratio taken as collapse."
+    )
+    refinements: int = Field(default=3, ge=0, le=10)
+    im_per_unit: PositiveFloat = Field(
+        default=1.0,
+        description="IM of the record at scale factor 1 (1 = the IM is the scale factor).",
+    )
+    im_label: str = Field(default="Scale factor", description="Name of the IM, for the tables.")
+
+    @model_validator(mode="after")
+    def _increasing(self) -> IdaCase:
+        if any(b <= a for a, b in zip(self.scale_factors, self.scale_factors[1:], strict=False)):
+            raise ValueError(f"IDA case {self.id}: the scale factors must increase.")
+        return self
+
+
 AnalysisCase = Annotated[
     StagedCase
     | StaticCase
@@ -731,6 +786,7 @@ AnalysisCase = Annotated[
     | PushoverCase
     | ResponseSpectrumCase
     | InfluenceLineCase
-    | BucklingCase,
+    | BucklingCase
+    | IdaCase,
     Field(discriminator="type"),
 ]

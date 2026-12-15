@@ -295,6 +295,7 @@ ACTION_TOPICS: dict[str, str] = {
     "_act_influence_line": "display.influence_line",
     "_act_drift_check": "design.drift_check",
     "_act_storey_checks": "design.storey_checks",
+    "_act_record_suite": "design.record_suite",
     "_act_tower_check": "design.tower_check",
     "_act_tank_check": "design.tank_check",
     "_act_concrete_tank": "design.concrete_tank",

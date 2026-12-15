@@ -39,6 +39,7 @@ from opensees_studio.services.result_tables import (
     buckling_tables,
     combination_tables,
     display_text,
+    ida_table,
     influence_stops_table,
     modal_tables,
     node_history_table,
@@ -52,6 +53,7 @@ from opensees_studio.services.result_tables import (
 from opensees_studio.services.results import (
     BucklingResults,
     CombinationResults,
+    IdaResults,
     InfluenceLineResults,
     ModalResults,
     PushoverResults,
@@ -222,6 +224,12 @@ class ResultsPanel(QWidget):
                 buckling_tables(results, project), ("Load factors", "Members"), strict=True
             ):
                 self._add_table_tab(table, name)
+        elif isinstance(results, IdaResults):
+            self._title.setText(
+                f"<b>IDA — case #{results.case_id} '{results.case_name}'</b>  "
+                f"({len(results.im)} runs)"
+            )
+            self._add_table_tab(ida_table(results), "IDA curve")
         elif isinstance(results, ResponseSpectrumResults):
             damping = (
                 f", damping {format_number(results.damping_ratio)}"

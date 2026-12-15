@@ -38,6 +38,18 @@ you asked the recorder for.
   N is capped at the number of free DOF. Modes above N get no modal damping.
   Checked against the logarithmic decrement of a damped single-DOF free
   vibration.
+- **Record the energy balance** — the run adds up, at every step, the input
+  energy (the work of the applied load, under a ground motion the effective
+  load −M ι üg), the kinetic energy ½ vᵀMv of the nodal masses, the
+  deformation energy (the work of the elements' resisting forces: elastic strain
+  plus hysteresis) and the damping energy (the work of the Rayleigh forces).
+  Display → Time History → **Energy balance** plots them and the report lists
+  them. Each step's work is a trapezoid, the rule average-acceleration Newmark
+  satisfies, so in a linear model the four terms add up to the input to
+  round-off; a much larger error points at steps that did not converge. With
+  modal damping, which has no force OpenSees reports, the damping energy is what
+  closes the balance. Element mass (ρ on an element) is not counted. Off by
+  default: it reads every element's forces at every step.
 - **Algorithm** — Newmark (average acceleration is the default and is
   unconditionally stable for linear models) or HHT with its α parameter.
 - **Integrator and convergence** — for a non-linear model, the same Newton
