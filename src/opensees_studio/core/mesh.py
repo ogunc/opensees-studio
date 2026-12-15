@@ -34,6 +34,7 @@ from typing import Any
 
 import numpy as np
 
+from opensees_studio.core.area_mesh import plan_area_grids
 from opensees_studio.core.duplicates import default_tolerance
 from opensees_studio.core.geometry.elements import (
     FRAME_ELEMENT_CLASSES,
@@ -119,6 +120,8 @@ class _Working:
         self.added_elements: dict[int, Any] = {}
         self.notes: list[str] = []
         self.refused: list[str] = []
+        #: Nodes a mesh never lands on (a diaphragm's floating centre of mass).
+        self.aside: set[int] = set()
         self.next_node = project.next_node_id()
         self.next_element = project.next_element_id()
         self._node_by_id: dict[int, Node] = {node.id: node for node in self.nodes}
@@ -163,6 +166,8 @@ class _Working:
                     for node_id in self._by_cell.get(
                         (cell[0] + dx, cell[1] + dy, cell[2] + dz), ()
                     ):
+                        if node_id in self.aside:
+                            continue
                         other = self._points[node_id]
                         if (
                             abs(other[0] - point[0]) <= tolerance
@@ -562,6 +567,63 @@ def auto_mesh_ids(project: Project) -> set[int]:
     }
 
 
+def area_objects(project: Project) -> list[Any]:
+    """The four-node shells Run meshes: those with a ``mesh_size``."""
+    return [
+        element
+        for element in project.elements
+        if _face_like(element) and getattr(element, "mesh_size", None) is not None
+    ]
+
+
+def mesh_areas(project: Project, working: _Working | None = None) -> MeshPlan:
+    """Replace every area object by its grid (``core.area_mesh``), shared edges matching."""
+    state = working or _Working(project)
+    areas = [a for a in area_objects(project) if a.id not in state.removed]
+    if not areas:
+        return state.plan()
+    # A diaphragm's centre-of-mass node that no element touches is not a slab joint.
+    state.aside = {d.retained_node for d in project.diaphragms} - {
+        n for element in project.elements for n in element.nodes
+    }
+    coords = {
+        node.id: np.asarray(node.coords, dtype=float)
+        for node in state.nodes
+        if node.id not in state.aside
+    }
+    grids = plan_area_grids(areas, coords, default_tolerance(project) * AUTO_MESH_TOLERANCE_FACTOR)
+    for area in areas:
+        xi_lines, eta_lines = grids[area.id]
+        p0, p1, p2, p3 = (coords[n] for n in area.nodes)
+        m, n = len(xi_lines) - 1, len(eta_lines) - 1
+        if m == 1 and n == 1:
+            continue
+        corners = tuple(area.nodes)
+        grid = [
+            [
+                state.node_at(
+                    tuple(
+                        (1 - xi) * (1 - eta) * p0
+                        + xi * (1 - eta) * p1
+                        + xi * eta * p2
+                        + (1 - xi) * eta * p3
+                    ),
+                    on_edge_of=_edge_pair(i, j, m, n, corners=corners),
+                )
+                for i, xi in enumerate(xi_lines)
+            ]
+            for j, eta in enumerate(eta_lines)
+        ]
+        cells = [
+            [grid[j][i], grid[j][i + 1], grid[j + 1][i + 1], grid[j + 1][i]]
+            for j in range(n)
+            for i in range(m)
+        ]
+        state.replace(area.model_copy(update={"mesh_size": None}), cells)
+    state.notes.append(f"{len(areas)} area(s) meshed.")
+    return state.plan()
+
+
 def pre_run_auto_mesh(project: Project) -> MeshPlan:
     """What Run divides before it starts: T-junctions and crossings of bars.
 
@@ -572,6 +634,16 @@ def pre_run_auto_mesh(project: Project) -> MeshPlan:
     Nothing is subdivided by length.
     """
     ids = auto_mesh_ids(project)
+    if area_objects(project):
+        state = _Working(project)
+        mesh_areas(project, state)
+        tolerance = default_tolerance(project) * AUTO_MESH_TOLERANCE_FACTOR
+        if ids:
+            split_bars_at_crossings(project, ids, tolerance=tolerance, working=state)
+            split_bars_at_nodes(project, ids, tolerance=tolerance, working=state)
+        plan = state.plan()
+        plan.notes = state.notes
+        return plan
     if not ids:
         return MeshPlan()
     return auto_mesh(

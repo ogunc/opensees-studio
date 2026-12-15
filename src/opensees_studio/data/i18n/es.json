@@ -4317,5 +4317,13 @@
  "Plate-to-column fillet leg": "Cateto del filete placa-columna",
  "Pick a beam and a column.": "Elegí una viga y una columna.",
  "Pick a beam and a column": "Elegí una viga y una columna",
- "Moment Connections": "Conexiones a momento"
+ "Moment Connections": "Conexiones a momento",
+ "Rigid (rigidDiaphragm constraint)": "Rígido (restricción rigidDiaphragm)",
+ "Semirigid (the slab shells carry the floor)": "Semirrígido (lo resisten los cascarones de la losa)",
+ "Auto Mesh Areas": "Mallado automático de áreas",
+ "Mesh into a grid before each run": "Mallar en una cuadrícula antes de cada corrida",
+ "Maximum cell size": "Tamaño máximo de celda",
+ "Apply to <b>{n}</b> selected shell(s)": "Aplicar a <b>{n}</b> cascarón(es) seleccionado(s)",
+ "Run replaces each area by a grid of cells no larger than this. Areas that share an edge get the same divisions on it, and every joint on an edge and every beam along it becomes a grid line, so the slab and its beams connect": "Al correr, cada área se reemplaza por una cuadrícula de celdas no mayores que este tamaño. Las áreas que comparten un borde reciben las mismas divisiones en él, y cada nudo sobre un borde y cada viga a lo largo de él se vuelven una línea de la cuadrícula, para que la losa y sus vigas queden conectadas",
+ "Select one or more frame, truss or shell elements first": "Seleccione primero uno o más elementos de barra, cercha o cascarón"
 }

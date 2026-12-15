@@ -166,6 +166,9 @@ def test_diaphragm_dialog_on_selected_joints_with_an_existing_retained_node(qtbo
     diaphragm, node = dialog.diaphragm()
     assert node is None
     assert (diaphragm.retained_node, diaphragm.constrained_nodes) == (5, (6, 7))
+    assert diaphragm.kind == "rigid"
+    dialog.kind.setCurrentIndex(1)
+    assert dialog.diaphragm()[0].kind == "semirigid"
 
 
 @pytest.mark.gui

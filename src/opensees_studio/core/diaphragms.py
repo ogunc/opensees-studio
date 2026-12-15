@@ -47,6 +47,15 @@ def diaphragms_supported(project: Project) -> bool:
     return project.ndm == 3 and project.ndf == 6
 
 
+def rigid_diaphragms(project: Project) -> list[RigidDiaphragm]:
+    """The diaphragms that tie their floor (``kind="rigid"``), in project order.
+
+    A semirigid one ties nothing: the slab's shells carry the floor in its
+    plane, so the solver, the stability check and the mass lumping skip it.
+    """
+    return [d for d in project.diaphragms if d.kind == "rigid"]
+
+
 def constrained_node_ids(project: Project, diaphragm: RigidDiaphragm) -> tuple[int, ...]:
     """The nodes ``diaphragm`` ties to its retained node, sorted.
 
@@ -87,16 +96,18 @@ def auto_fixed_slots(project: Project) -> dict[int, set[int]]:
     for diaphragm in project.diaphragms:
         if diaphragm.retained_node in used:
             continue
-        fixed.setdefault(diaphragm.retained_node, set()).update(
-            OUT_OF_PLANE_SLOTS[diaphragm.perp_dirn]
-        )
+        slots = set(OUT_OF_PLANE_SLOTS[diaphragm.perp_dirn])
+        if diaphragm.kind == "semirigid":
+            # Nothing ties it to the floor: held whole, it stays out of the way.
+            slots |= set(IN_PLANE_SLOTS[diaphragm.perp_dirn])
+        fixed.setdefault(diaphragm.retained_node, set()).update(slots)
     return fixed
 
 
 def retained_in_plane_slots(project: Project) -> dict[int, set[int]]:
     """Node id -> canonical slots a retained node gets stiffness in through its diaphragm."""
     slots: dict[int, set[int]] = {}
-    for diaphragm in project.diaphragms:
+    for diaphragm in rigid_diaphragms(project):
         slots.setdefault(diaphragm.retained_node, set()).update(IN_PLANE_SLOTS[diaphragm.perp_dirn])
     return slots
 
@@ -157,6 +168,8 @@ def diaphragm_problems(project: Project) -> list[str]:
         constrained = constrained_node_ids(project, diaphragm)
         if not constrained:
             problems.append(f"{label} constrains no node.")
+        if diaphragm.kind == "semirigid":
+            continue  # ties nothing: no plane, chain or overlap to check
         axis = diaphragm.perp_dirn - 1
         slots = IN_PLANE_SLOTS[diaphragm.perp_dirn]
         for nid in constrained:

@@ -89,6 +89,7 @@ from opensees_studio.core.diaphragms import (
     auto_fixed_slots,
     constrained_node_ids,
     retained_in_plane_slots,
+    rigid_diaphragms,
 )
 from opensees_studio.core.frame_members import (
     ClearPiece,
@@ -303,7 +304,7 @@ class OpenSeesRunner:
                 self._emit_fix(node, fixed_slots)
         for mp in self.project.mp_constraints:
             self._emit_mp_constraint(mp)
-        for diaphragm in self.project.diaphragms:
+        for diaphragm in rigid_diaphragms(self.project):
             self._ops.rigidDiaphragm(
                 diaphragm.perp_dirn,
                 diaphragm.retained_node,
@@ -539,7 +540,7 @@ class OpenSeesRunner:
         offset hung off its joint by ``rigidLink beam`` runs with
         ``Transformation`` instead.
         """
-        needs = bool(self.project.diaphragms or self.project.rigid_links)
+        needs = bool(rigid_diaphragms(self.project) or self.project.rigid_links)
         needs = needs or self._imposes_displacement(case)
         if case.constraints == "Plain" and (needs or self._frame_plan.needs_transformation):
             return "Transformation"
@@ -1624,7 +1625,7 @@ class OpenSeesRunner:
         tied: set[int] = set()
         for mp in self.project.mp_constraints:
             tied |= {mp.retained_node, mp.constrained_node}
-        for diaphragm in self.project.diaphragms:
+        for diaphragm in rigid_diaphragms(self.project):
             tied |= {diaphragm.retained_node, *constrained_node_ids(self.project, diaphragm)}
         for link in self.project.rigid_links:
             tied |= {link.retained_node, link.constrained_node}

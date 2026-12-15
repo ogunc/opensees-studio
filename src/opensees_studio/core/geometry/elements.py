@@ -316,9 +316,15 @@ class ShellMITC4Element(Entity):
     :class:`~opensees_studio.core.sections.ElasticMembranePlateSection`.
     """
 
+    serialize_without_defaults = omit_when_default("mesh_size")
+
     type: Literal["ShellMITC4"] = "ShellMITC4"
     nodes: tuple[PositiveInt, PositiveInt, PositiveInt, PositiveInt]
     section_id: PositiveInt
+    mesh_size: PositiveFloat | None = Field(
+        default=None,
+        description="An area object: Run meshes it into shells no larger than this (core.area_mesh).",
+    )
 
     @model_validator(mode="after")
     def _distinct_nodes(self) -> ShellMITC4Element:

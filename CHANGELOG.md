@@ -38,6 +38,13 @@ refused instead of silently downgraded).
   Only the frames along the earthquake yield. SEAOC Vol. 4 Example 3, line 4:
   the column forces of Table 3-10 within 0.5 kips. The capacity-design table of
   the report is now "Capacity design of braced frames".
+- **Area auto-mesh and semirigid diaphragms (#444).** Assign → Frame → Auto
+  Mesh… on shells gives them a maximum cell size: Run replaces each such area
+  by a grid of shells, with matching divisions on shared edges and a grid line
+  at every joint and beam on an edge (beams are split there). Assign → Joint →
+  Diaphragm has a Behaviour: *Semirigid* keeps the floor as a storey but ties
+  nothing, so the meshed slab carries it in its plane; its mass stays at the
+  joints and its seismic force is spread by mass.
 - **Target displacement of the ASCE 41-23 Nonlinear Static Procedure.**
   Design → Target Displacement reads a pushover case, idealizes its curve
   (Figure 7-3: Ke at 0.6 Vy, equal areas up to Δd, α2 where it falls to

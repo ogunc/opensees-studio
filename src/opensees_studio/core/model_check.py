@@ -656,8 +656,12 @@ def check_model(
             _Connection(link.retained_node, link.constrained_node, tuple(range(1, ndf + 1)))
         )
 
+    held: set[int] = set()  # floating retained nodes of semirigid floors, fixed whole
     for diaphragm in project.diaphragms:
         label = f"diaphragm {diaphragm.id}"
+        if diaphragm.kind == "semirigid":
+            held.add(diaphragm.retained_node)
+            continue
         if diaphragm.retained_node not in nodes:
             findings.append(
                 Finding(
@@ -699,6 +703,7 @@ def check_model(
     # loose, the element is what is wrong, and that has its own finding.
     for el in rejected:
         touched.update(n for n in el.nodes if n in nodes)
+    touched |= held & set(nodes)
 
     for node in project.nodes:
         if node.id in touched:
@@ -726,7 +731,7 @@ def check_model(
             )
 
     # ── connectivity ────────────────────────────────────────────────
-    live = [n for n in nodes if n in touched]
+    live = [n for n in nodes if n in touched and n not in held]
     groups = _UnionFind(live)
     for el in usable:
         first, *rest = el.nodes

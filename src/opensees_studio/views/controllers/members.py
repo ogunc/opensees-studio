@@ -32,6 +32,7 @@ from opensees_studio.views.dialogs import (
     FrameModifiersDialog,
     FrameReleasesDialog,
 )
+from opensees_studio.views.dialogs.area_mesh import AreaMeshDialog
 from opensees_studio.views.i18n import tr
 
 
@@ -230,9 +231,15 @@ class MembersController(QObject):
         """Assign > Frame > Auto Mesh: whether Run may divide the selected members."""
         project = self._vm.project
         ids = self._selected_accepting({"auto_mesh": True})
+        areas = self._selected_accepting({"mesh_size": 1.0})
+        if project is not None and areas and not ids:
+            self._assign_area_mesh(areas)
+            return
         if project is None or not ids:
             QMessageBox.information(
-                self._window, "Auto Mesh", "Select one or more frame or truss elements first."
+                self._window,
+                "Auto Mesh",
+                "Select one or more frame, truss or shell elements first.",
             )
             return
         choices = [
@@ -251,6 +258,18 @@ class MembersController(QObject):
         if not ok:
             return
         self._assign_element_fields("Auto Mesh", ids, {"auto_mesh": choice == choices[0]})
+
+    def _assign_area_mesh(self, ids: set[int]) -> None:
+        """Auto Mesh on shells: the largest cell Run meshes each area object into."""
+        project = self._vm.project
+        assert project is not None
+        sizes = {getattr(project.element(i), "mesh_size", None) for i in ids}
+        current = next(iter(sizes)) if len(sizes) == 1 else None
+        coords = [project.node(n).coords for i in ids for n in project.element(i).nodes]
+        span = max(max(c[k] for c in coords) - min(c[k] for c in coords) for k in range(3))
+        dlg = AreaMeshDialog(len(ids), current, (span / 4.0) or 1.0, self._window)
+        if dlg.exec() == QDialog.DialogCode.Accepted:
+            self._assign_element_fields("Auto Mesh", ids, {"mesh_size": dlg.mesh_size()})
 
     def assign_tension_only(self) -> None:
         """Assign > Frame > Tension Only: rods and slender braces that buckle in compression."""
