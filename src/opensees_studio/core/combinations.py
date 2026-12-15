@@ -270,6 +270,7 @@ FINGERPRINT_EXCLUDED_FIELDS = frozenset(
         "design",
         "view",
         "connections",
+        "moment_connections",
         "gussets",
         "column_splices",
         "chapter_j_checks",
