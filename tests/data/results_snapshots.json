@@ -5121,6 +5121,59 @@
     ]
    }
   },
+  "seaoc_v3_e1_wall": {
+   "1": {
+    "disp_max": [
+     0.0,
+     0.03506199855,
+     0.0
+    ],
+    "disp_norm": 0.07716369076,
+    "force_max": 1540.0,
+    "force_norm": 3833.617352,
+    "kind": "StaticResults",
+    "n_steps": 1,
+    "reaction_sum": [
+     0.0,
+     1540.0,
+     0.0
+    ]
+   },
+   "2": {
+    "disp_max": [
+     0.0,
+     0.006667929499,
+     0.0
+    ],
+    "disp_norm": 0.01468314044,
+    "force_max": 290.0,
+    "force_norm": 730.6326026,
+    "kind": "StaticResults",
+    "n_steps": 1,
+    "reaction_sum": [
+     0.0,
+     290.0,
+     0.0
+    ]
+   },
+   "3": {
+    "disp_max": [
+     0.8659487492,
+     0.0,
+     0.001004246988
+    ],
+    "disp_norm": 1.435586336,
+    "force_max": 880080.36,
+    "force_norm": 1422172.158,
+    "kind": "StaticResults",
+    "n_steps": 1,
+    "reaction_sum": [
+     -1420.0,
+     0.0,
+     -880080.36
+    ]
+   }
+  },
   "seaoc_v4_e1_smf": {
    "1": {
     "disp_max": [

@@ -32,6 +32,7 @@ from opensees_studio.core.design.rc_detail_model import (
 from opensees_studio.core.design.settings_base import DesignLoadSet as DesignLoadSet
 from opensees_studio.core.design.shear_tab_model import ShearTabDesign
 from opensees_studio.core.design.storey_checks_model import StoreyCheckSettings
+from opensees_studio.core.design.wall_model import WallPier
 
 #: ASCE 7-22 Table 12.12-1 and other common allowable storey drift ratios.
 DRIFT_PRESETS: dict[str, tuple[float, float]] = {
@@ -272,7 +273,11 @@ class ConcreteDesign(BaseModel):
         description="'special': the special moment frame rules of ACI 318-19 Chapter 18 "
         "are designed and checked too.",
     )
-    serialize_without_defaults = omit_when_default("members", "frame_system")
+    walls: list[WallPier] = Field(
+        default_factory=list,
+        description="Special structural walls (ACI 318-19 18.10).",
+    )
+    serialize_without_defaults = omit_when_default("members", "frame_system", "walls")
 
     def detail_of(self, element_id: int) -> RcBeamDetail | RcColumnDetail | None:
         return next((m for m in self.members if m.element_id == element_id), None)

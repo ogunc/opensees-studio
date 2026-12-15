@@ -224,6 +224,37 @@ collector W18x46 on grid 4 at the 2nd floor of Example 7B (no example model;
 | H1-1a with Pu = 82.5 kips, Mu = 141.6 kip-ft | 0.54 (p. 253) | 0.76 | ≈ | from φPn above |
 | Fpx, diaphragm shear, chords, deck capacity | Tables 7A-2, 7B-1 and the SDI tables | — | — | not computed by the program |
 
+## Vol. 3, Design Example 1: special reinforced concrete wall
+
+An eight-storey cantilever wall, 30 ft 6 in × 20 in, f'c = 5 ksi, fy = 60 ksi,
+with the forces of Table 1-1 (p. 3) from a linear analysis the manual gives.
+Model `seaoc_v3_e1_wall`: the wall as a stack of eight frame members in 2D
+(storey heights from the moments of Table 1-1: 17.9 ft at the bottom, 11.07 ft
+above), the dead, live and storey loads of Table 1-1, the combinations of p. 4
+(1.41D + 0.5L ± E, 0.686D ± E) and the wall saved with the design settings:
+fifteen #11 at each end (three at 3 in, then two at 12 to 57 in, p. 9), 27 #8
+per curtain at 9 in, horizontal #7 at 6 in each face (the bottom storey of
+Table 1-7) and δu = Cd δe = 5 × 1.55 in (p. 22). The manual follows ACI 318-11
+and the SEAOC Blue Book; the program ACI 318-19, which made the Blue Book's
+shear amplification part of the code (18.10.3) and changed the boundary
+element trigger (18.10.6.2).
+
+| Quantity | Manual | Program | | Note |
+|---|---|---|---|---|
+| Base actions Pu, Mu, Vu | 1060 kips, 73,000 kip-ft, 1420 kips (p. 4) | 1056, 73,340, 1420 | ✓ | storey heights rebuilt from the moments |
+| Web ratio ρℓ | 0.0088 (p. 6) | 0.00878 | ✓ | |
+| Neutral axis depth at Pn = 1180 kips | 57.6 in (p. 10) | 57.7 in at Pu = 1060 | ✓ | |
+| φMn at the base | 77,900 kip-ft by hand, 78,100 by spreadsheet (pp. 10-11) | 77,150 kip-ft | ✓ | the hand calculation takes every bar as yielding |
+| ωv | 1.3 + 8/30 = 1.57 (p. 19) | 1.567 | ✓ | ACI 318-19 18.10.3.1.3 (ns ≥ 0.007 hwcs = 8.0) |
+| Mpr at Pu = 2320 kips (1.25 fy) | 120,000 kip-ft (Table 1-6) | 111,900 kip-ft | ≈ | strain compatibility on the section of Figure 1-3; the manual's value needs about 3300 kips. So Ωv = 1.53, not 1.64 |
+| Amplified shear at the base | Vu* = 3670 kips (p. 19) | Ve = Ωv ωv Vu = 3394 kips | ≈ | from Mpr above |
+| φVn with #7 at 6 in | 4070 kips (Table 1-7) | 3086 kips | ✗ (manual) | the manual's own cap of p. 18, Vn ≤ 8 √f'c Acv = 4140 kips, is left out of Table 1-7; with it, φVn = 0.75 × 4140 = 3105 kips and #7 at 6 in does not carry 3394 or 3670 kips |
+| Special boundary elements | not required: c = 80 in < ℓw / (600 δu/hw) = 87.1 in (p. 22) | required: c = 71.3 in > ℓw / (600 · 1.5 δu/hwcs) = 60.1 in | ≈ | ACI 318-19 multiplies δu by 1.5 (and takes δu/hwcs ≥ 0.005, not 0.007). Under ACI 318-11 the program's c is not beyond 87.1 in either. The manual's c = 80 in at Pu = 2320 kips does not follow from its section (71.3 in; 78.5 in with 1.25 fy) |
+| Boundary element extent | c − 0.1ℓw = 43.4 in with c = 80 (p. 23) | max(c − 0.1ℓw, c/2) = 35.7 in, over ℓw = 366 in up | ≈ | from c |
+| Ties where special elements are not required | ρ = 0.010 > 400/fy, ties at 8 in (p. 23) | ties needed, s ≤ 8 in above the boundary element | ✓ | Table 18.10.6.5(b) |
+| Sliding shear | φVn = 0.75 × 6430 kips (p. 21) | 0.75 × 6430 | ✓ | 22.9 with μ = 1.0 and Nu = 0.686 PD |
+| Bar cut-offs and lap splices | Part 5 | — | — | development and splice lengths are not computed |
+
 ## Vol. 1 in short
 
 Thirteen code-application examples of Volume 1 (ASCE 7-10 chapter 12) are rebuilt as
