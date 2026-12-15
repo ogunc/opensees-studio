@@ -802,11 +802,8 @@ class MainWindow(QMainWindow):
         m_file.addAction(act("file.project_info"))
         m_file.addSeparator()
         m_import = m_file.addMenu("&Import")
-        m_import.addAction(act("file.import_dxf"))
-        m_import.addAction(act("file.import_s3d"))
-        m_import.addAction(act("file.import_s2k"))
-        m_import.addAction(act("file.import_ifc"))
-        m_import.addAction(act("file.import_tcl"))
+        for name in ("dxf", "s3d", "s2k", "e2k", "ifc", "tcl"):
+            m_import.addAction(act(f"file.import_{name}"))
         m_export = m_file.addMenu("&Export")
         for name in ("script", "ifc", "s2k", "drawings", "report", "results_workbook"):
             m_export.addAction(act(f"file.export_{name}"))

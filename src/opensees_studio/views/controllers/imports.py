@@ -174,6 +174,37 @@ class ImportsController(QObject):
         for note in imported.notes:
             self._shell.log(note)
 
+    def e2k(self) -> None:
+        """File → Import → ETABS Text: an ``.e2k`` file as a new, unsaved project.
+
+        Read through the SAP2000 text translation (``services.etabs_text``);
+        storeys come across, floors and walls are reported as not imported.
+        """
+        from opensees_studio.services.etabs_text import EtabsTextError, import_e2k
+        from opensees_studio.services.sap2000_text import Sap2000TextError
+
+        if not self._confirm_discard("Importing an ETABS text file"):
+            return
+        path, _ = QFileDialog.getOpenFileName(
+            self._window, "Import ETABS Text", "", "ETABS text (*.e2k *.E2K);;All files (*)"
+        )
+        if not path:
+            return
+        try:
+            with perf.span("ui.import_e2k"):
+                imported = import_e2k(path)
+        except (EtabsTextError, Sap2000TextError) as exc:
+            QMessageBox.critical(self._window, "Import ETABS Text failed", str(exc))
+            return
+        self._vm.adopt(imported.project)
+        self._apply_view_settings()
+        self._shell.log(
+            f"Imported {Path(path).name} ({imported.source_units} → "
+            f"{unit_system_label(imported.project.meta.units)}): {imported.summary()}"
+        )
+        for note in imported.notes:
+            self._shell.log(note)
+
     def ifc(self) -> None:
         """File → Import → IFC: the analytical or the physical model as a new, unsaved project.
 

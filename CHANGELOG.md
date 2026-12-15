@@ -28,7 +28,12 @@ refused instead of silently downgraded).
   Only the frames along the earthquake yield. SEAOC Vol. 4 Example 3, line 4:
   the column forces of Table 3-10 within 0.5 kips. The capacity-design table of
   the report is now "Capacity design of braced frames".
-
+- **Import ETABS text (.e2k).** File → Import → ETABS Text reads a building
+  drawn on storeys: points and lines placed on each storey become joints and
+  frames, with the storeys, grid lines, rigid diaphragms, materials, frame
+  sections, local axes, releases, point and frame loads, linear static cases
+  and combinations. Floors, walls and their loads are reported as not
+  imported. Written from the text format alone, without CSI software (#447).
 - **Energy balance of a time history.** A transient case can record the input,
   kinetic, deformation (strain plus hysteretic) and damping energy at every
   step (Record the energy balance). Display → Time History → Energy balance

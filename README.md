@@ -508,6 +508,11 @@ script or Jupyter notebook — the GUI is one frontend, not the only one.
   PORTICO's master node, links rigid links or equalDOFs, and the mass source
   comes along; triangular areas and spectrum cases are not imported yet and are
   counted and reported.
+  File → Import → ETABS Text (.e2k) reads a building drawn on storeys: each
+  point and line placed on a storey becomes a joint and a frame, the storeys,
+  grid lines, rigid diaphragms, materials, frame sections, releases, point and
+  frame loads, linear static cases and combinations come along, and floors,
+  walls and their loads are counted and reported.
   File → Import → SAP2000 Text (.s2k / .$2k) reads the text tables of a
   SAP2000 model as a new project: joints, restraints, added joint masses and
   support springs, grid lines, frames with their sections (rectangular, I, pipe,

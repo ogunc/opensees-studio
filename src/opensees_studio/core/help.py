@@ -265,6 +265,7 @@ ACTION_TOPICS: dict[str, str] = {
     "_act_import_dxf": "file.import_dxf",
     "_act_import_s3d": "file.import_s3d",
     "_act_import_s2k": "file.import_s2k",
+    "_act_import_e2k": "file.import_e2k",
     "_act_import_tcl": "file.import_tcl",
     "_act_design_basis": "design.basis",
     "_act_direct_analysis": "design.direct_analysis",

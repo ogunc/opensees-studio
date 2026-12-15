@@ -21,6 +21,7 @@ FILE_ACTIONS: tuple[ActionSpec, ...] = (
     ActionSpec("file.import_dxf", "&DXF Drawing…", "imports.dxf", needs=Needs.PROJECT),
     ActionSpec("file.import_s3d", "&PORTICO Model (.s3d)…", "imports.s3d"),
     ActionSpec("file.import_s2k", "SAP2000 &Text (.s2k / .$2k)…", "imports.s2k"),
+    ActionSpec("file.import_e2k", "&ETABS Text (.e2k)…", "imports.e2k"),
     ActionSpec("file.import_ifc", "&IFC (.ifc)…", "imports.ifc"),
     ActionSpec("file.import_tcl", "OpenSees &Tcl Script (.tcl)…", "imports.tcl"),
     ActionSpec(
