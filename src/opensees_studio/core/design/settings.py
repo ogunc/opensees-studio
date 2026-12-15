@@ -21,6 +21,7 @@ from opensees_studio.core.design.brbf_model import BrbfSettings
 from opensees_studio.core.design.built_up_model import BuiltUpShape
 from opensees_studio.core.design.combined_footing import CombinedFootingDesign
 from opensees_studio.core.design.composite_model import CompositeSettings
+from opensees_studio.core.design.damper_model import DampedStructure
 from opensees_studio.core.design.double_angle_model import DoubleAngle
 from opensees_studio.core.design.ebf_model import EbfSettings
 from opensees_studio.core.design.footing import FootingDesign
@@ -341,6 +342,7 @@ class DesignSettings(BaseModel):
         "brbf",
         "ebf",
         "isolation",
+        "damped",
     )
 
     code: Literal["AISC 360-16", "AISC 360-22"] = Field(
@@ -520,6 +522,11 @@ class DesignSettings(BaseModel):
     isolation: IsolationDesign | None = Field(
         default=None,
         description="Isolation system of Design → Isolation System (ASCE 7-16 17.5).",
+    )
+
+    damped: DampedStructure | None = Field(
+        default=None,
+        description="Structure with dampers of Design → Damped Structure (ASCE 7-16 18.7.2).",
     )
 
     girder_bridge: GirderBridgeDesign | None = Field(

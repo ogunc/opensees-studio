@@ -469,6 +469,25 @@ class DesignController(QObject):
                 f"Vb {format_number(report.governing('vb'))}"
             )
 
+    def damped_structure(self) -> None:
+        """Design → Damped Structure: ASCE 7-16 Section 18.7.2 for one direction."""
+        from opensees_studio.views.dialogs.damped_structure import DampedStructureDialog
+
+        project = self._vm.project
+        if project is None:
+            return
+        dialog = DampedStructureDialog(project, self._window)
+        if dialog.exec() == QDialog.DialogCode.Accepted:
+            settings = dialog.settings()
+            if settings != (project.design or DesignSettings()):
+                self._vm.apply_command(SetDesignSettingsCommand(self._vm, settings))
+        report = dialog.report()
+        if report is not None:
+            self._shell.log(
+                f"Damped structure (ASCE 7-16 18.7.2): V {format_number(report.v_design)}, "
+                f"D1D {format_number(report.d1d)}"
+            )
+
     def storey_checks(self) -> None:
         """Design → Storey Seismic Checks: spectrum scaling, irregularities, θ, Ax and ρ."""
         from opensees_studio.views.dialogs.storey_checks import StoreyChecksDialog

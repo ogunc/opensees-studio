@@ -40,6 +40,7 @@ _LISTS = {"setHorizontalHeaderLabels", "setVerticalHeaderLabels", "setHeaderLabe
 TECHNICAL = {
     "SMS",
     "SM1",
+    "Ω0",
     "Ie",
     "PT",
     "x=4: 0-5; y=3: 2-8",
