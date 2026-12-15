@@ -291,7 +291,11 @@ def test_the_quick_access_bar_and_hidden_groups_are_remembered(window: MainWindo
     ribbon.hide_group("assign/Joint")
     ribbon.set_mode("compact")
 
-    again = RibbonBar(build_ribbon_tabs(window))
+    # A child of the window, as the real ribbon is. A ribbon with no parent is
+    # owned by Python, and deleting it took the window's Undo and Redo actions
+    # (its Quick Access buttons show them) along: on macOS the window then
+    # crashed the next test.
+    again = RibbonBar(build_ribbon_tabs(window), window)
     assert again.prefs() == ribbon.prefs()
     assert again.mode() == "compact"
     assert len(again.quick_buttons()) == 4
@@ -301,7 +305,7 @@ def test_the_quick_access_bar_and_hidden_groups_are_remembered(window: MainWindo
     assert window._act_assign_diaphragm in shown
     # Hiding a group never takes a command away: the menus keep it.
     assert window._act_assign_masses in again.actions()
-    again.deleteLater()
+    again.hide()
 
     ribbon.restore_defaults()
     assert ribbon.prefs() == ribbon_prefs.DEFAULT
