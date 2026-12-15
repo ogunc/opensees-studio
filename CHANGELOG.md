@@ -34,6 +34,28 @@ refused instead of silently downgraded).
   earthquake cases, as in SEAOC Vol. 4 Example 3 (Tables 3-13 and 3-14). The
   Steel Frame Check leaves the braces to it and the calculation memory prints
   the table, in Spanish too.
+
+- **SMF joints in 3D models.** The strong-column/weak-beam ratio (AISC 341-22
+  E3.4a), the panel zone (E3.6e) and the continuity plates (E3.6f) now run on
+  3D models too, once per vertical frame plane through each joint (the report
+  shows the direction, X, Y or an angle). The columns bend about the axis the
+  plane gives them: Zx, their depth and a panel zone where the beams frame into
+  the flanges, Zy and no panel zone where they frame into the web. A beam pinned
+  for its strong-axis moment at the joint (a gravity beam) takes no part, in 2D
+  too. The SEAOC Vol. 4 Example 1 building gives the panel zone of its 2D line.
+
+- **EBF links.** Design → EBF Links (AISC 341-22 F3): each link is a frame
+  element with an I-shaped section (rolled, built up, or a section with its
+  plate dimensions). The check gives φv Vn (shear or flexural yielding, reduced
+  by the axial force) against the largest link shear, the length limit with the
+  axial force, the link rotation γp = (L/e)(Cd/Ie − 1)θe from the storey drift of
+  the design earthquake cases, the end and intermediate stiffeners, the
+  width-to-thickness ratios, and the adjusted link shear 1.25 Ry Vn with the
+  factor α on the earthquake forces for the capacity design of the braces, the
+  beams outside the link and the columns. Pinned to SEAOC Vol. 4 Example 5
+  (W10x68 link: Vp 125 k, φVn 113 k, stiffeners every 17.2 in at 0.05 rad). The
+  calculation memory prints the table, in Spanish too.
+
 - **SEAOC validation examples.** `examples/seaoc_*` rebuild worked examples of
   the 2012 IBC SEAOC Structural/Seismic Design Manual, starting with Vol. 4
   Design Example 1 (six-storey steel special moment frame with RBS

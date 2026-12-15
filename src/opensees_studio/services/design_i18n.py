@@ -80,6 +80,43 @@ SPANISH_DESIGN: dict[str, str] = {
         "No hay caso de sismo de diseño con resultados: ejecute los casos de sismo (ρ = 1) "
         "para verificar la deformación unitaria del núcleo."
     ),
+    # links of eccentrically braced frames (AISC 341-22 F3)
+    "No I-shaped section to check: links are rolled or built-up I-shapes.": (
+        "Sin sección doble T que verificar: los vínculos son perfiles doble T laminados o armados."
+    ),
+    "The link is bent about its minor axis in this model: not checked.": (
+        "El vínculo flexiona respecto a su eje débil en este modelo: no se verifica."
+    ),
+    "No strength load set with results: the link shear is not checked.": (
+        "No hay conjunto de cargas de resistencia con resultados: no se verifica el corte del "
+        "vínculo."
+    ),
+    "No static design earthquake case with results and braces at the link ends: the link "
+    "rotation is not checked.": (
+        "No hay caso estático de sismo de diseño con resultados y riostras en los extremos del "
+        "vínculo: no se verifica la rotación del vínculo."
+    ),
+    "The link is longer than F3.5b.3 allows with its axial force.": (
+        "El vínculo es más largo de lo que F3.5b.3 permite con su fuerza axial."
+    ),
+    "The link rotation exceeds the limit of F3.4a.": (
+        "La rotación del vínculo supera el límite de F3.4a."
+    ),
+    "The element is not a frame member of the model any more.": (
+        "El elemento ya no es una barra del modelo."
+    ),
+    "No design earthquake case with results: run the earthquake cases (ρ = 1) to check the "
+    "link rotation.": (
+        "No hay caso de sismo de diseño con resultados: ejecute los casos de sismo (ρ = 1) "
+        "para verificar la rotación del vínculo."
+    ),
+    "The adjusted link shear 1.25 Ry Vn (F3.3) sets the forces of the braces, the beams "
+    "outside the links (0.88 of it) and the columns: α is the factor on the earthquake forces "
+    "that reaches it.": (
+        "El corte ajustado del vínculo 1.25 Ry Vn (F3.3) fija las fuerzas de las riostras, de "
+        "las vigas fuera de los vínculos (0.88 de él) y de las columnas: α es el factor sobre "
+        "las fuerzas de sismo que lo alcanza."
+    ),
     "Not a horizontal beam bending in the vertical plane.": (
         "No es una viga horizontal que flexiona en el plano vertical."
     ),
@@ -342,6 +379,23 @@ _PATTERNS: list[tuple[re.Pattern[str], str | Callable[[re.Match[str]], str]]] = 
             f"{m[1]} riostra(s) verificada(s), {m[2]} no cumplen; mayor relación {m[3]} ({m[4]})"
             + (f", mayor deformación unitaria del núcleo {m[5]} %" if m[5] else "")
             + "."
+        ),
+    ),
+    (
+        re.compile(r"^(Flange|Web) too slender for a link \(D1\.1 case (\d+)\)\.$"),
+        lambda m: (
+            f"{'Ala' if m[1] == 'Flange' else 'Alma'} demasiado esbelta para un vínculo "
+            f"(D1.1 caso {m[2]})."
+        ),
+    ),
+    (
+        re.compile(
+            r"^(\d+) link\(s\) checked, (\d+) not satisfied; largest shear ratio (.+) \((.+)\)"
+            r"(?:, largest link rotation (.+) rad)?\.$"
+        ),
+        lambda m: (
+            f"{m[1]} vínculo(s) verificado(s), {m[2]} no cumplen; mayor relación de corte "
+            f"{m[3]} ({m[4]})" + (f", mayor rotación del vínculo {m[5]} rad" if m[5] else "") + "."
         ),
     ),
     (re.compile(r"^Combination (.+)$"), r"Combinación \1"),

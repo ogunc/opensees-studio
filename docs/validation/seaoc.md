@@ -22,8 +22,8 @@ it differently and that looks wrong · — the program does not compute it.
 Six-storey San Francisco office of Vol. 4 Appendix 1 (W = 7231 kips, SDS = 1.0,
 SD1 = 0.6, SDC D). Models: `seaoc_v4_e1_smf` (the 3D building: four moment
 frames, leaning gravity columns, rigid diaphragms) and `seaoc_v4_e1_smf_line1`
-(the frame on line 1 in 2D, because the AISC 341 joint checks run on 2D
-frames). Inputs the manual does not give and the models assume are listed in
+(the frame on line 1 in 2D). The AISC 341 joint checks run on both: in the 3D
+building once per frame plane through each joint. Inputs the manual does not give and the models assume are listed in
 the scripts' docstrings.
 
 | Quantity | Manual | Program | | Note |
@@ -54,7 +54,7 @@ the scripts' docstrings.
 | Strong column - weak beam ΣM*pc / ΣM*pb | 2.03 (p. 30) | 1.59 | ≈ | the manual projects the column moments to the beam centre line (the program does not); M*pb takes Mv = Vh (Sh + dc/2) in both; both > 1 |
 | Panel zone strength φRv | 870 kips (p. 28) | 865 kips | ✓ | AISC 341 E3.6e, φv = 1.0; the manual rounds |
 | Panel zone demand Ru | 1034 kips (p. 28) | 1158 kips, NG | ✓ | ΣMf projected from Mpr, Vc = ΣMf / 144 in. The manual's 1034 takes the second face moment as Mpr − 122 × 19 = 16,531 kip-in; the hinge shear adds to Mpr there as in its own M*pb (p. 30), so ΣMf = 21,509 + 21,167 and Ru = 1160 kips. Both need doubler plates |
-| AISC 341 E3.4a / E3.6e in a 3D model | — | — | — | the joint checks run on 2D frames only |
+| AISC 341 E3.4a / E3.6e in the 3D building, joint C1-4 (X) | Ru 1034, φRv 870 kips; ratio 2.03 | Ru 1158, φRv 865 kips; ratio 1.77 | ✓ | the panel zone is that of the 2D line (to 1e-4: the gravity shears); the column-beam ratio is higher than the line's 1.59 because the building's columns carry less axial force in the governing load set. Lines A and F are checked in Y |
 
 ### Why the periods and drifts differ
 

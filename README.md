@@ -664,9 +664,12 @@ script or Jupyter notebook — the GUI is one frontend, not the only one.
   4, beams or open-web joists and girders); Design → BRB Braces checks
   buckling-restrained braces (AISC 341-22 F4: core strength, adjusted strengths
   ω Ry Pysc and β ω Ry Pysc, core strain at twice the design drift or 2 %
-  against the tested strain). The report and the
+  against the tested strain); Design → EBF Links checks the links of
+  eccentrically braced frames (AISC 341-22 F3: link shear strength with the
+  axial force, length, link rotation at the design drift, stiffeners,
+  width-to-thickness and the adjusted link shear 1.25 Ry Vn). The report and the
   calculation memory print the member, joint, connection, gusset, splice,
-  composite beam, BRB and Chapter J checks. The settings are saved with the project.
+  composite beam, BRB, EBF link and Chapter J checks. The settings are saved with the project.
 - **Export** — the model, with or without one analysis case, as a plain
   OpenSeesPy script generated from the same command sequence the solver
   receives, so it reproduces the application's numbers; or as **IFC4** (File →

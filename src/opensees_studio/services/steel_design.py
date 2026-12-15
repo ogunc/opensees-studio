@@ -725,6 +725,8 @@ class DesignReport:
     """``services.composite_beams.CompositeReport`` when the project has composite beams."""
     brbf: Any = None
     """``services.brbf_check.BrbfReport`` when the project has buckling-restrained braces."""
+    ebf: Any = None
+    """``services.ebf_check.EbfReport`` when the project has EBF links."""
     load_sets: list[str] = field(default_factory=list)
     notes: list[str] = field(default_factory=list)
 
@@ -1844,6 +1846,10 @@ def steel_frame_check(
         from opensees_studio.services.brbf_check import brbf_check
 
         report.brbf = brbf_check(project, results, settings)
+    if settings.ebf is not None and settings.ebf.links:
+        from opensees_studio.services.ebf_check import ebf_check
+
+        report.ebf = ebf_check(project, results, settings)
     return report
 
 

@@ -270,6 +270,29 @@ class DesignController(QObject):
         if dialog.select_failing_requested:
             self._shell.canvas().selection.set_selection(set(), dialog.failing_elements())
 
+    def ebf_links(self) -> None:
+        """Design → EBF Links: links of eccentrically braced frames, AISC 341-22 F3."""
+        from opensees_studio.views.dialogs.ebf_links import EbfLinksDialog
+
+        project = self._vm.project
+        if project is None:
+            return
+        dialog = EbfLinksDialog(
+            project,
+            self._results(),
+            frozenset(self._shell.canvas().selection.elements),
+            self._window,
+        )
+        if dialog.exec() == QDialog.DialogCode.Accepted:
+            settings = dialog.settings()
+            if settings != (project.design or DesignSettings()):
+                self._vm.apply_command(SetDesignSettingsCommand(self._vm, settings))
+        report = dialog.report()
+        if report is not None and report.rows:
+            self._shell.log(f"EBF links (AISC 341-22 F3): {report.summary()}")
+        if dialog.select_failing_requested:
+            self._shell.canvas().selection.set_selection(set(), dialog.failing_elements())
+
     def built_up(self) -> None:
         """Design → Built-Up Shapes: welded I-shapes, and their analysis sections, one undo step."""
         from opensees_studio.views.dialogs.built_up_shapes import BuiltUpShapesDialog

@@ -81,7 +81,7 @@ def _section(key: str, odt_name: str, columns: tuple[Column, ...], rows: list[li
 def _joint_rows(report: Any, ids: Ids) -> list[list[str]]:
     return [
         [
-            ids.node(j.node_id),
+            ids.node(j.node_id) + (f" ({j.direction})" if j.direction else ""),
             fmt(j.ratio),
             j.status,
             fmt(j.panel_ratio),
@@ -539,6 +539,59 @@ def _brbf_braces(report: Any, ids: Ids) -> list[Table]:
     return [_section("brbf_braces", "BrbBraces", columns, rows)]
 
 
+def _ebf_links(report: Any, ids: Ids) -> list[Table]:
+    """Design → EBF Links (AISC 341-22 F3): shear, rotation, stiffeners, adjusted shear."""
+    ebf = getattr(report, "ebf", None)
+    if ebf is None or not ebf.rows:
+        return []
+    rows: list[list[str]] = []
+    for row in ebf.rows:
+        s, rotation, stiff = row.strength, row.rotation, row.stiffeners
+        spacing = "-"
+        if stiff is not None and stiff.spacing is not None:
+            spacing = fmt(stiff.spacing)
+        elif stiff is not None and stiff.at_ends:
+            spacing = f"1.5bf = {fmt(stiff.end_offset)}"
+        rows.append(
+            [
+                ids.element(row.element_id),
+                row.shape or "-",
+                fmt(row.e),
+                fmt(s.vp) if s else "-",
+                fmt(s.mp) if s else "-",
+                fmt(row.length_ratio) if s else "-",
+                fmt(row.vr),
+                fmt(row.available),
+                fmt(row.ratio),
+                fmt(rotation.gamma_p) if rotation else "-",
+                fmt(row.rotation_limit) if s else "-",
+                spacing,
+                fmt(row.adjusted),
+                fmt(row.alpha) if row.alpha is not None else "-",
+                row.status,
+            ]
+        )
+    strength = Raw("Vn/Ω" if getattr(ebf, "method", "LRFD") == "ASD" else "φVn")
+    columns: tuple[Column, ...] = (
+        "link",
+        "shape",
+        Raw("e"),
+        Raw("Vp"),
+        Raw("Mp"),
+        Raw("e/(Mp/Vp)"),
+        Raw("Vu"),
+        strength,
+        "ratio",
+        Raw("γp"),
+        Raw("γp,max"),
+        "stiffener_spacing",
+        Raw("1.25RyVn"),
+        Raw("α"),
+        "status",
+    )
+    return [_section("ebf_links", "EbfLinks", columns, rows)]
+
+
 def _floor_vibration(report: Any, ids: Ids) -> list[Table]:
     """Design → Floor Vibration (AISC DG11 Chapter 4): a summary and each bay's steps."""
     project = ids.project
@@ -637,6 +690,7 @@ MEMORY_SECTIONS: list[tuple[str, Callable[[Any, Ids], list[Table]]]] = [
     ("scbf_capacity_design", _capacity_design),
     ("aisc360_composite_beams", _composite_beams),
     ("aisc341_brbf_braces", _brbf_braces),
+    ("aisc341_ebf_links", _ebf_links),
     ("dg11_floor_vibration", _floor_vibration),
     ("material_quantities", _quantities),
 ]

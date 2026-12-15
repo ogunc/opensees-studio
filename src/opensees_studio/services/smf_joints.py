@@ -2,7 +2,8 @@
 
 Split out of :mod:`services.steel_design`, which imports every name back: the
 column-beam moment ratio (E3.4a), the panel zone (E3.6e) and the continuity
-plates (E3.6f) of each beam-to-column joint of a 2D special moment frame, and
+plates (E3.6f) of each beam-to-column joint of a special moment frame (in 3D,
+once per frame plane through the joint), and
 the geometry, probable moment and checks of each reduced beam section. The
 shear and face moment at the plastic hinges are :mod:`services.smf_hinges`.
 No Qt.
@@ -39,6 +40,7 @@ from opensees_studio.core.design.connections import (
 from opensees_studio.core.design.rbs_web import web_connection_checks
 from opensees_studio.core.design.settings import DesignSettings
 from opensees_studio.core.geometry.elements import FRAME_ELEMENT_CLASSES
+from opensees_studio.core.geometry.local_axes import frame_local_axes
 from opensees_studio.core.units import length_scale, stress_scale
 from opensees_studio.services.smf_hinges import (
     column_depth_at,
@@ -55,6 +57,8 @@ class JointResult:
     """The E3.4a outcome of one beam-to-column joint."""
 
     node_id: int
+    direction: str = ""
+    """Plan direction of the frame plane in 3D (``X``, ``Y`` or an angle); empty in 2D."""
     ratio: float = 0.0
     """``sum M*pc / sum M*be``; E3-1 requires more than 1.0."""
     load_set: str = ""
@@ -157,6 +161,124 @@ class _Hinge:
     vh: float
 
 
+@dataclass
+class _Plane:
+    """The beams of one vertical frame plane through a joint, and its columns in that plane.
+
+    ``columns`` holds ``(element, Z, depth, strong)``: the plastic modulus and the
+    depth of the column for bending in the plane, and whether that is its strong
+    axis (the beams frame into its flanges, so the panel zone and the continuity
+    plates apply). In 2D there is one plane and every column bends about its
+    strong axis.
+    """
+
+    direction: str
+    axis: np.ndarray
+    beams: list[Any]
+    shears: dict[int, str]
+    """Beam id -> its strong-axis shear component (``V2`` or ``V3``)."""
+    columns: list[tuple[Any, float, float, bool]]
+
+
+#: A column bends about its strong axis in a plane when its depth is within 45° of it.
+_STRONG_COS = math.sqrt(0.5)
+#: Two beams lie in one plane when their plan directions are within about 8°.
+_SAME_PLANE_COS = 0.99
+
+
+def _direction_label(axis: np.ndarray) -> str:
+    for label, unit in (("X", (1.0, 0.0)), ("Y", (0.0, 1.0))):
+        if abs(float(axis[0] * unit[0] + axis[1] * unit[1])) > 0.9999:
+            return label
+    angle = math.degrees(math.atan2(float(axis[1]), float(axis[0]))) % 180.0
+    return f"{angle:.0f}°"
+
+
+class _JointFrame:
+    """Axes, strong-axis components and end releases of the members of the joints."""
+
+    def __init__(
+        self,
+        project: Any,
+        settings: DesignSettings,
+        members: dict[int, tuple[IShape, str, float, float]],
+    ) -> None:
+        from opensees_studio.services.steel_design import _axes
+
+        self.project = project
+        self.members = members
+        self.coords = {n.id: np.asarray(n.coords, dtype=float) for n in project.nodes}
+        sections = {s.id: s for s in project.sections}
+        self.major: dict[int, tuple[str, str]] = {}
+        self.depth_axis: dict[int, np.ndarray] = {}
+        for element in project.elements:
+            if element.id not in members:
+                continue
+            shape = members[element.id][0]
+            m_major, v_major, _m, _v, about_major = _axes(
+                project, sections.get(getattr(element, "section_id", -1)), shape
+            )
+            self.major[element.id] = (m_major or "M3", v_major or "V2") if about_major else ("", "")
+            if project.ndm == 3:
+                axes = frame_local_axes(
+                    3,
+                    self.coords[element.nodes[0]].tolist(),
+                    self.coords[element.nodes[1]].tolist(),
+                    float(getattr(element, "local_axis_angle", 0.0) or 0.0),
+                )
+                if axes is not None:
+                    self.depth_axis[element.id] = axes[2] if m_major == "M2" else axes[1]
+
+    def moment_beam(self, element: Any, node_id: int) -> bool:
+        """A beam that carries its strong-axis moment into the joint."""
+        moment = self.major.get(element.id, ("", ""))[0]
+        if not moment:
+            return False
+        releases = getattr(element, "releases", None)
+        end = None
+        if releases is not None:
+            end = releases.i if element.nodes[0] == node_id else releases.j
+        return end is None or moment not in end.released
+
+    def plan(self, element: Any) -> np.ndarray:
+        a, b = (self.coords[int(n)] for n in element.nodes)
+        v = (b - a)[:2]
+        return v / float(np.linalg.norm(v))
+
+    def planes(self, beams: list[Any], columns: list[Any]) -> list[_Plane]:
+        if self.project.ndm != 3:
+            cols = [(c, self.members[c.id][0].Zx, self.members[c.id][3], True) for c in columns]
+            shears = {b.id: "V2" for b in beams}
+            return [_Plane("", np.array([1.0, 0.0]), beams, shears, cols)]
+        groups: list[tuple[np.ndarray, list[Any]]] = []
+        for beam in beams:
+            u = self.plan(beam)
+            for axis, items in groups:
+                if abs(float(np.dot(axis, u))) > _SAME_PLANE_COS:
+                    items.append(beam)
+                    break
+            else:
+                groups.append(
+                    (u if u[0] > 1e-9 or (abs(u[0]) <= 1e-9 and u[1] > 0) else -u, [beam])
+                )
+        out = []
+        for axis, items in groups:
+            cols = []
+            for column in columns:
+                shape = self.members[column.id][0]
+                depth_axis = self.depth_axis.get(column.id)
+                strong = depth_axis is None or abs(
+                    float(np.dot(depth_axis[:2], axis))
+                ) >= _STRONG_COS * float(np.linalg.norm(depth_axis[:2]) or 1.0)
+                if strong:
+                    cols.append((column, shape.Zx, shape.d, True))
+                else:
+                    cols.append((column, shape.Zy, shape.tw, False))
+            shears = {b.id: self.major[b.id][1] for b in items}
+            out.append(_Plane(_direction_label(axis), axis, items, shears, cols))
+        return out
+
+
 def joint_hinges(
     project: Any,
     fields: dict[int, Field],
@@ -169,13 +291,22 @@ def joint_hinges(
     *,
     fy: float,
     fu: float,
+    axis: np.ndarray | None = None,
+    shears: dict[int, str] | None = None,
 ) -> list[_Hinge]:
-    """AISC 358-22 2.4 at each beam of a joint: an RBS at its Sh, any other beam at the face."""
+    """AISC 358-22 2.4 at each beam of a joint: an RBS at its Sh, any other beam at the face.
+
+    ``members`` carries each column's depth in the plane of the beams; ``axis``
+    is the plan direction of that plane (global X by default) and ``shears``
+    the strong-axis shear of each beam (``V2`` by default).
+    """
     coords = {n.id: np.asarray(n.coords, dtype=float) for n in project.nodes}
+    plan = np.array([1.0, 0.0]) if axis is None else axis
     dc_near = column_depth_at(members, project, node.id)
     out: list[_Hinge] = []
     for element in beams:
         shape, _, length, _ = members[element.id]
+        component = (shears or {}).get(element.id, "V2")
         if element.id in rbs:
             probable, sh = rbs[element.id]
         else:
@@ -183,10 +314,24 @@ def joint_hinges(
         far = element.nodes[1] if element.nodes[0] == node.id else element.nodes[0]
         dc_far = column_depth_at(members, project, far)
         near = gravity_shear_at_hinge(
-            fields, gravity, element, node.id, length=length, dc_near=dc_near, sh=sh
+            fields,
+            gravity,
+            element,
+            node.id,
+            length=length,
+            dc_near=dc_near,
+            sh=sh,
+            component=component,
         )
         away = gravity_shear_at_hinge(
-            fields, gravity, element, far, length=length, dc_near=dc_far, sh=sh
+            fields,
+            gravity,
+            element,
+            far,
+            length=length,
+            dc_near=dc_far,
+            sh=sh,
+            component=component,
         )
         vh = hinge_shear(
             probable,
@@ -197,6 +342,7 @@ def joint_hinges(
             gravity_near=near,
             gravity_far=away,
         )
+        run = float(np.dot((coords[far] - coords[node.id])[:2], plan))
         out.append(
             _Hinge(
                 zb=shape.Zx,
@@ -205,7 +351,7 @@ def joint_hinges(
                 sh=sh,
                 vpr=vh - max(near, away),
                 gravity=near,
-                side=1.0 if float(coords[far][0] - coords[node.id][0]) >= 0.0 else -1.0,
+                side=1.0 if run >= 0.0 else -1.0,
                 vh=vh,
             )
         )
@@ -222,13 +368,18 @@ def strong_column_weak_beam(
     fy: float,
     fu: float,
 ) -> list[JointResult]:
-    """E3.4a at every joint of a 2D frame, over the load sets with results.
+    """E3.4a, E3.6e and E3.6f at every joint, over the load sets with results.
 
-    The smallest E3-1 ratio over the load sets is reported. The E3.4a
-    exception for light columns in one-story or top-story buildings is not
-    applied: every joint is checked, which is conservative.
+    A 3D joint is checked once per vertical frame plane its moment-connected
+    beams lie in: the columns bend about the axis that plane gives them (Zx and
+    the depth along the strong axis, Zy and the web otherwise) and only a
+    column whose flanges take the beams has a panel zone and continuity plates.
+    A beam pinned for its strong-axis moment at the joint takes no part. The
+    smallest E3-1 ratio over the load sets is reported. The E3.4a exception for
+    light columns in one-story or top-story buildings is not applied: every
+    joint is checked, which is conservative.
     """
-    if project.ndm != 2 or settings.seismic_system != "SMF" or not alternatives:
+    if settings.seismic_system != "SMF" or not alternatives:
         return []
     members = ishape_members(project, settings, units)
     gravity = gravity_alternative(project, fields)
@@ -245,6 +396,7 @@ def strong_column_weak_beam(
             rbs_mpr(geometry, ry=settings.ry, fy=fy, fu=fu or None),
             geometry.sh,
         )
+    frame = _JointFrame(project, settings, members)
     out: list[JointResult] = []
     for node in project.nodes:
         incident = [
@@ -261,91 +413,155 @@ def strong_column_weak_beam(
             element
             for element in incident
             if members.get(element.id, (None, "", 0, 0))[1] == "beam"
+            and frame.moment_beam(element, node.id)
         ]
         if not columns or not beams:
             continue
-        result = JointResult(node_id=node.id, columns=len(columns), beams=len(beams))
-        beam_shapes = [members[element.id][0] for element in beams]
-        column_shapes = [members[element.id][0] for element in columns]
-        result.continuity_tcf = min(shape.tf for shape in column_shapes)
+        for plane in frame.planes(beams, columns):
+            result = _joint_plane(
+                fields, alternatives, settings, frame, rbs, gravity, node, plane, fy=fy, fu=fu
+            )
+            if result is not None:
+                out.append(result)
+    return out
+
+
+def _plane_members(
+    members: dict[int, tuple[IShape, str, float, float]], frame: _JointFrame, plane: _Plane
+) -> dict[int, tuple[IShape, str, float, float]]:
+    """``members`` with every column's depth taken in the plane (its web for the weak axis)."""
+    if frame.project.ndm != 3:
+        return members
+    out = dict(members)
+    for eid, (shape, role, length, _depth) in members.items():
+        if role != "column":
+            continue
+        axis = frame.depth_axis.get(eid)
+        strong = axis is None or abs(float(np.dot(axis[:2], plane.axis))) >= _STRONG_COS * float(
+            np.linalg.norm(axis[:2]) or 1.0
+        )
+        out[eid] = (shape, role, length, shape.d if strong else shape.tw)
+    return out
+
+
+def _joint_plane(
+    fields: dict[int, Field],
+    alternatives: list[tuple[str, Alternative]],
+    settings: DesignSettings,
+    frame: _JointFrame,
+    rbs: dict[int, tuple[float, float]],
+    gravity: Alternative,
+    node: Any,
+    plane: _Plane,
+    *,
+    fy: float,
+    fu: float,
+) -> JointResult | None:
+    """E3.4a, the panel zone and the continuity plates of one joint in one frame plane."""
+    project = frame.project
+    members = _plane_members(frame.members, frame, plane)
+    beams, columns = plane.beams, plane.columns
+    result = JointResult(
+        node_id=node.id, columns=len(columns), beams=len(beams), direction=plane.direction
+    )
+    beam_shapes = [members[element.id][0] for element in beams]
+    strong = [(element, members[element.id][0]) for element, _z, _d, s in columns if s]
+    if strong:
+        result.continuity_tcf = min(shape.tf for _e, shape in strong)
         result.continuity_tlim = continuity_tlim(max(shape.bf for shape in beam_shapes))
         result.continuity_required = result.continuity_tcf < result.continuity_tlim
         result.continuity_plate_t = continuity_plate_thickness(
             [shape.tf for shape in beam_shapes], two_sided=len(beams) >= 2
         )
         result.continuity_status = "required" if result.continuity_required else "check E3.6f.1(a)"
-        hinges = joint_hinges(
-            project, fields, members, rbs, gravity, node, beams, settings, fy=fy, fu=fu
+    hinges = joint_hinges(
+        project,
+        fields,
+        members,
+        rbs,
+        gravity,
+        node,
+        beams,
+        settings,
+        fy=fy,
+        fu=fu,
+        axis=plane.axis,
+        shears=plane.shears,
+    )
+    dc = max(depth for _e, _z, depth, _s in columns)
+    deepest = max(beams, key=lambda element: members[element.id][0].d)
+    db = members[deepest.id][0].d
+    tbf = members[deepest.id][0].tf
+    # E3.6e.1: the face moments projected from Mpr, both ways of sway.
+    sum_mf = max(
+        sum(h.mpr + (h.vpr + sign * h.side * h.gravity) * h.sh for h in hinges)
+        for sign in (1.0, -1.0)
+    )
+    column_lengths = [members[element.id][2] for element, _z, _d, _s in columns]
+    demand = panel_zone_demand(sum_mf, db, tbf, mechanism_column_shear(sum_mf, column_lengths))
+    for label, alt in alternatives:
+        joint_columns = []
+        for element, z, depth, _s in columns:
+            shape = members[element.id][0]
+            pr = 0.0
+            for cid, factor in alt.items():
+                values = fields.get(cid, {}).get("N", {}).get(element.id)
+                if values is not None:
+                    pr += factor * float(values[joint_station(element, node.id)])
+            joint_columns.append(JointColumn(z, fy, shape.A, max(0.0, pr), depth))
+        # E3.4a: Mv is Vh over the distance from the hinge to the column centre line.
+        joint_beams = [
+            JointBeam(h.zb, fy, h.length, h.vh, h.mpr, h.vh * (h.sh + dc / 2.0)) for h in hinges
+        ]
+        pair = joint_scwb(
+            joint_columns,
+            joint_beams,
+            ry=settings.ry,
+            fu=fu,
+            method=settings.method,
         )
-        dc = max(members[element.id][3] for element in columns)
-        deepest = max(beams, key=lambda element: members[element.id][0].d)
-        db = members[deepest.id][0].d
-        tbf = members[deepest.id][0].tf
-        # E3.6e.1: the face moments projected from Mpr, both ways of sway.
-        sum_mf = max(
-            sum(h.mpr + (h.vpr + sign * h.side * h.gravity) * h.sh for h in hinges)
-            for sign in (1.0, -1.0)
-        )
-        column_lengths = [members[element.id][2] for element in columns]
-        demand = panel_zone_demand(sum_mf, db, tbf, mechanism_column_shear(sum_mf, column_lengths))
-        for label, alt in alternatives:
-            joint_columns = []
-            for element in columns:
-                shape, _, _, depth = members[element.id]
-                pr = 0.0
-                for cid, factor in alt.items():
-                    values = fields.get(cid, {}).get("N", {}).get(element.id)
-                    if values is not None:
-                        pr += factor * float(values[joint_station(element, node.id)])
-                joint_columns.append(JointColumn(shape.Zx, fy, shape.A, max(0.0, pr), depth))
-            # E3.4a: Mv is Vh over the distance from the hinge to the column centre line.
-            joint_beams = [
-                JointBeam(h.zb, fy, h.length, h.vh, h.mpr, h.vh * (h.sh + dc / 2.0)) for h in hinges
-            ]
-            pair = joint_scwb(
-                joint_columns,
-                joint_beams,
-                ry=settings.ry,
-                fu=fu,
-                method=settings.method,
-            )
-            capacity = min(
+        capacity = min(
+            (
                 panel_zone_strength(
                     fy,
-                    members[element.id][0].d,
-                    members[element.id][0].tw,
-                    members[element.id][0].bf,
-                    members[element.id][0].tf,
+                    shape.d,
+                    shape.tw,
+                    shape.bf,
+                    shape.tf,
                     db,
                     column.pr,
-                    fy * members[element.id][0].A,
+                    fy * shape.A,
                     method=settings.method,
                     inelastic=True,
                     seismic=True,
                 )
-                for element, column in zip(columns, joint_columns, strict=True)
-            )
-            if capacity > 0.0:
-                panel_ratio = demand / capacity
-                if panel_ratio > result.panel_ratio:
-                    result.panel_ratio = panel_ratio
-                    result.panel_demand = demand
-                    result.panel_capacity = capacity
-            if pair is None:
-                continue
-            mpc, mbe = pair
-            if mbe <= 0.0:
-                continue
-            ratio = mpc / mbe
-            if result.ratio <= 0.0 or ratio < result.ratio:
-                result.ratio = ratio
-                result.load_set = label
-        if result.ratio <= 0.0:
+                for (element, _z, _d, s), column in zip(columns, joint_columns, strict=True)
+                if s
+                for shape in [members[element.id][0]]
+            ),
+            default=0.0,
+        )
+        if capacity > 0.0:
+            panel_ratio = demand / capacity
+            if panel_ratio > result.panel_ratio:
+                result.panel_ratio = panel_ratio
+                result.panel_demand = demand
+                result.panel_capacity = capacity
+        if pair is None:
             continue
-        result.status = "OK" if result.ratio > 1.0 else "NG"
+        mpc, mbe = pair
+        if mbe <= 0.0:
+            continue
+        ratio = mpc / mbe
+        if result.ratio <= 0.0 or ratio < result.ratio:
+            result.ratio = ratio
+            result.load_set = label
+    if result.ratio <= 0.0:
+        return None
+    result.status = "OK" if result.ratio > 1.0 else "NG"
+    if strong:
         result.panel_status = "OK" if result.panel_ratio <= 1.0 else "NG"
-        out.append(result)
-    return out
+    return result
 
 
 def rbs_hinge_shear(

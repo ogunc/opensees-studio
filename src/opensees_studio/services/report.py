@@ -347,7 +347,7 @@ def _design_section(project: Project, results: Mapping[int, Any]) -> str:
     if report.joints:
         joint_rows = [
             [
-                ids.node(j.node_id),
+                ids.node(j.node_id) + (f" ({j.direction})" if j.direction else ""),
                 j.ratio,
                 j.status,
                 j.panel_ratio,

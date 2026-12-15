@@ -188,8 +188,13 @@ checked with its whole unbraced length, not a quarter of it.
   otherwise a brace). The **Ry** field (1.1 default) gives the expected yield
   stress `Ry Fy` of the limits of a member without a grade (one with a grade
   takes its grade's Ry, Table A3.1) and of `Ca = Pr/(αs Ry Fy Ag)`, with `αs` 1.0
-  LRFD / 1.5 ASD. With **SMF**, each beam-to-column joint of a 2D frame is
-  also checked for E3.4a: the report shows `ΣM*pc/ΣM*be`, which must be greater
+  LRFD / 1.5 ASD. With **SMF**, each beam-to-column joint is also checked for
+  E3.4a (in a 3D model once per vertical frame plane through the joint, listed
+  with its direction X, Y or an angle: the columns bend about the axis that
+  plane gives them, Zx and their depth when the beams frame into their flanges,
+  Zy and their web otherwise; a beam pinned for its strong-axis moment at the
+  joint takes no part; panel zone and continuity plates only where the beams
+  frame into the flanges): the report shows `ΣM*pc/ΣM*be`, which must be greater
   than 1.0, with `Pr` from each load set, `Mpr = Cpr Ry Fy Zb` (`Z_RBS` at an
   RBS) and `Mv = Vh (Sh + dc/2)`. The shear at the hinge is AISC 358 Eq. 2.4-3,
   `Vh = 2 Mpr / Lh + Vgravity`: `Lh` is the distance between the hinges (the

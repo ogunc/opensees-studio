@@ -22,6 +22,7 @@ from opensees_studio.core.design.built_up_model import BuiltUpShape
 from opensees_studio.core.design.combined_footing import CombinedFootingDesign
 from opensees_studio.core.design.composite_model import CompositeSettings
 from opensees_studio.core.design.double_angle_model import DoubleAngle
+from opensees_studio.core.design.ebf_model import EbfSettings
 from opensees_studio.core.design.footing import FootingDesign
 from opensees_studio.core.design.girder_bridge_model import GirderBridgeDesign
 from opensees_studio.core.design.rc_detail_model import (
@@ -319,6 +320,7 @@ class DesignSettings(BaseModel):
         "storey_checks",
         "composite",
         "brbf",
+        "ebf",
     )
 
     code: Literal["AISC 360-16"] = "AISC 360-16"
@@ -483,6 +485,10 @@ class DesignSettings(BaseModel):
     brbf: BrbfSettings | None = Field(
         default=None,
         description="Buckling-restrained braces of Design → BRB Braces (AISC 341-22 F4).",
+    )
+    ebf: EbfSettings | None = Field(
+        default=None,
+        description="Links of eccentrically braced frames of Design → EBF Links (AISC 341-22 F3).",
     )
 
     girder_bridge: GirderBridgeDesign | None = Field(

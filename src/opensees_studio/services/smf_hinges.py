@@ -51,10 +51,12 @@ def shear_at(
     node_id: int,
     distance: float,
     length: float,
+    component: str = "V2",
 ) -> float:
-    """The shear ``V2`` of ``alternative`` at ``distance`` from ``node_id`` along ``element``.
+    """The shear ``component`` of ``alternative`` at ``distance`` from ``node_id`` along ``element``.
 
     The sign is the one of the diagram, measured from the element's first node.
+    ``component`` is the beam's strong-axis shear (``V2`` in 2D, ``V2`` or ``V3`` in 3D).
     """
     if length <= 0.0:
         return 0.0
@@ -63,7 +65,7 @@ def shear_at(
         along = 1.0 - along
     total = 0.0
     for cid, factor in alternative.items():
-        values = fields.get(cid, {}).get("V2", {}).get(element.id)
+        values = fields.get(cid, {}).get(component, {}).get(element.id)
         if values is not None:
             total += factor * float(np.interp(along, _GRID, values))
     return total
@@ -83,11 +85,13 @@ def gravity_shear_at_hinge(
     length: float,
     dc_near: float,
     sh: float,
+    component: str = "V2",
 ) -> float:
     """``|Vgravity|`` at the hinge next to ``node_id`` (``dc/2 + Sh`` from the node)."""
     if not gravity:
         return 0.0
-    return abs(shear_at(fields, gravity, element, node_id, 0.5 * dc_near + sh, length))
+    distance = 0.5 * dc_near + sh
+    return abs(shear_at(fields, gravity, element, node_id, distance, length, component))
 
 
 def hinge_shear(
