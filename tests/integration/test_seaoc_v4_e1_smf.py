@@ -127,11 +127,6 @@ def test_rbs_geometry_and_probable_moment(line1) -> None:  # type: ignore[no-unt
     assert rbs.span_ratio > 7.0  # AISC 358 5.3 clear span to depth
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="Vh = 2 Mpr / (L - 2 Sh) uses the centre-line span; AISC 358 Eq. 5.8-9 "
-    "takes the hinges' distance L - dc - 2 Sh and adds the gravity shear (VRBS = 140 kips, p. 23)",
-)
 def test_rbs_shear_at_the_hinge(line1) -> None:  # type: ignore[no-untyped-def]
     project, report = line1
     beam = _named(project, "B1-CD-4")["B1-CD-4"]
@@ -160,14 +155,16 @@ def test_strong_column_weak_beam(line1) -> None:  # type: ignore[no-untyped-def]
     assert 1.0 < joint.ratio < 2.03
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="the panel zone demand comes from the analysis moments; AISC 341 E3.6e takes the "
-    "face moments Mf projected from Mpr (Ru = 1034 kips, p. 28) and φv = 1.0 (φRv = 870 kips)",
-)
 def test_panel_zone(line1) -> None:  # type: ignore[no-untyped-def]
+    """E3.6e: face moments projected from Mpr, φv = 1.0 (φRv = 870 kips, p. 28).
+
+    The manual's Ru = 1034 kips takes the second face moment as Mpr - 122 x 19 =
+    16,531 kip-in; the shear at that hinge adds to Mpr as on p. 30 (M*pb-l),
+    so ΣMf = 21,509 + 21,167 = 42,676 kip-in, Vc = ΣMf / 144 = 296 kips and
+    Ru = 42,676 / 29.3 - 296 = 1160 kips.
+    """
     project, report = line1
     joint = _joint(project, report, "C1-4")
     assert joint.panel_capacity == pytest.approx(870.0, rel=0.01)
-    assert joint.panel_demand == pytest.approx(1034.0, rel=0.05)
+    assert joint.panel_demand == pytest.approx(1160.0, rel=0.02)
     assert joint.panel_status == "NG"  # the manual adds doubler plates

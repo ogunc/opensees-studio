@@ -56,18 +56,11 @@ from opensees_studio.core.combination_pruning import Pruning, effective_project,
 from opensees_studio.core.combinations import guess_load_role
 from opensees_studio.core.design import aisi_s100
 from opensees_studio.core.design.aisc341 import (
-    JointBeam,
-    JointColumn,
     Role,
     ca,
-    continuity_plate_thickness,
-    continuity_tlim,
     expected_brace_strength,
-    joint_scwb,
     member_limits,
     ocbf_brace_slenderness_limit,
-    panel_zone_demand,
-    panel_zone_strength,
 )
 from opensees_studio.core.design.aisc360 import (
     I_SHAPE_FAMILIES,
@@ -120,11 +113,8 @@ from opensees_studio.core.design.chapter_j import (
     web_sidesway_buckling,
 )
 from opensees_studio.core.design.connections import (
-    rbs_flexure_ratio,
     rbs_geometry,
     rbs_mpe,
-    rbs_mpr,
-    rbs_protected_zone,
 )
 from opensees_studio.core.design.direct_analysis import is_direct_analysis_case
 from opensees_studio.core.design.double_angle import DoubleAngleShape, double_angle_shape
@@ -136,7 +126,6 @@ from opensees_studio.core.design.members import (
     direction_role,
     members_by_element,
 )
-from opensees_studio.core.design.rbs_web import web_connection_checks
 from opensees_studio.core.design.scbf_joints import (
     column_splice_demand,
     scbf_beam_column_moment,
@@ -168,10 +157,18 @@ from opensees_studio.services.member_steel import (
     NOT_STEEL_NOTE,
     NOT_STEEL_SUMMARY,
     cold_formed_steel,
+    member_ry,
     member_steel,
     project_steel,
 )
 from opensees_studio.services.results import ResponseSpectrumResults, StaticResults
+from opensees_studio.services.scbf_capacity import capacity_field, seismic_field
+from opensees_studio.services.smf_joints import (
+    ConnectionResult,
+    JointResult,
+    connection_results,
+    strong_column_weak_beam,
+)
 from opensees_studio.services.steel_demands import (
     _GRID,
     STATIONS,
@@ -602,66 +599,6 @@ class MemberResult:
 
 
 @dataclass
-class JointResult:
-    """The E3.4a outcome of one beam-to-column joint."""
-
-    node_id: int
-    ratio: float = 0.0
-    """``sum M*pc / sum M*be``; E3-1 requires more than 1.0."""
-    load_set: str = ""
-    status: str = "not checked"
-    columns: int = 0
-    beams: int = 0
-    panel_ratio: float = 0.0
-    """Panel-zone demand over available strength, J10.6; must be at most 1.0."""
-    panel_status: str = ""
-    panel_demand: float = 0.0
-    panel_capacity: float = 0.0
-    continuity_required: bool = False
-    continuity_status: str = ""
-    continuity_tcf: float = 0.0
-    continuity_tlim: float = 0.0
-    continuity_plate_t: float = 0.0
-
-
-@dataclass
-class ConnectionResult:
-    """One AISC 358 RBS connection, its geometry and probable moment."""
-
-    connection_id: int
-    beam_element_id: int
-    column_element_id: int
-    shape: str = ""
-    a: float = 0.0
-    b: float = 0.0
-    c: float = 0.0
-    sh: float = 0.0
-    z_rbs: float = 0.0
-    mpr: float = 0.0
-    protected_from: float = 0.0
-    protected_to: float = 0.0
-    joint_node: int = 0
-    zone_clear: bool = True
-    vh: float = 0.0
-    mf: float = 0.0
-    mpe: float = 0.0
-    flexure_ratio: float = 0.0
-    flexure_status: str = ""
-    span_ratio: float = 0.0
-    span_limit: float = 0.0
-    span_status: str = ""
-    shear_demand: float = 0.0
-    shear_capacity: float = 0.0
-    shear_ratio: float = 0.0
-    shear_status: str = ""
-    web_ratio: float = 0.0
-    web_status: str = ""
-    web_checks: list[LimitStateCheck] = field(default_factory=list)
-    status: str = "not checked"
-    notes: list[str] = field(default_factory=list)
-
-
-@dataclass
 class ProtectedZone:
     """The SCBF protected zones of one brace and whether they are clear."""
 
@@ -936,18 +873,16 @@ def _capacity_alternatives(
     settings: DesignSettings,
     units: Any,
     *,
-    fy: float,
-    fu: float,
+    extra: dict[int, Field],
 ) -> tuple[list[tuple[str, Alternative]], list[CapacityDesign], list[str]]:
     """AISC 341-22 F2.3: capacity-limited seismic terms of each load set.
 
-    The capacity-limited seismic load effect is the frame's response with every
-    brace at its expected strength. For a linear analysis the response is
-    proportional to the brace force, so the seismic terms of a load set are
-    scaled by the largest ``expected / analysis`` ratio of its braces. Every
-    brace then reaches at least its expected strength: this is conservative
-    with respect to both F2.3 analyses (compression at expected strength is
-    more severe than at 0.3 of it). Gravity terms are not scaled. The factor
+    Each brace's ``expected / analysis`` ratio (its grade's Fy and Ry) acts on
+    the level it ends at (:mod:`services.scbf_capacity`), for analysis (a) and
+    for (b) with the braces in compression at their post-buckling strength.
+    The capacity-limited fields go into ``extra`` under negative ids, and each
+    alternative keeps the gravity terms of its load set. A response spectrum
+    case, which has no signs, takes the largest ratio for every force. A ratio
     is never below 1.0, so the check cannot reduce the analysis demand.
     """
     if settings.seismic_system != "SCBF":
@@ -981,23 +916,30 @@ def _capacity_alternatives(
     if not braces:
         return [], [], notes
 
+    roles = {
+        element.id: _member_role(project, element, settings)
+        for element in project.elements
+        if isinstance(element, FRAME_ELEMENT_CLASSES)
+    }
+    element_ids = list(roles)
     out: list[tuple[str, Alternative]] = []
     records: list[CapacityDesign] = []
     for label, alt in alternatives:
         seismic = {cid: factor for cid, factor in alt.items() if _case_role(cases.get(cid)) == "E"}
         if not seismic:
             continue
+        peak = any(isinstance(cases.get(cid), ResponseSpectrumCase) for cid in seismic)
         best: CapacityDesign | None = None
         skipped: list[int] = []
+        # (a) every brace at its expected strength, (b) compression at post-buckling.
+        ratios: tuple[dict[int, float], dict[int, float]] = ({}, {})
+        forces: tuple[dict[int, float], dict[int, float]] = ({}, {})
         for element, shape, lengths, overrides in braces:
             total = np.zeros(STATIONS)
-            peak = False
             for cid, factor in seismic.items():
                 per_case = fields.get(cid, {}).get("N", {}).get(element.id)
                 if per_case is not None:
                     total = total + factor * per_case
-                if isinstance(cases.get(cid), ResponseSpectrumCase):
-                    peak = True
             force = float(total[int(np.argmax(np.abs(total)))])
             if abs(force) <= 1e-9:
                 skipped.append(element.id)
@@ -1007,10 +949,18 @@ def _capacity_alternatives(
                 SOURCE_UNITS, units
             )
             g = float(getattr(section, "G", 0.0) or 0.0) or e / 2.6
+            family = shape_family(shape)
+            brace_fy, brace_fu, _grade = member_steel(
+                settings,
+                family,
+                overrides,
+                units,
+                steel_with_fy(element_materials(project, element)),
+            )
             expected = expected_brace_strength(
                 shape,
-                Steel(Fy=fy, E=e, G=g, Fu=fu),
-                ry=settings.ry,
+                Steel(Fy=brace_fy, E=e, G=g, Fu=brace_fu),
+                ry=member_ry(settings, family, overrides),
                 length_x=lengths[0],
                 length_y=lengths[1],
                 k_x=overrides.k_major,
@@ -1018,9 +968,14 @@ def _capacity_alternatives(
                 method=settings.method,
             )
             if peak or force < 0.0:
-                state, magnitude = "tension", expected.tension
+                state, magnitude, post = "tension", expected.tension, expected.tension
             else:
-                state, magnitude = "compression", expected.compression
+                state, magnitude, post = "compression", expected.compression, expected.post_buckling
+            sign = 1.0 if state == "tension" else -1.0
+            forces[0][element.id] = sign * magnitude
+            forces[1][element.id] = sign * post
+            ratios[0][element.id] = magnitude / abs(force)
+            ratios[1][element.id] = post / abs(force)
             record = CapacityDesign(
                 load_set=label,
                 brace_element_id=element.id,
@@ -1041,17 +996,25 @@ def _capacity_alternatives(
                 + ", ".join(str(eid) for eid in skipped)
                 + "."
             )
-        if best.factor > 1.0:
-            out.append(
-                (
-                    f"{label} (SCBF capacity)",
-                    {
-                        cid: value * best.factor if cid in seismic else value
-                        for cid, value in alt.items()
-                    },
-                )
-            )
         records.append(best)
+        if best.factor <= 1.0:
+            continue
+        gravity = {cid: value for cid, value in alt.items() if cid not in seismic}
+        if peak:
+            # A response spectrum has no signs to split by level: one factor, the largest.
+            best.notes.append("Response spectrum: every seismic force takes the largest factor.")
+            scaled = {cid: alt[cid] * best.factor for cid in seismic}
+            out.append((f"{label} (SCBF capacity)", {**gravity, **scaled}))
+            continue
+        best.notes.append(
+            "F2.3: column axial forces by statics from the expected brace forces; beams "
+            "take the largest factor of the braces at their joints."
+        )
+        summed = seismic_field(fields, seismic, element_ids)
+        for analysis, brace_forces, brace_ratios in zip("ab", forces, ratios, strict=True):
+            pseudo = -(len(extra) + 1)
+            extra[pseudo] = capacity_field(project, summed, brace_forces, brace_ratios, roles)
+            out.append((f"{label} (SCBF capacity {analysis})", {**gravity, pseudo: 1.0}))
     return out, records, notes
 
 
@@ -1364,15 +1327,11 @@ def steel_frame_check(
         alternatives += [(label, alt) for alt in options]
 
     terms: AlternativeTerms | None = None
+    capacity_fields: dict[int, Field] = {}
     capacity, capacity_records, capacity_notes = _capacity_alternatives(
-        project,
-        fields,
-        alternatives,
-        settings,
-        units,
-        fy=fy,
-        fu=fu,
+        project, fields, alternatives, settings, units, extra=capacity_fields
     )
+    fields.update(capacity_fields)
     report.capacity_design = capacity_records
     report.notes.extend(capacity_notes)
     evaluations: list[tuple[str, Alternative, str]] = [
@@ -1478,6 +1437,9 @@ def steel_frame_check(
             member_fy, member_fu, result.grade = member_steel(
                 settings, shape_family(shape), overrides, units, steel_with_fy(materials)
             )
+        ry = (
+            settings.ry if cold is not None else member_ry(settings, shape_family(shape), overrides)
+        )
         result.shape = shape.name
         # AISC 341 is for hot-rolled members: a cold-formed one takes none of it.
         system = "none" if cold is not None else settings.seismic_system
@@ -1595,7 +1557,7 @@ def steel_frame_check(
                     if member_seismic != "none":
                         ca_value = ca(
                             max(0.0, -demand.axial),
-                            settings.ry,
+                            ry,
                             steel.Fy,
                             shape.A,
                             method=settings.method,
@@ -1605,7 +1567,7 @@ def steel_frame_check(
                             role=role,
                             system=member_seismic,
                             e=steel.E,
-                            ry=settings.ry,
+                            ry=ry,
                             fy=steel.Fy,
                             ca_value=ca_value,
                         ):
@@ -1702,7 +1664,7 @@ def steel_frame_check(
                                     ),
                                 )
                             )
-                        expected = settings.ry * steel.Fy * shape.A
+                        expected = ry * steel.Fy * shape.A
                         note = (
                             f"SCBF expected brace yield strength Ry Fy Ag = {format_number(expected)}; "
                             "use it for the brace connections."
@@ -1836,7 +1798,7 @@ def steel_frame_check(
     if only is not None:
         return report
     if settings.seismic_system == "SMF":
-        report.joints = _strong_column_weak_beam(
+        report.joints = strong_column_weak_beam(
             project,
             fields,
             alternatives,
@@ -1846,7 +1808,7 @@ def steel_frame_check(
             fu=fu,
         )
     if project.connections:
-        report.connections = _connection_results(
+        report.connections = connection_results(
             project,
             settings,
             units,
@@ -1939,412 +1901,6 @@ def storey_drift_check(
             )
         )
     return report
-
-
-def _joint_station(element: Any, node_id: int) -> int:
-    """The station of ``element`` at ``node_id``: 0 at its first node, else the end."""
-    return 0 if element.nodes[0] == node_id else STATIONS - 1
-
-
-def _ishape_members(
-    project: Any, settings: DesignSettings, units: Any
-) -> dict[int, tuple[IShape, str, float, float]]:
-    """Element id -> (I-shape, role, length, depth) for the E3.4a joints."""
-    sections = {s.id: s for s in project.sections}
-    coords = {n.id: np.asarray(n.coords, dtype=float) for n in project.nodes}
-    out: dict[int, tuple[IShape, str, float, float]] = {}
-    for element in project.elements:
-        if not isinstance(element, FRAME_ELEMENT_CLASSES):
-            continue
-        overrides = settings.member(element.id)
-        section = sections.get(getattr(element, "section_id", -1))
-        name = overrides.shape or (getattr(section, "name", "") or "")
-        try:
-            shape = shape_in_units(
-                name, units, settings.built_up_by_name(), settings.double_angles_by_name()
-            )
-        except (KeyError, ValueError):
-            continue
-        if not isinstance(shape, IShape):
-            continue
-        length = float(np.linalg.norm(coords[element.nodes[1]] - coords[element.nodes[0]]))
-        out[element.id] = (shape, _member_role(project, element, settings), length, shape.d)
-    return out
-
-
-def _strong_column_weak_beam(
-    project: Any,
-    fields: dict[int, Field],
-    alternatives: list[tuple[str, Alternative]],
-    settings: DesignSettings,
-    units: Any,
-    *,
-    fy: float,
-    fu: float,
-) -> list[JointResult]:
-    """E3.4a at every joint of a 2D frame, over the load sets with results.
-
-    The smallest E3-1 ratio over the load sets is reported. The E3.4a
-    exception for light columns in one-story or top-story buildings is not
-    applied: every joint is checked, which is conservative.
-    """
-    if project.ndm != 2 or settings.seismic_system != "SMF" or not alternatives:
-        return []
-    members = _ishape_members(project, settings, units)
-    rbs: dict[int, tuple[float, float]] = {}
-    for connection in project.connections:
-        if connection.beam_element_id not in members:
-            continue
-        shape = members[connection.beam_element_id][0]
-        try:
-            geometry = rbs_geometry(connection, shape)
-        except ValueError:
-            continue
-        rbs[connection.beam_element_id] = (
-            rbs_mpr(geometry, ry=settings.ry, fy=fy, fu=fu or None),
-            geometry.sh,
-        )
-    out: list[JointResult] = []
-    for node in project.nodes:
-        incident = [
-            element
-            for element in project.elements
-            if isinstance(element, FRAME_ELEMENT_CLASSES) and node.id in element.nodes
-        ]
-        columns = [
-            element
-            for element in incident
-            if members.get(element.id, (None, "", 0, 0))[1] == "column"
-        ]
-        beams = [
-            element
-            for element in incident
-            if members.get(element.id, (None, "", 0, 0))[1] == "beam"
-        ]
-        if not columns or not beams:
-            continue
-        result = JointResult(node_id=node.id, columns=len(columns), beams=len(beams))
-        beam_shapes = [members[element.id][0] for element in beams]
-        column_shapes = [members[element.id][0] for element in columns]
-        result.continuity_tcf = min(shape.tf for shape in column_shapes)
-        result.continuity_tlim = continuity_tlim(max(shape.bf for shape in beam_shapes))
-        result.continuity_required = result.continuity_tcf < result.continuity_tlim
-        result.continuity_plate_t = continuity_plate_thickness(
-            [shape.tf for shape in beam_shapes], two_sided=len(beams) >= 2
-        )
-        result.continuity_status = "required" if result.continuity_required else "check E3.6f.1(a)"
-        for label, alt in alternatives:
-            joint_columns = []
-            column_shears = []
-            for element in columns:
-                shape, _, _, depth = members[element.id]
-                pr = 0.0
-                shear = 0.0
-                for cid, factor in alt.items():
-                    values = fields.get(cid, {}).get("N", {}).get(element.id)
-                    if values is not None:
-                        pr += factor * float(values[_joint_station(element, node.id)])
-                    values = fields.get(cid, {}).get("V2", {}).get(element.id)
-                    if values is not None:
-                        shear += factor * float(values[_joint_station(element, node.id)])
-                joint_columns.append(JointColumn(shape.Zx, fy, shape.A, max(0.0, pr), depth))
-                column_shears.append(abs(shear))
-            joint_beams = []
-            sum_mf = 0.0
-            dc = max(members[element.id][3] for element in columns)
-            for element in beams:
-                shape, _, length, _ = members[element.id]
-                shear = 0.0
-                moment = 0.0
-                for cid, factor in alt.items():
-                    values = fields.get(cid, {}).get("V2", {}).get(element.id)
-                    if values is not None:
-                        shear += factor * float(values[_joint_station(element, node.id)])
-                    values = fields.get(cid, {}).get("M3", {}).get(element.id)
-                    if values is not None:
-                        moment += factor * float(values[_joint_station(element, node.id)])
-                face_offset = dc / 2.0
-                mpr_override: float | None = None
-                mv_override: float | None = None
-                if element.id in rbs:
-                    mpr_override, face_offset = rbs[element.id]
-                    vh = max(
-                        2.0 * mpr_override / max(length - 2.0 * face_offset, 1e-9),
-                        abs(shear),
-                    )
-                    mv_override = vh * face_offset
-                joint_beams.append(
-                    JointBeam(
-                        shape.Zx,
-                        fy,
-                        length,
-                        abs(shear),
-                        mpr_override,
-                        mv_override,
-                    )
-                )
-                # A1: the face moment is the end moment less the shear over the
-                # face offset (dc/2, or Sh for an RBS).
-                sum_mf += max(0.0, abs(moment) - abs(shear) * face_offset)
-            pair = joint_scwb(
-                joint_columns,
-                joint_beams,
-                ry=settings.ry,
-                fu=fu,
-                method=settings.method,
-            )
-            deepest = max(beams, key=lambda element: members[element.id][0].d)
-            db = members[deepest.id][0].d
-            tbf = members[deepest.id][0].tf
-            demand = panel_zone_demand(sum_mf, db, tbf, max(column_shears, default=0.0))
-            capacity = min(
-                panel_zone_strength(
-                    fy,
-                    members[element.id][0].d,
-                    members[element.id][0].tw,
-                    members[element.id][0].bf,
-                    members[element.id][0].tf,
-                    db,
-                    column.pr,
-                    fy * members[element.id][0].A,
-                    method=settings.method,
-                    inelastic=True,
-                )
-                for element, column in zip(columns, joint_columns, strict=True)
-            )
-            if capacity > 0.0:
-                panel_ratio = demand / capacity
-                if panel_ratio > result.panel_ratio:
-                    result.panel_ratio = panel_ratio
-                    result.panel_demand = demand
-                    result.panel_capacity = capacity
-            if pair is None:
-                continue
-            mpc, mbe = pair
-            if mbe <= 0.0:
-                continue
-            ratio = mpc / mbe
-            if result.ratio <= 0.0 or ratio < result.ratio:
-                result.ratio = ratio
-                result.load_set = label
-        if result.ratio <= 0.0:
-            continue
-        result.status = "OK" if result.ratio > 1.0 else "NG"
-        result.panel_status = "OK" if result.panel_ratio <= 1.0 else "NG"
-        out.append(result)
-    return out
-
-
-def _connection_results(
-    project: Any,
-    settings: DesignSettings,
-    units: Any,
-    *,
-    fy: float,
-    fu: float,
-    fields: dict[int, Field],
-    alternatives: list[tuple[str, Alternative]],
-) -> list[ConnectionResult]:
-    """The AISC 358 RBS connections with their checked geometry."""
-    sections = {s.id: s for s in project.sections}
-    elements = {e.id: e for e in project.elements}
-    out: list[ConnectionResult] = []
-    for connection in project.connections:
-        result = ConnectionResult(
-            connection_id=connection.id,
-            beam_element_id=connection.beam_element_id,
-            column_element_id=connection.column_element_id,
-        )
-        beam = elements.get(connection.beam_element_id)
-        if beam is None:
-            result.status = "invalid"
-            result.notes.append("The beam element does not exist.")
-            out.append(result)
-            continue
-        section = sections.get(getattr(beam, "section_id", -1))
-        name = getattr(section, "name", "") or ""
-        try:
-            shape = shape_in_units(
-                name, units, settings.built_up_by_name(), settings.double_angles_by_name()
-            )
-        except (KeyError, ValueError) as exc:
-            result.status = "invalid"
-            result.notes.append(f"No AISC shape for the beam: {exc}")
-            out.append(result)
-            continue
-        if not isinstance(shape, IShape):
-            result.status = "invalid"
-            result.notes.append("RBS connections require an I-shaped beam.")
-            out.append(result)
-            continue
-        result.shape = shape.name
-        result.a, result.b, result.c = connection.a, connection.b, connection.c
-        try:
-            geometry = rbs_geometry(connection, shape)
-        except ValueError as exc:
-            result.status = "invalid"
-            result.notes.append(str(exc))
-            out.append(result)
-            continue
-        result.sh = geometry.sh
-        result.z_rbs = geometry.z_rbs
-        result.mpr = rbs_mpr(geometry, ry=settings.ry, fy=fy, fu=fu or None)
-        result.protected_from, result.protected_to = rbs_protected_zone(geometry)
-        column = elements.get(connection.column_element_id)
-        joint = 0
-        beam_length = 0.0
-        if column is not None:
-            shared = set(beam.nodes) & set(column.nodes)
-            if shared:
-                joint = min(shared)
-                result.joint_node = joint
-                coords = {n.id: np.asarray(n.coords, dtype=float) for n in project.nodes}
-                start = coords[joint]
-                far = coords[beam.nodes[1] if beam.nodes[0] == joint else beam.nodes[0]]
-                direction = far - start
-                beam_length = float(np.linalg.norm(direction))
-                if beam_length > 0.0:
-                    direction = direction / beam_length
-                    for node in project.nodes:
-                        if node.id in beam.nodes:
-                            continue
-                        relative = coords[node.id] - start
-                        along = float(np.dot(relative, direction))
-                        perpendicular = float(np.linalg.norm(relative - along * direction))
-                        if 0.0 < along <= result.protected_to and perpendicular <= 1e-6 * max(
-                            1.0, beam_length
-                        ):
-                            result.zone_clear = False
-                            support = " (restrained)" if any(node.restraint) else ""
-                            result.notes.append(
-                                f"Node {node.id} lies inside the protected zone{support}."
-                            )
-        result.mpe = rbs_mpe(settings.ry, fy, shape.Zx)
-        e = float(getattr(section, "E", 0.0) or 0.0) or 29000.0 * stress_scale(SOURCE_UNITS, units)
-        g = float(getattr(section, "G", 0.0) or 0.0) or e / 2.6
-        steel = Steel(Fy=fy, E=e, G=g, Fu=fu or None)
-        if joint and beam_length > 0.0 and alternatives:
-            index = _joint_station(beam, joint)
-            for _label, alt in alternatives:
-                shear = 0.0
-                for cid, factor in alt.items():
-                    values = fields.get(cid, {}).get("V2", {}).get(beam.id)
-                    if values is not None:
-                        shear += factor * float(values[index])
-                vh = max(
-                    2.0 * result.mpr / max(beam_length - 2.0 * result.sh, 1e-9),
-                    abs(shear),
-                )
-                mf = result.mpr + vh * result.sh
-                ratio = rbs_flexure_ratio(mf, result.mpe, method=settings.method)
-                if ratio > result.flexure_ratio:
-                    result.vh = vh
-                    result.mf = mf
-                    result.flexure_ratio = ratio
-            result.flexure_status = "OK" if result.flexure_ratio <= 1.0 else "NG"
-            result.shear_demand = result.vh
-            result.shear_capacity = shape.shear_major(
-                steel, settings.method, length=beam_length
-            ).available
-            result.shear_ratio = (
-                result.shear_demand / result.shear_capacity
-                if result.shear_capacity > 0.0
-                else math.inf
-            )
-            result.shear_status = "OK" if result.shear_ratio <= 1.0 else "NG"
-            if settings.seismic_system in ("SMF", "IMF"):
-                result.span_limit = 7.0 if settings.seismic_system == "SMF" else 5.0
-                if column is not None:
-                    column_section = sections.get(getattr(column, "section_id", -1))
-                    column_name = getattr(column_section, "name", "") or ""
-                    try:
-                        column_shape = shape_in_units(
-                            column_name,
-                            units,
-                            settings.built_up_by_name(),
-                            settings.double_angles_by_name(),
-                        )
-                    except (KeyError, ValueError):
-                        column_shape = None
-                    column_depth = float(getattr(column_shape, "d", 0.0) or 0.0)
-                    if column_depth > 0.0 and shape.d > 0.0:
-                        clear_span = max(0.0, beam_length - column_depth)
-                        result.span_ratio = clear_span / shape.d
-                        result.span_status = (
-                            "OK" if result.span_ratio >= result.span_limit else "NG"
-                        )
-            else:
-                result.notes.append("AISC 358 RBS is prequalified for SMF and IMF systems only.")
-            result.notes.append(
-                "AISC 358 2.5: Vu is taken as Vh, which envelopes the mechanism "
-                "shear and the analysis shear at the column face; the gravity "
-                "shear between the hinge and the face is included in the analysis "
-                "term."
-            )
-            if connection.web_plate_thickness is not None:
-                plate_height = connection.web_plate_height
-                bolted = connection.web_connection_type == "bolted"
-                missing = bolted and (
-                    plate_height is None
-                    or connection.web_bolt_count is None
-                    or connection.web_bolt_diameter is None
-                )
-                if missing:
-                    result.notes.append(
-                        "AISC 358 5.5: the web connection is not checked; complete "
-                        "the plate height and the bolt data."
-                    )
-                else:
-                    min_thickness = 0.375 * length_scale(SOURCE_UNITS, units)
-                    hole_allowance = 0.0625 * length_scale(SOURCE_UNITS, units)
-                    bolt_fnv = connection.web_bolt_fnv or 54.0 * stress_scale(SOURCE_UNITS, units)
-                    weld_fexx = connection.web_weld_fexx or 70.0 * stress_scale(SOURCE_UNITS, units)
-                    checks, web_notes = web_connection_checks(
-                        vu=result.shear_demand,
-                        plate_thickness=connection.web_plate_thickness,
-                        plate_height=plate_height or 1.0,
-                        bolt_count=connection.web_bolt_count or 1,
-                        bolt_diameter=connection.web_bolt_diameter or 1.0,
-                        bolt_fnv=bolt_fnv,
-                        hole_allowance=hole_allowance,
-                        weld_leg=connection.web_weld_leg,
-                        weld_fexx=weld_fexx,
-                        fy=fy,
-                        fu=fu,
-                        min_thickness=min_thickness,
-                        method=settings.method,
-                        connection_type=connection.web_connection_type,
-                    )
-                    result.web_checks = checks
-                    result.web_ratio = max(check.ratio for check in checks)
-                    result.web_status = "OK" if result.web_ratio <= 1.0 else "NG"
-                    result.notes.extend(web_notes)
-                    result.notes.append(
-                        "AISC 358 5.5: the web connection is checked for the "
-                        "provided plate, bolts and weld."
-                    )
-            else:
-                result.notes.append(
-                    "AISC 358 5.5: the web connection is not checked; set the "
-                    "plate thickness/height and the bolt data."
-                )
-            result.notes.append(
-                "AISC 358 5.3(7): supplemental lateral bracing near the RBS is "
-                "required; the model does not check it."
-            )
-            depth_limit = 44.0 * length_scale(SOURCE_UNITS, units)
-            if shape.d > depth_limit:
-                result.notes.append(
-                    f"AISC 358 5.3(2): the beam depth {shape.d:g} exceeds the W44 "
-                    f"limit {depth_limit:g}."
-                )
-            result.notes.append(
-                "AISC 358 5.3: the beam weight (408 lb/ft), flange thickness and "
-                "built-up-member limits are not in the shape table."
-            )
-        result.status = "checked"
-        out.append(result)
-    return out
 
 
 def _scbf_protected_zones(

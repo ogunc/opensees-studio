@@ -99,11 +99,6 @@ def test_expected_brace_strengths_match_table_2_7() -> None:
     assert strength.post_buckling == pytest.approx(0.3 * strength.compression)
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="the capacity design takes Fy and Ry from the global design settings (50 ksi, 1.1), "
-    "not from the brace's A500 Gr. B grade (Fy 42, Ry 1.4): Ry Fy Ag = 429 kips, Table 2-7",
-)
 def test_capacity_design_uses_the_brace_grade(design) -> None:  # type: ignore[no-untyped-def]
     report, _members = design
     record = report.capacity_design[0]
@@ -111,23 +106,12 @@ def test_capacity_design_uses_the_brace_grade(design) -> None:  # type: ignore[n
     assert record.expected_force == pytest.approx(429.0, rel=0.01)
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="the round HSS wall limit (D1.1a case 3) is linear in E/(Ry Fy) but the program "
-    "applies it as 0.038 sqrt(E/(Ry Fy)) = 0.95; D/t 21.8 <= 0.038 E/Fy = 26.2 (p. 53)",
-)
 def test_round_hss_braces_meet_the_wall_limit(design) -> None:  # type: ignore[no-untyped-def]
+    """D/t = 21.8 against 0.053 E / (Ry Fy) (AISC 341-22; 0.038 E / Fy = 26.2 in 341-10, p. 53)."""
     _report, members = design
     assert members["BR-BC-3-C"].ratios["AISC 341 Wall (case 3)"] <= 1.0
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="the program amplifies every seismic force by the largest Ry Fy Ag / analysis force "
-    "of any brace (5.3, set by the 6th-storey brace) instead of the two mechanism conditions "
-    "of F2.3 (Tables 2-8 to 2-11): column B/1 gets about 1700 kips of seismic axial force "
-    "against 646 in the book, which adopts W12x96",
-)
 def test_first_storey_columns_pass_the_capacity_design(design) -> None:  # type: ignore[no-untyped-def]
     _report, members = design
     assert members["C1-B-1"].status == "OK"
@@ -136,6 +120,35 @@ def test_first_storey_columns_pass_the_capacity_design(design) -> None:  # type:
 def test_capacity_design_amplification_is_pinned(design) -> None:  # type: ignore[no-untyped-def]
     report, members = design
     record = report.capacity_design[0]
-    assert record.expected_force == pytest.approx(1.1 * 50.0 * 7.29, rel=1e-6)  # Ry Fy Ag, globals
-    assert record.factor == pytest.approx(5.31, abs=0.01)
+    assert record.expected_force == pytest.approx(1.4 * 42.0 * 7.29, rel=1e-6)  # A500 Gr. B
+    assert record.factor == pytest.approx(5.68, abs=0.01)  # the 6th-storey brace
     assert members["C1-C-1"].status == "OK"  # interior W12x96: as the book
+
+
+def test_capacity_limited_column_and_beam_forces(frame) -> None:  # type: ignore[no-untyped-def]
+    """Tables 2-8 and 2-9 (B/1, B/3) and pp. 58-60 (beams) by statics of the expected brace forces."""
+    from opensees_studio.services import steel_design
+
+    project, results = frame
+    seen: list[dict] = []
+    original = steel_design.capacity_field
+
+    def spy(*args, **kwargs):  # type: ignore[no-untyped-def]
+        out = original(*args, **kwargs)
+        seen.append(out["N"])
+        return out
+
+    steel_design.capacity_field = spy
+    try:
+        steel_design.steel_frame_check(project, results, project.design)
+    finally:
+        steel_design.capacity_field = original
+    ids = {e.name: e.id for e in project.elements}
+    first, second = seen[0], seen[1]  # conditions 1 and 2 of the example, one direction
+    assert first[ids["C1-B-1"]][0] == pytest.approx(647.0, rel=0.02)  # tension
+    assert first[ids["C1-B-3"]][0] == pytest.approx(172.0, rel=0.02)
+    assert second[ids["C1-B-1"]][0] == pytest.approx(368.0, rel=0.04)
+    # Third floor (p. 58): Pu = 296 kips under condition 2; fifth floor (p. 60): 335 kips
+    # at the right end of the right-hand beam under condition 1.
+    assert max(abs(second[ids["B1-DE-2"]])) == pytest.approx(296.0, rel=0.01)
+    assert max(abs(first[ids["B1-DE-4"]])) == pytest.approx(335.0, rel=0.01)

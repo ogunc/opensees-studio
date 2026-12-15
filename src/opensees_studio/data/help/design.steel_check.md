@@ -182,38 +182,52 @@ checked with its whole unbraced length, not a quarter of it.
   both. The member note shows the two B1 values.
 - **Seismic system** (AISC 341-22): `none` leaves the AISC 360 check alone. With
   SMF or IMF the webs of I-shapes and channels use case 11; with SCBF or OCBF
-  they use case 13; braces use Table D1.1a. Members are classified by their
+  they use case 13; braces use Table D1.1a (the walls of round HSS, cases 3,
+  6, 16 and 18, are linear in `E/(Ry Fy)`). Members are classified by their
   direction (column within 20% of vertical, beam within 20% of horizontal,
   otherwise a brace). The **Ry** field (1.1 default) gives the expected yield
-  stress `Ry Fy` of the limits and of `Ca = Pr/(αs Ry Fy Ag)`, with `αs` 1.0
+  stress `Ry Fy` of the limits of a member without a grade (one with a grade
+  takes its grade's Ry, Table A3.1) and of `Ca = Pr/(αs Ry Fy Ag)`, with `αs` 1.0
   LRFD / 1.5 ASD. With **SMF**, each beam-to-column joint of a 2D frame is
   also checked for E3.4a: the report shows `ΣM*pc/ΣM*be`, which must be greater
-  than 1.0, with `Pr` and the beam shear from each load set and
-  `Mpr = Cpr Ry Fy Zb`. The E3.4a exception for light top-story columns is not
-  applied (conservative). The same joints get the **panel-zone** check of
-  AISC 360-22 J10.6 (J10-11/J10-12, the inelastic case AISC 341 requires):
-  `Vr = Sum Mf/(db - tbf) - Vc`, with the beam face moments reduced by the
-  shear over `dc/2` (or `Sh` for an RBS), and
-  `φRn = 0.90·0.60Fy dc tw (1 + 3bcf tcf²/(db dc tw))` adjusted for column
+  than 1.0, with `Pr` from each load set, `Mpr = Cpr Ry Fy Zb` (`Z_RBS` at an
+  RBS) and `Mv = Vh (Sh + dc/2)`. The shear at the hinge is AISC 358 Eq. 2.4-3,
+  `Vh = 2 Mpr / Lh + Vgravity`: `Lh` is the distance between the hinges (the
+  span less half the depth of each column and `2 Sh`; `Sh = 0` without an RBS)
+  and `Vgravity` the shear at the hinge under `1.2D + 0.5L + 0.2S`, read from
+  the static cases whose names say DEAD, LIVE or SNOW. The E3.4a exception for
+  light top-story columns is not applied (conservative). The same joints get
+  the **panel-zone** check of AISC 341-22 E3.6e: `Ru = ΣMf/(db - tbf) - Vc`,
+  with the face moments `Mf = Mpr + Vh Sh` projected from the hinges (not the
+  analysis moments), both ways of sway, `Vc = 2 ΣMf / (ht + hb)` the column
+  shear that balances them, and `φv Rn` of AISC 360 J10.6 (J10-11/J10-12, the
+  inelastic case) with `φv = 1.00` (`Ωv = 1.50`):
+  `Rn = 0.60Fy dc tw (1 + 3bcf tcf²/(db dc tw))` adjusted for column
   axial force. The joint table also reports the **continuity-plate** condition
   of E3.6f (`tcf` against `tlim = 0.6 sqrt(bbf)`). With **SCBF**, diagonal
   braces also check `Lc/r <= 200` (F2.5b) and `Ae >= Ag` (F2.5b(c)); the notes
   give the expected brace strength `Ry Fy Ag` for the connections.
   The check also runs the **F2.3 capacity design** for columns and beams: when
   a load set contains a case named as an earthquake (`E`, `EQ`, `EX`, ...), it
-  computes each brace's expected strength (tension `Ry Fy Ag`, compression the
-  lesser of that and `(1/0.877) Fne Ag`), takes the largest
-  `expected / analysis` ratio and scales the seismic terms of the load set by
-  it; gravity terms are not scaled. The factor is never below 1.0 and is
-  conservative with respect to both F2.3 analyses: every brace reaches at
-  least its expected strength, and the compression brace is checked at its
-  expected strength (more severe than the 0.3 post-buckling value). Braces
-  with no seismic force are left out of the factor and listed in the note. The
-  report and the memory show the governing brace, its state, the analysis and
-  expected forces and the factor; the capacity checks appear in the member
-  ratios with the `SCBF capacity` prefix. The check does not identify which
-  members belong to the braced frame: it applies the factor to every column
-  and beam of the model, which is conservative for members outside it. Each
+  computes each brace's expected strength with the Fy and Ry of the brace's
+  own grade (A500 Gr. B round: 42 ksi, 1.4): tension `Ry Fy Ag`, compression
+  the lesser of that and `(1/0.877) Fne Ag`, post-buckling 0.3 of it. The two
+  analyses of F2.3, (a) every brace at its expected strength and (b) the
+  compression braces at post-buckling, are solved by statics: each brace
+  pushes or pulls the joints at its ends with its expected force; a column's
+  axial force is the sum of the vertical components reaching its column line
+  at and above it (a component at a beam joint, a chevron or two-storey X,
+  reaches the columns at the ends of the beam line by the lever rule), and a
+  beam line's axial force collects the horizontal components while the
+  diaphragm takes their sum back spread evenly along it. Column moments and
+  shears keep the analysis value (F2.3 exception (a)); beam moments and shears
+  take the largest `expected / analysis` ratio of the braces at their joints.
+  The unbalanced vertical load of a V or inverted-V beam under (b) is not
+  added. Gravity terms are not scaled. With a response spectrum case, which
+  has no signs, every seismic force takes the largest ratio. The report and
+  the memory show the governing brace (largest ratio), its state, the
+  analysis and expected forces and the ratio; the capacity checks appear in
+  the member ratios with the `SCBF capacity` prefix. Each
   joint where a brace ends and at least one beam and one column frame in also
   reports the **F2.6b** required moment: the lesser of `1.1 Ry Mp` of the beam
   and `1.1 Σ Ry Fy Z` of the columns, divided by `αs`. When an RBS connection

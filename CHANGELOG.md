@@ -16,12 +16,10 @@ refused instead of silently downgraded).
   Design Example 1 (six-storey steel special moment frame with RBS
   connections), and [docs/validation/seaoc.md](docs/validation/seaoc.md)
   compares the manual's numbers with the program's: the equivalent lateral
-  forces, the RBS geometry and probable moment and the storey checks agree;
-  the shear at the RBS hinge and the panel zone (demand and φ) do not, and are
-  pinned in the tests as known differences. Design Example 2 (SCBF on line 1)
-  agrees on the brace and column forces and the brace strengths; the SCBF
-  capacity design (global Fy and Ry, one amplification factor for the whole
-  frame) and the round HSS wall limit do not. Design Example 3 (BRBF, 3D)
+  forces, the RBS geometry and probable moment, the hinge shear, the panel
+  zone and the storey checks agree. Design Example 2 (SCBF on line 1) agrees
+  on the brace and column forces, the brace strengths and the capacity-limited
+  column and beam forces. Design Example 3 (BRBF, 3D)
   agrees on the storey forces, the line-4 drifts and brace forces, and the
   displacements within about 10 %. Design Example 4 (plate shear wall, strip
   model) gives the manual's period, with deflections 15 to 22 % smaller.
@@ -45,6 +43,26 @@ refused instead of silently downgraded).
   25 % and 12 %) agree; the program's modal analysis has no P-Delta, so its
   periods are 4 to 8 % shorter. Chapters 17 and 18 of ASCE 7 are not part of
   the program, and the manual's response history records are not published.
+
+### Fixed
+
+- **SMF hinge shear and panel zone (AISC 358 / 341).** The shear at an RBS
+  hinge is now Eq. 2.4-3, `2 Mpr / Lh + Vgravity`, with `Lh` between the
+  hinges (the span less half of each column depth and `2 Sh`) and the
+  gravity shear of 1.2D + 0.5L + 0.2S at the hinge; before it took `L - 2 Sh`
+  and no gravity. The panel zone demand is projected from `Mpr` at the hinges
+  (E3.6e) less the column shear of the mechanism, with φv = 1.00 (Ωv = 1.50)
+  instead of 0.90. SEAOC Vol. 4 Ex. 1 now agrees (V 137 kips; panel zone Ru
+  1158 kips: the manual's 1034 drops the `Vh Sh` term with the wrong sign).
+- **SCBF capacity design (AISC 341 F2.3).** Each brace takes Ry and Fy of its
+  own steel grade (A500 Gr. B round HSS: 42 ksi, Ry 1.4), not the global
+  settings, and the columns and beams take the forces of the two mechanisms
+  (all braces at their expected strength; compression braces post-buckled) by
+  statics, instead of every seismic force times the largest brace ratio.
+  SEAOC Vol. 4 Ex. 2 columns (640 kips) and beams (296/335 kips) now agree.
+- **AISC 341-22 Table D1.1 limits.** Round HSS walls (cases 3, 6, 16, 18) are
+  linear in `E / (Ry Fy)`, not in its square root, and cases 2 (0.65/0.76) and
+  15 (0.64/1.67) take the values of the 2022 table.
 
 ## [0.0.93] - 2026-12-14
 

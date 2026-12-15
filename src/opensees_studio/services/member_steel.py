@@ -49,6 +49,14 @@ def member_steel(
     return fy, fu, ""
 
 
+def member_ry(settings: DesignSettings, family: str, member: SteelMemberDesign) -> float:
+    """``Ry`` of a member: its grade's (AISC 341-22 Table A3.1), else the project's."""
+    key = member.grade or settings.steel_grades.get(family)
+    if key in STEEL_GRADES:
+        return STEEL_GRADES[key].ry
+    return settings.ry
+
+
 def cold_formed_steel(
     project: Any,
     section: Any,
@@ -108,6 +116,7 @@ __all__ = [
     "cold_formed_steel",
     "default_fu",
     "default_fy",
+    "member_ry",
     "member_steel",
     "project_steel",
 ]

@@ -48,12 +48,12 @@ the scripts' docstrings.
 | Z_RBS | 298 in³ | 297.5 in³ | ✓ | |
 | Mpr = Cpr Ry Fy Z_RBS | 18,849 kip-in | 18,819 kip-in | ✓ | the manual rounds Z_RBS |
 | Mpe = Ry Fy Zx | 24,035 kip-in | 24,035 kip-in | ✓ | |
-| Shear at the hinge V_RBS | 140 kips (p. 23) | 116.9 kips | ✗ | the program divides 2 Mpr by L − 2 Sh (centre line, 322 in); AISC 358 uses the distance between hinges L − dc − 2 Sh (288 in) and adds the gravity shear |
-| Mf = Mpr + V_RBS Sh | 21,509 kip-in | 21,040 kip-in | ✗ | from the shear above |
+| Shear at the hinge V_RBS | 140 kips (p. 23) | 137.1 kips | ✓ | AISC 358 Eq. 2.4-3: 2 Mpr / Lh over the hinges' distance (288 in) plus the gravity shear of 1.2D + 0.5L at the hinge (the manual: 11.7 × 288 / 360 = 9.4 kips) |
+| Mf = Mpr + V_RBS Sh | 21,509 kip-in | 21,425 kip-in | ✓ | |
 | Continuity plates at C, 5th floor | required, tcf = 1.28 < 1.74 in (p. 25) | required | ✓ | the program's limit is 1.94 in (0.6 √bbf) and its plate 0.75 tbf two-sided (341-10: tbf); its limit formula is to be checked against the text |
-| Strong column - weak beam ΣM*pc / ΣM*pb | 2.03 (p. 30) | 1.80 | ≈ | the manual projects the column moments to the beam centre line; both > 1 |
-| Panel zone strength φRv | 870 kips (p. 28) | 778.6 kips | ✗ | the program uses φ = 0.90 (AISC 360 J10.6); AISC 341 E3.6e takes φv = 1.0 (778.6 / 0.9 = 865) |
-| Panel zone demand Ru | 1034 kips (p. 28) | 180 kips | ✗ | the program takes the analysis moments at the faces; AISC 341 E3.6e takes ΣMf projected from Mpr. The manual needs doubler plates; the program says OK |
+| Strong column - weak beam ΣM*pc / ΣM*pb | 2.03 (p. 30) | 1.59 | ≈ | the manual projects the column moments to the beam centre line (the program does not); M*pb takes Mv = Vh (Sh + dc/2) in both; both > 1 |
+| Panel zone strength φRv | 870 kips (p. 28) | 865 kips | ✓ | AISC 341 E3.6e, φv = 1.0; the manual rounds |
+| Panel zone demand Ru | 1034 kips (p. 28) | 1158 kips, NG | ✓ | ΣMf projected from Mpr, Vc = ΣMf / 144 in. The manual's 1034 takes the second face moment as Mpr − 122 × 19 = 16,531 kip-in; the hinge shear adds to Mpr there as in its own M*pb (p. 30), so ΣMf = 21,509 + 21,167 and Ru = 1160 kips. Both need doubler plates |
 | AISC 341 E3.4a / E3.6e in a 3D model | — | — | — | the joint checks run on 2D frames only |
 
 ### Why the periods and drifts differ
@@ -98,13 +98,17 @@ the 19.2 ft work-point length).
 | φPn of HSS7x0.375, kL/r = 82 | 183 kips (Table 2-6) | 182.3 kips | ✓ | |
 | Expected strengths of HSS7x0.375: Ry Fy Ag, 1.14 Fcre Ag | 429, 275 kips (Table 2-7) | 428.7, 274.2 kips | ✓ | `expected_brace_strength` with Fy = 42 ksi, Ry = 1.4 |
 | Post-buckling strength, HSS7x0.375 | 72 kips (Table 2-7) | 82.3 kips | ≈ | 0.3 × 275 = 82 as the manual's own text says; its table prints 0.3 Fcre Ag |
-| Ry Fy Ag used by the capacity design | 429 kips | 401 kips | ✗ | the capacity design takes Fy and Ry of the global design settings (50 ksi, 1.1), not those of the brace's grade (A500 Gr. B: 42 ksi, 1.4). The member check itself does use Fy = 42 |
-| Capacity-design forces of columns and beams | two mechanism conditions, Tables 2-8 to 2-11 (column B/1: 646 kips, design 903 with gravity) | every seismic force × 5.31 | ✗ | the program amplifies the whole seismic case by the largest Ry Fy Ag / analysis force of any brace (here the lightly loaded 6th-storey brace). It is conservative: exterior columns of storeys 1-2 and four beams come out NG (ratios up to 4.4) where the manual's sizes work |
-| Round HSS wall, D/t | 21.8 ≤ 0.038 E/Fy = 26.2 (p. 53) | ratio 21-23, NG | ✗ | the limit of D1.1a case 3 is linear in E/(Ry Fy); the program applies 0.038 √(E/(Ry Fy)) = 0.95 |
+| Ry Fy Ag used by the capacity design | 429 kips | 428.7 kips | ✓ | the brace's grade (A500 Gr. B round: 42 ksi, Ry 1.4) |
+| Column B/1 seismic axial force, condition 1 and 2, storeys 1-2 | 647, 368 kips (Tables 2-8, 2-9) | 640, 380 kips | ✓ | by statics of the expected brace forces; the manual then caps B/1 at the Ω0 force (646, Table 2-11) |
+| The same, storeys 3-4 | 172, 45 kips | 171, 51 kips | ✓ | |
+| Beam axial force, third floor, condition 2 | 296 kips (p. 58) | 296 kips | ✓ | horizontal brace components, the diaphragm's share spread evenly along the beam line |
+| Beam axial force, fifth floor, right end, condition 1 | 335 kips (p. 60) | 335 kips | ✓ | |
+| Members with the manual's sizes | adequate | columns and braces as the manual; W18x50 at the 5th floor (B-C) and roof (D-E) NG in compression (3.07, 2.62) | ≈ | the manual takes constrained-axis buckling (top flange held by the slab, p. 59); the program has none (see Example 7) |
+| Round HSS wall, D/t | 21.8 ≤ 0.038 E/Fy = 26.2 (p. 53) | ratio 0.77-0.82 | ✓ | AISC 341-22 D1.1a case 3: 0.053 E / (Ry Fy) = 26.1 |
 | Column flanges b/2tf, W12x45 and W12x40 | not checked | 7.0 and 7.8 against 6.89, NG | ≈ | the program's limit takes Ry Fy (later edition); 341-10 gives 0.30 √(E/Fy) = 7.22, which W12x40 exceeds too |
 
-Not compared: beam design under the unbalanced brace forces (pp. 55-58), the
-brace-to-gusset connection (pp. 63-71); the program's gusset check needs the
+Not compared: the unbalanced vertical brace force on the beams (pp. 55-58; the
+program does not add it), the brace-to-gusset connection (pp. 63-71); the program's gusset check needs the
 gusset geometry, which the example takes from its own figures.
 
 ## Vol. 4, Design Example 3: buckling-restrained braced frames (BRBF)

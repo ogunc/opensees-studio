@@ -52,24 +52,33 @@ def test_ca_follows_the_footnote_b() -> None:
     ("case", "high", "moderate"),
     [
         (1, 0.30, 0.38),
-        (2, 0.55, 0.64),
-        (3, 0.038, 0.044),
+        (2, 0.65, 0.76),
         (4, 1.49, 1.49),
         (5, 1.40, 2.26),
-        (6, 0.076, 0.15),
         (7, 0.30, 0.38),
         (8, 0.47, 0.54),
         (12, 0.55, 1.00),
         (14, 0.55, 0.64),
-        (15, 0.064, 1.67),
-        (16, 0.038, 0.070),
+        (15, 0.64, 1.67),
         (17, 1.40, 2.26),
-        (18, 0.076, 0.15),
     ],
 )
 def test_simple_cases_are_coefficient_times_root(case: int, high: float, moderate: float) -> None:
+    """AISC 341-22 Tables D1.1a and D1.1b, pp. 9.1-16 to 9.1-21."""
     assert limit(case, E, RY, FY, ductility="high") == pytest.approx(high * ROOT)
     assert limit(case, E, RY, FY, ductility="moderate") == pytest.approx(moderate * ROOT)
+
+
+@pytest.mark.parametrize(
+    ("case", "high", "moderate"),
+    [(3, 0.053, 0.062), (6, 0.076, 0.15), (16, 0.038, 0.07), (18, 0.076, 0.15)],
+)
+def test_round_hss_walls_are_linear_in_e_over_ry_fy(
+    case: int, high: float, moderate: float
+) -> None:
+    """The walls of round HSS (filled or not) take ``coefficient E / (Ry Fy)``, no root."""
+    assert limit(case, E, RY, FY, ductility="high") == pytest.approx(high * ROOT**2)
+    assert limit(case, E, RY, FY, ductility="moderate") == pytest.approx(moderate * ROOT**2)
 
 
 def test_h_piles_have_only_a_moderately_ductile_limit() -> None:
