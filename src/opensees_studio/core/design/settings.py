@@ -21,6 +21,7 @@ from opensees_studio.core.design.brbf_model import BrbfSettings
 from opensees_studio.core.design.built_up_model import BuiltUpShape
 from opensees_studio.core.design.combined_footing import CombinedFootingDesign
 from opensees_studio.core.design.composite_model import CompositeSettings
+from opensees_studio.core.design.joist_model import JoistSettings
 from opensees_studio.core.design.damper_model import DampedStructure
 from opensees_studio.core.design.double_angle_model import DoubleAngle
 from opensees_studio.core.design.ebf_model import EbfSettings
@@ -340,6 +341,7 @@ class DesignSettings(BaseModel):
         "girder_bridge",
         "storey_checks",
         "composite",
+        "joists",
         "brbf",
         "ebf",
         "isolation",
@@ -510,6 +512,10 @@ class DesignSettings(BaseModel):
     composite: CompositeSettings | None = Field(
         default=None,
         description="Slabs and composite beams of Design → Composite Beams (AISC 360-22 I).",
+    )
+    joists: JoistSettings | None = Field(
+        default=None,
+        description="SJI joist catalog and members of Design → Steel Joists (SJI 100-2020).",
     )
 
     brbf: BrbfSettings | None = Field(
