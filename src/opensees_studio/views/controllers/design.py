@@ -780,6 +780,26 @@ class DesignController(QObject):
             self._vm.apply_command(SetConnectionsCommand(self._vm, connections))
         self._shell.log(f"{len(connections)} RBS connection(s).")
 
+    def moment_connections(self) -> None:
+        """Design → Moment Connections: AISC 358-22 end plates and WUF-W."""
+        from opensees_studio.commands.connections import SetMomentConnectionsCommand
+        from opensees_studio.views.dialogs.moment_connections import MomentConnectionsDialog
+
+        project = self._vm.project
+        if project is None:
+            return
+        dialog = MomentConnectionsDialog(project, self._results(), self._window)
+        if dialog.exec() != QDialog.DialogCode.Accepted:
+            return
+        connections = dialog.connections()
+        if connections != project.moment_connections:
+            self._vm.apply_command(SetMomentConnectionsCommand(self._vm, connections))
+        failing = [r.label for r in dialog.check() if r.status == "NG"]
+        self._shell.log(
+            f"{len(connections)} moment connection(s)"
+            + (f", over the limit: {', '.join(failing)}." if failing else ".")
+        )
+
     def gussets(self) -> None:
         """Design → Gussets: edit the AISC 341 SCBF gusset plates."""
         project = self._vm.project

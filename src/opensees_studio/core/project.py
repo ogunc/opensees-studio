@@ -30,6 +30,7 @@ from opensees_studio.core.design.chapter_j_model import ChapterJCheck
 from opensees_studio.core.design.column_splice_model import ColumnSplice
 from opensees_studio.core.design.connections import RbsConnection
 from opensees_studio.core.design.gusset_model import Gusset
+from opensees_studio.core.design.moment_connections import MomentConnection
 from opensees_studio.core.design.settings import DesignSettings
 from opensees_studio.core.diaphragms import constraint_chain_problems, diaphragm_problems
 from opensees_studio.core.friction import FrictionModel
@@ -168,6 +169,7 @@ class Project(BaseModel):
         "mass_source",
         "combinations",
         "connections",
+        "moment_connections",
         "gussets",
         "column_splices",
         "chapter_j_checks",
@@ -303,6 +305,10 @@ class Project(BaseModel):
     connections: list[RbsConnection] = Field(
         default_factory=list,
         description="AISC 358-22 RBS connections between frame elements (additive).",
+    )
+    moment_connections: list[MomentConnection] = Field(
+        default_factory=list,
+        description="AISC 358-22 end-plate and WUF-W moment connections (additive).",
     )
     gussets: list[Gusset] = Field(
         default_factory=list,
@@ -445,6 +451,9 @@ class Project(BaseModel):
     def next_connection_id(self) -> int:
         return self._next_id(self.connections)
 
+    def next_moment_connection_id(self) -> int:
+        return self._next_id(self.moment_connections)
+
     def next_gusset_id(self) -> int:
         return self._next_id(self.gussets)
 
@@ -585,7 +594,10 @@ class Project(BaseModel):
         connection_ids = {c.id for c in self.connections}
         if len(connection_ids) != len(self.connections):
             problems.append("Duplicate connection ids.")
-        for connection in self.connections:
+        moment_ids = {c.id for c in self.moment_connections}
+        if len(moment_ids) != len(self.moment_connections):
+            problems.append("Duplicate moment connection ids.")
+        for connection in [*self.connections, *self.moment_connections]:
             if connection.beam_element_id not in element_ids:
                 problems.append(
                     f"Connection {connection.id}: beam element "

@@ -45,6 +45,16 @@ refused instead of silently downgraded).
   and Ke, C1 and C2 from μstrength, C0 and Cm from Tables 7-5 and 7-4, and the
   μmax limit of Eq. 7-33. The plot shows the curve, the idealization and δt;
   the report repeats it (#436).
+- **End-plate and WUF-W moment connections (AISC 358-22 Chapters 6 and 8).**
+  Design → Steel Connections → Moment Connections keeps a list of bolted
+  extended end plates (4E, 4ES, 8ES) and WUF-W connections, each between a beam
+  and its column, and checks them: Mpr, Sh, Vh (with the gravity shear of the
+  DEAD, LIVE and SNOW cases) and Mf; bolt diameter, plate thickness with the
+  yield line parameters of Tables 6.2 to 6.4, extension shear, stiffeners,
+  bolt shear and bearing; the column flange (Tables 6.5 and 6.6, stiffened when
+  continuity plates are given), web yielding and crippling; the Table 6.1 and
+  8.3 limits. The DG4 examples reproduce the yield line parameters. The report
+  lists every check (#440).
 - **Hinges of steel beams and columns at the target displacement (AISC
   342-22).** The Target Displacement dialog and the report list, for every
   end of an I-shaped steel beam or column, the plastic rotation at δt against

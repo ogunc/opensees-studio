@@ -38,6 +38,7 @@ from opensees_studio.core.units import UnitSystem, unit_system_label
 from opensees_studio.services.design_cache import steel_frame_report
 from opensees_studio.services.member_steel import default_fu, default_fy
 from opensees_studio.services.memory_tables import Ids
+from opensees_studio.services.moment_connection_check import moment_connections_section
 from opensees_studio.services.nsp_check import nsp_section
 from opensees_studio.services.reaction_totals import reaction_totals
 from opensees_studio.services.report_concrete import concrete_section
@@ -851,9 +852,9 @@ def _report_body(
         )
     )
     parts.append(_quantities_section(project))
-    parts.append(
-        _design_section(project, {getattr(r, "case_id", k): r for k, r in enumerate(items)})
-    )
+    by_case = {getattr(r, "case_id", k): r for k, r in enumerate(items)}
+    parts.append(_design_section(project, by_case))
+    parts.append(moment_connections_section(project, by_case, _table))
     return "".join(parts)
 
 
