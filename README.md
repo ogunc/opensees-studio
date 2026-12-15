@@ -686,9 +686,13 @@ script or Jupyter notebook — the GUI is one frontend, not the only one.
   against the tested strain); Design → EBF Links checks the links of
   eccentrically braced frames (AISC 341-22 F3: link shear strength with the
   axial force, length, link rotation at the design drift, stiffeners,
-  width-to-thickness and the adjusted link shear 1.25 Ry Vn). The report and the
+  width-to-thickness and the adjusted link shear 1.25 Ry Vn); Design → SPSW
+  Panels checks the web plates of special plate shear walls modelled as tension
+  strips (AISC 341-22 F5: φVn = 0.42 Fy tw Lcf sin 2α, solid or perforated,
+  the boundary element stiffness of F5.4a and the tension field the web puts on
+  the HBEs and VBEs). The report and the
   calculation memory print the member, joint, connection, gusset, splice,
-  composite beam, BRB, EBF link and Chapter J checks. The settings are saved with the project.
+  composite beam, BRB, EBF link, SPSW panel and Chapter J checks. The settings are saved with the project.
 - **Export** — the model, with or without one analysis case, as a plain
   OpenSeesPy script generated from the same command sequence the solver
   receives, so it reproduces the application's numbers; or as **IFC4** (File →

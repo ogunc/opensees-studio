@@ -11,6 +11,17 @@ refused instead of silently downgraded).
 
 ### Added
 
+- **SPSW panels.** Design → SPSW Panels (AISC 341-22 F5): each panel is the
+  group of tension strips (truss elements) of one web plate; the boundary
+  elements are the frame members on its four sides. The check gives φVn =
+  0.42 Fy tw Lcf sin 2α (F5.7a reduction and 45° for perforated plates; α from
+  the boundary elements otherwise, as in AISC Design Guide 20) against the
+  storey shear of the wall, the stiffness of the VBEs and HBEs (F5.4a), the
+  tension field on the HBEs (w, P(VBE), P(web), twice the simple-span moment
+  against φMp, F5.5c) and on the VBEs (F5.3b). It reproduces Example II of
+  Design Guide 20 and Tables 4-5 to 4-7 of SEAOC Vol. 4 Example 4. Results in
+  the report and the calculation memory.
+
 - **SJI steel joists.** Design → Steel Joists (SJI) checks K and LH joists
   against the SJI 100-2020 load tables (total load interpolated between spans,
   short spans capped, live load deflection L/360 or L/n with the red load

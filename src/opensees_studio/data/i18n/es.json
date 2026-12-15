@@ -4360,5 +4360,14 @@
  "Δ long-term": "Δ diferida",
  "Run the analysis first: the check reads its results": "Primero corra el análisis: la verificación lee sus resultados",
  "Largest ratio: {ratio}": "Relación máxima: {ratio}",
- "Nothing was checked": "No se verificó nada"
+ "Nothing was checked": "No se verificó nada",
+ "SPSW Panels (AISC 341-22 F5)": "Paneles SPSW (AISC 341-22 F5)",
+ "SPSW Panels": "Paneles SPSW",
+ "Add Panel From Selected Strips": "Agregar panel desde las franjas seleccionadas",
+ "Remove Panel": "Quitar panel",
+ "Each panel is one web plate modelled as tension strips (truss elements): select the strips of a panel and add them. The boundary elements are the frame members on the four sides of the strips. α = 0: from the boundary elements (45° with perforations); Fy = 0: 36 ksi.": "Cada panel es una placa de alma modelada como franjas a tracción (elementos de cercha): seleccioná las franjas de un panel y agregalas. Los elementos de borde son las barras de los cuatro lados de las franjas. α = 0: según los elementos de borde (45° con perforaciones); Fy = 0: 36 ksi.",
+ "Panel": "Panel",
+ "Hole D": "D de agujeros",
+ "Ic min": "Ic mín",
+ "HBE w": "w de HBE"
 }

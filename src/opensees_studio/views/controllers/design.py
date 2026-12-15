@@ -314,6 +314,27 @@ class DesignController(QObject):
         if dialog.select_failing_requested:
             self._shell.canvas().selection.set_selection(set(), dialog.failing_elements())
 
+    def spsw_panels(self) -> None:
+        """Design → SPSW Panels: web plates of special plate shear walls, AISC 341-22 F5."""
+        from opensees_studio.views.dialogs.spsw_panels import SpswPanelsDialog
+
+        project = self._vm.project
+        if project is None:
+            return
+        dialog = SpswPanelsDialog(
+            project,
+            self._results(),
+            frozenset(self._shell.canvas().selection.elements),
+            self._window,
+        )
+        if dialog.exec() == QDialog.DialogCode.Accepted:
+            settings = dialog.settings()
+            if settings != (project.design or DesignSettings()):
+                self._vm.apply_command(SetDesignSettingsCommand(self._vm, settings))
+        report = dialog.report()
+        if report is not None and report.rows:
+            self._shell.log(f"SPSW panels (AISC 341-22 F5): {report.summary()}")
+
     def built_up(self) -> None:
         """Design → Built-Up Shapes: welded I-shapes, and their analysis sections, one undo step."""
         from opensees_studio.views.dialogs.built_up_shapes import BuiltUpShapesDialog

@@ -729,6 +729,7 @@ class DesignReport:
     """``services.brbf_check.BrbfReport`` when the project has buckling-restrained braces."""
     ebf: Any = None
     """``services.ebf_check.EbfReport`` when the project has EBF links."""
+    spsw: Any = None  # services.spsw_check.SpswReport when the project has SPSW panels
     load_sets: list[str] = field(default_factory=list)
     notes: list[str] = field(default_factory=list)
 
@@ -1917,10 +1918,6 @@ def steel_frame_check(
     from opensees_studio.services.special_members import attach_special_reports
 
     attach_special_reports(report, project, results, settings)
-    if brb_ids:
-        from opensees_studio.services.brbf_check import brbf_check
-
-        report.brbf = brbf_check(project, results, settings)
     return report
 
 

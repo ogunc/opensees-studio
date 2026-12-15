@@ -16,6 +16,7 @@ cells are text already: no format escapes them differently from another.
 
 from __future__ import annotations
 
+import math
 from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any, Literal
@@ -592,6 +593,47 @@ def _ebf_links(report: Any, ids: Ids) -> list[Table]:
     return [_section("ebf_links", "EbfLinks", columns, rows)]
 
 
+def _spsw_panels(report: Any, ids: Ids) -> list[Table]:
+    """Design → SPSW Panels (AISC 341-22 F5): web shear, stiffness and HBE demands."""
+    spsw = getattr(report, "spsw", None)
+    if spsw is None or not spsw.rows:
+        return []
+    rows: list[list[str]] = []
+    for row in spsw.rows:
+        rows.append(
+            [
+                row.name,
+                fmt(row.tw),
+                fmt(row.lcf),
+                fmt(row.height),
+                fmt(math.degrees(row.alpha)),
+                fmt(row.vu),
+                fmt(row.available),
+                fmt(row.ratio),
+                fmt(row.vbe_inertia_min),
+                fmt(row.hbe_w),
+                fmt(row.hbe_ratio),
+                row.status,
+            ]
+        )
+    strength = Raw("Vn/Ω" if getattr(spsw, "method", "LRFD") == "ASD" else "φVn")
+    columns: tuple[Column, ...] = (
+        "spsw_panel",
+        Raw("tw"),
+        Raw("Lcf"),
+        Raw("h"),
+        Raw("α"),
+        Raw("Vu"),
+        strength,
+        "ratio",
+        Raw("Ic,min"),
+        Raw("wu HBE"),
+        Raw("2Ms/φMp"),
+        "status",
+    )
+    return [_section("spsw_panels", "SpswPanels", columns, rows)]
+
+
 def _joists(report: Any, ids: Ids) -> list[Table]:
     """Design → Steel Joists (SJI 100-2020): a summary and each member's checks."""
     joists = getattr(report, "joists", None)
@@ -729,6 +771,7 @@ MEMORY_SECTIONS: list[tuple[str, Callable[[Any, Ids], list[Table]]]] = [
     ("aisc360_composite_beams", _composite_beams),
     ("aisc341_brbf_braces", _brbf_braces),
     ("aisc341_ebf_links", _ebf_links),
+    ("aisc341_spsw_panels", _spsw_panels),
     ("dg11_floor_vibration", _floor_vibration),
     ("sji_joists", _joists),
     ("material_quantities", _quantities),

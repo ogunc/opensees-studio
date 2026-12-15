@@ -166,7 +166,10 @@ are modelled (the strip model gives compression strips no stiffness).
 | Elastic deflection, 2nd floor to roof | 0.28, 0.64, 1.06, 1.49, 1.92, 2.26 in (Table 4-13) | 0.22, 0.54, 0.90, 1.28, 1.64, 1.92 | ≈ | the model is 15 to 22 % stiffer; see below |
 | Largest drift Cd δxe | 2.58 in ≤ 3.04 (p. 134) | 2.22 in | ✓ | both within 0.020 hsx |
 | T of the final design | 0.92 s (p. 105) | 0.909 s | ✓ | a quarter of the floor mass on the wall |
-| Web plates, HBE and VBE capacity design (Tables 4-6 to 4-12) | | — | — | the program has no SPSW design |
+| Web plate φVn, storeys 1-6, perforated plates of Table 4-6 (Design → SPSW Panels) | 250, 200, 179, 156, 99, 83 kips (Table 4-6) | 250, 200, 179, 157, 101, 84 | ✓ | the program takes the VBE depth of the model (15.0 in above storey 3) for Lcf, the manual 17 in |
+| Web plate Vu (storey shear of the wall) | 207, 197, 175, 140, 93, 33 kips | 206, 196, 174, 140, 93, 33 | ✓ | Table 4-5 forces sum to 206 |
+| Tension field on the VBE, F = Ry Fy tw (1 − 0.7 D/Sdiag) | 5.27, 4.22, 3.78, 3.28, 2.10, 1.76 kip/in (Table 4-7) | 5.27, 4.22, 3.78, 3.28, 2.10, 1.76 | ✓ | at 45° the VBE and HBE each take F/2 |
+| HBE and VBE member design (Tables 4-8 to 4-12) | | — | — | not compared: the program gives the F5.3b loads (w, P(VBE), P(web), M(web)) and F5.5c (a) on the HBE, not the full combined member check of the manual |
 
 **Deflections.** The manual does not publish its strip model beyond the strip
 width, angle and effective thicknesses: the end conditions of the strips and of

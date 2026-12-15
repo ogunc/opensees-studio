@@ -37,6 +37,7 @@ from opensees_studio.core.design.rc_detail_model import (
 from opensees_studio.core.design.settings_base import DesignLoadSet as DesignLoadSet
 from opensees_studio.core.design.shear_tab_model import ShearTabDesign
 from opensees_studio.core.design.slab_model import SlabDesign
+from opensees_studio.core.design.spsw_model import SpswSettings
 from opensees_studio.core.design.storey_checks_model import StoreyCheckSettings
 from opensees_studio.core.design.wall_model import CouplingBeam, PileDesign, WallPier
 
@@ -349,6 +350,7 @@ class DesignSettings(BaseModel):
         "nsp",
         "damped",
         "slabs",
+        "spsw",
     )
 
     code: Literal["AISC 360-16", "AISC 360-22"] = Field(
@@ -545,6 +547,10 @@ class DesignSettings(BaseModel):
     damped: DampedStructure | None = Field(
         default=None,
         description="Structure with dampers of Design → Damped Structure (ASCE 7-16 18.7.2).",
+    )
+    spsw: SpswSettings | None = Field(
+        default=None,
+        description="Web plates of special plate shear walls of Design → SPSW Panels (AISC 341-22 F5).",
     )
 
     girder_bridge: GirderBridgeDesign | None = Field(
