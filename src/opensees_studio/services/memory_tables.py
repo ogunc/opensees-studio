@@ -664,7 +664,7 @@ def _deck_diaphragms(report: Any, ids: Ids) -> list[Table]:
         Raw("Fpx"),
         Raw("v"),
         "chord",
-        Raw("Ω0 v Lc"),
+        Raw("Fc/Fpx v Lc"),
         Raw("v [kip/ft]"),
         strength,
         "ratio",

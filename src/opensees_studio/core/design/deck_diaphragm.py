@@ -302,6 +302,18 @@ def fpx(
     return out
 
 
+def collector_force(
+    fx: float, fpx_formula: float, fpx_min: float, fpx_max: float, omega0: float
+) -> float:
+    """The level force collectors are designed for, ASCE 7-16 12.10.2.1 (ρ = 1).
+
+    The largest of ``Ω0 Fx`` (the ELF storey force), ``Ω0 Fpx`` (Eq. 12.10-1, before
+    its limits) and ``Fpx,min`` (Eq. 12.10-2), but not more than ``Fpx,max``
+    (Eq. 12.10-3).
+    """
+    return min(max(omega0 * fx, omega0 * fpx_formula, fpx_min), fpx_max)
+
+
 __all__ = [
     "BUCKLING_FACTORS",
     "E_DECK",
@@ -319,6 +331,7 @@ __all__ = [
     "arc_spot_weld",
     "available",
     "buckling_strength",
+    "collector_force",
     "connection_strength",
     "flexibility",
     "fpx",

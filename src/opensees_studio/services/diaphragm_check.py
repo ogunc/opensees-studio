@@ -9,8 +9,9 @@ direction, a span between two lines of resistance and a depth across the load):
   ``SDS`` is the design settings' and ``Ie`` the diaphragm settings'.
 - The diaphragm as a simple beam under ``Fpx`` spread over its span: the end
   shear ``Fpx / 2`` and the unit shear ``v`` over the depth, the chord force
-  ``Fpx L / (8 D)``, and the collector force with the overstrength factor
-  (12.10.2.1, SDC C to F) ``Ω0 v Lc``.
+  ``Fpx L / (8 D)``, and the collector force ``Fc / Fpx × v × Lc``, with the
+  level force of 12.10.2.1 (SDC C to F) ``Fc = max(Ω0 Fx, Ω0 Fpx, Fpx,min)``,
+  not more than ``Fpx,max``.
 - The deck (:mod:`core.design.deck_diaphragm`): the connection strength
   ``min(Sne, Sni, Snc)`` and plate buckling ``Snb``, each with its seismic φ or
   Ω (DDM4 Table 2.4), against ``v``; and the stiffness ``G'``.
@@ -69,6 +70,9 @@ class DiaphragmRow:
     """v = Fpx / (2 D), force per length."""
     chord: float = 0.0
     collector: float = 0.0
+    """Force at the end of the collector: ``Fcollector / Fpx × v × Lc``."""
+    collector_level: float = 0.0
+    """The level force of 12.10.2.1: max(Ω0 Fx, Ω0 Fpx, Fpx,min) ≤ Fpx,max."""
     omega0: float = 0.0
     # Deck, kip/ft and kip/in.
     v_deck: float = 0.0
@@ -270,7 +274,10 @@ def diaphragm_check(
         row.shear = row.fpx / 2.0
         row.unit_shear = row.shear / diaphragm.depth
         row.chord = row.fpx * diaphragm.span / (8.0 * diaphragm.depth)
-        row.collector = omega0 * row.unit_shear * diaphragm.collector
+        row.collector_level = dd.collector_force(
+            row.force, row.fpx_formula, row.fpx_min, row.fpx_max, omega0
+        )
+        row.collector = row.collector_level / row.fpx * row.unit_shear * diaphragm.collector
         if diaphragm.collector > 0.0 and omega0 <= 0.0:
             row.notes.append(
                 "No seismic system in the design settings: Ω0 of the collector unknown."

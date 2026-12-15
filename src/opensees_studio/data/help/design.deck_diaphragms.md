@@ -39,7 +39,9 @@ as span and depth and a 6 ft deck span; edit what differs:
   g); not less than `0.2 SDS Ie wpx` nor more than `0.4 SDS Ie wpx`.
 - The diaphragm as a simple beam under `Fpx` spread over the span: end shear
   `V = Fpx/2`, unit shear `v = V/D`, chord force `T = Fpx L / (8 D)`, and the
-  collector force with overstrength `Ω0 v Lc` (12.10.2.1, SDC C to F).
+  collector force `Fc/Fpx × v × Lc` (12.10.2.1, SDC C to F), where the level
+  force `Fc` is the largest of `Ω0 Fx`, `Ω0 Fpx` (Eq. 12.10-1 before its
+  limits) and `Fpx,min`, but not more than `Fpx,max` (ρ = 1).
 - **Deck**: the connection strength `min(Sne, Sni, Snc)` of an edge panel, an
   interior panel and a corner fastener (S310 Eq. D1-1 to D1-3) with the
   fastener strengths of AISI S100 (arc spot welds, screws), and plate buckling

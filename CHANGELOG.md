@@ -9,6 +9,14 @@ refused instead of silently downgraded).
 
 ## [Unreleased]
 
+### Changed
+
+- **Deck diaphragm collectors.** Design → Deck Diaphragms designs a collector
+  for the level force of ASCE 7-16 12.10.2.1, the largest of Ω0 Fx, Ω0 Fpx and
+  Fpx,min but not more than Fpx,max, instead of Ω0 times the diaphragm shear
+  without that cap. Checked against SEAOC Vol. 4 Example 7A (Tables 7A-2 and
+  7A-4).
+
 ### Added
 
 - **Deck diaphragms.** Design → Deck Diaphragms: per storey and direction, the

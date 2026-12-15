@@ -117,3 +117,27 @@ def test_fpx_bounds() -> None:
     assert rows[2][1] == pytest.approx(60.0) and rows[2][0] == pytest.approx(40.0)
     low = dd.fpx([1.0], [100.0], 1.0, 1.25)[0]
     assert low[0] == pytest.approx(25.0)  # 0.2 x 1.25 x 100
+
+
+# SEAOC 2012 IBC SSDM Vol. 4 Example 7A (pp. 217-224): levels 2nd to roof.
+FX_7A = [36.0, 72.0, 116.0, 159.0, 210.0, 130.0]  # Table 7A-1
+W_7A = [1315.0] * 5 + [656.0]
+
+
+def test_fpx_of_seaoc_example_7a_table_7a_2() -> None:
+    rows = dd.fpx(FX_7A, W_7A, 1.0, 1.0)
+    formula = [132.0, 153.0, 176.0, 200.0, 227.0, 130.0]
+    design = [263.0] * 5 + [131.0]
+    for (fpx, value, low, high), f, d, w in zip(rows, formula, design, W_7A, strict=True):
+        assert value == pytest.approx(f, abs=1.0)
+        assert fpx == pytest.approx(d, abs=0.5)
+        assert (low, high) == pytest.approx((0.2 * w, 0.4 * w))
+
+
+def test_collector_forces_of_seaoc_example_7a_table_7a_4() -> None:
+    # Ω0 = 2.5: max(Ω0 Fx, Ω0 Fpx, Fpx,min) capped at Fpx,max = 0.4 SDS Ie wpx.
+    rows = dd.fpx(FX_7A, W_7A, 1.0, 1.0)
+    forces = [
+        dd.collector_force(fx, r[1], r[2], r[3], 2.5) for fx, r in zip(FX_7A, rows, strict=True)
+    ]
+    assert forces == pytest.approx([330.0, 383.0, 440.0, 500.0, 526.0, 262.4], abs=1.5)

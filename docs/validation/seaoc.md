@@ -222,9 +222,10 @@ and stiffness by the equations of the SDI Diaphragm Design Manual (4th ed.,
 AISI S310). Its formulas reproduce DDM4 Example 17 and the control values of
 DDM4 Table 11-5 (`tests/unit/test_deck_diaphragm.py`), and Fpx on the
 Appendix 1 building follows Eq. 12.10-1 to 12.10-3
-(`tests/integration/test_deck_diaphragms.py`). Example 7's own numbers
-(Tables 7A-2 and 7B-1 and its floor plan, with openings and several lines of
-resistance) are not compared yet. The program also computes the strength of
+(`tests/integration/test_deck_diaphragms.py`). Example 7A (bare roof deck,
+flexible) is compared below; Example 7B (concrete-filled deck, rigid, forces
+from the manual's ETABS model) is outside the program, which has no filled
+deck. The program also computes the strength of
 the collector W18x46 on grid 4 at the 2nd floor of Example 7B (no example
 model; `tests/unit/test_seaoc_v4_e7_collector.py`).
 
@@ -238,7 +239,14 @@ connections govern.
 | Composite φMn, b = 90 in, ΣQn = 264 kips | a = 1.15 in, 549.6 kip-ft (p. 253) | 1.15 in, 538.4 kip-ft | ✓ | the manual interpolates AISC Manual Table 3-19 |
 | Axial φPn, braced at mid-span | 262 kips, constrained-axis torsional buckling (p. 252) | 157 kips, minor-axis buckling over 15 ft | ≈ | the program has no constrained-axis buckling (top flange held by the deck), so it is conservative |
 | H1-1a with Pu = 82.5 kips, Mu = 141.6 kip-ft | 0.54 (p. 253) | 0.76 | ≈ | from φPn above |
-| Fpx, diaphragm shear, chords, deck capacity | Tables 7A-2, 7B-1 and the SDI tables | Design → Deck Diaphragms | — | not compared yet with the example (formulas checked against DDM4 Example 17) |
+| Fpx, Eq. 12.10-1, 2nd to roof, from the Fx of Table 7A-1 | 132, 153, 176, 200, 227, 130 kips (Table 7A-2) | 132, 153, 176, 200, 227, 130 | ✓ | `tests/unit/test_deck_diaphragm.py` |
+| Fpx,des (limits 0.2 / 0.4 SDS Ie wpx) | 263 at every floor, 131 at the roof | 263, 131 | ✓ | the lower limit governs (R = 8) |
+| Fpx from the program's own ELF case (`seaoc_v4_e1_smf`) | | 0.87 × the values above, same Fpx,des | ≈ | that model's ELF base shear is 631 kips (its own period and R); Example 7A takes Ta = 0.74 s, V = 723 kips |
+| Collector level force, Ω0 = 2.5, 2nd to roof | 330, 383, 440, 500, 526, 262 kips (Table 7A-4) | 330, 383, 440, 500, 526, 262 | ✓ | max(Ω0 Fx, Ω0 Fpx, Fpx,min) ≤ Fpx,max |
+| Roof N-S: end shear on grids A and F | 65.5 kips (Fig. 7A-5) | 65.5 | ✓ | Fpx/2 |
+| Roof N-S: unit shear on grid A (D = 60 ft) | 1201 plf (Table 7A-3) | 1092 plf | ≈ | the manual adds 10 % for accidental torsion, which ASCE 7 does not require for a flexible diaphragm |
+| Roof N-S: chord force on grids 1 and 5 (D = 120 ft) | 22.3 kips (M = 2676.5 kip-ft) | 20.5 kips (M = 2456) | ≈ | the program spreads Fpx uniformly over the span; the manual loads the 60 ft deep ends with half the 120 ft middle (tributary depth), 8 % more moment |
+| Deck capacity | evaluation report value, 1500 plf (ASD) | — | — | the manual takes a manufacturer's report (top seam welds), not the SDI equations; not compared |
 
 ## Vol. 4, Design Example 5: eccentrically braced frames (EBF)
 

@@ -66,7 +66,7 @@ _RESULT_HEADERS = (
     "Fpx",
     "v",
     "Chord",
-    "Collector Ω0",
+    "Collector force",
     "v [kip/ft]",
     "φSn or Sn/Ω [kip/ft]",
     "Ratio",
@@ -322,7 +322,8 @@ class DeckDiaphragmsDialog(FittedDialog):
             )
             lines.append(
                 f"V = Fpx/2 = {f(row.shear)}, v = V/D = {f(row.unit_shear)}, "
-                f"T = Fpx L/(8D) = {f(row.chord)}, Ω0 v Lc = {f(row.collector)} (12.10.2.1)"
+                f"T = Fpx L/(8D) = {f(row.chord)}; Fc = {f(row.collector_level)}, "
+                f"Fc/Fpx v Lc = {f(row.collector)} (12.10.2.1)"
             )
             lines.append(
                 f"Pnf = {f(row.pnf)}, Pns = {f(row.pns)} kip; Sne = {f(row.sne)}, "

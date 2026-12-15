@@ -67,7 +67,10 @@ def test_diaphragm_forces_as_a_simple_beam(report) -> None:  # type: ignore[no-u
     row = report.rows[0]
     assert row.unit_shear == pytest.approx(row.fpx / 2.0 / 1440.0)
     assert row.chord == pytest.approx(row.fpx * 1800.0 / (8.0 * 1440.0))
-    assert row.collector == pytest.approx(3.0 * row.unit_shear * 360.0)  # SMF Ω0 = 3
+    # SMF Ω0 = 3: at the 2nd floor Ω0 Fpx (Eq. 12.10-1) governs, below Fpx,max.
+    assert row.collector_level == pytest.approx(3.0 * row.fpx_formula)
+    assert row.collector_level < 0.4 * row.weight
+    assert row.collector == pytest.approx(row.collector_level / row.fpx * row.unit_shear * 360.0)
     assert row.v_deck == pytest.approx(row.unit_shear * 12.0)  # kip/ft
 
 
