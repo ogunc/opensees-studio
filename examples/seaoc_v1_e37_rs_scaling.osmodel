@@ -1,0 +1,287 @@
+{
+  "schema_version": 3,
+  "meta": {
+    "name": "SEAOC 2012 IBC SSDM Vol. 1, Example 37: response spectrum scaling",
+    "description": "One-storey model with W = 86,050 kips, Tx = 0.95 s, Ty = 0.70 s, ELF and modal response spectrum cases (SEAOC Vol. 1 Design Example 37).",
+    "author": "",
+    "units": "US (in, kip, kip·s²/in, s, ksi)"
+  },
+  "ndm": 3,
+  "ndf": 6,
+  "coord_systems": [
+    {
+      "name": "Global",
+      "coord": {
+        "origin": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "grid": {
+        "x_grid_lines": [],
+        "y_grid_lines": [],
+        "z_grid_lines": [],
+        "visible": true,
+        "is_general": false,
+        "hide_all": false,
+        "glue_to_grid": false,
+        "bubble_size": 20
+      }
+    }
+  ],
+  "storeys": [
+    {
+      "id": 1,
+      "name": "Floor",
+      "elevation": 144.0
+    }
+  ],
+  "nodes": [
+    {
+      "id": 1,
+      "name": "Base",
+      "coords": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Floor",
+      "coords": [
+        0.0,
+        0.0,
+        144.0
+      ],
+      "mass": [
+        222.876313522,
+        222.876313522,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        true,
+        true,
+        true,
+        true
+      ]
+    }
+  ],
+  "materials": [],
+  "sections": [
+    {
+      "id": 1,
+      "name": "Storey",
+      "type": "ElasticSection",
+      "E": 29000.0,
+      "A": 10000.0,
+      "Iz": 154076.287231,
+      "Iy": 83653.6074717,
+      "G": 11200.0,
+      "J": 1000000.0,
+      "shape": null
+    }
+  ],
+  "friction_models": [],
+  "elements": [
+    {
+      "id": 1,
+      "name": "Storey",
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        1,
+        2
+      ],
+      "section_id": 1,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    }
+  ],
+  "mp_constraints": [],
+  "time_series": [
+    {
+      "id": 1,
+      "name": "Ramp",
+      "type": "Linear",
+      "factor": 1.0
+    }
+  ],
+  "load_patterns": [
+    {
+      "id": 1,
+      "name": "EQ X",
+      "type": "Plain",
+      "time_series_id": 1,
+      "nodal_loads": [
+        {
+          "node_id": 2,
+          "forces": [
+            7575.97701991,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "element_loads": []
+    },
+    {
+      "id": 2,
+      "name": "EQ Y",
+      "type": "Plain",
+      "time_series_id": 1,
+      "nodal_loads": [
+        {
+          "node_id": 2,
+          "forces": [
+            0.0,
+            9242.69196429,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "element_loads": []
+    }
+  ],
+  "spectra": [
+    {
+      "id": 1,
+      "name": "Table 37-1 DBE / (R / Ie)",
+      "type": "ResponseSpectrum",
+      "periods": [
+        0.025,
+        0.075,
+        0.1,
+        0.2,
+        0.3,
+        0.5,
+        1.0,
+        1.5,
+        2.0,
+        3.0,
+        4.0
+      ],
+      "accelerations": [
+        30.8388255413,
+        52.2667418799,
+        62.7635252215,
+        67.6861546506,
+        67.1070217766,
+        58.4200286663,
+        29.02903531,
+        19.256168061,
+        14.4783218504,
+        9.62808403051,
+        7.2391609252
+      ],
+      "damping_ratio": 0.05
+    }
+  ],
+  "ground_motions": [],
+  "target_spectra": [],
+  "analyses": [
+    {
+      "id": 1,
+      "name": "EQ X",
+      "type": "Static",
+      "pattern_ids": [
+        1
+      ],
+      "n_steps": 1,
+      "load_factor_increment": 1.0,
+      "system": "BandGeneral",
+      "constraints": "Plain",
+      "integrator": "LoadControl",
+      "algorithm": "Linear",
+      "test": "NormDispIncr",
+      "tolerance": 1e-08,
+      "max_iter": 25
+    },
+    {
+      "id": 2,
+      "name": "EQ Y",
+      "type": "Static",
+      "pattern_ids": [
+        2
+      ],
+      "n_steps": 1,
+      "load_factor_increment": 1.0,
+      "system": "BandGeneral",
+      "constraints": "Plain",
+      "integrator": "LoadControl",
+      "algorithm": "Linear",
+      "test": "NormDispIncr",
+      "tolerance": 1e-08,
+      "max_iter": 25
+    },
+    {
+      "id": 3,
+      "name": "Modal",
+      "type": "Modal",
+      "n_modes": 2,
+      "solver": "auto"
+    },
+    {
+      "id": 4,
+      "name": "RS X",
+      "type": "ResponseSpectrum",
+      "modal_case_id": 3,
+      "spectrum_id": 1,
+      "direction": 1,
+      "combination": "CQC",
+      "damping_ratio": null,
+      "closely_spaced_ratio": 0.9
+    },
+    {
+      "id": 5,
+      "name": "RS Y",
+      "type": "ResponseSpectrum",
+      "modal_case_id": 3,
+      "spectrum_id": 1,
+      "direction": 2,
+      "combination": "CQC",
+      "damping_ratio": null,
+      "closely_spaced_ratio": 0.9
+    }
+  ],
+  "design": {
+    "code": "AISC 360-16",
+    "storey_checks": {
+      "code": "asce7_16",
+      "cd": 5.0
+    }
+  }
+}

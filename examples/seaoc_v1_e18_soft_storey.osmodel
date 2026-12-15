@@ -1,0 +1,451 @@
+{
+  "schema_version": 3,
+  "meta": {
+    "name": "SEAOC 2012 IBC SSDM Vol. 1, Example 18: soft storey",
+    "description": "Five-storey shear stick whose ELF displacements are those of SEAOC Vol. 1 Design Example 18 (Figure 18-1), for the vertical irregularity checks 1a / 1b.",
+    "author": "",
+    "units": "US (in, kip, kip·s²/in, s, ksi)"
+  },
+  "ndm": 2,
+  "ndf": 3,
+  "coord_systems": [
+    {
+      "name": "Global",
+      "coord": {
+        "origin": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "grid": {
+        "x_grid_lines": [],
+        "y_grid_lines": [],
+        "z_grid_lines": [],
+        "visible": true,
+        "is_general": false,
+        "hide_all": false,
+        "glue_to_grid": false,
+        "bubble_size": 20
+      }
+    }
+  ],
+  "storeys": [
+    {
+      "id": 1,
+      "name": "Storey 1",
+      "elevation": 144.0
+    },
+    {
+      "id": 2,
+      "name": "Storey 2",
+      "elevation": 264.0
+    },
+    {
+      "id": 3,
+      "name": "Storey 3",
+      "elevation": 384.0
+    },
+    {
+      "id": 4,
+      "name": "Storey 4",
+      "elevation": 504.0
+    },
+    {
+      "id": 5,
+      "name": "Storey 5",
+      "elevation": 624.0
+    }
+  ],
+  "nodes": [
+    {
+      "id": 1,
+      "name": "Base",
+      "coords": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Floor 2",
+      "coords": [
+        0.0,
+        0.0,
+        144.0
+      ],
+      "mass": [
+        2.59007918096,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        true,
+        false,
+        true,
+        false
+      ]
+    },
+    {
+      "id": 3,
+      "name": "Floor 3",
+      "coords": [
+        0.0,
+        0.0,
+        264.0
+      ],
+      "mass": [
+        2.59007918096,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        true,
+        false,
+        true,
+        false
+      ]
+    },
+    {
+      "id": 4,
+      "name": "Floor 4",
+      "coords": [
+        0.0,
+        0.0,
+        384.0
+      ],
+      "mass": [
+        2.59007918096,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        true,
+        false,
+        true,
+        false
+      ]
+    },
+    {
+      "id": 5,
+      "name": "Floor 5",
+      "coords": [
+        0.0,
+        0.0,
+        504.0
+      ],
+      "mass": [
+        2.59007918096,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        true,
+        false,
+        true,
+        false
+      ]
+    },
+    {
+      "id": 6,
+      "name": "Floor 6",
+      "coords": [
+        0.0,
+        0.0,
+        624.0
+      ],
+      "mass": [
+        2.59007918096,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        true,
+        false,
+        true,
+        false
+      ]
+    }
+  ],
+  "materials": [],
+  "sections": [
+    {
+      "id": 1,
+      "name": "Storey 1",
+      "type": "ElasticSection",
+      "E": 4000.0,
+      "A": 10000.0,
+      "Iz": 54760.5633803,
+      "Iy": null,
+      "G": null,
+      "J": null,
+      "shape": null
+    },
+    {
+      "id": 2,
+      "name": "Storey 2",
+      "type": "ElasticSection",
+      "E": 4000.0,
+      "A": 10000.0,
+      "Iz": 56250.0,
+      "Iy": null,
+      "G": null,
+      "J": null,
+      "shape": null
+    },
+    {
+      "id": 3,
+      "name": "Storey 3",
+      "type": "ElasticSection",
+      "E": 4000.0,
+      "A": 10000.0,
+      "Iz": 47888.5135135,
+      "Iy": null,
+      "G": null,
+      "J": null,
+      "shape": null
+    },
+    {
+      "id": 4,
+      "name": "Storey 4",
+      "type": "ElasticSection",
+      "E": 4000.0,
+      "A": 10000.0,
+      "Iz": 44062.5,
+      "Iy": null,
+      "G": null,
+      "J": null,
+      "shape": null
+    },
+    {
+      "id": 5,
+      "name": "Storey 5",
+      "type": "ElasticSection",
+      "E": 4000.0,
+      "A": 10000.0,
+      "Iz": 27083.3333333,
+      "Iy": null,
+      "G": null,
+      "J": null,
+      "shape": null
+    }
+  ],
+  "friction_models": [],
+  "elements": [
+    {
+      "id": 1,
+      "name": "Storey 1",
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        1,
+        2
+      ],
+      "section_id": 1,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 2,
+      "name": "Storey 2",
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        2,
+        3
+      ],
+      "section_id": 2,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 3,
+      "name": "Storey 3",
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        3,
+        4
+      ],
+      "section_id": 3,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 4,
+      "name": "Storey 4",
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        4,
+        5
+      ],
+      "section_id": 4,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 5,
+      "name": "Storey 5",
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        5,
+        6
+      ],
+      "section_id": 5,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    }
+  ],
+  "mp_constraints": [],
+  "time_series": [
+    {
+      "id": 1,
+      "name": "Ramp",
+      "type": "Linear",
+      "factor": 1.0
+    }
+  ],
+  "load_patterns": [
+    {
+      "id": 1,
+      "name": "EQ X",
+      "type": "Plain",
+      "time_series_id": 1,
+      "nodal_loads": [
+        {
+          "node_id": 2,
+          "forces": [
+            46.8749999999,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 3,
+          "forces": [
+            85.9374999999,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 4,
+          "forces": [
+            125.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 5,
+          "forces": [
+            164.0625,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 6,
+          "forces": [
+            203.125,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "element_loads": []
+    }
+  ],
+  "spectra": [],
+  "ground_motions": [],
+  "target_spectra": [],
+  "analyses": [
+    {
+      "id": 1,
+      "name": "EQ X",
+      "type": "Static",
+      "pattern_ids": [
+        1
+      ],
+      "n_steps": 1,
+      "load_factor_increment": 1.0,
+      "system": "BandGeneral",
+      "constraints": "Plain",
+      "integrator": "LoadControl",
+      "algorithm": "Linear",
+      "test": "NormDispIncr",
+      "tolerance": 1e-08,
+      "max_iter": 25
+    }
+  ],
+  "design": {
+    "code": "AISC 360-16",
+    "storey_checks": {
+      "code": "asce7_16"
+    }
+  }
+}

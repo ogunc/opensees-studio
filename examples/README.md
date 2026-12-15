@@ -64,6 +64,20 @@ defining materials, sections, loads, and analysis cases.
 | `isolated_portal2d.osmodel` | 6 | 5 | Static (gravity), Transient EQ | Example 1b frame on two elastomericBearingPlasticity isolators under BM68elc; isolator hysteresis, base slab equalDOF |
 | `staged_frame.osmodel` | 9 | 10 | Staged construction, Static | Two-storey concrete frame built storey by storey (each storey carrying its own weight, then finishes) next to the same loads applied at once: roof movement since built, beam moments that differ |
 | `isolated_portal2d_fp.osmodel` | 6 | 5 | Static (gravity), Transient EQ | The same frame on two singleFPBearing isolators (Coulomb friction model, Reff 61 in) under the same BM68elc record and scale; companion of isolated_portal2d |
+| `seaoc_v1_e2_spectrum.osmodel` | 20 | 19 | Modal, Response spectrum | SEAOC 2012 IBC SSDM Vol. 1 Example 2: ASCE 7 design spectrum (SDS 0.55, SD1 0.34, TL 8 s) as a target and case spectrum, read by ten one-degree-of-freedom oscillators under a response spectrum case |
+| `seaoc_v1_e12_torsional_irregularity.osmodel` | 11 | 6 | Static × 3 | SEAOC Vol. 1 Example 12: three storeys on two frame lines whose ELF ±e displacements are the example's; the storey checks find Types 1a/1b and A2 = 1.04 |
+| `seaoc_v1_e18_soft_storey.osmodel` | 6 | 5 | Static | SEAOC Vol. 1 Example 18: five-storey shear stick whose ELF displacements are the example's, for the soft-storey checks 1a / 1b of Design → Storey Seismic Checks |
+| `seaoc_v1_e26_redundancy.osmodel` | 17 | 8 | Static × 6 | SEAOC Vol. 1 Example 26: one-storey building on eight equal shear walls; wall shares of the base shear with accidental torsion and the program's ρ |
+| `seaoc_v1_e26_redundancy_wall_c_removed.osmodel` | 15 | 7 | Static × 6 | The same without wall C (ASCE 7 12.3.4.2 a): 42 % / 29 % / 6.5 % shares and the torsion ratio with a wall removed |
+| `seaoc_v1_e30_base_shear.osmodel` | 6 | 5 | Static | SEAOC Vol. 1 Example 30: five-storey steel SMF, W = 1626 kips, as a storey stick with the program's ASCE 7 ELF case (Ta, Cs, V) |
+| `seaoc_v1_e31_approximate_period.osmodel` | 10 | 9 | none (geometry only) | SEAOC Vol. 1 Example 31: steel SMF 96 ft above grade over a 22 ft basement, the height the program reads for Ta |
+| `seaoc_v1_e32_vertical_distribution.osmodel` | 10 | 9 | Static | SEAOC Vol. 1 Example 32: nine-storey steel moment frame, W = 3762 kips, as a storey stick with the program's ELF case: Fx, storey shears and overturning moments |
+| `seaoc_v1_e33_horizontal_distribution.osmodel` | 9 | 4 | Static × 7 | SEAOC Vol. 1 Example 33: rigid roof on four walls of given rigidity, V = 100 kips with ±e and ±Ax e; direct and torsional wall shears, Type 1b, Ax = 1.48 |
+| `seaoc_v1_e34_accidental_torsion.osmodel` | 29 | 20 | Static × 3 | SEAOC Vol. 1 Example 34: five storeys whose second storey reproduces the example's wall shears, drifts and displacements; Type 1a, A2 = 1.20 |
+| `seaoc_v1_e35_storey_drift.osmodel` | 5 | 4 | Static | SEAOC Vol. 1 Example 35: four-storey SMF stick with the example's δxe; Storey Drift with Cd = 5.5 against 0.025 h |
+| `seaoc_v1_e36_p_delta.osmodel` | 16 | 15 | Static × 5 (one P-delta with gravity preload) | SEAOC Vol. 1 Example 36: fifteen-storey SMF stick; θ = 0.103, θmax = 0.1136 and the P-delta drift 4.415 in |
+| `seaoc_v1_e37_rs_scaling.osmodel` | 2 | 1 | Static × 2, Modal, Response spectrum × 2 | SEAOC Vol. 1 Example 37: one storey with W = 86,050 kips, Tx = 0.95 s, Ty = 0.70 s, ELF and response spectrum cases on Table 37-1, for the spectrum scale check |
+| `seaoc_v1_e44_drift_limit.osmodel` | 5 | 4 | Static | SEAOC Vol. 1 Example 44: four-storey SMF stick with the example's δxe; drifts against Δa / ρ = 0.0192 h |
 
 ## Quick tour
 

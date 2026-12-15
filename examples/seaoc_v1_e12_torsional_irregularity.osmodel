@@ -1,0 +1,713 @@
+{
+  "schema_version": 3,
+  "meta": {
+    "name": "SEAOC 2012 IBC SSDM Vol. 1, Example 12: torsional irregularity",
+    "description": "Three storeys, rigid floors, two moment-frame lines L and R whose ELF displacements with accidental torsion are the example's (SEAOC Vol. 1 Design Example 12, pp. 32-35).",
+    "author": "",
+    "units": "US (in, kip, kip·s²/in, s, ksi)"
+  },
+  "ndm": 3,
+  "ndf": 6,
+  "coord_systems": [
+    {
+      "name": "Global",
+      "coord": {
+        "origin": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "grid": {
+        "x_grid_lines": [],
+        "y_grid_lines": [],
+        "z_grid_lines": [],
+        "visible": true,
+        "is_general": false,
+        "hide_all": false,
+        "glue_to_grid": false,
+        "bubble_size": 20
+      }
+    }
+  ],
+  "storeys": [
+    {
+      "id": 1,
+      "name": "Level 1",
+      "elevation": 144.0
+    },
+    {
+      "id": 2,
+      "name": "Level 2",
+      "elevation": 288.0
+    },
+    {
+      "id": 3,
+      "name": "Level 3",
+      "elevation": 432.0
+    }
+  ],
+  "nodes": [
+    {
+      "id": 1,
+      "name": "L-0",
+      "coords": [
+        600.0,
+        0.0,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "id": 2,
+      "name": "L-1",
+      "coords": [
+        600.0,
+        0.0,
+        144.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        true,
+        true,
+        false
+      ]
+    },
+    {
+      "id": 3,
+      "name": "L-2",
+      "coords": [
+        600.0,
+        0.0,
+        288.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        true,
+        true,
+        false
+      ]
+    },
+    {
+      "id": 4,
+      "name": "L-3",
+      "coords": [
+        600.0,
+        0.0,
+        432.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        true,
+        true,
+        false
+      ]
+    },
+    {
+      "id": 5,
+      "name": "R-0",
+      "coords": [
+        600.0,
+        1200.0,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "id": 6,
+      "name": "R-1",
+      "coords": [
+        600.0,
+        1200.0,
+        144.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        true,
+        true,
+        false
+      ]
+    },
+    {
+      "id": 7,
+      "name": "R-2",
+      "coords": [
+        600.0,
+        1200.0,
+        288.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        true,
+        true,
+        false
+      ]
+    },
+    {
+      "id": 8,
+      "name": "R-3",
+      "coords": [
+        600.0,
+        1200.0,
+        432.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        true,
+        true,
+        false
+      ]
+    },
+    {
+      "id": 9,
+      "name": "CM1",
+      "coords": [
+        600.0,
+        600.0,
+        144.0
+      ],
+      "mass": [
+        2.59007918096,
+        2.59007918096,
+        0.0,
+        0.0,
+        0.0,
+        621619.00343
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 10,
+      "name": "CM2",
+      "coords": [
+        600.0,
+        600.0,
+        288.0
+      ],
+      "mass": [
+        2.59007918096,
+        2.59007918096,
+        0.0,
+        0.0,
+        0.0,
+        621619.00343
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 11,
+      "name": "CM3",
+      "coords": [
+        600.0,
+        600.0,
+        432.0
+      ],
+      "mass": [
+        2.59007918096,
+        2.59007918096,
+        0.0,
+        0.0,
+        0.0,
+        621619.00343
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    }
+  ],
+  "materials": [],
+  "sections": [
+    {
+      "id": 1,
+      "name": "L storey 1",
+      "type": "ElasticSection",
+      "E": 29000.0,
+      "A": 1000.0,
+      "Iz": 0.00144794482759,
+      "Iy": 1447.94482759,
+      "G": 11600.0,
+      "J": 0.00144794482759,
+      "shape": null
+    },
+    {
+      "id": 2,
+      "name": "L storey 2",
+      "type": "ElasticSection",
+      "E": 29000.0,
+      "A": 1000.0,
+      "Iz": 0.00603310344827,
+      "Iy": 6033.10344827,
+      "G": 11600.0,
+      "J": 0.00603310344827,
+      "shape": null
+    },
+    {
+      "id": 3,
+      "name": "L storey 3",
+      "type": "ElasticSection",
+      "E": 29000.0,
+      "A": 1000.0,
+      "Iz": 0.00289588965516,
+      "Iy": 2895.88965516,
+      "G": 11600.0,
+      "J": 0.00289588965516,
+      "shape": null
+    },
+    {
+      "id": 4,
+      "name": "R storey 1",
+      "type": "ElasticSection",
+      "E": 29000.0,
+      "A": 1000.0,
+      "Iz": 0.00147475862069,
+      "Iy": 1474.75862069,
+      "G": 11600.0,
+      "J": 0.00147475862069,
+      "shape": null
+    },
+    {
+      "id": 5,
+      "name": "R storey 2",
+      "type": "ElasticSection",
+      "E": 29000.0,
+      "A": 1000.0,
+      "Iz": 0.00210679802955,
+      "Iy": 2106.79802955,
+      "G": 11600.0,
+      "J": 0.00210679802955,
+      "shape": null
+    },
+    {
+      "id": 6,
+      "name": "R storey 3",
+      "type": "ElasticSection",
+      "E": 29000.0,
+      "A": 1000.0,
+      "Iz": 0.00252815763546,
+      "Iy": 2528.15763546,
+      "G": 11600.0,
+      "J": 0.00252815763546,
+      "shape": null
+    }
+  ],
+  "friction_models": [],
+  "elements": [
+    {
+      "id": 1,
+      "name": "L1",
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        1,
+        2
+      ],
+      "section_id": 1,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 2,
+      "name": "L2",
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        2,
+        3
+      ],
+      "section_id": 2,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 3,
+      "name": "L3",
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        3,
+        4
+      ],
+      "section_id": 3,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 4,
+      "name": "R1",
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        5,
+        6
+      ],
+      "section_id": 4,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 5,
+      "name": "R2",
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        6,
+        7
+      ],
+      "section_id": 5,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 6,
+      "name": "R3",
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        7,
+        8
+      ],
+      "section_id": 6,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    }
+  ],
+  "mp_constraints": [],
+  "diaphragms": [
+    {
+      "id": 1,
+      "name": "D1",
+      "perp_dirn": 3,
+      "retained_node": 9,
+      "constrained_nodes": [],
+      "storey_id": 1
+    },
+    {
+      "id": 2,
+      "name": "D2",
+      "perp_dirn": 3,
+      "retained_node": 10,
+      "constrained_nodes": [],
+      "storey_id": 2
+    },
+    {
+      "id": 3,
+      "name": "D3",
+      "perp_dirn": 3,
+      "retained_node": 11,
+      "constrained_nodes": [],
+      "storey_id": 3
+    }
+  ],
+  "time_series": [
+    {
+      "id": 1,
+      "name": "Ramp",
+      "type": "Linear",
+      "factor": 1.0
+    }
+  ],
+  "load_patterns": [
+    {
+      "id": 1,
+      "name": "EQ X",
+      "type": "Plain",
+      "time_series_id": 1,
+      "nodal_loads": [
+        {
+          "node_id": 9,
+          "forces": [
+            62.4999999999,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 10,
+          "forces": [
+            125.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 11,
+          "forces": [
+            187.5,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "element_loads": []
+    },
+    {
+      "id": 2,
+      "name": "EQ X +e",
+      "type": "Plain",
+      "time_series_id": 1,
+      "nodal_loads": [
+        {
+          "node_id": 9,
+          "forces": [
+            62.4999999999,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -3749.99999999
+          ]
+        },
+        {
+          "node_id": 10,
+          "forces": [
+            125.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -7499.99999999
+          ]
+        },
+        {
+          "node_id": 11,
+          "forces": [
+            187.5,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -11250.0
+          ]
+        }
+      ],
+      "element_loads": []
+    },
+    {
+      "id": 3,
+      "name": "EQ X -e",
+      "type": "Plain",
+      "time_series_id": 1,
+      "nodal_loads": [
+        {
+          "node_id": 9,
+          "forces": [
+            62.4999999999,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            3749.99999999
+          ]
+        },
+        {
+          "node_id": 10,
+          "forces": [
+            125.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            7499.99999999
+          ]
+        },
+        {
+          "node_id": 11,
+          "forces": [
+            187.5,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            11250.0
+          ]
+        }
+      ],
+      "element_loads": []
+    }
+  ],
+  "spectra": [],
+  "ground_motions": [],
+  "target_spectra": [],
+  "analyses": [
+    {
+      "id": 1,
+      "name": "EQ X",
+      "type": "Static",
+      "pattern_ids": [
+        1
+      ],
+      "n_steps": 1,
+      "load_factor_increment": 1.0,
+      "system": "BandGeneral",
+      "constraints": "Plain",
+      "integrator": "LoadControl",
+      "algorithm": "Linear",
+      "test": "NormDispIncr",
+      "tolerance": 1e-08,
+      "max_iter": 25
+    },
+    {
+      "id": 2,
+      "name": "EQ X +e",
+      "type": "Static",
+      "pattern_ids": [
+        2
+      ],
+      "n_steps": 1,
+      "load_factor_increment": 1.0,
+      "system": "BandGeneral",
+      "constraints": "Plain",
+      "integrator": "LoadControl",
+      "algorithm": "Linear",
+      "test": "NormDispIncr",
+      "tolerance": 1e-08,
+      "max_iter": 25
+    },
+    {
+      "id": 3,
+      "name": "EQ X -e",
+      "type": "Static",
+      "pattern_ids": [
+        3
+      ],
+      "n_steps": 1,
+      "load_factor_increment": 1.0,
+      "system": "BandGeneral",
+      "constraints": "Plain",
+      "integrator": "LoadControl",
+      "algorithm": "Linear",
+      "test": "NormDispIncr",
+      "tolerance": 1e-08,
+      "max_iter": 25
+    }
+  ],
+  "design": {
+    "code": "AISC 360-16",
+    "storey_checks": {
+      "code": "asce7_16"
+    }
+  }
+}
