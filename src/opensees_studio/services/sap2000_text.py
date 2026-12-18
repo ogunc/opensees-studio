@@ -689,6 +689,8 @@ class _Translator:
         self.nonprismatic: dict[str, str] = {}
         self._nonprismatic_rows: dict[str, list[S2kRow]] = {}
         self._nonprismatic_templates: dict[tuple[Any, ...], tuple[int, float]] = {}
+        #: Nonprismatic sections with a segment between two different sections.
+        self.tapered: set[str] = set()
         self._zero_torsion: set[str] = set()
         self._shapes_reported: set[str] = set()
         self._release_rows = _by_frame(s2k.rows("FRAME RELEASE ASSIGNMENTS 1 - GENERAL"))
@@ -1097,6 +1099,8 @@ class _Translator:
                 )
             if row.get("EI22Var", row.get("EI33Var", "")).strip().lower() != variation:
                 self.dropped["nonprismatic EI22 variation (EI33 variation used)"] += 1
+            if start != end:
+                self.tapered.add(name)
             try:
                 segment = NonprismaticSegment(
                     start_section_id=section_ids[start],
@@ -2610,6 +2614,15 @@ def s2k_to_project(
                 f"{materialization.elements} elastic elements ({piece_text} pieces per "
                 "member). The subdivision count can be edited in Define > Section Library; "
                 "members already subdivided keep the number of pieces they were built with."
+            )
+        if materialization.members and translator.tapered:
+            translator.notes.append(
+                f"Nonprismatic section(s) {', '.join(sorted(translator.tapered))} vary along a "
+                "segment by this application's law, not SAP2000's: SAP2000 varies EI, its square "
+                "root (parabolic) or its cube root (cubic) linearly and every other property, "
+                "the weight included, linearly; here the section properties follow u, u^2 or u^3 "
+                "(or the shape between the end shapes). Forces and self weight of these members "
+                "differ from SAP2000's."
             )
         with perf.span("s2k.validate"):
             project.validate_references()

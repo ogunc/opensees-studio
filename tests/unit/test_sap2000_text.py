@@ -689,6 +689,8 @@ def test_a_nonprismatic_section_is_subdivided(tmp_path: Path) -> None:
     assert all(f.section_id == big.id for f in frames)
     assert any("subdivided into 12" in note for note in imported.notes)
     assert "nonprismatic section (imported as its start section)" not in imported.dropped
+    # The same section at both ends is no taper: no variation law is approximated.
+    assert not any("not SAP2000's" in note for note in imported.notes)
 
 
 _TWO_SECTIONS = (
@@ -718,11 +720,14 @@ def test_variable_segment_lengths_share_the_member(tmp_path: Path) -> None:
         "   SectionName=VAR   StartSect=SMALL   EndSect=SMALL   LengthType=Variable _\n"
         "      VarLength=1   EI33Var=Linear   EI22Var=Linear\n",
     )
-    template = next(
-        s for s in import_s2k(path).project.sections if isinstance(s, NonprismaticSection)
-    )
+    imported = import_s2k(path)
+    template = next(s for s in imported.project.sections if isinstance(s, NonprismaticSection))
     assert [s.length_type for s in template.segments] == ["relative", "relative"]
     assert template.fractions() == pytest.approx([0.75, 0.25], rel=1e-12)
+    # A taper between two sections follows this application's law, which the import names.
+    (law,) = [note for note in imported.notes if "not SAP2000's" in note]
+    assert law.startswith("Nonprismatic section(s) VAR vary along a segment")
+    assert "square root (parabolic) or its cube root (cubic)" in law
 
 
 def test_variable_and_absolute_lengths_in_one_section_stop_with_the_table(tmp_path: Path) -> None:
