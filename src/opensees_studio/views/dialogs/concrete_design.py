@@ -25,6 +25,7 @@ from opensees_studio.core.design.settings import ConcreteDesign, DesignSettings
 from opensees_studio.core.help import TOPIC_PROPERTY
 from opensees_studio.core.units import UnitSystem, labels_for, length_scale, stress_scale
 from opensees_studio.services.concrete_design import ConcreteReport, concrete_frame_check
+from opensees_studio.views.column_fit import fit_to_contents
 from opensees_studio.views.float_field import FloatField
 from opensees_studio.views.i18n import tr
 from opensees_studio.views.screen_fit import FittedDialog, MessageArea
@@ -153,6 +154,7 @@ class ConcreteDesignDialog(FittedDialog):
             )
             for column, text in enumerate(cells):
                 self._table.setItem(row, column, table_item(text))
+        fit_to_contents(self._table, stretch_last=True)
         level = "error" if report.failing else "info" if designed else "warning"
         self._message.show_message(" ".join([report.summary(), *report.notes]), level)
         self._ratios.setEnabled(bool(designed))

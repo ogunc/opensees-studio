@@ -24,6 +24,7 @@ from PySide6.QtWidgets import (
 
 from opensees_studio.core.project import Project
 from opensees_studio.core.reactions import ReactionRow, reaction_rows
+from opensees_studio.views.column_fit import fit_to_contents
 from opensees_studio.views.i18n import tr
 from opensees_studio.views.table_copy import enable_full_copy, rounded, table_item
 
@@ -105,8 +106,8 @@ class ReactionsPanel(QWidget):
         self._fit_columns()
 
     def _fit_columns(self) -> None:
-        """Every value whole: after a Run All the columns kept widths that cut "14.466"."""
-        self._table.resizeColumnsToContents()
+        """Every value whole: after a Run All the columns cut "14.466" to "14.4..."."""
+        fit_to_contents(self._table)
 
     def showEvent(self, event: QShowEvent) -> None:
         super().showEvent(event)
