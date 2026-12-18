@@ -647,6 +647,18 @@ def test_frame_property_modifiers_round_trip_through_the_export(tmp_path: Path) 
     assert again.project.element(1).modifiers == modifiers
 
 
+def test_a_material_no_frame_uses_is_named_not_lost(tmp_path: Path) -> None:
+    """SAP2000 writes its default materials even when nothing uses them."""
+    spare = "U12=0.25\n   Material=SPARE   UnitWeight=0   UnitMass=0   E1=30   G12=12   U12=0.2\n"
+    body = _CANTILEVER.format(header=units_table("KN, m, C"), x=5, z=0, extra="")
+    imported = import_s2k(_write(tmp_path, body.replace("U12=0.25\n", spare)))
+    assert imported.dropped["material no imported frame or area uses"] == 1
+    assert "1 material no imported frame or area uses" in imported.summary()
+    assert (
+        "material no imported frame or area uses" not in import_s2k(_write(tmp_path, body)).dropped
+    )
+
+
 def test_a_nonprismatic_section_is_subdivided(tmp_path: Path) -> None:
     extra = (
         'TABLE:  "FRAME SECTION PROPERTIES 01 - GENERAL"\n'

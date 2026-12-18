@@ -682,6 +682,8 @@ class _Translator:
         self.node_ids: dict[str, int] = {}
         self.nodes: list[Node] = []
         self.materials: dict[str, _Material] = {}
+        #: The materials an imported frame or area takes its properties from.
+        self.used_materials: set[str] = set()
         self.frame_sections: dict[str, dict[str, str]] = {}
         #: A nonprismatic section's first segment names the section at its I end.
         self.nonprismatic: dict[str, str] = {}
@@ -976,6 +978,7 @@ class _Translator:
             raise Sap2000TextError(f"{where}material {name!r} has no basic mechanical properties.")
         if material.e <= 0:
             raise Sap2000TextError(f"{where}material {name!r} has no modulus of elasticity.")
+        self.used_materials.add(name)
         return material
 
     def _section_row(self, name: str, seen: tuple[str, ...] = ()) -> dict[str, str]:
@@ -2547,6 +2550,11 @@ def s2k_to_project(
         translator.build_areas()
         translator.build_area_springs()
         translator.build_line_springs()
+    # A project keeps a material inside the sections that use it, so one that no frame or
+    # area uses (SAP2000's default materials, a rebar) has nowhere to go: say so.
+    unused = set(translator.materials) - translator.used_materials
+    if unused:
+        translator.dropped["material no imported frame or area uses"] += len(unused)
     with perf.span("s2k.diaphragms"):
         translator.build_diaphragms()
     with perf.span("s2k.patterns"):
