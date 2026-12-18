@@ -1,14 +1,16 @@
 """Reading and writing the SAP2000 text format (``.s2k`` / ``.$2k``).
 
-The fixtures in ``tests/fixtures/s2k`` are hand-written from the table format:
-a 2D portal in kN-m and a one-storey 3D frame in kip-in with a slab, releases,
-a local-axis angle, partial and point loads, a scaled pattern and combinations.
-Smaller cases are written inline, each the smallest file that shows one rule.
+No .s2k file is committed: every file is written under ``tmp_path`` at run
+time. The two shared models (``tests/s2k_text.py``) are a 2D portal in kN-m and
+a one-storey 3D frame in kip-in with a slab, releases, a local-axis angle,
+partial and point loads, a scaled pattern and combinations. Smaller cases are
+written inline, each the smallest file that shows one rule.
 """
 
 from __future__ import annotations
 
 import random
+from collections.abc import Callable
 from pathlib import Path
 
 import numpy as np
@@ -60,12 +62,21 @@ from opensees_studio.services.sap2000_text import (
     unit_scale,
     writer_angle,
 )
+from tests.s2k_text import frame_text, units_table, write_frame, write_portal
 
-FIXTURES = Path(__file__).resolve().parents[1] / "fixtures" / "s2k"
 #: The values these tests check are in N and m: the conversion from the file's kN.
 N_M = UnitSystem.SI_M_N
-PORTAL = FIXTURES / "portal_2d.s2k"
-FRAME = FIXTURES / "frame_3d.s2k"
+Writer = Callable[[Path], Path]
+
+
+@pytest.fixture
+def portal(tmp_path: Path) -> Path:
+    return write_portal(tmp_path)
+
+
+@pytest.fixture
+def frame(tmp_path: Path) -> Path:
+    return write_frame(tmp_path)
 
 
 def _write(tmp_path: Path, body: str, name: str = "model.s2k") -> Path:
@@ -75,9 +86,7 @@ def _write(tmp_path: Path, body: str, name: str = "model.s2k") -> Path:
 
 
 _CANTILEVER = """\
-TABLE:  "PROGRAM CONTROL"
-   ProgramName=SAP2000   CurrUnits="{units}"
-TABLE:  "JOINT COORDINATES"
+{header}TABLE:  "JOINT COORDINATES"
    Joint=A   CoordSys=GLOBAL   CoordType=Cartesian   XorR=0   Y=0   Z=0
    Joint=B   CoordSys=GLOBAL   CoordType=Cartesian   XorR={x}   Y=0   Z={z}
 TABLE:  "JOINT RESTRAINT ASSIGNMENTS"
@@ -97,14 +106,14 @@ TABLE:  "FRAME SECTION ASSIGNMENTS"
 def _cantilever(
     tmp_path: Path, *, units: str = "KN, m, C", x: float = 5, z: float = 0, extra: str = ""
 ) -> Path:
-    return _write(tmp_path, _CANTILEVER.format(units=units, x=x, z=z, extra=extra))
+    return _write(tmp_path, _CANTILEVER.format(header=units_table(units), x=x, z=z, extra=extra))
 
 
 # ──────────────────────────── the file ────────────────────────────
 def test_tables_records_quotes_and_continuations() -> None:
     tables = parse_tables(
-        'File x.s2k was saved on 1/1/26\n\nTABLE:  "PROGRAM CONTROL"\n'
-        '   ProgramName=SAP2000   CurrUnits="KN, m, C"\n'
+        'File x.s2k was saved on 1/1/26\n\nTABLE:  "GRID LINES"\n'
+        '   CoordSys=GLOBAL   GridID="A, 1"\n'
         'TABLE:  "LOAD PATTERN DEFINITIONS"\n'
         "   LoadPat=DEAD   DesignType=Dead _\n"
         "      SelfWtMult=1\n"
@@ -112,7 +121,7 @@ def test_tables_records_quotes_and_continuations() -> None:
         "END TABLE DATA\n"
         'TABLE:  "AFTER THE END"\n   Key=1\n'
     )
-    assert tables["PROGRAM CONTROL"] == [{"ProgramName": "SAP2000", "CurrUnits": "KN, m, C"}]
+    assert tables["GRID LINES"] == [{"CoordSys": "GLOBAL", "GridID": "A, 1"}]
     assert tables["LOAD PATTERN DEFINITIONS"] == [
         {"LoadPat": "DEAD", "DesignType": "Dead", "SelfWtMult": "1"},
         {"LoadPat": "WIND X", "SelfWtMult": "0"},
@@ -140,13 +149,17 @@ def test_missing_and_empty_files_are_refused(tmp_path: Path) -> None:
 
 
 def test_a_broken_reference_is_named(tmp_path: Path) -> None:
-    body = _CANTILEVER.format(units="KN, m, C", x=5, z=0, extra="").replace("JointJ=B", "JointJ=C")
+    body = _CANTILEVER.format(header=units_table("KN, m, C"), x=5, z=0, extra="").replace(
+        "JointJ=B", "JointJ=C"
+    )
     with pytest.raises(Sap2000TextError, match=r"Frame B1 .*: joint 'C' is not defined"):
         import_s2k(_write(tmp_path, body))
 
 
 def test_an_error_names_the_table_and_the_line(tmp_path: Path) -> None:
-    body = _CANTILEVER.format(units="KN, m, C", x=5, z=0, extra="").replace("JointJ=B", "JointJ=C")
+    body = _CANTILEVER.format(header=units_table("KN, m, C"), x=5, z=0, extra="").replace(
+        "JointJ=B", "JointJ=C"
+    )
     line = next(
         number for number, text in enumerate(body.splitlines(), start=1) if "JointJ=C" in text
     )
@@ -167,8 +180,8 @@ def test_a_line_that_is_not_a_record_is_reported_not_fatal(tmp_path: Path) -> No
 
 def test_a_file_without_joints_is_refused(tmp_path: Path) -> None:
     body = (
-        'TABLE:  "PROGRAM CONTROL"\n   ProgramName=SAP2000   CurrUnits="KN, m, C"\n'
-        'TABLE:  "GRID LINES"\n   CoordSys=GLOBAL   AxisDir=X   GridID=A   XRYZCoord=0\n'
+        units_table("KN, m, C")
+        + 'TABLE:  "GRID LINES"\n   CoordSys=GLOBAL   AxisDir=X   GridID=A   XRYZCoord=0\n'
         "END TABLE DATA\n"
     )
     with pytest.raises(Sap2000TextError, match="has no joints"):
@@ -197,8 +210,8 @@ def test_writer_angle_puts_local_2_on_opensees_z() -> None:
 
 
 # ──────────────────────────── the 2D portal ────────────────────────────
-def test_portal_is_a_2d_frame_scaled_to_newtons() -> None:
-    imported = import_s2k(PORTAL, units=N_M)
+def test_portal_is_a_2d_frame_scaled_to_newtons(portal: Path) -> None:
+    imported = import_s2k(portal, units=N_M)
     project = imported.project
     assert project.ndm == 2 and project.ndf == 3
     assert project.meta.units is UnitSystem.SI_M_N
@@ -220,8 +233,8 @@ def test_portal_is_a_2d_frame_scaled_to_newtons() -> None:
     assert beam.rho == pytest.approx(2447.3 * 0.15)
 
 
-def test_portal_loads_cases_and_combinations() -> None:
-    imported = import_s2k(PORTAL, units=N_M)
+def test_portal_loads_cases_and_combinations(portal: Path) -> None:
+    imported = import_s2k(portal, units=N_M)
     project = imported.project
     dead, live, wind = project.load_patterns
     assert dead.self_weight == 1.0
@@ -255,8 +268,8 @@ def _section(project: Project, element_id: int) -> ElasticSection:
     return section
 
 
-def test_3d_sections_follow_the_local_axes() -> None:
-    project = import_s2k(FRAME).project
+def test_3d_sections_follow_the_local_axes(frame: Path) -> None:
+    project = import_s2k(frame).project
     assert project.ndm == 3 and project.meta.units is UnitSystem.US_IN_KIP
     column = _section(project, 1)
     # A column's SAP2000 local 2 is OpenSees' z: I33 is Iy, AS2 is As3.
@@ -272,8 +285,8 @@ def test_3d_sections_follow_the_local_axes() -> None:
     assert tube.As2 is None  # its releases make it an Euler-Bernoulli member
 
 
-def test_3d_releases_map_sap2000_m3_onto_bending_about_local_y() -> None:
-    project = import_s2k(FRAME).project
+def test_3d_releases_map_sap2000_m3_onto_bending_about_local_y(frame: Path) -> None:
+    project = import_s2k(frame).project
     beam = next(e for e in project.elements if e.id == 6)
     assert isinstance(beam, ElasticBeamColumn)
     assert beam.releases.i.released == ("M2",) and beam.releases.j.released == ("M2",)
@@ -283,8 +296,27 @@ def test_3d_releases_map_sap2000_m3_onto_bending_about_local_y() -> None:
     assert _section(project, 6).name == "W18X35 (no shear)"
 
 
-def test_3d_loads_cases_and_shells() -> None:
-    imported = import_s2k(FRAME)
+def test_a_partial_fixity_without_the_partialfix_field_keeps_its_spring(tmp_path: Path) -> None:
+    """SAP2000 26 writes the spring in table 2 and no PartialFix field in table 1."""
+    general = (
+        'TABLE:  "FRAME RELEASE ASSIGNMENTS 1 - GENERAL"\n'
+        "   Frame=B1   PI=No   V2I=No   V3I=No   TI=No   M2I=No   M3I=Yes _\n"
+        "      PJ=No   V2J=No   V3J=No   TJ=No   M2J=No   M3J=No\n"
+    )
+    partial = 'TABLE:  "FRAME RELEASE ASSIGNMENTS 2 - PARTIAL FIXITY"\n   Frame=B1   M3I=250\n'
+    beam = import_s2k(_cantilever(tmp_path, extra=general + partial)).project.element(1)
+    assert isinstance(beam, ElasticBeamColumn)
+    assert beam.releases.i == EndRelease(released=("M2",), springs={"M2": 250.0})
+    # An explicit PartialFix=No still means a full release.
+    explicit = general.replace("M3J=No\n", "M3J=No   PartialFix=No\n")
+    path = _cantilever(tmp_path, extra=explicit + partial)
+    beam = import_s2k(path).project.element(1)
+    assert isinstance(beam, ElasticBeamColumn)
+    assert beam.releases.i == EndRelease(released=("M2",))
+
+
+def test_3d_loads_cases_and_shells(frame: Path) -> None:
+    imported = import_s2k(frame)
     project = imported.project
     live = next(p for p in project.load_patterns if p.name == "LIVE")
     assert live.element_loads == [UniformElementLoad(element_id=5, wz=-0.1)]
@@ -337,6 +369,24 @@ TABLE:  "JOINT ADDED MASS ASSIGNMENTS"
 TABLE:  "JOINT SPRING ASSIGNMENTS 1 - UNCOUPLED"
    Joint=A   CoordSys=Local   U1=12   U2=3   U3=222   R1=5   R2=6   R3=7
 """
+
+
+@pytest.mark.parametrize("spelling", ["Grav Proj", "Gravity Projected"])
+def test_projected_gravity_in_either_spelling(tmp_path: Path, spelling: str) -> None:
+    """SAP2000 writes "Grav Proj"; a load per plan length on a sloped member."""
+    rows = (
+        'TABLE:  "LOAD PATTERN DEFINITIONS"\n   LoadPat=L   SelfWtMult=0\n'
+        'TABLE:  "FRAME LOADS - DISTRIBUTED"\n'
+        f'   Frame=B1   LoadPat=L   CoordSys=GLOBAL   Type=Force   Dir="{spelling}"   '
+        "RelDistA=0   RelDistB=1   FOverLA=2   FOverLB=2\n"
+    )
+    imported = import_s2k(_cantilever(tmp_path, x=3, z=4, extra=rows))
+    (pattern,) = imported.project.load_patterns
+    (load,) = pattern.element_loads
+    # 2 per plan metre over 3 m of plan is 6 along 5 m of member: 1.2 per metre, downwards.
+    total = float(np.linalg.norm([load.wx, load.wy, load.wz]))
+    assert total == pytest.approx(2.0 * 3.0 / 5.0, rel=1e-12)
+    assert not imported.dropped
 
 
 def test_added_masses_and_springs_are_scaled_to_the_project(tmp_path: Path) -> None:
@@ -435,7 +485,7 @@ _2D_DOFS = (
 
 def test_a_2d_frame_accepts_zero_out_of_plane_inertia_and_torsion(tmp_path: Path) -> None:
     body = (
-        _CANTILEVER.format(units="KN, m, C", x=5, z=0, extra=_2D_DOFS)
+        _CANTILEVER.format(header=units_table("KN, m, C"), x=5, z=0, extra=_2D_DOFS)
         .replace("I22=20", "I22=0")
         .replace("TorsConst=3", "TorsConst=0")
     )
@@ -453,13 +503,15 @@ def test_a_2d_member_without_in_plane_inertia_is_refused(tmp_path: Path) -> None
     extra = _2D_DOFS + (
         'TABLE:  "FRAME LOCAL AXES ASSIGNMENTS 1 - TYPICAL"\n   Frame=B1   Angle=90\n'
     )
-    body = _CANTILEVER.format(units="KN, m, C", x=5, z=0, extra=extra).replace("I22=20", "I22=0")
+    body = _CANTILEVER.format(header=units_table("KN, m, C"), x=5, z=0, extra=extra).replace(
+        "I22=20", "I22=0"
+    )
     with pytest.raises(Sap2000TextError, match="no inertia about the member's in-plane axis"):
         import_s2k(_write(tmp_path, body))
 
 
 def test_a_zero_torsional_constant_gets_a_small_one(tmp_path: Path) -> None:
-    body = _CANTILEVER.format(units="KN, m, C", x=5, z=0, extra="").replace(
+    body = _CANTILEVER.format(header=units_table("KN, m, C"), x=5, z=0, extra="").replace(
         "TorsConst=3", "TorsConst=0"
     )
     imported = import_s2k(_write(tmp_path, body))
@@ -595,6 +647,18 @@ def test_frame_property_modifiers_round_trip_through_the_export(tmp_path: Path) 
     assert again.project.element(1).modifiers == modifiers
 
 
+def test_a_material_no_frame_uses_is_named_not_lost(tmp_path: Path) -> None:
+    """SAP2000 writes its default materials even when nothing uses them."""
+    spare = "U12=0.25\n   Material=SPARE   UnitWeight=0   UnitMass=0   E1=30   G12=12   U12=0.2\n"
+    body = _CANTILEVER.format(header=units_table("KN, m, C"), x=5, z=0, extra="")
+    imported = import_s2k(_write(tmp_path, body.replace("U12=0.25\n", spare)))
+    assert imported.dropped["material no imported frame or area uses"] == 1
+    assert "1 material no imported frame or area uses" in imported.summary()
+    assert (
+        "material no imported frame or area uses" not in import_s2k(_write(tmp_path, body)).dropped
+    )
+
+
 def test_a_nonprismatic_section_is_subdivided(tmp_path: Path) -> None:
     extra = (
         'TABLE:  "FRAME SECTION PROPERTIES 01 - GENERAL"\n'
@@ -605,7 +669,7 @@ def test_a_nonprismatic_section_is_subdivided(tmp_path: Path) -> None:
         "   SectionName=VAR   StartSect=BIG   EndSect=BIG   LengthType=Relative _\n"
         "      RelLength=1   EI33Var=Linear   EI22Var=Linear\n"
     )
-    body = _CANTILEVER.format(units="KN, m, C", x=5, z=0, extra=extra).replace(
+    body = _CANTILEVER.format(header=units_table("KN, m, C"), x=5, z=0, extra=extra).replace(
         "AnalSect=S", "AnalSect=VAR"
     )
     imported = import_s2k(_write(tmp_path, body), nonprismatic_subdivisions=12, units=N_M)
@@ -625,6 +689,57 @@ def test_a_nonprismatic_section_is_subdivided(tmp_path: Path) -> None:
     assert all(f.section_id == big.id for f in frames)
     assert any("subdivided into 12" in note for note in imported.notes)
     assert "nonprismatic section (imported as its start section)" not in imported.dropped
+    # The same section at both ends is no taper: no variation law is approximated.
+    assert not any("not SAP2000's" in note for note in imported.notes)
+
+
+_TWO_SECTIONS = (
+    'TABLE:  "FRAME SECTION PROPERTIES 01 - GENERAL"\n'
+    "   SectionName=BIG   Material=M   Shape=Rectangular   t3=2   t2=1 _\n"
+    "      Area=2   TorsConst=0.5   I33=0.6667   I22=0.1667\n"
+    "   SectionName=SMALL   Material=M   Shape=Rectangular   t3=1   t2=1 _\n"
+    "      Area=1   TorsConst=0.14   I33=0.0833   I22=0.0833\n"
+    "   SectionName=VAR   Shape=Nonprismatic\n"
+    'TABLE:  "FRAME SECTION PROPERTIES 05 - NONPRISMATIC"\n'
+)
+
+
+def _variable_taper(tmp_path: Path, segments: str) -> Path:
+    body = _CANTILEVER.format(
+        header=units_table("KN, m, C"), x=5, z=0, extra=_TWO_SECTIONS + segments
+    )
+    return _write(tmp_path, body.replace("AnalSect=S", "AnalSect=VAR"))
+
+
+def test_variable_segment_lengths_share_the_member(tmp_path: Path) -> None:
+    """SAP2000 writes LengthType=Variable with VarLength: proportions of the member."""
+    path = _variable_taper(
+        tmp_path,
+        "   SectionName=VAR   StartSect=BIG   EndSect=SMALL   LengthType=Variable _\n"
+        "      VarLength=3   EI33Var=Linear   EI22Var=Linear\n"
+        "   SectionName=VAR   StartSect=SMALL   EndSect=SMALL   LengthType=Variable _\n"
+        "      VarLength=1   EI33Var=Linear   EI22Var=Linear\n",
+    )
+    imported = import_s2k(path)
+    template = next(s for s in imported.project.sections if isinstance(s, NonprismaticSection))
+    assert [s.length_type for s in template.segments] == ["relative", "relative"]
+    assert template.fractions() == pytest.approx([0.75, 0.25], rel=1e-12)
+    # A taper between two sections follows this application's law, which the import names.
+    (law,) = [note for note in imported.notes if "not SAP2000's" in note]
+    assert law.startswith("Nonprismatic section(s) VAR vary along a segment")
+    assert "square root (parabolic) or its cube root (cubic)" in law
+
+
+def test_variable_and_absolute_lengths_in_one_section_stop_with_the_table(tmp_path: Path) -> None:
+    path = _variable_taper(
+        tmp_path,
+        "   SectionName=VAR   StartSect=BIG   EndSect=SMALL   LengthType=Absolute _\n"
+        "      AbsLength=1   EI33Var=Linear   EI22Var=Linear\n"
+        "   SectionName=VAR   StartSect=SMALL   EndSect=SMALL   LengthType=Variable _\n"
+        "      VarLength=1   EI33Var=Linear   EI22Var=Linear\n",
+    )
+    with pytest.raises(Sap2000TextError, match="FRAME SECTION PROPERTIES 05 - NONPRISMATIC"):
+        import_s2k(path)
 
 
 def test_shear_modifiers_on_a_nonprismatic_frame_are_ignored(tmp_path: Path) -> None:
@@ -643,7 +758,7 @@ def test_shear_modifiers_on_a_nonprismatic_frame_are_ignored(tmp_path: Path) -> 
         "   Frame=B1   AMod=1   AS2Mod=0   AS3Mod=0   JMod=1 _\n"
         "      I22Mod=1   I33Mod=1   MassMod=1   WeightMod=1\n"
     )
-    body = _CANTILEVER.format(units="KN, m, C", x=5, z=0, extra=extra).replace(
+    body = _CANTILEVER.format(header=units_table("KN, m, C"), x=5, z=0, extra=extra).replace(
         "AnalSect=S", "AnalSect=VAR"
     )
     imported = import_s2k(_write(tmp_path, body))
@@ -669,7 +784,7 @@ def test_nonprismatic_rows_keep_the_sap2000_table_order(tmp_path: Path) -> None:
         "   SectionName=VAR   StartSect=S3   EndSect=S1   LengthType=Relative _\n"
         "      RelLength=0.5   EI33Var=Linear   EI22Var=Linear\n"
     )
-    body = _CANTILEVER.format(units="KN, m, C", x=5, z=0, extra=extra).replace(
+    body = _CANTILEVER.format(header=units_table("KN, m, C"), x=5, z=0, extra=extra).replace(
         "AnalSect=S", "AnalSect=VAR"
     )
     imported = import_s2k(_write(tmp_path, body), nonprismatic_subdivisions=12, units=N_M)
@@ -691,7 +806,7 @@ def test_a_nonprismatic_section_without_a_usable_start_is_refused(
     )
     if segment:
         extra += 'TABLE:  "FRAME SECTION PROPERTIES 05 - NONPRISMATIC"\n' + segment
-    body = _CANTILEVER.format(units="KN, m, C", x=5, z=0, extra=extra).replace(
+    body = _CANTILEVER.format(header=units_table("KN, m, C"), x=5, z=0, extra=extra).replace(
         "AnalSect=S", "AnalSect=VAR"
     )
     with pytest.raises(Sap2000TextError, match="needs a start section"):
@@ -818,7 +933,7 @@ def test_a_spectrum_damping_outside_zero_to_one_is_refused(tmp_path: Path) -> No
 
 # ──────────────────────────── Wave 1: loads and mass ────────────────────────────
 def _temperature_file(tmp_path: Path, rows: str) -> Path:
-    body = _CANTILEVER.format(units="KN, m, C", x=5, z=0, extra="")
+    body = _CANTILEVER.format(header=units_table("KN, m, C"), x=5, z=0, extra="")
     body = body.replace("U12=0.25", "U12=0.25   A1=1.2E-05")
     body = body.replace(
         'TABLE:  "FRAME SECTION ASSIGNMENTS"',
@@ -901,7 +1016,7 @@ def test_frame_added_mass_is_added_to_the_element_mass(tmp_path: Path) -> None:
 
 
 def _preload_file(tmp_path: Path, initial: str = "G") -> Path:
-    body = _CANTILEVER.format(units="KN, m, C", x=5, z=0, extra="")
+    body = _CANTILEVER.format(header=units_table("KN, m, C"), x=5, z=0, extra="")
     rows = (
         'TABLE:  "LOAD PATTERN DEFINITIONS"\n   LoadPat=G   SelfWtMult=0\n'
         'TABLE:  "LOAD CASE DEFINITIONS"\n'
@@ -998,9 +1113,9 @@ def _assert_same_model(a: Project, b: Project) -> None:
     ]
 
 
-@pytest.mark.parametrize("fixture", [PORTAL, FRAME], ids=["portal_2d", "frame_3d"])
-def test_round_trip_keeps_what_the_import_reads(tmp_path: Path, fixture: Path) -> None:
-    first = import_s2k(fixture).project
+@pytest.mark.parametrize("write", [write_portal, write_frame], ids=["portal_2d", "frame_3d"])
+def test_round_trip_keeps_what_the_import_reads(tmp_path: Path, write: Writer) -> None:
+    first = import_s2k(write(tmp_path)).project
     report = export_s2k(first, tmp_path / "again.s2k")
     assert not report.skipped
     again = import_s2k(tmp_path / "again.s2k")
@@ -1008,9 +1123,9 @@ def test_round_trip_keeps_what_the_import_reads(tmp_path: Path, fixture: Path) -
     _assert_same_model(first, again.project)
 
 
-@pytest.mark.parametrize("fixture", [PORTAL, FRAME], ids=["portal_2d", "frame_3d"])
-def test_exporting_again_writes_the_same_text(tmp_path: Path, fixture: Path) -> None:
-    once = export_s2k(import_s2k(fixture).project, tmp_path / "once.s2k")
+@pytest.mark.parametrize("write", [write_portal, write_frame], ids=["portal_2d", "frame_3d"])
+def test_exporting_again_writes_the_same_text(tmp_path: Path, write: Writer) -> None:
+    once = export_s2k(import_s2k(write(tmp_path)).project, tmp_path / "once.s2k")
     assert once.path is not None
     twice = export_s2k(import_s2k(once.path).project, tmp_path / "twice.s2k")
     assert twice.path is not None
@@ -1148,7 +1263,7 @@ def test_a_mass_source_is_reported_when_exporting() -> None:
 
 def test_area_modifier_leaves_mass_and_weight_alone(tmp_path: Path) -> None:
     body = (
-        _CANTILEVER.format(units="KN, m, C", x=5, z=0, extra="")
+        _CANTILEVER.format(header=units_table("KN, m, C"), x=5, z=0, extra="")
         .replace("UnitWeight=0   UnitMass=0", "UnitWeight=78   UnitMass=7.8")
         .replace("Shape=General", "Shape=Channel   AMod=2")
     )
@@ -1191,10 +1306,23 @@ def test_a_load_in_a_user_coordinate_system_is_reported_not_guessed(tmp_path: Pa
 
 
 # ──────────────────────────── damaged files ────────────────────────────
+def test_an_area_without_numjoints_counts_its_joints(tmp_path: Path) -> None:
+    """SAP2000 26 lists Joint1 to Joint4 and writes no NumJoints field."""
+    body = frame_text().replace("NumJoints=4   ", "")
+    assert "NumJoints" not in body
+    imported = import_s2k(_write(tmp_path, body))
+    (shell,) = [e for e in imported.project.elements if isinstance(e, ShellMITC4Element)]
+    assert shell.nodes == (5, 6, 7, 8)
+    assert "area with other than four joints" not in imported.dropped
+    three = body.replace("   Joint4=8", "")
+    imported = import_s2k(_write(tmp_path, three))
+    assert imported.dropped["area with other than four joints"] == 1
+
+
 @pytest.mark.parametrize("count", ["1000000000", "1E300", "2.7", "0", "3", "5"])
 def test_an_area_needs_exactly_four_joints(tmp_path: Path, count: str) -> None:
     """A bad NumJoints is a dropped area, not a billion-iteration loop or a truncation."""
-    body = FRAME.read_text(encoding="utf-8").replace("NumJoints=4", f"NumJoints={count}")
+    body = frame_text().replace("NumJoints=4", f"NumJoints={count}")
     imported = import_s2k(_write(tmp_path, body))
     assert imported.dropped["area with other than four joints"] == 1
     assert not [e for e in imported.project.elements if isinstance(e, ShellMITC4Element)]
@@ -1205,7 +1333,7 @@ def test_an_area_needs_exactly_four_joints(tmp_path: Path, count: str) -> None:
 )
 def test_a_name_that_cannot_be_an_integer_is_numbered(tmp_path: Path, name: str) -> None:
     """``isdigit`` is not an int guarantee: CPython refuses 4 300+ digits and ``²``."""
-    body = _CANTILEVER.format(units="KN, m, C", x=5, z=0, extra="")
+    body = _CANTILEVER.format(header=units_table("KN, m, C"), x=5, z=0, extra="")
     for old, new in (("A", f"{name}A"), ("B", f"{name}B")):
         body = (
             body.replace(f"Joint={old} ", f"Joint={new} ")
@@ -1224,10 +1352,10 @@ def _imports_or_says_why(tmp_path: Path, text: str) -> None:
         return
 
 
-@pytest.mark.parametrize("fixture", [PORTAL, FRAME], ids=["portal_2d", "frame_3d"])
-def test_a_damaged_file_only_ever_raises_a_message(tmp_path: Path, fixture: Path) -> None:
+@pytest.mark.parametrize("write", [write_portal, write_frame], ids=["portal_2d", "frame_3d"])
+def test_a_damaged_file_only_ever_raises_a_message(tmp_path: Path, write: Writer) -> None:
     """Truncated and mutated files reach the caller as Sap2000TextError, never as a crash."""
-    text = fixture.read_text(encoding="utf-8")
+    text = write(tmp_path).read_text(encoding="utf-8")
     lines = text.splitlines(keepends=True)
     for cut in range(len(lines) + 1):
         _imports_or_says_why(tmp_path, "".join(lines[:cut]))
@@ -1328,7 +1456,7 @@ def test_every_unit_system_comes_back_as_itself(units: UnitSystem, tmp_path: Pat
 
 
 def test_a_file_without_units_is_read_in_kn_m_and_says_so(tmp_path: Path) -> None:
-    body = _CANTILEVER.format(units="KN, m, C", x=5, z=0, extra="")
+    body = _CANTILEVER.format(header=units_table("KN, m, C"), x=5, z=0, extra="")
     body = "\n".join(line for line in body.splitlines() if "CurrUnits" not in line)
     imported = import_s2k(_write(tmp_path, body))
 

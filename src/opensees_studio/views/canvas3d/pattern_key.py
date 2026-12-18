@@ -136,10 +136,10 @@ class PatternKey(QToolButton):
                     box.setChecked(not entry.hidden)
                     box.blockSignals(False)
 
-    def place(self) -> None:
-        """Pin the key to the top-left corner of its viewport."""
+    def place(self, top: float = MARGIN) -> None:
+        """Pin the key to the left edge of its viewport, ``top`` logical pixels down."""
         self.adjustSize()
-        self.move(QPoint(round(MARGIN), round(MARGIN)))
+        self.move(QPoint(round(MARGIN), round(top)))
         self.raise_()
 
     # ── the list ────────────────────────────────────────────────────

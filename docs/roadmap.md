@@ -189,29 +189,14 @@ Status legend: ✅ done · 🟡 partial · ⬜ planned · ✂️ deferred / out-
 - ⬜ Material Tester: user-defined strain histories (file import or asymmetric
   peak tables) and an option for equal strain increments on quarter and half
   branches
-- ⬜ Material Tester: `0xC000041D` seen once in 26 runs of
-  `tests/gui/test_material_tester_dialog.py` (2026-09-22, output tail only);
-  not seen since in 10 standalone runs and 3 full per-file sweeps with
-  faulthandler on (2026-09-23). Capture the full faulthandler output if it
-  returns. Slice 22: `0xC000041D` is a Windows status (an exception that
-  escapes a user-mode callback, such as a window procedure), so Linux cannot
-  show it as such; 30 runs of the file under xvfb with faulthandler all passed.
-  Left open for a Windows session, which runs from the repository root:
-
-  ```powershell
-  $env:PYTHONFAULTHANDLER = "1"
-  Remove-Item mt_exits.txt -ErrorAction SilentlyContinue
-  for ($i = 1; $i -le 60; $i++) {
-      python -X faulthandler -m pytest tests\gui\test_material_tester_dialog.py -q -p no:cacheprovider *> "mt_$i.log"
-      "$i $LASTEXITCODE" | Add-Content mt_exits.txt
-  }
-  Select-String -Path mt_exits.txt -Pattern " -1073740771$"   # 0xC000041D
-  ```
-
-  and keeps every `mt_<n>.log` whose exit code is -1073740771 whole (the
-  faulthandler traceback names the Python frame that was running). If it
-  returns without a Python frame, run the same loop under
-  `procdump -accepteula -e -ma -x . python.exe ...` for a dump.
+- ✅ Material Tester: `0xC000041D` seen once in 26 runs of
+  `tests/gui/test_material_tester_dialog.py` (2026-09-22), when `testUniaxialMaterial`
+  still ran in the GUI process; the status is an exception escaping a window callback,
+  which is where that call ran. 1ec02c81 (2026-11-13) moved the test into the analysis
+  child (`--material-test`). Slice 27 ran the box's loop on Windows with `-X
+  faulthandler`: 0 crashes in 100 runs, and the child gives the in-process curves of
+  Steel02, Concrete02 and an elastic material, monotonic and cyclic, with no difference
+  at all (1e-12 asked).
 - ✅ ISO-1 Seismic isolators, elastomeric bearings (2026-09-24, cloud-built
   on branch `cc/iso-1`, see the Windows verification box). Core elements
   `ElastomericBearingPlasticityElement` and `ElastomericBearingBoucWenElement`
@@ -961,7 +946,11 @@ ac3c448a, b8298fc2, 0c0970dd), and the run's errors now name their case
   building a new one from the saved layout does not crash there, but opens the
   window with no panel at all. `window_layout.restore` now takes such a layout as it
   takes an unreadable one and keeps the layout as built, so no platform shows a
-  window without a panel (slice 25, e5f176f3, `test_ribbon_layout.py`).
+  window without a panel (slice 25, e5f176f3, `test_ribbon_layout.py`). Slice 27 checked it on
+  Windows through the real application with its own settings: every panel the View
+  menu lists hidden (five; the Project panel is not in the list and stays), quit through
+  File > Quit and started again, also maximised and after Reset Window Layout on a second
+  run: each start opened a usable window, the maximised one maximised.
 - ✅ The menu command audit drives Show Pushover Curve, Influence Line and Show Shell
   Contours: a fourth configuration, `portal_pushover` with a shell infill, an
   influence line case and a static case, solved (slice 25, 89ad5c34). It found
@@ -1105,14 +1094,74 @@ traceback (7cd61e07).
 - ⬜ The Tcl reader skips `while` loops on purpose (they drive analyses) and says so; a
   model built in a `while` loop imports without those objects, named in the summary.
 
+### Boxes from slice 27
+
+Slice 27 ran on the owner's Windows machine. The Material Tester box is closed and the
+layout box updated (both above). The S2K import was checked against files SAP2000 26.3.0
+wrote itself: 17 models built through the OAPI in one SAP2000 instance (the two frame
+and two truss templates, turned members, releases and offsets, joint supports, springs
+and masses, ten section kinds with a taper, every frame load kind with temperature and
+five combination types, modal, spectrum and nonlinear cases, diaphragms with a group and
+a shell, and one frame in each of kN-m, N-mm, kip-in, kip-ft, kgf-cm and tonf-m). No
+model file left the machine. Every file imports, none stops and none crashes; joints,
+frames, restraints, releases, sections, patterns, loads and combinations equal the OAPI
+record or the summary names the difference; coordinates, local axes and section
+properties equal it to 1e-9; the sum of the reactions of each load pattern, run in the
+application, equals SAP2000's to 4e-13 or better, except the tapered member (below).
+Fixes: a partial fixity without `PartialFix` (fb27f8d0), projected gravity as SAP2000
+writes it (8c24da6a), variable segment lengths (8340a462), areas without `NumJoints`
+(4134b68b), unused materials named (5320bc81) and the taper's law named (3a418cde). A
+visual pass at 125 % fixed a window that grew past the screen once a case was on show
+(c08e56ad, d13b7b65), the colour bar's overlapping title and "357." labels (6cbae8f6),
+and text cut in the concrete check, the Reactions panel and the Project tree (fea7335d,
+0b36606a, f6f169be, 40f17a4e, abfbf9fd, f40be2c2).
+
+- ⬜ S2K tables the import does not read, with how many of the 17 SAP2000-written models
+  carry each (every one is listed under "Tables not read" in the import summary):
+  frame insertion points and cardinal points (1), end length offsets along the member
+  (1), frame auto mesh (17), groups (17, assignments 1), nonlinear static load
+  application and parameters (1), the concrete column reinforcement of a frame section
+  (1), material data beyond the basic mechanical properties: steel, concrete, rebar,
+  tendon, von Mises, damping and acceptance criteria (17; rebar and tendon 1), time
+  dependent frame and area properties (17; area 1), area design parameters and
+  procedures (1), frame design procedures, load transfer options and output stations
+  (17), coordinate systems other than the global one (17), functions of time history,
+  power spectral density and steady state (17), analysis options (17), and preferences,
+  display colours, project information, rebar sizes and the database tables (17, no
+  model content). Constructs read but approximated or left out, each named: shear
+  deformation of a frame with releases (3), a combination term on a case not imported
+  (2), a nonlinear static case, a Range Add combination, a zero spectrum period, an
+  out-of-plane release of a 2D frame, the drawn shape of angle, channel, tee and circle
+  sections (properties kept) and an EI22 variation other than EI33's (1 each). Reading
+  the offsets and insertion points first is what would change results.
+- ⬜ The nonprismatic variation law is not SAP2000's. SAP2000 varies EI33 (and EI22)
+  linearly, by its square root (parabolic) or its cube root (cubic) along a segment, and
+  the area, torsion, shear areas, mass and weight always linearly; `section_at` here
+  interpolates every property with u, u^2 or u^3, or through the shape between the end
+  shapes. A SAP2000 taper from a 500 mm to a 300 mm I section (cubic) weighed 0.6 % more
+  and its dead load reactions differed by 5.9e-3. The import now says so (3a418cde). A
+  fix changes the results of the application's own tapers, so it needs the owner's
+  ruling and a results-changes entry.
+- ⬜ A start crashes (`0xC0000005` inside the first `show`) about one start in two when
+  the saved layout was written by a window that had grown past the screen: the saved
+  maximised geometry with the saved dock state crashes 3 starts in 4, either alone 0 in
+  8, fresh settings 0 in 8. Slice 27 stopped the growth that writes such a layout
+  (c08e56ad, d13b7b65), but a layout already saved that way still crashes. Needs a
+  native stack (procdump) and a guard in `window_layout.restore`; View > Reset Window
+  Layout is not reachable when the start crashes, so deleting the `window` keys of the
+  settings is the workaround.
+- ⬜ The Reactions panel lists a joint held by a rigid diaphragm as a restrained node:
+  OpenSees reports the constraint's forces at the constrained joints, so the RC
+  three-storey frame shows "19 restrained node(s)" for its 4 supports, the floor joints
+  with non-zero values. The rows should be the supports (and springs) only, and the
+  count with them.
+
 Defect boxes still open, each with why:
 
 - the support reactions of inelastic time histories damped on the committed
   stiffness (a strict expected failure): the fix needs the start-of-step stiffness
   after OpenSees has committed, which OpenSeesPy does not give; by the owner's ruling
   the result now carries a note;
-- the Material Tester's `0xC000041D`: a Windows status, not reproduced on Linux
-  (see its box for what a Windows session must run);
 - converting a model to another unit system: a new feature (box above);
 - AISC 341-22 D1.1 cases 2, 3 and 15: the 2022 text is needed to confirm them (box
   above);
@@ -1128,7 +1177,10 @@ Defect boxes still open, each with why:
   time-history reactions (slice 21 boxes): features the balance checks would need;
 - slice 26's boxes above: 1D Tcl models, Tcl arrays, `sp` in Tcl, IFC meshes and moment
   load arcs are new features; the IFC export of large models is a performance defect
-  still to profile.
+  still to profile;
+- slice 27's boxes above: the S2K tables not read and the nonprismatic law are new
+  features (the law needs a ruling); the start crash from an overgrown saved layout needs
+  a native stack; the Reactions panel's diaphragm joints are a defect for the next slice.
 
 ## Maintenance / debt
 - ⬜ Canonical float serialization in `.osmodel` (platform last-digit noise

@@ -9,6 +9,21 @@ refused instead of silently downgraded).
 
 ## [Unreleased]
 
+### Fixed
+
+- **S2K import of files written by SAP2000 itself** (checked against SAP2000 26.3.0): a partial fixity keeps its spring when the general release table has no `PartialFix` field (the member came in fully released); a load along projected gravity written as `Dir="Grav Proj"` comes across (it was dropped and reported); a non-prismatic section whose segments have `LengthType=Variable` imports, and one that mixes Absolute and Variable lengths stops naming its table. **Import again** any SAP2000 model with partial fixity, projected gravity loads or variable-length tapers.
+- **S2K import: areas written by SAP2000 26 are no longer dropped.** SAP2000 26 writes an area's `Joint1` to `Joint4` without a `NumJoints` field, and every such area was dropped as "area with other than four joints". **Import again** any SAP2000 26 model with shells.
+- **S2K import names a material no frame or area uses** (SAP2000 writes its default materials and any rebar) under "Not imported"; it used to disappear without a word.
+- **S2K import says when a tapered nonprismatic section follows this application's variation law**, which is not SAP2000's (SAP2000 varies EI, its square root or its cube root linearly and the area and weight linearly); the forces and self weight of such members differ from SAP2000's.
+- **The window no longer grows past the screen once a case is on show.** At 125 % on a 1536 x 864 screen the Results and Force Diagram panels raised the window's minimum height above the screen, pushing the status bar under the taskbar and cutting the Scale field's text; both panels now scroll when they are short.
+- **Colour bars read at 125 %**: the title of a force diagram or shell contour bar no longer sits on its middle label, and the labels read "357" and "0" instead of "357." and "0.00".
+- **Tables no longer cut their text at 125 %**: the Concrete Frame Check's titles and values ("Governing check" read "verning che", "0.335" read "0.3..."), the Reactions panel's values after Run All ("14.466" read "14.4...") and the Project panel's ids and coordinates ("#9001" read "#90..."); a table wider than its panel scrolls sideways.
+- **Canvas: loads drawn after a run keep their pattern key.** With results in memory the case name took the top-left corner and the "Patterns (n)" key was hidden, leaving the colour of each pattern unexplained; the key now sits under the case name.
+
+### Changed
+
+- **No SAP2000 file is ever committed**: the S2K tests build their files at run time, and a test fails if the repository tracks a `.s2k`, `.$2k`, `.sdb` or `.e2k` file or a file holding SAP2000's program control table.
+
 ## [0.0.93] - 2026-12-06
 
 **Action needed.** Displayed and exported axial forces changed sign: tension is now positive in the force diagrams, the Results table and its CSV export, the influence lines, the envelopes and the report, so anything you read or copied with compression positive must be read the other way (design ratios are unchanged). Concrete section capacities changed by up to 1.2 % (φMn) and the net tensile strain of coarse fibre meshes by more: run Design → Concrete Frame Check again. A case whose steps were accepted out of balance now warns in the Results panel, on its row in the Model Explorer and in the report: run it again with a force-based or tighter convergence test. The Reactions panel now lists a 2D frame's support moment under My (it was under Mz) and shows the reactions of 2D and 3D trusses. Hidden joints and members no longer leave their supports, loads, masses or axes drawn. The force diagram's two labels now give the exact extreme values. Tcl files written without `-ndf`, with Tcl lists, `fixX`/`fixY`/`fixZ`, in UTF-16 or with old Mac line ends now import (import them again if they came in short), and UTF-16 S2K files import.

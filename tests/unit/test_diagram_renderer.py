@@ -77,6 +77,19 @@ def test_render_axial_creates_actor(offscreen_plotter, project_3d, static_result
     assert r._actor is not None
 
 
+def test_the_colour_bar_labels_sit_under_it_in_plain_numbers(  # type: ignore[no-untyped-def]
+    offscreen_plotter, project_3d, static_results
+) -> None:
+    """VTK's ``%-#6.3g`` read "357." and "0.00", and the title sat on the middle label."""
+    r = DiagramRenderer(offscreen_plotter)
+    data = extract_diagram_data(project_3d, static_results, ForceComponent.N)
+    r.render(project_3d, data, scale=0.01)
+    (bar,) = offscreen_plotter.scalar_bars.values()
+    assert bar.GetLabelFormat() == "%.3g"
+    assert bar.GetTextPosition() == bar.PrecedeScalarBar
+    assert bar.GetTitle().endswith("tension +")
+
+
 def test_render_shear_creates_actor(offscreen_plotter, project_3d, static_results) -> None:  # type: ignore[no-untyped-def]
     r = DiagramRenderer(offscreen_plotter)
     data = extract_diagram_data(project_3d, static_results, ForceComponent.V2)

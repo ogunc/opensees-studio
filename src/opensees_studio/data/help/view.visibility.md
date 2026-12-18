@@ -24,8 +24,9 @@ with more than one action shows one staggered dot per action. It is separate
 from **Frame Assignments**, which draws the rigid end-offset bars.
 
 **Show Case Label** is the one line in the top left corner of every viewport:
-`Case: <name>` while results are on screen, otherwise the load pattern key, a
-small **Patterns (n)** button. Click it for the list of the patterns drawn, each
+`Case: <name>` while results are on screen, and the load pattern key, a small
+**Patterns (n)** button, whenever loads are drawn (under the case name when there
+is one). Click it for the list of the patterns drawn, each
 with the colour of its arrows and a box that shows or hides its loads, and
 **All** and **None** at the top; a click outside the list or Escape closes it.
 While some are hidden the button reads **Patterns (shown/n)**. What is hidden is

@@ -203,8 +203,6 @@ def test_after_a_mesh_area_springs_go_to_every_piece_and_edge_springs_to_the_edg
 
 # ──────────────────────────── SAP2000 text ────────────────────────────
 _SLAB = """\
-TABLE:  "PROGRAM CONTROL"
-   ProgramName=SAP2000   CurrUnits="KN, m, C"
 TABLE:  "JOINT COORDINATES"
    Joint=1   CoordSys=GLOBAL   CoordType=Cartesian   XorR=0   Y=0   Z=0
    Joint=2   CoordSys=GLOBAL   CoordType=Cartesian   XorR=2   Y=0   Z=0
@@ -232,7 +230,9 @@ END TABLE DATA
 @pytest.fixture
 def slab(tmp_path: Path) -> Path:
     path = tmp_path / "slab.s2k"
-    path.write_text(_SLAB, encoding="utf-8")
+    from tests.s2k_text import units_table
+
+    path.write_text(units_table("KN, m, C") + _SLAB, encoding="utf-8")
     return path
 
 
@@ -270,8 +270,6 @@ def test_sap2000_area_springs_go_out_and_back(slab: Path, tmp_path: Path) -> Non
 
 
 _BEAM = """\
-TABLE:  "PROGRAM CONTROL"
-   ProgramName=SAP2000   CurrUnits="KN, m, C"
 TABLE:  "JOINT COORDINATES"
    Joint=1   CoordSys=GLOBAL   CoordType=Cartesian   XorR=0   Y=0   Z=0
    Joint=2   CoordSys=GLOBAL   CoordType=Cartesian   XorR=4   Y=0   Z=0
@@ -297,7 +295,9 @@ END TABLE DATA
 @pytest.fixture
 def beam_s2k(tmp_path: Path) -> Path:
     path = tmp_path / "beam.s2k"
-    path.write_text(_BEAM, encoding="utf-8")
+    from tests.s2k_text import units_table
+
+    path.write_text(units_table("KN, m, C") + _BEAM, encoding="utf-8")
     return path
 
 

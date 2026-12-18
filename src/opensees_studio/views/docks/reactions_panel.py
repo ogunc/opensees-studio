@@ -11,6 +11,7 @@ from __future__ import annotations
 from typing import Any
 
 from PySide6.QtCore import Qt
+from PySide6.QtGui import QShowEvent
 from PySide6.QtWidgets import (
     QAbstractItemView,
     QHeaderView,
@@ -23,6 +24,7 @@ from PySide6.QtWidgets import (
 
 from opensees_studio.core.project import Project
 from opensees_studio.core.reactions import ReactionRow, reaction_rows
+from opensees_studio.views.column_fit import fit_to_contents
 from opensees_studio.views.i18n import tr
 from opensees_studio.views.table_copy import enable_full_copy, rounded, table_item
 
@@ -101,6 +103,16 @@ class ReactionsPanel(QWidget):
                 if name:
                     item.setToolTip(tr("Given by {name}").format(name=name))
                 self._table.setItem(index, first + column, item)
+        self._fit_columns()
+
+    def _fit_columns(self) -> None:
+        """Every value whole: after a Run All the columns cut "14.466" to "14.4..."."""
+        fit_to_contents(self._table)
+
+    def showEvent(self, event: QShowEvent) -> None:
+        super().showEvent(event)
+        # Filled while its tab was behind Console: fit again now it has its real size.
+        self._fit_columns()
 
     def governing_at(self, row: int, column: int) -> str:
         """The tool tip of a value cell (used by the tests)."""

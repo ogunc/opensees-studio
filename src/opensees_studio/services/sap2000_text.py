@@ -3,8 +3,9 @@
 SAP2000 is a trademark of Computers and Structures, Inc. (CSI); OpenSees Studio
 is not affiliated with CSI. This module is written from the publicly described
 shape of the text format alone — plain tables of ``Key=Value`` records — without
-any CSI software, library or documentation text, and it has not been checked
-against SAP2000 itself.
+any CSI software, library or documentation text. Since slice 27 its reading has
+been checked, on the owner's machine only, against files SAP2000 26.3.0 wrote; no
+such file and no CSI text enters the repository.
 
 The file. A table starts with ``TABLE:  "NAME"``; each following line is one
 record of ``Key=Value`` pairs (a value with spaces is double-quoted), a line
@@ -682,11 +683,15 @@ class _Translator:
         self.node_ids: dict[str, int] = {}
         self.nodes: list[Node] = []
         self.materials: dict[str, _Material] = {}
+        #: The materials an imported frame or area takes its properties from.
+        self.used_materials: set[str] = set()
         self.frame_sections: dict[str, dict[str, str]] = {}
         #: A nonprismatic section's first segment names the section at its I end.
         self.nonprismatic: dict[str, str] = {}
         self._nonprismatic_rows: dict[str, list[S2kRow]] = {}
         self._nonprismatic_templates: dict[tuple[Any, ...], tuple[int, float]] = {}
+        #: Nonprismatic sections with a segment between two different sections.
+        self.tapered: set[str] = set()
         self._zero_torsion: set[str] = set()
         self._shapes_reported: set[str] = set()
         self._release_rows = _by_frame(s2k.rows("FRAME RELEASE ASSIGNMENTS 1 - GENERAL"))
@@ -976,6 +981,7 @@ class _Translator:
             raise Sap2000TextError(f"{where}material {name!r} has no basic mechanical properties.")
         if material.e <= 0:
             raise Sap2000TextError(f"{where}material {name!r} has no modulus of elasticity.")
+        self.used_materials.add(name)
         return material
 
     def _section_row(self, name: str, seen: tuple[str, ...] = ()) -> dict[str, str]:
@@ -1032,6 +1038,7 @@ class _Translator:
         section_ids: dict[str, int] = {}
         segments: list[NonprismaticSegment] = []
         start_mass: float | None = None
+        variable = absolute = False
         for index, row in enumerate(rows):
             start = row.get("StartSect", "")
             end = row.get("EndSect", "")
@@ -1057,12 +1064,29 @@ class _Translator:
                 if index == 0 and section_name == start:
                     start_mass = mass
             length_type = row.get("LengthType", "Absolute").strip().lower()
-            if length_type not in ("absolute", "relative"):
+            if length_type not in ("absolute", "relative", "variable"):
                 raise Sap2000TextError(
                     f"Frame section {name}: segment {index + 1} has LengthType "
-                    f"{row.get('LengthType')!r}; expected Absolute or Relative."
+                    f"{row.get('LengthType')!r}; expected Absolute, Variable or Relative."
                 )
-            length_key = "AbsLength" if length_type == "absolute" else "RelLength"
+            length_key = {
+                "absolute": "AbsLength",
+                "relative": "RelLength",
+                "variable": "VarLength",
+            }[length_type]
+            if length_type == "variable":
+                # SAP2000's variable lengths share, in proportion, the length the absolute
+                # segments leave; with no absolute segment that is the member, as here.
+                length_type = "relative"
+                variable = True
+            else:
+                absolute = absolute or length_type == "absolute"
+            if variable and absolute:
+                raise Sap2000TextError(
+                    f"Frame section {name} (FRAME SECTION PROPERTIES 05 - NONPRISMATIC): it "
+                    "mixes Absolute and Variable segment lengths, which share the length of "
+                    "each member differently; give every segment Variable lengths."
+                )
             length = _number(
                 row,
                 length_key,
@@ -1076,6 +1100,8 @@ class _Translator:
                 )
             if row.get("EI22Var", row.get("EI33Var", "")).strip().lower() != variation:
                 self.dropped["nonprismatic EI22 variation (EI33 variation used)"] += 1
+            if start != end:
+                self.tapered.add(name)
             try:
                 segment = NonprismaticSegment(
                     start_section_id=section_ids[start],
@@ -1254,7 +1280,9 @@ class _Translator:
                         f"({_at('FRAME RELEASE ASSIGNMENTS 2 - PARTIAL FIXITY', springs_row)}): "
                     ),
                 )
-                if k > 0 and _yes(row, "PartialFix"):
+                # SAP2000 itself writes the spring without a PartialFix field in the
+                # general table; only an explicit PartialFix=No leaves it out.
+                if k > 0 and ("PartialFix" not in row or _yes(row, "PartialFix")):
                     springs[ours] = k * self.scale.moment
             for sap in ("P", "V2", "V3"):
                 if _yes(row, f"{sap}{end}"):
@@ -1468,7 +1496,9 @@ class _Translator:
             # Only a four-joint area is read. The count is checked before it is
             # used as a loop bound: `NumJoints=1E9` in a damaged file used to
             # hang the import, and 2.7 was silently truncated to 2.
-            if _number(row, "NumJoints", 0.0, where=where) != 4:
+            # SAP2000 26 writes no NumJoints: the JointN fields present are the count.
+            listed = sum(1 for key in row if re.fullmatch(r"Joint[1-9]\d*", key))
+            if _number(row, "NumJoints", float(listed), where=where) != 4:
                 self.dropped["area with other than four joints"] += 1
                 continue
             joints = [row.get(f"Joint{k}", "") for k in range(1, 5)]
@@ -1644,6 +1674,7 @@ class _Translator:
         local = sap_local_axes(p_i, p_j, self.angles.get(name, 0.0))
         vectors = {
             "gravity": np.array([0.0, 0.0, -1.0]),
+            "grav": np.array([0.0, 0.0, -1.0]),  # "Grav Proj", as SAP2000 writes it
             "x": np.array([1.0, 0.0, 0.0]),
             "y": np.array([0.0, 1.0, 0.0]),
             "z": np.array([0.0, 0.0, 1.0]),
@@ -2524,6 +2555,11 @@ def s2k_to_project(
         translator.build_areas()
         translator.build_area_springs()
         translator.build_line_springs()
+    # A project keeps a material inside the sections that use it, so one that no frame or
+    # area uses (SAP2000's default materials, a rebar) has nowhere to go: say so.
+    unused = set(translator.materials) - translator.used_materials
+    if unused:
+        translator.dropped["material no imported frame or area uses"] += len(unused)
     with perf.span("s2k.diaphragms"):
         translator.build_diaphragms()
     with perf.span("s2k.patterns"):
@@ -2579,6 +2615,15 @@ def s2k_to_project(
                 f"{materialization.elements} elastic elements ({piece_text} pieces per "
                 "member). The subdivision count can be edited in Define > Section Library; "
                 "members already subdivided keep the number of pieces they were built with."
+            )
+        if materialization.members and translator.tapered:
+            translator.notes.append(
+                f"Nonprismatic section(s) {', '.join(sorted(translator.tapered))} vary along a "
+                "segment by this application's law, not SAP2000's: SAP2000 varies EI, its square "
+                "root (parabolic) or its cube root (cubic) linearly and every other property, "
+                "the weight included, linearly; here the section properties follow u, u^2 or u^3 "
+                "(or the shape between the end shapes). Forces and self weight of these members "
+                "differ from SAP2000's."
             )
         with perf.span("s2k.validate"):
             project.validate_references()

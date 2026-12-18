@@ -3,7 +3,8 @@
 The cantilever checks the translation against closed form: a vertical tip load
 bends a beam about SAP2000's local 3 (``I33``, shear on ``AS2``) and a lateral
 one about local 2 (``I22``, ``AS3``), in kN-m read into newtons. The portal and
-the 3D frame are the hand-written fixtures: the portal's reactions balance its
+the 3D frame are the shared models of ``tests/s2k_text.py``, written at run
+time: the portal's reactions balance its
 loads, and the 3D frame solves to the same displacements after a trip through
 the writer.
 """
@@ -20,17 +21,14 @@ pytest.importorskip("openseespy")
 from opensees_studio.core.units import UnitSystem
 from opensees_studio.services.opensees_runner import OpenSeesRunner
 from opensees_studio.services.sap2000_text import export_s2k, import_s2k
-
-FIXTURES = Path(__file__).resolve().parents[1] / "fixtures" / "s2k"
+from tests.s2k_text import units_table, write_frame, write_portal
 
 E, G = 2.0e8, 8.0e7  # kN/m²
 A, I33, I22, J, AS2, AS3 = 0.01, 4e-5, 1e-5, 2e-5, 0.004, 0.006
 L, P = 3.0, 10.0  # m, kN
 
 _CANTILEVER = f"""\
-TABLE:  "PROGRAM CONTROL"
-   ProgramName=SAP2000   CurrUnits="KN, m, C"
-TABLE:  "JOINT COORDINATES"
+{{header}}TABLE:  "JOINT COORDINATES"
    Joint=1   CoordSys=GLOBAL   CoordType=Cartesian   XorR=0   Y=0   Z=0
    Joint=2   CoordSys=GLOBAL   CoordType=Cartesian   XorR={L}   Y=0   Z=0
 TABLE:  "JOINT RESTRAINT ASSIGNMENTS"
@@ -54,7 +52,9 @@ END TABLE DATA
 
 def _tip(tmp_path: Path, f2: float, f3: float) -> np.ndarray:
     path = tmp_path / "cantilever.s2k"
-    path.write_text(_CANTILEVER.format(f2=f2, f3=f3), encoding="utf-8")
+    path.write_text(
+        _CANTILEVER.format(header=units_table("KN, m, C"), f2=f2, f3=f3), encoding="utf-8"
+    )
     project = import_s2k(path).project
     results = OpenSeesRunner(project).run(project.analyses[0])
     return np.asarray(results.node_disp[2][-1])
@@ -75,8 +75,8 @@ def test_lateral_tip_load_bends_about_local_2(tmp_path: Path) -> None:
     assert disp[1] == pytest.approx(_timoshenko(I22, AS3), rel=1e-9)
 
 
-def test_the_portal_reactions_balance_its_loads() -> None:
-    project = import_s2k(FIXTURES / "portal_2d.s2k", units=UnitSystem.SI_M_N).project
+def test_the_portal_reactions_balance_its_loads(tmp_path: Path) -> None:
+    project = import_s2k(write_portal(tmp_path), units=UnitSystem.SI_M_N).project
     runner = OpenSeesRunner(project)
     live = next(c for c in project.analyses if c.name == "LIVE")
     wind = next(c for c in project.analyses if c.name == "WIND")
@@ -92,7 +92,7 @@ def test_the_portal_reactions_balance_its_loads() -> None:
 
 
 def test_the_3d_frame_solves_the_same_after_a_round_trip(tmp_path: Path) -> None:
-    first = import_s2k(FIXTURES / "frame_3d.s2k").project
+    first = import_s2k(write_frame(tmp_path)).project
     export_s2k(first, tmp_path / "again.s2k")
     again = import_s2k(tmp_path / "again.s2k").project
     for name in ("DEAD", "LIVE", "EQX", "GRAV"):

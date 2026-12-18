@@ -29,3 +29,39 @@ def test_the_dialog_checks_the_beam(qtbot) -> None:  # type: ignore[no-untyped-d
     settings = dialog.settings()
     # Untouched, the defaults stay unset: the check reads them as the defaults.
     assert settings.concrete is None or settings.concrete.transverse == "tied"
+
+
+@pytest.mark.gui
+def test_every_column_title_fits_its_column(qtbot) -> None:  # type: ignore[no-untyped-def]
+    """Seven equal columns cut "Governing check" to "verning che" at 125 %."""
+    from opensees_studio.views.dialogs.concrete_design import ConcreteDesignDialog
+
+    project = aci_beam_project()
+    dialog = ConcreteDesignDialog(project, {})
+    qtbot.addWidget(dialog)
+    dialog.show()
+    qtbot.waitExposed(dialog)
+    header = dialog._table.horizontalHeader()
+    metrics = header.fontMetrics()
+    for column in range(header.count()):
+        title = dialog._table.horizontalHeaderItem(column).text()
+        assert header.sectionSize(column) >= metrics.horizontalAdvance(title), title
+
+
+@pytest.mark.gui
+def test_no_value_of_the_check_is_cut(qtbot) -> None:  # type: ignore[no-untyped-def]
+    """With rows in, "Governing check" got 56 px of a 485 px dialog and read "verning ch"."""
+    from opensees_studio.views.dialogs.concrete_design import ConcreteDesignDialog
+
+    project = aci_beam_project()
+    dialog = ConcreteDesignDialog(project, {1: OpenSeesRunner(project).run(project.analyses[0])})
+    qtbot.addWidget(dialog)
+    dialog.show()
+    qtbot.waitExposed(dialog)
+    dialog.run()
+    table = dialog._table
+    header = table.horizontalHeader()
+    for column in range(header.count()):
+        assert header.sectionSize(column) >= max(
+            table.sizeHintForColumn(column), header.sectionSizeHint(column)
+        ), table.horizontalHeaderItem(column).text()

@@ -125,7 +125,7 @@ def test_it_stays_in_the_top_left_corner(canvas) -> None:  # type: ignore[no-unt
     assert MARGIN * dpr + width < canvas.width() * dpr / 2
 
 
-def test_it_offers_the_patterns_drawn_and_then_names_the_case(canvas) -> None:  # type: ignore[no-untyped-def]
+def test_it_offers_the_patterns_drawn_and_names_the_case_above_them(canvas) -> None:  # type: ignore[no-untyped-def]
     key = canvas._pattern_key
     canvas._renderer.render(_project(5.0, "DEAD", "LIVE"))
     assert [e.name for e in key.entries] == ["DEAD", "LIVE"]
@@ -136,7 +136,7 @@ def test_it_offers_the_patterns_drawn_and_then_names_the_case(canvas) -> None:  
 
     canvas.set_result_label("Case: 1.2D + 1.6L")
     assert canvas._case_label.shown == ["Case: 1.2D + 1.6L"]
-    assert not key.isVisible()
+    assert key.isVisible()  # the loads still drawn keep their key, under the name
 
     canvas.set_result_label(None)
     assert key.isVisible() and not canvas._case_label.visible

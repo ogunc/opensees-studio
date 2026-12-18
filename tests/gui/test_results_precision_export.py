@@ -48,6 +48,25 @@ def _cell(panel: ResultsPanel, row: int, column: int, role: int = Qt.ItemDataRol
 
 
 @pytest.mark.gui
+def test_results_on_show_do_not_make_the_panel_taller(qtbot) -> None:  # type: ignore[no-untyped-def]
+    """The dock shares the bottom of the window: a short one scrolls, the window keeps its height.
+
+    At 125 % on a 1536 x 864 screen the window grew past the screen once a case ran,
+    because the tables and the tab bar raised the dock's minimum height to 196 px.
+    """
+    panel = _panel(qtbot)
+    empty = panel.minimumSizeHint().height()
+    panel.show_results(_static(), _project())
+    panel.resize(600, 300)
+    panel.show()
+    qtbot.waitExposed(panel)
+    assert panel.minimumSizeHint().height() <= max(empty, 80)
+    panel.resize(600, 60)
+    qtbot.wait(20)
+    assert panel.height() == 60
+
+
+@pytest.mark.gui
 def test_decimals_change_the_display_only(qtbot, tmp_path: Path) -> None:  # type: ignore[no-untyped-def]
     panel = _panel(qtbot)
     panel.show_results(_static(), _project())

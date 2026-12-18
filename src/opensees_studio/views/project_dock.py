@@ -33,6 +33,7 @@ from PySide6.QtWidgets import (
 )
 
 from opensees_studio.core.help import TOPICS
+from opensees_studio.views.column_fit import fit_to_contents
 from opensees_studio.views.i18n import tr
 from opensees_studio.views.table_copy import enable_full_copy, rounded, set_copy_text, table_item
 
@@ -184,6 +185,10 @@ class ProjectDock(QWidget):
                 child.setData(0, Qt.ItemDataRole.UserRole, (category, entity.id))
                 parent.addChild(child)
             parent.setExpanded(True)
+        # The default first column (100 px) cut a four-digit id to "#90..." at 125 %, and a
+        # stretched last column cut the coordinates: both follow their text, and a narrow
+        # dock scrolls sideways.
+        fit_to_contents(self._tree)
 
     def _fill_categories(self) -> None:
         self._cats.blockSignals(True)
