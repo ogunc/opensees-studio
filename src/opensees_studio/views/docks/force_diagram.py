@@ -14,9 +14,11 @@ from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import (
     QComboBox,
     QFormLayout,
+    QFrame,
     QGroupBox,
     QLabel,
     QPushButton,
+    QScrollArea,
     QSlider,
     QVBoxLayout,
     QWidget,
@@ -98,7 +100,18 @@ class ForceDiagramView(QWidget):
 
     # ── UI build ────────────────────────────────────────────────────
     def _build_ui(self, suggested_scale: float) -> None:
-        root = QVBoxLayout(self)
+        # Under the Project panel the dock is short: its settings scroll instead of
+        # raising the window's minimum height past the screen (817 px against 793 at
+        # 125 % on a 1536 x 864 screen), which squeezed the Scale field's text.
+        outer = QVBoxLayout(self)
+        outer.setContentsMargins(0, 0, 0, 0)
+        scroll = QScrollArea(self)
+        scroll.setWidgetResizable(True)
+        scroll.setFrameShape(QFrame.Shape.NoFrame)
+        body = QWidget(scroll)
+        scroll.setWidget(body)
+        outer.addWidget(scroll)
+        root = QVBoxLayout(body)
 
         group = QGroupBox("Diagram Settings", self)
         form = QFormLayout(group)

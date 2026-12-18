@@ -235,6 +235,18 @@ def test_a_force_diagram_opens_a_dock_names_itself_and_back_to_model_undoes_it(q
     assert not controller.refresh_units()
 
 
+def test_the_force_diagram_settings_scroll_in_a_short_dock(qtbot) -> None:  # type: ignore[no-untyped-def]
+    """Under the Project panel at 125 % the dock's 212 px minimum pushed the window past the screen."""
+    view = ForceDiagramView(suggested_scale=0.01)
+    qtbot.addWidget(view)
+    assert view.minimumSizeHint().height() <= 80
+    view.resize(270, 60)
+    view.show()
+    qtbot.waitExposed(view)
+    assert view.height() == 60
+    assert view._scale_spin.value() == pytest.approx(0.01)
+
+
 def test_the_caption_carries_the_title_of_the_view(qtbot) -> None:  # type: ignore[no-untyped-def]
     controller, results, (main, second), _overlays, _shown, _parent = _controller(qtbot)
     controller.set_caption("GRAVITY  ·  Static")
