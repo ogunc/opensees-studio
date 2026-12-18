@@ -240,10 +240,12 @@ def test_the_force_diagram_settings_scroll_in_a_short_dock(qtbot) -> None:  # ty
     view = ForceDiagramView(suggested_scale=0.01)
     qtbot.addWidget(view)
     assert view.minimumSizeHint().height() <= 80
-    view.resize(270, 60)
+    # A top-level window keeps its layout's minimum (68 px on Linux, 69 px on macOS),
+    # so the test asks for the 80 px the dock needs, not less.
+    view.resize(270, 80)
     view.show()
     qtbot.waitExposed(view)
-    assert view.height() == 60
+    assert view.height() == 80
     assert view._scale_spin.value() == pytest.approx(0.01)
 
 
