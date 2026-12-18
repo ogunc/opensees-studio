@@ -3,8 +3,9 @@
 SAP2000 is a trademark of Computers and Structures, Inc. (CSI); OpenSees Studio
 is not affiliated with CSI. This module is written from the publicly described
 shape of the text format alone — plain tables of ``Key=Value`` records — without
-any CSI software, library or documentation text, and it has not been checked
-against SAP2000 itself.
+any CSI software, library or documentation text. Since slice 27 its reading has
+been checked, on the owner's machine only, against files SAP2000 26.3.0 wrote; no
+such file and no CSI text enters the repository.
 
 The file. A table starts with ``TABLE:  "NAME"``; each following line is one
 record of ``Key=Value`` pairs (a value with spaces is double-quoted), a line
