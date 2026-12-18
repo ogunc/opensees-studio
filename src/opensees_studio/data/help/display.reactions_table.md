@@ -11,8 +11,11 @@ Mx, My and Mz in global components, in project units. It follows the case on
 screen, so it updates when the displayed result changes.
 
 # Reading it
-- Only nodes that report a reaction appear; a free joint is not listed as a row
-  of zeros.
+- Only supports appear: a joint with a restraint, a support spring (its own or
+  one of a line, edge or area spring), or an imposed displacement or support
+  motion. A free joint is not listed as a row of zeros, and neither is a joint
+  held only by a rigid diaphragm, an equalDOF or a rigid link: the force such a
+  tie carries stays inside the structure, so the rows add up to the loads.
 - A case with a time axis shows the **final step**, the same one the arrows draw.
 - A 2D model stores three components (Ux, Uz, Ry), so it shows **Fz** and
   **Mz**, with Fy and Mx at zero.
