@@ -84,7 +84,13 @@ class ConcreteDesignDialog(FittedDialog):
         layout.addWidget(run)
         self._table = QTableWidget(0, len(COLUMNS))
         self._table.setHorizontalHeaderLabels(list(COLUMNS))
-        self._table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
+        # Each column as wide as its title and values; the governing check (a sentence when
+        # a member is not designed) takes what is left. Seven equal columns cut the titles.
+        header = self._table.horizontalHeader()
+        header.setSectionResizeMode(QHeaderView.ResizeMode.ResizeToContents)
+        header.setSectionResizeMode(
+            COLUMNS.index("Governing check"), QHeaderView.ResizeMode.Stretch
+        )
         self._table.setMinimumHeight(200)
         layout.addWidget(self._table)
         self._message = MessageArea()
