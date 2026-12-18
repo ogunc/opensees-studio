@@ -36,6 +36,7 @@ from opensees_studio.core import Project, UnitConverter
 from opensees_studio.core.geometry.local_axes import frame_local_axes
 from opensees_studio.core.number_format import format_number
 from opensees_studio.services.element_forces import DiagramData, ForceComponent
+from opensees_studio.views.canvas3d.colour_bar import bar_args, labels_under_bar
 
 _LOG = logging.getLogger("opensees_studio.diagram")
 
@@ -215,7 +216,7 @@ class DiagramRenderer:
             cmap="coolwarm",
             clim=(-vmax, vmax),
             show_scalar_bar=True,
-            scalar_bar_args={"title": _legend_title(comp_label, unit), "n_labels": 5},
+            scalar_bar_args=bar_args(_legend_title(comp_label, unit)),
             opacity=0.85,
             edge_color="#222222",
             show_edges=True,
@@ -223,6 +224,8 @@ class DiagramRenderer:
             pickable=False,
             render=False,
         )
+
+        labels_under_bar(self._plotter, _legend_title(comp_label, unit))
 
         # ── Numerical labels at the global min and max element ends. ──
         self._label_actor = self._add_value_labels(project, data, scale)
