@@ -184,6 +184,8 @@ class ProjectDock(QWidget):
                 child.setData(0, Qt.ItemDataRole.UserRole, (category, entity.id))
                 parent.addChild(child)
             parent.setExpanded(True)
+        # The default first column (100 px) cut a four-digit id to "#90..." at 125 %.
+        self._tree.resizeColumnToContents(0)
 
     def _fill_categories(self) -> None:
         self._cats.blockSignals(True)

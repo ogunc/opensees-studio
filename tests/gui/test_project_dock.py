@@ -73,6 +73,22 @@ def test_the_edit_table_shows_the_selected_category(window: MainWindow) -> None:
     assert dock._rows.item(0, 0).text() == "1"
 
 
+def test_a_long_id_is_not_cut_in_the_tree(qtbot) -> None:  # type: ignore[no-untyped-def]
+    """The retained joints 9001 to 9003 read "#90..." in a dock 270 px wide at 125 %."""
+    from opensees_studio.core import Project
+    from opensees_studio.views.project_dock import ProjectDock
+
+    dock = ProjectDock()
+    qtbot.addWidget(dock)
+    dock.resize(270, 400)
+    dock.show()
+    qtbot.waitExposed(dock)
+    nodes = [Node(id=1, coords=(0.0, 0.0, 0.0)), Node(id=9001, coords=(3.25, 2.4, 2.7))]
+    dock.set_project(Project(ndm=3, ndf=6, nodes=nodes))
+    tree = dock._tree
+    assert tree.columnWidth(0) >= tree.sizeHintForColumn(0)
+
+
 def test_the_help_tab_shows_a_page(window: MainWindow) -> None:  # type: ignore[no-untyped-def]
     dock = window._project_dock
     dock.show_topic("analyze.cases")
