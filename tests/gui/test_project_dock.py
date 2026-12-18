@@ -83,10 +83,12 @@ def test_a_long_id_is_not_cut_in_the_tree(qtbot) -> None:  # type: ignore[no-unt
     dock.resize(270, 400)
     dock.show()
     qtbot.waitExposed(dock)
-    nodes = [Node(id=1, coords=(0.0, 0.0, 0.0)), Node(id=9001, coords=(3.25, 2.4, 2.7))]
+    nodes = [Node(id=1, coords=(0.0, 0.0, 0.0)), Node(id=9001, coords=(123.25, 456.75, 789.125))]
     dock.set_project(Project(ndm=3, ndf=6, nodes=nodes))
     tree = dock._tree
     assert tree.columnWidth(0) >= tree.sizeHintForColumn(0)
+    # Nor are its coordinates: the second column is not squeezed into the dock.
+    assert tree.columnWidth(1) >= tree.sizeHintForColumn(1)
 
 
 def test_the_help_tab_shows_a_page(window: MainWindow) -> None:  # type: ignore[no-untyped-def]
