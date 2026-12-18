@@ -11,6 +11,7 @@ from __future__ import annotations
 from typing import Any
 
 from PySide6.QtCore import Qt
+from PySide6.QtGui import QShowEvent
 from PySide6.QtWidgets import (
     QAbstractItemView,
     QHeaderView,
@@ -101,6 +102,16 @@ class ReactionsPanel(QWidget):
                 if name:
                     item.setToolTip(tr("Given by {name}").format(name=name))
                 self._table.setItem(index, first + column, item)
+        self._fit_columns()
+
+    def _fit_columns(self) -> None:
+        """Every value whole: after a Run All the columns kept widths that cut "14.466"."""
+        self._table.resizeColumnsToContents()
+
+    def showEvent(self, event: QShowEvent) -> None:
+        super().showEvent(event)
+        # Filled while its tab was behind Console: fit again now it has its real size.
+        self._fit_columns()
 
     def governing_at(self, row: int, column: int) -> str:
         """The tool tip of a value cell (used by the tests)."""
