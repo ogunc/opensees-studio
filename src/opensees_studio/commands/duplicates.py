@@ -98,6 +98,10 @@ class FixDuplicatesCommand(ProjectCommand):
         self.report = RepairReport()
 
     # ── lifecycle ───────────────────────────────────────────────────
+    def changes_nothing(self) -> bool:
+        found = check_duplicates(self.project, tolerance=self._tolerance, node_ids=self._node_ids)
+        return found.is_clean
+
     def redo(self) -> None:
         project = self.project
         self._before = snapshot_project(project)

@@ -37,6 +37,7 @@ from opensees_studio.core.drawings.foundations import (
 )
 from opensees_studio.core.drawings.framing import framing_sheets
 from opensees_studio.core.drawings.general_notes import GeneralNotes, general_notes, title_block
+from opensees_studio.core.i18n import resource
 from opensees_studio.services.drawings import template as t
 from opensees_studio.services.drawings.concrete_beams import PER_SHEET as BEAMS_PER_SHEET
 from opensees_studio.services.drawings.concrete_beams import beam_sheet, beam_sheet_ids
@@ -54,11 +55,14 @@ from opensees_studio.services.drawings.foundations import (
 from opensees_studio.services.drawings.framing import DrawingError, framing_sheet, schedule_sheet
 from opensees_studio.services.drawings.rc_members import concrete_drawing, has_concrete_details
 
+_TEXT = resource("es_drawings")
+"""Its Spanish words, data (``data/i18n/es_drawings.json``)."""
+
 #: Sheet sizes offered (ISO 5457, landscape) and the sheets there are.
 SIZES = ("A1", "A2", "A3")
 #: The size that picks, sheet by sheet, the smallest of :data:`SIZES` the sheet fits on.
 AUTO = "auto"
-SHEETS = {"S-001": "Notas generales y simbología"}
+SHEETS = {"S-001": _TEXT["general_notes_title"]}
 
 COLUMN_MIN = 150.0
 GUTTER = 10.0
@@ -114,13 +118,13 @@ def _columns(area: tuple[float, float, float, float]) -> list[tuple[float, float
 
 
 def _symbols(psp: Any, x: float, width: float, top: float) -> None:
-    t.texto(psp, "SIMBOLOGÍA", (x, top), h=3.5, capa="S-ANNO-TITL")
+    t.texto(psp, _TEXT["symbols"], (x, top), h=3.5, capa="S-ANNO-TITL")
     y = top - 12.0
     rows = [
-        ("S-GRID", "EJE"),
-        ("S-BEAM", "VIGA O MIEMBRO PRINCIPAL"),
+        ("S-GRID", _TEXT["axis_upper"]),
+        ("S-BEAM", _TEXT["main_member"]),
         ("S-BRAC", "ARRIOSTRE"),
-        ("S-DETL-HIDD", "LÍNEA OCULTA"),
+        ("S-DETL-HIDD", _TEXT["hidden_line"]),
     ]
     sample = min(40.0, width / 3.0)
     for layer, label in rows:
@@ -129,20 +133,20 @@ def _symbols(psp: Any, x: float, width: float, top: float) -> None:
         y -= 10.0
     # Grid line with its bubble.
     t.eje(psp, (x, y), (x + sample - 10.0, y), "1", 1)
-    t.texto(psp, "IDENTIFICADOR DE EJE", (x + sample + 5.0, y), alin=t.TA.MIDDLE_LEFT)
+    t.texto(psp, _TEXT["axis_tag"], (x + sample + 5.0, y), alin=t.TA.MIDDLE_LEFT)
     y -= 16.0
-    t.titulo_vista(psp, (x + 6.0, y), "1", "TÍTULO", 50)
-    t.texto(psp, "TÍTULO DE VISTA Y ESCALA", (x + sample + 5.0, y), alin=t.TA.MIDDLE_LEFT)
+    t.titulo_vista(psp, (x + 6.0, y), "1", _TEXT["title_upper"], 50)
+    t.texto(psp, _TEXT["view_title_scale"], (x + sample + 5.0, y), alin=t.TA.MIDDLE_LEFT)
     y -= 24.0
     t.soldadura_filete(psp, (x + 2.0, y - 6.0), (x + 10.0, y), 1, tam="6")
     t.texto(
         psp,
-        "FILETE AWS A2.4: TAMAÑO A LA IZQUIERDA, LADO DE LA FLECHA ABAJO",
+        _TEXT["fillet_weld"],
         (x, y - 12.0),
         alin=t.TA.MIDDLE_LEFT,
     )
     y -= 20.0
-    t.texto(psp, "POR DEFINIR: DATO QUE EL MODELO NO DA", (x, y), alin=t.TA.MIDDLE_LEFT)
+    t.texto(psp, _TEXT["pending_legend"], (x, y), alin=t.TA.MIDDLE_LEFT)
 
 
 def _notes(
@@ -205,10 +209,12 @@ def concrete_sheets(project: Any) -> list[tuple[str, str]]:
     out = []
     for k, sheet in enumerate(beam_sheet_ids(drawing)):
         marks = drawing.beams[k * BEAMS_PER_SHEET : (k + 1) * BEAMS_PER_SHEET]
-        out.append((sheet, f"Vigas de concreto {_marks([m.mark for m in marks])}"))
+        out.append((sheet, _TEXT["concrete_beams_title"].format(_marks([m.mark for m in marks]))))
     for k, sheet in enumerate(column_sheet_ids(drawing)):
         marks_c = drawing.columns[k * COLUMNS_PER_SHEET : (k + 1) * COLUMNS_PER_SHEET]
-        out.append((sheet, f"Cuadro de columnas {_marks([m.mark for m in marks_c])}"))
+        out.append(
+            (sheet, _TEXT["column_schedule_marks"].format(_marks([m.mark for m in marks_c])))
+        )
     return out
 
 

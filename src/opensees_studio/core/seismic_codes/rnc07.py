@@ -53,7 +53,7 @@ class Rnc07(SeismicCode):
     def approximate_period(self, system: str, height_m: float) -> float:
         raise ElfError(
             "RNC-07 gives no empirical period: use the modal period or Rayleigh's "
-            "formula (Art. 32 b, Ec. 12)."
+            "formula (Art. 32 b, Eq. 12)."
         )
 
     def base_shear(

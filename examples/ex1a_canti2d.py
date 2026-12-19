@@ -25,6 +25,7 @@ from pathlib import Path
 if __package__ is None or __package__ == "":
     sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
+from opensees_studio.console import use_utf8_streams
 from opensees_studio.core import (
     ElasticBeamColumn,
     ElasticSection,
@@ -261,4 +262,7 @@ def main() -> None:
 
 
 if __name__ == "__main__":
+    # The project names and unit labels are not ASCII: a cp1254 or ASCII
+    # console must not stop the script on them.
+    use_utf8_streams()
     main()

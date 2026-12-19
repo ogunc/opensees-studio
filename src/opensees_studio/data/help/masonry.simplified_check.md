@@ -24,17 +24,17 @@ stays usable while the dialog is open.
   earthquake, the roof's on the top floor, times the floor area) plus half the
   walls under it and half the walls over it.
 - **Earthquake.** By default the coefficient is the **reduced coefficient of
-  the RNC-07 simplified method** (Art. 31, Tabla 3): c_R by zone (from a0),
+  the RNC-07 simplified method** (Art. 31, Table 3): c_R by zone (from a0),
   soil, height of the building and kind of piece (solid or hollow), times 1.5
   for Group A. It already holds the reductions for ductility and overstrength,
   so Q does not act on it. A building of exactly 4 m or 7 m takes the higher
   band, and the method stops at 12 m (Art. 30 a). Without rigid floors it is
-  the last column of the table up to 3 m and a0 S above (Ec. 8). The forces
-  follow Fi = c Wi hi ΣW / ΣWi hi (Ec. 11). The shear of a storey Vu is the
+  the last column of the table up to 3 m and a0 S above (Eq. 8). The forces
+  follow Fi = c Wi hi ΣW / ΣWi hi (Eq. 11). The shear of a storey Vu is the
   load factor times the forces above it.
 - **Walls.** A wall counts in X or Y by its direction (a skewed wall counts in
   both, by cos² and sin² of its angle). Its effective area is
-  AE = FAE · AT with FAE = (1.33 L/H)² ≤ 1 (NTC-M 12.3.2.4.2 a, RNC-07 Ec. 7),
+  AE = FAE · AT with FAE = (1.33 L/H)² ≤ 1 (NTC-M 12.3.2.4.2 a, RNC-07 Eq. 7),
   so a wall taller than 1.33 times its length takes less shear. Its share is
   Vu · AE / ΣAE.
 - **Strength.** VmR = FR (0.5 v'm AT + 0.3 P) ≤ 1.5 FR v'm AT (NTC-M
@@ -57,8 +57,8 @@ horizontal reinforcement (8.1, 8.5), so this follows the NTC-M 2023 too:
   low f'm of table 12.2.3.1.2, for which more steel than the minimum adds no
   strength: the proposal is the minimum.
 - **Bars.** Corrugated bars or wires, continuous along the wall and anchored
-  with 90° hooks inside the castillos (4.2.6.2); welded ladders
-  ("escalerillas") are not accepted (6.5.3.1.2). Give their **yield stress
+  with 90° hooks inside the confining columns (4.2.6.2); welded ladders
+  are not accepted (6.5.3.1.2). Give their **yield stress
   fyh** (at most 600 MPa, 6.5.3.1.3) and **diameter** (3.5 mm to three
   quarters of the joint, 4.2.2.2), the **course height** (piece plus joint:
   200 mm for a 19 cm block) and the **joint thickness** hj.
@@ -86,7 +86,7 @@ proposed.
 - **Floor dead load**: slab, finishes and ceiling, kPa, the same for every
   floor and the roof.
 - **Floor live load with earthquake** and **Roof live load with earthquake**:
-  the reduced live loads (RNC-07 Tabla 1: 80 kg/m² for housing, 40 kg/m² for a
+  the reduced live loads (RNC-07 Table 1: 80 kg/m² for housing, 40 kg/m² for a
   roof slab), kPa.
 - **Floor areas**: one number per storey in m², lowest first, separated by
   `;`. Empty takes the plan rectangle of the walls.
@@ -98,9 +98,9 @@ proposed.
 - **Seismic code** and its parameters: a0 (the zone, 0.3 g in Managua), soil,
   group (A, B or C), and, for the static method only, Q or R and the period T.
 - **Reduced coefficient of the simplified method**: on, c is the RNC-07
-  Tabla 3 value; off, c comes from the static method of the code (as in
+  Table 3 value; off, c comes from the static method of the code (as in
   Define → Seismic Loads).
-- **Hollow pieces**: the column of Tabla 3 for hollow blocks (higher c).
+- **Hollow pieces**: the column of Table 3 for hollow blocks (higher c).
 - **Give the seismic coefficient c**: type c directly; the code is ignored.
 
 # The result (right side)

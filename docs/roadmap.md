@@ -10,13 +10,15 @@ Status legend: ✅ done · 🟡 partial · ⬜ planned · ✂️ deferred / out-
 ## Phase 0 — Scaffolding ✅
 - ✅ Repo, license, `.gitignore`, `pyproject.toml`
 - ✅ Pre-commit + ruff + mypy
-- ✅ GitHub Actions CI (Linux/Mac/Win × Py 3.12)
+- ✅ GitHub Actions CI (Linux/Mac/Win × Py 3.12): all jobs green on main at run
+  46879094804 (9ee5f381, PR 45). Slice 7 fixed the last two red jobs, `test (macos-latest)`
+  (warehouse truss restraint) and `gui (macos-latest)` (ribbon tab alignment); slice 6
+  the Windows ribbon probe, slice 4 the Linux GUI segfault.
 - ✅ `python -m opensees_studio` opens a `MainWindow` with PyVista 3D
   viewport, model-tree dock, property dock, console dock, working-plane
   toolbar, and a full menu bar (File / Edit / Define / Assign /
   Analyze / Display / View / Options / Help)
-- 🟡 Application icon and About dialog — wordmark logo done; native
-  OS icon (`.ico` / `.icns`) still pending
+- ✅ Application icon and About dialog, with the native OS icons (`.ico` / `.icns`)
 
 ## Phase 1 — Core Data Model ✅
 - ✅ `core.geometry`: `Node`, `Element`, `TrussElement`, `CorotTrussElement`,
@@ -192,11 +194,14 @@ Status legend: ✅ done · 🟡 partial · ⬜ planned · ✂️ deferred / out-
 - ⬜ Material Tester: user-defined strain histories (file import or asymmetric
   peak tables) and an option for equal strain increments on quarter and half
   branches
-- ⬜ Material Tester: `0xC000041D` seen once in 26 runs of
-  `tests/gui/test_material_tester_dialog.py` (2026-09-22, output tail only);
-  not seen since in 10 standalone runs and 3 full per-file sweeps with
-  faulthandler on (2026-09-23). Capture the full faulthandler output if it
-  returns
+- ✅ Material Tester: `0xC000041D` seen once in 26 runs of
+  `tests/gui/test_material_tester_dialog.py` (2026-09-22), when `testUniaxialMaterial`
+  still ran in the GUI process; the status is an exception escaping a window callback,
+  which is where that call ran. 1ec02c81 (2026-11-13) moved the test into the analysis
+  child (`--material-test`). Slice 27 ran the box's loop on Windows with `-X
+  faulthandler`: 0 crashes in 100 runs, and the child gives the in-process curves of
+  Steel02, Concrete02 and an elastic material, monotonic and cyclic, with no difference
+  at all (1e-12 asked).
 - ✅ ISO-1 Seismic isolators, elastomeric bearings (2026-09-24, cloud-built
   on branch `cc/iso-1`, see the Windows verification box). Core elements
   `ElastomericBearingPlasticityElement` and `ElastomericBearingBoucWenElement`
@@ -704,6 +709,483 @@ Status legend: ✅ done · 🟡 partial · ⬜ planned · ✂️ deferred / out-
   analysis or the stability check, or exports an animation, with a status-bar
   message and a counted nesting so it is restored exactly once. Also fixes the
   batch run actions staying disabled after a run.
+- ✅ RC space frame example and span force fixes (2026-12-01):
+  - ✅ Span forces apply the case's load factors (beam midspan 42.95 kNm, was 65.01 kNm).
+  - ✅ Span forces keep the member loads of preload cases (midspan 42.95 kNm, was -60.26 kNm).
+- ✅ Results of every case stay selectable after Run All.
+- ✅ Transient video export uses one fixed scale for all frames.
+- ✅ Load pattern label on the canvas is too large and looks static; redesign as a small unobtrusive overlay.
+- ⬜ Modal case with a gravity preload (period under P-Delta; the tutorial gives 0.3162 s against 0.3153 s unloaded).
+- ⬜ README screenshots retaken on a good-looking model.
+- ✅ Application icon from docs/branding/.
+- ✅ Ribbon alone on the first row at every display scale; stale saved layouts are ignored.
+- ✅ English-only interface by default; translations live in data files, with guard tests.
+- ⬜ Survey of external projects for ideas to adopt: sumonrh/OpenSeesStudio, jpreyes/portico-core, candidoalfilho/hyperframe, structureclaw/structureclaw (licence checked first for each).
+- ✅ Span forces for every case type (slice 9). Proven against the same 3D frame with each loaded beam split in ten (`tests/integration/_span_reference.py`): both bending planes, both shears and torsion within 1e-6.
+  - ✅ Tendon loads (9b22f693): the tendon's pressure and friction join the span loads; midspan M3 -23.88 before, 32.57 now, reference 32.57.
+  - ✅ Staged cases (3741ae5f): each stage carries the loads of every stage up to it, its self weight weighs what it builds; midspan M2 of the beam built in stage 2 -11.10 before, 9.48 now, reference 9.48.
+  - ✅ Pushover with its reference load on a span (cbe3225f): the load factor is stored per step (`PushoverResults.load_factor`, an older file opens without it); midspan M2 at the last step -89.19 before, 77.96 now, reference 77.96.
+  - ✅ Diagrams for pushover, staged and transient steps in the GUI (356df55c), following the View toolbar's step arrows; modal and spectrum results keep the command greyed out with the reason. Transient recorders keep 17 digits (6 put a member 1e-4 off the reference).
+- ✅ A member built in a construction stage on joints that have already moved is not exactly stress-free in OpenSees (slice 9; `staged_frame` missed its loads by 1.9e-7 in slice 21). Cause (slice 22): OpenSees subtracts the joints' displacement when an element is added, but its geometric transformation (and a truss) also builds the chord from the coordinates plus that displacement, so the member took the moved length and direction: its loads turned with it and its end forces balanced about the moved chord. Fixed (fc621dcc, after the staged run moved to `services/staged_run.py`, 6ef1dc62): while a stage adds a frame or truss, each moved joint stands at its coordinates minus its displacement. `staged_frame` balances to 1e-8, a beam built on a moved corner matches its ten pieces (`test_a_member_built_on_moved_joints_starts_stress_free_on_its_design_chord`).
+- ✅ IFC import picks units from length alone (slice 8, ec9a2227). A kN-m model came back as N-m, and 7 of the 11 systems changed on an export and import. The import reads the length, force, mass, time and temperature units (`services/ifc_units.py`) and picks the system with the file's length and force; a mass unit without a force unit gives the force of that mass; undeclared units (newtons, metres) are named in the dialog and the import summary. Every system now round-trips with its coordinates, section properties, material values and loads.
+- ✅ SAP2000 `.s2k` import picks units from length alone (slice 9, 9b279688). `KN, m` opened as SI (m, N), and 4 of the 11 systems changed on an export and import. The import takes the system with the file's force and length units (`core.units.system_of`, shared with the IFC import), keeps the temperature unit, and names what it assumed in the summary; every system now round-trips.
+- ✅ Example scripts and the analysis child stop on the console encoding (slice 8, bd6955fd). building_office and warehouse_seismic raised `UnicodeEncodeError` on a Greek beta under cp1254, and 12 more under ASCII; the child wrote stderr in the console code page while its parents decode UTF-8. `opensees_studio.console.use_utf8_streams` is called first by every example, the child CLI, the batch CLI, `__main__` and the tools; `test_console_encoding.py` runs them under cp1254, cp1252 and ascii.
+- ✅ `rc_frame_earthquake` proof (slice 8, 7ff18c16). The stop at step 193 was already fixed by c264814b (committed-stiffness damping; with `rayleigh_beta_k` it still stops at 98 of 400); the test now pins the peak roof displacement (1.644 in) and reruns the record nudged by 1e-9, which runs to the end with the same peak.
+- ✅ GUI mouse-position tests at 125 percent display scaling (slice 15). Six tests (three object snaps, the working-plane centre, two draw-over-a-model clicks) passed VTK's device pixels where the canvas takes Qt's logical pixels, or the reverse; they now project with `ModelCanvas.to_logical_pixels` and pass at the native scale without `QT_ENABLE_HIGHDPI_SCALING=0`. The application picked the right joint and member at 125 percent; it was off by at most half a device pixel (the Y flip used `height() * dpr`, the projection was rounded), now exact. `test_canvas_pointer_scale.py` runs pick, snap and Zoom Window at 1.0, 1.25 and 1.5. The mouse wheel zoomed towards the view centre at every scale (VTK's trackball style); it zooms towards the pointer since slice 17 (7533f836).
+- ✅ macOS warehouse truss drift (slice 7, 22f2218c). The verticals of the stiffening truss were pinned at both ends, so the bottom chord at z = 4.8 and its webs could swing about the top chord: the stiffness matrix had a zero eigenvalue (-5e-4 against 4.4e13, in X and the rotation about Y of the truss nodes on the ridge line), and the drift was round-off (LIVE 0.129 on Windows, 0.454 on macOS, up to 4.9 after a 1e-9 change of the data). The vertical at each frame is now a post framed into the rafter and the chord. `frame_vecxz` also broke the tie of a member along global Y by round-off (a purlin turned a quarter turn); the column vector now needs a margin of 1e-6. LIVE drift is 0.0065 on every platform, and `test_the_stiffening_truss_does_not_hang_on_round_off` holds it within 1 percent of a 1e-9 nudge. `test (macos-latest)` passed on the branch (run 46869860473).
+- ✅ Linux GUI suite segfault (slice 4): a closed window left its render window to Qt's deferred delete, which ran inside the next test and crashed the next canvas's first render. `ModelCanvas.release` finalizes it when the window closes.
+- ✅ Load pattern key is a small dropdown in the top-left corner, with a show/hide box per pattern, All and None, remembered per project for the session (slice 4).
+- ✅ Project panel Edit button opens the editor of its category (slice 4).
+- ✅ English guard builds 201 of 204 widget classes; the three left need analysis results (slice 4).
+- ✅ Windows visual check of the pattern dropdown at 125 percent (slice 6): collapsed, expanded, two patterns hidden and with a result case on screen (the case label takes the corner); nothing clipped, misplaced or blurred, one line when collapsed, no change.
+- ✅ Windows GUI ribbon Home width (slice 6). The Home page is 1250 px wide on Windows as on Linux; the Windows runner's screen is 1024 px wide and Windows caps the first resize past it, so the 1270 px shot measured a 1028 px window (1250 - 1024 = 226). The probe sets a minimum width, which Windows honours, and the test checks that every shot is as wide as it claims.
+- ✅ macOS GUI ribbon tab offset (slice 7, a252ef08). QTabBar places its tabs by the style's `SH_TabBar_Alignment`, which the macOS style sets to centre, and the ribbon's tab bar took the whole row. The bar is now as wide as its tabs, with a stretch after it, on every platform (a proxy style would go stale when the dark theme swaps the style). `test_the_tabs_start_at_the_left_where_the_style_centres_tab_bars` forces the centred hint and fails without the fix (first tab at 184 px). `gui (macos-latest)` passed on the branch (run 46869860473).
+- ✅ No links to personal websites in the project's pages: the README (English, Spanish) and the issue chooser lost the "Step-by-step guide" link to a contributor's site (slice 5).
+- ✅ README screenshot: the current ribbon with the RC three-storey space frame solved and its moment diagram on screen, instead of the old load pattern text (slice 5).
+- ✅ Tests never write into `examples/`: an autouse guard in `tests/conftest.py` fails the test that adds, changes or removes a file there; the report export tests work on a copy (slice 5).
+- ✅ Duplicate "Properties | Project" tab bar over the Console (slice 6). Not in the application: Qt 6.12 makes a spare copy of a dock tab bar when a second tab group is built and on every restoreState, and removes it with deleteLater, which only an event loop carries out. The screenshot scripts pumped processEvents and kept painting it. `tools/main_window_screenshot.py` retakes the README image through a real event loop, and a GUI test fails when its settle step only pumps events.
+- ✅ A canvas created right after another window closes can lose its gradient, text and overlays. Slice 22: reproduced under xvfb (a canvas left unfinalized in a closed window, once collected, leaves the canvas on screen drawing only its clear colour: gradient 59 to 0, corner label 2249 pixels to 0). The guard that releases a canvas when its window closes (`canvas3d/release_guard.py`, `tests/gui/test_canvas_release.py`) was taken out in pull request 66 for a macOS failure of `test_case_label.py` that was the test's own (fixed in pull requests 68 and 69). Slice 23 put it back unchanged (aa649872); the macOS GUI job passed with it in branch runs 47529106675 and 47529116667.
+- ✅ A corotational truss that a construction stage adds on joints that have already moved is not stress-free (slice 22: 4.98e4 N). OpenSees' `corotTruss` takes its length from the coordinates and its strain from the whole displacement; slice 23 (41f03e72) wraps its material in an `InitStrainMaterial` that takes the strain of that displacement off (the exported script computes it when it runs), so the prop of `test_staged_construction.py` starts at 0.0 N where it had 49,789.9 N, and its staged reactions balance to 1e-8. A material the strain would take past its elastic range is refused, since `InitStrainMaterial` commits it at the opposite strain.
+- ⬜ Remaining canvas text not yet in the new overlay style: force and contour colour bars, diagram extreme values, design ratio labels, node, element, grid, load value and triad labels.
+- ✅ The icon source moved from branding/ in the repo root to docs/branding/.
+- ✅ Release 0.0.83 (2026-12-02): PR 39 to 43 and slice 6.
+- ✅ Old pushover result files (slice 10): a pushover result stored before 0.0.84 has no load factor per step; opening it puts a warning in the Results panel and once in the console, and the force diagram and the member diagram window say the case must be run again for correct span forces (`services.element_forces.stale_pushover_note`, fixture `tests/data/old_pushover`).
+- ✅ Example batch 1 from AmirHosseinNamadchi/OpenSeesPy-Examples (slice 10; MIT License, notice in `examples/data/namadchi/LICENSE`). Each original script was run in OpenSeesPy 3.8.0.0 and its results kept at 17 digits (`tests/data/namadchi`), each example is built again through the interface's commands (`tests/gui/test_examples_command_layer.py`, byte-identical) and solved through the analysis CLI against the reference:
+  - ✅ `elastoplastic_sdof` (transient, ElasticPP and elastic): identical.
+  - ✅ `bathe_model_problem` (transient, imposed motion, Newmark and TRBDF2): identical.
+  - ✅ `steel_mrf_2storey` (gravity, modal, pushover, time history; fibre columns, Bilin hinges): static, modal and pushover below 1e-14; time history 2.6e-7, from the convergence norm (max-norm in the script, 2-norm here; with the 2-norm the script gives 1e-14).
+  - ✅ `curved_arch` (corotational snap-through, TRBDF2, 150 000 steps): 1.3e-8, round-off of the element's section form amplified by the snap-through; the script with the section form is matched exactly.
+  - ✅ `steel_mrf_leaning_column` (NLSMRF: dispBeamColumn fibres, leaning column, Northridge): 2.2e-13, from WFSection2d against the same fibres as patches.
+- ⬜ Example batch 2 from OpenSeesPy-Examples (slice 13), validated as batch 1; one left:
+  - ✅ `double_layer_dome` (c1ed4d92; 3D corotational truss with consistent mass, eigen and transient): identical on Linux (eigenvalues, apex at all 800 steps, every free joint every 20th step), below 1e-12 on Windows, 1.4e-7 on macOS (its build's round-off at the 1e-7 unbalance; the application equals the script's calls on the same build). The script gives `timeSeries Path` both `-dt` and `-time`; OpenSees takes `-dt`.
+  - ✅ `rc_frame_3d` (770093a7; FGU: gravity, modal, pushovers X and Y, time histories X and Y): gravity below 1e-17, modal 3.5e-15, time histories 4.7e-14, pushovers 9.7e-12. The members' vecxz are the original's through local-axis angles of 180, -90 and 90 degrees.
+  - ⬜ OPEN: Elastic Response Spectra (300 SDOF time histories of El Centro, three damping ratios): not one model; needs a spectrum of a record computed by Newmark integration of SDOFs (or a parametric batch of SDOF cases), to be compared with the Ground Motions window.
+- ✅ Quadrilateral fibre patch (slice 13, 69f05227): `QuadPatch` in the model, the file, the Fiber Section Editor with its preview, the runner, the script export and the Tcl import; clockwise, crossing, zero-area and re-entrant corners refused. A rectangle given as a quad gives the rectangular patch's fibres and moment-curvature with a difference of 0.0; a trapezoid gives OpenSeesPy's own fibres (0.0 through the runner, 5.6e-16 from `core.sections.quad`).
+- ✅ Consistent mass on truss and corotTruss (slice 13, f361264c): `consistent_mass` (`-cMass`), left out of the file while off; the periods of a small space truss equal a direct script's (0.0) and are 22 % or more away from the lumped ones.
+- ✅ Corotational truss forces (slice 13, 2f1ec7b7): `corotTruss` answers no `localForce`; static results held the global `eleForce` (the N diagram read the global X component) and a time history recorded nothing. Both now hold its `axialForce` in the truss layout (`services/truss_forces.py`).
+- ✅ Force diagram colour bar (slice 13, 64b912e8): its range came from the polygons' averages, so a member in double curvature read +-7.59 beside labels of 251; it now reaches the largest end or station value.
+- ✅ Tcl import of `patch circ` keeps its start and end angles (slice 13, 4170fb13).
+- ✅ A time history records its supports' reactions (slice 21, a549a2bf): every joint that can carry one, with its hidden nodes, as OpenSees' `reactionIncInertia` (static reaction plus member damping and inertia at the support), in `nodes/<id>/reaction`; the Reactions panel shows the last step. They balance the loads, the inertia and the mass-proportional damping at every step of every example (`tests/integration/test_equilibrium.py`).
+- ✅ Compare the double layer dome's and the RC frame's stored reactions with their scripts' reference reactions (slice 13 kept them): the references now also record OpenSees' `reactionIncInertia`, what the application stores, and match to 1e-12 (slice 25, d9d0c76d).
+- ✅ A force diagram is coloured by the value at each vertex (slice 21, 813d6c41): a member in double curvature shows both signs.
+- ✅ The SAP2000 export names what it does not carry (slice 21, 23860b8b): a truss is not written at all and the summary names it ("N Truss element"), a frame's consistent mass is named ("consistent mass flag"); `tests/integration/test_round_trips.py` fails on any difference after an export and an import that neither summary names.
+- ⬜ The SAP2000 export writes only elastic frames and elastic shells: trusses (frames with both ends released), floor loads (area loads to frames) and the mass source have counterparts in S2K and are named but not written (slice 21, round trips; a feature).
+- ⬜ IFC carries no mass, no analysis other than the static load cases, no ground motion, no diaphragm or joint constraint, and writes inelastic members as elastic: the summary names them (944fe51a); the application's own property sets could carry them back (slice 21; a feature).
+- ⬜ The application writes no Tcl file (File → Export has the OpenSeesPy script only) and this container has no Tcl interpreter, so the Tcl export of the slice 21 audit has nothing to run; a Tcl writer is a feature.
+- ⬜ Example source to solve next: the official OpenSees examples not yet in `examples/`.
+- ✅ Convergence test norm type (slice 12, 7493d982): the stepped cases carry `test_norm` (2-norm default, max-norm, 1-norm), left out of the file at the default; only the five tests whose nType takes effect in OpenSeesPy 3.8.0 take one (NormDispIncr, NormUnbalance, RelativeNormDispIncr, RelativeNormUnbalance, RelativeTotalNormDispIncr). `steel_mrf_2storey`'s time history uses the max-norm of its script: 2.6e-7 before, 1.4e-14 now.
+- ✅ `Bilin` is deprecated in OpenSeesPy 3.8.0; IMKBilin is offered (slice 13, 884e8c09): its 21 parameters in the model, the file, the Material Library, the runner, the script export and the Material Tester. Bilin still loads and runs; its form marks it deprecated and points to IMKBilin; nothing is converted. A cyclic test through the Material Tester matches a direct script with a difference of 0.0.
+- ✅ An inline Path series keeps its kind on load (slice 12, e563a077): the migration of embedded record series ran on every file; it now runs only for schema 1 files, and every kind of series round-trips (`tests/unit/test_time_series_round_trip.py`).
+- ✅ Elastic members are written with inline properties (slice 12, 52b41a6c): measured first on every validated example (official examples 1a to 4, the five from OpenSeesPy-Examples, the RC space frame); the forms differ by at most 7.6e-15 except `curved_arch`, which goes from 1.3e-8 to 4.5e-9 of its script (the rest is its three-point load).
+- ✅ Zoom to extents on a model whose joints are all at one point (slice 10): the view fitted a box of 1e-10 and showed the inside of the axis triad; it now fits one unit of length.
+- ✅ Pushover step count (slice 10): `int(target / step)` ran 2 steps for 0.3 / 0.1 and stopped at 0.2; a quotient within 1e-9 of a whole number is now that number.
+- ✅ Run All in the window (slice 12, 57f4b3a1): the ten minutes did not reproduce. Run All of `steel_mrf_2storey` takes 13 to 15 s in the window against 10.5 s in the CLI; the ten minutes were `tools/main_window_screenshot.py` waiting on a run that failed for want of the record file it had not copied. The tool now copies record files and stops on a failure; the runner coalesces progress (one update per 50 ms) and splits the child's output once per chunk.
+- ⬜ The results database is written on the GUI thread when a run ends: 3.0 to 3.6 s of the 13 to 15 s Run All of `steel_mrf_2storey` (mostly `results_db._padded`, 705 050 calls). Move it off the GUI thread or vectorise the rows (slice 12).
+- ⬜ The 3D view redraws about five times a second while the window is idle (pyvistaqt's `auto_update`), 36 ms per redraw under software OpenGL: 81 redraws during the steel frame's Run All. Check whether the canvas still needs the timer now that it renders on demand (slice 12).
+- ✅ NormDispAndUnbalance and NormDispOrUnbalance in OpenSeesPy 3.8.0 (slice 17, 64ae3e6b): the slice 12 note had it the wrong way round. Probed on Linux with a yielding two-bar truss, tolerance 1e-30 and 5 iterations: with only the tolerances and the iterations (what the cases sent) And prints "failed to get max iter and print flag" and Or "insufficient arguments", the test is not created and every step "converges" with OpenSees' default test whatever the tolerance; with a print flag, and with a print flag and a norm (0 or 2, also with maxIncr), both are created, print nothing and stop at the 5 iterations as they should (a reachable 1e-8 converges every step). The cases now send the print flag (`core.analysis.test_args`); `test_the_combined_tests_are_created_with_their_print_flag` fails without it.
+- ✅ NormDispAndUnbalance and NormDispOrUnbalance accept a norm after their print flag in OpenSeesPy 3.8.0 but ignore it (slice 19, dc22d32b): one yielding step gives the same `testNorm` with nType 0, 1 and 2, so they are not offered a norm (`test_the_combined_tests_measure_the_2_norm_whatever_norm_they_get`).
+- ✅ Menu order: Masonry before Help (slice 11): the menu bar and the ribbon tabs end with Masonry, Help, from `_build_menu_bar` and `RIBBON_LAYOUT`; nothing saves the order, so existing users get it too (`tests/gui/test_menu_order.py`).
+- ✅ Release 0.0.84 (2026-12-02): slices 7 to 10.
+- ✅ Fork sync 0.0.83 to 0.0.85 (pull request 53, merged at e61cf5a6; reviewed in slice 14): Design > Auto Select Sections, the steel check's design cache, strength memo and numpy station screen, the Report tab and Report Settings, the single member design sheet, one label per joint and element (`core.labels`), numbers shown with at most three decimals (`core.number_format`), envelopes that name what governs, empty cases and their twin combinations left out of a run (`core.combination_pruning`), Lx and Ly overrides, roof stiffeners and stiffer members framed in as bracing points. Checked after the merge:
+  - ✅ Steel check speed: warehouse_eurocode 371 s to 10.6 s, warehouse_seismic 37.7 s to 1.9 s, warehouse_truss 42.9 s to 4.4 s; every member's ratio, status and unbraced lengths of the seven steel examples equal to main's to the last bit (0.0).
+  - ✅ Every example regenerates byte-identical and every `.osmodel` in `examples/` round-trips byte-identical: labels and number display change no stored file.
+  - ✅ Pruning keeps the load: with both EQ X patterns of `building_office` emptied, 48 of 68 combinations are twins, each with the same factored cases as the one it reads; none of the examples has a case or combination left out.
+  - ✅ Fixed in review: an envelope kept no zero bound for a case without loads; Ctrl+C in the Results panel copied the rounded text; Auto Select offered a heavier shape to a passing member; the English guard now builds the member design sheet.
+- ✅ Every table copies full precision (slice 17, 5a3906cd): `views/table_copy.py` is the one Copy; 24 tables in 20 windows were fixed (the Reactions panel, the design dialogs, Seismic Loads, Masonry, Ground Motions, the modal table, the Project panel, Duplicates, the AISC library, Batch Run, Performance) and each has a test that copies a value with a non-zero fourth decimal. Six editable tables that are read back on OK (footing columns, built-up plates, pile layers, influence line axles, stage durations, joint pattern values) showed rounded text that went back into the model; they now show every digit.
+- ✅ Mouse wheel zooms towards the pointer (slice 17, 7533f836): `views/canvas3d/camera_zoom.py`; a joint or a working-plane point under the pointer moves at most 0.18 device pixels per notch at 1.0, 1.25 and 1.5 in both projections (10 to 36 before).
+- ✅ Every child output reader splits once per read (slice 17, 6c0e8fb1): the batch runner and the stability check share `child_cli.LineSplitter` with Run All; 200 000 lines in one read take 0.5 to 0.9 s each, 113 s before.
+- ✅ Copy takes every digit where the text is built in `core` (slice 19, ed7b72de and 2ffa6c51): `core.number_format.with_copy_text` builds the text twice and `fill`/`shown_number` carry the full text; Object Info, Typical Materials, the applied loads, the masonry conditions and joint reinforcement, the Check Model messages and the three lists copy every digit (`tests/gui/test_core_text_copy.py`).
+- ✅ The Influence Line case form keeps the axles' digits (slice 19, 2b127718); `tests/gui/test_input_precision.py` types 15 significant digits into every numeric input of 205 windows and fails on any loss (a1b3bdeb).
+- ✅ The performance monitor keeps three decimals of each time (`MetricSnapshot.as_dict`), so its table cannot copy more than that (slice 17). Fixed in slice 22 (387ef943): every time, event, memory figure and the uptime are kept as measured.
+- ✅ Every OpenSees command form the application sends is created and acts (slice 19, dc22d32b): `tests/integration/test_every_command_form.py`. Refused forms fixed: `constraints Penalty` (45a76bd5), `integrator HHT alpha gamma`, static `DisplacementControl` and `ArcLength` with the increment alone (3476a24c), `constraints` after a pushover preload (45a76bd5) and for a second preload case (0a6b3313), `analysis Static` before the material tester's integrator (31ca5e0f). The runner, the stability check and the material tester stop on a refused command and name it (`services.ops_guard`, c7609d82).
+- ✅ Every element, section and pattern class is built and run by `tests/integration/test_every_command_form.py` (slice 20, 539595fd), with a test that fails when a class of `core` is left out: the sections ElasticMembranePlateSection, LayeredShellSection, NonprismaticSection (in the form `materialize_nonprismatic` sends) and PlateFiberSection; the elements ElastomericBearingBoucWen, FlatSliderBearing, MVLEM, ShellDKGQ, ShellDKGT, ShellMITC4, ShellNLDKGQ, ShellNLDKGT, TripleFrictionPendulum and TwoNodeLink; every load kind of a plain pattern, the floor load and every dynamic pattern. OpenSees refused none of them; three were accepted and wrong, fixed below. No example uses them yet, so the every-example sweep still does not.
+- ✅ CentralDifference runs with Linear (slice 20, 1c1d2bbc): the form switches the algorithm to Linear, and a case naming another stops at Run with that message (`core.analysis.transient_case_problem`). Linear runs 1000 steps and matches Newmark's peak within 1 %; Newton is refused.
+- ✅ The runner's fallbacks send `algorithm NewtonLineSearch 0.8`, `algorithm Broyden 8` and `system BandGen`; they are created but not shown to act by a test (slice 19). Slice 22 (b8c93ab3): `tests/integration/test_runner_fallbacks.py` has a case for each of `Newton -initial`, `Broyden 8` and `NewtonLineSearch 0.8` on which the earlier ones fail and it converges, and one none saves; the results and the CLI log name the steps each saved and where a pushover stopped. `system BandGen` is not a fallback: it is the one step that clears the truss scratch (`_clear_truss_scratch`).
+- ✅ An HHT alpha outside 2/3 to 1 is refused (slice 20, 65ec1e59): by the case form, by a notice when a file opens, and at Run (exit 2 in the CLI with the message).
+- ✅ An Imposed Support Motion case under the Plain handler left the support still (slice 20, 8ddc75b6): it now runs with Transformation, as imposed joint displacements did. Results change for such cases; no example has one.
+- ✅ A zero-length TwoNodeLink without an orientation gave NaN (slice 20, bd428fa0): it takes the global axes. A 2D link's orientation was sent unmapped and the dialog's own proposal for coincident joints ended the process ("invalid orientation vectors"); its local x is sent in OpenSees' plane (slice 20, 4a6a2fca).
+- ✅ `ex4_portal2d_inelastic_section` flake closed, not reproduced (slice 20): its pushover and sine tests and its snapshot check passed 30 times out of 30 alone and 10 out of 10 with four CPU-bound processes beside them, on Linux with OpenSeesPy 3.8.0. Reopen with the failing log if it returns.
+- ✅ Release 0.0.85 (2026-12-04, tag from the local Windows session): the fork sync 0.0.83 to 0.0.85, pull requests 54 to 56 and the fixes since 0.0.84.
+- ✅ Release 0.0.86 (2026-12-04, patch, tag from the local Windows session): pull request 58, which fixes the six editable tables that saved rounded values and the NormDispAndUnbalance and NormDispOrUnbalance tests that were sent without the print flag since 0.0.13.
+
+- ✅ Slice 21, results audit (what comes out): every example's exported script for every case reproduces the stored results to 0.0 (158 cases), the reactions balance the loads in every case type, every frame and bar class balances its own loads, and every example comes back from S2K and IFC or the summaries name what was lost (tests 3ef55e92, 6425ad7c, 23860b8b). Fixed: the transient script's preload, damping eigen call and removals (e0fe0dbf); the pushover and transient step fallback in the script (b3abeb97); a P-Delta case's script model (7f5ca64a); a response spectrum script's empty mode solves (cc7f35c2); transient reactions (a549a2bf); the force diagram's colours (813d6c41) and stated signs (6f9c9156); S2K frames turned by any angle (2d2cc21f); what IFC cannot carry, named, and weightless bars (944fe51a).
+- ✅ `portal_pushover` step 100 was accepted by its `NormDispIncr 1e-6` test after one iteration (increment 1.1e-8 m) with 157 kN out of balance at joint 4 (slice 21). Slice 22 (e3dc58b1): a hinge changed branch in that update, which a displacement test never sees; the example tests its unbalance (NormUnbalance 1e-6 N), every stored step balances to 2.5e-13, and the equilibrium test lists no pushover step.
+- ⬜ A pushover stores its base shear but no reactions, so its supports cannot be shown or balanced joint by joint (slice 21; the base shear balances the reference load at every step).
+- ✅ The force diagram drew the axial force positive in compression. The owner's ruling (slice 26): tension positive, as in SAP2000 and ETABS, in every diagram, table, copy, export, report and legend (`element_forces.AXIAL_SIGN`); every design ratio of every example is bit-identical (6309f2dc).
+- 🟡 The support reactions of an inelastic time history damped on the committed stiffness (`rayleigh_beta_k_comm`, or mode-1 damping, which uses it) carry Rayleigh forces on the stiffness committed at the end of the step: OpenSees' `Domain::commit` commits the elements, which sets the committed stiffness, before it runs the recorders, while the step was solved on the stiffness committed at its start. Evidence (slice 22): the residual is the same when the step is solved to NormUnbalance 1e-6, it is gone without damping (2e-11) or with initial-stiffness damping (7e-6), and an elastic model with the same damping balances to 5e-11. Five examples miss up to 3.2e-2 (`COMMITTED_STIFFNESS_DAMPING` in `tests/integration/test_equilibrium.py`, a strict expected failure). Open because the fix needs the start-of-step stiffness after the commit, which OpenSeesPy does not give: take the reactions before the commit, or keep the damping forces of each step. The owner's ruling (slice 26, 3cc8cca5): the result says so in a note, in the Results panel, on the case and in the report; the expected failure stays.
+- ✅ An inelastic time history balanced only to 3.2 % (slice 21). Causes (slice 22, 5eaddb0a): damped on the current tangent (`rc_frame_3d`, `steel_mrf_2storey`), OpenSees accepts steps its NormDispIncr test passes while a joint is out of balance (8.5877 kN at step 2824 of `rc_frame_3d`'s X history, the same in the notebook run directly in OpenSeesPy); the test now requires such a step to be off by exactly OpenSees' own unbalance. Damped on the committed stiffness: see the open box below.
+- ⬜ A time history with modal damping is not checked for balance: its damping forces are not Rayleigh forces at the joints (slice 21; no example has one).
+- ⬜ The results database (`--record-db`) does not store a time history's reactions (slice 21).
+
+## Defect phase
+
+From slice 19 the work finds and fixes defects before any new feature. The audits
+that are now permanent tests, each over every example so a new example is covered
+by being in `examples/`:
+
+- Inputs: every numeric input keeps 15 significant digits
+  (`tests/gui/test_input_precision.py`, slice 19).
+- Command forms: every OpenSees command form the application sends is created and
+  acts, every element, section and pattern class is built and run
+  (`tests/integration/test_every_command_form.py`, slices 19 and 20).
+- Exported script: every case's script reproduces the stored results to 1e-9
+  (`tests/integration/test_exported_scripts.py`, slice 21).
+- Equilibrium: the reactions balance the loads (and the inertia and damping of a
+  time history) at every step of every case type, and every frame and bar class
+  balances its own loads with diagrams that follow its end forces
+  (`tests/integration/test_equilibrium.py`, `test_element_equilibrium.py`, slice 21).
+- Round trips: every example comes back from S2K and IFC, or the summaries name
+  what was lost (`tests/integration/test_round_trips.py`, slice 21).
+- Undo and redo: every command of the command layer (82, found from the
+  `ProjectCommand` subclasses, so a new one fails until it has a case) undoes to
+  the same bytes and redoes to the edited ones on a populated model, leaves nothing
+  to redo after a different command, and keeps the dirty flag, the Model Explorer
+  and the selection in step (`tests/gui/test_command_undo_audit.py`, slice 23).
+- Dialogs: every widget the English guard builds (207 classes), on an empty model
+  and on `building_office`, cancels and accepts unedited without changing the
+  model, adding an undo entry, logging an error or raising
+  (`tests/gui/test_dialog_audit.py`, slice 23).
+- Save and load: every example and a model with one object of each of the 172
+  storable classes save, load and save the same bytes; every older layout
+  (`tests/data/schemas`) migrates once; a file that holds no project is refused
+  with a clear message and leaves the open model as it was
+  (`tests/unit/test_save_load_audit.py`, `tests/gui/test_open_damaged_file.py`,
+  slice 23).
+- Menu commands: every leaf of the menu bar and every ribbon button (found from
+  the window, so a new command is covered by being declared) is triggered on an
+  empty model, on `building_office` and on `space_frame_3d` solved, cancelled and
+  accepted unedited: the model keeps its bytes and the undo stack stays empty
+  (a command that makes something by design pushes one entry that undo takes
+  back), nothing raises or logs an error, and a command with nothing to act on
+  says so (`tests/gui/test_menu_command_audit.py`, slice 24).
+- Unit systems: three structures (frames, a truss, a fibre section, masses,
+  span and temperature loads, springs; static, modal, pushover and time history
+  cases) written in each of the eleven unit systems give the SI results to 1e-9
+  (the nonlinear pushover and the mode shapes to 1e-7, each with why); the unit
+  factors match the units'
+  definitions; the steel, footing and masonry checks give the same ratios; the
+  tables, exports, report and docks follow the display units and leave the model
+  as it was (`tests/integration/test_unit_systems.py`,
+  `test_design_unit_systems.py`, `tests/gui/test_display_units_every_system.py`,
+  slice 24).
+- Invalid models: seventeen models with one defect each are named by Check
+  Model, stopped by Run at the case with the cause and no result kept, and
+  refused by the script export in the same words (or exported as the run's
+  commands when only the solution shows the defect); six files holding values no
+  model can are refused on opening with the field named
+  (`tests/integration/test_invalid_models.py`, `tests/gui/test_invalid_model_run.py`,
+  slice 24).
+
+- Design checks: every check of the Design and Masonry menus against independent
+  calculations written out from the clauses (and AISC Design Example F.3A), every
+  limit state it implements governing once, each regime boundary on both sides,
+  in US, SI and metric technical units (`tests/unit/test_audit_aisc360_ishapes.py`,
+  `test_audit_aisc360_shapes.py`, `test_audit_aisi_s100.py`,
+  `test_audit_aci318_concrete.py`, `test_audit_footings.py`, `test_audit_masonry.py`,
+  `test_audit_connections.py`, `tests/integration/test_audit_steel_service.py`,
+  slice 25).
+- Steps out of balance: every accepted step of a static case solved by iteration, a
+  pushover and a time history is measured, and a result off by more than 0.1 % of the
+  step's largest support reaction says so (`tests/integration/test_step_balance.py`,
+  slice 26).
+- Canvas: what the canvas draws is read from the scene and compared with the model and
+  the stored results for every example (joints, members, shells, supports, masses,
+  loads, local axes, hidden objects, visibility switches, display units) and for seven
+  solved ones (deformed shapes, mode shapes, force diagrams, contours, reactions)
+  (`tests/gui/test_canvas_audit.py`, `test_canvas_results_audit.py`, slice 26).
+- Files from outside: the importers read the OpenSees repository's 158 Tcl examples and
+  buildingSMART's 30 IFC samples, or stop naming the file and the construct; damaged
+  copies of a file of each kind (empty, truncated, cp1254, UTF-16, CRLF, CR, decimal
+  commas, tabs, long lines) import or stop with a message
+  (`tests/integration/test_outside_files.py`, slice 26).
+- Report numbers: every number of the report page (English and Spanish), the Word
+  report, the calculation memory in its four formats and the CSV table exports of a
+  steel frame with design checks, an RC frame with pushover and time history and a
+  building with footings is traced to the stored result or model value it shows
+  (value, unit, sign, case, member), or allowed with a reason; envelopes, peaks and
+  governing values against a brute-force scan (`tests/integration/test_report_numbers.py`,
+  slice 25).
+
+Slice 22 closed: the member built on moved joints in a staged case (fc621dcc, with
+the staged run in its own module, 6ef1dc62), the runner's fallbacks, now shown to act and
+reported (b8c93ab3), the performance monitor's three decimals (387ef943),
+`portal_pushover`'s step 100 (e3dc58b1), the balance of inelastic time histories
+damped on the current tangent (5eaddb0a), and the tolerance 1e-12 of four examples'
+cases (dba72bc3).
+
+Slice 23 closed: the canvas that lost its overlays after another window closed
+(aa649872), the corotational truss added on moved joints (41f03e72), and what its
+three audits found: the script export of a model with a corotational truss
+(91ddb9f9), the selection that kept joints and elements an undo had taken away
+(de6700fb), Assign Rigid Link with no joints (991ae885), the message for a file
+that holds no project (4fcc1495) and the schema a migrated project carries
+(cd6ca7aa).
+
+Slice 24 closed: a dialog's OK that a menu controller turns into a command (the
+menu command audit drives every controller), with what that audit found: Define
+(62c7fa32), Edit (480c0da7, f44d2675), Assign (d868deea), File (3d888a4e) and
+Design (12a6618e) commands that changed or pushed something when nothing was
+edited. The unit system audit found the rounded g of the kip systems (e998a6d8)
+and the footing limits that round-off moved (ff53fb55). The invalid model audit
+found the script export of a heated member (51ddc4a1), the uniform load left on
+a deleted member (3dec3d8d), what Check Model did not name (7d5c840e, 1f964f16,
+52453e0d) and what Run stored although it only looked valid (d2030645,
+ac3c448a, b8298fc2, 0c0970dd), and the run's errors now name their case
+(88d5abb8).
+
+- ⬜ Convert a model to another unit system. The application changes the
+  *display* units, never the model's own, so the unit system audit writes each
+  structure in each system from its SI definition instead of converting it
+  through the application. Converting a model is a new feature (every field's
+  dimension, the catalog sections, the records), not a defect.
+- ✅ The exported script of a model only its solution shows to be singular (a
+  mechanism's static case) stops after each step on an unbounded solution with the
+  run's own message (`run_checks.UNBOUNDED_MESSAGE`), written into it as source
+  (slice 25, 46fccd77); the invalid model audit runs those scripts.
+- ✅ The exported script of a case with a temperature load adds the heated members'
+  fixed-end forces to OpenSees' end forces after each step and reports them in
+  `heated_end_forces` (slice 25, b563b675); the exported-script audit compares them
+  with the stored end forces on `frame_2d`, since no example heats a member.
+- ✅ A layout with every panel hidden (slice 24's macOS crash in `MainWindow.show()`).
+  Reproduced on Linux under xvfb: hiding every panel, closing the window and
+  building a new one from the saved layout does not crash there, but opens the
+  window with no panel at all. `window_layout.restore` now takes such a layout as it
+  takes an unreadable one and keeps the layout as built, so no platform shows a
+  window without a panel (slice 25, e5f176f3, `test_ribbon_layout.py`). Slice 27 checked it on
+  Windows through the real application with its own settings: every panel the View
+  menu lists hidden (five; the Project panel is not in the list and stays), quit through
+  File > Quit and started again, also maximised and after Reset Window Layout on a second
+  run: each start opened a usable window, the maximised one maximised.
+- ✅ The menu command audit drives Show Pushover Curve, Influence Line and Show Shell
+  Contours: a fourth configuration, `portal_pushover` with a shell infill, an
+  influence line case and a static case, solved (slice 25, 89ad5c34). It found
+  Assign → Section and Material opening on the library's first entry instead of the
+  selection's own (1a427c13).
+- ✅ The dome's and the RC frame's time-history reactions are compared with their
+  references (slice 25, d9d0c76d): the reference scripts also record
+  `reactionIncInertia`, what the application stores (every other reference value
+  came back identical), and the stored reactions match to 1e-12.
+
+Slice 25 closed: what the design check audit found, against the clauses: the AISC 360
+I-shapes (144df31b, a7d78723, d8a7e72e, f8b20928, 69b8152e), the other shape
+families (3a591e85 to a36f539b), AISI S100 (0653df0e, 1e7f0453, ed0d3c2c), AISC 341
+and the steel check pipeline (dfaca829, 3198122c, 4f7fcf7e, 40d51747), ACI 318
+concrete (4337f604 to 4b9f52a5), footings (3ee0c647, aedc400e, 9b99aca1, 76a1e0b7),
+connections (964ec402 to 6a38de13, and 5097a827), the masonry memory (0ab5b8c5,
+26f0ff01); what the report numbers audit found (d545a58b to 5a104543, and
+033f35cf); and the five boxes above.
+
+### Limit states the design checks do not cover (slice 25 inventory)
+
+Each check names in its notes what it leaves out where the user would otherwise
+read a pass; the list is the audit's, by clause.
+
+- **Steel frame check, AISC 360-16, I-shapes** (D2, E3, E4, E7, F2 to F6, G2.1,
+  G6, H1-1, F1-1, C2.1b B1): G2.2 tension field action and G2.3 stiffeners
+  (conservative), F13.1 holes in the tension flange, F13.2 proportions (a note with
+  stiffeners only), H1.3 (conservative), H3 torsion (noted), H4, J10 concentrated
+  forces, block shear, Cm of A-8-4 (Cm = 1, conservative). Assumptions: `h = d - 2 tf`;
+  the torsional length Lcz is Ly whatever Ky (no Kz input); K1 of B1 is the K given.
+- **Channels, tees, angles, HSS** (E3, E4, E7, F2, F6 to F10, G2 to G6): H3 for
+  all (noted); single angles: F10-4 principal-axis bending, H2, F10-5b, E5
+  (noted), unequal legs (refused); tees: minor axis by F6 analogy (noted), Cw kept
+  in Fez; HSS: F7-7/F7-8 slender webs (noted, none in the catalog).
+- **Cold-formed, AISI S100-16 DSM** (D2, D3, E2 to E4, F2 to F4, G2.1, H1, H2,
+  I6.2.1, B4.1): G5 and H3 web crippling and H4 torsional loading (noted), F2.4.2
+  and F3.2.3 inelastic reserve (conservative, noted), J6, shear lag of D3 (given by
+  the user), kφ of sheeting (conservative), I6.2.2, I6.2.3, the lateral-torsional
+  buckling of a zee about its weaker geometric axis; a plain channel's flange shear
+  takes the web's kv (noted).
+- **AISC 341-22 D1.1** (Tables D1.1a and b, Ca): the brace coefficients of cases 2
+  and 3 and case 15 could not be checked against the 341-22 text (box below).
+- **Storey drift** (ASCE 7 12.8.6): torsional amplification Ax (12.8.4.3) and the
+  drift at the plan's corners (12.12.1.1).
+- **Concrete Frame Check, ACI 318-19** (22.2, 22.4, Table 21.2.2, Table 22.5.5.1,
+  22.5.1.2, 22.5.3, 9.6.3.4, 22.7.4.1, 9.6.1.2, 9.3.3.1, 10.6.1.1): slenderness 6.6.4
+  (noted), torsion design 22.7.5 to 22.7.7 (flagged above the threshold), stirrup
+  spacing 9.7.6.2.2 and 10.7.6.5.2, where Av,min is required (9.6.3.1), column ties
+  and spirals (10.6.2, 25.7), the fy limits of 20.2.2.4 for longitudinal bars,
+  crack control, development, splices and seismic detailing (in the help). The SI
+  coefficients of 318M are used in every unit system.
+- **Footings, ACI 318-19 and the soil**: moment transfer on an edge or corner
+  perimeter (noted), top steel under net uplift ("requires verification"), the
+  pedestal's own bearing, hooks and ψt/ψe of development, shear reinforcement;
+  combined footings: overlapping perimeters, strap footings, net uplift. The
+  SI-edition limits are used in every unit system (box below).
+- **Base plates, DG1 and ACI 318-19 Chapter 17**: pullout, side-face blowout,
+  ψec,N, anchor reinforcement, breakout in shear and pryout, the 0.80 grout factor,
+  17.9 distances (noted), biaxial moment (reported), the weld and the grout.
+- **Chapter J calculators**: J2.4 directional increase (conservative), J2.2b weld
+  sizes, J3.7 combined bolt tension and shear, J4.1, J4.4, J4.5; bolt groups by the
+  elastic method only (no instantaneous centre).
+- **Shear tabs** (Manual Part 10): J3.3/J3.4 distances, the beam web at a cope, the
+  support, the extended configuration (noted).
+- **Gussets, SCBF joints, brace connections** (AISC 341-22): J4.4 for short gussets
+  (conservative), Whitmore rupture, gusset block shear, the brace's bolts and welds,
+  the uniform force method; SCBF joints and brace connections report demands, the
+  gusset-to-flange weld is the one capacity checked.
+- **RBS, AISC 358-22**: web plate bearing, block shear and slip (noted), lateral
+  bracing at the RBS (noted); the column-beam ratio and panel zone live in the SMF
+  table.
+- **Masonry Simplified Check, NTC-M 2023**: the method's own scope (no torsion,
+  overturning or flexible diaphragm); conditions a, g and h of 12.3.2.4.2 are listed
+  to confirm.
+
+### Boxes from slice 25
+
+- ✅ The fibres of a Concrete Section Wizard section stopped at their centroids (φMn up to
+  1.2 % high). The owner's ruling, precision over speed (slice 26, 0e7abd0c): the check
+  integrates the patches' own shapes and solves for the neutral axis; φMn is within
+  0.1 % of the closed forms for rectangles, T sections and circles in three unit
+  families, and the check of `rc_frame_3d` takes 0.58 s instead of 0.31 s.
+- ✅ The inch-pound edition of ACI 318 for US projects. The owner's ruling (slice
+  26): ACI limits are evaluated with the SI formulas in every unit system, so a
+  result never depends on the unit system. The concrete and footing checks say so in
+  their notes, the report's footing chapter and the help, naming that the
+  inch-pound formulas give values that differ by a percent or two (Grade 60 bars are
+  413.7 MPa, below 420, so they get ρmin 0.0020 instead of 0.0018; Grade 80 gets
+  ψg 1.3; spacing 450 mm against 18 in). No code change beyond the text.
+- ⬜ AISC 341-22 Table D1.1a cases 2 and 3 (walls of HSS braces, 0.55/0.64 √(E/RyFy)
+  and 0.038/0.044 E/RyFy) and case 15 (0.064, 1.67): the coefficients of the 2016
+  edition are 0.65/0.76 and 0.053/0.062; the 2022 text was not at hand to confirm.
+- ⬜ Steel frame check: Kz for the torsional buckling length (Lcz = Ly today,
+  conservative for K < 1, short for a cantilever), and Cb with a user Lb override
+  (taken from the automatic segment).
+- ⬜ Single-angle members: principal-axis bending (F10-4) and H2, E5, unequal legs;
+  HSS torsion (H3.1); AISI S100 H4. New features (the checks say they leave them out).
+- ⬜ Base plate and connection limit states: breakout in shear and pryout (17.7.2,
+  17.7.3), the grout pad factor (a grout flag), the instantaneous centre method,
+  J3.7, gusset block shear and Whitmore rupture. New features.
+- ⬜ Storey drift: torsional amplification Ax and the drift at the plan's corners.
+- ⬜ The report shows no time-history peaks and no run warnings, the calculation
+  memory's limit-state table has no unit column, and its footing chapter has no
+  Spanish text. Features and translation, not wrong numbers.
+- ⬜ Masonry Simplified Check: the eccentricity of 12.3.2.4.2 b is measured from the
+  plan's centre (the code may mean the centre of shear); a parapet on the roof
+  becomes a storey of its own (the check then fails, with wrong numbers); the 450 mm
+  joint bar spacing of 6.5.3.2.1 was not confirmed against the 2023 text.
+
+### Boxes from slice 26
+
+Slice 26 closed four rulings of the owner: steps accepted out of balance are reported
+(3cc8cca5), the axial force is shown tension positive everywhere (6309f2dc), the
+concrete section capacity is within 0.1 % of the exact value (0e7abd0c), and ACI limits
+use the SI formulas in every unit system (255bf48d). The canvas audit found overlays of
+hidden objects (31022843), reaction rows read by the number of values (ce1dae64) and the
+diagram's rounded labels and one-ended axial band (67c550bc); the outside files audit
+found the Tcl reader's default `-ndf`, list commands, `fixX/Y/Z`, unnamed stops, encodings
+and a quadratic line count (775db087), UTF-16 and tabbed S2K (13db0192) and an IFC
+traceback (7cd61e07).
+
+- ⬜ One-dimensional Tcl models (`model basic -ndm 1`): 9 of the 158 OpenSees examples
+  (SDOF verifications). The project is 2D or 3D; a 1D model is a new feature. They stop
+  with the file, the line and "Unsupported model: -ndm 1 -ndf 1".
+- ⬜ Tcl arrays, `global` and `string` in the Tcl reader: `PortalFrame2d.tcl` builds its
+  members from an array of W sections and imports its 24 joints with no member, the
+  summary naming `array` (36), `global` (70) and `string` (70) as not imported. A new
+  feature of the reader (1 of the 158 files depends on it for its members).
+- ⬜ `sp` single-point constraints and imposed displacements in a Tcl pattern: 3 of the
+  158 files (163 commands), named as not imported. A new feature of the reader.
+- ⬜ IFC members carried only as meshes (`IfcTriangulatedFaceSet`, `IfcFacetedBrep`): the
+  three `Building-Structural.ifc` of buildingSMART's samples (6 beams, 4 walls each) stop,
+  naming the first entity and its shape; deriving an axis from a mesh is a new feature.
+  None of the 30 samples has an analytical model.
+- ⬜ IFC export of a large model is slow: 50 000 members did not finish within an hour;
+  the import audit measured smaller files instead (see the slice 26 report). Not a wrong
+  result; a performance defect to profile.
+- ⬜ A joint's moment load is not drawn on the canvas (only its force arrow): the load
+  audit compares force arrows; drawing moment arcs for loads, as the reactions have,
+  is a new feature.
+- ⬜ The Tcl reader skips `while` loops on purpose (they drive analyses) and says so; a
+  model built in a `while` loop imports without those objects, named in the summary.
+
+### Boxes from slice 27
+
+Slice 27 ran on the owner's Windows machine. The Material Tester box is closed and the
+layout box updated (both above). The S2K import was checked against files SAP2000 26.3.0
+wrote itself: 17 models built through the OAPI in one SAP2000 instance (the two frame
+and two truss templates, turned members, releases and offsets, joint supports, springs
+and masses, ten section kinds with a taper, every frame load kind with temperature and
+five combination types, modal, spectrum and nonlinear cases, diaphragms with a group and
+a shell, and one frame in each of kN-m, N-mm, kip-in, kip-ft, kgf-cm and tonf-m). No
+model file left the machine. Every file imports, none stops and none crashes; joints,
+frames, restraints, releases, sections, patterns, loads and combinations equal the OAPI
+record or the summary names the difference; coordinates, local axes and section
+properties equal it to 1e-9; the sum of the reactions of each load pattern, run in the
+application, equals SAP2000's to 4e-13 or better, except the tapered member (below).
+Fixes: a partial fixity without `PartialFix` (fb27f8d0), projected gravity as SAP2000
+writes it (8c24da6a), variable segment lengths (8340a462), areas without `NumJoints`
+(4134b68b), unused materials named (5320bc81) and the taper's law named (3a418cde). A
+visual pass at 125 % fixed a window that grew past the screen once a case was on show
+(c08e56ad, d13b7b65), the colour bar's overlapping title and "357." labels (6cbae8f6),
+and text cut in the concrete check, the Reactions panel and the Project tree (fea7335d,
+0b36606a, f6f169be, 40f17a4e, abfbf9fd, f40be2c2).
+
+- ⬜ S2K tables the import does not read, with how many of the 17 SAP2000-written models
+  carry each (every one is listed under "Tables not read" in the import summary):
+  frame insertion points and cardinal points (1), end length offsets along the member
+  (1), frame auto mesh (17), groups (17, assignments 1), nonlinear static load
+  application and parameters (1), the concrete column reinforcement of a frame section
+  (1), material data beyond the basic mechanical properties: steel, concrete, rebar,
+  tendon, von Mises, damping and acceptance criteria (17; rebar and tendon 1), time
+  dependent frame and area properties (17; area 1), area design parameters and
+  procedures (1), frame design procedures, load transfer options and output stations
+  (17), coordinate systems other than the global one (17), functions of time history,
+  power spectral density and steady state (17), analysis options (17), and preferences,
+  display colours, project information, rebar sizes and the database tables (17, no
+  model content). Constructs read but approximated or left out, each named: shear
+  deformation of a frame with releases (3), a combination term on a case not imported
+  (2), a nonlinear static case, a Range Add combination, a zero spectrum period, an
+  out-of-plane release of a 2D frame, the drawn shape of angle, channel, tee and circle
+  sections (properties kept) and an EI22 variation other than EI33's (1 each). Reading
+  the offsets and insertion points first is what would change results.
+- ⬜ The nonprismatic variation law is not SAP2000's. SAP2000 varies EI33 (and EI22)
+  linearly, by its square root (parabolic) or its cube root (cubic) along a segment, and
+  the area, torsion, shear areas, mass and weight always linearly; `section_at` here
+  interpolates every property with u, u^2 or u^3, or through the shape between the end
+  shapes. A SAP2000 taper from a 500 mm to a 300 mm I section (cubic) weighed 0.6 % more
+  and its dead load reactions differed by 5.9e-3. The import now says so (3a418cde). A
+  fix changes the results of the application's own tapers, so it needs the owner's
+  ruling and a results-changes entry.
+- ⬜ A start crashes (`0xC0000005` inside the first `show`) about one start in two when
+  the saved layout was written by a window that had grown past the screen: the saved
+  maximised geometry with the saved dock state crashes 3 starts in 4, either alone 0 in
+  8, fresh settings 0 in 8. Slice 27 stopped the growth that writes such a layout
+  (c08e56ad, d13b7b65), but a layout already saved that way still crashes. Needs a
+  native stack (procdump) and a guard in `window_layout.restore`; View > Reset Window
+  Layout is not reachable when the start crashes, so deleting the `window` keys of the
+  settings is the workaround.
+- ⬜ The Reactions panel lists a joint held by a rigid diaphragm as a restrained node:
+  OpenSees reports the constraint's forces at the constrained joints, so the RC
+  three-storey frame shows "19 restrained node(s)" for its 4 supports, the floor joints
+  with non-zero values. The rows should be the supports (and springs) only, and the
+  count with them.
+
+Defect boxes still open, each with why:
+
+- the support reactions of inelastic time histories damped on the committed
+  stiffness (a strict expected failure): the fix needs the start-of-step stiffness
+  after OpenSees has committed, which OpenSeesPy does not give; by the owner's ruling
+  the result now carries a note;
+- converting a model to another unit system: a new feature (box above);
+- AISC 341-22 D1.1 cases 2, 3 and 15: the 2022 text is needed to confirm them (box
+  above);
+- Kz and Cb with an Lb override in the steel check: inputs the check does not have
+  (box above);
+- the masonry eccentricity reference, the parapet storey and the joint bar spacing:
+  the code text is needed (box above);
+- the limit states listed in the slice 25 inventory as not covered (single angles
+  on principal axes, H4, anchor breakout in shear and pryout, drift Ax, time-history
+  peaks in the report, and the rest): new features, each said in the check's notes
+  where it would otherwise read as a pass;
+- a pushover's reactions, a time history with modal damping, the results database's
+  time-history reactions (slice 21 boxes): features the balance checks would need;
+- slice 26's boxes above: 1D Tcl models, Tcl arrays, `sp` in Tcl, IFC meshes and moment
+  load arcs are new features; the IFC export of large models is a performance defect
+  still to profile;
+- slice 27's boxes above: the S2K tables not read and the nonprismatic law are new
+  features (the law needs a ruling); the start crash from an overgrown saved layout needs
+  a native stack; the Reactions panel's diaphragm joints are a defect for the next slice.
 
 ## Maintenance / debt
 - ⬜ Canonical float serialization in `.osmodel` (platform last-digit noise
@@ -820,10 +1302,16 @@ Status legend: ✅ done · 🟡 partial · ⬜ planned · ✂️ deferred / out-
     an `EnergyIncr` or `NormUnbalance` test, comparison against OpenSees Ex3.3.
   - The drift assertion (`|Ux| < 14.4`) tolerates that displacement and should
     be tightened once the example is sound.
-- ⬜ review analysis-case tol 1e-12 in `beam_quad_2d`, `ex1a_canti2d_eq`,
+- ✅ review analysis-case tol 1e-12 in `beam_quad_2d`, `ex1a_canti2d_eq`,
   `rc_frame_gravity`, `rc_frame_pushover` (scripts and their `.osmodel` files).
   The element-level `ForceBeamColumn` 1e-12 / 10 is the OpenSees default for
-  the element's internal iteration; leave it.
+  the element's internal iteration; leave it. Slice 22 (dba72bc3): what was
+  wrong is `ex1a_canti2d_eq`'s, whose cases use Linear, as its Tcl source does,
+  which names no test (Linear never evaluates one): the 1e-12 came from no
+  source; it keeps the default settings now, results unchanged. The other three
+  keep their sources' 1e-12: it is reached in one to four iterations (to 1e-17
+  and 4e-16), and `rc_frame_pushover` needs the fallback at the same three steps
+  with 1e-8, 1e-10 or 1e-12, because its Newton cycles at 1e-3 there.
 - ⬜ mypy debt: 148 errors, 124 union-attr in `opensees_runner.py`; mypy runs
   neither in CI nor in an installed pre-commit today
 

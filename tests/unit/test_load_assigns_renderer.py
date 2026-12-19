@@ -102,13 +102,12 @@ def test_all_patterns_take_their_palette_colour_and_the_legend_names_them(plotte
     }
     assert colors == expected
     assert [label for label, _ in renderer._load_legend_entries] == [
-        "Load patterns",
         "DEAD",
         "LIVE",
         "EQUIPMENT",
         "PARTITION",
     ]
-    assert renderer._plotter.actors.get("loads_legend_4") is not None
+    assert [color for _, color in renderer.load_key] == list(PATTERN_PALETTE[:4])
 
 
 def test_a_partial_load_is_stacked_above_the_uniform_one(plotter) -> None:  # type: ignore[no-untyped-def]
@@ -134,7 +133,7 @@ def test_one_pattern_is_drawn_alone_in_the_colours_of_its_kind(plotter) -> None:
     arrows = _mesh(renderer, "loads_point")
     assert arrows is not None
     assert "rgb" not in arrows.point_data
-    assert renderer._load_legend_entries == [["Load pattern: LIVE", RenderStyle().label_ink]]
+    assert renderer._load_legend_entries == [["LIVE", RenderStyle().label_ink]]
 
 
 def test_each_kind_of_load_can_be_hidden(plotter) -> None:  # type: ignore[no-untyped-def]
@@ -142,7 +141,6 @@ def test_each_kind_of_load_can_be_hidden(plotter) -> None:  # type: ignore[no-un
     assert _mesh(renderer, "loads_point") is None
     assert _mesh(renderer, "loads_element") is not None
     assert [label for label, _ in renderer._load_legend_entries] == [
-        "Load patterns",
         "DEAD",
         "PARTITION",
     ]

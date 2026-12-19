@@ -1,0 +1,438 @@
+{
+ "phrases": {
+  "Compression": "Compresión",
+  "Tension": "Tracción",
+  "Major flexure": "Flexión eje mayor",
+  "Minor flexure": "Flexión eje menor",
+  "Major shear": "Corte eje mayor",
+  "Minor shear": "Corte eje menor",
+  "P-M interaction": "Interacción P-M",
+  "Flexure and shear": "Flexión y corte",
+  "Interaction": "Interacción",
+  "Available strength": "Resistencia disponible",
+  "Axial ratio": "Relación axial",
+  "Bending ratio": "Relación de flexión",
+  "Moment ratio": "Relación de momentos",
+  "Shear ratio": "Relación de corte",
+  "Compression flange": "Ala comprimida",
+  "Tension flange": "Ala traccionada",
+  "Critical stress": "Tensión crítica",
+  "Elastic buckling": "Pandeo elástico",
+  "Effective area": "Área efectiva",
+  "Flange area": "Área de las alas",
+  "Web area": "Área del alma",
+  "Leg area": "Área del ala del ángulo",
+  "Flange slenderness": "Esbeltez del ala",
+  "Web slenderness": "Esbeltez del alma",
+  "Slenderness": "Esbeltez",
+  "Globally braced flexural strength": "Resistencia a flexión con arriostramiento total",
+  "Local buckling load (finite strips)": "Carga de pandeo local (bandas finitas)",
+  "Local buckling moment (finite strips)": "Momento de pandeo local (bandas finitas)",
+  "Distortional buckling load (finite strips)": "Carga de pandeo distorsional (bandas finitas)",
+  "Distortional buckling moment (finite strips)": "Momento de pandeo distorsional (bandas finitas)",
+  "Nominal strength": "Resistencia nominal",
+  "Plastic moment": "Momento plástico",
+  "Shear coefficient": "Coeficiente de corte",
+  "Shear yield": "Fluencia por corte",
+  "Web plate buckling coefficient": "Coeficiente de pandeo de la placa del alma",
+  "Yield load": "Carga de fluencia",
+  "Yield moment": "Momento de fluencia",
+  "Yield moment (flange tips in compression)": "Momento de fluencia (puntas de ala comprimidas)",
+  "not designed": "no diseñado",
+  "not checked": "no verificado",
+  "clear": "libre",
+  "node inside": "nodo dentro",
+  "No load set with results.": "Ningún conjunto de carga tiene resultados.",
+  "Bent about the shape's minor axis in this 2D model.": "Flexión respecto al eje menor del perfil en este modelo 2D.",
+  "Slender element(s), fully effective at the buckling stress (E7).": "Elemento(s) esbelto(s), totalmente efectivo(s) a la tensión de pandeo (E7).",
+  "Web crippling (G5, H3) is not checked.": "El aplastamiento del alma (G5, H3) no se verifica.",
+  "Bending with torsional loading (H4) is not checked.": "La flexión con carga de torsión (H4) no se verifica.",
+  "Torsion (H3) is not checked.": "La torsión (H3) no se verifica.",
+  "Single angle bent about a geometric axis as F10.2(b)(ii) (no lateral-torsional restraint, toe in compression); principal-axis bending and the H2 interaction that F10 requires with axial compression or biaxial moments are not checked.": "Ángulo simple en flexión respecto a un eje geométrico según F10.2(b)(ii) (sin restricción lateral-torsional, punta comprimida); no se verifican la flexión respecto a los ejes principales ni la interacción H2 que F10 exige con compresión axial o momentos biaxiales.",
+  "Tee bent about the axis of its stem: F6 applied to the flange by analogy.": "Te en flexión respecto al eje de su alma: F6 aplicado al ala por analogía.",
+  "Major flexure: the sheeting braces the compression flange (Lb = 0).": "Flexión eje mayor: la chapa arriostra el ala comprimida (Lb = 0).",
+  "Minor flexure: the lower strength of the two senses of the moment (flange tips or web in compression).": "Flexión eje menor: la menor resistencia de los dos sentidos del momento (puntas de ala o alma en compresión).",
+  "Construction flexure (steel alone)": "Flexión en construcción (solo acero)",
+  "Positive flexure (composite)": "Flexión positiva (compuesta)",
+  "Shear (steel alone)": "Corte (solo acero)",
+  "Steel anchors (ΣQn)": "Conectores de corte (ΣQn)",
+  "Live load deflection": "Flecha por carga viva",
+  "I3.2a(a) plastic, PNA in the slab": "I3.2a(a) plástico, EN plástico en la losa",
+  "I3.2a(a) plastic, PNA in the top flange": "I3.2a(a) plástico, EN plástico en el ala superior",
+  "I3.2a(a) plastic, PNA in the web": "I3.2a(a) plástico, EN plástico en el alma",
+  "I3.2a(b) elastic (h/tw > 3.76 √(E/Fy))": "I3.2a(b) elástico (h/tw > 3.76 √(E/Fy))",
+  "I1.3(a) concrete strength": "I1.3(a) resistencia del concreto",
+  "I1.3(b) steel yield stress": "I1.3(b) fluencia del acero",
+  "I3.2c(a) rib height": "I3.2c(a) altura de la nervadura",
+  "I3.2c(a) rib width": "I3.2c(a) ancho de la nervadura",
+  "I3.2c(c) slab above the deck": "I3.2c(c) losa sobre el steel deck",
+  "I3.2c(b) stud above the deck": "I3.2c(b) conector sobre el steel deck",
+  "I3.2c(b) cover over the stud": "I3.2c(b) recubrimiento sobre el conector",
+  "I8.1 stud diameter": "I8.1 diámetro del conector",
+  "I8.1 stud on the flange": "I8.1 conector sobre el ala",
+  "I8.2 stud length": "I8.2 longitud del conector",
+  "I8.2d(e) maximum spacing": "I8.2d(e) separación máxima",
+  "I8.2d(d) minimum spacing": "I8.2d(d) separación mínima",
+  "I8.2c studs fit in the ribs": "I8.2c los conectores caben en las nervaduras",
+  "C to the top of steel": "C al borde superior del acero",
+  "below the top of steel": "bajo el borde superior del acero",
+  "depth of 0.85 f'c holding C": "profundidad de 0.85 f'c que equilibra C",
+  "Steel in compression": "Acero comprimido",
+  "Effective width": "Ancho efectivo",
+  "concrete force to the top of steel": "fuerza del concreto al borde superior del acero",
+  "transformed, uncracked": "transformada, no fisurada",
+  "first yield, loads before hardening on the steel": "primera fluencia, cargas previas al fraguado sobre el acero",
+  "Composite beam: checked by Design → Composite Beams (AISC 360-22 Chapter I).": "Viga compuesta: verificada en Diseño → Vigas compuestas (AISC 360-22 Capítulo I).",
+  "The member is not in the model any more.": "La barra ya no está en el modelo.",
+  "Buckling-restrained brace: checked by Design → BRB Braces (AISC 341-22 F4).": "Riostra de pandeo restringido: verificada en Diseño → Riostras BRB (AISC 341-22 F4).",
+  "The element is not in the model any more.": "El elemento ya no está en el modelo.",
+  "Horizontal: no storey drift to read the deformation at.": "Horizontal: no hay deriva de piso con la cual leer la deformación.",
+  "No design earthquake case with results: the strain is not checked.": "No hay caso de sismo de diseño con resultados: no se verifica la deformación unitaria.",
+  "No design earthquake case with results: run the earthquake cases (ρ = 1) to check the core strain.": "No hay caso de sismo de diseño con resultados: ejecute los casos de sismo (ρ = 1) para verificar la deformación unitaria del núcleo.",
+  "No I-shaped section to check: links are rolled or built-up I-shapes.": "Sin sección doble T que verificar: los vínculos son perfiles doble T laminados o armados.",
+  "The link is bent about its minor axis in this model: not checked.": "El vínculo flexiona respecto a su eje débil en este modelo: no se verifica.",
+  "No strength load set with results: the link shear is not checked.": "No hay conjunto de cargas de resistencia con resultados: no se verifica el corte del vínculo.",
+  "No static design earthquake case with results and braces at the link ends: the link rotation is not checked.": "No hay caso estático de sismo de diseño con resultados y riostras en los extremos del vínculo: no se verifica la rotación del vínculo.",
+  "The link is longer than F3.5b.3 allows with its axial force.": "El vínculo es más largo de lo que F3.5b.3 permite con su fuerza axial.",
+  "The link rotation exceeds the limit of F3.4a.": "La rotación del vínculo supera el límite de F3.4a.",
+  "The element is not a frame member of the model any more.": "El elemento ya no es una barra del modelo.",
+  "No design earthquake case with results: run the earthquake cases (ρ = 1) to check the link rotation.": "No hay caso de sismo de diseño con resultados: ejecute los casos de sismo (ρ = 1) para verificar la rotación del vínculo.",
+  "The adjusted link shear 1.25 Ry Vn (F3.3) sets the forces of the braces, the beams outside the links (0.88 of it) and the columns: α is the factor on the earthquake forces that reaches it.": "El corte ajustado del vínculo 1.25 Ry Vn (F3.3) fija las fuerzas de las riostras, de las vigas fuera de los vínculos (0.88 de él) y de las columnas: α es el factor sobre las fuerzas de sismo que lo alcanza.",
+  "Not a horizontal beam bending in the vertical plane.": "No es una viga horizontal que flexiona en el plano vertical.",
+  "No slab width: no neighbouring beam and no slab edge given.": "Sin ancho de losa: no hay viga vecina ni borde de losa indicado.",
+  "The studs may lack slip capacity (Commentary I3.2d.1): span over 30 ft, less than 50 % composite and under 16 kip/ft of stud strength. Evaluate the slip or add studs.": "Los conectores pueden no tener capacidad de deslizamiento (Comentario I3.2d.1): luz mayor de 30 ft, menos de 50 % de acción compuesta y menos de 16 kip/ft de resistencia de conectores. Evalúe el deslizamiento o agregue conectores.",
+  "Total load (load table)": "Carga total (tabla de cargas)",
+  "Panel point load": "Carga en los nudos del panel",
+  "SJI 100-2020 LRFD table, factored": "Tabla LRFD SJI 100-2020, factorada",
+  "SJI 100-2020 ASD table, service": "Tabla ASD SJI 100-2020, de servicio",
+  "designation P (factored)": "P de la designación (factorada)",
+  "designation P (service)": "P de la designación (de servicio)",
+  "SJI joist: checked by Design → Steel Joists (SJI 100-2020 load tables).": "Vigueta SJI: verificada en Diseño → Viguetas de acero (tablas de carga SJI 100-2020).",
+  "No joist was checked.": "No se verificó ninguna vigueta.",
+  "No joist: assign members in Design → Steel Joists.": "Sin viguetas: asigne barras en Diseño → Viguetas de acero.",
+  "S (live + slab + superimposed) + self weight": "S (viva + losa + sobreimpuesta) + peso propio",
+  "centroid above the steel's": "centroide sobre el del acero",
+  "transformed, 1.35 Ec (3.2)": "transformada, 1.35 Ec (3.2)",
+  "Lj wj/S + self weight": "Lj wj/S + peso propio",
+  "Cj (Ds/Dj)^¼ Lj ≤ ⅔ floor width (4-3)": "Cj (Ds/Dj)^¼ Lj ≤ ⅔ ancho del piso (4-3)",
+  "Cg (Dj/Dg)^¼ Lg ≤ ⅔ floor length (4-4)": "Cg (Dj/Dg)^¼ Lg ≤ ⅔ largo del piso (4-4)",
+  "⅔ Lj (edge girder)": "⅔ Lj (viga principal de borde)",
+  "Table 4-1": "Tabla 4-1",
+  "The beams span less than half the girder: check the beam panel mode and the combined mode separately (DG11 4.1.2).": "Las vigas salvan menos de la mitad de la viga principal: verifique por separado el modo del paño de vigas y el modo combinado (DG11 4.1.2).",
+  "A joist needs its chord area, Ichords and depth.": "Una vigueta necesita el área de sus cuerdas, Ichords y su peralte.",
+  "A girder needs its span.": "Una viga principal necesita su luz.",
+  "No floor bay was checked.": "No se verificó ningún paño de piso.",
+  "Web legs area": "Área de las alas espalda con espalda",
+  "Outstanding legs area": "Área de las alas salientes",
+  "Connector spacing a not given: E6 slenderness not modified.": "Separación a de los conectores no indicada: la esbeltez no se modifica según E6.",
+  "Double-angle flexure: the smaller of the web legs in tension and in compression (F9).": "Flexión del angular doble: la menor entre las alas espalda con espalda traccionadas y comprimidas (F9).",
+  "Double angle bent about its axis of symmetry: yielding and leg local buckling; lateral-torsional buckling is not checked.": "Angular doble flexionado respecto a su eje de simetría: fluencia y pandeo local del ala; el pandeo lateral-torsional no se verifica.",
+  "The strips are not elements of the model, or do not span a panel.": "Las franjas no son elementos del modelo o no abarcan un panel.",
+  "No I-shaped VBE on both sides of the strips: the panel is not checked.": "No hay un VBE de perfil I a ambos lados de las franjas: el panel no se verifica.",
+  "The strips are more than 5° away from the angle α of the check (Design Guide 20).": "Las franjas se apartan más de 5° del ángulo α de la verificación (Design Guide 20).",
+  "The web plate shear exceeds φVn (F5.5b).": "El corte de la placa de alma supera φVn (F5.5b).",
+  "A boundary element is below the stiffness of F5.4a.": "Un elemento de borde no alcanza la rigidez de F5.4a.",
+  "F5.5c (a): twice the simple-span moment of the web yielding exceeds φMp of the HBE.": "F5.5c (a): el doble del momento de viga simple de la fluencia del alma supera φMp del HBE.",
+  "The SPSW check reads walls in the X-Z plane of a 2D model; this model is 3D.": "La verificación SPSW lee muros en el plano X-Z de un modelo 2D; este modelo es 3D.",
+  "No load set with an earthquake case: the web shear is the largest of every load set.": "Ningún conjunto de cargas con un caso sísmico: el corte del alma es el mayor de todos.",
+  "storey shear": "corte de piso",
+  "strips": "franjas",
+  "given": "dado",
+  "No SPSW panels.": "Sin paneles SPSW.",
+  "No deck diaphragms.": "Sin diafragmas de steel deck.",
+  "The storey is not in the model.": "El piso no está en el modelo.",
+  "SDS not given in the design settings: 1.0 used.": "SDS no dado en la configuración de diseño: se usa 1.0.",
+  "No seismic system in the design settings: Ω0 of the collector unknown.": "Sin sistema sísmico en la configuración de diseño: Ω0 del colector desconocido.",
+  "interior panel (S310 D1-1)": "panel interior (S310 D1-1)",
+  "edge panel (S310 D1-3)": "panel de borde (S310 D1-3)",
+  "corner fastener (S310 D1-2)": "fijador de esquina (S310 D1-2)",
+  "plate buckling (DDM4 2.3-2)": "pandeo de la placa (DDM4 2.3-2)"
+ },
+ "inside": [
+  [
+   "lateral-torsional buckling stress",
+   "tensión de pandeo lateral-torsional"
+  ],
+  [
+   "lateral-torsional buckling",
+   "pandeo lateral-torsional"
+  ],
+  [
+   "distortional slenderness",
+   "esbeltez distorsional"
+  ],
+  [
+   "web legs in compression",
+   "alas espalda con espalda comprimidas"
+  ],
+  [
+   "global buckling stress",
+   "tensión de pandeo global"
+  ],
+  [
+   "web leg local buckling",
+   "pandeo local del ala espalda con espalda"
+  ],
+  [
+   "local-global buckling",
+   "pandeo local-global"
+  ],
+  [
+   "flange local buckling",
+   "pandeo local del ala"
+  ],
+  [
+   "distortional buckling",
+   "pandeo distorsional"
+  ],
+  [
+   "web legs in tension",
+   "alas espalda con espalda traccionadas"
+  ],
+  [
+   "web local buckling",
+   "pandeo local del alma"
+  ],
+  [
+   "leg local buckling",
+   "pandeo local del ala"
+  ],
+  [
+   "flexural-torsional",
+   "flexotorsional"
+  ],
+  [
+   "local slenderness",
+   "esbeltez local"
+  ],
+  [
+   "global buckling",
+   "pandeo global"
+  ],
+  [
+   "shear buckling",
+   "pandeo por corte"
+  ],
+  [
+   "shear strength",
+   "resistencia a corte"
+  ],
+  [
+   "effective area",
+   "área efectiva"
+  ],
+  [
+   "inelastic LTB",
+   "PLT inelástico"
+  ],
+  [
+   "flange shear",
+   "corte en el ala"
+  ],
+  [
+   "elastic LTB",
+   "PLT elástico"
+  ],
+  [
+   "slenderness",
+   "esbeltez"
+  ],
+  [
+   "web shear",
+   "corte en el alma"
+  ],
+  [
+   "flexural",
+   "flexional"
+  ],
+  [
+   "yielding",
+   "fluencia"
+  ],
+  [
+   "rupture",
+   "rotura"
+  ],
+  [
+   "LTB",
+   "PLT"
+  ]
+ ],
+ "patterns": [
+  [
+   "^Slender element\\(s\\): effective area (.+) Ag\\.$",
+   "Elemento(s) esbelto(s): área efectiva \\1 Ag."
+  ],
+  [
+   "^Tensile rupture \\((.+)\\) needs the net area and is not checked\\.$",
+   "La rotura por tracción (\\1) requiere el área neta y no se verifica."
+  ],
+  [
+   "^Major flexure: the sheeting is on the tension flange and I6\\.2\\.1 does not apply \\(flange width (.+) < (.+)\\): lateral-torsional buckling over Lb\\.$",
+   "Flexión eje mayor: la chapa está en el ala traccionada y I6.2.1 no se aplica (ancho del ala \\1 < \\2): pandeo lateral-torsional sobre Lb."
+  ],
+  [
+   "^Minor shear: the two flanges as webs of G2\\.1 \\((.+)\\)\\.$",
+   "Corte eje menor: las dos alas como almas de G2.1 (\\1)."
+  ],
+  [
+   "^K = (.+) / (.+) entered; the direct analysis method uses K = 1\\.$",
+   "K = \\1 / \\2 ingresado; el método de análisis directo usa K = 1."
+  ],
+  [
+   "^The analysis section's area differs from (.+)'s by (.+)\\.$",
+   "El área de la sección de análisis difiere de la de \\1 en \\2."
+  ],
+  [
+   "^No AISC shape to check with: (.+)$",
+   "No hay perfil AISC con el cual verificar: \\1"
+  ],
+  [
+   "^Not checked by (.+?): (.+)$",
+   "No verificado según \\1: \\2"
+  ],
+  [
+   "^\\(Lc/r\\)m = (.+) from \\(Lc/r\\)o = (.+) \\((E6-\\w+)\\)\\.$",
+   "(Lc/r)m = \\1 a partir de (Lc/r)o = \\2 (\\3)."
+  ],
+  [
+   "^E6\\.2: a/ri = (.+) exceeds 3/4 of the member's slenderness \\((.+)\\)\\.$",
+   "E6.2: a/ri = \\1 supera 3/4 de la esbeltez de la barra (\\2)."
+  ],
+  [
+   "^Not a steel member: its material (.+) is not steel\\.$",
+   "No es una barra de acero: su material \\1 no es acero."
+  ],
+  [
+   "^(\\d+) member\\(s\\) not checked: their section's material is concrete or masonry, not steel\\.$",
+   "\\1 barra(s) sin verificar: el material de su sección es hormigón o mampostería, no acero."
+  ],
+  [
+   "^f'c = (.+) ksi, limits 3 to (.+) ksi$",
+   "f'c = \\1 ksi, límites 3 a \\2 ksi"
+  ],
+  [
+   "^(\\d+) SPSW panel\\(s\\) checked, (\\d+) not satisfied; largest web shear ratio (.+) \\((.+)\\)\\.$",
+   "\\1 panel(es) SPSW verificados, \\2 no cumplen; mayor relación de corte del alma \\3 (\\4)."
+  ],
+  [
+   "^(\\d+) deck diaphragm\\(s\\) checked, (\\d+) not satisfied; largest deck shear ratio (.+) \\((.+)\\)\\.$",
+   "\\1 diafragma(s) de steel deck verificados, \\2 no cumplen; mayor relación de corte \\3 (\\4)."
+  ],
+  [
+   "^No ELF case along ([XY]) with results: run it first\\.$",
+   "Sin caso de fuerzas laterales equivalentes según \\1 con resultados: córralo primero."
+  ],
+  [
+   "^Fewer than (\\d+) strips \\(Design Guide 20, 3\\.3\\.1\\)\\.$",
+   "Menos de \\1 franjas (Design Guide 20, 3.3.1)."
+  ],
+  [
+   "^average (.+)$",
+   "promedio \\1"
+  ],
+  [
+   "^Slab (.+) is not defined\\.$",
+   "La losa \\1 no está definida."
+  ],
+  [
+   "^No AISC shape: (.+)$",
+   "Sin perfil AISC: \\1"
+  ],
+  [
+   "^(.+) is not an I-shape\\.$",
+   "\\1 no es un perfil I."
+  ],
+  [
+   "^(\\d+) studs per half span do not fit in (\\d+) ribs at (\\d+) per rib\\.$",
+   "\\1 conectores por media luz no caben en \\2 nervaduras a \\3 por nervadura."
+  ],
+  [
+   "^Composite action (.+) is below 25 %: the Commentary's Iequiv does not apply\\.$",
+   "La acción compuesta \\1 es menor que 25 %: no se aplica la Iequiv del Comentario."
+  ],
+  [
+   "^fn = (.+) Hz is below 3 Hz: avoid it, or check rhythmic excitation \\(DG11 Chapter 5\\)\\.$",
+   "fn = \\1 Hz es menor que 3 Hz: evítelo, o verifique la excitación rítmica (DG11 Capítulo 5)."
+  ],
+  [
+   "^fn = (.+) Hz is above 9 Hz: a high-frequency floor \\(DG11 Chapter 6\\)\\.$",
+   "fn = \\1 Hz es mayor que 9 Hz: un piso de alta frecuencia (DG11 Capítulo 6)."
+  ],
+  [
+   "^(\\d+) floor bay\\(s\\) checked, (\\d+) not satisfied; largest ap/ao (.+) \\((.+)\\)\\.$",
+   "\\1 paño(s) de piso verificado(s), \\2 no cumplen; mayor ap/ao \\3 (\\4)."
+  ],
+  [
+   "^β = (.+) > (.+): along each line the braces in tension must take 30 % to 70 % of the force \\(F4\\.4c\\)\\.$",
+   "β = \\1 > \\2: en cada línea las riostras traccionadas deben tomar del 30 % al 70 % de la fuerza (F4.4c)."
+  ],
+  [
+   "^Core strain (.+) % beyond the (.+) % of the tests: ω and β must be taken from tests at this strain \\(F4\\.2b\\)\\.$",
+   "Deformación unitaria del núcleo \\1 % mayor que el \\2 % de los ensayos: ω y β deben tomarse de ensayos a esta deformación (F4.2b)."
+  ],
+  [
+   "^Drift case (.+) is not in the project\\.$",
+   "El caso de deriva \\1 no está en el proyecto."
+  ],
+  [
+   "^(.+) not used: run its cases first\\.$",
+   "\\1 sin usar: ejecute antes sus casos."
+  ],
+  [
+   "^(\\d+) joist\\(s\\) checked, (\\d+) not satisfied; largest ratio (.+) \\((.+)\\)\\.$",
+   "\\1 vigueta(s) verificada(s), \\2 no cumplen; mayor relación \\3 (\\4)."
+  ],
+  [
+   "^5\\.10, L/(.+): red load × 360/(.+)$",
+   "5.10, L/\\1: carga roja × 360/\\2"
+  ],
+  [
+   "^(.+) \\((LRFD|ASD)\\) is not in the catalog: import the load tables in Design → Steel Joists\\.$",
+   "\\1 (\\2) no está en el catálogo: importe las tablas de carga en Diseño → Viguetas de acero."
+  ],
+  [
+   "^(.+): a span of (.+) ft is past the table \\((.+) ft\\)\\.$",
+   "\\1: una luz de \\2 ft supera la tabla (\\3 ft)."
+  ],
+  [
+   "^(.+): its P is (factored|service) but the design method is (LRFD|ASD)\\.$",
+   "\\1: su P es \\2 pero el método de diseño es \\3."
+  ],
+  [
+   "^(\\d+) brace\\(s\\) checked, (\\d+) not satisfied; largest ratio (.+) \\((.+)\\), largest core strain (.+) %\\.$",
+   "\\1 riostra(s) verificada(s), \\2 no cumplen; mayor relación \\3 (\\4), mayor deformación unitaria del núcleo \\5 %."
+  ],
+  [
+   "^(\\d+) brace\\(s\\) checked, (\\d+) not satisfied; largest ratio (.+) \\((.+)\\)\\.$",
+   "\\1 riostra(s) verificada(s), \\2 no cumplen; mayor relación \\3 (\\4)."
+  ],
+  [
+   "^Flange too slender for a link \\(D1\\.1 case (\\d+)\\)\\.$",
+   "Ala demasiado esbelta para un vínculo (D1.1 caso \\1)."
+  ],
+  [
+   "^Web too slender for a link \\(D1\\.1 case (\\d+)\\)\\.$",
+   "Alma demasiado esbelta para un vínculo (D1.1 caso \\1)."
+  ],
+  [
+   "^(\\d+) link\\(s\\) checked, (\\d+) not satisfied; largest shear ratio (.+) \\((.+)\\), largest link rotation (.+) rad\\.$",
+   "\\1 vínculo(s) verificado(s), \\2 no cumplen; mayor relación de corte \\3 (\\4), mayor rotación del vínculo \\5 rad."
+  ],
+  [
+   "^(\\d+) link\\(s\\) checked, (\\d+) not satisfied; largest shear ratio (.+) \\((.+)\\)\\.$",
+   "\\1 vínculo(s) verificado(s), \\2 no cumplen; mayor relación de corte \\3 (\\4)."
+  ],
+  [
+   "^Combination (.+)$",
+   "Combinación \\1"
+  ],
+  [
+   "^Case (.+)$",
+   "Caso \\1"
+  ]
+ ],
+ "about": "respecto a \\1",
+ "to": "\\1 a \\2",
+ "from": "\\1 según "
+}

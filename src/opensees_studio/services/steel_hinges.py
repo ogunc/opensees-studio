@@ -28,6 +28,7 @@ from opensees_studio.core.design.aisc360 import IShape
 from opensees_studio.core.design.members import direction_role
 from opensees_studio.core.design.settings import DesignSettings
 from opensees_studio.core.geometry.elements import FRAME_ELEMENT_CLASSES
+from opensees_studio.core.i18n import resource
 from opensees_studio.core.labels import element_label
 from opensees_studio.core.load_axes import element_axes
 from opensees_studio.core.number_format import format_number
@@ -35,6 +36,9 @@ from opensees_studio.core.units import stress_scale
 from opensees_studio.services.member_steel import member_ry, member_steel
 from opensees_studio.services.results import PushoverResults
 from opensees_studio.services.steel_design import shape_in_units
+
+_TEXTS = resource("es_steel_hinges")
+"""Its words in Spanish, data (``data/i18n/es_steel_hinges.json``)."""
 
 
 @dataclass(frozen=True)
@@ -217,24 +221,4 @@ def at_target(
 
 
 #: The report's Spanish (``report_i18n`` reads this table too).
-SPANISH_HINGES: dict[str, str] = {
-    "Hinges of steel beams and columns at δt — AISC 342-22": (
-        "Rótulas de vigas y columnas de acero en δt — AISC 342-22"
-    ),
-    "Member": "Barra",
-    "End": "Extremo",
-    "Role": "Función",
-    "Shape": "Perfil",
-    "Level met": "Nivel alcanzado",
-    "Beam": "Viga",
-    "Column": "Columna",
-    "C2.2 line 1": "C2.2 línea 1",
-    "C2.2 line 2": "C2.2 línea 2",
-    "C2.2 line 3 (interpolated)": "C2.2 línea 3 (interpolada)",
-    "C3.6 line 1": "C3.6 línea 1",
-    "C3.6 line 2": "C3.6 línea 2",
-    "C3.6 line 3 (interpolated)": "C3.6 línea 3 (interpolada)",
-    "C3.6 tension line 1": "C3.6 tracción línea 1",
-    "C3.6 tension line 2": "C3.6 tracción línea 2",
-    "C3.6 (PG/Pye > 0.6)": "C3.6 (PG/Pye > 0,6: elástica)",
-}
+SPANISH_HINGES: dict[str, str] = _TEXTS["SPANISH_HINGES"]

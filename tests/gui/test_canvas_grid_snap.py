@@ -256,6 +256,16 @@ def _sized_canvas(qtbot):  # type: ignore[no-untyped-def]
     return canvas
 
 
+def _device_centre(canvas) -> tuple[float, float]:  # type: ignore[no-untyped-def]
+    """The viewport's centre in VTK device pixels, what ``world_on_working_plane`` takes.
+
+    Not ``width() / 2``: that is Qt's logical pixels, which differ from the device
+    pixels on a scaled display (125 or 150 percent).
+    """
+    width, height = canvas.renderer.GetSize()
+    return width / 2.0, height / 2.0
+
+
 def _look_down_at(canvas, focus: tuple[float, float, float]) -> None:  # type: ignore[no-untyped-def]
     canvas.camera.position = (focus[0], focus[1], focus[2] + 10.0)
     canvas.camera.focal_point = focus
@@ -273,7 +283,7 @@ def test_a_click_meets_the_working_plane_when_no_intersection_is_close(qtbot) ->
     canvas.show_project(Project())  # empty grid: no intersection to snap to
     _look_down_at(canvas, (4.0, -2.0, 0.0))
 
-    point = canvas.world_on_working_plane(canvas.width() / 2.0, canvas.height() / 2.0)
+    point = canvas.world_on_working_plane(*_device_centre(canvas))
 
     assert point is not None
     assert point[0] == pytest.approx(4.0, abs=1e-6)
@@ -287,7 +297,7 @@ def test_the_fallback_point_follows_the_active_level(qtbot) -> None:  # type: ig
     canvas.set_working_plane("XY", 3.5)  # a floor at Z = 3.5
     _look_down_at(canvas, (0.0, 0.0, 3.5))
 
-    point = canvas.world_on_working_plane(canvas.width() / 2.0, canvas.height() / 2.0)
+    point = canvas.world_on_working_plane(*_device_centre(canvas))
 
     assert point is not None
     assert point[2] == pytest.approx(3.5, abs=1e-9)

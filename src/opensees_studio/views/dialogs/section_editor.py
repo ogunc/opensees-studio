@@ -1,7 +1,7 @@
 """Fiber Section Editor — interactive cross-section builder.
 
-Lets the user define a FiberSection visually by adding rectangular/circular
-patches and straight rebar layers, or a template shape: "W-shape (wide
+Lets the user define a FiberSection visually by adding rectangular, circular or
+quadrilateral patches and straight rebar layers, or a template shape: "W-shape (wide
 flange)" adds the three patches of OpenSees ``WFSection2d``. A live preview canvas on the right shows
 the expanded fibre grid with color-coded materials and computed section
 properties (A, centroid, Iy, Iz).
@@ -14,6 +14,7 @@ from __future__ import annotations
 from typing import Any
 
 import pyqtgraph as pg
+from pydantic import ValidationError
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
     QComboBox,
@@ -35,6 +36,7 @@ from opensees_studio.core.number_format import format_number
 from opensees_studio.core.sections import (
     CircularPatch,
     FiberSection,
+    QuadPatch,
     RectangularPatch,
     StraightLayer,
     rc_circular_fibres,
@@ -49,6 +51,7 @@ from opensees_studio.views.float_field import FloatField
 from opensees_studio.views.i18n import tr
 from opensees_studio.views.plot_style import axis_label, readable_plot
 from opensees_studio.views.screen_fit import FittedDialog, scroll_area
+from opensees_studio.views.table_copy import enable_full_copy, list_item, rounded
 from opensees_studio.views.theme import set_text_tone
 
 _PATCH_COLORS = [
@@ -76,7 +79,7 @@ class FiberSectionEditor(FittedDialog):
         self.setWindowTitle("Fiber Section Editor")
         self.resize(1000, 650)
         self._material_ids = material_ids
-        self._patches: list[Any] = []  # RectangularPatch | CircularPatch
+        self._patches: list[Any] = []  # RectangularPatch | CircularPatch | QuadPatch
         self._layers: list[StraightLayer] = []
         self._section_id: int = existing.id if existing else 1
         self._section_name: str = existing.name if existing else ""
@@ -131,8 +134,9 @@ class FiberSectionEditor(FittedDialog):
         # Add-patch controls
         patch_group = QGroupBox("Add Patch")
         pf = QFormLayout(patch_group)
+        self._patch_form = pf
         self._patch_type = QComboBox()
-        self._patch_type.addItems(["Rectangular", "Circular"])
+        self._patch_type.addItems(["Rectangular", "Circular", "Quadrilateral"])
         self._patch_type.currentIndexChanged.connect(self._on_patch_type_changed)
         pf.addRow("Type:", self._patch_type)
 
@@ -179,6 +183,26 @@ class FiberSectionEditor(FittedDialog):
         for label, widget in self._circ_rows:
             pf.addRow(label, widget)
 
+        # Quadrilateral fields: corners I, J, K, L counter-clockwise (initially hidden)
+        self._quad_corners = [
+            self._spin(v) for v in (-0.15, -0.15, 0.15, -0.1, 0.15, 0.1, -0.15, 0.15)
+        ]
+        self._quad_nij = self._ispin(8)
+        self._quad_njk = self._ispin(4)
+        names = ("y_i", "z_i", "y_j", "z_j", "y_k", "z_k", "y_l", "z_l")
+        self._quad_rows = [
+            *((f"{name}:", w) for name, w in zip(names, self._quad_corners, strict=True)),
+            ("n_fib_ij:", self._quad_nij),
+            ("n_fib_jk:", self._quad_njk),
+        ]
+        for label, widget in self._quad_rows:
+            widget.setToolTip(tr("Corners I, J, K and L counter-clockwise in (y, z)"))
+            pf.addRow(label, widget)
+        self._patch_error = QLabel("")
+        self._patch_error.setWordWrap(True)
+        set_text_tone(self._patch_error, "muted")
+        pf.addRow(self._patch_error)
+
         self._add_patch_btn = QPushButton("Add patch")
         self._add_patch_btn.clicked.connect(self._on_add_patch)
         pf.addRow(self._add_patch_btn)
@@ -213,6 +237,7 @@ class FiberSectionEditor(FittedDialog):
         # Item list + remove
         self._item_list = QListWidget()
         self._item_list.setMinimumHeight(80)
+        enable_full_copy(self._item_list)
         controls_layout.addWidget(QLabel("Components:"))
         controls_layout.addWidget(self._item_list)
         self._remove_btn = QPushButton("Remove selected")
@@ -313,9 +338,16 @@ class FiberSectionEditor(FittedDialog):
             self._patches.append(patch)
             self._item_list.insertItem(
                 at + offset,
-                QListWidgetItem(
-                    f"W-shape {part}  mat={mid}  y {format_number(patch.y_i)}→{format_number(patch.y_j)}  "
-                    f"{patch.n_fib_y}×{patch.n_fib_z}"
+                list_item(
+                    rounded(
+                        "W-shape {}  mat={}  y {}→{}  {}×{}",
+                        part,
+                        mid,
+                        patch.y_i,
+                        patch.y_j,
+                        patch.n_fib_y,
+                        patch.n_fib_z,
+                    )
                 ),
             )
         self._refresh_preview()
@@ -433,11 +465,10 @@ class FiberSectionEditor(FittedDialog):
         return sb
 
     def _on_patch_type_changed(self, idx: int) -> None:
-        is_rect = idx == 0
-        for _, w in self._rect_rows:
-            w.setVisible(is_rect)
-        for _, w in self._circ_rows:
-            w.setVisible(not is_rect)
+        for rows, shown in ((self._rect_rows, 0), (self._circ_rows, 1), (self._quad_rows, 2)):
+            for _, w in rows:
+                self._patch_form.setRowVisible(w, idx == shown)
+        self._patch_error.setText("")
 
     # ── add / remove ────────────────────────────────────────────────
     def _on_add_patch(self) -> None:
@@ -454,14 +485,43 @@ class FiberSectionEditor(FittedDialog):
             )
             self._patches.append(p)
             self._item_list.addItem(
-                QListWidgetItem(
-                    f"Rect patch  mat={mid}  "
-                    f"({p.y_i:.3f},{p.z_i:.3f})→({p.y_j:.3f},{p.z_j:.3f})  "
-                    f"{p.n_fib_y}×{p.n_fib_z}",
+                list_item(
+                    rounded(
+                        "Rect patch  mat={}  ({:.3f},{:.3f})→({:.3f},{:.3f})  {}×{}",
+                        mid,
+                        p.y_i,
+                        p.z_i,
+                        p.y_j,
+                        p.z_j,
+                        p.n_fib_y,
+                        p.n_fib_z,
+                    )
                 )
             )
+        elif self._patch_type.currentIndex() == 2:
+            c = [w.value() for w in self._quad_corners]
+            try:
+                q = QuadPatch(
+                    material_id=mid,
+                    n_fib_ij=self._quad_nij.value(),
+                    n_fib_jk=self._quad_njk.value(),
+                    y_i=c[0],
+                    z_i=c[1],
+                    y_j=c[2],
+                    z_j=c[3],
+                    y_k=c[4],
+                    z_k=c[5],
+                    y_l=c[6],
+                    z_l=c[7],
+                )
+            except ValidationError as exc:
+                self._patch_error.setText(_first_message(exc))
+                return
+            self._patch_error.setText("")
+            self._patches.append(q)
+            self._item_list.addItem(list_item(_quad_label(q)))
         else:
-            p = CircularPatch(
+            circ = CircularPatch(
                 material_id=mid,
                 n_fib_circ=self._circ_nc.value(),
                 n_fib_rad=self._circ_nr.value(),
@@ -470,11 +530,17 @@ class FiberSectionEditor(FittedDialog):
                 r_inner=self._circ_ri.value(),
                 r_outer=self._circ_ro.value(),
             )
-            self._patches.append(p)
+            self._patches.append(circ)
             self._item_list.addItem(
-                QListWidgetItem(
-                    f"Circ patch  mat={mid}  "
-                    f"r={p.r_inner:.3f}→{p.r_outer:.3f}  {p.n_fib_circ}×{p.n_fib_rad}",
+                list_item(
+                    rounded(
+                        "Circ patch  mat={}  r={:.3f}→{:.3f}  {}×{}",
+                        mid,
+                        circ.r_inner,
+                        circ.r_outer,
+                        circ.n_fib_circ,
+                        circ.n_fib_rad,
+                    )
                 )
             )
         self._refresh_preview()
@@ -492,9 +558,7 @@ class FiberSectionEditor(FittedDialog):
         )
         self._layers.append(lay)
         self._item_list.addItem(
-            QListWidgetItem(
-                f"Layer  mat={mid}  {lay.n_bars} bars  A={format_number(lay.bar_area)}",
-            )
+            list_item(rounded("Layer  mat={}  {} bars  A={}", mid, lay.n_bars, lay.bar_area))
         )
         self._refresh_preview()
 
@@ -590,6 +654,8 @@ class FiberSectionEditor(FittedDialog):
                         f"Rect patch mat={p.material_id} {p.n_fib_y}×{p.n_fib_z}",
                     )
                 )
+            elif isinstance(p, QuadPatch):
+                self._item_list.addItem(list_item(_quad_label(p)))
             elif isinstance(p, CircularPatch):
                 self._item_list.addItem(
                     QListWidgetItem(
@@ -604,3 +670,21 @@ class FiberSectionEditor(FittedDialog):
                         f"Layer mat={lay.material_id} {lay.n_bars} bars",
                     )
                 )
+
+
+def _quad_label(p: QuadPatch) -> str:
+    """The component list's line for a quadrilateral patch (Copy takes every digit)."""
+    corners = " ".join("({:.3f},{:.3f})" for _ in p.corners)
+    return rounded(
+        "Quad patch  mat={}  " + corners + "  {}×{}",
+        p.material_id,
+        *(c for corner in p.corners for c in corner),
+        p.n_fib_ij,
+        p.n_fib_jk,
+    )
+
+
+def _first_message(exc: ValidationError) -> str:
+    """The first error of a validation, without pydantic's location and prefix."""
+    message = str(exc.errors()[0].get("msg", exc))
+    return message.removeprefix("Value error, ")

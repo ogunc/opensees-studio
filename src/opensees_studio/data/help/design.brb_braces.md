@@ -42,7 +42,7 @@ Select the brace elements in the model before opening the dialog and press
 **Cd** and **Ie** amplify the elastic deformation (ASCE 7 12.8.6; Cd = 5 for
 a BRBF). **Minimum storey drift** is the 2 % of F4.2. Tick the **design
 earthquake cases** (ρ = 1) the deformation is read from; with none ticked,
-every case named as an earthquake (`EQ`, `EX`, `Sismo`…) is used.
+every case named as an earthquake (`EQ`, `EX`, `SX`…) is used.
 
 # Check
 For each brace:

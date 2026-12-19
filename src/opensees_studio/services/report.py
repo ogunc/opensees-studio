@@ -46,6 +46,7 @@ from opensees_studio.services.report_footings import footings_section
 from opensees_studio.services.report_slabs import slabs_section
 from opensees_studio.services.report_storey_checks import storey_checks_section
 from opensees_studio.services.result_tables import (
+    Layout,
     ResultTable,
     buckling_tables,
     display_text,
@@ -72,6 +73,7 @@ from opensees_studio.services.steel_design import (
     load_set_label,
     storey_drift_check,
 )
+from opensees_studio.services.step_balance import balance_notes
 from opensees_studio.services.summary_tables import quantity_tables, totals_table
 
 if TYPE_CHECKING:  # the layout module is imported where it is used
@@ -113,21 +115,71 @@ def _table(columns: Sequence[str], rows: Sequence[Sequence[Any]]) -> str:
 
 
 CHOP = 1e-9
-"""A value below this fraction of the table's largest magnitude prints as 0 (solver noise)."""
+"""A value below this fraction of its quantity's largest magnitude prints as 0 (solver noise)."""
+
+_FREE_UNITS = ("-", "rad")
+"""Units of a ratio or an angle: their noise floor is never under ``CHOP`` itself."""
 
 
-def _chopped(rows: Sequence[Sequence[Any]]) -> list[list[Any]]:
-    """Rows with round-off noise (1e-13 next to 1e+4) set to 0."""
+def _quantity(column: str, length: str) -> str:
+    """What the unit in brackets of ``column`` measures: a length, a ratio or angle, an action.
+
+    A column without a unit gives ``""``: those columns are chopped together.
+    """
+    if not column.endswith("]") or "[" not in column:
+        return ""
+    unit = column[column.rindex("[") + 1 : -1]
+    if unit in _FREE_UNITS:
+        return "free"
+    return "length" if unit == length else "action"
+
+
+def _chopped(
+    rows: Sequence[Sequence[Any]],
+    columns: Sequence[str] = (),
+    *,
+    length: str = "",
+    reference: Mapping[str, float] | None = None,
+) -> list[list[Any]]:
+    """Rows with round-off noise (1e-13 next to 1e+4) set to 0.
+
+    Noise is judged against the largest magnitude of the same quantity (the
+    columns whose unit is a length, a force or moment, or a ratio), never across
+    quantities: a drift of 7e-4 next to a storey shear of 8e5 N is a result, not
+    noise. A ratio or an angle is never noise above ``CHOP`` itself, and
+    ``reference`` gives a quantity a larger magnitude to be judged against (the
+    reactions of the case for its storey shears, which are all noise under a
+    gravity load).
+    """
     out = [list(row) for row in rows]
-    numbers = [abs(v) for row in out for v in row if isinstance(v, float)]
-    floor = CHOP * max(numbers, default=0.0)
-    return [[0.0 if isinstance(v, float) and abs(v) < floor else v for v in row] for row in out]
+    kinds = [_quantity(c, length) for c in columns]
+
+    def kind(c: int) -> str:
+        return kinds[c] if c < len(kinds) else ""
+
+    peaks: dict[str, float] = {"free": 1.0, **(reference or {})}
+    for row in out:
+        for c, v in enumerate(row):
+            if isinstance(v, float):
+                peaks[kind(c)] = max(peaks.get(kind(c), 0.0), abs(v))
+    return [
+        [
+            0.0 if isinstance(v, float) and abs(v) < CHOP * peaks.get(kind(c), 0.0) else v
+            for c, v in enumerate(row)
+        ]
+        for row in out
+    ]
 
 
-def _result_table(table: ResultTable, max_rows: int = MAX_ROWS) -> str:
+def _result_table(
+    table: ResultTable,
+    length: str = "",
+    reference: Mapping[str, float] | None = None,
+    max_rows: int = MAX_ROWS,
+) -> str:
     out = [f"<h3>{_e(table.title)}</h3>"]
     out += [f'<p class="note">{_e(n)}</p>' for n in table.notes]
-    rows = _chopped(table.rows[:max_rows])
+    rows = _chopped(table.rows[:max_rows], table.columns, length=length, reference=reference)
     out.append(_table(table.columns, rows))
     if len(table.rows) > max_rows:
         out.append(
@@ -152,7 +204,9 @@ def _quantities_section(project: Project) -> str:
     for name in ("By material", "Quantities", "Floor areas"):
         if name in tables:
             table = tables[name]
-            out.append(_result_table(ResultTable(table.title, table.columns, table.rows), 400))
+            out.append(
+                _result_table(ResultTable(table.title, table.columns, table.rows), max_rows=400)
+            )
     return "".join(out)
 
 
@@ -166,7 +220,7 @@ def _totals_section(project: Project, items: Sequence[Any]) -> str:
         return ""
     title = table.title
     table.title = "Per case and combination"
-    return f"<h2>{_e(title)}</h2>" + _result_table(table, TOTALS_MAX_ROWS)
+    return f"<h2>{_e(title)}</h2>" + _result_table(table, max_rows=TOTALS_MAX_ROWS)
 
 
 def _peaks(table: ResultTable, title: str, project: Project | None = None) -> ResultTable:
@@ -184,6 +238,26 @@ def _peaks(table: ResultTable, title: str, project: Project | None = None) -> Re
                 where = label_of(project, "node", where)
             peak.rows.append([column, float(value), where])
     return peak
+
+
+def _curve_points(curve: ResultTable) -> ResultTable:
+    """A pushover curve of more than :data:`MAX_ROWS` steps cut to steps spread along it.
+
+    The first and the last step and the step of the largest base shear (the last
+    column) are always kept, so the cut table still shows the peak of the curve
+    and where the push ended.
+    """
+    rows = curve.rows
+    if len(rows) <= MAX_ROWS:
+        return curve
+    last = len(rows) - 1
+    peak = max(range(len(rows)), key=lambda k: abs(float(rows[k][-1])))
+    keep = {round(k * last / (MAX_ROWS - 2)) for k in range(MAX_ROWS - 1)} | {peak}
+    left_out = len(rows) - len(keep)
+    note = f"{left_out} more row(s) left out; export the full table from the Results panel (CSV)."
+    return ResultTable(
+        curve.title, curve.columns, [rows[k] for k in sorted(keep)], [*curve.notes, note]
+    )
 
 
 def _supports_only(table: ResultTable, project: Project) -> ResultTable:
@@ -223,7 +297,7 @@ def _properties(items: Sequence[Any]) -> str:
     for item in items:
         data = item.model_dump(exclude={"id", "name", "type"})
         values = ", ".join(
-            f"{k}={v:g}" if isinstance(v, float) else f"{k}={v}"
+            f"{k}={format_number(v)}" if isinstance(v, float) else f"{k}={v}"
             for k, v in data.items()
             if isinstance(v, int | float | str) and not isinstance(v, bool)
         )
@@ -232,6 +306,9 @@ def _properties(items: Sequence[Any]) -> str:
 
 
 def _patterns(project: Project) -> str:
+    """One row per pattern; the joint loads summed in the report's force unit."""
+    layout = Layout.of(project)
+    force = layout.converter.factor("force")
     rows = []
     for p in project.load_patterns:
         if isinstance(p, PlainLoadPattern):
@@ -248,7 +325,7 @@ def _patterns(project: Project) -> str:
                 ("imposed", len(p.imposed_displacements)),
             )
             loads = ", ".join(f"{n} {kind}" for kind, n in counts if n) or "—"
-            total = [sum(load.forces[k] for load in p.nodal_loads) for k in range(3)]
+            total = [sum(load.forces[k] for load in p.nodal_loads) * force for k in range(3)]
             rows.append(
                 [p.id, p.name, p.type, f"{format_number(p.self_weight)}", loads]
                 + [float(v) for v in total]
@@ -257,7 +334,14 @@ def _patterns(project: Project) -> str:
             rows.append([p.id, p.name, p.type, "", "", "", "", ""])
     return (
         _table(
-            ["ID", "Name", "Type", "Self weight", "Loads", "ΣFx joint", "ΣFy joint", "ΣFz joint"],
+            [
+                "ID",
+                "Name",
+                "Type",
+                "Self weight",
+                "Loads",
+                *(f"ΣF{axis} joint [{layout.labels.force}]" for axis in "xyz"),
+            ],
             rows,
         )
         if rows
@@ -279,7 +363,9 @@ def _combinations(project: Project) -> str:
             combo.id,
             combo.name,
             combo.combination_type,
-            " + ".join(f"{t.factor:g} × {term_label(project, t)}" for t in combo.terms),
+            " + ".join(
+                f"{format_number(t.factor)} × {term_label(project, t)}" for t in combo.terms
+            ),
         ]
         for combo in project.combinations
     ]
@@ -295,14 +381,15 @@ def _design_section(project: Project, results: Mapping[int, Any]) -> str:
     fy = settings.fy if settings.fy is not None else default_fy(project.meta.units)
     fu = settings.fu if settings.fu is not None else default_fu(project.meta.units)
     load_sets = settings.load_sets or default_load_sets(project)
+    stress = Layout.of(project).converter  # the settings are in the model's units
     out = [
         f"<h2>Steel frame check — {settings.code}</h2>",
         _table(
             ["Setting", "Value"],
             [
                 ["Method", settings.method],
-                ["Fy", fy],
-                ["Fu", fu],
+                [f"Fy [{stress.labels.stress}]", fy * stress.factor("stress")],
+                [f"Fu [{stress.labels.stress}]", fu * stress.factor("stress")],
                 ["Ratio limit", settings.ratio_limit],
                 ["P-δ (B1)", "on" if settings.p_delta else "off"],
                 ["Seismic system", settings.seismic_system],
@@ -313,7 +400,7 @@ def _design_section(project: Project, results: Mapping[int, Any]) -> str:
     ]
     report = steel_frame_report(project, results, settings)
     ids = Ids(project)
-    out.append(f"<p>{_e(report.summary())}</p>")
+    out.append(f"<p>{_e(report.summary(ids.element))}</p>")
     out += [f"<p class='note'>{_e(note)}</p>" for note in report.notes]
     designed = sorted(
         (m for m in report.members if m.status != "not designed"), key=lambda m: -m.ratio
@@ -735,6 +822,8 @@ def _design_section(project: Project, results: Mapping[int, Any]) -> str:
             f"<h3>Storey drift — limit {format_number(settings.drift_limit)}, "
             f"amplification {format_number(settings.drift_amplification)}</h3>"
         )
+        # Ratios: round-off of a gravity case (1e-19) prints 0, as in the storey table.
+        drift_rows = _chopped(drift_rows, ["", "", "[-]", "[-]"])
         out.append(_table(["Load set", "Storey", "Drift ratio", "Ratio to limit"], drift_rows))
     out.append(concrete_section(project, results, settings, _table))
     out.append(footings_section(project, results, settings, _table))
@@ -746,6 +835,7 @@ def _design_section(project: Project, results: Mapping[int, Any]) -> str:
 def _results_section(results: Any, project: Project) -> str:
     name = getattr(results, "case_name", "") or f"case {getattr(results, 'case_id', '?')}"
     out = [f"<h2>Results — {_e(name)}</h2>"]
+    out += [f'<p class="note">Warning: {_e(text)}</p>' for text in balance_notes(results)]
     tables: list[ResultTable] = []
     if isinstance(results, StaticResults):
         disp, reactions, _forces = static_tables(results, project)
@@ -755,7 +845,7 @@ def _results_section(results: Any, project: Project) -> str:
         ]
     elif isinstance(results, PushoverResults):
         curve, disp, _forces = pushover_tables(results, project)
-        tables += [curve, _peaks(disp, "Peak displacements (final step)", project)]
+        tables += [_curve_points(curve), _peaks(disp, "Peak displacements (final step)", project)]
     elif isinstance(results, ModalResults):
         tables += modal_tables(results)
     elif isinstance(results, BucklingResults):
@@ -777,7 +867,22 @@ def _results_section(results: Any, project: Project) -> str:
     for extra in (storey_table(results, project), section_cut_table(results, project)):
         if extra is not None:
             tables.append(extra)
-    out += [_result_table(t) for t in tables]
+    length = Layout.of(project).labels.length
+    # The storey shears of a case are noise against its reactions, not against nothing.
+    support_tables = [table for table in tables if table.title.endswith("(supports)")]
+    reference = {
+        "action": max(
+            (
+                abs(v)
+                for table in support_tables
+                for row in table.rows
+                for v in row
+                if isinstance(v, float)
+            ),
+            default=0.0,
+        )
+    }
+    out += [_result_table(t, length, reference) for t in tables]
     return "".join(out)
 
 

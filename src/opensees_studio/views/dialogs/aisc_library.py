@@ -30,7 +30,6 @@ from PySide6.QtWidgets import (
     QLineEdit,
     QRadioButton,
     QTableWidget,
-    QTableWidgetItem,
     QVBoxLayout,
     QWidget,
 )
@@ -49,6 +48,7 @@ from opensees_studio.core.units import UnitSystem, labels_for, stress_scale
 from opensees_studio.views.float_field import FloatField, format_float
 from opensees_studio.views.i18n import tr
 from opensees_studio.views.screen_fit import FittedDialog
+from opensees_studio.views.table_copy import enable_full_copy, rounded, table_item
 from opensees_studio.views.theme import tone_span
 
 #: Columns of the shape table: (heading, attribute, format).
@@ -229,11 +229,14 @@ class AiscLibraryDialog(FittedDialog):
         text = self._filter.text().strip().upper()
         self._shapes = [s for s in shapes_of(family) if text in s.name.upper()]
         self._table.setRowCount(len(self._shapes))
+        enable_full_copy(self._table)
         for row, shape in enumerate(self._shapes):
             for column, (_, attribute, fmt) in enumerate(_COLUMNS):
                 value = getattr(shape, attribute)
-                text_value = "" if value is None else (format(value, fmt) if fmt else str(value))
-                item = QTableWidgetItem(text_value)
+                text_value = (
+                    "" if value is None else rounded(f"{{:{fmt}}}", value) if fmt else str(value)
+                )
+                item = table_item(text_value)
                 if column:
                     item.setTextAlignment(
                         Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter

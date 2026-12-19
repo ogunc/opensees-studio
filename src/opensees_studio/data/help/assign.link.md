@@ -12,7 +12,9 @@ One uniaxial material in each local direction you tick: 1 axial (local x),
 viscous damper (`ViscousDamper`), a gap or hook (`ElasticPPGap`), a hinge spring
 (`ModIMKPeakOriented`), an isolator made of any hysteretic material, or a panel
 spring. The local axes are OpenSees' (x from i to j); coincident joints need an
-**orientation** "x1 x2 x3 y1 y2 y3" (the dialog proposes x vertical, y along X).
+**orientation** "x1 x2 x3 y1 y2 y3" (the dialog proposes x vertical, y along X);
+left empty on coincident joints, the run uses the global axes (x along X, y
+along Y), since OpenSees has no axes of its own for a link of zero length.
 Optional element mass and stiffness-proportional Rayleigh damping.
 
 # Triple Friction Pendulum (3D)

@@ -9,7 +9,7 @@ import pytest
 pytest.importorskip("PySide6")
 pytest.importorskip("pyvistaqt")
 
-from PySide6.QtWidgets import QFileDialog, QInputDialog
+from PySide6.QtWidgets import QFileDialog, QInputDialog, QMessageBox
 
 from opensees_studio.services.opensees_script import case_label
 
@@ -115,7 +115,14 @@ def test_file_export_ifc_writes_a_valid_ifc4(qtbot, monkeypatch, tmp_path) -> No
         a.menu() for a in menus["&File"].actions() if a.menu() and "Export" in a.text()
     )
     assert window._act_export_ifc in export_menu.actions()
+    shown: list[str] = []
+    # The summary names what IFC cannot carry (this frame's joint masses, its modal
+    # case) in a box; answer it instead of leaving the event loop waiting.
+    monkeypatch.setattr(
+        QMessageBox, "information", staticmethod(lambda *a, **k: shown.append(a[2]))
+    )
     window._act_export_ifc.trigger()
+    assert shown and "Not carried by IFC" in shown[0] and "joint mass" in shown[0]
     f = ifcopenshell.open(str(target) + ".ifc")
     assert len(f.by_type("IfcColumn")) == 8 and f.by_type("IfcStructuralAnalysisModel")
     assert "IFC4 written" in window._console.toPlainText()

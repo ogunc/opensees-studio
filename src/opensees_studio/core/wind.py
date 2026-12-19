@@ -382,7 +382,7 @@ def rnc07_regional_speed(zone: int, group: str = "B") -> float:
     if zone not in RNC07_REGIONAL_SPEEDS:
         raise WindError(f"RNC-07 has wind zones 1, 2 and 3, not {zone!r}.")
     if group not in ("A", "B"):
-        raise WindError("Tabla 5 gives the regional velocity of Groups A and B.")
+        raise WindError("Table 5 gives the regional velocity of Groups A and B.")
     return RNC07_REGIONAL_SPEEDS[zone][1 if group == "A" else 0]
 
 

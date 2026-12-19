@@ -53,7 +53,7 @@ the steel check, then change the sections.
   (ASCE 7-16 LRFD or ASD, RNC-07, NSCM), and the live load it starts with:
   - ASCE 7-22 Table 4.3-1: stairs and exit ways 100 psf (4.79 kPa); 40 psf
     (1.92 kPa) in one- and two-family dwellings.
-  - RNC-07 Arto. 10, Tabla 1, and NSCM Tabla 7.1.1: escaleras 500 kg/m².
+  - RNC-07 Arto. 10, Table 1, and NSCM Table 7.1.1: escaleras 500 kg/m².
 - **Finish dead load** — grating or checker plate, fixings and finishes per
   area of plan, added to the dead load case. The members' self weight is
   already in that case.
@@ -77,7 +77,7 @@ the log after the stair is created:
   (4.5.1), not together.
 - RNC-07 Arto. 10 b): the handrails for 60 kg/m horizontal and 60 kg/m vertical
   together at their top (30 and 30 in a single-family house).
-- NSCM Tabla 7.1.2: the handrails for 100 kg/m horizontal and 60 kg/m vertical
+- NSCM Table 7.1.2: the handrails for 100 kg/m horizontal and 60 kg/m vertical
   at their top (100 and 30 in a single-family house).
 
 # Walking vibration

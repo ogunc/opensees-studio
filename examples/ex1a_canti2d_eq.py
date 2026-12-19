@@ -28,6 +28,7 @@ from pathlib import Path
 if __package__ is None or __package__ == "":
     sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
+from opensees_studio.console import use_utf8_streams
 from opensees_studio.core import (
     ElasticBeamColumn,
     ElasticSection,
@@ -181,10 +182,9 @@ def build_ex1a_canti2d_eq() -> Project:
                 system="BandGeneral",
                 constraints="Plain",
                 integrator="LoadControl",
+                # Linear, as in the source, which names no convergence test: Linear
+                # never evaluates one, so the case keeps the default test settings.
                 algorithm="Linear",
-                test="NormDispIncr",
-                tolerance=1e-12,
-                max_iter=10,
             ),
             TransientCase(
                 id=2,
@@ -198,9 +198,6 @@ def build_ex1a_canti2d_eq() -> Project:
                 integrator="Newmark",
                 integrator_params=(0.5, 0.25),
                 algorithm="Linear",
-                test="NormDispIncr",
-                tolerance=1e-12,
-                max_iter=10,
                 rayleigh_mode1_damping=DAMPING_RATIO,
             ),
         ],
@@ -229,4 +226,7 @@ def main() -> None:
 
 
 if __name__ == "__main__":
+    # The project names and unit labels are not ASCII: a cp1254 or ASCII
+    # console must not stop the script on them.
+    use_utf8_streams()
     main()

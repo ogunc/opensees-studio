@@ -43,7 +43,9 @@ def test_the_dialog_builds_the_lists_and_proposes_for_the_failing_section(qtbot)
 
     proposal = dialog.run_proposal()
     (change,) = proposal.changes
-    assert math.isinf(change.current_ratio) and change.proposed == "W14X68"
+    # The columns are cantilevers: their free tip is unbraced, so Cb = 1.0 (AISC 360 F1),
+    # and W14X68 (passing with the Cb of F1-1) no longer does.
+    assert math.isinf(change.current_ratio) and change.proposed == "W14X74"
     assert dialog.chosen_changes() == [change]
     # Unticking a row keeps that section.
     dialog._table.item(0, 0).setCheckState(Qt.CheckState.Unchecked)
@@ -93,11 +95,11 @@ def test_apply_changes_the_sections_in_one_undo_step_and_runs_the_cases(  # type
     controller.auto_select()
 
     new = project.sections[-1]
-    assert new.name == "W14X68" and new.id == 2
+    assert new.name == "W14X74" and new.id == 2
     assert {e.section_id for e in project.elements} == {2}
     assert project.design.auto_select_lists[0].name == "W"
     assert ran == ["run"]
-    assert log[0] == "Auto select: W8X18 → W14X68 (3 member(s), list W)."
+    assert log[0] == "Auto select: W8X18 → W14X74 (3 member(s), list W)."
     vm.undo_stack.undo()
     assert {e.section_id for e in project.elements} == {1}
     assert len(project.sections) == 1

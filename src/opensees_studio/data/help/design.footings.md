@@ -19,7 +19,8 @@ is reinforced concrete and is checked after **ACI 318-19**.
   of the horizontal force are added, and a steel base plate on it gets **A2**
   from the pedestal top. Under a steel column with no pedestal it starts as the
   base plate, and the moment is taken halfway between the column face and the
-  plate edge (13.2.7.1).
+  plate edge (13.2.7.1); one-way shear and punching are measured from that same
+  line (13.2.7.2), not from the plate edge.
 - **Fill above the footing** adds soil weight. **X bars** are the bottom layer;
   **Y bars** sit on them.
 - **qa** is the gross allowable soil pressure of the soil report: the footing,
@@ -41,7 +42,7 @@ is reinforced concrete and is checked after **ACI 318-19**.
   still from the column base to the underside.
 
 A footing on soil springs (the footing node joined to a fixed ground node by a
-zero-length element, as `rnc07_ejemplo_iii_fundacion` does) is the support at
+zero-length element, as the RNC-07 Example III example on footings does) is the support at
 the ground node: its reaction is the springs' force, and the column bars are
 those of the member standing on the other node of the zero-length element.
 
@@ -71,6 +72,12 @@ depth over the bottom mat, in compression (16.3.5, ldc of 25.4.9.2) or, when
 the concrete design is a special moment frame, in tension with a 90° hook
 (18.13.2.2, ldh of 25.4.3.1 with ψr = 1.6). A thin footing raises the
 thickness when it sizes.
+
+**One set of formulas.** ACI limits are evaluated with the code's SI formulas in
+every unit system, so a result never depends on the unit system: the inch-pound
+formulas of the code give values that differ by a percent or two (a Grade 60 bar is
+413.7 MPa, below 420, so it gets ρmin 0.0020 instead of 0.0018; spacing 450 mm
+against 18 in). The footing's notes and the report say so.
 
 A strength load that pulls the column up is checked as **Uplift under strength
 loads**: the pull against 0.9 × the weight of the footing, pedestal and fill,

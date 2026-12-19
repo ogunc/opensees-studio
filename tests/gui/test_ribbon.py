@@ -10,7 +10,7 @@ pytest.importorskip("PySide6")
 
 from PySide6.QtCore import QPoint, Qt
 from PySide6.QtGui import QAction
-from PySide6.QtWidgets import QMenu, QToolBar, QToolButton
+from PySide6.QtWidgets import QApplication, QMenu, QProxyStyle, QStyle, QToolBar, QToolButton
 
 from opensees_studio.views.main_window import MainWindow
 from opensees_studio.views.ribbon import RIBBON_LAYOUT, RibbonBar, build_ribbon_tabs, keep_on_top
@@ -102,8 +102,8 @@ def test_the_tabs_follow_the_modelling_flow(window: MainWindow) -> None:
         "Design",
         "Report",
         "View",
-        "Help",
         "Masonry",
+        "Help",
     ]
 
 
@@ -338,3 +338,41 @@ def test_a_right_click_names_the_button_and_its_group(window: MainWindow) -> Non
     menu.close()
     assert "Add to Quick Access Toolbar" not in texts
     assert "Restore Default Ribbon" in texts
+
+
+class _CentredTabs(QProxyStyle):
+    """The application's style, with tab bars centred as the macOS style has them."""
+
+    def styleHint(self, hint, option=None, widget=None, returnData=None):  # type: ignore[no-untyped-def]  # noqa: N803
+        if hint == QStyle.StyleHint.SH_TabBar_Alignment:
+            return int(Qt.AlignmentFlag.AlignHCenter)
+        return super().styleHint(hint, option, widget, returnData)
+
+
+def test_the_tabs_start_at_the_left_where_the_style_centres_tab_bars(
+    window: MainWindow, qtbot
+) -> None:  # type: ignore[no-untyped-def]
+    # QTabBar has no alignment of its own: it places its tabs by the style's
+    # SH_TabBar_Alignment, which macOS sets to centre. So the bar must be no
+    # wider than its tabs, whatever the style says.
+    ribbon = window._ribbon
+    tabbar = ribbon._tabbar
+    style = _CentredTabs()
+    tabbar.setStyle(style)
+    try:
+        assert tabbar.style().styleHint(QStyle.StyleHint.SH_TabBar_Alignment) == int(
+            Qt.AlignmentFlag.AlignHCenter
+        )
+        window.resize(1270, 600)
+        window.show()
+        qtbot.waitExposed(window)
+        for width in (1270, 900):
+            window.resize(width, 600)
+            QApplication.processEvents()
+            first = tabbar.mapTo(ribbon, tabbar.tabRect(0).topLeft())
+            assert first.x() <= 10, width
+            menus = ribbon._menus_button
+            assert menus is not None
+            assert menus.geometry().right() >= ribbon.width() - 12, width  # still at the right
+    finally:
+        tabbar.setStyle(QApplication.style())

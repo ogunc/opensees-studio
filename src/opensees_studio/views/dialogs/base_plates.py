@@ -22,7 +22,6 @@ from PySide6.QtWidgets import (
     QPushButton,
     QSpinBox,
     QTableWidget,
-    QTableWidgetItem,
     QVBoxLayout,
     QWidget,
 )
@@ -31,7 +30,6 @@ from opensees_studio.core.design.base_plate import ROD_GRADES, BasePlateDesign
 from opensees_studio.core.design.settings import DesignSettings
 from opensees_studio.core.design.steel_grades import STEEL_GRADES
 from opensees_studio.core.help import TOPIC_PROPERTY
-from opensees_studio.core.number_format import format_number
 from opensees_studio.core.units import labels_for
 from opensees_studio.services.base_plates import (
     STATUS_REQUIRES_VERIFICATION,
@@ -46,6 +44,7 @@ from opensees_studio.views.dialogs.design_basis import _ok_cancel
 from opensees_studio.views.float_field import FloatField
 from opensees_studio.views.i18n import tr
 from opensees_studio.views.screen_fit import FittedDialog
+from opensees_studio.views.table_copy import enable_full_copy, rounded, table_item
 from opensees_studio.views.theme import tone
 
 _COLUMNS = ["Node", "Column", "Support", "N × B × tp", "Ratio", "Governing", "Load set"]
@@ -159,13 +158,13 @@ class BasePlatesDialog(FittedDialog):
                 str(base.node_id),
                 base.shape,
                 base.support,
-                f"{format_number(design.n_length)} × {format_number(design.b_width)} × {format_number(design.tp)}",
-                f"{result.ratio:.3f}" if result.governing else "-",
+                rounded("{} × {} × {}", design.n_length, design.b_width, design.tp),
+                rounded("{:.3f}", result.ratio) if result.governing else "-",
                 governing,
                 result.load_set,
             ]
             for col, text in enumerate(values):
-                item = QTableWidgetItem(text)
+                item = table_item(text)
                 if result.status == "NG":
                     item.setForeground(QBrush(QColor(tone("error"))))
                 elif unverified:
@@ -174,6 +173,7 @@ class BasePlatesDialog(FittedDialog):
                     item.setToolTip("\n".join(result.notes))
                 self._table.setItem(row, col, item)
         self._table.resizeColumnsToContents()
+        enable_full_copy(self._table)
         failing = sum(1 for r in results if r.status == "NG")
         pending = sum(1 for r in results if r.unverified)
         self._summary.setText(

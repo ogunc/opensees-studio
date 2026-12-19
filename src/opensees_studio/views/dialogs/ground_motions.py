@@ -39,7 +39,6 @@ from PySide6.QtWidgets import (
     QPushButton,
     QSplitter,
     QTableWidget,
-    QTableWidgetItem,
     QVBoxLayout,
     QWidget,
 )
@@ -90,6 +89,7 @@ from opensees_studio.views.float_field import FloatField
 from opensees_studio.views.i18n import tr
 from opensees_studio.views.plot_style import TARGET_PEN, add_legend, axis_label, readable_plot
 from opensees_studio.views.screen_fit import FittedDialog, MessageArea, scroll_area
+from opensees_studio.views.table_copy import enable_full_copy, rounded, table_item
 
 _COLUMNS = ("Name", "dt [s]", "npts", "PGA", "D5-95 [s]", "Units", "Status")
 
@@ -279,7 +279,7 @@ class GroundMotionsDialog(FittedDialog):
         for site in SITE_CLASSES:
             self._site_class.addItem(site, site)
         self._site_class.setCurrentIndex(2)  # ZC
-        self._site_class.setToolTip("TBDY 2018 site class (Tablo 2.1 and 2.2); ZF is refused.")
+        self._site_class.setToolTip("TBDY 2018 site class (Table 2.1 and 2.2); ZF is refused.")
         form.addRow("Site class:", self._site_class)
         self._level = QComboBox()
         for level in EARTHQUAKE_LEVELS:
@@ -350,28 +350,28 @@ class GroundMotionsDialog(FittedDialog):
         self._a0 = self._spin(0.01, 2.0, 0.3, step=0.01)
         self._a0.setToolTip(
             "Peak ground acceleration a0: RNC-07 zone value (A 0.1, B 0.2, C 0.3) or the "
-            "Anexo C map; NSCM Tabla 14.2 per municipality (Managua 0.36667)."
+            "Annex C map; NSCM Table 14.2 per municipality (Managua 0.36667)."
         )
         form.addRow("a0 [g]:", self._a0)
         self._nic_zone = QComboBox()
         self._nic_zone.addItem("From a0", None)
         for zone in RNC07_ZONE_A0:
             self._nic_zone.addItem(f"Zone {zone}", zone)
-        self._nic_zone.setToolTip("RNC-07 Fig. 2 zone for the soil factor S of Tabla 2.")
+        self._nic_zone.setToolTip("RNC-07 Fig. 2 zone for the soil factor S of Table 2.")
         form.addRow("RNC-07 zone:", self._nic_zone)
         self._nic_soil = QComboBox()
         self._nic_soil.setToolTip(
-            "RNC-07 soil type I-III (Art. 25) or NSCM site class A-D (Tabla 6.3.1). "
+            "RNC-07 soil type I-III (Art. 25) or NSCM site class A-D (Table 6.3.1). "
             "Type IV and class E need a site-specific spectrum."
         )
         form.addRow("Soil / site class:", self._nic_soil)
         self._nic_class = QComboBox()
-        self._nic_class.setToolTip("RNC-07 group (Art. 20) or NSCM risk category (Tabla 5.2.1).")
+        self._nic_class.setToolTip("RNC-07 group (Art. 20) or NSCM risk category (Table 5.2.1).")
         form.addRow("Group / category:", self._nic_class)
         self._nic_reduced = QCheckBox("Reduced design spectrum")
         self._nic_reduced.setToolTip(
-            "RNC-07: a / (Ω Q'(T)) with Ω = 2 (Art. 33, Ec. 19). NSCM: A(T) / Ro with the "
-            "rising branch of Ec. 6.9-1. A case spectrum applies no reduction of its own."
+            "RNC-07: a / (Ω Q'(T)) with Ω = 2 (Art. 33, Eq. 19). NSCM: A(T) / Ro with the "
+            "rising branch of Eq. 6.9-1. A case spectrum applies no reduction of its own."
         )
         form.addRow("", self._nic_reduced)
         self._reduction = self._spin(1.0, 12.0, 2.0, step=0.5)
@@ -678,19 +678,20 @@ class GroundMotionsDialog(FittedDialog):
         selected = self._table.currentRow()
         records = self._catalog.records()
         self._table.setRowCount(len(records))
+        enable_full_copy(self._table)
         for row, rec in enumerate(records):
             md = self._catalog.metadata_for(rec)
             cells = (
                 rec.name or str(rec.id),
-                f"{rec.dt:g}",
+                rounded("{:g}", rec.dt),
                 str(rec.npts),
-                f"{format_number(md.pga)}" if md else "-",
-                f"{format_number(md.d5_95)}" if md else "-",
+                rounded("{}", md.pga) if md else "-",
+                rounded("{}", md.d5_95) if md else "-",
                 rec.accel_units,
                 rec.status,
             )
             for col, text in enumerate(cells):
-                item = QTableWidgetItem(text)
+                item = table_item(text)
                 if col > 0:
                     item.setTextAlignment(
                         Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter

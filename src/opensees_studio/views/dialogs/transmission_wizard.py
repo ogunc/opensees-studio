@@ -372,7 +372,7 @@ class TransmissionTowerWizard(ParametricWizard):
         page.setTitle("Wind on the steel")
         page.setSubTitle(
             "ASCE 7-22 29.4 (trussed towers), ASCE MOP 74 2.1, the larger of the two, or "
-            "RNC-07 Art. 54 Caso III (lattices)."
+            "RNC-07 Art. 54 Case III (lattices)."
         )
         layout = QVBoxLayout(page)
         form = QFormLayout()
@@ -382,7 +382,7 @@ class TransmissionTowerWizard(ParametricWizard):
         self._speed = number_field(45.0, minimum=0.0, maximum=150.0, step=1.0, suffix="m/s")
         self._speed.setToolTip(
             "ASCE 7-22: basic wind speed V. MOP 74: 3-second gust of the return period "
-            "(100 years). RNC-07: regional speed VR (Tabla 5)."
+            "(100 years). RNC-07: regional speed VR (Table 5)."
         )
         self._exposure = QComboBox()
         self._exposure.addItems(list(ASCE7_EXPOSURES))

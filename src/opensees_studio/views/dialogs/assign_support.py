@@ -38,11 +38,28 @@ IN_PLANE_SLOTS = (0, 2, 4)
 class AssignSupportDialog(FittedDialog):
     """Modal dialog for choosing a restraint pattern."""
 
-    def __init__(self, n_selected: int, parent: QWidget | None = None, *, ndm: int = 3) -> None:
+    def __init__(
+        self,
+        n_selected: int,
+        parent: QWidget | None = None,
+        *,
+        ndm: int = 3,
+        current: tuple[bool, ...] | None = None,
+    ) -> None:
         super().__init__(parent)
         self.setWindowTitle("Assign Support")
         self._ndm = ndm
         self._build_ui(n_selected)
+        if current is not None:
+            self._show(tuple(bool(v) for v in current))
+
+    def _show(self, restraint: tuple[bool, ...]) -> None:
+        """Start from the selection's restraint: an OK without an edit keeps it."""
+        name = next((n for n, preset in PRESETS.items() if preset == restraint), "Custom")
+        self._preset_buttons[name].setChecked(True)
+        if name == "Custom":
+            for cb, value in zip(self._dof_boxes, restraint, strict=True):
+                cb.setChecked(value)
 
     def _build_ui(self, n_selected: int) -> None:
         layout = QVBoxLayout(self)

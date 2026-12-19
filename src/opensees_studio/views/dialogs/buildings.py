@@ -519,6 +519,8 @@ class AssignRigidLinkDialog(FittedDialog):
         root.addWidget(_buttons(self))
 
     def link(self) -> RigidLink:
+        if self.retained.currentData() is None or self.constrained.currentData() is None:
+            raise ValueError("Select the two nodes to link first.")
         retained, constrained = (
             int(self.retained.currentData()),
             int(self.constrained.currentData()),

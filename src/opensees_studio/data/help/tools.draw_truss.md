@@ -17,3 +17,8 @@ snapped point under the cursor.
   no uniaxial material, a default elastic one is created with the bar.
 - In a 3D model a truss contributes stiffness only along its axis; a node that
   only touches trusses needs its other DOF restrained or it will be a mechanism.
+- The Properties panel of a selected bar shows its **mass per length** (OpenSees
+  `-rho`) and a **Consistent mass** tick (`-cMass 1`). Unticked, the bar's mass
+  is lumped, half at each joint; ticked, it is the consistent mass matrix of a
+  linear bar, which changes the periods and the dynamic response but not the
+  weight. A corotational truss takes the same two settings.

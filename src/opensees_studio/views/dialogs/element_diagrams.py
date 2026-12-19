@@ -345,7 +345,7 @@ class ElementDiagramWindow(QWidget):
         grid.setContentsMargins(0, 0, 0, 0)
         grid.setSpacing(6)
 
-        self._axial = _DiagramPanel("Axial force N")
+        self._axial = _DiagramPanel("Axial force N (tension +)")
         self._v2 = _DiagramPanel("Shear V2")
         self._v3 = _DiagramPanel("Shear V3")
         self._torsion = _DiagramPanel("Torsion T")
@@ -437,7 +437,7 @@ class ElementDiagramWindow(QWidget):
         self._plot_force_panel(
             self._axial,
             (ForceComponent.N,),
-            "Axial force N",
+            "Axial force N (tension +)",
             "force",
         )
         self._plot_force_panel(

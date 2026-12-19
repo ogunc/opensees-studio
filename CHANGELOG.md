@@ -9,21 +9,7 @@ refused instead of silently downgraded).
 
 ## [Unreleased]
 
-### Changed
-
-- **Masonry → Reinforced Walls checked against the TMS 402-16 text.** A squat
-  wall (Mu/(Vu dv) below 1) of any class now has the maximum flexural
-  reinforcement of α = 1.5 (9.3.3.2.4: no limit only with R ≤ 1.5), where an
-  ordinary wall had none; an intermediate wall's horizontal bars may be 120 in.
-  apart (7.3.2.3.1; the 48 in. of 7.3.2.5 is for the vertical bars only); and a
-  special wall's vertical reinforcement must be at least a third of the shear
-  reinforcement required (7.3.2.6 c). The other clauses and equations (φ,
-  εmu, stress block, Equations 9-15 to 9-21, 7.3.2.6.1.1) were confirmed.
-- **Deck diaphragm collectors.** Design → Deck Diaphragms designs a collector
-  for the level force of ASCE 7-16 12.10.2.1, the largest of Ω0 Fx, Ω0 Fpx and
-  Fpx,min but not more than Fpx,max, instead of Ω0 times the diaphragm shear
-  without that cap. Checked against SEAOC Vol. 4 Example 7A (Tables 7A-2 and
-  7A-4).
+Entries after this repository's own come from marcel1983's fork, its releases 0.0.86 to 0.0.93 and what followed (fork PRs #343–#496); the fork numbers its releases on its own.
 
 ### Added
 
@@ -329,54 +315,6 @@ refused instead of silently downgraded).
   agree; the differences (axial loads of the end columns, chord forces beside
   the opening) are explained there and pinned in the tests.
 
-### Fixed
-
-- **OCBF brace slenderness (AISC 341 F1.5b) only for V braces.** The
-  `4 sqrt(E/Fy)` limit is for braces in V or inverted-V configurations; it was
-  applied to every OCBF brace and flagged X braces (SEAOC Vol. 4 Ex. 6, ratios
-  1.01 to 1.05). A brace is in a V when an end meets a beam away from the
-  columns and every brace meeting there comes from the same side.
-- Design → Concrete Frame Check no longer drops the special walls of
-  Design → Concrete Walls when its settings are saved.
-
-- **SMF hinge shear and panel zone (AISC 358 / 341).** The shear at an RBS
-  hinge is now Eq. 2.4-3, `2 Mpr / Lh + Vgravity`, with `Lh` between the
-  hinges (the span less half of each column depth and `2 Sh`) and the
-  gravity shear of 1.2D + 0.5L + 0.2S at the hinge; before it took `L - 2 Sh`
-  and no gravity. The panel zone demand is projected from `Mpr` at the hinges
-  (E3.6e) less the column shear of the mechanism, with φv = 1.00 (Ωv = 1.50)
-  instead of 0.90. SEAOC Vol. 4 Ex. 1 now agrees (V 137 kips; panel zone Ru
-  1158 kips: the manual's 1034 drops the `Vh Sh` term with the wrong sign).
-- **SCBF capacity design (AISC 341 F2.3).** Each brace takes Ry and Fy of its
-  own steel grade (A500 Gr. B round HSS: 42 ksi, Ry 1.4), not the global
-  settings, and the columns and beams take the forces of the two mechanisms
-  (all braces at their expected strength; compression braces post-buckled) by
-  statics, instead of every seismic force times the largest brace ratio.
-  SEAOC Vol. 4 Ex. 2 columns (640 kips) and beams (296/335 kips) now agree.
-- **AISC 341-22 Table D1.1 limits.** Round HSS walls (cases 3, 6, 16, 18) are
-  linear in `E / (Ry Fy)`, not in its square root, and cases 2 (0.65/0.76) and
-  15 (0.64/1.67) take the values of the 2022 table.
-- **Torsional irregularity and Ax (ASCE 7 Table 12.3-1, Eq. 12.8-14).** The
-  average of the two ends is algebraic: when they move opposite ways it is
-  smaller than the mean of their magnitudes, and the ratio and Ax are larger
-  (SEAOC Vol. 1 Ex. 12: Ax 3.0, the program gave 1.86). A pure rotation is an
-  extreme torsional irregularity.
-- **Response spectrum scale check.** *Needed* multiplies the case's own scale
-  factor by max(1, V / Vt), so an elastic spectrum with Ie / R in the scale
-  factor keeps it (it used to ask for 1.0, and Apply dropped R / Ie).
-- **ASCE 7 case spectra past TL.** A response spectrum case made from an ASCE 7
-  target goes on along SD1 TL / T² up to 4 TL; it used to stop at TL and hold
-  Sa(TL) for every longer period.
-
-### Results changed
-
-- `seaoc_v1_e2_spectrum`, case RS X: the 10 s oscillator takes SD1 TL / T²
-  instead of Sa(TL) (see `docs/results-changes.md`).
-
-## [0.0.93] - 2026-12-14
-
-### Added
-
 - **Top bars of isolated footings.** Where a strength load pulls a column up
   and the footing's weight holds it down, the slab hangs from the column:
   Design → Footings checks the hogging moment at the column face against
@@ -575,59 +513,6 @@ refused instead of silently downgraded).
   load). Design → Concrete Frame Check passes every member under both codes
   (largest ratio 0.92 with RNC-07, 0.62 with the NSCM).
 
-### Changed
-
-- **Beam end stirrups run to the end quarter.** Design → Concrete Reinforcement
-  Design chooses the end stirrups for the shear of the quarter of the span at
-  each end, so their zone is now at least L/4 long (2 h when longer); it was
-  2 h, and Design → Concrete Frame Check found the middle spacing short just
-  past it. The drawings label the zone *EXTREMO*.
-
-- **Footings under a large base moment.** When the column's factored reaction
-  alone falls outside the footing, the strength checks take the pressure of the
-  reaction plus 0.9 × the weight of footing, pedestal and fill (which loads the
-  slab back) instead of failing at any size. Sizing a footing is several times
-  faster (the pressure planes and strip integrals are cached), and the footings
-  chapter of the report is in Spanish when the report is.
-
-- **Minimum flexural steel only where it is needed.** Design → Concrete
-  Frame Check applies As,min (9.6.1.2) to a face only when the member puts it
-  in tension, and not where φMn is at least 4/3 of the moment (9.6.1.3); it
-  used to flag the compression face of a beam too.
-
-- **The concrete frame check is about fifteen times faster.** The design
-  curve of a section (φPn, φMn) is built once per curve and sign, not once per
-  station and load set.
-
-### Fixed
-
-- **A column with a moment that is only round-off failed the biaxial check.**
-  An eccentricity below the smallest of the interaction curve gave a zero
-  capacity, so a column loaded almost axially had an infinite Bresler ratio;
-  it now takes the capped plateau φPn,max.
-
-### Results changed
-
-- **`rnc07_ejemplo_iii_fundacion`: pedestals.** The model gains the pedestals
-  down to the underside of the footings and the springs follow the resized
-  footings. See `docs/results-changes.md`.
-
-- **`rnc07_ejemplo_iii` and `nscm_ejemplo_iii`: live load and wind.** The
-  roof live load is the 200 kg/m² the RNC-07 example states (p. 141, a
-  terrace slab), not 100; the NSCM model's roof seismic weight follows
-  (100.57 t instead of 98.58 t, base shear 68.1 t) and its modal X case is
-  scaled by 1.231. Both gain the wind cases. See `docs/results-changes.md`.
-
-- **`rnc07_ejemplo_iii` and `nscm_ejemplo_iii`.** The frames now use the
-  elastic twins of the wizard's reinforced sections (periods 0.3 % longer)
-  and gain the gravity cases; the NSCM modal X case is scaled by 1.227
-  instead of 1.224 so it still reaches 100 % of the static base shear. See
-  `docs/results-changes.md`.
-
-## [0.0.92] - 2026-12-12
-
-### Added
-
 - **Roof beam design of concrete tanks.** Design → Concrete Tank
   Reinforcement has a **Roof beams** tab: bottom and top bars of each line of
   beams (strength, durability with `fs,max` of 10.6.4, minimum of 10.5.1) and
@@ -699,10 +584,6 @@ refused instead of silently downgraded).
 - **Period of cantilever walls (R9.2.4)** for open rectangular tanks
   (**Flexible walls**), so `Ci` comes from the spectrum at `Ti` instead of
   `SDS`; and **Partially buried: interpolate Ri** (Table 4.1.1b footnote).
-
-## [0.0.91] - 2026-12-11
-
-### Added
 
 - **Circular concrete tanks (ACI 350-20, phase T5).** The Concrete Tank wizard
   has a Shape choice: Circular builds a cylindrical tank of one cell (diameter
@@ -781,10 +662,6 @@ refused instead of silently downgraded).
   reinforcement of the walls and slabs (Wood-Armer, `Sd`, cracking), soil,
   flotation, alternate filling and the ACI 350.3 earthquake come in the next
   phases. New example `concrete_tank_2cells`.
-
-## [0.0.90] - 2026-12-11
-
-### Added
 
 - **Sag and tension of the wires (ASCE MOP 74 Sec. 4.4).** Wire Loads From
   Conductors has **Tension From Sag-Tension…**: the horizontal tension of a
@@ -1080,7 +957,60 @@ refused instead of silently downgraded).
   the general tabs never change, and the choice leaves results current. First
   piece of the common base for the steel-structure wizards.
 
+- **Double angles (2L).** Design → Double Angles defines a pair of AISC
+  angles back to back, in contact or with a gap (the gusset plate), long or
+  short legs back to back, with their stitch connectors (welded or snug-tight
+  bolts) and spacing. It adds the analysis section, and the Steel Frame Check
+  designs it to AISC 360-16: E4 flexural-torsional buckling with the E6
+  modified slenderness, F9 in the plane of symmetry, G3 on the legs. Auto
+  Select tries the angles of a list as pairs with the same gap.
+
+- **Design → Member Classification → Lengths back to automatic.** Removes the
+  Lx, Ly and Lb entered for the selected members (by a wizard or in the Steel
+  Frame Check overrides), so the check takes them from the bracing points. A
+  warehouse generated before 0.0.85 keeps the rafter lengths its wizard wrote
+  (the whole eave-to-ridge length with roof stiffeners): select its rafters and
+  press it to get the lengths between the stiffeners.
+
 ### Changed
+
+- **No SAP2000 file is ever committed**: the S2K tests build their files at run time, and a test fails if the repository tracks a `.s2k`, `.$2k`, `.sdb` or `.e2k` file or a file holding SAP2000's program control table.
+
+- **Masonry → Reinforced Walls checked against the TMS 402-16 text.** A squat
+  wall (Mu/(Vu dv) below 1) of any class now has the maximum flexural
+  reinforcement of α = 1.5 (9.3.3.2.4: no limit only with R ≤ 1.5), where an
+  ordinary wall had none; an intermediate wall's horizontal bars may be 120 in.
+  apart (7.3.2.3.1; the 48 in. of 7.3.2.5 is for the vertical bars only); and a
+  special wall's vertical reinforcement must be at least a third of the shear
+  reinforcement required (7.3.2.6 c). The other clauses and equations (φ,
+  εmu, stress block, Equations 9-15 to 9-21, 7.3.2.6.1.1) were confirmed.
+- **Deck diaphragm collectors.** Design → Deck Diaphragms designs a collector
+  for the level force of ASCE 7-16 12.10.2.1, the largest of Ω0 Fx, Ω0 Fpx and
+  Fpx,min but not more than Fpx,max, instead of Ω0 times the diaphragm shear
+  without that cap. Checked against SEAOC Vol. 4 Example 7A (Tables 7A-2 and
+  7A-4).
+
+- **Beam end stirrups run to the end quarter.** Design → Concrete Reinforcement
+  Design chooses the end stirrups for the shear of the quarter of the span at
+  each end, so their zone is now at least L/4 long (2 h when longer); it was
+  2 h, and Design → Concrete Frame Check found the middle spacing short just
+  past it. The drawings label the zone *EXTREMO*.
+
+- **Footings under a large base moment.** When the column's factored reaction
+  alone falls outside the footing, the strength checks take the pressure of the
+  reaction plus 0.9 × the weight of footing, pedestal and fill (which loads the
+  slab back) instead of failing at any size. Sizing a footing is several times
+  faster (the pressure planes and strip integrals are cached), and the footings
+  chapter of the report is in Spanish when the report is.
+
+- **Minimum flexural steel only where it is needed.** Design → Concrete
+  Frame Check applies As,min (9.6.1.2) to a face only when the member puts it
+  in tension, and not where φMn is at least 4/3 of the moment (9.6.1.3); it
+  used to flag the compression face of a beam too.
+
+- **The concrete frame check is about fifteen times faster.** The design
+  curve of a section (φPn, φMn) is built once per curve and sign, not once per
+  station and load set.
 
 - **Results changed: skewed pinned members.** A member pinned at an end
   (M2 and M3 released, torsion kept) whose axis is skewed to the global axes
@@ -1091,49 +1021,6 @@ refused instead of silently downgraded).
   take that route: the legs' spin was held only by those springs (condition
   number 1e11) and the tower's results differed between processors in the
   fifth digit. `tower_lattice_30m` moves by up to 0.1 % (`docs/results-changes.md`).
-
-### Fixed
-
-- **File → Project Information** no longer resets the display units and the
-  workspace (the contextual ribbon tab) when you press OK.
-- Design → Tower Members found no members in a tower built with the interface
-  in Spanish (its groups are "Patas", "Diagonales", "Horizontales", "Poste").
-
-## [0.0.89] - 2026-12-09
-
-### Fixed
-
-- **Results changed: chained preloads.** A case whose preload case has a
-  preload of its own now starts from the whole chain: case 1 preloaded by 2,
-  itself preloaded by 3, ran 2 and then 1 and left 3 out (an external
-  validation of 0.0.88 found a reaction of 101 instead of 121). And a case
-  with two or more preloads whose patterns use a Linear series applied the
-  first one twice (2 x 20 + 100 instead of 120): each preload is now locked
-  with `loadConst -time 0.0` before the next one starts. Static, pushover and
-  transient cases are all fixed; a case with a single preload is unchanged.
-- **The exported OpenSees script runs the same analysis as the application.**
-  A static case with a stiffness factor or P-Delta exported the full-stiffness,
-  first-order model (a cantilever with factor 0.5 deflected half as much in the
-  script), and a transient case exported no preload, so a sustained load
-  started from zero. The script now builds the case's own model, runs and locks
-  the preloads before a transient case, computes mode-1 Rayleigh damping from
-  its own eigenvalue, takes off the removed patterns, and stops with an error
-  when a step does not converge (a transient step first tries the
-  application's fallback algorithms).
-
-## [0.0.88] - 2026-12-06
-
-### Added
-
-- **Double angles (2L).** Design → Double Angles defines a pair of AISC
-  angles back to back, in contact or with a gap (the gusset plate), long or
-  short legs back to back, with their stitch connectors (welded or snug-tight
-  bolts) and spacing. It adds the analysis section, and the Steel Frame Check
-  designs it to AISC 360-16: E4 flexural-torsional buckling with the E6
-  modified slenderness, F9 in the plane of symmetry, G3 on the legs. Auto
-  Select tries the angles of a list as pairs with the same gap.
-
-### Changed
 
 - **The steel frame check designs steel members only.** A member whose
   section is made of a concrete or masonry material is left out with a note,
@@ -1154,6 +1041,80 @@ refused instead of silently downgraded).
 
 ### Fixed
 
+- **S2K import of files written by SAP2000 itself** (checked against SAP2000 26.3.0): a partial fixity keeps its spring when the general release table has no `PartialFix` field (the member came in fully released); a load along projected gravity written as `Dir="Grav Proj"` comes across (it was dropped and reported); a non-prismatic section whose segments have `LengthType=Variable` imports, and one that mixes Absolute and Variable lengths stops naming its table. **Import again** any SAP2000 model with partial fixity, projected gravity loads or variable-length tapers.
+- **S2K import: areas written by SAP2000 26 are no longer dropped.** SAP2000 26 writes an area's `Joint1` to `Joint4` without a `NumJoints` field, and every such area was dropped as "area with other than four joints". **Import again** any SAP2000 26 model with shells.
+- **S2K import names a material no frame or area uses** (SAP2000 writes its default materials and any rebar) under "Not imported"; it used to disappear without a word.
+- **S2K import says when a tapered nonprismatic section follows this application's variation law**, which is not SAP2000's (SAP2000 varies EI, its square root or its cube root linearly and the area and weight linearly); the forces and self weight of such members differ from SAP2000's.
+- **The window no longer grows past the screen once a case is on show.** At 125 % on a 1536 x 864 screen the Results and Force Diagram panels raised the window's minimum height above the screen, pushing the status bar under the taskbar and cutting the Scale field's text; both panels now scroll when they are short.
+- **Colour bars read at 125 %**: the title of a force diagram or shell contour bar no longer sits on its middle label, and the labels read "357" and "0" instead of "357." and "0.00".
+- **Tables no longer cut their text at 125 %**: the Concrete Frame Check's titles and values ("Governing check" read "verning che", "0.335" read "0.3..."), the Reactions panel's values after Run All ("14.466" read "14.4...") and the Project panel's ids and coordinates ("#9001" read "#90..."); a table wider than its panel scrolls sideways.
+- **Canvas: loads drawn after a run keep their pattern key.** With results in memory the case name took the top-left corner and the "Patterns (n)" key was hidden, leaving the colour of each pattern unexplained; the key now sits under the case name.
+
+- **OCBF brace slenderness (AISC 341 F1.5b) only for V braces.** The
+  `4 sqrt(E/Fy)` limit is for braces in V or inverted-V configurations; it was
+  applied to every OCBF brace and flagged X braces (SEAOC Vol. 4 Ex. 6, ratios
+  1.01 to 1.05). A brace is in a V when an end meets a beam away from the
+  columns and every brace meeting there comes from the same side.
+- Design → Concrete Frame Check no longer drops the special walls of
+  Design → Concrete Walls when its settings are saved.
+
+- **SMF hinge shear and panel zone (AISC 358 / 341).** The shear at an RBS
+  hinge is now Eq. 2.4-3, `2 Mpr / Lh + Vgravity`, with `Lh` between the
+  hinges (the span less half of each column depth and `2 Sh`) and the
+  gravity shear of 1.2D + 0.5L + 0.2S at the hinge; before it took `L - 2 Sh`
+  and no gravity. The panel zone demand is projected from `Mpr` at the hinges
+  (E3.6e) less the column shear of the mechanism, with φv = 1.00 (Ωv = 1.50)
+  instead of 0.90. SEAOC Vol. 4 Ex. 1 now agrees (V 137 kips; panel zone Ru
+  1158 kips: the manual's 1034 drops the `Vh Sh` term with the wrong sign).
+- **SCBF capacity design (AISC 341 F2.3).** Each brace takes Ry and Fy of its
+  own steel grade (A500 Gr. B round HSS: 42 ksi, Ry 1.4), not the global
+  settings, and the columns and beams take the forces of the two mechanisms
+  (all braces at their expected strength; compression braces post-buckled) by
+  statics, instead of every seismic force times the largest brace ratio.
+  SEAOC Vol. 4 Ex. 2 columns (640 kips) and beams (296/335 kips) now agree.
+- **AISC 341-22 Table D1.1 limits.** Round HSS walls (cases 3, 6, 16, 18) are
+  linear in `E / (Ry Fy)`, not in its square root, and cases 2 (0.65/0.76) and
+  15 (0.64/1.67) take the values of the 2022 table.
+- **Torsional irregularity and Ax (ASCE 7 Table 12.3-1, Eq. 12.8-14).** The
+  average of the two ends is algebraic: when they move opposite ways it is
+  smaller than the mean of their magnitudes, and the ratio and Ax are larger
+  (SEAOC Vol. 1 Ex. 12: Ax 3.0, the program gave 1.86). A pure rotation is an
+  extreme torsional irregularity.
+- **Response spectrum scale check.** *Needed* multiplies the case's own scale
+  factor by max(1, V / Vt), so an elastic spectrum with Ie / R in the scale
+  factor keeps it (it used to ask for 1.0, and Apply dropped R / Ie).
+- **ASCE 7 case spectra past TL.** A response spectrum case made from an ASCE 7
+  target goes on along SD1 TL / T² up to 4 TL; it used to stop at TL and hold
+  Sa(TL) for every longer period.
+
+- **A column with a moment that is only round-off failed the biaxial check.**
+  An eccentricity below the smallest of the interaction curve gave a zero
+  capacity, so a column loaded almost axially had an infinite Bresler ratio;
+  it now takes the capped plateau φPn,max.
+
+- **File → Project Information** no longer resets the display units and the
+  workspace (the contextual ribbon tab) when you press OK.
+- Design → Tower Members found no members in a tower built with the interface
+  in Spanish (its groups are "Patas", "Diagonales", "Horizontales", "Poste").
+
+- **Results changed: chained preloads.** A case whose preload case has a
+  preload of its own now starts from the whole chain: case 1 preloaded by 2,
+  itself preloaded by 3, ran 2 and then 1 and left 3 out (an external
+  validation of 0.0.88 found a reaction of 101 instead of 121). And a case
+  with two or more preloads whose patterns use a Linear series applied the
+  first one twice (2 x 20 + 100 instead of 120): each preload is now locked
+  with `loadConst -time 0.0` before the next one starts. Static, pushover and
+  transient cases are all fixed; a case with a single preload is unchanged.
+- **The exported OpenSees script runs the same analysis as the application.**
+  A static case with a stiffness factor or P-Delta exported the full-stiffness,
+  first-order model (a cantilever with factor 0.5 deflected half as much in the
+  script), and a transient case exported no preload, so a sustained load
+  started from zero. The script now builds the case's own model, runs and locks
+  the preloads before a transient case, computes mode-1 Rayleigh damping from
+  its own eigenvalue, takes off the removed patterns, and stops with an error
+  when a step does not converge (a transient step first tries the
+  application's fallback algorithms).
+
 - **A Warehouse Wizard stiffening truss no longer leaves its bottom chord
   loose.** Every web member was pinned both ways, so nothing held the bottom
   chord across the building: the model had a mechanism, and its sideways
@@ -1162,10 +1123,6 @@ refused instead of silently downgraded).
   the plane of the truss and framed into the rafter in the plane of the frame.
   A warehouse generated before this keeps its model: generate it again to get
   the fix.
-
-## [0.0.87] - 2026-12-05
-
-### Fixed
 
 - **The load dialogs no longer pre-select another project's load pattern.**
   They offer the pattern used last, but after New or Open a pattern with the
@@ -1237,55 +1194,187 @@ refused instead of silently downgraded).
   Solver stops a download longer than the published file and keeps the
   previous OpenSeesPy if the new one cannot be put in place.
 
-## [0.0.86] - 2026-12-03
+### Results changed
 
-### Added
+- `seaoc_v1_e2_spectrum`, case RS X: the 10 s oscillator takes SD1 TL / T²
+  instead of Sa(TL) (see `docs/results-changes.md`).
 
-- **Design → Member Classification → Lengths back to automatic.** Removes the
-  Lx, Ly and Lb entered for the selected members (by a wizard or in the Steel
-  Frame Check overrides), so the check takes them from the bracing points. A
-  warehouse generated before 0.0.85 keeps the rafter lengths its wizard wrote
-  (the whole eave-to-ridge length with roof stiffeners): select its rafters and
-  press it to get the lengths between the stiffeners.
+- **`rnc07_ejemplo_iii_fundacion`: pedestals.** The model gains the pedestals
+  down to the underside of the footings and the springs follow the resized
+  footings. See `docs/results-changes.md`.
 
-## [0.0.85] - 2026-12-03
+- **`rnc07_ejemplo_iii` and `nscm_ejemplo_iii`: live load and wind.** The
+  roof live load is the 200 kg/m² the RNC-07 example states (p. 141, a
+  terrace slab), not 100; the NSCM model's roof seismic weight follows
+  (100.57 t instead of 98.58 t, base shear 68.1 t) and its modal X case is
+  scaled by 1.231. Both gain the wind cases. See `docs/results-changes.md`.
 
-### Fixed
+- **`rnc07_ejemplo_iii` and `nscm_ejemplo_iii`.** The frames now use the
+  elastic twins of the wizard's reinforced sections (periods 0.3 % longer)
+  and gain the gravity cases; the NSCM modal X case is scaled by 1.227
+  instead of 1.224 so it still reaches 100 % of the static base shear. See
+  `docs/results-changes.md`.
 
-- **Roof stiffeners brace the rafters in the steel check.** The Warehouse
-  Wizard wrote the rafters' minor-axis and lateral-torsional unbraced lengths
-  from the stabilising angles of the purlins only, so a warehouse with roof
-  stiffeners (framed into the rafters, with the roof X braces ending there) and
-  no angles was checked with Ly = Lb = the whole eave-to-ridge length. A
-  stiffener line is now a bracing point of the rafter. A warehouse generated
-  with 0.0.84 or earlier keeps its lengths: generate it again, or change them
-  in the Steel Frame Check overrides. The stiffeners themselves now take the
-  bay as their major-axis length (Lx): as one member from end wall to end wall
-  they were checked with Lx = the whole length of the building.
+## [0.0.93] - 2026-12-06
+
+**Action needed.** Displayed and exported axial forces changed sign: tension is now positive in the force diagrams, the Results table and its CSV export, the influence lines, the envelopes and the report, so anything you read or copied with compression positive must be read the other way (design ratios are unchanged). Concrete section capacities changed by up to 1.2 % (φMn) and the net tensile strain of coarse fibre meshes by more: run Design → Concrete Frame Check again. A case whose steps were accepted out of balance now warns in the Results panel, on its row in the Model Explorer and in the report: run it again with a force-based or tighter convergence test. The Reactions panel now lists a 2D frame's support moment under My (it was under Mz) and shows the reactions of 2D and 3D trusses. Hidden joints and members no longer leave their supports, loads, masses or axes drawn. The force diagram's two labels now give the exact extreme values. Tcl files written without `-ndf`, with Tcl lists, `fixX`/`fixY`/`fixZ`, in UTF-16 or with old Mac line ends now import (import them again if they came in short), and UTF-16 S2K files import.
 
 ### Changed
 
-- **Lx and Ly can be entered in Design → Steel Frame Check.** The member
-  overrides take the major- and minor-axis unbraced lengths besides Lb (0 =
-  between the bracing points, as Lb, whose tool tip said "the member length").
-  With several members selected, a length they do not share shows 0 and each
-  member keeps its own unless another is typed.
-- **Design → Member Classification shows the lengths the check uses.** A
-  length a wizard or the overrides entered for a member wins over the bracing
-  points there too, and is marked with an asterisk.
-- **A stiffer member framed in holds a member up in the steel check.** A
-  frame element that runs across a member, does not release its major-axis
-  moment at the joint and is stiffer that way (`E I / L³` over its own physical
-  member) is now a bracing point for the member's buckling along that
-  direction: a girder under a beam that continues over it, a rafter under a roof
-  stiffener. Before, only a member pointing along the direction (within 60
-  degrees) counted, so such a beam or stiffener was checked with Lx over the
-  whole run. Design → Member Classification shows the new lengths; a length
-  entered as an override is unchanged.
+- **Axial force is shown tension positive everywhere** (the owner's ruling, as in SAP2000 and ETABS): the force diagram and its colour bar ("N [unit], tension +"), the member diagram window, the influence lines, the envelopes of combinations (an axial maximum is the largest tension), the Results table (N i and N j both tension positive), its copy and CSV export, and the SCBF capacity design's analysis force in the report and the calculation memory. Every design ratio is unchanged. Stored results and the results database keep OpenSees' raw end forces, so older files open and show the new sign.
+- **Concrete and footing checks say that ACI limits use the SI formulas in every unit system** (the owner's ruling): in their notes, the report's footing chapter and the help, naming that the inch-pound formulas give values a percent or two apart. No number changes.
 
-## [0.0.84] - 2026-12-03
+### Fixed
+
+- **Steps accepted out of balance are reported.** After every accepted step of a static case solved by iteration, a pushover and a time history, the run measures what is left unbalanced at the free joints; above 0.1 % of the step's largest support reaction the result warns (how many steps, the largest value and its step, and to choose a force-based or tighter convergence test). An inelastic time history damped on the committed stiffness carries a note that its recorded reactions may differ from equilibrium by a few percent. Both show in the Results panel, on the case in the Model Explorer and in the report; older result files show nothing.
+- **A stored static result keeps its warnings** when read back.
+- **Concrete section capacity is within 0.1 % of the exact value.** The concrete check measures depths from the section's real faces and covers exactly the concrete in the stress block (it took fibres as points: φMn up to 1.2 % high on wizard sections, the net tensile strain of a coarse mesh up to 67 % high), and solves φMn and Bresler's capacity for the neutral axis instead of reading a chord of the sampled curve (up to 0.19 % unconservative). **Results changed**: run Design → Concrete Frame Check again.
+- **Canvas: a hidden joint or member keeps none of its overlays** (its supports, springs, masses, loads, local axes, releases and constraints were still drawn).
+- **Canvas and Reactions panel: reactions follow the model's degrees of freedom.** A 2D truss had no reaction row or arrow, a 3D truss's vertical reaction was drawn as a moment, and a 2D frame's moment was listed under Mz instead of My.
+- **Canvas: the force diagram's two labels are the true extremes** (they were rounded to "1.23k"), and the axial band is as wide as the force at each end.
+- **Tcl import** of the OpenSees examples: a `model` command without `-ndf` takes OpenSees' default (3 in 2D); the list commands (`list`, `llength`, `lindex`, `lrange`, `lappend`, `concat`, `split`) are evaluated instead of giving empty values; `fixX`, `fixY` and `fixZ` restrain joints; a stop names the file, the line and the command; UTF-16 files, old Mac line ends and empty files are read or refused with a message; 100 000 joints and members read in 11 s instead of over two minutes.
+- **S2K import** reads UTF-16 files and table names separated by tabs.
+- **IFC import**: a file that would make an invalid project stops with a message instead of a traceback, and a file whose members carry only meshes says so, naming the first by its entity number.
+
+## [0.0.92] - 2026-12-06
+
+**Action needed: run the design checks again.** This version fixes the design checks against the clauses of their codes: run Design → Steel Frame Check (I-shapes with P-delta and slender elements, built-up shapes, tees, single angles, cantilevers and overhangs, ASD seismic systems, round HSS in seismic systems, sharp-cornered cold-formed sections), Auto Select in 2D models in m, ft or tonf, Concrete Frame Check (every RC model), Footings (under steel columns, near 50 % contact), Base Plates and Connections by Joint again. No analysis result changes.
+
+### Fixed
+
+- **Steel frame check, AISC 360 I-shapes.** The minor-axis flange limits of a built-up I-shape are those of Table B4.1b case 13 (they took the major-axis case 11, which was conservative); the P-delta amplifier B1 of a member with slender elements takes τb on `Pns = Fy Ae` (it took `Fy Ag`, a B1 too small); an F5 girder takes `rt` with `aw` uncapped (only Rpg limits it to 10; the cap gave a longer Lp and Lr). **Results changed** for built-up I-shapes (minor flexure), slender-element members with P-delta on, and slender-web girders with `hc tw > 10 bfc tfc`: run Design → Steel Frame Check again.
+- **Steel frame check, channels, tees, angles and HSS.** A tee's stem shear is G3 with Cv2 (it took G2.1(b) with Cv1, too high for slender stems: MT shapes at 50 ksi, WTs with `d/tw > 30.5` at 70 ksi); a single angle takes flexural-torsional buckling only where E5 asks for it (`b/t > 0.71 √(E/Fy)`), so short struts gain 3 % to 26 %; F7-3 drops the lost strip's own inertia (1e-5). **Results changed** for tee and angle members: run the check again. The checks also say what they leave out (torsion H3, principal-axis bending and H2 of angles, F6 by analogy for a tee's minor axis), the equation numbers are those of 360-16 (E4-3, F9-4, F9-13, F7-6) and no calculation step is lost when a strength gets a note.
+- **Steel frame check: every shape family says torsion (AISC 360 H3) is not checked**, and a cold-formed member says bending with torsional loading (AISI S100 H4) is not.
+- **Steel frame check, cold-formed (AISI S100).** A section drawn with sharp corners reaches its outer face in the section modulus of F2 to F4 (Sx was 0.03 % too large, a plain channel's web side 0.5 %); the B4.1 limits and the depths of Table I6.2.1 hold exactly on the boundary in every unit system (a 6.5 in purlin typed in kgf and cm took R = 0.65 instead of 0.70). **Results changed** for sharp-cornered user sections and sheeted members exactly on a limit: run the check again.
+- **Concrete Frame Check (ACI 318-19).** Vc takes equation (c) of Table 22.5.5.1 when the stirrups are below Av,min; `Nu/(6 Ag)` is at most `0.05 f'c`; √f'c is at most 8.3 MPa in shear and torsion; the torsion threshold takes the axial force (Table 22.7.4.1(a)); fyt in Vs is at most 420 MPa; εt of 9.3.3.1 is found at Pn = 0 by bisection (a 300 × 500 beam with 7 φ25 read 0.00044 instead of 0.0025); the beam rules (9.3.3.1, 9.6.1.2) apply to beams only and a column gets its steel limits `0.01 Ag ≤ Ast ≤ 0.08 Ag` (10.6.1.1); a flanged or hollow section is told that `bw = Ag/h` is wider than its web. **Results changed**: run Design → Concrete Frame Check again for every RC model.
+- **Footings (ACI 318-19).** Under a steel column on a base plate, one-way shear and punching are measured from the section of 13.2.7.1 halfway to the plate edge (13.2.7.2), not from the plate edge, which gave too small a shear; the contact share is computed exactly (a footing with 49.7 % in contact passed the 50 %); a check exactly at its limit, and a punching side exactly on the footing's edge, no longer depend on round-off of the unit system. **Results changed**: run Design → Footings again for footings under steel columns without a pedestal (their shear ratios go up) and those near 50 % contact.
+- **Base plates and connections.** A base plate with rods on its centre line under uplift no longer stops the whole Design → Base Plates check; a heavy I-shaped column (`tf > 0.05 d`) takes the tension-side lever arm to its flange's centre; the plate thickness uses the exact constants √(2/0.9) and √(4/0.9) of DG1. A shear tab's bearing takes the most loaded bolt and the bolt spacing (interior tearout), and 1 in bolts their standard hole; an RBS bolted web plate's net area adds the 1/16 in of B4.3b; the prying calculator's "t for no prying" is the thickness that needs none (it was 1.3 times too thin); a Chapter J bearing check saved without a hole takes the standard hole in the project's units; an RBS cut typed exactly at a 5.7 limit passes in every unit system. Base plates and shear tabs say which anchor and Part 10 limit states they do not check. **Results changed**: run Design → Base Plates (bases under uplift or with heavy columns) and Connections by Joint (shear tabs) again; check RBS connections with a bolted web plate again.
+- **Masonry → Simplified Check memory**: the units row states the model's own force unit, and the plans draw every wall the storey checked (a wall a few millimetres off its storey base in a mm, in or cm model was checked but not drawn).
+- **Report**: drift ratios are no longer printed as 0 beside large storey shears (noise is judged per quantity); the drift check prints round-off as 0; material, section, combination and calculation-step numbers go through the application's number format; the load pattern sums, the steel check's Fy and Fu and the footing sizes and q,max carry their units in the display units; members, footings and the pushover control joint are named by their labels; a cut pushover curve keeps its peak base shear and its last step; a footing's q,max names its own load set when another governs its row. No result changes.
+- **File → Export → OpenSees script.** The script of a static case stops, with the application's message, on the unbounded solution of a mechanism or a model without supports (it ran on, printing nothing), and the script of a case with a temperature load reports the heated members' end forces as the application does (OpenSees' forces plus the members' fixed-end forces), in `heated_end_forces`.
+- **Assign → Frame → Section and Assign Material start from the selection's own**: an OK without an edit put every selected member on the first section of the library; with a mixed selection the first item keeps each element's own.
+- **A saved window layout with every panel hidden is not restored**: the next launch opens with the panels as built (macOS crashed showing such a window; Linux opened it with no panel at all).
+- **Design → Auto Select keeps a 2D beam on its strong axis in every unit system.** In SI (m, kN), SI (m, N), US (ft, kip) and Metric (m, kgf or tonf) the proposed shape was turned to its weak axis, so it failed the check and a heavier shape (or none) was proposed. **Results changed** for those auto selections: run them again.
+- **Steel frame check: a cantilever takes Cb = 1.0 (AISC 360 F1).** The segment that ends at a free tip took F1-1 from its diagram (about 2.3 under a uniform load), which can lift its lateral-torsional buckling strength up to Mp. **Results changed** for cantilevers and overhangs without a Cb override: run Design → Steel Frame Check again.
+- **AISC 341 D1.1: the D/t limits of round HSS walls are a coefficient times `E/(Ry Fy)`.** They were taken times its square root, a limit below 1 that no tube passes (cases 3 and 16; also 6 and 18). **Results changed**: round HSS members of a seismic system now get their real D1.1 ratio; run Design → Steel Frame Check again.
+- **AISC 341 D1.1: Ca of an ASD check is `αs Pr/(Ry Fy Ag)`.** It divided by `αs` = 1.5 instead of multiplying, so in ASD the web limits of cases 11 and 13 were taken at 1/2.25 of the axial ratio (too lenient). **Results changed** for ASD checks with a seismic system: run Design → Steel Frame Check again.
+
+## [0.0.91] - 2026-12-06
+
+**Action needed: check some footings again.** A footing whose bar grade is 420 MPa typed in SI (m, kN), Metric (m, tonf) or Metric (cm, kgf) was checked with the development length of a higher grade (15 % longer) or, in kgf/cm², with the minimum steel of a lower one; run Design → Footings again for those models. Results that use g in US (in, kip) and US (ft, kip) move by at most 4.5e-9 and 4.5e-8 of their value; no other result changes.
+
+### Fixed
+
+- **A dialog accepted without an edit leaves the model unchanged.** Define → Coordinate System/Grids, Storeys, Groups, Joint Patterns, Section Cuts, Mass Source and Custom OpenSees Commands; Edit → Interactive Table Editing, Check Model for Duplicates, Merge Joints, Delete Loads and Move; Assign → Joint and Frame commands that set what the selection already has; File → Project Information; Design → Design Basis, Steel Frame Check, Storey Drift Check and Concrete Frame Check pushed an undo entry and marked the project changed with nothing changed.
+- **Assign → Joint → Restraints and Masses start from the selection's own values.** Accepted unedited they set the selected joints to Pin and to no mass; Springs already started from the selection.
+- **A joint, distributed or temperature load of zero is refused with a warning** instead of being stored as a zero load, as the frame point and trapezoidal loads already were.
+- **Assign → EqualDOF without a DOF says so and stays open** instead of an error box after OK.
+- **File → Project Information keeps the display units and an empty date.** Accepted, it dropped the display units the user had picked and stored the date it only offered.
+- **The steel, drift and concrete checks store no settings until one is changed.** Opened and accepted, they wrote the default settings into a project that had none (the concrete check also its default stirrups, in the project's units).
+- **Standard gravity is exact in US (in, kip) and US (ft, kip).** It was 386.0886 in/s² and 32.17405 ft/s², 4.5e-9 and 4.5e-8 away from 9.80665 m/s²; whatever g enters (a record in g, a mass from a weight, the mass source) moves by that much. The ten examples in kip and inches store the exact record factor.
+- **A footing's code limits do not depend on the unit system.** A bar grade at 420 MPa typed in kPa, tonf/m² or kgf/cm² arrived with round-off above or below 420 MPa and took the wrong ψg (25.4.2.3) or minimum steel ratio (24.4.3.2). **Results changed** for those footings: check them again.
+- **File → Export → OpenSees script works for a static case with a temperature load.** It stopped with "operands could not be broadcast together"; the script now also says that the application adds the heated members' fixed-end forces to OpenSees' end forces.
+- **A uniform load on a deleted member is refused before the run**, named like the other loads, instead of OpenSees refusing it mid-run.
+- **Check Model names what Run refuses.** A missing section, material, joint, member or time series, a case that names a missing pattern or preload, a static case whose patterns carry no load, a modal case asking for more modes than the model has, a dynamic case without mass; and, as a warning, two joints at the same place that nothing joins.
+- **Run stops at a case that would give a result that only looks valid**, naming the case and the cause, and keeps nothing for it: a zero-length frame or bar (OpenSees ended the process), a static solution of a mechanism or of a model without supports (displacements of 1e12 m), a static case with no load, a modal case without mass or with more modes than the model has (eigenvalues of 1.8e308), a ground motion on a model without mass (a history of zeros). The run's error always names its case.
+
+## [0.0.90] - 2026-12-05
+
+**Action needed: run some staged analyses again.** A staged construction case in which a stage adds a corotational truss on joints that have already moved started that member with the force of their movement in versions before this one; run such staged cases again. No other result changes.
+
+### Fixed
+
+- **A canvas keeps its overlays after another window closes.** A canvas left unfinalized in a closed window blanked the canvas on screen once it was collected (no model, gradient or corner label). Any window holding a canvas now finalizes it when it closes, as the main and view windows did. This fix was taken out of 0.0.89 because of a macOS test failure that turned out to be the test's own (fixed in 0.0.89).
+- **A corotational truss added by a construction stage on joints that have moved starts stress-free.** OpenSees' `corotTruss` records no initial displacement, so a prop added under a beam that had sagged started with the force of that sag (49,789.9 N in the test model, 0.0 N now); the exported script does the same. One that the joints would stretch past its material's elastic range is refused with what to do instead. **Results changed** for staged cases in which a stage adds a corotational truss on joints that have moved: run them again.
+- **File → Export → OpenSeesPy script works on a model with a corotational truss.** With any case selected it stopped with an `IndexError`.
+- **The selection follows undo and redo.** Undoing an Add, Extrude, Replicate, Mirror or Mesh, or redoing a Delete, Join, Merge Joints or Fix Duplicates, left joints and elements that no longer existed selected, so Delete, the Properties panel and Select → Previous acted on them.
+- **Assign → Rigid Link says what is missing instead of failing** when it has no joints to offer.
+- **A file that holds no project is refused with a clear message.** An empty file, one cut short, one that is not JSON or not text showed the parser's own words ("Expecting value: line 1 column 1 (char 0)"); the message now names the file and what is wrong with it. The open project stays as it was.
+- **A migrated project carries the current schema.** A 3D file of schema 1 or 2 kept its old `schema_version` in memory after loading, so it was not equal to the same project loaded from its next save. No file changes.
+
+## [0.0.89] - 2026-12-05
+
+**Action needed: run some analyses again.** A staged construction case in which a stage adds a frame or a truss on joints that have already moved built that member along its moved position in versions before this one, so its loads and end forces were slightly off; run such staged cases again. The `portal_pushover` example stored a few steps that were not in balance; open it again and run it again. Support reactions of an inelastic time history damped on the committed stiffness (or with mode-1 damping) can still be off by a few percent at the steps where members yield (see Known issues); displacements and member forces are not affected.
+
+### Fixed
+
+- **A member built on joints that have already moved starts on its design chord.** OpenSees built a member that a construction stage adds on moved joints along the moved chord: its own loads turned with it and its end forces balanced about that chord, so `staged_frame`'s reactions missed its loads by 1.9e-7 and a beam built on a moved corner differed from the same beam in ten pieces by 1.5e-4. It now starts stress-free on its design chord, and the exported script does the same. **Results changed** for staged cases in which a stage adds a frame or truss on joints that have moved (`staged_frame`: member forces by up to 0.14 N of 290 kN): run them again.
+- **`portal_pushover` stores only steps in balance.** Its NormDispIncr 1e-6 test accepted step 100 after one iteration while 157 kN stayed out of balance at a joint; the example now tests the unbalance (NormUnbalance 1e-6 N). **Results changed** for that example: 14 steps between 0.0495 and 0.0675 m move, at most by 9.3 kN (step 100: 199.3 kN before, 208.5 kN now); the peak is the same. Open it and run it again. A displacement test can accept such a step in any model; a case that needs its steps in balance tests the unbalance.
+- **A pushover or time history says when a fallback algorithm saved a step.** When the case's own algorithm fails on a step, Newton with the initial tangent, Broyden and Newton with line search are tried in turn; the run now names the steps each one saved, and a pushover in which none converged says at which step it stopped (its curve used to end there without a word). The analysis log and the results carry it; no result changes.
+- **The performance monitor keeps every digit.** It stored each time with three decimals, so its table and its JSON copied no more, and a cell showed the stored value rounded twice.
+- **`ex1a_canti2d_eq` names no convergence test its source does not.** Both its cases use the Linear algorithm, as its Tcl source does, which never evaluates a test; the example carried NormDispIncr 1e-12 from no source. No result changes.
+
+### Known issues
+
+- **Support reactions of an inelastic time history damped on the committed stiffness** (Rayleigh on the committed stiffness, or mode-1 damping, which uses it) carry the damping of the stiffness committed at the end of each step, while the step was solved with the one committed at its start: OpenSees commits the elements before it records. They miss the loads, inertia and damping by up to 3.2 % of the largest force at the steps where members yield (`ex4_portal2d_inelastic_fiber_section`; 1.6 % in `rc_frame_earthquake`). Displacements, accelerations and member forces are not affected.
+
+## [0.0.88] - 2026-12-04
+
+**Action needed: run some analyses again, import some files again and export some scripts again.** An Imposed Support Motion case whose constraint handler was Plain (the default) did not move the support at all in versions before this one; run those analyses again. A model imported from a SAP2000 `.s2k` file whose frames are turned by an angle other than a quarter turn (purlins and girts on a sloping roof) had those frames turned to the nearest quarter turn, with the strong axis on the wrong side; import the file again. A model imported from an IFC file written by this application gave its weightless trusses the weight of their material, which a pattern with self weight then loaded; import the file again. An OpenSeesPy script exported for a time history with a preload, mode-1 Rayleigh damping or removed patterns, for a pushover or time history that needed a retried step, or for a static case with P-Delta or a stiffness factor did not run the analysis the application runs; export it again. A time history run before this version has no support reactions; run it again to see them.
+
+### Fixed
+
+- **An HHT alpha outside 2/3 to 1 is refused.** HHT is defined only for alpha from 2/3 to 1 (1 is Newmark average acceleration). The case form does not accept another value, a file that holds one says so when it opens, and such a case stops at Run with that message; set alpha in Analyze → Cases. A case saved with the earlier default 0.5 is one of them.
+- **CentralDifference runs with Linear.** CentralDifference is explicit: with an iterating algorithm (Newton and the rest) OpenSees stopped after the first step. The case form switches the algorithm to Linear when CentralDifference is chosen, and a file whose CentralDifference case names another algorithm stops at Run with that message.
+- **An imposed support motion moves the support with every constraint handler.** With the Plain handler OpenSees ignored the imposed displacement and the support stayed still; such a case now runs with Transformation, as a case with imposed joint displacements already did. **Results changed** for an Imposed Support Motion case whose handler is Plain (the default); no example has one.
+- **A zero-length link takes the global axes.** A link between two joints at one point with no orientation had no local axes and gave NaN; it now takes the global axes, as the Link dialog says. Such links never gave a result, so no result changes.
+- **A 2D link's orientation is sent in OpenSees' plane.** A 2D model lives in the global X-Z plane, but the orientation was sent as typed, so the dialog's own proposal for coincident joints (x along Z) ended the analysis process. The local x axis is now mapped to OpenSees' plane, as every other 2D vector is.
+- **An exported script runs the transient case it names.** File → Export → OpenSees Script left out a transient case's static preload, the eigen call its mode-1 Rayleigh damping takes its stiffness coefficient from, and the patterns it removes, so a free vibration after a push moved nothing in the script. Export again the scripts of such cases; results in the application do not change.
+- **An exported script retries a step as the application does.** A pushover or time history step that does not converge is retried with Newton (initial tangent), Broyden and Newton with line search, and the run stops where those fail too; the script ran every step once and went on, 42 % away from the stored results of `concrete04_cantilever`'s pushover. Export again the scripts of pushover and time history cases.
+- **An exported script of a P-Delta case carries P-Delta.** A static case with P-Delta or a stiffness factor runs on a copy of the model; the script wrote the model as drawn (Linear transformations, full stiffness). Export again the scripts of such cases.
+- **An exported response spectrum script writes no empty load cases.** It wrote one static solve per mode with no load (a dry run has no modes); it now ends with the eigen call and says that the spectrum and the combination come from those modes.
+- **A time history records its supports' reactions.** The Reactions panel and overlay showed nothing for a transient case; they now show the last step, and the history is stored with the joint histories (the force the support carries in motion: static reaction plus member damping and inertia at the support). Run a time history again to get its reactions; its other results do not change.
+- **A force diagram is coloured along the member.** Each polygon took the average of its two ends, so a member in double curvature came out in the neutral colour; the colour now follows the value at each point.
+- **The force diagram's signs are stated as drawn.** The axial force is drawn positive in compression (a bar in tension draws negative), as the steel check reads it; the help page now says so, and the code's own description, which said the opposite, is corrected. Nothing drawn changes.
+- **A SAP2000 frame turned by any angle imports turned.** A frame whose local axes SAP2000 turns by an angle other than a quarter turn came in at the nearest quarter turn (every purlin and girt of a sloping roof), with its strong axis on the wrong side. **Results changed** for models imported from `.s2k` files with such frames: import them again.
+- **An IFC export names what IFC cannot carry.** Joint and member masses, the consistent mass flag, the mass source, analysis cases other than static, ground motion patterns, temperature and tendon loads, rigid diaphragms, joint constraints and rigid links were left out with nothing said, and inelastic members and corotational bars were written as elastic members and plain bars; the export summary now names each with its count.
+- **A weightless bar comes back weightless from IFC.** The import gave a truss without unit weight its material's weight, so a pattern with self weight loaded it. **Results changed** for models imported from this application's IFC files with such bars and a self-weight pattern: import them again.
+
+## [0.0.87] - 2026-12-04
+
+**Action needed: recheck four kinds of analysis case; versions 0.0.1 to 0.0.86 did not run them as the case showed.** A transient case set to HHT ran as plain Newmark average acceleration, whatever its alpha. A static case set to DisplacementControl or ArcLength ran as LoadControl; those options are removed, such a model stops at Run, and the case is rebuilt as a Pushover case or with LoadControl. A model whose case uses the Penalty constraint handler, which ran with OpenSees' default handler, stops at Run; choose Lagrange or Transformation. In a case with two or more preload cases that name different constraint handlers, the preload cases after the first did not use their own handler.
+
+### Fixed
+
+- **Copy takes every digit where a table's text is built in the model code.** Object Information, Typical Materials (list and preview), the applied loads of the Properties panel, the masonry conditions and joint reinforcement, the Check Model messages, and the lists of the Fiber Section Editor, the Section Designer and Constant time series showed three decimals and Ctrl+C copied them; it now copies every digit.
+- **The influence line's axles keep every digit.** The case form wrote them with six significant digits into a field that is read back on OK, so an axle load of 123.456789 was saved as 123.457 when the case was edited.
+- **HHT cases use their alpha.** OpenSeesPy 3.8 refused `integrator HHT alpha gamma` and the case ran as Newmark average acceleration; alpha is now sent alone and takes effect. A new case defaults to alpha 1.0 (the response such cases had). Recheck every transient case set to HHT: its results change unless alpha is 1.0, and alpha below 2/3 is outside HHT's range.
+- **A static case no longer offers DisplacementControl or ArcLength, and no case offers the Penalty handler.** OpenSees refused them in the form a case could send them and ran LoadControl, or its default handler, instead. A file that still holds one stops at Run with that message: recheck such cases (switch to LoadControl, a Pushover case, Lagrange or Transformation); their earlier results were those of LoadControl or the default handler.
+- **Every preload case gets the constraint handler it asks for.** With two or more preload cases OpenSees refused the second one's handler and kept the first one's. Recheck a case whose preload cases name different handlers.
+- **A command OpenSees refuses stops the run and names it.** OpenSees prints a warning and goes on for a malformed test, algorithm, integrator or handler; the run, Check Stability and the Material Tester now stop with "OpenSees refused the command '...'" and what OpenSees printed. No example is affected.
+
+## [0.0.86] - 2026-12-04
+
+**Action needed.** This release fixes two defects that change results:
+
+- Models saved with 0.0.85 after editing values in the footings' column sizes, the built-up shapes' plates, the pile soil layers, the influence line's axles, the stage durations or the joint pattern values may hold those values rounded (three decimals or six significant digits). Open those tables and check the values.
+- Analyses that used the NormDispAndUnbalance or NormDispOrUnbalance convergence test in any version from 0.0.13 to 0.0.85 did not use that test: OpenSees refused it and checked convergence with its default test instead (NormUnbalance, tolerance 1e-6, 25 iterations), whatever tolerance and iterations the case set. Run those analyses again.
+
+### Changed
+
+- **The mouse wheel zooms towards the pointer**, as in SAP2000 and ETABS: the joint, member or working-plane point under the pointer stays where it is, in perspective and parallel projection, in every view and at every display scale. It zoomed towards the centre of the view. Zoom In, Zoom Out, Zoom Window and Zoom Extents are unchanged.
+
+### Fixed
+
+- **Every table copies full precision.** Ctrl+C in the Reactions panel, the design dialogs (steel, drift, concrete, footings, base plates, joint connections, design basis, auto select, member classification, built-up shapes), Seismic Loads, Masonry, Ground Motions, the response spectrum's modal table, the Project panel, Duplicates, the AISC library, Batch Run and Performance put the rounded text on the clipboard; each now copies the selected cells with every digit, as the Results panel does.
+- **Table cells that are typed in keep every digit.** The footings' column sizes, the built-up shapes' plates, the pile soil layers, the influence line's axles, the stage durations and the joint pattern values showed three decimals or six significant digits, and that rounded text went back into the model when the dialog was accepted.
+- **The batch runner and the stability check read a child's output in time proportional to its length.** They cut it one line at a time, which copies the rest once per line: 200 000 lines took 113 s here (229 s on Windows) and now take under a second, as Run All already did.
+- **NormDispAndUnbalance and NormDispOrUnbalance are used as chosen.** OpenSeesPy 3.8 refuses them without a print flag ("failed to get max iter and print flag", "insufficient arguments") and the analysis ran with its default test, whatever the case's tolerance. They are now sent with the print flag.
+
+## [0.0.85] - 2026-12-04
+
+This also brings in marcel1983's fork from its release 0.0.83 to 0.0.85 (fork PRs
+#329 to #342). Those numbers are the fork's own: its 0.0.83 and 0.0.84 are not the
+0.0.83 and 0.0.84 below. Their entries are listed after this repository's own in
+each group.
 
 ### Added
+
+- **Quadrilateral fibre patches** (`patch quad`): a fibre section takes a patch of four corners, in the Fiber Section Editor with its preview, the file, the runner, the script export and the Tcl import; corners that turn clockwise, cross, enclose no area or make a re-entrant corner are refused with the reason.
+- **Consistent mass for truss and corotational truss elements**: a Consistent mass tick in the Properties panel (`-cMass` in OpenSees); old files read as lumped and stay byte-identical.
+- **IMKBilin**, the modified Ibarra-Medina-Krawinkler material with a bilinear hysteresis, in the Material Library, the runner, the script export and the Material Tester.
+- **Two examples solved from Amir Hossein Namadchi's OpenSeesPy-Examples**: `double_layer_dome` (1410 corotational bars with consistent mass, modal and transient; identical to the original script) and `rc_frame_3d` (fibre frame with quadrilateral cover patches, gravity, modal, two pushovers and two time histories; 9.7e-12 or better).
+- **The convergence test's norm can be chosen** (Analyze > Cases, under the test): the 2-norm (default), the max-norm or the 1-norm, for NormDispIncr, NormUnbalance and the three relative norm tests. `steel_mrf_2storey` now uses the max-norm its original script asks for, and its time history matches the script within 1.4e-14 instead of 2.6e-7.
 
 - **Envelopes name what governs, and show their reactions.** For every
   maximum and minimum of an envelope combination the Results panel names the
@@ -1295,27 +1384,6 @@ refused instead of silently downgraded).
   for a combination too: an envelope lists a Max and a Min row per support, with
   the governing combination in the tool tip of each value, and the arrows draw
   the maximum.
-
-### Changed
-
-- **Combinations of cases without loads are left out, not computed.** A
-  static case whose patterns carry no load adds nothing, so a combination that
-  uses it is either empty or, without it, the same as another one
-  (*1.2D+1.6W+L* with no wind is *1.2D+L*). Define → Load Combinations shows
-  such a combination in grey with the reason; Run All Cases does not run the
-  empty cases (nor a static case equal to another once its empty patterns are
-  left out, such as a direct analysis case whose wind is empty), and the design
-  checks leave the combination out of their default load sets. Nothing is
-  deleted: once the loads are assigned it counts again. Combinations that only
-  look smaller than another (±E, ±e, 0.9D next to 1.4D) and the same factors
-  under two limit states are all kept.
-- **Generate from a design code no longer repeats itself.** Generating again
-  adds only the combinations the project does not have, and **Create the
-  missing load cases** is now off by default.
-
-## [0.0.83] - 2026-12-02
-
-### Added
 
 - **Design → Auto Select Sections.** Replaces the steel members that fail with
   the lightest shape of an *auto select list* that passes, as SAP2000 does. The
@@ -1366,6 +1434,39 @@ refused instead of silently downgraded).
 
 ### Changed
 
+- **Lx and Ly can be entered in Design → Steel Frame Check.** The member
+  overrides take the major- and minor-axis unbraced lengths besides Lb (0 =
+  between the bracing points, as Lb, whose tool tip said "the member length").
+  With several members selected, a length they do not share shows 0 and each
+  member keeps its own unless another is typed.
+- **Design → Member Classification shows the lengths the check uses.** A
+  length a wizard or the overrides entered for a member wins over the bracing
+  points there too, and is marked with an asterisk.
+- **A stiffer member framed in holds a member up in the steel check.** A
+  frame element that runs across a member, does not release its major-axis
+  moment at the joint and is stiffer that way (`E I / L³` over its own physical
+  member) is now a bracing point for the member's buckling along that
+  direction: a girder under a beam that continues over it, a rafter under a roof
+  stiffener. Before, only a member pointing along the direction (within 60
+  degrees) counted, so such a beam or stiffener was checked with Lx over the
+  whole run. Design → Member Classification shows the new lengths; a length
+  entered as an override is unchanged.
+
+- **Combinations of cases without loads are left out, not computed.** A
+  static case whose patterns carry no load adds nothing, so a combination that
+  uses it is either empty or, without it, the same as another one
+  (*1.2D+1.6W+L* with no wind is *1.2D+L*). Define → Load Combinations shows
+  such a combination in grey with the reason; Run All Cases does not run the
+  empty cases (nor a static case equal to another once its empty patterns are
+  left out, such as a direct analysis case whose wind is empty), and the design
+  checks leave the combination out of their default load sets. Nothing is
+  deleted: once the loads are assigned it counts again. Combinations that only
+  look smaller than another (±E, ±e, 0.9D next to 1.4D) and the same factors
+  under two limit states are all kept.
+- **Generate from a design code no longer repeats itself.** Generating again
+  adds only the combinations the project does not have, and **Create the
+  missing load cases** is now off by default.
+
 - **The report and the calculation memory name joints and members by their
   labels** (N4, B12, or the name given to them) instead of bare numbers.
 - **The calculation memory's member sheet gives the lengths.** Next to the
@@ -1409,6 +1510,251 @@ refused instead of silently downgraded).
   of running it again, and the calculation memory no longer recomputes the
   finite strips of cold-formed sections (2.8 s to 0.1 s). The ratios, governing
   checks and memory are the same as before, digit for digit.
+
+### Deprecated
+
+- **Bilin**: OpenSeesPy 3.8 replaces it by IMKBilin. Its form now says so; a project with a Bilin material still opens and runs unchanged, and nothing is converted.
+
+### Fixed
+
+- **Pick, snap and Zoom Window are exact on a scaled display.** At 125 or 150 percent the canvas flipped the pointer with the logical height times the scale (601 rows are 751.25 device pixels, the window has 751) and projected points rounded to a whole device pixel, so a snap marker or a picked point could sit up to half a device pixel off the pointer. Both now use the render window's own size and the unrounded projection; the six mouse-position GUI tests that failed at 125 percent mixed device and logical pixels and now pass at any scale.
+- **A corotational truss reports its axial force.** Its static results held the global X component (3 kN on a bar carrying 4.65 kN), and a time history recorded no force for it at all.
+- **The force diagram's colour bar reaches its largest value.** It took its range from the average of each member's ends, so a member in double curvature read about +-7.6 kN m beside labels of 251.
+- **The Tcl import keeps the angles of a circular patch** (a half ring came in as a full ring) and reads `-rho` and `-cMass` of truss elements.
+- **Run All keeps pace with the command line.** The window shows at most one progress update per 50 ms and reads the child's output once per chunk, so a case reporting 50 000 steps costs 4 updates instead of 50 000. The "more than ten minutes" of the steel frame example in 0.0.84 was the screenshot tool waiting on a run that had failed for a missing record file; it now copies the model's record files and stops on a failed run.
+- **Elastic frame members are written with their properties inline** (A, E, I), as scripts write them, instead of through a section, whose last digit rounds differently; the curved arch example moves from 1.3e-8 to 4.5e-9 of its original script, and no other result changes.
+- **An inline Path time series keeps its kind on load.** One that named the file its values came from turned into a ground-motion record when the project was opened, and the next save dropped its values.
+- **Masonry comes before Help.** The Masonry menu and ribbon tab sat before Options and after Help; both now end with Masonry, Help, so Help is the last entry, also for existing users (nothing saves the order).
+- **An envelope keeps the zero of a case without loads.** Run All leaves an empty case out; an envelope that read one (directly or through a combination of empty cases) lost its zero bound, so the envelope of D and a wind case with no wind gave D as both its maximum and its minimum. Such a case is computed again.
+- **Copying from a results table keeps every digit.** Ctrl+C in the Results panel put the rounded text on the clipboard (three decimals by default); it now copies the selected cells at full precision, as Export CSV does.
+- **Auto Select offers a passing member only a lighter shape.** With *Also offer a lighter shape to members that pass*, a group that passed and whose list had no lighter shape that passes was offered a heavier one (W16X31 to W14X90 on `steel_frame_design`).
+
+- **Roof stiffeners brace the rafters in the steel check.** The Warehouse
+  Wizard wrote the rafters' minor-axis and lateral-torsional unbraced lengths
+  from the stabilising angles of the purlins only, so a warehouse with roof
+  stiffeners (framed into the rafters, with the roof X braces ending there) and
+  no angles was checked with Ly = Lb = the whole eave-to-ridge length. A
+  stiffener line is now a bracing point of the rafter. A warehouse generated
+  with 0.0.84 or earlier keeps its lengths: generate it again, or change them
+  in the Steel Frame Check overrides. The stiffeners themselves now take the
+  bay as their major-axis length (Lx): as one member from end wall to end wall
+  they were checked with Lx = the whole length of the building.
+
+## [0.0.84] - 2026-12-02
+
+### Results changed
+
+- **Span forces of members with span loads in tendon, staged and pushover cases were
+  wrong before this version and must be recomputed.** The forces between a member's
+  ends left out the tendon's pressure and friction, the loads of a construction
+  stage, and the reference load of a pushover at each step; diagrams and reports of
+  those cases made before 0.0.84 drew such members straight between their end forces.
+  Run those cases again. A pushover result stored by an earlier version keeps
+  opening, and now says so (see Fixed).
+
+### Fixed
+
+- **An old pushover result asks to be run again.** A pushover result stored before
+  this version has no load factor per step, so its members with span loads were drawn
+  straight with no hint. Opening such a result now puts a warning in the Results
+  panel and once in the console, and the force diagram and the member diagram window
+  say that the case must be run again for correct span forces.
+- **A pushover reaches its target.** The number of steps was the target divided by the
+  step, rounded down, so a push to 0.3 m in steps of 0.1 m (2.9999999999999996 steps)
+  stopped at 0.2 m. A quotient within 1e-9 of a whole number now gives that number of
+  steps. No example changes.
+- **A model whose joints are all at one point is framed.** Springs between coincident
+  joints have no size, and the view zoomed into the axis triad; it now fits one unit
+  of length around them.
+- **A warehouse stiffening truss stands on every platform.** Its verticals were
+  pinned at both ends, so nothing held the bottom chord across the building: the
+  chord and its webs could swing about the top chord, and the drift of a generated
+  warehouse with a stiffening truss was whatever the solver's round-off made of it
+  (0.13 m on Windows, 0.45 m on macOS for the same model). The vertical at each
+  frame is now a post framed into the rafter and the chord. A member along global Y
+  also keeps its local axes when round-off tilts it: such a member could turn a
+  quarter turn about its axis after a change of its coordinates of 1e-9.
+- **The ribbon tabs start at the left edge on macOS.** The macOS style centres a tab
+  bar's tabs, and the ribbon's tab bar took the whole row, so the tabs sat 66 to
+  134 px from the edge. The bar is now as wide as its tabs on every platform.
+- **IFC import keeps the file's force unit.** The unit system was chosen from the
+  length unit alone, so a model exported in kN and m came back as N and m with every
+  force a thousand times larger in number, and kgf, tonf and lb came back as N or
+  kip. The import now reads the length, force, mass, time and temperature units and
+  picks the system with the file's length and force; a file with a mass unit and no
+  force unit takes the force of that mass. Units the file does not declare (newtons,
+  metres) are named in the dialog and in the import summary.
+- **Example scripts and the analysis process no longer stop on the console
+  encoding.** On a Turkish (cp1254), western (cp1252) or ASCII console, two example
+  scripts stopped with `UnicodeEncodeError` on the Greek beta of a seismic summary,
+  and under ASCII twelve more on a dash or a unit label. Every example script, the
+  analysis child, the batch command and the tools now write UTF-8 to the console,
+  and the text the analysis child prints reaches the application intact.
+
+- **SAP2000 text import keeps the file's force unit.** A file in `KN, m` opened as SI
+  (m, N) with every force a thousand times larger in number, and `KN, mm`, `lb, in`
+  and `lb, ft` likewise opened in the N or kip system of their length. The project
+  now gets the system with the file's force and length units; a pair no system has
+  keeps the nearest one. A file without units (read as `KN, m, C`) and units that name
+  no temperature are said in the import summary.
+- **Span forces include tendon loads.** The pressure and friction of a post-tensioning
+  tendon were left out of the forces between a member's ends, so its moment diagram
+  was a straight line between the end moments. **Span forces of members with tendons
+  shown or reported before this version were wrong (static, staged, pushover and
+  transient cases); read them again from a new run.**
+- **Span forces follow the loads of each stage.** A staged case drew every loaded
+  member straight between its end forces; at each stage the loads of every stage up
+  to it now act, and a stage's self weight weighs only what that stage builds. **Span
+  forces of staged cases shown or reported before this version were wrong; read them
+  again from a new run.**
+- **Pushover span forces use the step's load factor.** The load factor of the
+  reference patterns was not stored, so a pushover whose reference load sits on a span
+  drew its members straight. Pushover results now store it per step. **Span forces of
+  such pushover cases shown or reported before this version were wrong; run the case
+  again.** A pushover result saved before keeps opening, with straight members,
+  and says that the case must be run again.
+
+### Added
+
+- **Five examples solved from OpenSeesPy-Examples by Amir Hossein Namadchi** (MIT
+  License): `elastoplastic_sdof` (Clough and Penzien), `bathe_model_problem` (Newmark
+  and TRBDF2 under an imposed motion), `steel_mrf_2storey` (fibre columns, Bilin
+  hinges, gravity, modal, pushover and a time history), `curved_arch` (corotational
+  snap-through over 150 000 steps) and `steel_mrf_leaning_column` (fibre frame,
+  leaning column, Northridge). Each is built again through the interface's commands
+  and solved through the analysis command line against the original script: four
+  match within 2.2e-13 or exactly; the steel frame's time history differs by 2.6e-7
+  because the script's convergence test uses the max-norm, and the arch by 1.3e-8,
+  round-off of the element's section form amplified by the snap-through. The
+  comparison is in `examples/README.md`.
+- **Force diagrams of pushover, staged and transient cases, step by step.** Display >
+  Show Force Diagram draws them at the step of the View toolbar's step arrows and
+  follows the arrows; it opens at the last step. Modal, response spectrum and
+  influence-line results keep the command greyed out, with a tool tip that says why.
+  A transient's recorder files keep 17 significant digits (6 before), so its member
+  forces read back exactly.
+
+### Changed
+
+- **`rc_frame_earthquake` pins its peak.** Its test checks the peak roof
+  displacement (1.644 in) and reruns the record changed by one part in 10^9, which
+  must still run to the end with the same peak. No result changes.
+
+## [0.0.83] - 2026-12-02
+
+### Added
+
+- **Example `rc_space_frame_3storey`.** Solved from the author's tutorial, with
+  credit to Dr. Wahab
+  ([Three-Dimensional-Structural-Analysis-with-OpenSeesPy](https://github.com/Dr-Wahab/Three-Dimensional-Structural-Analysis-with-OpenSeesPy));
+  the model was rebuilt with our own API and the ground-motion record comes from
+  the author's script. A three-storey concrete space frame in kN and m with rigid
+  diaphragms and P-Delta columns, solved for gravity, modes, equivalent lateral
+  force, response spectrum and a 30 s time history. An integration test compares it
+  with the numbers the tutorial prints.
+- **Application icon and logo.** The windows, the Windows taskbar (a group of its own
+  instead of Python's), the splash, the About box and the packaged builds (`.ico`,
+  `.icns`, AppImage) carry the new logo, and it replaces the old one in the README.
+  `python tools/make_icons.py` regenerates every file from `docs/branding/LOGO.jpeg`.
+- **The load pattern key is a small dropdown.** The top-left corner of the canvas reads
+  `Patterns (3)` on one short line. Click it for the list of the patterns drawn, each
+  with the colour of its arrows and a box that shows or hides its loads, with All and
+  None at the top; a click outside or Escape closes it, and the canvas around it keeps
+  its mouse wheel and drags. Hidden patterns are remembered per project for the
+  session, and the others keep their colours.
+
+### Fixed
+
+- **Closing a window no longer leaves its 3D view to be destroyed later.** A closed
+  main window or View window left its render window to Qt's deferred delete, which
+  could run while another viewport was drawing and end the application with a
+  segmentation fault. It is the crash of the Linux GUI test job. The render window is
+  now released when the window closes.
+- **The Project panel's Edit button works.** It did nothing (an error in the log). It
+  now selects the joint or element of the row, so Properties shows it, and for the
+  other categories opens their editor: Material Library, Section Library, Interactive
+  Table Editing for load patterns, Analyze > Cases, Load Combinations and Connections
+  by Joint.
+
+- **The ribbon has the first row to itself.** The View toolbar shared its row and
+  pushed the ribbon to the right half of the window, at any display scaling; only a
+  layout where somebody had dragged the View toolbar down looked right. A window layout
+  saved by an older build is ignored instead of restored half-way.
+- **The interface is English until you pick another language.** The Project panel, its
+  log lines and the profiler message had Spanish literals, and tool tips, results notes
+  and help pages cited "Tabla", "Anexo" or "Tablo". The Spanish of the reports moved
+  from the source to `data/i18n`, and two tests keep the source and the windows English.
+- **Forces between the ends of a member with span loads.** They ignored the case's
+  load factors and dropped the member loads of preload cases. Force diagrams, the
+  member window, deformed span curves, Steel Frame Check and Concrete Design were
+  affected, for members with span loads. Results of earlier versions for such members
+  must be recomputed (details under Results changed).
+- **The case name on the canvas is a small corner label.** One line in the interface
+  font, the same size at any zoom, model size and display scaling: `Case: <name>`
+  while results are on screen (otherwise the load pattern key shows there). The Color
+  By key shares its style. View > Visibility > Show Case Label hides both, and the
+  choice is remembered.
+- **Every solved case stays selectable after Run All.** The Case list and Show Results
+  Of left out modal, transient, pushover and influence line cases. Choosing a case now
+  switches the panels and the open view; a view that cannot show that kind of case says
+  so in one line instead of keeping the previous case's data.
+- **Exported videos have one deformation scale.** The time-history export rescaled
+  every frame, so amplitudes could not be compared. It now takes one scale from the
+  largest response of the exported range, or the one typed in, and writes scale and time
+  in every frame; the time range can be chosen. Mode shape animation and export, and the
+  mechanisms of Check Model, jumped between two shapes for the same reason.
+- **Tests leave `examples/` alone.** A full GUI run left
+  `examples/cantilever_results.sqlite` behind: the report export tests opened the
+  bundled cantilever in place, and a finished case records its results beside the
+  project. They work on a copy under the test's temporary folder, and a guard in
+  `tests/conftest.py` fails any test (unit, integration, tools or GUI) that adds,
+  changes or removes a file in `examples/`.
+
+### Changed
+
+- **Questions go to this repository's Issues.** The README (English, Spanish),
+  `CONTRIBUTING.md` and the issue chooser sent questions to the Discussions of another
+  repository; they point to the Issues of ogunc/opensees-studio. The READMEs and
+  `CONTRIBUTING.md` no longer describe this repository as a development lane merged
+  into another one.
+- **The macOS bundle id is `io.github.ogunc.opensees-studio`.** macOS treats a build
+  with the new id as a new application: permissions granted to an older build are
+  asked again.
+- **The README screenshot is taken by a tool.** `tools/main_window_screenshot.py`
+  retakes `docs/screenshots/main_window.png` (the same model and case) through a real
+  event loop, so no stale "Properties | Project" tab bar shows over the Console; that
+  bar was never in the application, only in screenshots taken by scripts.
+- **The README screenshot shows a solved model.** The old image had the large "Load
+  patterns" text over the canvas. The new one is the current ribbon with
+  `examples/rc_space_frame_3storey.osmodel` solved and the bending moment diagram of
+  1.2D + 1.6L + EQX on screen.
+
+### Removed
+
+- **Links to a contributor's personal website.** The "Step-by-step guide" link of the
+  English and Spanish READMEs and the same entry of the issue chooser pointed to a
+  personal site. The project's pages link only to the project's own GitHub pages,
+  official documentation, dependencies and credited sources.
+
+### Results changed
+
+- **Forces between the ends of a member in a factored case.** A static case with
+  pattern factors (1.2D + 1.6L) rebuilt the moments and shears inside a member from
+  the unfactored span loads, while its end forces were right: a beam of the RC space
+  frame read 65.01 kNm at midspan (70.97 kNm at its peak) instead of 42.95 kNm. The
+  force diagram, the member window (forces, loads and deflection) and the deformed
+  shape are corrected, and so are the two checks that read the demands along the
+  member, Steel Frame Check and Concrete Design. The second-order cases of the
+  direct analysis method carry pattern factors, so check their utilisations again.
+  End forces, reactions, joint connections, tables and exports do not change.
+- **Forces between the ends of a member in a preloaded case.** A static case with
+  preload cases (EQX on top of 1.2D + 1.6L) dropped the span loads of the preload, so
+  its diagrams were straight lines between the right end forces: the beam of the RC
+  space frame read -60.26 kNm at midspan instead of 42.95 kNm. The preload stays on
+  the member, as `loadConst` holds it, in the same views and checks as above: check
+  the utilisations of preloaded cases again. The services do the same for pushover
+  and transient cases with preloads, at any step of the results (the last recorded
+  one unless told otherwise).
 
 ## [0.0.82] - 2026-12-01
 

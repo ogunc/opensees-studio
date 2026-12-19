@@ -17,6 +17,7 @@ import json
 import re
 from functools import cache
 from pathlib import Path
+from typing import Any
 
 LANGUAGES: dict[str, str] = {"en": "English", "es": "Español"}
 
@@ -31,6 +32,15 @@ def catalog(language: str) -> dict[str, str]:
     if language == "en" or not path.exists():
         return {}
     return dict(json.loads(path.read_text(encoding="utf-8")))
+
+
+@cache
+def resource(name: str) -> dict[str, Any]:
+    """The translated texts of one document, ``data/i18n/<name>.json`` (``es_report``).
+
+    A report has its own language option, so its texts are not the interface's catalog.
+    """
+    return dict(json.loads((_DATA / f"{name}.json").read_text(encoding="utf-8")))
 
 
 def translate(text: str, language: str) -> str | None:

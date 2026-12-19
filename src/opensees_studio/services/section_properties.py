@@ -21,9 +21,11 @@ import numpy as np
 from opensees_studio.core.sections import (
     CircularPatch,
     FiberSection,
+    QuadPatch,
     RectangularPatch,
     StraightLayer,
 )
+from opensees_studio.core.sections.quad import quad_cells
 
 
 @dataclass
@@ -62,6 +64,9 @@ def expand_fibres_with_materials(sec: FiberSection) -> np.ndarray:
                 for iz in range(p.n_fib_z):
                     zc = p.z_i + (iz + 0.5) * dz
                     rows.append((yc, zc, a, p.material_id))
+        elif isinstance(p, QuadPatch):
+            for yc, zc, a in quad_cells(p.corners, p.n_fib_ij, p.n_fib_jk):
+                rows.append((yc, zc, a, p.material_id))
         elif isinstance(p, CircularPatch):
             d_theta = (p.end_angle - p.start_angle) / p.n_fib_circ
             d_r = (p.r_outer - p.r_inner) / p.n_fib_rad

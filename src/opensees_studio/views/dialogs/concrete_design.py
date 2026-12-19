@@ -17,7 +17,6 @@ from PySide6.QtWidgets import (
     QLabel,
     QPushButton,
     QTableWidget,
-    QTableWidgetItem,
     QVBoxLayout,
     QWidget,
 )
@@ -26,9 +25,11 @@ from opensees_studio.core.design.settings import ConcreteDesign, DesignSettings
 from opensees_studio.core.help import TOPIC_PROPERTY
 from opensees_studio.core.units import UnitSystem, labels_for, length_scale, stress_scale
 from opensees_studio.services.concrete_design import ConcreteReport, concrete_frame_check
+from opensees_studio.views.column_fit import fit_to_contents
 from opensees_studio.views.float_field import FloatField
 from opensees_studio.views.i18n import tr
 from opensees_studio.views.screen_fit import FittedDialog, MessageArea
+from opensees_studio.views.table_copy import enable_full_copy, rounded, table_item
 
 COLUMNS = ("Member", "Section", "Ratio", "Governing check", "ACI 318-19", "Load set", "Station")
 
@@ -61,6 +62,7 @@ class ConcreteDesignDialog(FittedDialog):
         mm = length_scale(UnitSystem.SI_MM_N, units)
         mpa = stress_scale(UnitSystem.SI_MM_N, units)
         stored = (project.design or DesignSettings()).concrete or ConcreteDesign()
+        self._stored = stored
         layout = QVBoxLayout(self)
         intro = QLabel(
             "Every frame member whose section is a fibre section of concrete and bars (or the "
@@ -97,6 +99,7 @@ class ConcreteDesignDialog(FittedDialog):
         self._system = frame_system_combo(stored.frame_system)
         form.addRow("Frame system:", self._system)
         layout.addLayout(form)
+        self._shown = {id(f): f.value() for f in (self._av, self._s, self._fyt)}
         run = QPushButton("Check")
         run.clicked.connect(self.run)
         layout.addWidget(run)
@@ -104,7 +107,12 @@ class ConcreteDesignDialog(FittedDialog):
         self._table.setHorizontalHeaderLabels(
             [stored.code if name == "ACI 318-19" else name for name in COLUMNS]
         )
-        self._table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
+        # Each column as wide as its title and values, the last one taking what is left;
+        # a table wider than the dialog scrolls sideways. Seven equal columns cut the
+        # titles ("verning che"), and a stretched governing check its sentences.
+        header = self._table.horizontalHeader()
+        header.setSectionResizeMode(QHeaderView.ResizeMode.ResizeToContents)
+        header.setStretchLastSection(True)
         self._table.setMinimumHeight(200)
         layout.addWidget(self._table)
         self._message = MessageArea()
@@ -129,17 +137,26 @@ class ConcreteDesignDialog(FittedDialog):
 
     def settings(self) -> DesignSettings:
         base = self._project.design or DesignSettings()
+
+        def kept(field: FloatField, stored: float | None) -> float | None:
+            # A value left unset keeps meaning "the default in the project's units",
+            # so an OK without an edit stores nothing new.
+            unchanged = field.value() == self._shown[id(field)]
+            return None if stored is None and unchanged else field.value()
+
         concrete = ConcreteDesign(
             code="ACI 318-25" if self._code.currentText() == "ACI 318-25" else "ACI 318-19",
-            stirrup_area=self._av.value(),
-            stirrup_spacing=self._s.value(),
-            fyt=self._fyt.value(),
+            stirrup_area=kept(self._av, self._stored.stirrup_area),
+            stirrup_spacing=kept(self._s, self._stored.stirrup_spacing),
+            fyt=kept(self._fyt, self._stored.fyt),
             lam=self._lam.value(),
             transverse=self._transverse.currentData(),
             members=base.concrete.members if base.concrete else [],
             frame_system=self._system.currentData(),
             walls=base.concrete.walls if base.concrete else [],
         )
+        if base.concrete is None and concrete == ConcreteDesign():
+            return base
         return base.model_copy(update={"concrete": concrete})
 
     def report(self) -> ConcreteReport | None:
@@ -150,18 +167,20 @@ class ConcreteDesignDialog(FittedDialog):
         self._report = report = concrete_frame_check(self._project, self._results, settings)
         designed = [m for m in report.members if m.status != "not designed"]
         self._table.setRowCount(len(report.members))
+        enable_full_copy(self._table)
         for row, member in enumerate(sorted(report.members, key=lambda m: -m.ratio)):
             cells = (
                 str(member.element_id),
                 member.section,
-                f"{member.ratio:.3f}" if member.status != "not designed" else "—",
+                rounded("{:.3f}", member.ratio) if member.status != "not designed" else "—",
                 member.check or "; ".join(member.notes),
                 member.clause,
                 member.load_set,
-                f"{member.station:.2f}",
+                rounded("{:.2f}", member.station),
             )
             for column, text in enumerate(cells):
-                self._table.setItem(row, column, QTableWidgetItem(text))
+                self._table.setItem(row, column, table_item(text))
+        fit_to_contents(self._table, stretch_last=True)
         level = "error" if report.failing else "info" if designed else "warning"
         self._message.show_message(" ".join([report.summary(), *report.notes]), level)
         self._ratios.setEnabled(bool(designed))

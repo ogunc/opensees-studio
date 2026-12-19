@@ -18,13 +18,13 @@ the cases and combinations that use it keep working. Everything is one undo step
   spectrum values are taken from the project's design spectrum (Ground Motions →
   Target spectrum) when it has one.
 - **RNC-07**: a0, soil type, group, regularity and Q (Art. 21). Without
-  **Use the period** the coefficient is Ec. 3, c = S 2.7 a0 / (Q'Ω) ≥ S a0 (Art.
-  32 a); with it, Ec. 13, a(T) / (Ω Q'(T)) with a ≥ S a0 (Art. 32 b). Forces are
+  **Use the period** the coefficient is Eq. 3, c = S 2.7 a0 / (Q'Ω) ≥ S a0 (Art.
+  32 a); with it, Eq. 13, a(T) / (Ω Q'(T)) with a ≥ S a0 (Art. 32 b). Forces are
   shared as W h (Fi = c W wi hi / Σ wj hj); group A multiplies by 1.5. The
   accidental eccentricity defaults to 10 %. RNC-07 has no approximate period
   formula.
-- **NSCM**: a0, site class, risk category and Ro = R ΦP ΦE. Cs of Ec. 8.2-2 with
-  the minimum FSTc β A0 / (2Ro); the period used is at most Cu Ta (Tabla 8.2.1)
+- **NSCM**: a0, site class, risk category and Ro = R ΦP ΦE. Cs of Eq. 8.2-2 with
+  the minimum FSTc β A0 / (2Ro); the period used is at most Cu Ta (Table 8.2.1)
   when Ta is given (**Approximate** fills it with Ct hn^x), and the forces follow
   the ASCE k exponent. The preview warns when the static method is out of its
   height limit (12 m, 6 m if irregular; 24 m and 12 m in zone Z1).

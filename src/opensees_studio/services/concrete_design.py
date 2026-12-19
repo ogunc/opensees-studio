@@ -20,16 +20,29 @@ from typing import Any
 import numpy as np
 
 from opensees_studio.core.design.aci318 import (
+    SI_FORMULAS_NOTE,
     RcSection,
     ShearReinforcement,
     beam_checks,
     check_station,
+    column_checks,
     interaction_curve,
+)
+from opensees_studio.core.design.concrete_outline import (
+    ConcreteOutline,
+    annular_sector,
+    rectangle,
 )
 from opensees_studio.core.design.settings import ConcreteDesign, DesignSettings
 from opensees_studio.core.geometry.elements import FRAME_ELEMENT_CLASSES
-from opensees_studio.core.sections import ElasticSection, FiberSection
-from opensees_studio.core.units import UnitSystem, stress_scale
+from opensees_studio.core.sections import (
+    CircularPatch,
+    ElasticSection,
+    FiberSection,
+    QuadPatch,
+    RectangularPatch,
+)
+from opensees_studio.core.units import UnitSystem, length_scale, stress_scale
 from opensees_studio.services.rc_detail_sections import (
     detail_sections,
     detail_shear,
@@ -52,6 +65,13 @@ from opensees_studio.services.steel_design import (
 _CONCRETE_FIELDS = ("fpc", "fc", "fpcc", "fcc")
 #: Steel materials: (yield field, modulus field).
 _STEEL_FIELDS = (("Fy", "E0"), ("fy", "Es"), ("Fy", "E"))
+
+
+#: Shear takes ``bw = Ag / h`` (22.5): wider than the web of a flanged or hollow section.
+_WEB_NOTE = (
+    "Shear takes bw = Ag / h, which is wider than the web of a T, L or hollow "
+    "section: check the web's shear by hand."
+)
 
 
 @dataclass
@@ -151,6 +171,9 @@ def rc_section(project: Any, fibre: FiberSection, settings: ConcreteDesign) -> R
     if not concrete or not bars:
         return None
     mpa = stress_scale(UnitSystem.SI_MM_N, project.meta.units)
+    concrete_ids = {
+        m.id for m in project.materials if _steel(m) is None and _concrete_fc(m) is not None
+    }
     return RcSection(
         concrete=np.asarray(concrete, dtype=float),
         bars=np.asarray(bars, dtype=float),
@@ -159,13 +182,39 @@ def rc_section(project: Any, fibre: FiberSection, settings: ConcreteDesign) -> R
         es=float(steel_values[0][1]),
         mpa=mpa,
         transverse=settings.transverse,
+        mm=length_scale(UnitSystem.SI_MM_N, project.meta.units),
+        outline=concrete_outline(fibre, concrete_ids),
+    )
+
+
+def concrete_outline(fibre: FiberSection, concrete_ids: set[int]) -> ConcreteOutline:
+    """The concrete of ``fibre`` as its patches' shapes (:mod:`core.design.concrete_outline`);
+    a fibre given on its own stays a point."""
+    polygons: list[np.ndarray] = []
+    for patch in fibre.patches:
+        if patch.material_id not in concrete_ids:
+            continue
+        if isinstance(patch, RectangularPatch):
+            polygons.append(rectangle(patch.y_i, patch.z_i, patch.y_j, patch.z_j))
+        elif isinstance(patch, QuadPatch):
+            polygons.append(np.asarray(patch.corners, dtype=float))
+        elif isinstance(patch, CircularPatch):
+            polygons.append(
+                annular_sector(
+                    patch.y_center, patch.z_center, patch.r_inner, patch.r_outer,
+                    patch.start_angle, patch.end_angle,
+                )
+            )  # fmt: skip
+    points = [(f.y, f.z, f.area) for f in fibre.fibres if f.material_id in concrete_ids]
+    return ConcreteOutline(
+        polygons=tuple(polygons),
+        weights=(1.0,) * len(polygons),
+        points=np.asarray(points, dtype=float).reshape(-1, 3),
     )
 
 
 def stirrups_of(project: Any, settings: ConcreteDesign) -> ShearReinforcement:
     mpa = stress_scale(UnitSystem.SI_MM_N, project.meta.units)
-    from opensees_studio.core.units import length_scale
-
     mm = length_scale(UnitSystem.SI_MM_N, project.meta.units)
     return ShearReinforcement(
         av=settings.stirrup_area if settings.stirrup_area is not None else 157.0 * mm * mm,
@@ -284,13 +333,17 @@ def concrete_frame_check(
         length = _length(project, element)
         report.members.append(result)
         result.section = fibre.name or f"#{fibre.id}"
+        if rc.gross_area < 0.9 * rc.height(0) * rc.height(1):
+            result.notes.append(_WEB_NOTE)
         if not alternatives:
             result.notes.append("No load set with results.")
             continue
         worst: tuple[float, Any, str, float] | None = None
         senses = [{1.0: 0.0, -1.0: 0.0} for _ in zones]  # largest Mu of each sense per zone
+        largest_compression = 0.0
         for label, alt in alternatives:
             values = demands.values(alt, element.id)
+            largest_compression = max(largest_compression, float(-values["N"].min()))
             for k, station in enumerate(_GRID):
                 m2 = float(values["M2"][k])
                 index = zone_of(float(station)) if len(zones) == 3 else 0
@@ -303,7 +356,7 @@ def concrete_frame_check(
                 outcome = check_station(
                     rc,
                     curves,
-                    pu=float(values["N"][k]),
+                    pu=-float(values["N"][k]),
                     m3=-float(values["M3"][k]),
                     m2=0.0,
                     v2=float(values["V2"][k]),
@@ -317,7 +370,7 @@ def concrete_frame_check(
                         check_station(
                             rc,
                             curves,
-                            pu=float(values["N"][k]),
+                            pu=-float(values["N"][k]),
                             m3=-float(values["M3"][k]),
                             m2=sign * abs(m2),
                             v2=0.0,
@@ -340,8 +393,11 @@ def concrete_frame_check(
                 for note in outcome.notes:
                     if note not in result.notes:
                         result.notes.append(note)
+        # A beam carries Pu < 0.1 f'c Ag (9.3.3.1, 9.6.1.2); otherwise ACI's column rules.
+        beam = largest_compression < 0.1 * rc.fc * rc.gross_area
         for (rc, curves), demand in zip(zones, senses, strict=True):
-            for check in beam_checks(rc, "y", curves["y"], demand):
+            checks = beam_checks(rc, "y", curves["y"], demand) if beam else column_checks(rc)
+            for check in checks:
                 result.ratios[check.name] = max(result.ratios.get(check.name, 0.0), check.ratio)
                 if worst is None or check.ratio > worst[0]:
                     worst = (check.ratio, check, "detailing", 0.0)
@@ -358,6 +414,7 @@ def concrete_frame_check(
         result.status = "NG" if result.ratio > settings.ratio_limit else "OK"
     if concrete.frame_system == "special" and alternatives:
         _special_frame(project, concrete, demands, report, default_shear, settings.ratio_limit)
+    report.notes.append(SI_FORMULAS_NOTE)
     report.notes.append(
         f"Shear reinforcement: Av = {default_shear.av:g}, s = {default_shear.spacing:g}, "
         f"fyt = {default_shear.fyt:g} (project units) for every member without designed bars; "

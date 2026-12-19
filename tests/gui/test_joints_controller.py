@@ -56,7 +56,7 @@ def _controller(qtbot, selected: list[int]):  # type: ignore[no-untyped-def]
         log=log.append,
         refresh_actions=lambda: None,
     )
-    return JointsController(shell), vm, log
+    return JointsController(shell, new_project=lambda: None), vm, log
 
 
 def _accept(monkeypatch, dialog: type, **answers) -> None:  # type: ignore[no-untyped-def]

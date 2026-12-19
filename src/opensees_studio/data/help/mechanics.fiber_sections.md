@@ -18,6 +18,12 @@ point along the member, so:
 - **Patches** — rectangular or circular regions of one material, divided into
   `n_fib_y × n_fib_z` fibres. More fibres is more accuracy and more cost; 8×8 to
   16×16 over a rectangular section is a working range.
+- **Quadrilateral patches** (OpenSees `patch quad`): four corners I, J, K and L
+  given counter-clockwise in (y, z), cut into `n_fib_ij` fibres along I-J and
+  `n_fib_jk` along J-K. They draw what a rectangle cannot, such as the trapezoidal
+  cover strips that meet the core at its corners. The editor refuses corners in
+  clockwise order (OpenSees would give fibres of negative area), corners that
+  cross, a patch with no area and a re-entrant corner.
 - **Layers** — straight rows of reinforcement, each with an area, a material and
   a position (y, z).
 - **Templates** in the fibre section editor: a W-shape, and two reinforced

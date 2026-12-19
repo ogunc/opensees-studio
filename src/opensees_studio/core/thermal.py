@@ -25,6 +25,7 @@ No Qt, no OpenSees.
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from typing import TYPE_CHECKING, Any
 
 import numpy as np
@@ -112,3 +113,55 @@ def equivalent_nodal_loads(
         moment = rotation.T @ np.array([t, m_y, m_z])
         loads.append(-np.concatenate([force, moment]))
     return element.nodes[0], loads[0], element.nodes[1], loads[1]
+
+
+def heated_end_forces(
+    project: Project, case: Any
+) -> dict[int, list[tuple[Callable[[int], float], np.ndarray]]]:
+    """Each heated member's fixed-end forces and the pattern factor at a step of ``case``.
+
+    The member's real end forces are what OpenSees reports plus these (see the
+    module docstring). The factor is the pattern's time series at the step's load
+    factor, so a ramp in N steps adds them in N parts.
+
+    Raises:
+        ValueError: a heated pattern under another integrator or time series.
+    """
+    from opensees_studio.core.loads import (
+        ConstantTimeSeries,
+        LinearTimeSeries,
+        PlainLoadPattern,
+    )
+
+    out: dict[int, list[tuple[Callable[[int], float], np.ndarray]]] = {}
+    patterns = {p.id: p for p in project.load_patterns}
+    series = {ts.id: ts for ts in project.time_series}
+    for pid in case.pattern_ids:
+        pattern = patterns.get(pid)
+        if not isinstance(pattern, PlainLoadPattern) or not pattern.temperature_loads:
+            continue
+        ts = series.get(pattern.time_series_id)
+        if case.integrator != "LoadControl" or not isinstance(
+            ts, LinearTimeSeries | ConstantTimeSeries
+        ):
+            raise ValueError(
+                f"Pattern {pattern.name or pid} carries temperature loads: they run under "
+                "LoadControl with a Linear or Constant time series only."
+            )
+        if isinstance(ts, ConstantTimeSeries):
+            factor = float(ts.factor)
+
+            def factor_of(step: int, value: float = factor) -> float:
+                return value
+
+        else:
+            scale = float(ts.factor) * case.load_factor_increment
+
+            def factor_of(step: int, value: float = scale) -> float:
+                return (step + 1) * value
+
+        for thermal in pattern.temperature_loads:
+            out.setdefault(thermal.element_id, []).append(
+                (factor_of, fixed_end_forces(project, thermal))
+            )
+    return out

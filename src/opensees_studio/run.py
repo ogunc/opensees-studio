@@ -80,6 +80,7 @@ from pathlib import Path
 from typing import Any
 
 from opensees_studio.child_cli import ALLOW_CUSTOM_COMMANDS_FLAG, analysis_cli_command
+from opensees_studio.console import use_utf8_streams
 
 EXIT_OK = 0
 EXIT_ANALYSIS_ERROR = 2
@@ -435,6 +436,9 @@ def _engine(protocol: _Protocol, *, need_opensees: bool) -> Any:
 
 
 def main(argv: list[str] | None = None) -> int:
+    # Before fd 1 moves: stderr carries OpenSees' and Python's own text, which
+    # the parent decodes as UTF-8 whatever the console's code page is.
+    use_utf8_streams()
     protocol = _Protocol(_claim_stdout())
     args = _parse_args(argv)
     material_test = args.material_test is not None
@@ -526,7 +530,9 @@ def main(argv: list[str] | None = None) -> int:
             results = runner.run(case, results_dir=out_dir)
             entry = write_results(results, out_dir)
         except Exception as exc:
-            protocol.emit(type="error", message=str(exc), traceback=traceback.format_exc())
+            protocol.emit(
+                type="error", message=_naming_the_case(case, exc), traceback=traceback.format_exc()
+            )
             write_manifest(out_dir, entries, str(args.project))
             return EXIT_ANALYSIS_ERROR
         eigen_called = eigen_called or _uses_eigen(case)
@@ -543,6 +549,14 @@ def main(argv: list[str] | None = None) -> int:
     if args.record_db:
         _record(protocol, args, project, entries)
     return EXIT_OK
+
+
+def _naming_the_case(case: Any, exc: Exception) -> str:
+    """The error of a case, with the case named when the message does not name it."""
+    message = str(exc)
+    if message.startswith(("Case ", f"{type(case).__name__} {case.id}")):
+        return message
+    return f"Case '{case.name or case.id}' ({type(case).__name__}): {message}"
 
 
 def _record(

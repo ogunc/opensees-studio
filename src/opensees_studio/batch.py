@@ -33,6 +33,7 @@ from dataclasses import replace
 from pathlib import Path
 
 from opensees_studio.child_cli import ALLOW_CUSTOM_COMMANDS_FLAG
+from opensees_studio.console import use_utf8_streams
 from opensees_studio.services import batch
 from opensees_studio.services.batch import BatchJob, BatchOutcome
 from opensees_studio.services.engines import ENGINE_KEY_ENV
@@ -158,21 +159,8 @@ def _report(outcome: BatchOutcome) -> None:
     print(f"[{outcome.status:>9}] {outcome.seconds:8.2f} s  {outcome.project}{detail}", flush=True)
 
 
-def _tolerate_console_encoding() -> None:
-    """Replace what the console cannot encode instead of crashing on it.
-
-    The messages carry arrows and other non-ASCII text (``Define → …``); a
-    Windows console or a pipe in cp1252 would raise ``UnicodeEncodeError`` in
-    the middle of a batch, before the summary is written.
-    """
-    for stream in (sys.stdout, sys.stderr):
-        reconfigure = getattr(stream, "reconfigure", None)
-        if reconfigure is not None:
-            reconfigure(errors="replace")
-
-
 def main(argv: list[str] | None = None) -> int:
-    _tolerate_console_encoding()
+    use_utf8_streams()
     args = _parse_args(argv)
     env = _child_env(args.engine)
     if env is None:

@@ -15,7 +15,7 @@ b' = b - db/2, a' = min(a, 1.25 b) + db/2, ρ = b'/a', δ = 1 - d'/p,
 tc = √(4 B b' / (0.9 p Fu)) for the bolt's available tension B,
 α' = ((tc/t)² - 1) / (δ(1 + ρ)) within 0 and 1, Q = (t/tc)²(1 + δα') ≤ 1. The
 available tension per bolt is B·Q; the window also gives tc and the thickness
-that needs no prying for the demand.
+that needs no prying for the demand T per bolt, √(4 T b' / (0.9 p Fu)) (α' = 0).
 
 # Eccentric bolt group (elastic method, Manual Part 7)
 Bolts at x,y (semicolon-separated pairs) and a force (Px, Py) at a point: each

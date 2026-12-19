@@ -88,7 +88,7 @@ def test_an_empty_session_has_nothing_to_say() -> None:
     assert case_names(project) == {1: "DEAD", 2: "LIVE", 3: "MODAL"}
 
 
-def test_static_results_feed_the_combinations_and_the_rest_only_the_report() -> None:
+def test_static_results_feed_the_combinations_and_every_case_is_listed() -> None:
     session = ResultsSession()
     project = _project()
     dead, live = _static(1, "DEAD", 100.0), _static(2, "LIVE", -40.0)
@@ -99,11 +99,13 @@ def test_static_results_feed_the_combinations_and_the_rest_only_the_report() -> 
 
     assert session.current(project) == {1: dead, 2: live}
     assert list(session.extra) == [3]
+    assert session.solved(project) == {1: dead, 2: live, 3: modal}
     assert session.has_stored(project) and session.has_any(project)
     assert session.for_report(project) == [dead, live, modal]
     assert session.choices(project) == [
         ("Case: DEAD  [StaticResults]", "case:1"),
         ("Case: LIVE  [StaticResults]", "case:2"),
+        ("Case: MODAL  [ModalResults]", "case:3"),
         ("Combination: ENV", "combination:1"),
     ]
     assert [key for _label, key in session.member_choices(project)] == [
@@ -114,7 +116,7 @@ def test_static_results_feed_the_combinations_and_the_rest_only_the_report() -> 
 
     # An edit of the model makes every kept result stale at once.
     project.nodes[1].coords = (5, 0, 0)
-    assert session.current(project) == {}
+    assert session.current(project) == {} and session.solved(project) == {}
     assert session.for_report(project) == []
     assert session.has_any(project)  # the modal extras are still held
     session.clear()

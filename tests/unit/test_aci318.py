@@ -14,6 +14,7 @@ from opensees_studio.core.design.aci318 import (
     design_moment_capacity,
     interaction_curve,
 )
+from opensees_studio.core.design.concrete_outline import ConcreteOutline, rectangle
 
 B, H, FC, FY = 0.3, 0.5, 28e6, 420e6
 BAR = math.pi * 0.02**2 / 4
@@ -31,6 +32,9 @@ def _section(bars: list[tuple[float, float]]) -> RcSection:
         fc=FC,
         fy=FY,
         es=200e9,
+        outline=ConcreteOutline(
+            polygons=(rectangle(-H / 2, -B / 2, H / 2, B / 2),), weights=(1.0,)
+        ),
     )
 
 
@@ -53,7 +57,7 @@ def test_beam_flexure_by_hand() -> None:
     capacity, phi = design_moment_capacity(interaction_curve(section, "y"), 0.0, section, 1.0)
     a = 3 * BAR * FY / (0.85 * FC * B)
     assert phi == 0.9
-    assert capacity == pytest.approx(0.9 * 3 * BAR * FY * (H - 0.06 - a / 2), rel=2e-3)
+    assert capacity == pytest.approx(0.9 * 3 * BAR * FY * (H - 0.06 - a / 2), rel=1e-9)
 
 
 def test_column_squash_load_and_maximum() -> None:

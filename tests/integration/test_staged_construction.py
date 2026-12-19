@@ -18,6 +18,7 @@ pytest.importorskip("openseespy")
 
 from opensees_studio.core import (
     ConstructionStage,
+    CorotTrussElement,
     ElasticBeamColumn,
     ElasticSection,
     LinearTimeSeries,
@@ -33,6 +34,7 @@ from opensees_studio.core import (
 from opensees_studio.core.groups import Group
 from opensees_studio.core.materials import ElasticUniaxial
 from opensees_studio.services.opensees_runner import OpenSeesRunner
+from opensees_studio.services.opensees_script import export_script
 
 N, H, EA, P = 4, 3.0, 1e6, 100.0
 FIXED = (True,) * 6
@@ -147,3 +149,92 @@ def test_a_load_on_an_element_that_does_not_exist_yet_is_refused() -> None:
     project.load_patterns[0].element_loads.append(UniformElementLoad(element_id=4, wy=-1.0))
     with pytest.raises(ValueError, match="do not exist in that stage"):
         OpenSeesRunner(project).run(StagedCase(id=1, name="Build", stages=_stages()))
+
+
+def _late_prop(material: object = None) -> tuple[Project, StagedCase]:
+    """A beam loaded on two supports; then a corotational prop under its sagged midspan."""
+    span, e, inertia = 8.0, 30e9, 1e-3
+    project = Project(
+        ndm=2,
+        ndf=3,
+        nodes=[
+            Node(id=1, coords=(0.0, 0.0, 0.0), restraint=(True, False, True, False, False, False)),
+            Node(id=2, coords=(span / 2, 0.0, 0.0)),
+            Node(
+                id=3, coords=(span, 0.0, 0.0), restraint=(False, False, True, False, False, False)
+            ),
+            Node(id=4, coords=(span / 2, 0.0, -3.0), restraint=FIXED),
+        ],
+        materials=[material or ElasticUniaxial(id=1, E=200e9)],
+        sections=[ElasticSection(id=1, E=e, A=0.1, Iz=inertia, Iy=inertia, G=1e10, J=1e-3)],
+        elements=[
+            ElasticBeamColumn(id=1, nodes=(1, 2), section_id=1),
+            ElasticBeamColumn(id=2, nodes=(2, 3), section_id=1),
+            CorotTrussElement(id=3, nodes=(4, 2), area=0.01, material_id=1),
+        ],
+        groups=[Group(id=1, name="Prop", element_ids=[3])],
+        time_series=[LinearTimeSeries(id=1)],
+        load_patterns=[
+            PlainLoadPattern(
+                id=k,
+                time_series_id=1,
+                element_loads=[UniformElementLoad(element_id=m, wy=-10e3 * k) for m in (1, 2)],
+            )
+            for k in (1, 2)
+        ],
+    )
+    case = StagedCase(
+        id=1,
+        name="Load, prop, load again",
+        algorithm="Newton",  # the corotational prop is geometrically nonlinear
+        test="NormUnbalance",
+        tolerance=1e-6,
+        stages=[
+            ConstructionStage(name="Beam", pattern_ids=[1]),
+            ConstructionStage(name="Prop", add_group_ids=[1]),
+            ConstructionStage(name="More load", pattern_ids=[2]),
+        ],
+    )
+    return project, case
+
+
+def test_a_corotational_truss_added_on_moved_joints_starts_stress_free() -> None:
+    """OpenSees' corotTruss records no initial displacement; the runner takes it off."""
+    project, case = _late_prop()
+    result = OpenSeesRunner(project).run(case)
+    assert abs(result.node_disp[2][0][1]) > 1e-3  # the joint has sagged before the prop
+    largest = max(float(abs(f[1]).max()) for f in result.element_forces.values())
+    assert float(abs(result.element_forces[3][1]).max()) <= 1e-8 * largest
+    assert float(abs(result.element_forces[3][2]).max()) > 1e3  # then it carries load
+
+    from tests.integration.test_equilibrium import _residuals
+
+    residuals, _tolerance, _scale = _residuals(project, case, result)
+    assert max(residuals) <= 1e-8
+
+
+def test_the_exported_script_starts_the_corotational_truss_stress_free(tmp_path) -> None:  # type: ignore[no-untyped-def]
+    import subprocess
+    import sys
+
+    project, case = _late_prop()
+    expected = OpenSeesRunner(project).run(case).node_disp[2][2][1]
+    script = tmp_path / "staged.py"
+    script.write_text(export_script(project, case), encoding="utf-8")
+    run = subprocess.run(
+        [sys.executable, "-c", f"exec(open({str(script)!r}).read()); print(ops.nodeDisp(2, 2))"],
+        capture_output=True,
+        text=True,
+        timeout=600,
+        check=False,
+    )
+    assert run.returncode == 0, run.stderr[-2000:]
+    assert float(run.stdout.split()[-1]) == pytest.approx(expected, rel=1e-9)
+
+
+def test_a_corotational_truss_stretched_past_yield_is_refused() -> None:
+    from opensees_studio.core.materials import Steel01
+
+    project, case = _late_prop(Steel01(id=1, Fy=1e6, E0=200e9, b=0.01))
+    with pytest.raises(ValueError, match="cannot start stress-free"):
+        OpenSeesRunner(project).run(case)

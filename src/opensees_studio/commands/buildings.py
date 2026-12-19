@@ -45,6 +45,9 @@ class SetStoreysCommand(ProjectCommand):
                 + " use a storey that would be removed; delete them first."
             )
 
+    def changes_nothing(self) -> bool:
+        return self._new == list(self.project.storeys)
+
     def redo(self) -> None:
         self._old = list(self.project.storeys)
         self.project.storeys[:] = self._new
@@ -63,6 +66,9 @@ class SetMassSourceCommand(ProjectCommand):
         self._new = source
         self._old: MassSource | None = None
 
+    def changes_nothing(self) -> bool:
+        return self._new == self.project.mass_source
+
     def redo(self) -> None:
         self._old = self.project.mass_source
         self.project.mass_source = self._new
@@ -80,6 +86,10 @@ class SetDesignSettingsCommand(ProjectCommand):
         super().__init__(vm, "Set design settings")
         self._new = settings
         self._old: DesignSettings | None = None
+
+    def changes_nothing(self) -> bool:
+        # No settings and the default settings check the same way.
+        return (self._new or DesignSettings()) == (self.project.design or DesignSettings())
 
     def redo(self) -> None:
         self._old = self.project.design
@@ -153,6 +163,15 @@ class RemoveConstraintsCommand(ProjectCommand):
         super().__init__(vm, f"Remove constraints of {len(node_ids)} node(s)")
         self._node_ids = set(node_ids)
         self._before: _Constraints = ([], [], [])
+
+    def changes_nothing(self) -> bool:
+        project = self.project
+        mp, links, diaphragms = constraints_without_nodes(project, self._node_ids)
+        return (
+            mp == list(project.mp_constraints)
+            and links == list(project.rigid_links)
+            and diaphragms == list(project.diaphragms)
+        )
 
     def redo(self) -> None:
         project = self.project

@@ -31,9 +31,13 @@ from opensees_studio.core.design.rc_detail_model import RcBeamDetail, RcColumnDe
 from opensees_studio.core.design.settings import ConcreteDesign
 from opensees_studio.core.drawings.framing import plan_levels, plan_system
 from opensees_studio.core.grid_view import default_window
+from opensees_studio.core.i18n import resource
 from opensees_studio.core.units import UnitSystem, length_scale
 from opensees_studio.services.rc_detail_sections import bar
 from opensees_studio.services.rc_frame_geometry import RcFrame, rc_frame
+
+_TEXT = resource("es_drawings")
+"""Its Spanish words, data (``data/i18n/es_drawings.json``)."""
 
 ROUND = 50.0
 """Bar lengths are rounded up to this many millimetres."""
@@ -418,7 +422,7 @@ def concrete_drawing(project: Any) -> ConcreteDrawing | None:
     runs = _runs(project, frame, details, mm)
     typed: dict[tuple[Any, ...], BeamRun] = {}
     for run in runs:
-        place = f"EJE {run.line or '?'}, {run.level}"
+        place = _TEXT["axis_level"].format(run.line or "?", run.level)
         if run.axes[0] or run.axes[-1]:
             place += f" ({run.axes[0]}-{run.axes[-1]})"
         found = typed.setdefault(run.signature(), run)

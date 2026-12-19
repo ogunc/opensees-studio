@@ -27,6 +27,7 @@ from ezdxf import bbox
 
 from opensees_studio.core.design.rc_design import Bar, RectGeometry, beam_bars
 from opensees_studio.core.drawings.general_notes import title_block
+from opensees_studio.core.i18n import resource
 from opensees_studio.services.drawings import template as t
 from opensees_studio.services.drawings.concrete_common import (
     NOTES_WIDTH,
@@ -43,6 +44,9 @@ from opensees_studio.services.drawings.rc_members import (
     Span,
     round_up,
 )
+
+_TEXT = resource("es_drawings")
+"""Its Spanish words, data (``data/i18n/es_drawings.json``)."""
 
 PER_SHEET = 4
 SCALES = (50, 100, 200)
@@ -292,17 +296,17 @@ def beam_sheet(project: Any, drawing: ConcreteDrawing, sheet: str, size: str) ->
     else:
         raise DrawingError(f"{sheet}: the beams do not fit on {size}: choose a larger size.")
     marks = ", ".join(run.mark for run in runs)
-    title = f"Detalle de vigas {marks}"
+    title = _TEXT["beam_detail_title"].format(marks)
     psp, _area = t.lamina(doc, sheet, size, title_block(project, sheet, title, f"1:{esc}"))
     for k, (run, entities) in enumerate(groups):
         top = y1 - k * cell_h
         centre = (x0 + 6.0 + room_w / 2.0, top - (cell_h - TITLE_BAND) / 2.0)
         w, hgt = t.vista(psp, centre, entities, esc)
         title_at = (centre[0] - w / 2.0 + 6.0, centre[1] - hgt / 2.0 - 7.0)
-        name = f"VIGA {run.mark} ({run.section})"
+        name = _TEXT["beam_heading"].format(run.mark, run.section)
         t.titulo_vista(psp, title_at, str(index * PER_SHEET + k + 1), name, esc)
         where = "; ".join(run.places)
-        note = f"SECCIONES ESC. 1:{esc / SECTION_FACTOR:g}. UBICACIÓN: {where}"
+        note = _TEXT["beam_sections_scale"].format(esc / SECTION_FACTOR, where)
         t.texto(psp, note, (title_at[0] + 9.0, title_at[1] - 9.0), h=2.0, capa="S-ANNO-NOTE")
     notes_column(psp, drawing, beam_notes(drawing), x1 - NOTES_WIDTH - 4.0, y1 - 8.0, y0 + 4.0)
     return doc
@@ -320,18 +324,13 @@ def _draw_type_at(
 
 def beam_notes(drawing: ConcreteDrawing) -> list[str]:
     lines = [
-        "BARRAS ADICIONALES (+) SOBRE APOYOS: DESDE EL EJE HASTA L/4 + máx(d, 12 db); EN EL "
-        "CENTRO: DE L/4 - máx(d, 12 db) A 3L/4 + máx(d, 12 db) (ACI 318-19 9.7.3.3). L = LUZ ENTRE EJES.",
-        "BARRAS CONTINUAS: TRASLAPAR LAS SUPERIORES EN EL CENTRO DE LA LUZ Y LAS INFERIORES "
-        "SOBRE LOS APOYOS, CLASE B.",
-        "EN APOYOS EXTREMOS LAS BARRAS TERMINAN CON GANCHO DE 90° DENTRO DEL NÚCLEO DE LA COLUMNA.",
-        "ESTRIBOS: EL PRIMERO A 50 mm DE LA CARA DE LA COLUMNA; ZONA DE EXTREMO LA INDICADA (2h O L/4) DESDE LA CARA.",
+        _TEXT["beam_extra_bars"],
+        _TEXT["beam_continuous_bars"],
+        _TEXT["beam_end_hooks"],
+        _TEXT["beam_stirrups"],
     ]
     if drawing.special:
-        lines.append(
-            "SIN TRASLAPES DENTRO DE LOS NUDOS NI A MENOS DE 2h DE LA CARA DE LA COLUMNA; "
-            "TRASLAPES CONFINADOS CON AROS A ≤ mín(d/4, 100 mm) (18.6.3.3)."
-        )
+        lines.append(_TEXT["beam_no_splices"])
     return lines
 
 

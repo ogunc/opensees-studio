@@ -49,7 +49,7 @@ def _states(mw) -> np.ndarray:  # type: ignore[no-untyped-def]
 def test_by_section_paints_each_section_and_keeps_the_selection_on_top(qtbot) -> None:  # type: ignore[no-untyped-def]
     mw = _window(qtbot)
     assert set(_states(mw)) == {0}
-    assert getattr(mw._canvas._renderer, "_legend_actor", None) is None
+    assert not mw._canvas._color_key.visible
 
     mw._act_color_section.trigger()
 
@@ -57,7 +57,7 @@ def test_by_section_paints_each_section_and_keeps_the_selection_on_top(qtbot) ->
     assert mw._act_color_section.isChecked()
     states = _states(mw)
     assert len(set(states)) == 2  # two sections, two colours
-    assert mw._canvas._renderer._legend_actor is not None
+    assert mw._canvas._color_key.visible
 
     mw._canvas.selection.set_selection(set(), {2})
     selected = mw._canvas._renderer._frame_selected
@@ -67,21 +67,18 @@ def test_by_section_paints_each_section_and_keeps_the_selection_on_top(qtbot) ->
 
 
 @pytest.mark.gui
-def test_the_legend_is_right_aligned_text_so_a_long_name_stays_inside(qtbot) -> None:  # type: ignore[no-untyped-def]
+def test_a_long_name_stays_inside_the_key(qtbot) -> None:  # type: ignore[no-untyped-def]
     mw = _window(qtbot)
     long_name = "W24x55 Long Composite Girder Section"
     section = mw._vm.project.sections[1].model_copy(update={"name": long_name})
     mw._vm.project.sections[1] = section
+    mw._canvas.resize(900, 600)
     mw._act_color_section.trigger()
 
-    renderer = mw._canvas._renderer
-    rows = [
-        actor
-        for actor in renderer._aux_actors
-        if hasattr(actor, "GetInput") and long_name in str(actor.GetInput())
-    ]
-    assert len(rows) == 1, "the long name is one line of the key, not clipped in a box"
-    assert rows[0].GetTextProperty().GetJustificationAsString() == "Right"
+    key = mw._canvas._color_key
+    assert any(line.endswith(long_name) for line in key.lines), "one line of the key"
+    width, _height = key.size
+    assert 0 < width <= mw._canvas.width() * mw._canvas.devicePixelRatioF()
 
 
 @pytest.mark.gui
@@ -91,4 +88,4 @@ def test_single_colour_removes_the_legend(qtbot) -> None:  # type: ignore[no-unt
     mw._act_color_none.trigger()
     assert mw._canvas.view_settings.color_by == "none"
     assert set(_states(mw)) == {0}
-    assert mw._canvas._renderer._legend_actor is None
+    assert not mw._canvas._color_key.visible

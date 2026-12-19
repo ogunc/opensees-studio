@@ -18,7 +18,7 @@ Cold-formed members are sheet bent along their length. Choose the **profile**:
 Two equal channels (CS or CU) can also be joined into one member:
 
 - **2 CS/CU — box of two Cs, toe to toe** — the flange tips (or the lips)
-  touching, a closed box 2 bf wide (a "cajón");
+  touching, a closed box 2 bf wide;
 - **2 CS/CU — I of two Cs, back to back** — web against web, an I-shape 2 bf
   wide with a web 2 t thick.
 

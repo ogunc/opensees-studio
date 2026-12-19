@@ -129,7 +129,7 @@ def test_the_code_and_the_use_set_the_live_loads_in_project_units(qtbot) -> None
     loads = wizard.loads()
     assert loads.floor_live_seismic == pytest.approx(0.15 * 400 * KGF)
     assert loads.seismic is not None and loads.seismic.method == "nscm"
-    assert "NSCM Tabla 7.1.1" in wizard._code_note.text()
+    assert "NSCM Table 7.1.1" in wizard._code_note.text()
     # The Eurocode has no table of live loads by use here: it is not offered.
     assert wizard._code.findData("en1990") == -1
 

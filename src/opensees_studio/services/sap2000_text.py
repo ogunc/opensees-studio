@@ -3,8 +3,9 @@
 SAP2000 is a trademark of Computers and Structures, Inc. (CSI); OpenSees Studio
 is not affiliated with CSI. This module is written from the publicly described
 shape of the text format alone — plain tables of ``Key=Value`` records — without
-any CSI software, library or documentation text, and it has not been checked
-against SAP2000 itself.
+any CSI software, library or documentation text. Since slice 27 its reading has
+been checked, on the owner's machine only, against files SAP2000 26.3.0 wrote; no
+such file and no CSI text enters the repository.
 
 The file. A table starts with ``TABLE:  "NAME"``; each following line is one
 record of ``Key=Value`` pairs (a value with spaces is double-quoted), a line
@@ -32,8 +33,12 @@ opened as an empty project, and every failure reaches the caller as
 :class:`Sap2000TextError`: a damaged file must not take the window down.
 
 Units. A file is in its ``CurrUnits`` (``"KN, m, C"``); the project gets the
-nearest of our systems (or the one the caller picks) and every number is scaled
-by its dimension with :class:`~opensees_studio.services.s3d_import.UnitScale`.
+system with the file's force and length units (:func:`default_target`, the same
+match the IFC import uses), the nearest one for a pair no system has, or the
+one the caller picks, and every number is scaled by its dimension with
+:class:`~opensees_studio.services.s3d_import.UnitScale`. The temperature unit is
+reported, not converted. Units the file does not declare are named in the
+import summary.
 
 Local axes. SAP2000 gives a frame's local 2 the upward direction in the vertical
 plane of the member (global +X for a vertical one), turned by the member's
@@ -108,10 +113,17 @@ from opensees_studio.core.sections import (
     WideFlangeShape,
 )
 from opensees_studio.core.support_springs import AreaSpring, LineSpring
-from opensees_studio.core.units import UnitSystem, gravity, metres_per_unit, newtons_per_unit
+from opensees_studio.core.units import (
+    UnitSystem,
+    gravity,
+    metres_per_unit,
+    newtons_per_unit,
+    system_of,
+)
 from opensees_studio.diagnostics.performance import perf
 from opensees_studio.services.nonprismatic import materialize_nonprismatic
 from opensees_studio.services.s3d_import import UnitScale
+from opensees_studio.services.text_files import decode_text
 
 _KIP_N = 4448.2216152605
 _LBF_N = 4.4482216152605
@@ -158,14 +170,6 @@ _WRITE_UNITS: dict[UnitSystem, str] = {
     UnitSystem.MKS_M_TONF: "Tonf, m, C",
     UnitSystem.US_IN_LB: "lb, in, F",
     UnitSystem.US_FT_LB: "lb, ft, F",
-}
-
-#: A kgf or tonf file opens in its own system (before 0.0.71 it was converted to
-#: N); the other files keep the system they always opened in.
-_NATIVE_TARGET: dict[tuple[str, str], UnitSystem] = {
-    ("kgf", "m"): UnitSystem.MKS_M_KGF,
-    ("kgf", "cm"): UnitSystem.MKS_CM_KGF,
-    ("tonf", "m"): UnitSystem.MKS_M_TONF,
 }
 
 #: What a file without a ``PROGRAM CONTROL`` table is taken to be in.
@@ -271,6 +275,16 @@ def parse_units(text: str) -> tuple[str, str]:
     return parts[0], parts[1]
 
 
+def temperature_unit(units: str) -> str | None:
+    """The temperature unit of ``CurrUnits`` (``"C"`` or ``"F"``), None when it has none.
+
+    Nothing is converted: a temperature load and the thermal expansion of its
+    material are both read in it, so the strain they make is the file's.
+    """
+    parts = [p.strip().upper() for p in units.split(",")]
+    return parts[2] if len(parts) > 2 and parts[2] in ("C", "F") else None
+
+
 def unit_scale(units: str, target: UnitSystem) -> UnitScale:
     """Factors from the file's ``CurrUnits`` to the project system ``target``."""
     force, length = parse_units(units)
@@ -281,11 +295,16 @@ def unit_scale(units: str, target: UnitSystem) -> UnitScale:
 
 
 def default_target(units: str) -> UnitSystem:
-    """The project system closest to the file's units: its own when the program has it."""
+    """The project system with the file's force and length units, else the closest one.
+
+    ``"KN, m, C"`` opens in SI (m, kN): before 0.0.84 the system was chosen from
+    the length alone (SI m-N, every force a thousand times larger in number). A
+    pair no system has (kip and m, kN and in) keeps the rule it always had.
+    """
     force, length = parse_units(units)
-    native = _NATIVE_TARGET.get((force, length))
-    if native is not None:
-        return native
+    own = system_of(LENGTH_UNITS[length], FORCE_UNITS[force])
+    if own is not None:
+        return own
     if length in ("m", "cm") and force in ("lb", "kip"):
         return UnitSystem.US_FT_KIP
     if length in ("in", "ft") and force not in ("lb", "kip"):
@@ -342,7 +361,8 @@ def parse_tables(
             continue
         match = _TABLE.match(line)
         if match:
-            current = tables.setdefault(match["name"].strip().upper(), [])
+            name = " ".join(match["name"].split()).upper()  # tabs or doubled spaces
+            current = tables.setdefault(name, [])
             continue
         if line.upper().startswith("END TABLE DATA"):
             break
@@ -402,10 +422,7 @@ def read_s2k(path: str | Path) -> S2kFile:
     except OSError as exc:
         raise Sap2000TextError(f"{source.name} cannot be read ({exc}).") from exc
     with perf.span("s2k.read"):
-        try:
-            text = raw.decode("utf-8-sig")
-        except UnicodeDecodeError:
-            text = raw.decode("latin-1")
+        text = decode_text(raw)
         malformed: list[tuple[int, str]] = []
         tables = parse_tables(text, malformed=malformed)
         if not tables:
@@ -446,12 +463,27 @@ class _Orientation:
     """The triads agree up to that swap and signs; False for any other turn."""
 
 
-def _orientation(ndm: int, p_i: np.ndarray, p_j: np.ndarray, angle: float) -> _Orientation:
-    ours = frame_local_axes(ndm, p_i.tolist(), p_j.tolist())
+def _orientation(
+    ndm: int, p_i: np.ndarray, p_j: np.ndarray, angle: float, turn: float = 0.0
+) -> _Orientation:
+    """Where SAP2000's 2 lands for a member whose own local-axis angle is ``turn``."""
+    ours = frame_local_axes(ndm, p_i.tolist(), p_j.tolist(), turn)
     assert ours is not None  # zero-length members are refused before
     _, e2, _ = sap_local_axes(p_i, p_j, angle)
     on_y, on_z = abs(float(np.dot(e2, ours[1]))), abs(float(np.dot(e2, ours[2])))
     return _Orientation(two_on_y=on_y > on_z, exact=max(on_y, on_z) >= _ALIGNED)
+
+
+def reader_angle(p_i: np.ndarray, p_j: np.ndarray, angle: float) -> float:
+    """The local-axis angle of a 3D member that puts OpenSees' z on SAP2000's 2 turned by
+    ``angle``: the inverse of :func:`writer_angle`, so a frame turned by any angle reads
+    back turned, not at the nearest quarter turn."""
+    base = writer_angle(3, p_i, p_j, 0.0)
+    step = writer_angle(3, p_i, p_j, 10.0) - base
+    sense = 1.0 if math.isclose(math.remainder(step, 360.0), 10.0, abs_tol=1e-6) else -1.0
+    turn = math.remainder(sense * (angle - base), 360.0)
+    rounded = round(turn, 9)
+    return 0.0 if rounded in (0.0, -0.0) else rounded
 
 
 def writer_angle(
@@ -595,6 +627,8 @@ class Sap2000Import:
     notes: list[str] = field(default_factory=list)
     dropped: Counter[str] = field(default_factory=Counter)
     unsupported_tables: dict[str, int] = field(default_factory=dict)
+    assumed: list[str] = field(default_factory=list)
+    """Units the file does not declare, and what was taken for them."""
 
     def summary(self) -> str:
         project = self.project
@@ -613,6 +647,8 @@ class Sap2000Import:
                 f"{name} ({rows})" for name, rows in sorted(self.unsupported_tables.items())
             )
             text += f" Tables not read: {tables}."
+        if self.assumed:
+            text += f" Units assumed: {'; '.join(self.assumed)}."
         return text
 
 
@@ -647,11 +683,15 @@ class _Translator:
         self.node_ids: dict[str, int] = {}
         self.nodes: list[Node] = []
         self.materials: dict[str, _Material] = {}
+        #: The materials an imported frame or area takes its properties from.
+        self.used_materials: set[str] = set()
         self.frame_sections: dict[str, dict[str, str]] = {}
         #: A nonprismatic section's first segment names the section at its I end.
         self.nonprismatic: dict[str, str] = {}
         self._nonprismatic_rows: dict[str, list[S2kRow]] = {}
         self._nonprismatic_templates: dict[tuple[Any, ...], tuple[int, float]] = {}
+        #: Nonprismatic sections with a segment between two different sections.
+        self.tapered: set[str] = set()
         self._zero_torsion: set[str] = set()
         self._shapes_reported: set[str] = set()
         self._release_rows = _by_frame(s2k.rows("FRAME RELEASE ASSIGNMENTS 1 - GENERAL"))
@@ -662,6 +702,8 @@ class _Translator:
         self.frames: dict[str, ElasticBeamColumn] = {}
         self.frame_ends: dict[str, tuple[str, str]] = {}
         self.angles: dict[str, float] = {}
+        #: Each frame's own local-axis angle (non-zero only for an oblique 3D frame).
+        self.turns: dict[str, float] = {}
         #: Per frame: the thermal expansion coefficient of its material and any added mass.
         self._frame_alpha: dict[str, float] = {}
         self._added_mass: dict[str, float] = {}
@@ -939,6 +981,7 @@ class _Translator:
             raise Sap2000TextError(f"{where}material {name!r} has no basic mechanical properties.")
         if material.e <= 0:
             raise Sap2000TextError(f"{where}material {name!r} has no modulus of elasticity.")
+        self.used_materials.add(name)
         return material
 
     def _section_row(self, name: str, seen: tuple[str, ...] = ()) -> dict[str, str]:
@@ -995,6 +1038,7 @@ class _Translator:
         section_ids: dict[str, int] = {}
         segments: list[NonprismaticSegment] = []
         start_mass: float | None = None
+        variable = absolute = False
         for index, row in enumerate(rows):
             start = row.get("StartSect", "")
             end = row.get("EndSect", "")
@@ -1020,12 +1064,29 @@ class _Translator:
                 if index == 0 and section_name == start:
                     start_mass = mass
             length_type = row.get("LengthType", "Absolute").strip().lower()
-            if length_type not in ("absolute", "relative"):
+            if length_type not in ("absolute", "relative", "variable"):
                 raise Sap2000TextError(
                     f"Frame section {name}: segment {index + 1} has LengthType "
-                    f"{row.get('LengthType')!r}; expected Absolute or Relative."
+                    f"{row.get('LengthType')!r}; expected Absolute, Variable or Relative."
                 )
-            length_key = "AbsLength" if length_type == "absolute" else "RelLength"
+            length_key = {
+                "absolute": "AbsLength",
+                "relative": "RelLength",
+                "variable": "VarLength",
+            }[length_type]
+            if length_type == "variable":
+                # SAP2000's variable lengths share, in proportion, the length the absolute
+                # segments leave; with no absolute segment that is the member, as here.
+                length_type = "relative"
+                variable = True
+            else:
+                absolute = absolute or length_type == "absolute"
+            if variable and absolute:
+                raise Sap2000TextError(
+                    f"Frame section {name} (FRAME SECTION PROPERTIES 05 - NONPRISMATIC): it "
+                    "mixes Absolute and Variable segment lengths, which share the length of "
+                    "each member differently; give every segment Variable lengths."
+                )
             length = _number(
                 row,
                 length_key,
@@ -1039,6 +1100,8 @@ class _Translator:
                 )
             if row.get("EI22Var", row.get("EI33Var", "")).strip().lower() != variation:
                 self.dropped["nonprismatic EI22 variation (EI33 variation used)"] += 1
+            if start != end:
+                self.tapered.add(name)
             try:
                 segment = NonprismaticSegment(
                     start_section_id=section_ids[start],
@@ -1217,7 +1280,9 @@ class _Translator:
                         f"({_at('FRAME RELEASE ASSIGNMENTS 2 - PARTIAL FIXITY', springs_row)}): "
                     ),
                 )
-                if k > 0 and _yes(row, "PartialFix"):
+                # SAP2000 itself writes the spring without a PartialFix field in the
+                # general table; only an explicit PartialFix=No leaves it out.
+                if k > 0 and ("PartialFix" not in row or _yes(row, "PartialFix")):
                     springs[ours] = k * self.scale.moment
             for sap in ("P", "V2", "V3"):
                 if _yes(row, f"{sap}{end}"):
@@ -1334,7 +1399,14 @@ class _Translator:
             material = self._material(mat_name, where)
             self._frame_alpha[name] = material.alpha
             angle = self.angles.get(name, 0.0)
+            turn = 0.0
             orientation = _orientation(self.ndm, p_i, p_j, angle)
+            if self.ndm == 3 and not orientation.exact:
+                # Turned by an angle other than a quarter turn: the member takes that
+                # angle, so its section's axes land on SAP2000's 2 and 3 exactly.
+                turn = reader_angle(p_i, p_j, angle)
+                orientation = _orientation(self.ndm, p_i, p_j, angle, turn)
+                self.turns[name] = turn
             # A 2D file may carry 0 in the axis it does not bend about; the one it does
             # must not be 0, or the member has no stiffness the model can use.
             in_plane = values["I33"] if orientation.two_on_y else values["I22"]
@@ -1382,6 +1454,7 @@ class _Translator:
                 rho=mass + added,
                 releases=releases,
                 modifiers=modifiers,
+                local_axis_angle=turn,
             )
             self.frame_ends[name] = ends
         if self._added_mass_frames:
@@ -1423,7 +1496,9 @@ class _Translator:
             # Only a four-joint area is read. The count is checked before it is
             # used as a loop bound: `NumJoints=1E9` in a damaged file used to
             # hang the import, and 2.7 was silently truncated to 2.
-            if _number(row, "NumJoints", 0.0, where=where) != 4:
+            # SAP2000 26 writes no NumJoints: the JointN fields present are the count.
+            listed = sum(1 for key in row if re.fullmatch(r"Joint[1-9]\d*", key))
+            if _number(row, "NumJoints", float(listed), where=where) != 4:
                 self.dropped["area with other than four joints"] += 1
                 continue
             joints = [row.get(f"Joint{k}", "") for k in range(1, 5)]
@@ -1599,6 +1674,7 @@ class _Translator:
         local = sap_local_axes(p_i, p_j, self.angles.get(name, 0.0))
         vectors = {
             "gravity": np.array([0.0, 0.0, -1.0]),
+            "grav": np.array([0.0, 0.0, -1.0]),  # "Grav Proj", as SAP2000 writes it
             "x": np.array([1.0, 0.0, 0.0]),
             "y": np.array([0.0, 1.0, 0.0]),
             "z": np.array([0.0, 0.0, 1.0]),
@@ -1619,7 +1695,10 @@ class _Translator:
     def _local(self, name: str, vector: np.ndarray) -> list[float]:
         ends = self.frame_ends[name]
         axes = frame_local_axes(
-            self.ndm, self.points[ends[0]].tolist(), self.points[ends[1]].tolist()
+            self.ndm,
+            self.points[ends[0]].tolist(),
+            self.points[ends[1]].tolist(),
+            self.turns.get(name, 0.0),
         )
         assert axes is not None
         local = [float(np.dot(vector, axis)) for axis in axes]
@@ -1849,7 +1928,9 @@ class _Translator:
                 ends = self.frame_ends[name]
                 p_i, p_j = self.points[ends[0]], self.points[ends[1]]
                 sap = sap_local_axes(p_i, p_j, self.angles.get(name, 0.0))
-                ours = frame_local_axes(self.ndm, p_i.tolist(), p_j.tolist())
+                ours = frame_local_axes(
+                    self.ndm, p_i.tolist(), p_j.tolist(), self.turns.get(name, 0.0)
+                )
                 assert ours is not None
                 if grad2:  # SAP gives the gradient per unit length along local 2
                     gradient_y += float(np.dot(sap[1], ours[1])) * grad2
@@ -1956,7 +2037,7 @@ class _Translator:
             vector = sap_local_axes(p_i, p_j, self.angles.get(name, 0.0))[abs(dir_value) - 1]
             if dir_value < 0:
                 vector = -vector
-            ours = frame_local_axes(self.ndm, p_i.tolist(), p_j.tolist())
+            ours = frame_local_axes(self.ndm, p_i.tolist(), p_j.tolist(), self.turns.get(name, 0.0))
             assert ours is not None
             candidates = [(str(k + 1), ours[k]) for k in range(3)] + [
                 (axis, np.eye(3)[k]) for k, axis in enumerate("XYZ")
@@ -2445,8 +2526,12 @@ def s2k_to_project(
         source,
         subdivisions=nonprismatic_subdivisions or 12,
     )
+    assumed: list[str] = []
     if not s2k.has_units and source_units is None:
         translator.notes.append(f"The file declares no units: read as {DEFAULT_UNITS!r}.")
+        assumed.append(f"{DEFAULT_UNITS} (the file declares none)")
+    elif temperature_unit(source) is None:
+        assumed.append("temperatures in the file's own degrees (its units name none)")
     if s2k.malformed:
         first_line, first_text = s2k.malformed[0]
         translator.notes.append(
@@ -2470,6 +2555,11 @@ def s2k_to_project(
         translator.build_areas()
         translator.build_area_springs()
         translator.build_line_springs()
+    # A project keeps a material inside the sections that use it, so one that no frame or
+    # area uses (SAP2000's default materials, a rebar) has nowhere to go: say so.
+    unused = set(translator.materials) - translator.used_materials
+    if unused:
+        translator.dropped["material no imported frame or area uses"] += len(unused)
     with perf.span("s2k.diaphragms"):
         translator.build_diaphragms()
     with perf.span("s2k.patterns"):
@@ -2526,6 +2616,15 @@ def s2k_to_project(
                 "member). The subdivision count can be edited in Define > Section Library; "
                 "members already subdivided keep the number of pieces they were built with."
             )
+        if materialization.members and translator.tapered:
+            translator.notes.append(
+                f"Nonprismatic section(s) {', '.join(sorted(translator.tapered))} vary along a "
+                "segment by this application's law, not SAP2000's: SAP2000 varies EI, its square "
+                "root (parabolic) or its cube root (cubic) linearly and every other property, "
+                "the weight included, linearly; here the section properties follow u, u^2 or u^3 "
+                "(or the shape between the end shapes). Forces and self weight of these members "
+                "differ from SAP2000's."
+            )
         with perf.span("s2k.validate"):
             project.validate_references()
     except (ValidationError, ValueError) as exc:
@@ -2543,6 +2642,7 @@ def s2k_to_project(
         notes=translator.notes,
         dropped=translator.dropped,
         unsupported_tables=s2k.unsupported(),
+        assumed=assumed,
     )
 
 

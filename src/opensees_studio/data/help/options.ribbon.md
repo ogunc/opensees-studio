@@ -12,7 +12,7 @@ enabled state, same dialog, same help page.
 
 # The tabs, left to right
 
-``Home · Define · Draw · Select · Assign · Loads · Analyze · Results · Design · View · Help``
+``Home · Define · Draw · Select · Assign · Loads · Analyze · Results · Design · View · Masonry · Help``
 
 - **Home** - new model, open, save, undo, import and export, session options.
 - **Define** - grids and storeys, materials, sections, load patterns and time
@@ -29,6 +29,9 @@ enabled state, same dialog, same help page.
   time-history, pushover and spectrum plots.
 - **Design** - the steel design basis and checks, connections, concrete check.
 - **View** - zoom, standard views, rotation, visibility and colours, windows.
+- **Masonry** - the masonry walls, their check, selection and edits.
+- **Help** - help contents, shortcuts, performance, about. Help is always the
+  last tab, as it is the last menu.
 
 In the Full mode each group shows its main command as a **large button** and the
 others as small ones, all with their label and icon. A submenu (Import, Export, Open Recent, Time Series,
@@ -38,7 +41,7 @@ place in the ribbon.
 # Arrange the ribbon
 
 The ribbon has a row of its own above the View toolbar. The button beside
-**Menús** (or a right click on a button, a group or the tabs) chooses how it
+**Menus** (or a right click on a button, a group or the tabs) chooses how it
 shows:
 
 - **Full: Large Icons and Text** - the default: large buttons for the main
@@ -59,7 +62,7 @@ button **Remove from Quick Access Toolbar**.
 its tab; **Show Hidden Groups** brings every hidden group back. A hidden group's
 commands stay in the menus.
 
-**Customize the Ribbon…** (right click, or the button beside **Menús**) opens
+**Customize the Ribbon…** (right click, or the button beside **Menus**) opens
 the whole arrangement: on the left every command (all of them, or one tab's,
 with a search box), on the right the tabs with their groups.
 
@@ -122,16 +125,16 @@ SVG editor.
 
 # The dock
 
-On the right, **Proyecto** carries three panels:
+On the right, **Project** carries three panels:
 
-- **Árbol** - every entity by category, with counts; click locates it and a
+- **Tree** - every entity by category, with counts; click locates it and a
   double click selects it for editing.
-- **Editar** - the categories and the rows of the chosen one; the buttons open
+- **Edit** - the categories and the rows of the chosen one; the buttons open
   the existing editors (table editing, delete).
-- **Ayuda** - the page of the current tab.
+- **Help** - the page of the current tab.
 
 # Menus or ribbon
 
 Turn **Use Ribbon** off to work with the classic menus again; the choice is
-remembered. The ribbon's **Menús** button shows the menu bar without leaving the
+remembered. The ribbon's **Menus** button shows the menu bar without leaving the
 ribbon, for one command.

@@ -34,7 +34,6 @@ Command order (enforced; reordering is a runtime error in OpenSees):
 
 from __future__ import annotations
 
-import itertools
 import logging
 import os
 import tempfile
@@ -81,7 +80,7 @@ from opensees_studio.core import (
     VelNormalFrcDepFriction,
     ZeroLengthSectionElement,
 )
-from opensees_studio.core.analysis import test_args, transient_integrator_args
+from opensees_studio.core.analysis import pushover_steps, test_args, transient_integrator_args
 from opensees_studio.core.area_loads import pattern_distributed_loads, surface_nodal_loads
 from opensees_studio.core.custom_commands import block_tag_base
 from opensees_studio.core.design.direct_analysis import analysis_model, case_notional_loads
@@ -119,7 +118,10 @@ from opensees_studio.core.section_materials import shear_dropped_note, sync_mate
 from opensees_studio.core.self_weight import nodal_self_weight_loads, self_weight_loads
 from opensees_studio.core.storey_results import cut_force, storey_cuts
 from opensees_studio.core.support_springs import nodal_springs
-from opensees_studio.core.thermal import equivalent_nodal_loads, fixed_end_forces
+from opensees_studio.core.thermal import (
+    equivalent_nodal_loads,
+    heated_end_forces,
+)
 from opensees_studio.diagnostics.performance import perf
 from opensees_studio.services.buckling import run_buckling
 from opensees_studio.services.catalog_emitters import CatalogContext, emit_catalog_material
@@ -137,6 +139,7 @@ from opensees_studio.services.opensees_io import (
     place_files,
     staging_dir,
 )
+from opensees_studio.services.ops_guard import GuardedOps
 from opensees_studio.services.results import (
     InfluenceLineResults,
     ModalResults,
@@ -145,10 +148,31 @@ from opensees_studio.services.results import (
     StaticResults,
     TransientResults,
 )
+from opensees_studio.services.run_checks import refuse_case, refuse_eigenvalues, refuse_unbounded
 from opensees_studio.services.section_emitters import (
     SectionContext,
     emit_section,
     fiber_torsion_materials,
+)
+from opensees_studio.services.staged_run import emit_on_design_chord, run_staged
+from opensees_studio.services.step_balance import (
+    NoBalance,
+    StepBalance,
+    committed_damping_note,
+    committed_stiffness_damping,
+)
+from opensees_studio.services.support_reactions import (
+    node_reactions,
+    reaction_nodes,
+    record_reactions,
+    recorded_columns,
+    write_reactions,
+)
+from opensees_studio.services.truss_forces import (
+    axial_histories,
+    corot_truss_ids,
+    element_end_forces,
+    record_axial_forces,
 )
 
 _log = logging.getLogger(__name__)
@@ -202,6 +226,22 @@ def case_model(project: Project, case: Any) -> tuple[Project, list[str]]:
     return project, []
 
 
+#: What a pushover or transient step tries in turn when the case's own algorithm fails
+#: (as the OpenSees portal-frame tutorials do), and the test's iteration limit meanwhile.
+FALLBACK_ALGORITHMS: tuple[tuple[Any, ...], ...] = (
+    ("Newton", "-initial"),
+    ("Broyden", 8),
+    ("NewtonLineSearch", 0.8),
+)
+PUSHOVER_FALLBACK_ITER, TRANSIENT_FALLBACK_ITER = 2000, 1000
+
+
+#: Significant digits of a transient's recorder files, so a double reads back as itself.
+#: OpenSees writes 6 by default, which made a member's force at a time step differ from the
+#: same member split in pieces by up to 1e-4 (its span stations come from those end forces).
+RECORDER_PRECISION = 17
+
+
 class OpenSeesRunner:
     """Translator + executor. Instantiate with a project, then ``run(case)``."""
 
@@ -214,18 +254,21 @@ class OpenSeesRunner:
         """
         Args:
             project: The model to translate.
-            ops_module: ``openseespy.opensees`` by default; override with a
-                mock in tests to verify the emitted command sequence
-                without invoking the real solver.
+            ops_module: ``openseespy.opensees`` by default, behind ``services.ops_guard``
+                (a refused command stops the run); a mock in tests checks the emitted
+                command sequence without invoking the real solver.
             on_progress: Called as ``(completed_steps, total_steps)`` after
                 every converged step of a stepped analysis (static,
                 pushover, transient). The analysis CLI turns these into
                 progress lines.
         """
+        #: Only the real solver is asked how far each step is from balance (not a dry
+        #: run's recorder or a test's mock): services.step_balance.
+        self._measure_balance = ops_module is None
         if ops_module is None:
             import openseespy.opensees as _default_ops  # local import for testability
 
-            ops_module = _default_ops
+            ops_module = GuardedOps(_default_ops)
         # The solver module is duck-typed at runtime (and a mock in the tests):
         # `Any` is the honest type, and `None` never survives this line.
         self._ops: Any = ops_module
@@ -239,6 +282,10 @@ class OpenSeesRunner:
         self._node_mass: dict[int, np.ndarray] = {}
         self._frame_plan = FramePlan()
         self._case_notes: list[str] = []
+        #: The fallback algorithm that saved the last step ("" when none was needed),
+        #: and the steps each one saved in the case being run.
+        self._rescued_by = ""
+        self._rescued: dict[str, list[int]] = {}
         #: Elements whose self weight a pattern carries; None = every element.
         #: A construction stage weighs only what it builds.
         self._self_weight_scope: set[int] | None = None
@@ -265,16 +312,17 @@ class OpenSeesRunner:
         sync_material_links(self.project)
         pattern_ids = self._history_pattern_ids(case) if isinstance(case, StaticCase) else None
         plan = self._frame_plan = plan_frame_members(self.project, pattern_ids)
+        self._corot_ids = corot_truss_ids(self.project)
         if plan.shear_dropped:
             note = shear_dropped_note(plan.shear_dropped)
             if note not in self._model_notes:
                 self._model_notes.append(note)
 
         ops = self._ops
-        # Only the solver itself has the state; a recorder (script export) or a mock must not
-        # see the commands.
+        # Only the solver itself (guarded or not) has the state; a recorder (script export) or
+        # a mock must not see the commands.
         if (
-            isinstance(ops, ModuleType)
+            isinstance(ops.module if isinstance(ops, GuardedOps) else ops, ModuleType)
             and (self.project.ndm, self.project.ndf) == (2, 3)
             and any(
                 isinstance(el, TrussElement) or getattr(el, "tension_only", False)
@@ -447,6 +495,7 @@ class OpenSeesRunner:
         perf.gauge("analysis.elements", len(self.project.elements))
         with perf.span("analysis.checks"):
             self.project.validate_case_references(case)
+            refuse_case(self.project, case)
             self._check_ground_motion_records(case)
             self._check_temperature_loads(case)
         if isinstance(case, IdaCase):
@@ -547,10 +596,10 @@ class OpenSeesRunner:
         return str(case.constraints)
 
     def _imposes_displacement(self, case: Any) -> bool:
-        """Whether ``case`` (or a preload it runs) has a pattern with imposed displacements."""
+        """Whether ``case`` (or a preload) imposes displacements or a support motion (sp)."""
         ids = self._history_pattern_ids(case)
         return any(
-            getattr(p, "imposed_displacements", None)
+            getattr(p, "imposed_displacements", None) or isinstance(p, ImposedSupportMotionPattern)
             for p in self.project.load_patterns
             if p.id in ids
         )
@@ -1142,6 +1191,7 @@ class OpenSeesRunner:
         for preload_case in history:
             self._emit_patterns_for_case(preload_case.pattern_ids, preload_case.pattern_factors)
             applied_ids.extend(preload_case.pattern_ids)
+            ops.wipeAnalysis()  # OpenSees keeps the first preload's handler otherwise
             self._setup_analysis(preload_case)
             correct = self._needs_correction_solve(preload_case, applied_ids)
             for step in range(preload_case.n_steps):
@@ -1240,40 +1290,15 @@ class OpenSeesRunner:
         self._ops.constraints(self._constraints_handler(case))
 
     def _node_reactions(self, node_id: int, ndf: int) -> list[float]:
-        """``nodeReaction`` of every DOF, plus what reaches the node through its hidden nodes.
-
-        A released member end hangs off a hidden node tied to the joint by
-        ``equalDOF`` (or ``rigidLink``), and OpenSees reports the force that
-        crosses such a constraint at the hidden node, not at the joint. Each
-        hidden node's reaction is added back, moved to the joint (plus the
-        moment of its force about the joint for a face node).
-        """
-        ops = self._ops
-        total = [ops.nodeReaction(node_id, dof) for dof in range(1, ndf + 1)]
-        attached = self._frame_plan.attached.get(node_id)
-        if not attached:
-            return total
-        ndm = self.project.ndm
-        joint = np.asarray(to_solver_coords(self.project.node(node_id).coords, ndm), dtype=float)
-        for extra in attached:
-            r = [float(ops.nodeReaction(extra.tag, dof)) for dof in range(1, ndf + 1)]
-            arm = np.asarray(extra.coords, dtype=float) - joint
-            for k in range(ndm):
-                total[k] += r[k]
-            if ndm == 2 and ndf == 3:
-                total[2] += r[2] + arm[0] * r[1] - arm[1] * r[0]
-            elif ndm == 3 and ndf == 6:
-                moment = np.cross(arm, r[:3])
-                for k in range(3):
-                    total[3 + k] += r[3 + k] + float(moment[k])
-        return total
+        """``nodeReaction`` of every DOF with its hidden nodes' (``support_reactions``)."""
+        return node_reactions(self._ops, self.project, self._frame_plan.attached, node_id, ndf)
 
     def _setup_analysis(self, case: Any) -> None:
         ops = self._ops
         ops.system(case.system, *case.system_args)
         ops.numberer(case.numberer)
         self._constraints(case)
-        ops.test(case.test, *test_args(case.test, case.tolerance, case.max_iter))
+        ops.test(case.test, *test_args(case.test, case.tolerance, case.max_iter, case.test_norm))
         one_sided = [
             what
             for what, present in (
@@ -1448,20 +1473,8 @@ class OpenSeesRunner:
         return values.reshape(-1, self.STRESS_RESULTANTS).mean(axis=0)
 
     def _element_local_force(self, element_id: int) -> Any:
-        """One element's end forces: ``localForce`` when it answers, else ``eleForce``.
-
-        ``localForce`` is ``[N, V_y, V_z, T, M_y, M_z]`` per end in the element's
-        local frame, which is what diagrams need; a zeroLength or truss element
-        may only have the global ``eleForce``.
-        """
-        ops = self._ops
-        try:
-            forces = ops.eleResponse(element_id, "localForce")
-        except Exception:
-            forces = []
-        if not forces:
-            forces = ops.eleForce(element_id)
-        return forces
+        """One element's end forces (``services.truss_forces.element_end_forces``)."""
+        return element_end_forces(self._ops, element_id, self._corot_ids, self.project.ndm)
 
     def _history_pattern_ids(self, case: Any) -> set[int]:
         """The patterns a case applies: its own and those of its whole preload history."""
@@ -1526,6 +1539,7 @@ class OpenSeesRunner:
 
         correct = self._needs_correction_solve(case, sorted(self._history_pattern_ids(case)))
         thermal = self._thermal_end_forces(case)
+        balance = self._step_balance(case, dynamic=False)
         for step in range(case.n_steps):
             status = self._analyze_static_step(case, correct)
             if status != 0:
@@ -1548,13 +1562,18 @@ class OpenSeesRunner:
                 node_reaction[node.id][step, :] = (
                     np.asarray(self._node_reactions(node.id, ndf), dtype=float) * self._dof_sign
                 )
+            refuse_unbounded(
+                self.project, case, step + 1, {k: v[step] for k, v in node_disp.items()}
+            )
+            balance.measure()
             for el in self.project.elements:
                 forces = self._element_local_force(el.id)
                 if el.id not in element_forces:
                     element_forces[el.id] = np.zeros((case.n_steps, len(forces)))
                 element_forces[el.id][step, :] = forces
-                for factor_of, fixed_end in thermal.get(el.id, ()):
-                    element_forces[el.id][step, :] += factor_of(step) * fixed_end
+                if len(forces):  # a dry run (the script export) reads no forces
+                    for factor_of, fixed_end in thermal.get(el.id, ()):
+                        element_forces[el.id][step, :] += factor_of(step) * fixed_end
                 stresses = self._element_stress_resultants(el.id)
                 if stresses is not None:
                     if el.id not in element_stresses:
@@ -1582,7 +1601,7 @@ class OpenSeesRunner:
                 )
             self._progress(step + 1, case.n_steps)
 
-        notes = list(self._case_notes)
+        notes = list(self._case_notes) + balance.notes()
         lifted = self._disengaged_springs()
         if lifted:
             shown = ", ".join(str(n) for n in lifted[:10]) + (" …" if len(lifted) > 10 else "")
@@ -1604,258 +1623,12 @@ class OpenSeesRunner:
         )
 
     def _run_staged(self, case: StagedCase) -> StaticResults:
-        """Staged construction: one static result row per stage (see :class:`StagedCase`).
+        """Staged construction: one static result row per stage (``services.staged_run``)."""
+        return run_staged(self, case)
 
-        The model is built whole, then the elements of later stages are removed
-        and the joints only they reach are held still in every free DOF. At each
-        stage the new joints are released (and, with ``new_joints="follow"``,
-        placed by the rigid continuation of an active joint they connect to), the
-        new elements are added back — OpenSees records their joints' displacement
-        when an element is added, so it starts stress-free — removed ones are
-        taken out, and the stage's patterns are applied in ``n_steps`` and locked
-        with ``loadConst``.
-        """
-        from opensees_studio.core.staging import late_joints, stage_plan
-
-        ops = self._ops
-        plan = stage_plan(self.project, case)
-        if plan.errors:
-            raise ValueError("\n".join(plan.errors))
-        # A joint held still until its elements are built cannot be in a constraint.
-        tied: set[int] = set()
-        for mp in self.project.mp_constraints:
-            tied |= {mp.retained_node, mp.constrained_node}
-        for diaphragm in rigid_diaphragms(self.project):
-            tied |= {diaphragm.retained_node, *constrained_node_ids(self.project, diaphragm)}
-        for link in self.project.rigid_links:
-            tied |= {link.retained_node, link.constrained_node}
-        conflict = sorted(late_joints(self.project, plan) & tied)
-        if conflict:
-            raise ValueError(
-                f"Staged case {case.id}: joint(s) {', '.join(map(str, conflict[:8]))} appear "
-                "in a later stage and are in a constraint, diaphragm or rigid link: build "
-                "them from the start."
-            )
-        elements = {el.id: el for el in self.project.elements}
-        for eid in sorted(plan.staged):
-            member = self._frame_plan.members.get(eid)
-            if member is not None and tuple(member.nodes) != tuple(elements[eid].nodes):
-                raise ValueError(
-                    f"Staged case {case.id}: member {eid} has end releases or rigid end zones "
-                    "(hidden joints), which a construction stage cannot add or remove yet. "
-                    "Build it from the start, or model the release another way."
-                )
-        ndf = len(self._dof_idx)
-        node_ids = [n.id for n in self.project.nodes]
-        restraint = {
-            n.id: [bool(n.restraint[self._dof_idx[d]]) for d in range(ndf)]
-            for n in self.project.nodes
-        }
-        held: dict[int, list[int]] = {}  # node -> solver DOFs (1-based) held by the stage logic
-
-        def touched(active: set[int]) -> set[int]:
-            return {n for eid in active for n in getattr(elements[eid], "nodes", ())}
-
-        def hold(nodes: set[int]) -> None:
-            for nid in sorted(nodes):
-                if nid in held:
-                    continue
-                dofs = [d + 1 for d in range(ndf) if not restraint[nid][d]]
-                if dofs:
-                    ops.fix(nid, *[1 if (d + 1) in dofs else 0 for d in range(ndf)])
-                held[nid] = dofs
-
-        def release(nid: int) -> None:
-            for dof in held.pop(nid, []):
-                ops.remove("sp", nid, dof)
-
-        active = set(plan.initial)
-        for eid in sorted(set(elements) - active):
-            ops.remove("element", eid)
-        hold(set(node_ids) - touched(active) & touched(set(elements)))
-
-        n_stages = len(case.stages)
-        timed = case.time_dependent
-        constant_tag = 0
-        if timed:
-            # Time is the concrete's age: loads act at once (a constant series)
-            # and stay while the stage's duration passes with creep on.
-            constant_tag = max((ts.id for ts in self.project.time_series), default=0) + 1
-            ops.timeSeries("Constant", constant_tag)
-            ops.setTime(case.start_time)
-        node_disp = {nid: np.zeros((n_stages, ndf)) for nid in node_ids}
-        node_reaction = {nid: np.zeros((n_stages, ndf)) for nid in node_ids}
-        element_forces: dict[int, np.ndarray] = {}
-        element_stresses: dict[int, np.ndarray] = {}
-        notes = list(self._case_notes)
-        done_patterns: set[int] = set()
-        total_steps = sum(stage.n_steps for stage in case.stages)
-        completed = 0
-        for k, stage in enumerate(case.stages):
-            label = f"stage {k + 1}" + (f" ({stage.name})" if stage.name else "")
-            new = [eid for eid in plan.added[k] if eid not in active]
-            fresh = touched(set(new)) - touched(active)
-            # Joints that appear with this stage: released, and placed at their design
-            # position (OpenSees records it when the element is added) or rigidly.
-            placed = (
-                self._place_new_joints(fresh, new, touched(active), elements)
-                if case.new_joints == "follow"
-                else {}
-            )
-            for nid in sorted(fresh & set(held)):
-                release(nid)
-            for nid, values in placed.items():
-                for dof, value in enumerate(values, start=1):
-                    ops.setNodeDisp(nid, dof, float(value), "-commit")
-            for eid in new:
-                self._emit_element(elements[eid])
-            active |= set(new)
-            gone = [eid for eid in plan.removed[k] if eid in active]
-            for eid in gone:
-                ops.remove("element", eid)
-            active -= set(gone)
-            orphans = touched(set(gone)) - touched(active)
-            hold(orphans)
-
-            ids = [pid for pid in stage.pattern_ids if pid not in done_patterns]
-            self._self_weight_scope = set(new) | (set(plan.initial) if k == 0 else set())
-            try:
-                if ids and timed:
-                    patterns = {p.id: p for p in self.project.load_patterns}
-                    for pid in ids:
-                        self._emit_pattern(
-                            patterns[pid].model_copy(update={"time_series_id": constant_tag})
-                        )
-                elif ids:
-                    self._emit_patterns_for_case(ids)
-            finally:
-                self._self_weight_scope = None
-            done_patterns |= set(ids)
-            ops.wipeAnalysis()
-            if timed:
-                ops.setCreep(0)
-                self._setup_staged_analysis(case, 0.0)
-                self._staged_step(label, 1, 1)
-                completed += 1
-                if stage.duration > 0.0:
-                    ops.setCreep(1)
-                    times = np.geomspace(1.0, stage.duration + 1.0, stage.time_steps + 1) - 1.0
-                    for step, (t0, t1) in enumerate(itertools.pairwise(times)):
-                        ops.integrator(case.integrator, float(t1 - t0))
-                        self._staged_step(label, step + 1, stage.time_steps)
-                    ops.setCreep(0)
-                self._progress(min(completed, total_steps), total_steps)
-            else:
-                self._setup_staged_analysis(case, 1.0 / stage.n_steps if ids else 0.0)
-                steps = stage.n_steps if ids else 1
-                for step in range(steps):
-                    self._staged_step(label, step + 1, steps)
-                    completed += 1
-                    self._progress(min(completed, total_steps), total_steps)
-                ops.loadConst("-time", 0.0)
-            ops.reactions()
-            for nid in node_ids:
-                if nid in held:
-                    continue  # not built yet (or taken away): no displacement, no reaction
-                for j in range(ndf):
-                    node_disp[nid][k, j] = ops.nodeDisp(nid, j + 1) * self._dof_sign[j]
-                node_reaction[nid][k, :] = (
-                    np.asarray(self._node_reactions(nid, ndf), dtype=float) * self._dof_sign
-                )
-            for eid in sorted(active):
-                forces = self._element_local_force(eid)
-                if eid not in element_forces:
-                    element_forces[eid] = np.zeros((n_stages, len(forces)))
-                element_forces[eid][k, :] = forces
-                stresses = self._element_stress_resultants(eid)
-                if stresses is not None:
-                    if eid not in element_stresses:
-                        element_stresses[eid] = np.zeros((n_stages, self.STRESS_RESULTANTS))
-                    element_stresses[eid][k, :] = stresses
-        return StaticResults(
-            case_id=case.id,
-            case_name=case.name,
-            n_steps=n_stages,
-            node_disp=node_disp,
-            node_reaction=node_reaction,
-            element_forces=element_forces,
-            element_stresses=element_stresses,
-            warnings=notes,
-        )
-
-    def _staged_step(self, label: str, step: int, steps: int) -> None:
-        status = self._ops.analyze(1)
-        if status != 0:
-            raise RuntimeError(
-                f"Staged analysis failed in {label}, step {step}/{steps} "
-                f"(ops.analyze returned {status})."
-            )
-
-    def _setup_staged_analysis(self, case: StagedCase, increment: float) -> None:
-        """The case's solver objects, with a load increment for this stage."""
-        ops = self._ops
-        ops.system(case.system, *case.system_args)
-        ops.numberer(case.numberer)
-        self._constraints(case)
-        ops.test(case.test, *test_args(case.test, case.tolerance, case.max_iter))
-        ops.algorithm(case.algorithm, *case.algorithm_args)
-        ops.integrator(case.integrator, increment)
-        ops.analysis("Static")
-
-    def _place_new_joints(
-        self,
-        fresh: set[int],
-        new_elements: list[int],
-        anchored: set[int],
-        elements: dict[int, Any],
-    ) -> dict[int, list[float]]:
-        """Solver displacements of the joints a stage creates: a rigid continuation.
-
-        Each new joint takes the motion of the active joint it is built from (a
-        breadth-first walk through the stage's new elements): the same rotation
-        and the translation ``u + theta x (x_new - x_old)`` (small rotations). A
-        group with no active joint stays at zero.
-        """
-        ops = self._ops
-        ndf = self.project.ndf
-        slots = self._dof_idx
-        coords = {n.id: np.asarray(n.coords, dtype=float) for n in self.project.nodes}
-        neighbours: dict[int, set[int]] = {}
-        for eid in new_elements:
-            nodes = list(getattr(elements[eid], "nodes", ()))
-            for a in nodes:
-                neighbours.setdefault(a, set()).update(b for b in nodes if b != a)
-
-        def motion(nid: int) -> np.ndarray:
-            full = np.zeros(6)
-            for d in range(ndf):
-                full[slots[d]] = float(ops.nodeDisp(nid, d + 1)) * self._dof_sign[d]
-            return full
-
-        state: dict[int, np.ndarray] = {}
-        queue = [n for n in sorted(anchored) if n in neighbours]
-        for n in queue:
-            state[n] = motion(n)
-        while queue:
-            current = queue.pop(0)
-            for nxt in sorted(neighbours.get(current, ())):
-                if nxt in state or nxt not in fresh:
-                    continue
-                base = state[current]
-                theta = base[3:]
-                arm = coords[nxt] - coords[current]
-                moved = np.zeros(6)
-                moved[:3] = base[:3] + np.cross(theta, arm)
-                moved[3:] = theta
-                state[nxt] = moved
-                queue.append(nxt)
-        out: dict[int, list[float]] = {}
-        for nid in fresh:
-            if nid not in state:
-                continue
-            full = state[nid]
-            out[nid] = [full[slots[d]] * self._dof_sign[d] for d in range(ndf)]
-        return out
+    def _emit_staged_element(self, element: Any) -> None:
+        """A stage's element, stress-free on its design chord (``staged_run``)."""
+        emit_on_design_chord(self, element)
 
     def _tension_only_members(self) -> set[int]:
         return {eid for eid, m in self._frame_plan.members.items() if m.tension_only is not None}
@@ -1989,44 +1762,9 @@ class OpenSeesRunner:
     def _thermal_end_forces(
         self, case: StaticCase
     ) -> dict[int, list[tuple[Callable[[int], float], np.ndarray]]]:
-        """Each heated member's fixed-end forces and the pattern factor at a step.
-
-        The member's real end forces are what OpenSees reports plus these (see
-        :mod:`core.thermal`). The factor is the pattern's time series at the
-        step's load factor, so a ramp in N steps adds them in N parts.
-        """
-        out: dict[int, list[tuple[Callable[[int], float], np.ndarray]]] = {}
-        patterns = {p.id: p for p in self.project.load_patterns}
-        series = {ts.id: ts for ts in self.project.time_series}
-        for pid in case.pattern_ids:
-            pattern = patterns.get(pid)
-            if not isinstance(pattern, PlainLoadPattern) or not pattern.temperature_loads:
-                continue
-            ts = series.get(pattern.time_series_id)
-            if case.integrator != "LoadControl" or not isinstance(
-                ts, LinearTimeSeries | ConstantTimeSeries
-            ):
-                raise ValueError(
-                    f"Pattern {pattern.name or pid} carries temperature loads: they run under "
-                    "LoadControl with a Linear or Constant time series only."
-                )
-            if isinstance(ts, ConstantTimeSeries):
-                factor = float(ts.factor)
-
-                def factor_of(step: int, value: float = factor) -> float:
-                    return value
-
-            else:
-                scale = float(ts.factor) * case.load_factor_increment
-
-                def factor_of(step: int, value: float = scale) -> float:
-                    return (step + 1) * value
-
-            for thermal in pattern.temperature_loads:
-                out.setdefault(thermal.element_id, []).append(
-                    (factor_of, fixed_end_forces(self.project, thermal))
-                )
-        return out
+        """Each heated member's fixed-end forces and the pattern factor at a step
+        (:func:`core.thermal.heated_end_forces`)."""
+        return heated_end_forces(self.project, case)
 
     def _run_pushover(self, case: PushoverCase) -> PushoverResults:
         """Monotonic displacement-controlled pushover.
@@ -2060,7 +1798,7 @@ class OpenSeesRunner:
         # Number of analysis steps — sign-aware increment.
         sign = 1.0 if case.target_disp >= 0.0 else -1.0
         dU = sign * case.step_size
-        n_steps = int(abs(case.target_disp) / case.step_size)
+        n_steps = pushover_steps(case.target_disp, case.step_size)
         if n_steps == 0:
             raise ValueError(
                 f"Pushover step_size ({case.step_size}) larger than target "
@@ -2096,21 +1834,22 @@ class OpenSeesRunner:
                 ops.system(case.system, *case.system_args)
                 ops.numberer(case.numberer)
                 self._constraints(case)
-                ops.test(case.test, *test_args(case.test, case.tolerance, case.max_iter))
+                ops.test(
+                    case.test, *test_args(case.test, case.tolerance, case.max_iter, case.test_norm)
+                )
                 ops.algorithm(case.algorithm, *case.algorithm_args)
                 ops.integrator("LoadControl", 0.0)
                 ops.analysis("Static")
                 status = ops.analyze(1)
                 if status != 0:
                     raise RuntimeError(
-                        "Pushover preload step (constant patterns) failed "
-                        "to converge. Loosen test tolerance or check the "
-                        "axial magnitude.",
+                        "Pushover preload step (constant patterns) failed to converge. "
+                        "Loosen test tolerance or check the axial magnitude.",
                     )
                 ops.loadConst("-time", 0.0)
+                ops.wipeAnalysis()  # OpenSees refuses a new constraints handler otherwise
 
-        # Emit Linear reference patterns (after preload so they don't
-        # accumulate into the locked baseline).
+        # Linear reference patterns after the preload, outside its locked baseline.
         if linear_ids:
             self._emit_patterns_for_case(linear_ids)
 
@@ -2118,7 +1857,7 @@ class OpenSeesRunner:
         ops.system(case.system, *case.system_args)
         ops.numberer(case.numberer)
         self._constraints(case)
-        ops.test(case.test, *test_args(case.test, case.tolerance, case.max_iter))
+        ops.test(case.test, *test_args(case.test, case.tolerance, case.max_iter, case.test_norm))
         ops.algorithm(case.algorithm, *case.algorithm_args)
         ops.integrator(
             "DisplacementControl",
@@ -2131,6 +1870,9 @@ class OpenSeesRunner:
         # Allocate output arrays, including step 0 (initial state).
         control_disp = np.zeros(n_steps + 1)
         base_shear = np.zeros(n_steps + 1)
+        # The reference patterns act with their series at the integrator's pseudo-time:
+        # the span forces need it per step (services.element_forces).
+        load_factor = np.zeros(n_steps + 1)
         node_disp = {n.id: np.zeros((n_steps + 1, ndf)) for n in self.project.nodes}
         element_forces: dict[int, np.ndarray] = {}
         element_stresses: dict[int, np.ndarray] = {}
@@ -2144,6 +1886,7 @@ class OpenSeesRunner:
             for nid in base_nodes:
                 bs += float(self._node_reactions(nid, ndf)[case.control_dof - 1]) * control_sign
             base_shear[step] = -bs
+            load_factor[step] = float(ops.getTime())
             control_disp[step] = control_sign * float(
                 ops.nodeDisp(case.control_node, case.control_dof),
             )
@@ -2188,27 +1931,17 @@ class OpenSeesRunner:
         # still record so the curve starts at the origin cleanly).
         _snapshot(0)
 
+        self._rescued = {}
+        stopped = None
+        balance = self._step_balance(case, dynamic=False)
         for step in range(1, n_steps + 1):
-            status = ops.analyze(1)
+            status = self._step_with_fallback(case, (1,), PUSHOVER_FALLBACK_ITER)
             if status != 0:
-                # Convergence fallback mirrors the OpenSees portal-frame
-                # tutorials: initial-tangent Newton, then Broyden, then
-                # Newton with line search.
-                ops.test(case.test, *test_args(case.test, case.tolerance, 2000))
-                ops.algorithm("Newton", "-initial")
-                status = ops.analyze(1)
-                if status != 0:
-                    ops.algorithm("Broyden", 8)
-                    status = ops.analyze(1)
-                if status != 0:
-                    ops.algorithm("NewtonLineSearch", 0.8)
-                    status = ops.analyze(1)
-                ops.test(case.test, *test_args(case.test, case.tolerance, case.max_iter))
-                ops.algorithm(case.algorithm, *case.algorithm_args)
-            if status != 0:
+                stopped = step
                 # Still failed — trim output to where we got, then stop.
                 control_disp = control_disp[:step]
                 base_shear = base_shear[:step]
+                load_factor = load_factor[:step]
                 for nid in node_disp:
                     node_disp[nid] = node_disp[nid][:step]
                 for eid in element_forces:
@@ -2216,8 +1949,16 @@ class OpenSeesRunner:
                 for eid in element_stresses:
                     element_stresses[eid] = element_stresses[eid][:step]
                 break
+            self._note_rescue(step)
             _snapshot(step)
+            balance.measure()
             self._progress(step, n_steps)
+        warnings = self._fallback_notes() + balance.notes()
+        if stopped is not None:
+            warnings.append(
+                f"Pushover stopped at step {stopped} of {n_steps}: no algorithm converged, "
+                "the fallback algorithms included."
+            )
 
         return PushoverResults(
             case_id=case.id,
@@ -2230,7 +1971,58 @@ class OpenSeesRunner:
             node_disp=node_disp,
             element_forces=element_forces,
             element_stresses=element_stresses,
+            load_factor=load_factor,
+            warnings=warnings,
         )
+
+    def _step_with_fallback(self, case: Any, args: tuple[Any, ...], fallback_iter: int) -> int:
+        """One ``analyze(*args)``; on failure each of :data:`FALLBACK_ALGORITHMS` in turn,
+        the test allowed ``fallback_iter`` iterations, then the case's own test and
+        algorithm again. ``opensees_script.fallback_source`` writes the same steps."""
+        ops = self._ops
+        self._rescued_by = ""
+        status = int(ops.analyze(*args))
+        if status == 0:
+            return status
+        ops.test(case.test, *test_args(case.test, case.tolerance, fallback_iter, case.test_norm))
+        for algorithm in FALLBACK_ALGORITHMS:
+            ops.algorithm(*algorithm)
+            status = int(ops.analyze(*args))
+            if status == 0:
+                self._rescued_by = " ".join(str(a) for a in algorithm)
+                break
+        ops.test(case.test, *test_args(case.test, case.tolerance, case.max_iter, case.test_norm))
+        ops.algorithm(case.algorithm, *case.algorithm_args)
+        return status
+
+    def _step_balance(
+        self, case: Any, *, dynamic: bool, computed: bool = False
+    ) -> StepBalance | NoBalance:
+        """What measures each accepted step of ``case`` (services.step_balance); a
+        static case solved by the Linear algorithm and a dry run measure nothing."""
+        if committed_stiffness_damping(self.project, case):
+            return NoBalance([committed_damping_note()])
+        if not self._measure_balance or (case.algorithm == "Linear" and not dynamic):
+            return NoBalance()
+        attached = self._frame_plan.attached
+        return StepBalance(self._ops, self.project, attached, dynamic=dynamic, computed=computed)
+
+    def _note_rescue(self, step: int) -> None:
+        """Remember ``step`` if the last :meth:`_step_with_fallback` needed a fallback."""
+        if self._rescued_by:
+            self._rescued.setdefault(self._rescued_by, []).append(step)
+
+    def _fallback_notes(self) -> list[str]:
+        """One warning per fallback algorithm that saved a step, naming the steps."""
+        notes = []
+        for algorithm, steps in self._rescued.items():
+            shown = ", ".join(map(str, steps[:20])) + (", ..." if len(steps) > 20 else "")
+            what = f"Step {shown}" if len(steps) == 1 else f"{len(steps)} steps ({shown})"
+            notes.append(
+                f"{what} converged only with the fallback algorithm {algorithm}, "
+                "after the case's own algorithm failed."
+            )
+        return notes
 
     def _run_response_spectrum(self, case: ResponseSpectrumCase) -> ResponseSpectrumResults:
         """Re-run the referenced modal case, then combine via SRSS/CQC.
@@ -2452,6 +2244,7 @@ class OpenSeesRunner:
         solver, _reason = resolve_modal_solver(case.solver, n_free, case.n_modes)
 
         eigenvalues = np.array(ops.eigen(f"-{solver}", case.n_modes), dtype=float)
+        refuse_eigenvalues(case, eigenvalues, n_free)
 
         raw_shapes: dict[int, dict[int, np.ndarray]] = {}
         for mode in range(1, case.n_modes + 1):
@@ -2555,14 +2348,41 @@ class OpenSeesRunner:
         node_files = {kind: stage / f"nodes_{kind}.out" for kind in ("disp", "vel", "accel")}
         for kind, path in node_files.items():
             ops.recorder(
-                "Node", "-file", str(path), "-time", "-node", *node_ids, "-dof", *dofs, kind
+                "Node",
+                "-file",
+                str(path),
+                "-precision",
+                RECORDER_PRECISION,
+                "-time",
+                "-node",
+                *node_ids,
+                "-dof",
+                *dofs,
+                kind,
             )
+        # The supports' reactions, each joint followed by its hidden nodes.
+        attached = self._frame_plan.attached
+        reaction_ids = reaction_nodes(self.project, attached)
+        reaction_file = record_reactions(
+            ops, stage, reaction_ids, attached, dofs, RECORDER_PRECISION
+        )
         elem_ids = [el.id for el in self.project.elements]
         elem_file = stage / "elements_localForce.out"
         if elem_ids:
             ops.recorder(
-                "Element", "-file", str(elem_file), "-time", "-ele", *elem_ids, "localForce"
+                "Element",
+                "-file",
+                str(elem_file),
+                "-precision",
+                RECORDER_PRECISION,
+                "-time",
+                "-ele",
+                *elem_ids,
+                "localForce",
             )
+
+        corot = [eid for eid in elem_ids if eid in self._corot_ids]
+        axial_file = record_axial_forces(ops, stage, corot, RECORDER_PRECISION)
 
         self._emit_patterns_for_case(case.pattern_ids)
         self._setup_analysis(case)
@@ -2581,30 +2401,18 @@ class OpenSeesRunner:
             )
         energy = start_energy(ops, case)
 
-        # Step-by-step with a ModifiedNewton -initial fallback on any
-        # step the configured Newton-type algorithm fails to converge.
-        # Matches the OpenSees RC Portal Earthquake example's while-
-        # loop retry. If the fallback also fails we stop the transient
-        # where we got — the recorders already hold the partial
-        # history, which is still useful (shows collapse / divergence
-        # point) just like the Tcl reference does.
+        # Step by step with the fallback; where it fails too the transient stops, and
+        # the recorders keep the partial history (the collapse), as the Tcl examples do.
         steps_completed = 0
+        self._rescued = {}
+        # The reactions recorder forms the reactions with inertia as each step commits.
+        balance = self._step_balance(case, dynamic=True, computed=reaction_file is not None)
         for _step in range(case.n_steps):
-            status = ops.analyze(1, case.dt)
-            if status != 0:
-                ops.test(case.test, *test_args(case.test, case.tolerance, 1000))
-                ops.algorithm("Newton", "-initial")
-                status = ops.analyze(1, case.dt)
-                if status != 0:
-                    ops.algorithm("Broyden", 8)
-                    status = ops.analyze(1, case.dt)
-                if status != 0:
-                    ops.algorithm("NewtonLineSearch", 0.8)
-                    status = ops.analyze(1, case.dt)
-                ops.test(case.test, *test_args(case.test, case.tolerance, case.max_iter))
-                ops.algorithm(case.algorithm, *case.algorithm_args)
+            status = self._step_with_fallback(case, (1, case.dt), TRANSIENT_FALLBACK_ITER)
             if status != 0:
                 break
+            self._note_rescue(steps_completed + 1)
+            balance.measure()
             # Counts successful steps only, so enumerate() would be wrong here.
             # Reported as TransientResults.n_steps; recorders write one row
             # per committed step, so the history arrays have the same length.
@@ -2628,6 +2436,8 @@ class OpenSeesRunner:
         # A recorder that could not open its file leaves nothing behind and
         # OpenSees reports no error: never hand back a silently empty history.
         staged = [*node_files.values(), *([elem_file] if elem_ids else [])]
+        staged += [reaction_file] if reaction_file else []
+        staged += [axial_file] if axial_file else []
         check_recorder_output(staged, steps_completed)
 
         # Column layout: time, then node by node (each with its ndf DOF), and
@@ -2638,9 +2448,27 @@ class OpenSeesRunner:
             kind: load_recorder_table(path, steps_completed, 1 + ndof * len(node_ids))
             for kind, path in node_files.items()
         }
+        reaction_table = (
+            load_recorder_table(
+                reaction_file,
+                steps_completed,
+                1 + ndof * recorded_columns(reaction_ids, attached),
+            )
+            if reaction_file
+            else None
+        )
         widths = [len(ops.eleResponse(eid, "localForce") or []) for eid in elem_ids]
         elem_table = (
             load_recorder_table(elem_file, steps_completed, 1 + sum(widths)) if elem_ids else None
+        )
+        axial = (
+            axial_histories(
+                load_recorder_table(axial_file, steps_completed, 1 + len(corot)),
+                corot,
+                self.project.ndm,
+            )
+            if axial_file
+            else {}
         )
 
         # The raw recorder files keep their place next to the HDF5 file; they
@@ -2658,12 +2486,20 @@ class OpenSeesRunner:
                         # Recorders write OpenSees' signs; results carry the global ones.
                         data = table[:, cols] * self._dof_sign[:ndof]
                         f.create_dataset(f"nodes/{nid}/{kind}", data=data)
+                if reaction_table is not None:
+                    write_reactions(
+                        f,
+                        reaction_table,
+                        self.project,
+                        reaction_ids,
+                        attached,
+                        self._dof_sign[:ndof],
+                    )
                 if elem_table is not None:
                     start = 1
                     for eid, width in zip(elem_ids, widths, strict=True):
-                        f.create_dataset(
-                            f"elements/{eid}/forces", data=elem_table[:, start : start + width]
-                        )
+                        data = axial.get(eid, elem_table[:, start : start + width])
+                        f.create_dataset(f"elements/{eid}/forces", data=data)
                         start += width
                 if energy is not None:
                     energy.write(f)
@@ -2679,4 +2515,5 @@ class OpenSeesRunner:
             n_steps=steps_completed,
             dt=case.dt,
             n_steps_requested=case.n_steps,
+            warnings=self._fallback_notes() + balance.notes(),
         )

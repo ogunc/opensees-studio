@@ -75,7 +75,7 @@ class IfcImportDialog(FittedDialog):
         self._units.setCurrentIndex(list(UnitSystem).index(inv.suggested_units))
         self._units.setToolTip(
             "Every value is converted from the file's units to this system. The default is the "
-            "system nearest the file's length unit."
+            "system of the file's length and force units."
         )
         form.addRow("Project units:", self._units)
         layout.addLayout(form)

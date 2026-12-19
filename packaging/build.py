@@ -53,23 +53,20 @@ DIST = ROOT / "dist"
 BUILD = ROOT / "build"
 
 LINUX_DIR = PACKAGING_DIR / "linux"
+BRANDING = ROOT / "src" / "opensees_studio" / "data" / "branding"
 APPDIR = BUILD / f"{APP_NAME}.AppDir"
 
-#: macOS: the application bundle the spec wraps the folder in, and the icon
-#: build.py renders for it before PyInstaller runs.
+#: macOS: the application bundle the spec wraps the folder in.
 MAC_APP = DIST / f"{APP_NAME}.app"
-MAC_ICNS = BUILD / "macos" / f"{APP_NAME}.icns"
 
-#: Windows: the icon and the version resource build.py writes before
-#: PyInstaller runs; the spec embeds both in ``OpenSeesStudio.exe`` when they
-#: exist. An executable with no icon, no product name and no version is one of
+#: Windows: the version resource build.py writes before PyInstaller runs (the
+#: icon is ``data/branding/icon.ico``); the spec embeds both in ``OpenSeesStudio.exe``.
+#: An executable with no icon, no product name and no version is one of
 #: the things antivirus heuristics count against a PyInstaller build, and the
 #: product name and version are what SignPath requires of a signed binary.
 WIN_DIR = BUILD / "windows"
-WIN_ICO = WIN_DIR / f"{APP_NAME}.ico"
 WIN_VERSION_INFO = WIN_DIR / "version_info.txt"
 PRODUCT_NAME = "OpenSees Studio"
-ICO_SIZES = (16, 24, 32, 48, 64, 128, 256)
 
 #: Set by ``desktop.yml`` on a tag build to the tag (``v0.0.65``); it puts the
 #: version into every published file name.
@@ -159,8 +156,6 @@ def build(clean: bool) -> None:
     if clean:
         for target in (BUILD, DIST / APP_NAME, MAC_APP):
             shutil.rmtree(target, ignore_errors=True)
-    if sys.platform == "darwin":
-        make_icns()
     if sys.platform.startswith("win"):
         make_windows_resources()
     cmd = [sys.executable, "-m", "PyInstaller", "--noconfirm", str(SPEC)]
@@ -240,111 +235,16 @@ def windows_version_info(version: str) -> str:
 """
 
 
-def ico_bytes(images: dict[int, bytes]) -> bytes:
-    """Pack PNG images, keyed by their size in pixels, into one ``.ico`` file.
-
-    Windows Vista and later read PNG entries inside an ICO directly, so the
-    file is a 6-byte header, one 16-byte entry per image and the PNGs as they
-    are. A size of 256 is written as 0, as the format requires.
-    """
-    sizes = sorted(images)
-    header = (0).to_bytes(2, "little") + (1).to_bytes(2, "little")
-    header += len(sizes).to_bytes(2, "little")
-    offset = 6 + 16 * len(sizes)
-    directory = b""
-    payload = b""
-    for size in sizes:
-        data = images[size]
-        side = 0 if size >= 256 else size
-        directory += bytes([side, side, 0, 0])
-        directory += (1).to_bytes(2, "little") + (32).to_bytes(2, "little")
-        directory += len(data).to_bytes(4, "little") + offset.to_bytes(4, "little")
-        payload += data
-        offset += len(data)
-    return header + directory + payload
-
-
 def make_windows_resources() -> None:
-    """Write the version resource and the ``.ico`` the Windows executable embeds.
+    """Write the version resource the Windows executable embeds.
 
-    The version resource needs nothing but this file. The icon is drawn from
-    ``packaging/linux/opensees-studio.svg`` with Qt, as on macOS; without Qt
-    the executable keeps PyInstaller's default icon and the build goes on.
+    Product name, description, version and copyright: the executable's Details
+    tab in Explorer. The icon is the committed ``data/branding/icon.ico``.
     """
     WIN_DIR.mkdir(parents=True, exist_ok=True)
     version = app_version()
     WIN_VERSION_INFO.write_text(windows_version_info(version), encoding="utf-8")
     print(f"[build] Windows version resource: {version} ({WIN_VERSION_INFO})")
-    try:
-        from PySide6.QtCore import QBuffer, QByteArray, QIODevice, Qt
-        from PySide6.QtGui import QGuiApplication, QImage, QPainter
-        from PySide6.QtSvg import QSvgRenderer
-    except ImportError as exc:
-        print(f"[build] no Qt to render the Windows icon ({exc}); using the default icon")
-        return
-    os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
-    app = QGuiApplication.instance() or QGuiApplication([])
-    renderer = QSvgRenderer(str(LINUX_DIR / "opensees-studio.svg"))
-    images: dict[int, bytes] = {}
-    for size in ICO_SIZES:
-        image = QImage(size, size, QImage.Format.Format_ARGB32)
-        image.fill(Qt.GlobalColor.transparent)
-        painter = QPainter(image)
-        renderer.render(painter)
-        painter.end()
-        data = QByteArray()
-        buffer = QBuffer(data)
-        buffer.open(QIODevice.OpenModeFlag.WriteOnly)
-        image.save(buffer, "PNG")
-        buffer.close()
-        images[size] = bytes(data.data())
-    del app
-    WIN_ICO.write_bytes(ico_bytes(images))
-    print(f"[build] Windows icon: {WIN_ICO}")
-
-
-def make_icns() -> Path | None:
-    """Render ``packaging/linux/opensees-studio.svg`` into the ``.app`` icon.
-
-    Qt (already installed for the GUI) draws the SVG at every size an
-    ``.iconset`` needs and ``iconutil`` (part of macOS) packs them. A failure
-    only costs the icon, so it is reported and the build goes on.
-    """
-    try:
-        from PySide6.QtCore import Qt
-        from PySide6.QtGui import QGuiApplication, QImage, QPainter
-        from PySide6.QtSvg import QSvgRenderer
-    except ImportError as exc:
-        print(f"[build] no Qt to render the macOS icon ({exc}); using the default icon")
-        return None
-    os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
-    # QSvgRenderer and QImage need a QGuiApplication; keep it alive below.
-    app = QGuiApplication.instance() or QGuiApplication([])
-    renderer = QSvgRenderer(str(LINUX_DIR / "opensees-studio.svg"))
-    iconset = MAC_ICNS.with_suffix(".iconset")
-    shutil.rmtree(iconset, ignore_errors=True)
-    iconset.mkdir(parents=True)
-    for size in (16, 32, 128, 256, 512):
-        for scale in (1, 2):
-            px = size * scale
-            image = QImage(px, px, QImage.Format.Format_ARGB32)
-            image.fill(Qt.GlobalColor.transparent)
-            painter = QPainter(image)
-            renderer.render(painter)
-            painter.end()
-            suffix = "@2x" if scale == 2 else ""
-            image.save(str(iconset / f"icon_{size}x{size}{suffix}.png"))
-    proc = subprocess.run(
-        ["iconutil", "-c", "icns", str(iconset), "-o", str(MAC_ICNS)],
-        capture_output=True,
-        text=True,
-    )
-    del app
-    if proc.returncode != 0:
-        print(f"[build] iconutil failed ({proc.stderr.strip()}); using the default icon")
-        return None
-    print(f"[build] macOS icon: {MAC_ICNS}")
-    return MAC_ICNS
 
 
 def _run_cli(exe: Path, out_dir: Path, engine_dir: Path | None) -> subprocess.CompletedProcess[str]:
@@ -507,8 +407,8 @@ def make_appimage(tool: Path, runtime: Path) -> Path:
     """Wrap the bundle in ``dist/OpenSeesStudio[-<version>]-x86_64.AppImage``.
 
     The AppDir holds the PyInstaller folder unchanged under
-    ``usr/lib/OpenSeesStudio``, plus ``AppRun``, the ``.desktop`` file and the
-    icon from ``packaging/linux``. ``tool`` is ``appimagetool`` and ``runtime``
+    ``usr/lib/OpenSeesStudio``, plus ``AppRun`` and the ``.desktop`` file from
+    ``packaging/linux`` and the icon of ``data/branding``. ``tool`` is ``appimagetool`` and ``runtime``
     the type 2 runtime it embeds, both pinned by the caller; passing the
     runtime keeps appimagetool from downloading whatever is newest.
     """
@@ -519,8 +419,8 @@ def make_appimage(tool: Path, runtime: Path) -> Path:
     shutil.copyfile(LINUX_DIR / "AppRun", app_run)
     app_run.chmod(0o755)
     shutil.copyfile(LINUX_DIR / "opensees-studio.desktop", APPDIR / "opensees-studio.desktop")
-    shutil.copyfile(LINUX_DIR / "opensees-studio.svg", APPDIR / "opensees-studio.svg")
-    (APPDIR / ".DirIcon").symlink_to("opensees-studio.svg")
+    shutil.copyfile(BRANDING / "icon_256.png", APPDIR / "opensees-studio.png")
+    (APPDIR / ".DirIcon").symlink_to("opensees-studio.png")
     image = appimage_path()
     image.unlink(missing_ok=True)
     # appimagetool is itself an AppImage; extracting it instead of mounting
@@ -607,4 +507,7 @@ def main(argv: list[str] | None = None) -> int:
 
 
 if __name__ == "__main__":
+    from opensees_studio.console import use_utf8_streams
+
+    use_utf8_streams()
     raise SystemExit(main())

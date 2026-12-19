@@ -33,7 +33,7 @@ from opensees_studio.core.units import (
     length_scale,
     stress_scale,
 )
-from opensees_studio.views.float_field import FloatField
+from opensees_studio.views.float_field import FloatField, format_float
 from opensees_studio.views.screen_fit import FittedDialog, MessageArea
 
 COLUMNS = ("Top", "Bottom", "Soil", "γ' effective", "su (clay)", "φ° (sand)", "k (sand)")
@@ -131,10 +131,10 @@ class PileSpringsDialog(FittedDialog):
         kind.currentIndexChanged.connect(self._refresh)
         values = (layer.top, layer.bottom, None, layer.unit_weight, layer.su, layer.phi, layer.k)
         for column, value in enumerate(values):
-            if column == 2:
+            if value is None:  # the soil kind's column
                 self._table.setCellWidget(row, column, kind)
             else:
-                self._table.setItem(row, column, QTableWidgetItem(f"{value:g}"))
+                self._table.setItem(row, column, QTableWidgetItem(format_float(value)))
         self._table.blockSignals(False)
         self._refresh()
 

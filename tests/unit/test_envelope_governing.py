@@ -96,8 +96,8 @@ def test_the_reactions_of_an_envelope_are_a_max_and_a_min_row_per_node() -> None
         out.governing["min"]["node_reaction"],
     )
     assert [(r.node_id, r.bound) for r in rows] == [(1, "Max"), (1, "Min")]
-    # 2D: (Ux, Uz, Ry) becomes Fx, Fz and Mz.
-    assert rows[0].governing == ("1.2D", "", "1.6L", "", "", "1.6L")
+    # 2D: (Ux, Uz, Ry) becomes Fx, Fz and My.
+    assert rows[0].governing == ("1.2D", "", "1.6L", "", "1.6L", "")
     assert rows[0].forces[0] == -0.12
 
 
@@ -123,8 +123,11 @@ def test_the_element_force_names_follow_the_values() -> None:
     project = _project()
     out = combine_results(project, 3, _results())
     forces = dict(combination_tables(out, project))["Element forces"]
-    a = 1.2 * np.array(A_FORCES)
-    b = 1.6 * np.array(B_FORCES)
+    # The table shows the axial force tension positive: N i is OpenSees' end-i force
+    # with its sign turned (element_forces.AXIAL_SIGN).
+    shown = np.array([-1.0 if row[2] == "N i" else 1.0 for row in forces.rows])
+    a = 1.2 * np.array(A_FORCES) * shown
+    b = 1.6 * np.array(B_FORCES) * shown
     for i, row in enumerate(forces.rows):
         hi, lo = row[4], row[5]
         if a[i] != b[i]:

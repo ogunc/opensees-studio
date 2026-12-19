@@ -31,6 +31,9 @@ class SetGroupsCommand(ProjectCommand):
                 "delete them first (Define → Section Cuts)."
             )
 
+    def changes_nothing(self) -> bool:
+        return self._new == list(self.project.groups)
+
     def redo(self) -> None:
         self._old = list(self.project.groups)
         self.project.groups[:] = self._new
@@ -48,6 +51,9 @@ class SetSectionCutsCommand(ProjectCommand):
         super().__init__(vm, f"Set {len(cuts)} section cut(s)")
         self._new = list(cuts)
         self._old: list[SectionCut] = []
+
+    def changes_nothing(self) -> bool:
+        return self._new == list(self.project.section_cuts)
 
     def redo(self) -> None:
         self._old = list(self.project.section_cuts)
@@ -107,6 +113,9 @@ class SetCustomCommandsCommand(ProjectCommand):
         super().__init__(vm, f"Set {len(blocks)} custom command block(s)")
         self._new = list(blocks)
         self._old: list[CustomCommandBlock] = []
+
+    def changes_nothing(self) -> bool:
+        return self._new == list(self.project.custom_commands)
 
     def redo(self) -> None:
         self._old = list(self.project.custom_commands)

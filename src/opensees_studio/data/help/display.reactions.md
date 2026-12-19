@@ -23,5 +23,10 @@ with an absolute value.
 - The numbers of the same case are in the **Reactions** tab and in
   *Display → Reactions Table*.
 
+A time history shows the reactions of its last recorded step: the force the
+support carries in motion, the static reaction plus the damping and inertia
+forces of the members at the support. A time history run before 0.0.88 has none:
+run it again.
+
 Nothing is drawn when the case reports no reactions (a free-floating model, or
 element types that do not deliver them).

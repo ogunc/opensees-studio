@@ -36,7 +36,7 @@ Select the link elements in the model before opening the dialog and press
 **Cd** and **Ie** turn the elastic drift into the design drift (ASCE 7
 12.8.6; Cd = 4 for an EBF). Tick the **design earthquake static cases**
 (ρ = 1) the drift is read from; with none ticked, every static case named as
-an earthquake (`EQ`, `EX`, `Sismo`…) is used. A response spectrum case gives
+an earthquake (`EQ`, `EX`, `SX`…) is used. A response spectrum case gives
 no relative displacements and is not used for the rotation.
 
 # Check

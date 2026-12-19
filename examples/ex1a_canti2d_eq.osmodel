@@ -203,8 +203,8 @@
       "integrator": "LoadControl",
       "algorithm": "Linear",
       "test": "NormDispIncr",
-      "tolerance": 1e-12,
-      "max_iter": 10
+      "tolerance": 1e-08,
+      "max_iter": 25
     },
     {
       "id": 2,
@@ -224,8 +224,8 @@
       ],
       "algorithm": "Linear",
       "test": "NormDispIncr",
-      "tolerance": 1e-12,
-      "max_iter": 10,
+      "tolerance": 1e-06,
+      "max_iter": 25,
       "rayleigh_alpha_m": 0.0,
       "rayleigh_beta_k": 0.0,
       "rayleigh_beta_k_init": 0.0,

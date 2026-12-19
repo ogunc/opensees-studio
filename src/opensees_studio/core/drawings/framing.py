@@ -35,6 +35,7 @@ from typing import Any
 from opensees_studio.core.drawings.general_notes import PENDING, stress_text
 from opensees_studio.core.geometry.elements import FRAME_ELEMENT_CLASSES
 from opensees_studio.core.grid_view import GridLineRef, default_window, objects_on_line
+from opensees_studio.core.i18n import resource
 from opensees_studio.core.self_weight import (
     TRUSS_CLASSES,
     truss_weight_per_length,
@@ -47,6 +48,9 @@ from opensees_studio.core.units import (
     metres_per_unit,
     newtons_per_unit,
 )
+
+_TEXT = resource("es_drawings")
+"""Its Spanish words, data (``data/i18n/es_drawings.json``)."""
 
 PLAN_SLOPE = 0.5
 """Rise over run up to which a member is drawn in a plan (about 26.6°)."""
@@ -500,12 +504,12 @@ def elevation_view(project: Any, sheet: str, ref: GridLineRef | None) -> Framing
         others = system.grid.y_grid_lines if ref.axis == 0 else system.grid.x_grid_lines
         many = sum(1 for cs in project.coord_systems if cs.grid.x_grid_lines) > 1
         prefix = f"{ref.system} " if many else ""
-        title = f"ELEVACIÓN EJE {prefix}{ref.line_id}"
+        title = _TEXT["axis_elevation_upper"].format(prefix, ref.line_id)
     else:
         element_ids = frozenset(e.id for e in project.elements)
         across = 0
         others = []
-        title = "ELEVACIÓN"
+        title = _TEXT["elevation_upper"]
 
     def to_view(point: Iterable[float]) -> tuple[float, float]:
         p = tuple(float(v) for v in point)
@@ -564,10 +568,10 @@ def framing_sheets(project: Any) -> list[tuple[str, str]]:
         out.append((f"S-{101 + k}", f"Planta {name} (N {_elevation_text(metres)})"))
     if project.ndm == 2:
         if members(project):
-            out.append(("S-201", "Elevación"))
+            out.append(("S-201", _TEXT["elevation"]))
     else:
         for k, ref in enumerate(elevation_lines(project)[:MAX_PER_SERIES]):
-            out.append((f"S-{201 + k}", f"Elevación eje {ref.line_id}"))
+            out.append((f"S-{201 + k}", _TEXT["axis_elevation"].format(ref.line_id)))
     if members(project):
         out.append(("S-601", SCHEDULE_TITLE))
     return out

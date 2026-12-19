@@ -687,7 +687,7 @@ class ConcreteTankWizard(ParametricWizard):
                 )
             )
         lines.append(
-            tr("Ri = {ri}, Rc = {rc}, vertical acceleration üv = {uv} g.").format(
+            tr("Ri = {ri}, Rc = {rc}, vertical acceleration ü_v = {uv} g.").format(
                 ri=format_number(seismic.ri),
                 rc=format_number(seismic.rc),
                 uv=format_number(seismic.forces["X"].vertical_acceleration),

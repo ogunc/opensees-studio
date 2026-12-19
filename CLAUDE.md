@@ -119,6 +119,13 @@ These are non-obvious things that are easy to break if you don't know:
   slice `coords[:ndm]` for OpenSees, and never assume 2D means "Y up". Result
   arrays keep OpenSees' DOF order with the global sign applied. 2D files below
   schema 3 are rotated on load by `migrate_2d_payload_to_xz`.
+- Console encoding. A process that prints starts with
+  `opensees_studio.console.use_utf8_streams()` (UTF-8, `backslashreplace`): the
+  analysis child, the batch CLI, `__main__`, every example script's `__main__`
+  block and every tool in `tools/` (`release_notes.py` writes it out: the
+  publish job has no package). A cp1254, cp1252 or ASCII console stopped two
+  examples on a Greek beta; `tests/integration/test_console_encoding.py` runs
+  them all under those encodings. Files the application writes are UTF-8.
 - `ForceComponent` is a plain `Enum`, **not** a `str`-Enum — a `str`
   mix-in breaks `.value` lookup inside PyVista renderers.
 - `QObject.receivers()` in PySide6 takes a SIGNAL string, not a
@@ -189,6 +196,15 @@ These are non-obvious things that are easy to break if you don't know:
   value is `tr("Apply to <b>{n}</b> …").format(n=...)`, never an f-string. A
   combo box item is not translated unless wrapped in `tr()`, and only where the
   code reads the choice by index or data, never by `currentText()`.
+- The interface is English by default on every machine, whatever the system's
+  language; another language shows only after the user picks it. No non-English
+  string literal in `src`: a translation is data (`data/i18n/es.json`, the report
+  texts `data/i18n/es_*.json` read with `core.i18n.resource`, `data/help/es`).
+  `tests/unit/test_english_source.py` and `tests/gui/test_english_interface.py`
+  check it; the stop words and proper names are in `tests/english.py`.
+- Toolbars and saved layouts are `views/window_layout.py`: the ribbon is alone on
+  the first row (`place_ribbon`, also after every restore), and `LAYOUT_VERSION`
+  goes up whenever a panel or toolbar is added or moves.
 - Menu commands are declared, not hand-built. A command is an `ActionSpec`
   in `views/actions/<area>.py` (id `"file.save"`, text, handler, shortcut, and
   the `Needs` that enable it); `ActionRegistry` builds the `QAction`, connects
@@ -215,7 +231,7 @@ These are non-obvious things that are easy to break if you don't know:
   gets `results` (the current case results) and `show_ratios` (the overlay the
   window still owns) and runs in a test with no `MainWindow`; `LoadsController`
   assigns and deletes loads, `MembersController` assigns what a member is
-  made of and its frame options, `JointsController` what holds a joint
+  made of and its frame options, `JointsController` adds a joint (Add Node) and what holds a joint
   and what joins two (`Needs.TWO_NODES` is "exactly two joints selected"), and
   `PatternsController` defines time series and load patterns
   (`Needs.TIME_SERIES`; it gets `new_project` as a hook). `LibraryController`
@@ -242,8 +258,8 @@ These are non-obvious things that are easy to break if you don't know:
   (`display.dock`), what the canvas shows (`display.mode`), the viewports'
   caption, the hover text and the member diagram windows; the window enables
   its commands from the results on screen (`needs=None`). The results in memory are `window.results`, a
-  `viewmodels.results_session.ResultsSession` (`latest` on screen, `cases` for
-  the combinations, `extra` for the report only): ask it, do not add a
+  `viewmodels.results_session.ResultsSession` (`latest` on screen, `solved` for the Case list, `cases` for
+  the combinations, `extra` for the kinds no combination takes): ask it, do not add a
   `_latest_results` to the window. `ModelLockController` (Options → Lock Model)
   owns the padlock of the status bar and gets `drop_results`.
   `UnitsController` (Options → Set Display Units) owns the unit picker of the
@@ -303,6 +319,16 @@ These are non-obvious things that are easy to break if you don't know:
   too (`tests/unit/test_station_ratios.py`), or the screen gives up and the
   member falls back to the slow loop. The diagrams of a case for design are
   `element_forces.extract_diagram_set` (every component in one pass).
+- A command that can tell it would change nothing says so in
+  `ProjectCommand.changes_nothing()`; `ProjectViewModel.apply_command` then
+  pushes nothing and returns `False`, so a dialog accepted unedited leaves no
+  undo entry (`tests/gui/test_menu_command_audit.py` drives every menu command).
+- Analyze → Check Model, the review before Run and the import review call
+  `core.model_check.review_model` (the kinematic `check_model` plus missing
+  references, case problems and joints at the same place). What the runner
+  refuses before or right after OpenSees solves (a zero-length member, an
+  unbounded static solution, no mass, too many modes) is
+  `services/run_checks.py`, one call each in `OpenSeesRunner`.
 - An unregistered material type is not a crash: `material_forms.form_for`
   returns a read-only placeholder, the same contract `section_forms` has.
 - Never hardcode how the analysis child is spawned. Every spawn site
@@ -441,11 +467,13 @@ These are non-obvious things that are easy to break if you don't know:
   displacements. They are peak magnitudes; `services.combination.case_bounds`
   turns them into ±peak. The load uses nodal mass only (as the participation
   factors do), not element density.
-- **No SAP2000-generated file enters the repository.** The `.s2k` files in
-  `tests/fixtures/s2k` are hand-written from the table format, and a test builds
-  its own text inline. A real export is used locally only, to check a table's
-  columns and fields, and is never copied in: the clean-room provenance of
-  `services/sap2000_text.py` depends on it.
+- **No SAP2000 file is ever committed**: no `.s2k`, `.$2k`, `.sdb` or `.e2k` of any
+  origin, and no file holding the program control table SAP2000 writes
+  (`tests/unit/test_no_sap2000_files.py`).
+  A test builds its SAP2000 text at run time under `tmp_path` (`tests/s2k_text.py`:
+  the units table from the application's exporter, made-up values for the rest). A
+  real export is used locally only, outside the working tree, and is never copied
+  in: the clean-room provenance of `services/sap2000_text.py` depends on it.
 
 ## Dependency split
 
@@ -624,13 +652,16 @@ user-visible features:
 
 ## Branch strategy
 
-- `main` is the only integration branch in this fork: a short-lived branch per
-  change (`feat/`, `fix/`, `chore/`, …) merged by pull request.
-- For contributions to the original repository, branch from `upstream/main`;
-  its `develop` branch is the maintainer's experimental branch, not a PR target.
+- `main` is the integration branch: a short-lived branch per change (`feat/`,
+  `fix/`, `chore/`, …) merged by pull request. Work from a fork branches from
+  this repository's `main`.
+- `develop` is the owner's personal, experimental branch, not a PR target.
 - Releases are tags on `main` (`v0.0.x`). **Pushing the tag is what publishes**:
   `desktop.yml` builds the three bundles, writes `SHA256SUMS.txt` and the
   `publish` job creates the release with the notes taken from `CHANGELOG.md`.
   Do not write the release body by hand — the workflow overwrites it.
+  Where a tag cannot be pushed (a cloud session), Actions → Release with the
+  version creates the tag on `main` and calls `desktop.yml` (CONTRIBUTING.md,
+  Releases).
 - Conventional commit style: `feat:`, `fix:`, `refactor:`, `docs:`,
   `test:`, `chore:`, `ci:`.

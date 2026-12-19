@@ -143,14 +143,14 @@ def rnc07_oblique_zones(kind: str, size: float) -> Profile:
     resultant is normal to the face; see :func:`rnc07_oblique_eccentricity`.
     """
     if kind not in _OBLIQUE:
-        raise WindError(f"Tabla 11 is for a sign or a wall, not {kind!r}.")
+        raise WindError(f"Table 11 is for a sign or a wall, not {kind!r}.")
     return _zones(kind, size, _OBLIQUE[kind])
 
 
 def rnc07_parallel_zones(kind: str, size: float) -> Profile:
     """Tabla 12, wind parallel to the face: the magnitude of ±Cp against the distance."""
     if kind not in _PARALLEL:
-        raise WindError(f"Tabla 12 is for a sign or a wall, not {kind!r}.")
+        raise WindError(f"Table 12 is for a sign or a wall, not {kind!r}.")
     return _zones(kind, size, _PARALLEL[kind])
 
 
@@ -201,7 +201,7 @@ def rnc07_chimney_cp(shape: str, slenderness: float) -> float:
     Outside 1 to 25 the end value is taken (the table stops there).
     """
     if shape not in RNC07_CHIMNEY_CP:
-        raise WindError(f"Tabla 13 has no cross-section {shape!r}.")
+        raise WindError(f"Table 13 has no cross-section {shape!r}.")
     _positive(slenderness=slenderness)
     return _interpolate(slenderness, RNC07_CHIMNEY_CP[shape])
 
@@ -215,7 +215,7 @@ def rnc07_small_tower_cp(phi: float, *, tubes: bool = False, width: float = 0.0)
     _solidity(phi)
     if width >= SMALL_TOWER_MAX_WIDTH:
         raise WindError(
-            "Caso V is for towers less than 1 m across; a wider tower is a lattice (Caso III)."
+            "Case V is for towers less than 1 m across; a wider tower is a lattice (Case III)."
         )
     cp = max(4.0 - 5.5 * phi, 1.8)
     return 0.7 * cp if tubes else cp

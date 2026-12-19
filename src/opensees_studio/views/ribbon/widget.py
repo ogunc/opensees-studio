@@ -365,7 +365,11 @@ class RibbonBar(QWidget):
         self._tabbar.currentChanged.connect(self._on_tab_changed)
         self._tabbar.tabBarClicked.connect(self._on_tab_clicked)
         self._tabbar.tabBarDoubleClicked.connect(lambda _index: self.toggle_collapsed())
-        row.addWidget(self._tabbar, 1)
+        # The bar is as wide as its tabs and the stretch takes the rest: a QTabBar
+        # places its tabs by the style's SH_TabBar_Alignment, which the macOS
+        # style sets to centre, so any width beyond the tabs would centre them.
+        row.addWidget(self._tabbar)
+        row.addStretch(1)
 
         options = QToolButton(self)
         options.setToolTip(tr("Ribbon Display Options"))
@@ -379,7 +383,6 @@ class RibbonBar(QWidget):
         options.setMenu(options_menu)
         row.addWidget(options)
         self._options_button = options
-
         menus = QToolButton(self)
         menus.setText(tr("Menus"))
         menus.setToolTip(tr("Menus"))

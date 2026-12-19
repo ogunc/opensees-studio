@@ -13,6 +13,7 @@ referenced and undone like any other.
 
 from __future__ import annotations
 
+from functools import partial
 from typing import Any
 
 from PySide6.QtWidgets import (
@@ -23,7 +24,6 @@ from PySide6.QtWidgets import (
     QLabel,
     QLineEdit,
     QTableWidget,
-    QTableWidgetItem,
     QVBoxLayout,
     QWidget,
 )
@@ -41,13 +41,20 @@ from opensees_studio.core.material_catalog import (
     to_material,
     unit_note,
 )
+from opensees_studio.core.number_format import with_copy_text
 from opensees_studio.core.units import UnitSystem, labels_for
 from opensees_studio.views.i18n import tr
 from opensees_studio.views.screen_fit import FittedDialog
+from opensees_studio.views.table_copy import enable_full_copy, table_item
 from opensees_studio.views.theme import set_text_tone
 
 #: Columns of the material list: (heading, what it shows).
 _LIST_COLUMNS = ("Material", "Family", "Key values (as published)")
+
+
+def _list_cells(entry: TypicalMaterial) -> tuple[str, str, str]:
+    """The name, the family and the summary of ``entry``: one row of the list."""
+    return (entry.name, entry.family_label, field_summary(entry))
 
 
 class TypicalMaterialsDialog(FittedDialog):
@@ -119,6 +126,7 @@ class TypicalMaterialsDialog(FittedDialog):
         self._list.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
         self._list.verticalHeader().setVisible(False)
         self._list.currentCellChanged.connect(lambda *_a: self._show_details())
+        enable_full_copy(self._list)
         outer.addWidget(self._list, stretch=3)
 
         details = QGroupBox("What will be inserted")
@@ -135,6 +143,7 @@ class TypicalMaterialsDialog(FittedDialog):
         self._preview.verticalHeader().setVisible(False)
         self._preview.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
         self._preview.setMaximumHeight(180)
+        enable_full_copy(self._preview)
         form.addWidget(self._preview)
 
         self._notes = QLabel("")
@@ -163,9 +172,9 @@ class TypicalMaterialsDialog(FittedDialog):
 
         self._list.setRowCount(len(entries))
         for row, entry in enumerate(entries):
-            cells = (entry.name, entry.family_label, field_summary(entry))
+            cells = with_copy_text(partial(_list_cells, entry))
             for column, text in enumerate(cells):
-                item = QTableWidgetItem(text)
+                item = table_item(text)
                 item.setToolTip(entry.standard)
                 self._list.setItem(row, column, item)
         self._list.resizeColumnsToContents()
@@ -183,11 +192,11 @@ class TypicalMaterialsDialog(FittedDialog):
         if entry is None:
             return
         self._standard.setText(f"<b>{entry.name}</b><br>Source: {entry.standard}")
-        rows = preview_rows(entry, self._units)
+        rows = with_copy_text(lambda: preview_rows(entry, self._units))
         self._preview.setRowCount(len(rows))
         for row, (parameter, published, converted) in enumerate(rows):
             for column, text in enumerate((parameter, published, converted)):
-                self._preview.setItem(row, column, QTableWidgetItem(text))
+                self._preview.setItem(row, column, table_item(text))
         self._preview.resizeColumnsToContents()
         units_hint = unit_note(entry)
         footer = f"{units_hint}"

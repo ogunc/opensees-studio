@@ -47,12 +47,17 @@ from opensees_studio.core import (
 )
 from opensees_studio.core.analysis import (
     ALGORITHMS,
+    CONSTRAINT_HANDLERS,
     DEFAULT_IDA_FACTORS,
+    EXPLICIT_INTEGRATORS,
+    NORM_TESTS,
     STATIC_INTEGRATORS,
+    TEST_NORMS,
     TESTS,
     TRANSIENT_INTEGRATORS,
     TRANSIENT_PARAMS,
     Axle,
+    transient_case_problem,
 )
 from opensees_studio.core.modal import (
     SOLVER_ARPACK,
@@ -60,7 +65,7 @@ from opensees_studio.core.modal import (
     SOLVER_DENSE,
     dense_eigen_max_free_dof,
 )
-from opensees_studio.views.float_field import FloatField
+from opensees_studio.views.float_field import FloatField, format_float
 from opensees_studio.views.i18n import tr
 
 
@@ -227,18 +232,48 @@ class _SolverRows:
         layout.addRow("Numberer:", self.numberer)
         layout.addRow("System:", self.system)
 
+    def add_norm(self, layout: QFormLayout, test: QComboBox) -> None:
+        """The convergence norm row, under ``test``: enabled for the tests that take a norm."""
+        self.norm = QComboBox()
+        for value, label in TEST_NORMS.items():
+            self.norm.addItem(tr(label), value)
+        self.norm.setToolTip(
+            tr(
+                "The vector norm the convergence test measures (OpenSees nType). Only the "
+                "norm tests take one; the others keep the 2-norm."
+            )
+        )
+        self._test = test
+        test.currentTextChanged.connect(self._update_norm)
+        layout.addRow("Convergence norm:", self.norm)
+        self._update_norm()
+
+    def _update_norm(self) -> None:
+        takes = self._test.currentText() in NORM_TESTS
+        if not takes:
+            self.norm.setCurrentIndex(0)
+        self.norm.setEnabled(takes)
+
     def populate(self, case: StaticCase | TransientCase | PushoverCase) -> None:
         self.numberer.setCurrentText(case.numberer)
+        if hasattr(self, "norm"):
+            self.norm.setCurrentIndex(max(self.norm.findData(case.test_norm), 0))
         if self.system.findText(case.system) < 0:
             # A solver a file names but this build does not offer: show it as stored.
             self.system.addItem(case.system)
         self.system.setCurrentText(case.system)
 
     def values(self) -> dict[str, object]:
-        return {"numberer": self.numberer.currentText(), "system": self.system.currentText()}
+        out: dict[str, object] = {
+            "numberer": self.numberer.currentText(),
+            "system": self.system.currentText(),
+        }
+        if hasattr(self, "norm"):
+            out["test_norm"] = int(self.norm.currentData())
+        return out
 
 
-_CONSTRAINTS = ["Plain", "Lagrange", "Penalty", "Transformation"]
+_CONSTRAINTS = list(CONSTRAINT_HANDLERS)
 _INTEGRATORS_STATIC = list(STATIC_INTEGRATORS)
 _ALGORITHMS = list(ALGORITHMS)
 _TESTS = list(TESTS)
@@ -280,6 +315,7 @@ class StaticCaseForm(CaseFormBase):
         algorithm_row.addWidget(self._algorithm_args)
         self._layout.addRow("Algorithm:", algorithm_row)
         self._layout.addRow("Test:", self._test)
+        self._solver.add_norm(self._layout, self._test)
         self._layout.addRow("Tolerance:", self._tol)
         self._layout.addRow("Max iterations:", self._max_iter)
         #: The case being edited: what the form does not show is kept from it.
@@ -582,6 +618,7 @@ class TransientCaseForm(CaseFormBase):
         algorithm_row.addWidget(self._algorithm_args)
         self._layout.addRow("Algorithm:", algorithm_row)
         self._layout.addRow("Test:", self._test)
+        self._solver.add_norm(self._layout, self._test)
         self._layout.addRow("Tolerance:", self._tol)
         self._layout.addRow("Max iterations:", self._max_iter)
         self._layout.addRow("Rayleigh αM:", self._alpha_m)
@@ -637,6 +674,8 @@ class TransientCaseForm(CaseFormBase):
                 (self._gamma, self._beta), TRANSIENT_PARAMS.get(integrator, ()), strict=False
             ):
                 field.setValue(default)
+            if integrator in EXPLICIT_INTEGRATORS:  # the one algorithm it runs with
+                self._algorithm.setCurrentText("Linear")
 
     def _populate_specific(self, c: TransientCase) -> None:
         _select_pattern_ids(self._patterns_picker, c.pattern_ids)
@@ -667,6 +706,13 @@ class TransientCaseForm(CaseFormBase):
         self._energy_balance.setChecked(c.energy_balance)
 
     def _read_specific(self, cid: int) -> TransientCase:
+        case = self._read_case(cid)
+        problem = transient_case_problem(case)
+        if problem is not None:
+            raise ValueError(problem)
+        return case
+
+    def _read_case(self, cid: int) -> TransientCase:
         mode1_damping = self._mode1_damping.value()
         return TransientCase(
             id=cid,
@@ -745,6 +791,7 @@ class PushoverCaseForm(CaseFormBase):
         algorithm_row.addWidget(self._algorithm_args)
         self._layout.addRow("Algorithm:", algorithm_row)
         self._layout.addRow("Test:", self._test)
+        self._solver.add_norm(self._layout, self._test)
         self._layout.addRow("Tolerance:", self._tol)
         self._layout.addRow("Max iterations:", self._max_iter)
 
@@ -808,7 +855,7 @@ class ResponseSpectrumCaseForm(CaseFormBase):
         self._scale = _spin(1.0, minimum=1e-6, maximum=1e6, step=0.05)
         self._scale.setToolTip(
             "Multiplies the spectrum for this case: the base-shear correction of the code "
-            "(RNC-07 Art. 33 a, NSCM Ec. 8.2-14 Vb / Vt, ASCE 7 §12.9.1.4)."
+            "(RNC-07 Art. 33 a, NSCM Eq. 8.2-14 Vb / Vt, ASCE 7 §12.9.1.4)."
         )
 
         self._layout.addRow("Modal case ID:", self._modal_case)
@@ -891,7 +938,9 @@ class InfluenceLineCaseForm(CaseFormBase):
         self._stations.setValue(c.stations)
         self._direction.setCurrentText(c.direction)
         self._load.setValue(c.load)
-        self._axles.setText(", ".join(f"{a.load:g}@{a.offset:g}" for a in c.axles))
+        self._axles.setText(
+            ", ".join(f"{format_float(a.load)}@{format_float(a.offset)}" for a in c.axles)
+        )
 
     def _read_specific(self, cid: int) -> InfluenceLineCase:
         path = [int(x) for x in self._path.text().replace(",", " ").split() if x]
@@ -983,7 +1032,7 @@ class StagedCaseForm(CaseFormBase):
             ", ".join(map(str, stage.remove_group_ids)),
             ", ".join(map(str, stage.pattern_ids)),
             str(stage.n_steps),
-            f"{stage.duration:g}",
+            format_float(stage.duration),
             str(stage.time_steps),
         )
         for column, value in enumerate(values):

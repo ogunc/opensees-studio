@@ -24,6 +24,7 @@ from pydantic import (
 
 from opensees_studio.core._base import Entity, omit_when_default
 from opensees_studio.core.modal import KNOWN_SOLVERS, OFFERED_SOLVERS, SOLVER_AUTO
+from opensees_studio.core.number_format import format_number
 
 Numberer = Literal["Plain", "RCM", "AMD"]
 """DOF numberers offered: each gives its own equation numbering in OpenSeesPy 3.8.0, and an
@@ -74,6 +75,28 @@ TESTS: tuple[str, ...] = (
 )
 """Convergence tests offered; every one runs in OpenSeesPy 3.8.0."""
 
+TestNorm = Literal[0, 1, 2]
+"""The vector norm a convergence test measures with: OpenSees' ``nType`` (0 max, 1, 2)."""
+
+TEST_NORMS: dict[int, str] = {2: "2-norm", 0: "Max-norm", 1: "1-norm"}
+"""The norms offered, the default (2) first, with their labels."""
+
+NORM_TESTS: frozenset[str] = frozenset(
+    {
+        "NormDispIncr",
+        "NormUnbalance",
+        "RelativeNormDispIncr",
+        "RelativeNormUnbalance",
+        "RelativeTotalNormDispIncr",
+    }
+)
+"""The tests whose ``nType`` takes effect in OpenSeesPy 3.8.0 (each measured with every
+norm on the same step). The energy tests take a dot product and FixedNumIter measures
+nothing. NormDispAndUnbalance and NormDispOrUnbalance accept a norm after their print
+flag in OpenSeesPy 3.8.0 but ignore it: the same step gives the same ``testNorm`` with
+nType 0, 1 and 2 (``tests/integration/test_every_command_form.py``), so they keep the
+default."""
+
 ALGORITHMS: tuple[str, ...] = (
     "Linear",
     "Newton",
@@ -90,10 +113,22 @@ ALGORITHMS: tuple[str, ...] = (
 
 STATIC_INTEGRATORS: tuple[str, ...] = (
     "LoadControl",
-    "DisplacementControl",
-    "ArcLength",
     "MinUnbalDispNorm",
 )
+"""Integrators a static case offers; each takes the case's load factor increment alone.
+
+DisplacementControl (node, DOF, increment) and ArcLength (arc length, alpha) take
+arguments a static case does not hold: OpenSeesPy 3.8.0 refuses them with the
+increment alone, and the analysis used to run with its default LoadControl. The
+displacement-controlled case is the Pushover case.
+"""
+
+CONSTRAINT_HANDLERS: tuple[str, ...] = ("Plain", "Lagrange", "Transformation")
+"""Constraint handlers offered; each is created by its name alone in OpenSeesPy 3.8.0.
+
+Penalty is not offered: it needs its two penalty factors (alphaS, alphaMP), and
+OpenSeesPy 3.8.0 refuses it without them ("insufficient number of args").
+"""
 TRANSIENT_INTEGRATORS: tuple[str, ...] = (
     "Newmark",
     "HHT",
@@ -104,31 +139,97 @@ TRANSIENT_INTEGRATORS: tuple[str, ...] = (
 
 TRANSIENT_PARAMS: dict[str, tuple[tuple[str, float], ...]] = {
     "Newmark": (("γ", 0.5), ("β", 0.25)),
-    "HHT": (("α", 0.5), ("γ (unused)", 0.25)),
+    "HHT": (("α (2/3 to 1)", 1.0), ("γ (unused)", 0.25)),
     "GeneralizedAlpha": (("αM", 1.0), ("αF", 0.8)),
     "CentralDifference": (),
     "TRBDF2": (),
 }
 """The ``integrator_params`` each transient integrator reads, with defaults (labels for the form)."""
 
+HHT_ALPHA_RANGE: tuple[float, float] = (2.0 / 3.0, 1.0)
+"""The α an HHT case may hold, both ends included: 1 is Newmark's average acceleration.
 
-def test_args(test: str, tolerance: float, max_iter: int) -> tuple[float | int, ...]:
-    """The arguments of ``ops.test(test, ...)``: tolerances and iterations as the test reads them."""
+OpenSees takes any α without a word, but HHT is unconditionally stable and second-order
+accurate only from 2/3 to 1. Builds before 0.0.87 defaulted to 0.5, which never reached
+OpenSees (``HHT α γ`` was refused and the case ran as Newmark), so a file may still hold it.
+"""
+
+
+EXPLICIT_INTEGRATORS: frozenset[str] = frozenset({"CentralDifference"})
+"""Transient integrators that take the Linear algorithm only.
+
+CentralDifference solves each step once: OpenSees refuses a second ``update`` in a step
+("CentralDifference integration scheme requires a LINEAR solution algorithm"). An
+iterating algorithm passes the first step, where the displacement is still zero, and
+fails the second.
+"""
+
+
+def _case_label(case: TransientCase) -> str:
+    return f"'{case.name}'" if case.name else f"#{case.id}"
+
+
+def transient_case_problem(case: TransientCase) -> str | None:
+    """Why ``case`` cannot run as it is stored, or ``None`` when it can.
+
+    The case editor refuses such a case, opening a file names each one, and the runner
+    stops on it (:func:`transient_integrator_args`): OpenSees would run it without a
+    word, but not as the case says.
+    """
+    if case.integrator == "HHT":
+        alpha = case.integrator_params[0]
+        low, high = HHT_ALPHA_RANGE
+        if not low <= alpha <= high:
+            return (
+                f"Transient case {_case_label(case)}: HHT α = {format_number(alpha)} is "
+                "outside its range, 2/3 to 1 (1 is Newmark average acceleration). "
+                "Set α from 2/3 to 1 in Analyze → Cases."
+            )
+    if case.integrator in EXPLICIT_INTEGRATORS and case.algorithm != "Linear":
+        return (
+            f"Transient case {_case_label(case)}: {case.integrator} is explicit and takes "
+            f"the Linear algorithm only; with {case.algorithm} OpenSees stops after the "
+            "first step. Choose Linear, or an implicit integrator (Newmark, HHT) to "
+            f"iterate with {case.algorithm}."
+        )
+    return None
+
+
+def test_args(test: str, tolerance: float, max_iter: int, norm: int = 2) -> tuple[float | int, ...]:
+    """The arguments of ``ops.test(test, ...)``: tolerances and iterations as the test reads them.
+
+    A norm other than the default 2-norm follows as ``pFlag 0 nType``; with the default
+    the call is the one earlier builds wrote. NormDispAndUnbalance and
+    NormDispOrUnbalance always get the print flag: OpenSeesPy 3.8.0 refuses them
+    without it ("failed to get max iter and print flag", "insufficient arguments")
+    and analyses with its default test instead, whatever the tolerance.
+    """
     if test == "FixedNumIter":
         return (max_iter,)
     if test in ("NormDispAndUnbalance", "NormDispOrUnbalance"):
-        return (tolerance, tolerance, max_iter)
+        return (tolerance, tolerance, max_iter, 0)
+    if norm != 2 and test in NORM_TESTS:
+        return (tolerance, max_iter, 0, norm)
     return (tolerance, max_iter)
 
 
 def transient_integrator_args(case: TransientCase) -> tuple[float, ...]:
     """The arguments of ``ops.integrator`` for a transient case.
 
-    Newmark and HHT keep what earlier builds sent (both ``integrator_params``);
-    GeneralizedAlpha takes αM, αF; CentralDifference and TRBDF2 take none.
+    Newmark takes γ, β (both ``integrator_params``); HHT takes α alone (OpenSeesPy
+    3.8.0 refuses ``HHT α γ``: it wants α, or α γ β); GeneralizedAlpha takes αM, αF;
+    CentralDifference and TRBDF2 take none.
+
+    Raises:
+        ValueError: naming the case, when :func:`transient_case_problem` finds one.
     """
+    problem = transient_case_problem(case)
+    if problem is not None:
+        raise ValueError(problem)
     if case.integrator in ("CentralDifference", "TRBDF2"):
         return ()
+    if case.integrator == "HHT":
+        return (case.integrator_params[0],)
     return tuple(case.integrator_params)
 
 
@@ -142,8 +243,27 @@ class _SolverOptions(Entity):
     numberer: Numberer = "RCM"
     system_args: tuple[str, ...] = ()
     algorithm_args: tuple[str, ...] = ()
+    test_norm: TestNorm = Field(
+        default=2,
+        description=(
+            "Norm of the convergence test (OpenSees nType): 2 the 2-norm, 0 the max-norm, "
+            "1 the 1-norm. Only the norm tests take it (NORM_TESTS)."
+        ),
+    )
 
-    serialize_without_defaults = omit_when_default("numberer", "system_args", "algorithm_args")
+    serialize_without_defaults = omit_when_default(
+        "numberer", "system_args", "algorithm_args", "test_norm"
+    )
+
+    @model_validator(mode="after")
+    def _norm_needs_a_norm_test(self) -> _SolverOptions:
+        test = getattr(self, "test", "")
+        if self.test_norm != 2 and test not in NORM_TESTS:
+            raise ValueError(
+                f"The {test} test takes no norm: choose the 2-norm, or a test that measures a "
+                f"norm ({', '.join(sorted(NORM_TESTS))})."
+            )
+        return self
 
     @model_validator(mode="before")
     @classmethod
@@ -279,6 +399,7 @@ class StaticCase(_SolverOptions):
         "numberer",
         "system_args",
         "algorithm_args",
+        "test_norm",
         "preload_case_ids",
         "pattern_factors",
         "p_delta",
@@ -405,6 +526,7 @@ class TransientCase(_SolverOptions):
         "numberer",
         "system_args",
         "algorithm_args",
+        "test_norm",
         "modal_damping",
         "modal_damping_modes",
         "energy_balance",
@@ -571,7 +693,7 @@ class ResponseSpectrumCase(Entity):
         description=(
             "Multiplies every spectral ordinate of the spectrum for this case: the "
             "base-shear correction of a code (RNC-07 Art. 33 a to 0.8 a W0 / (Ω Q'), "
-            "NSCM Ec. 8.2-14 to Vb / Vt, ASCE 7 §12.9.1.4)."
+            "NSCM Eq. 8.2-14 to Vb / Vt, ASCE 7 §12.9.1.4)."
         ),
     )
 
@@ -689,7 +811,13 @@ class StagedCase(_SolverOptions):
     max_iter: PositiveInt = 25
 
     serialize_without_defaults = omit_when_default(
-        "numberer", "system_args", "algorithm_args", "new_joints", "time_dependent", "start_time"
+        "numberer",
+        "system_args",
+        "algorithm_args",
+        "test_norm",
+        "new_joints",
+        "time_dependent",
+        "start_time",
     )
 
     @property
@@ -790,3 +918,18 @@ AnalysisCase = Annotated[
     | IdaCase,
     Field(discriminator="type"),
 ]
+
+
+def pushover_steps(target_disp: float, step_size: float) -> int:
+    """Steps of ``step_size`` that reach ``|target_disp|``.
+
+    The quotient of two decimals is rarely exact: 0.3 / 0.1 is 2.9999999999999996,
+    which a plain ``int`` turns into 2 steps, stopping the push at 0.2. A quotient
+    within 1e-9 of a whole number is that number; otherwise the push stops at the
+    last whole step before the target, as before.
+    """
+    ratio = abs(target_disp) / step_size
+    nearest = round(ratio)
+    if abs(ratio - nearest) <= 1e-9 * max(1.0, ratio):
+        return int(nearest)
+    return int(ratio)

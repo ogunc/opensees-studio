@@ -14,18 +14,25 @@ What the script contains:
   damping) and its step protocol, recorded by dry-running the case.
 
 Everything that only *reads* results (``nodeDisp``, ``eleForce``, …) is left
-out: the script builds and runs the model, it does not harvest diagrams.
+out: the script builds and runs the model, it does not harvest diagrams. The
+exceptions are the check the runner makes after each static step
+(``run_checks.refuse_unbounded``): a mechanism's static case gives
+displacements of 1e12 without a word from OpenSees, and the script stops on
+them with the application's message, written into it as source; and the end
+forces of a member under a temperature load, which the runner reads and adds the
+member's fixed-end forces to (``_thermal_end_forces``): the script does the same
+after each step and keeps them in ``heated_end_forces``.
 
-A static case with P-Delta or a stiffness factor runs on a copy of the model
-(``opensees_runner.case_model``), and the script is built from that same copy.
-
-The transient case is the one that cannot be dry-run: its run writes recorder
-files and reads them back, which a recorder standing in for OpenSees cannot
-produce. Its preloads and setup are recorded the same way, in the runner's
-order; what needs the solver's answers (the eigenvalues of mode-1 Rayleigh
-damping) and the step loop are written as code.
-``tests/integration/test_script_parity.py`` and ``test_script_parity_cases.py``
-run the generated script and compare the numbers with the runner's.
+Three parts cannot be dry-run and are written as source instead, in the
+runner's order: a transient's step loop (its run writes recorder files and reads
+them back) and the eigen call its mode-1 Rayleigh damping takes its stiffness
+coefficient from; and the fallback of a pushover or transient step that does not
+converge (``OpenSeesRunner._step_with_fallback``), which a dry run, where every
+step converges, never reaches. A response spectrum case exports its eigen call;
+the spectrum, the modal combination and the static solve under each mode's load
+are computed by the application from the modes. ``tests/integration/
+test_exported_scripts.py`` runs every example's script for every case and
+compares it with the results the analysis CLI stored.
 """
 
 from __future__ import annotations
@@ -34,14 +41,28 @@ from typing import Any
 
 import numpy as np
 
-from opensees_studio.core import Project
-from opensees_studio.core.analysis import TransientCase, test_args
+from opensees_studio.core import CorotTrussElement, Project
+from opensees_studio.core.analysis import (
+    ModalCase,
+    PushoverCase,
+    ResponseSpectrumCase,
+    StagedCase,
+    StaticCase,
+    TransientCase,
+    pushover_steps,
+    test_args,
+)
 from opensees_studio.core.modal import SOLVER_AUTO, free_dof_count, resolve_modal_solver
+from opensees_studio.services import run_checks
 from opensees_studio.services.opensees_runner import (
+    FALLBACK_ALGORITHMS,
+    PUSHOVER_FALLBACK_ITER,
+    TRANSIENT_FALLBACK_ITER,
     OpenSeesRunner,
     _transient_eigen_modes,
-    case_model,
 )
+from opensees_studio.services.run_checks import UNBOUNDED_MESSAGE, refuse_case, unbounded_limit
+from opensees_studio.services.staged_run import RECORDS_INITIAL_DISPLACEMENT
 
 #: Calls that read results. They are part of a run, not of a model script, and
 #: the recorder answers them with benign values so the runner's extraction code
@@ -72,6 +93,8 @@ This is plain OpenSeesPy: ``python {filename}`` builds the model{and_runs}.
 It is the same command sequence the application gives the solver, with the
 result extraction removed.
 """
+
+import math
 
 import openseespy.opensees as ops
 
@@ -131,6 +154,8 @@ def _return_value(name: str, args: tuple[Any, ...]) -> Any:
     if name == "eigen":
         modes = next((a for a in reversed(args) if isinstance(a, int)), 1)
         return [1.0] * modes
+    if name == "eleResponse" and "axialForce" in args:
+        return [0.0]  # a corotational truss answers its force as one number
     if name in ("eleForce", "eleResponse"):
         return []
     if name in READ_ONLY_CALLS:
@@ -138,101 +163,321 @@ def _return_value(name: str, args: tuple[Any, ...]) -> Any:
     return None
 
 
-def _analysis_block(project: Project, case: Any) -> list[str]:
-    """The recorded analysis commands for ``case``, transient included."""
-    recorder = _CallRecorder()
-    runner = OpenSeesRunner(project, ops_module=recorder)
-
-    if isinstance(case, TransientCase):
-        return _transient_block(project, case, runner, recorder)
-
-    # ``run`` builds the model first, so the analysis part is everything after
-    # the model's own line count (the build is deterministic).
-    model_lines = len(_record_model(project, case))
-    runner.run(case)
-    return recorder.lines[model_lines:]
-
-
-def _transient_block(
-    project: Project, case: TransientCase, runner: OpenSeesRunner, recorder: _CallRecorder
+def fallback_source(
+    case: Any, analyze_args: str, fallback_iter: int, indent: str = "    "
 ) -> list[str]:
-    """A transient case in the order ``_run_transient_staged`` runs it.
+    """The source of one step with the runner's fallback (``_step_with_fallback``).
 
-    It cannot be dry-run (see the module docstring), so the parts that need the
-    solver's answers are written as code: the preloads run and are locked first,
-    then the eigenvalues the damping needs (on the preloaded state), then the
-    removed patterns, the case's patterns and setup, the mode-1 Rayleigh
-    coefficient computed from those eigenvalues, and the step loop with the
-    runner's fallback algorithms.
+    The analyze call is made with ``analyze_args`` (source text); on failure the
+    test gets ``fallback_iter`` iterations and each of
+    :data:`~services.opensees_runner.FALLBACK_ALGORITHMS` is tried in turn, then
+    the case's own test and algorithm are restored, exactly as the runner does.
     """
+    loosened = test_args(case.test, case.tolerance, fallback_iter, case.test_norm)
+    restored = test_args(case.test, case.tolerance, case.max_iter, case.test_norm)
+    i2 = indent * 2
+    lines = [
+        f"{indent}_status = ops.analyze({analyze_args})",
+        f"{indent}if _status != 0:",
+        f"{i2}ops.test({_args(case.test, *loosened)})",
+    ]
+    for k, algorithm in enumerate(FALLBACK_ALGORITHMS):
+        body = [f"ops.algorithm({_args(*algorithm)})", f"_status = ops.analyze({analyze_args})"]
+        if k == 0:
+            lines += [f"{i2}{line}" for line in body]
+        else:
+            lines += [f"{i2}if _status != 0:", *(f"{i2}{indent}{line}" for line in body)]
+    lines += [
+        f"{i2}ops.test({_args(case.test, *restored)})",
+        f"{i2}ops.algorithm({_args(case.algorithm, *case.algorithm_args)})",
+        f"{indent}if _status != 0:",
+        f"{i2}break",
+    ]
+    return lines
+
+
+def _args(*values: Any) -> str:
+    return ", ".join(_literal(v) for v in values)
+
+
+def _transient_block(runner: OpenSeesRunner, recorder: _CallRecorder, case: TransientCase) -> None:
+    """A transient case as ``_run_transient_staged`` runs it, recorders and reads left out.
+
+    Its run cannot be dry-run (see the module docstring), and the damping that
+    needs eigenvalues cannot be either: the dry run has no eigenvalue to put in
+    ``rayleigh``. So the preload, the patterns and the setup are recorded, and
+    the eigen call, the mode-1 stiffness coefficient and the step loop (with the
+    runner's fallback) are written as source in the runner's order.
+    """
+    project = runner.project
+    lines = recorder.lines
     runner._run_preload_sequence(case)
-    lines = list(recorder.lines)
     n_eigen = _transient_eigen_modes(case, project)
-    damping = case.rayleigh_mode1_damping
     if n_eigen is not None:
         solver, _reason = resolve_modal_solver(SOLVER_AUTO, free_dof_count(project), n_eigen)
-        lines.append(f"_eigenvalues = ops.eigen({_literal('-' + solver)}, {n_eigen})")
-        if damping is not None:
-            lines += [
-                "if _eigenvalues[0] <= 0.0:",
-                '    raise RuntimeError("first eigenvalue <= 0: no mode-1 Rayleigh damping")',
-            ]
+        lines.append(f"_eigenvalues = ops.eigen({_args(f'-{solver}', n_eigen)})")
+        if case.rayleigh_mode1_damping is not None:
+            lines.append(
+                f"_beta_k = 2.0 * {_literal(float(case.rayleigh_mode1_damping))}"
+                " / math.sqrt(float(_eigenvalues[0]))"
+            )
         if case.modal_damping is not None:
-            lines.append(f"ops.modalDamping({_literal(float(case.modal_damping))})")
-    recorder.lines = []
+            recorder.modalDamping(float(case.modal_damping))
     for pid in case.remove_patterns or []:
         recorder.remove("loadPattern", pid)
     runner._emit_patterns_for_case(case.pattern_ids)
     runner._setup_analysis(case)
-    lines += recorder.lines
-    if damping is not None:
-        alpha = _literal(float(case.rayleigh_alpha_m))
-        lines.append(
-            f"ops.rayleigh({alpha}, 0.0, 0.0, "
-            f"2.0 * {_literal(float(damping))} / _eigenvalues[0] ** 0.5)"
-        )
-    # ``analyze(1)`` alone is ambiguous for a transient analysis (OpenSees
-    # rejects it with "insufficient args: analyze numIncr deltaT"), so each
-    # step carries the case's dt, exactly as the runner's loop does.
-    dt = _literal(case.dt)
-    test = ", ".join(_literal(a) for a in (case.test, *test_args(case.test, case.tolerance, 1000)))
-    test_back = ", ".join(
-        _literal(a) for a in (case.test, *test_args(case.test, case.tolerance, case.max_iter))
-    )
-    algorithm = ", ".join(_literal(a) for a in (case.algorithm, *case.algorithm_args))
-    return [
-        *lines,
+    if n_eigen is not None and case.rayleigh_mode1_damping is not None:
+        # On the committed stiffness, as the runner re-issues it.
+        lines.append(f"ops.rayleigh({_literal(float(case.rayleigh_alpha_m))}, 0.0, 0.0, _beta_k)")
+    # ``analyze(1)`` alone is ambiguous for a transient analysis: OpenSees rejects
+    # it with "insufficient args: analyze numIncr deltaT", so the step carries dt.
+    lines += [
         f"for _step in range({case.n_steps}):",
-        f"    _status = ops.analyze(1, {dt})",
-        "    if _status != 0:",
-        f"        ops.test({test})",
-        "        ops.algorithm('Newton', '-initial')",
-        f"        _status = ops.analyze(1, {dt})",
-        "        if _status != 0:",
-        "            ops.algorithm('Broyden', 8)",
-        f"            _status = ops.analyze(1, {dt})",
-        "        if _status != 0:",
-        "            ops.algorithm('NewtonLineSearch', 0.8)",
-        f"            _status = ops.analyze(1, {dt})",
-        f"        ops.test({test_back})",
-        f"        ops.algorithm({algorithm})",
-        "    if _status != 0:",
-        '        print(f"Stopped at step {_step + 1}: no convergence, even with the fallbacks.")',
-        "        break",
+        *fallback_source(case, f"1, {_literal(case.dt)}", TRANSIENT_FALLBACK_ITER),
     ]
 
 
-def _record_model(project: Project, case: Any | None = None) -> list[str]:
-    """The model commands, exactly what ``build()`` emits for ``case``.
+#: What ``staged_run.emit_on_design_chord`` does, as source: a dry run reads every
+#: displacement as zero, so the script reads them when it runs.
+DESIGN_CHORD_SOURCE = [
+    "def _to_design_chord(nodes):",
+    '    """Each joint that has moved stands at its coordinates minus its displacement."""',
+    "    moved = {}",
+    "    for n in nodes:",
+    "        x = ops.nodeCoord(n)",
+    "        u = [ops.nodeDisp(n, d + 1) for d in range(len(x))]",
+    "        if any(u):",
+    "            moved[n] = x",
+    "            for d in range(len(x)):",
+    "                ops.setNodeCoord(n, d + 1, x[d] - u[d])",
+    "    return moved",
+    "",
+    "",
+    "def _back_from_design_chord(moved):",
+    "    for n, x in moved.items():",
+    "        for d in range(len(x)):",
+    "            ops.setNodeCoord(n, d + 1, x[d])",
+    "",
+    "",
+]
 
-    A static case with P-Delta or a stiffness factor runs on a copy of the
-    model (``case_model``), and so does its script: ``runner.run`` in
-    :func:`_analysis_block` builds that same copy.
+
+#: What ``staged_run.emit_unstrained_corot_truss`` does, as source: the strain of the
+#: joints' displacement is read when the script runs and taken off the material.
+UNSTRAINED_SOURCE = [
+    "def _unstrained(nodes, material, tag):",
+    '    """A corotational truss on joints that have moved starts at zero force."""',
+    "    xi, xj = (ops.nodeCoord(n) for n in nodes)",
+    "    ui, uj = ([ops.nodeDisp(n, d + 1) for d in range(len(xi))] for n in nodes)",
+    "    length = math.dist(xi, xj)",
+    "    moved = math.dist([a + b for a, b in zip(xi, ui)], [a + b for a, b in zip(xj, uj)])",
+    "    ops.uniaxialMaterial('InitStrainMaterial', tag, material, -(moved - length) / length)",
+    "",
+    "",
+]
+
+
+def _staged_element_source(runner: OpenSeesRunner, recorder: _CallRecorder) -> Any:
+    """``_emit_staged_element`` for a dry run: the element between the source of
+    :data:`DESIGN_CHORD_SOURCE` (written before the first one), or a corotational
+    truss on the material :data:`UNSTRAINED_SOURCE` makes."""
+
+    def emit(element: Any) -> None:
+        if isinstance(element, CorotTrussElement):
+            if UNSTRAINED_SOURCE[0] not in recorder.lines:
+                recorder.lines += UNSTRAINED_SOURCE
+            tag = runner._frame_plan.material_tags.take()
+            nodes = (element.nodes[0], element.nodes[1])
+            recorder.lines.append(f"_unstrained({nodes!r}, {element.material_id}, {tag})")
+            runner._emit_element(element.model_copy(update={"material_id": tag}))
+            return
+        if not isinstance(element, RECORDS_INITIAL_DISPLACEMENT):
+            runner._emit_element(element)
+            return
+        if DESIGN_CHORD_SOURCE[0] not in recorder.lines:
+            recorder.lines += DESIGN_CHORD_SOURCE
+        nodes = tuple(dict.fromkeys(getattr(element, "nodes", ())))
+        recorder.lines.append(f"_moved = _to_design_chord({nodes!r})")
+        runner._emit_element(element)
+        recorder.lines.append("_back_from_design_chord(_moved)")
+
+    return emit
+
+
+def _unbounded_source(project: Project, case: Any) -> list[str]:
+    """What ``run_checks.refuse_unbounded`` does after each static step, as source.
+
+    OpenSees solves a mechanism's static case and returns displacements of 1e12
+    without a word; the application refuses them, and the script stops with the
+    same message instead of carrying on with them.
+    """
+    translations = min(project.ndm, project.ndf)
+    nodes = [n.id for n in project.nodes]
+    return [
+        "def _refuse_unbounded(step):",
+        '    """Stop as the application does when a step moves a joint without bound."""',
+        "    worst, at = 0.0, None",
+        f"    for node in {nodes!r}:",
+        f"        moved = [abs(ops.nodeDisp(node, d + 1)) for d in range({translations})]",
+        "        if not all(math.isfinite(v) for v in moved):",
+        "            worst, at = math.inf, node",
+        "            break",
+        "        if max(moved) > worst:",
+        "            worst, at = max(moved), node",
+        f"    if worst > {_literal(unbounded_limit(project))}:",
+        "        raise SystemExit(",
+        f"            {UNBOUNDED_MESSAGE!r}.format(",
+        f"                case={run_checks.case_label(case)!r}, step=step, at=at, worst=worst",
+        "            )",
+        "        )",
+        "",
+        "",
+    ]
+
+
+#: What the runner adds to a heated member's end forces (``_thermal_end_forces``), as
+#: source: OpenSees reports the forces of the equivalent joint loads only.
+HEATED_SOURCE = [
+    "def _heated_end_forces(fixed_end):",
+    '    """Each heated member\'s end forces as the application reports them.',
+    "",
+    "    What OpenSees reports for the member plus its fixed-end forces at this step",
+    "    (N = EA (eps - alpha dT), M = EI (kappa - alpha g)).",
+    '    """',
+    "    out = {}",
+    "    for element, extra in fixed_end.items():",
+    "        try:",
+    "            forces = ops.eleResponse(element, 'localForce')",
+    "        except Exception:",
+    "            forces = []",
+    "        forces = list(forces or ops.eleForce(element))",
+    "        out[element] = [a + b for a, b in zip(forces, extra)]",
+    "    return out",
+    "",
+    "",
+    "#: One {member: end forces} per step of the case, as the application reports them.",
+    "heated_end_forces = []",
+]
+
+
+def _heated_steps(runner: OpenSeesRunner, case: StaticCase) -> list[list[str]] | None:
+    """Per step, the line that keeps the heated members' end forces; None without any."""
+    thermal = runner._thermal_end_forces(case)
+    if not thermal:
+        return None
+    lines: list[list[str]] = []
+    for step in range(case.n_steps):
+        fixed: dict[int, list[str]] = {}
+        for element, parts in sorted(thermal.items()):
+            total = np.zeros_like(parts[0][1], dtype=float)
+            for factor, fixed_end in parts:
+                total = total + factor(step) * fixed_end
+            fixed[element] = [_literal(float(v)) for v in total]
+        text = ", ".join(f"{e}: [{', '.join(v)}]" for e, v in fixed.items())
+        lines.append([f"heated_end_forces.append(_heated_end_forces({{{text}}}))"])
+    return lines
+
+
+def _after_static_steps(block: list[str], step_lines: list[list[str]]) -> list[str]:
+    """``block`` with ``step_lines[k]`` after the ``ops.reactions()`` that ends step k + 1.
+
+    The runner calls ``reactions`` once per step of a static case, after the
+    step's analysis (a preload calls it never), so the k-th call ends step k + 1.
+    """
+    out: list[str] = []
+    step = 0
+    for line in block:
+        out.append(line)
+        if line == "ops.reactions()" and step < len(step_lines):
+            out += step_lines[step]
+            step += 1
+    if step != len(step_lines):
+        raise RuntimeError("the static case's dry run does not end each step in reactions")
+    return out
+
+
+def _recorded(project: Project, case: Any | None) -> tuple[list[str], list[str]]:
+    """The model commands and the analysis commands of ``case``, from one dry run.
+
+    The model is what ``build()`` emits *in the run*: a static case with P-Delta
+    or a stiffness factor builds the analysis model (``OpenSeesRunner._run``
+    swaps it in), so the split is made where ``build`` returns, not by building
+    the project a second time.
     """
     recorder = _CallRecorder()
-    model = case_model(project, case)[0] if case is not None else project
-    OpenSeesRunner(model, ops_module=recorder).build(case)
-    return recorder.lines
+    runner = OpenSeesRunner(project, ops_module=recorder)
+    heated: list[list[str]] | None = None
+    if case is None:
+        runner.build(None)
+        return recorder.lines, []
+    marks: list[int] = []
+    build = runner.build
+
+    def _build(built_case: Any | None = None) -> None:
+        build(built_case)
+        marks.append(len(recorder.lines))
+
+    runner.build = _build  # type: ignore[method-assign, assignment]
+    if isinstance(case, TransientCase):
+        # What the run refuses before and right after building, the script refuses too.
+        project.validate_case_references(case)
+        refuse_case(project, case)
+        runner.build(case)
+        runner._check_dof_coverage()
+        _transient_block(runner, recorder, case)
+    elif isinstance(case, ResponseSpectrumCase):
+        # The eigen call is the analysis; the spectrum, the combination and the
+        # static solve under each mode's load are computed by the application
+        # from its modes. A dry run has no modes, so those solves would carry no
+        # load: they are left out instead of written wrong.
+        runner.build(case)
+        modal = next(c for c in project.analyses if c.id == case.modal_case_id)
+        assert isinstance(modal, ModalCase)  # validate_case_references refuses another kind
+        runner._run_modal(modal)
+        recorder.lines += [
+            "# The spectrum, the modal combination and the static solve under each",
+            "# mode's equivalent load are computed by the application from these modes.",
+        ]
+    else:
+        if isinstance(case, StagedCase):
+            runner._emit_staged_element = _staged_element_source(runner, recorder)  # type: ignore[method-assign]
+        runner.run(case)
+        if isinstance(case, StaticCase):
+            heated = _heated_steps(runner, case)
+    model, block = recorder.lines[: marks[0]], recorder.lines[marks[0] :]
+    if isinstance(case, StaticCase):
+        step_lines = [[f"_refuse_unbounded({k + 1})"] for k in range(case.n_steps)]
+        if heated is not None:
+            # A temperature load is applied as its equivalent joint loads; the
+            # script adds the heated members' fixed-end forces as the application does.
+            step_lines = [check + kept for check, kept in zip(step_lines, heated, strict=True)]
+        block = [
+            *_unbounded_source(project, case),
+            *([*HEATED_SOURCE, ""] if heated is not None else []),
+            *_after_static_steps(block, step_lines),
+        ]
+        if heated is not None:
+            block += [
+                "for _member, _forces in heated_end_forces[-1].items():",
+                "    print(f'Member {_member} end forces:', _forces)",
+            ]
+    if isinstance(case, PushoverCase):
+        # The dry run unrolls the steps as if each converged; the runner falls
+        # back on a failed step and stops where the fallback fails too. Each
+        # step is followed by the ``reactions()`` its snapshot asks for.
+        step = ["ops.analyze(1)", "ops.reactions()"]
+        steps = pushover_steps(case.target_disp, case.step_size)
+        first = len(block) - len(step) * steps
+        if block[first:] != step * steps:
+            raise RuntimeError("the pushover's dry run does not end in its step loop")
+        block = [
+            *block[:first],
+            f"for _step in range({steps}):",
+            *fallback_source(case, "1", PUSHOVER_FALLBACK_ITER),
+            "    ops.reactions()",
+        ]
+    return model, block
 
 
 def case_label(case: Any) -> str:
@@ -258,11 +503,9 @@ def export_script(
     Returns:
         The script source, ending in a newline.
     """
-    model_lines = _record_model(project, case)
-    lines = list(model_lines)
+    lines, block = _recorded(project, case)
 
     if case is not None:
-        block = _analysis_block(project, case)
         lines += [
             "",
             # ASCII only: the script is downloaded, opened in whatever editor

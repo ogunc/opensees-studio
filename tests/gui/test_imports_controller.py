@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
@@ -15,10 +14,10 @@ from PySide6.QtWidgets import QFileDialog, QMainWindow, QMessageBox
 from opensees_studio.viewmodels.project_vm import ProjectViewModel
 from opensees_studio.views.controllers.imports import ImportsController
 from opensees_studio.views.controllers.shell import Shell
+from tests.s2k_text import write_portal
 
 pytestmark = pytest.mark.gui
 
-PORTAL = Path(__file__).parents[1] / "fixtures" / "s2k" / "portal_2d.s2k"
 COMMANDS = ("dxf", "s3d", "s2k", "ifc", "tcl")
 
 
@@ -62,10 +61,11 @@ def test_the_window_owns_one_controller_and_the_commands_point_at_it(qtbot) -> N
     mw._help_controller.uninstall()
 
 
-def test_a_model_replaces_the_project_and_takes_its_view(qtbot, monkeypatch) -> None:  # type: ignore[no-untyped-def]
+def test_a_model_replaces_the_project_and_takes_its_view(qtbot, monkeypatch, tmp_path) -> None:  # type: ignore[no-untyped-def]
     controller, vm, log, asked = _controller(qtbot, discard=True)
+    portal = write_portal(tmp_path)
     monkeypatch.setattr(
-        QFileDialog, "getOpenFileName", staticmethod(lambda *a, **k: (str(PORTAL), ""))
+        QFileDialog, "getOpenFileName", staticmethod(lambda *a, **k: (str(portal), ""))
     )
     controller.s2k()
     # It asked about unsaved work first and had the window adopt the saved viewport after.

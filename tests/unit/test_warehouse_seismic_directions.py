@@ -70,7 +70,7 @@ def test_rnc07_reads_its_spectrum_at_the_period_typed() -> None:
         c, clause = seismic_coefficient(seismic, direction, 6.5)
         expected = rnc07.static_coefficient(0.3, s, 2.0, period=period).c
         assert c == pytest.approx(expected)
-        assert "Ec. 13" in clause and f"T = {period:g} s" in clause
+        assert "Eq. 13" in clause and f"T = {period:g} s" in clause
     plateau, _ = seismic_coefficient(WarehouseSeismic(reduction=2.0), "X")
     assert seismic_coefficient(seismic, "X", 6.5)[0] < plateau  # a long period
 

@@ -58,6 +58,7 @@ from opensees_studio.core.geometry.elements import (
 from opensees_studio.core.geometry.local_axes import frame_local_axes
 from opensees_studio.core.loads import NodalLoad, PlainLoadPattern
 from opensees_studio.core.materials import ElasticUniaxial
+from opensees_studio.core.number_format import format_number
 from opensees_studio.core.section_materials import sync_material_links
 from opensees_studio.core.sections import ElasticSection
 from opensees_studio.core.storeys import base_elevation
@@ -161,7 +162,7 @@ def analysis_model(
         scaled_trusses += 1
 
     notes.append(
-        f"Stiffness x{f:g} (AISC 360 C2.3): {len(scaled_sections)} elastic section(s), "
+        f"Stiffness x{format_number(f)} (AISC 360 C2.3): {len(scaled_sections)} elastic section(s), "
         f"{scaled_trusses} truss(es)."
     )
     if unscaled:

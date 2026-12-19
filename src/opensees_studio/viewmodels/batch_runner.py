@@ -17,7 +17,7 @@ from pathlib import Path
 
 from PySide6.QtCore import QObject, QProcess, QProcessEnvironment, QTimer, Signal
 
-from opensees_studio.child_cli import analysis_cli_command, is_frozen
+from opensees_studio.child_cli import LineSplitter, analysis_cli_command, is_frozen
 from opensees_studio.services import batch, engines
 from opensees_studio.services.batch import BatchJob, BatchOutcome
 from opensees_studio.viewmodels.analysis_runner import (
@@ -34,7 +34,7 @@ class _Running:
     job: BatchJob
     process: QProcess
     clock: batch.Stopwatch
-    buffer: str = ""
+    lines: LineSplitter = field(default_factory=LineSplitter)
     last_error: str = ""
     case_names: dict[int, str] = field(default_factory=dict)
 
@@ -169,11 +169,7 @@ class BatchRunner(QObject):
         process.start()
 
     def _on_stdout(self, running: _Running) -> None:
-        data = running.process.readAllStandardOutput().data()
-        chunk = bytes(data).decode("utf-8", errors="replace")
-        running.buffer += chunk
-        while "\n" in running.buffer:
-            line, running.buffer = running.buffer.split("\n", 1)
+        for line in running.lines.feed(bytes(running.process.readAllStandardOutput().data())):
             self._handle(running, line)
 
     def _handle(self, running: _Running, line: str) -> None:
@@ -201,8 +197,9 @@ class BatchRunner(QObject):
         if running.index not in self._running:
             return
         self._on_stdout(running)
-        if running.buffer.strip():
-            self._handle(running, running.buffer)
+        rest = running.lines.flush()
+        if rest.strip():
+            self._handle(running, rest)
         crashed = status == QProcess.ExitStatus.CrashExit
         exit_code = (code or -2) if crashed else code
         status_text, message = batch.finish_job(

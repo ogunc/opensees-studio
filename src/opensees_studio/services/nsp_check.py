@@ -16,6 +16,7 @@ import numpy as np
 
 from opensees_studio.core import nsp
 from opensees_studio.core.design.nsp_model import NspSettings
+from opensees_studio.core.i18n import resource
 from opensees_studio.core.mass_source import total_translational_mass
 from opensees_studio.core.number_format import format_number
 from opensees_studio.core.units import gravity
@@ -114,21 +115,7 @@ def nsp_table(result: nsp.TargetDisplacement) -> tuple[list[str], list[list[str]
 
 #: The report's Spanish (``report_i18n`` reads this table too).
 SPANISH_NSP: dict[str, str] = {
-    "Target displacement — ASCE 41-23 Nonlinear Static Procedure": (
-        "Desplazamiento objetivo — procedimiento estático no lineal de ASCE 41-23"
-    ),
-    "Quantity": "Magnitud",
-    "Value": "Valor",
-    "Elastic period Ti": "Período elástico Ti",
-    "Elastic stiffness Ki": "Rigidez elástica Ki",
-    "Effective stiffness Ke": "Rigidez efectiva Ke",
-    "Effective yield strength Vy": "Resistencia de fluencia efectiva Vy",
-    "Yield displacement Δy": "Desplazamiento de fluencia Δy",
-    "Post-yield slope α1": "Pendiente posfluencia α1",
-    "Negative slope α2": "Pendiente negativa α2",
-    "Effective period Te": "Período efectivo Te",
-    "Effective seismic weight W": "Peso sísmico efectivo W",
-    "Target displacement δt": "Desplazamiento objetivo δt",
+    **resource("es_nsp_check")["SPANISH_NSP"],
     **steel_hinges.SPANISH_HINGES,
 }
 

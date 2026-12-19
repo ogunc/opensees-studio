@@ -16,7 +16,9 @@ case, a modal case and a pushover, for instance — each with its own settings.
   Groups). Each row of the stage table builds groups, removes groups (shoring,
   formwork) and applies load patterns, which then stay. An element in a group
   some stage builds does not exist before that stage; every other element is
-  there from the start. New elements appear stress-free; a removed element's
+  there from the start. New elements appear stress-free, a corotational truss
+  too (one its joints would stretch past its material's elastic range is
+  refused, with what to do instead); a removed element's
   forces go back into the structure. New joints are built **at their design
   position** (a floor is built level, whatever the storeys below have
   shortened: their displacement is the movement since they were built) or
@@ -88,10 +90,23 @@ case, a modal case and a pushover, for instance — each with its own settings.
     NormDispAndUnbalance and NormDispOrUnbalance (the tolerance is used for both
     norms) and FixedNumIter (exactly the max iterations; do not pair it with
     SecantNewton, which divides by zero once converged);
-  - static integrators LoadControl, DisplacementControl, ArcLength,
-    MinUnbalDispNorm; transient Newmark (γ, β), HHT (α), GeneralizedAlpha (αM, αF),
-    CentralDifference and TRBDF2 (no parameters). The parameter rows follow the
-    integrator. Diagonal and ExplicitDifference are not offered: they need mass on
+  - **Convergence norm** under the test: the vector norm the test measures with
+    (OpenSees nType), the 2-norm by default, the max-norm or the 1-norm. Only
+    NormDispIncr, NormUnbalance, RelativeNormDispIncr, RelativeNormUnbalance and
+    RelativeTotalNormDispIncr take one; for the other tests the row is greyed and
+    keeps the 2-norm. A script that writes `test NormDispIncr 1e-6 100 0 0` uses
+    the max-norm: choose it here to get the script's numbers;
+  - static integrators LoadControl and MinUnbalDispNorm (both take the case's
+    load increment; a displacement-controlled analysis is a Pushover case);
+    transient Newmark (γ, β), HHT (α, from 2/3 to 1; 1 is Newmark's average
+    acceleration), GeneralizedAlpha (αM, αF), CentralDifference and TRBDF2 (no
+    parameters). The parameter rows follow the integrator. An HHT α outside 2/3
+    to 1 is refused on Apply; a file that holds one (0.5 was the default before
+    0.0.87, and never took effect) is named when it opens and stops at Run.
+    CentralDifference is explicit: it takes the Linear algorithm only (choosing
+    it sets Linear), because OpenSees stops it after the first step with an
+    iterating algorithm; a case that pairs it with another algorithm is refused
+    on Apply, named when the file opens and stops at Run. Diagonal and ExplicitDifference are not offered: they need mass on
     every DOF.
 - **Patterns** — which load patterns take part, and in what order.
 - **Recorders** — what to save (node displacements, reactions, element forces).

@@ -14,70 +14,19 @@ from typing import Any
 from opensees_studio.core.design.ratio_bands import ratio_text
 from opensees_studio.core.design.rc_detail_model import RcBeamDetail, RcColumnDetail
 from opensees_studio.core.design.settings import ConcreteDesign, DesignSettings
+from opensees_studio.core.i18n import resource
 from opensees_studio.core.number_format import format_number
 from opensees_studio.core.units import UnitSystem, length_scale
 from opensees_studio.services.concrete_design import concrete_frame_check
 from opensees_studio.services.memory_tables import Ids
 
+_TEXTS = resource("es_report_concrete")
+"""Its words in Spanish, data (``data/i18n/es_report_concrete.json``)."""
+
 Table = Callable[[Sequence[str], Sequence[Sequence[Any]]], str]
 
 #: The checks' names in the report's Spanish (``report_i18n`` reads this table too).
-SPANISH_RC: dict[str, str] = {
-    "Concrete frame members — ACI 318-19": "Elementos de pórtico de concreto — ACI 318-19",
-    "Reinforcement": "Refuerzo",
-    "Design checks": "Verificaciones de diseño",
-    "Top (i / mid / j)": "Superior (i / centro / j)",
-    "Bottom (i / mid / j)": "Inferior (i / centro / j)",
-    "Stirrups (end / middle) [mm]": "Estribos (extremo / centro) [mm]",
-    "Bars": "Barras",
-    "Bars of the section": "Barras de la sección",
-    "Designed": "Diseñado",
-    "Beam": "Viga",
-    "Column": "Columna",
-    "Clause": "Cláusula",
-    "Axial compression": "Compresión axial",
-    "Axial tension": "Tracción axial",
-    "Flexure M3 with axial force": "Flexión M3 con carga axial",
-    "Flexure M2 with axial force": "Flexión M2 con carga axial",
-    "Biaxial bending": "Flexión biaxial",
-    "Shear V2": "Cortante V2",
-    "Shear V3": "Cortante V3",
-    "Torsion threshold": "Umbral de torsión",
-    "Minimum flexural steel (+)": "Acero mínimo a flexión (+)",
-    "Minimum flexural steel (-)": "Acero mínimo a flexión (-)",
-    "Net tensile strain εt ≥ 0.004": "Deformación neta de tracción εt ≥ 0.004",
-    "Beam-column joints — ACI 318-19 Chapter 18": "Nudos viga-columna — ACI 318-19 Capítulo 18",
-    "Joint": "Nudo",
-    "Direction": "Dirección",
-    "1.2 ΣMnb / ΣMnc": "1.2 ΣMnb / ΣMnc",
-    "Vj / φVn": "Vj / φVn",
-    "20 db / hc": "20 db / hc",
-    "Notes": "Notas",
-    "capacity design": "diseño por capacidad",
-    "detailing": "detallado",
-    "Special moment frame (ACI 318-19 Chapter 18): capacity shear, end hoops and "
-    "confinement, 18.6.3.2, strong column (not at the roof) and joint shear.": (
-        "Pórtico especial resistente a momento (ACI 318-19 capítulo 18): cortante por "
-        "capacidad, aros de extremo y confinamiento, 18.6.3.2, columna fuerte (no en la "
-        "azotea) y cortante de nudo."
-    ),
-    "roof joint: strong-column rule not applied": "nudo de azotea: no se aplica columna fuerte",
-    "SMF beam: Mn ≥ Mn,max / 4 anywhere": "Viga PEM: Mn ≥ Mn,máx / 4 en toda la viga",
-    "SMF beam: Mn+ ≥ Mn- / 2 at the faces": "Viga PEM: Mn+ ≥ Mn- / 2 en las caras",
-    "SMF beam: capacity shear Ve": "Viga PEM: cortante por capacidad Ve",
-    "SMF beam: clear span ≥ 4 d": "Viga PEM: luz libre ≥ 4 d",
-    "SMF beam: hoop spacing at the ends": "Viga PEM: separación de aros en los extremos",
-    "SMF beam: width": "Viga PEM: ancho",
-    "SMF beam: ρ ≤ 0.025": "Viga PEM: ρ ≤ 0.025",
-    "SMF column: aspect ≥ 0.4": "Columna PEM: relación de lados ≥ 0.4",
-    "SMF column: capacity shear Ve": "Columna PEM: cortante por capacidad Ve",
-    "SMF column: confinement Ash": "Columna PEM: confinamiento Ash",
-    "SMF column: hoop spacing so": "Columna PEM: separación de aros so",
-    "SMF column: hx ≤ 350 mm": "Columna PEM: hx ≤ 350 mm",
-    "SMF column: least dimension ≥ 300 mm": "Columna PEM: dimensión menor ≥ 300 mm",
-    "SMF column: ρ ≤ 0.06": "Columna PEM: ρ ≤ 0.06",
-    "SMF column: ρ ≥ 0.01": "Columna PEM: ρ ≥ 0.01",
-}
+SPANISH_RC: dict[str, str] = _TEXTS["SPANISH_RC"]
 #: The same headings and notes under ACI 318-25.
 SPANISH_RC.update(
     {

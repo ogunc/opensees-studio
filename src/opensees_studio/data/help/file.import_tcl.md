@@ -24,7 +24,7 @@ trigonometric functions are evaluated.
 - `uniaxialMaterial` Elastic, Steel01, Steel02, Concrete01, Concrete02,
   Concrete04, Hardening, ElasticPP and Hysteretic; `nDMaterial
   ElasticIsotropic`.
-- `section Elastic`, `section Fiber` with rectangular/circular patches and
+- `section Elastic`, `section Fiber` with rectangular, circular and quadrilateral patches and
   straight layers, `section ElasticMembranePlateSection`; an `Aggregator` is
   imported as its base section.
 - `element` truss, corotTruss, elasticBeamColumn, forceBeamColumn,

@@ -6,7 +6,7 @@ see_also: define.section_library, define.warehouse, define.building, define.load
 order: 942
 ---
 
-Builds a sign (rótulo, valla publicitaria) into the open 3D frame model as one
+Builds a sign (a billboard or a road sign) into the open 3D frame model as one
 undoable step: the posts fixed at their bases, the horizontal rails that carry
 the panel and run through the posts, the vertical studs pinned to the rails, a
 group per kind of member and section, the weight of the panel, the wind cases
@@ -47,17 +47,17 @@ the analysis and the steel check, then change the sections.
     spread linearly along the panel.
   - Case C (B/s ≥ 2): the regions of the figure from each edge, reduced for a
     **return corner** (Lr/s) and when s/h > 0.8.
-- **RNC-07 Art. 54, Caso II** — pz = 0.0479 Cp VD², VD at the top of the panel
+- **RNC-07 Art. 54, Case II** — pz = 0.0479 Cp VD², VD at the top of the panel
   (Art. 49 to 52: **zone**, **group**, **terrain roughness** and
-  **topography**; a regional speed of 0 takes the one of Tabla 5). Cp of Tabla
+  **topography**; a regional speed of 0 takes the one of Table 5). Cp of Table
   10 with the wind normal to the face (a wall when s/h > 0.7), and the zones of
-  Tabla 11 at 45° from each edge, with the resultant at least d/10 off centre.
+  Table 11 at 45° from each edge, with the resultant at least d/10 off centre.
 - **Solidity** — solid area over gross area. ASCE 7-22 reduces every case by
   1 - (1 - ε)^1.5 for openings under 30 % and refuses more (an open sign,
   Figure 29.4-2, is not covered yet); RNC-07 multiplies by Φ (2 - Φ).
 - **Post width** and **post shape** — the posts below the panel take the wind
   of a chimney of that section (ASCE Figure 29.4-1 with its own Kd; RNC-07
-  Caso IV, Tabla 13), at each member's height. 0 leaves them unloaded.
+  Case IV, Table 13), at each member's height. 0 leaves them unloaded.
 - **Panel dead load** — the face, its frame and the lighting per area of
   panel, added to the dead load case on the rails. The members' self weight is
   already in that case.
@@ -68,4 +68,4 @@ Each wind case is a load case named "Wind A +Y", "Wind C from left -Y", "Wind
 45° from right +Y" and so on: the pressure goes on the rails as trapezoidal
 loads over the strip of panel each one carries.
 
-Wind parallel to the face (RNC-07 Tabla 12) and a sign standing on the ground (s/h = 1) are not generated.
+Wind parallel to the face (RNC-07 Table 12) and a sign standing on the ground (s/h = 1) are not generated.

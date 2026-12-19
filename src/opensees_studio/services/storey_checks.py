@@ -384,7 +384,7 @@ def direction_notes(checks: StoreyChecks, d: DirectionChecks) -> list[str]:
         notes.append(f"ρ = {d.redundancy:g}: {d.redundancy_note}")
     if d.plan_factor is not None and d.elevation_factor is not None:
         notes.append(
-            f"ΦP = {d.plan_factor:g}, ΦE = {d.elevation_factor:g} (Tabla 5.4.1): "
+            f"ΦP = {d.plan_factor:g}, ΦE = {d.elevation_factor:g} (Table 5.4.1): "
             f"Ro = R × {d.plan_factor * d.elevation_factor:g}."
         )
     if d.regularity:

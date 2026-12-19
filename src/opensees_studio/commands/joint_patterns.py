@@ -20,6 +20,9 @@ class SetJointPatternsCommand(ProjectCommand):
         self._new = list(patterns)
         self._old: list[JointPattern] = []
 
+    def changes_nothing(self) -> bool:
+        return self._new == list(self.project.joint_patterns)
+
     def redo(self) -> None:
         kept = {p.id for p in self._new}
         used = sorted(

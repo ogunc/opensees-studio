@@ -263,3 +263,23 @@ def test_model_without_a_brace_is_refused(tmp_path: Path) -> None:
 
     with pytest.raises(TclImportError, match="missing"):
         import_tcl(path)
+
+
+def test_a_circular_patch_keeps_its_start_and_end_angles(tmp_path: Path) -> None:
+    """``patch circ ... startAng endAng``: a half ring stayed a full ring."""
+    path = _write(
+        tmp_path,
+        """
+model basic -ndm 2 -ndf 3
+uniaxialMaterial Elastic 1 3000.0
+section Fiber 1 {
+    patch circ 1 8 2 0.0 0.0 0.1 0.3 0.0 180.0
+    patch circ 1 8 2 0.0 0.0 0.1 0.3
+}
+""",
+    )
+    section = next(s for s in import_tcl(path).project.sections if s.id == 1)
+    assert isinstance(section, FiberSection)
+    half, full = section.patches
+    assert (half.start_angle, half.end_angle) == (0.0, 180.0)  # type: ignore[union-attr]
+    assert (full.start_angle, full.end_angle) == (0.0, 360.0)  # type: ignore[union-attr]

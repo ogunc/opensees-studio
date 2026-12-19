@@ -21,6 +21,7 @@ from pydantic import BaseModel, ConfigDict, Field, PositiveFloat, PositiveInt
 
 from opensees_studio.core._base import omit_when_default
 from opensees_studio.core.design.expected import cpr
+from opensees_studio.core.number_format import format_number
 
 
 class RbsConnection(BaseModel):
@@ -104,6 +105,10 @@ class RbsGeometry:
     """Plastic modulus at the centre of the cut."""
 
 
+LIMIT_TOLERANCE = 1e-9
+"""Relative slack on the 5.7 limits, far below any dimension that matters."""
+
+
 def rbs_limits(shape: BeamShape) -> dict[str, tuple[float, float]]:
     """The 5.7-1 to 5.7-3 limits of ``a``, ``b`` and ``c`` for a beam."""
     return {
@@ -123,9 +128,12 @@ def rbs_geometry(connection: RbsConnection, shape: BeamShape) -> RbsGeometry:
     for name in ("a", "b", "c"):
         value = getattr(connection, name)
         low, high = limits[name]
-        if not low <= value <= high:
+        # A value typed at a limit must not fail on the round-off of the unit
+        # conversion of the shape's dimensions (b = 0.85 d in ft or cm).
+        tol = LIMIT_TOLERANCE * high
+        if not low - tol <= value <= high + tol:
             raise ValueError(
-                f"RBS {name} = {value:g} is outside [{low:g}, {high:g}] "
+                f"RBS {name} = {format_number(value)} is outside [{format_number(low)}, {format_number(high)}] "
                 f"for {getattr(shape, 'name', 'the beam')}."
             )
     z_rbs = shape.Zx - 2.0 * connection.c * shape.tf * (shape.d - shape.tf)

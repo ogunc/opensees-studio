@@ -17,6 +17,7 @@ import numpy as np
 
 from opensees_studio.core.design.rc_design import Bar, RectGeometry, column_bars
 from opensees_studio.core.drawings.general_notes import title_block
+from opensees_studio.core.i18n import resource
 from opensees_studio.core.units import UnitSystem, length_scale
 from opensees_studio.services.drawings import template as t
 from opensees_studio.services.drawings.concrete_common import (
@@ -30,6 +31,9 @@ from opensees_studio.services.drawings.concrete_common import (
 )
 from opensees_studio.services.drawings.framing import DrawingError, free_area
 from opensees_studio.services.drawings.rc_members import ColumnType, ConcreteDrawing
+
+_TEXT = resource("es_drawings")
+"""Its Spanish words, data (``data/i18n/es_drawings.json``)."""
 
 PER_SHEET = 8
 COLUMNS = 4
@@ -115,24 +119,22 @@ def describe(ctype: ColumnType, drawing: ConcreteDrawing) -> list[str]:
             f"RESTO @{mm_text(detail.spacing / mm)}"
         )
     else:
-        lines.append(f"@{mm_text(detail.spacing / mm)} EN TODA LA ALTURA")
-    lines.append(f"EJES: {', '.join(ctype.places)}")
+        lines.append(_TEXT["column_ties_full_height"].format(mm_text(detail.spacing / mm)))
+    lines.append(_TEXT["column_axes"].format(", ".join(ctype.places)))
     lines.append(f"NIVELES: {', '.join(ctype.levels)}")
-    lines.append(f"ALTURA LIBRE: {mm_text(ctype.clear_height)}")
+    lines.append(_TEXT["column_clear_height"].format(mm_text(ctype.clear_height)))
     return lines
 
 
 def column_notes(drawing: ConcreteDrawing) -> list[str]:
     lines = [
-        "SECCIONES VISTAS DESDE ARRIBA: b A LO ANCHO (EJE LOCAL z), h A LO ALTO (EJE LOCAL y).",
-        "AROS Y GRAPAS CON GANCHOS DE 135°; CADA BARRA DE ESQUINA Y ALTERNADA SOPORTADA "
-        "LATERALMENTE (25.7.2.3).",
+        _TEXT["column_sections_view"],
+        _TEXT["column_hoops"],
     ]
     if drawing.special:
         lines += [
-            "TRASLAPES SOLO EN LA MITAD CENTRAL DE LA ALTURA LIBRE, CLASE B, CON AROS A LA "
-            "SEPARACIÓN DE lo (18.7.4.3).",
-            "AROS DE lo CONTINÚAN DENTRO DEL NUDO (18.8.3.1).",
+            _TEXT["column_splices"],
+            _TEXT["column_hoops_joint"],
         ]
     else:
         lines.append("TRASLAPES CLASE B SOBRE EL NIVEL DE PISO (10.7.5).")
@@ -156,9 +158,9 @@ def column_sheet(project: Any, drawing: ConcreteDrawing, sheet: str, size: str) 
         raise DrawingError(f"{sheet}: the columns do not fit on {size}: choose a larger size.")
     doc = t.nuevo_plano()
     msp = doc.modelspace()
-    title = "Cuadro de columnas " + ", ".join(c.mark for c in types)
+    title = _TEXT["column_schedule_title"] + ", ".join(c.mark for c in types)
     psp, _area = t.lamina(doc, sheet, size, title_block(project, sheet, title, f"1:{esc}"))
-    t.texto(psp, "CUADRO DE COLUMNAS", (x0 + 6.0, y1 - 8.0), h=5, capa="S-ANNO-TITL")
+    t.texto(psp, _TEXT["column_schedule"], (x0 + 6.0, y1 - 8.0), h=5, capa="S-ANNO-TITL")
     for k, ctype in enumerate(types):
         row, col = divmod(k, COLUMNS)
         cx = x0 + 6.0 + (col + 0.5) * cell_w

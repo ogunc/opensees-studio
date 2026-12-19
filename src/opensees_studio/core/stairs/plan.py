@@ -109,7 +109,7 @@ STAIR_LOCAL_LOADS: dict[str, str] = {
         "vertical together at their top (30 and 30 in a single-family house)."
     ),
     "nscm": (
-        "NSCM Tabla 7.1.2: check the handrails for 100 kg/m horizontal and 60 kg/m "
+        "NSCM Table 7.1.2: check the handrails for 100 kg/m horizontal and 60 kg/m "
         "vertical at their top (100 and 30 in a single-family house)."
     ),
 }

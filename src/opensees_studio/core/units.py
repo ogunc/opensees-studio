@@ -157,8 +157,8 @@ def labels_for(units: UnitSystem) -> UnitLabels:
 
 #: Standard gravity expressed in each system's length/s^2 (9.80665 m/s^2).
 _GRAVITY: dict[UnitSystem, float] = {
-    UnitSystem.SI_M_N: 9.80665,
-    UnitSystem.SI_MM_N: 9806.65,
+    UnitSystem.SI_M_N: _G_M_S2,
+    UnitSystem.SI_MM_N: _G_M_S2 * 1000.0,
     UnitSystem.US_FT_KIP: _G_M_S2 / _FT_M,
     UnitSystem.US_IN_KIP: _G_M_S2 / _IN_M,
     UnitSystem.SI_M_KN: _G_M_S2,
@@ -229,6 +229,27 @@ _FORCE_N: dict[UnitSystem, float] = {
 def newtons_per_unit(units: UnitSystem) -> float:
     """How many newtons one force unit of ``units`` is worth."""
     return _FORCE_N[units]
+
+
+#: How close a file's unit has to be to a system's to be that unit: an IFC file
+#: written by ifcopenshell gives a pound as 454 g, so an exact test would miss it.
+UNIT_MATCH_TOLERANCE = 1e-3
+
+
+def system_of(metres: float, newtons: float) -> UnitSystem | None:
+    """The unit system whose length unit is ``metres`` m and force unit ``newtons`` N.
+
+    ``None`` when no system has that pair (metres and kip, for example). The
+    importers (IFC, SAP2000 text) use it so a file opens in its own units.
+    """
+    import math
+
+    for system in UnitSystem:
+        if math.isclose(_LENGTH_M[system], metres, rel_tol=UNIT_MATCH_TOLERANCE) and math.isclose(
+            _FORCE_N[system], newtons, rel_tol=UNIT_MATCH_TOLERANCE
+        ):
+            return system
+    return None
 
 
 def force_scale(source: UnitSystem, target: UnitSystem) -> float:

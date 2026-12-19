@@ -29,7 +29,7 @@ and are printed as `< 1e-6`.
 | [V-09](#v-09) | P-Δ: cantilever column under axial load | Static, second order | 8.8e-04 | ✅ pass |
 | [V-10](#v-10) | SDOF period | Dynamics, modal | < 1e-06 | ✅ pass |
 | [V-11](#v-11) | Cantilever natural frequencies | Dynamics, modal | 2.1e-06 | ✅ pass |
-| [V-12](#v-12) | SDOF under a step load | Dynamics, time history | 2.7e-05 | ✅ pass |
+| [V-12](#v-12) | SDOF under a step load | Dynamics, time history | 3.1e-05 | ✅ pass |
 | [V-13](#v-13) | Response spectrum of an SDOF | Dynamics, response spectrum | < 1e-06 | ✅ pass |
 | [V-14](#v-14) | Simply supported square plate, uniform pressure | Shells | 7.3e-04 | ✅ pass |
 | [V-15](#v-15) | Plastic moment of a rectangle | Nonlinear, fibre sections | 2.9e-04 | ✅ pass |
@@ -37,7 +37,7 @@ and are printed as `< 1e-6`.
 | [V-17](#v-17) | Temperature: uniform change and gradient | Static, temperature loads | < 1e-06 | ✅ pass |
 | [V-18](#v-18) | Simply supported plate with DKGQ and DKGT shells | Shells | 2.4e-03 | ✅ pass |
 | [V-19](#v-19) | Scordelis-Lo roof | Shells | 3.6e-02 | ✅ pass |
-| [V-20](#v-20) | Column built storey by storey | Staged construction | 2.3e-05 | ✅ pass |
+| [V-20](#v-20) | Column built storey by storey | Staged construction | < 1e-06 | ✅ pass |
 | [V-21](#v-21) | Creep and shrinkage of a concrete column | Staged construction | 1.5e-03 | ✅ pass |
 | [V-22](#v-22) | Large rotation: cantilever bent into a quarter circle | Nonlinear geometry | 4.5e-04 | ✅ pass |
 | [D-01](#d-01) | AISC: column available strength | Design, AISC 360-16 | 1.3e-03 | ✅ pass |
@@ -54,7 +54,7 @@ and are printed as `< 1e-6`.
 | [D-12](#d-12) | AISC 360 Chapter J: weld, bolts and block shear | Design, AISC 360-16 | 1.1e-05 | ✅ pass |
 | [D-13](#d-13) | AISC 360 Chapter J: concentrated forces | Design, AISC 360-16 | 2.2e-06 | ✅ pass |
 | [D-14](#d-14) | AISC 360 Chapter J: fillers, splices and bearing | Design, AISC 360-16 | < 1e-06 | ✅ pass |
-| [D-15](#d-15) | ACI 318: reinforced concrete beam and column | Design, ACI 318-19 | 1.9e-03 | ✅ pass |
+| [D-15](#d-15) | ACI 318: reinforced concrete beam and column | Design, ACI 318-19 | < 1e-06 | ✅ pass |
 
 <a id="v-01"></a>
 
@@ -216,7 +216,7 @@ and are printed as `< 1e-6`.
 
 | Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
 |---|---|---|---|---|---|---|
-| Peak displacement (2 F / k) | m | 0.0112497 | 0.01125 | 2.7e-05 | 1e-03 | ✅ |
+| Peak displacement (2 F / k) | m | 0.0112497 | 0.01125 | 3.1e-05 | 1e-03 | ✅ |
 | Static offset (mean of one cycle) | m | 0.00562512 | 0.005625 | 2.1e-05 | 1e-02 | ✅ |
 
 <a id="v-13"></a>
@@ -322,8 +322,8 @@ and are printed as `< 1e-6`.
 | Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
 |---|---|---|---|---|---|---|
 | Shortening of level 1 since it was built (k (N - k + 1) P h / EA) | m | 0.0001875 | 0.0001875 | < 1e-06 | 1e-03 | ✅ |
-| Shortening of level 2 since it was built (k (N - k + 1) P h / EA) | m | 0.000281252 | 0.00028125 | 7.8e-06 | 1e-03 | ✅ |
-| Shortening of level 4 since it was built (k (N - k + 1) P h / EA) | m | 0.000187504 | 0.0001875 | 2.3e-05 | 1e-03 | ✅ |
+| Shortening of level 2 since it was built (k (N - k + 1) P h / EA) | m | 0.00028125 | 0.00028125 | < 1e-06 | 1e-03 | ✅ |
+| Shortening of level 4 since it was built (k (N - k + 1) P h / EA) | m | 0.0001875 | 0.0001875 | < 1e-06 | 1e-03 | ✅ |
 
 <a id="v-21"></a>
 
@@ -563,7 +563,7 @@ and are printed as `< 1e-6`.
 
 | Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
 |---|---|---|---|---|---|---|
-| Beam flexure ratio Mu / φMn | - | 1.83844 | 1.83827 | 9.2e-05 | 1e-02 | ✅ |
-| Beam shear ratio Vu / φVn | - | 0.770257 | 0.768823 | 1.9e-03 | 2e-02 | ✅ |
+| Beam flexure ratio Mu / φMn | - | 1.83827 | 1.83827 | < 1e-06 | 1e-02 | ✅ |
+| Beam shear ratio Vu / φVn | - | 0.768823 | 0.768823 | < 1e-06 | 2e-02 | ✅ |
 | Column P0 | N | 4.06788e+06 | 4.06788e+06 | < 1e-06 | 1e-09 | ✅ |
 | Column balanced Pb | N | 1.55585e+06 | 1.55585e+06 | < 1e-06 | 1e-03 | ✅ |

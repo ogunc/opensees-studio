@@ -1,6 +1,7 @@
 """ETABS text (.e2k) read into a project through the SAP2000 tables.
 
-The fixture is hand-written (no file ETABS saved enters the repository): two
+The model is hand-written (no file ETABS saved enters the repository; it is
+written at run time by ``tests/e2k_text.py``): two
 storeys of four W14X90 columns, W18X35 beams, one HSS brace, a rigid
 diaphragm on Story1, and point, frame and area loads.
 """
@@ -16,8 +17,12 @@ from opensees_studio.services.etabs_text import (
     import_e2k,
     parse_e2k,
 )
+from tests.e2k_text import TWO_STOREY, write_two_storey
 
-FIXTURE = Path(__file__).resolve().parents[1] / "fixtures" / "e2k" / "two_storey.e2k"
+
+@pytest.fixture
+def fixture_path(tmp_path: Path) -> Path:
+    return write_two_storey(tmp_path)
 
 
 def test_a_line_record_keeps_its_points_and_type() -> None:
@@ -33,8 +38,8 @@ def test_key_value_pairs_take_quoted_values() -> None:
     assert record.names == ["1", "Base"] and record.values == {"RESTRAINT": "UX UY UZ"}
 
 
-def test_the_fixture_becomes_a_storeyed_frame() -> None:
-    imported = import_e2k(FIXTURE)
+def test_the_fixture_becomes_a_storeyed_frame(fixture_path: Path) -> None:
+    imported = import_e2k(fixture_path)
     project = imported.project
     assert [(s.name, s.elevation) for s in project.storeys] == [
         ("Story1", 168.0),
@@ -50,8 +55,8 @@ def test_the_fixture_becomes_a_storeyed_frame() -> None:
     assert "Not imported: 1 area load, 1 area object" in imported.summary()
 
 
-def test_cases_patterns_and_combinations_come_across() -> None:
-    project = import_e2k(FIXTURE).project
+def test_cases_patterns_and_combinations_come_across(fixture_path: Path) -> None:
+    project = import_e2k(fixture_path).project
     assert {case.name for case in project.analyses} == {"Dead", "Live", "EQX"}
     assert {pattern.name for pattern in project.load_patterns} >= {
         "Dead",
@@ -70,7 +75,7 @@ def test_a_file_without_sections_is_refused(tmp_path: Path) -> None:
 
 
 def test_an_assignment_to_an_undefined_line_is_refused(tmp_path: Path) -> None:
-    text = FIXTURE.read_text(encoding="utf-8").replace('LINEASSIGN  "D1"', 'LINEASSIGN  "D9"')
+    text = TWO_STOREY.replace('LINEASSIGN  "D1"', 'LINEASSIGN  "D9"')
     path = tmp_path / "bad.e2k"
     path.write_text(text, encoding="utf-8")
     with pytest.raises(EtabsTextError, match="'D9' is not defined"):

@@ -90,13 +90,13 @@ def brace_connection_demands(
         CalcStep(
             "Required tension",
             "Ry Fy Ag / alpha_s",
-            f"{ry:g} x {fy:g} x {ag:g} / {factor:g}",
+            f"{format_number(ry)} x {format_number(fy)} x {format_number(ag)} / {format_number(factor)}",
             tension,
         ),
         CalcStep(
             "Required compression",
             "P_expected / alpha_s",
-            f"{expected_compression:g} / {factor:g}",
+            f"{format_number(expected_compression)} / {format_number(factor)}",
             compression,
         ),
     ]
@@ -113,7 +113,7 @@ def brace_connection_demands(
             CalcStep(
                 "Required flexure",
                 "1.1 Ry Fy Z / alpha_s",
-                f"1.1 x {ry:g} x {fy:g} x {plastic_modulus:g} / {factor:g}",
+                f"1.1 x {format_number(ry)} x {format_number(fy)} x {format_number(plastic_modulus)} / {format_number(factor)}",
                 flexure,
             )
         )
@@ -164,13 +164,13 @@ def gusset_weld_check(
             CalcStep(
                 "Required shear per length",
                 "0.6 Ry Fy tp / alpha_s",
-                f"0.6 x {ry:g} x {fy:g} x {thickness:g} / {factor:g}",
+                f"0.6 x {format_number(ry)} x {format_number(fy)} x {format_number(thickness)} / {format_number(factor)}",
                 demand,
             ),
             CalcStep(
                 "Weld throat",
                 "0.707 leg",
-                f"0.707 x {leg:g}",
+                f"0.707 x {format_number(leg)}",
                 FILLET_THROAT * leg,
             ),
             CalcStep(

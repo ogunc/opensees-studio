@@ -61,5 +61,5 @@ def test_another_program_s_portal_carries_its_point_load_to_the_supports(tmp_pat
     results = OpenSeesRunner(project).run(live)
 
     reactions = sum(results.node_reaction[n][-1] for n in (1, 4))
-    assert reactions[0] == pytest.approx(-10_000.0, rel=1e-9)  # N, against the 10 kN push
-    assert reactions[2] == pytest.approx(20_000.0, rel=1e-9)  # N, carrying the 20 kN load
+    assert reactions[0] == pytest.approx(-10.0, rel=1e-9)  # kN, against the 10 kN push
+    assert reactions[2] == pytest.approx(20.0, rel=1e-9)  # kN, carrying the 20 kN load

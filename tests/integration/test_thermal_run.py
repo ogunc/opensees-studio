@@ -111,7 +111,7 @@ def test_a_held_member_is_compressed_and_bent(ndm: int) -> None:
     results = _run(project)
     assert np.abs(results.node_disp[2][-1]).max() < 1e-12
     axial = extract_diagram_data(project, results, ForceComponent.N)
-    np.testing.assert_allclose(axial.values_i, E * A * ALPHA * DT)  # diagrams: compression +
+    np.testing.assert_allclose(axial.values_i, -E * A * ALPHA * DT)  # compressed: tension +
     # The y gradient bends about local z (Iz) in 2D and in 3D.
     moment = extract_diagram_data(project, results, ForceComponent.M3)
     np.testing.assert_allclose(np.abs(moment.values_i), E * I * ALPHA * G)

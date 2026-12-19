@@ -7,8 +7,6 @@ not come across, Export writes a file that imports back.
 
 from __future__ import annotations
 
-from pathlib import Path
-
 import pytest
 
 pytest.importorskip("PySide6")
@@ -17,19 +15,21 @@ pytest.importorskip("pyvistaqt")
 from PySide6.QtWidgets import QFileDialog, QInputDialog, QMessageBox
 
 from opensees_studio.services.sap2000_text import import_s2k
-
-PORTAL = Path(__file__).resolve().parents[1] / "fixtures" / "s2k" / "portal_2d.s2k"
+from tests.e2k_text import write_two_storey
+from tests.s2k_text import portal_text, write_portal
 
 
 @pytest.mark.gui
-def test_import_makes_the_file_the_unsaved_project(qtbot, monkeypatch) -> None:  # type: ignore[no-untyped-def]
+def test_import_makes_the_file_the_unsaved_project(qtbot, monkeypatch, tmp_path) -> None:  # type: ignore[no-untyped-def]
     from opensees_studio.views.main_window import MainWindow
 
     mw = MainWindow()
     qtbot.addWidget(mw)
     mw._vm.new_project()
     monkeypatch.setattr(
-        QFileDialog, "getOpenFileName", staticmethod(lambda *a, **k: (str(PORTAL), ""))
+        QFileDialog,
+        "getOpenFileName",
+        staticmethod(lambda *a, **k: (str(write_portal(tmp_path)), "")),
     )
 
     assert mw._act_import_s2k.isEnabled()
@@ -40,17 +40,18 @@ def test_import_makes_the_file_the_unsaved_project(qtbot, monkeypatch) -> None: 
     assert project.ndm == 2 and len(project.nodes) == 4 and len(project.elements) == 3
     assert mw._vm.path is None and mw._vm.is_dirty
     log = mw._console.toPlainText()
-    assert "Imported portal_2d.s2k (KN, m, C → SI (m, N, kg, s, Pa))" in log
+    assert "Imported portal_2d.s2k (KN, m, C → SI (m, kN, t, s, kPa))" in log
     assert "4 joint(s), 3 frame(s)" in log
-    # The fixture's added mass now comes across (MY is out of plane in this 2D model).
-    assert project.nodes[1].mass[0] == pytest.approx(1000.0)
+    # The fixture's added mass now comes across (MY is out of plane in this 2D model):
+    # 1 kN s^2/m, one tonne, the mass unit of SI (m, kN).
+    assert project.nodes[1].mass[0] == pytest.approx(1.0)
 
 
 @pytest.mark.gui
 def test_import_asks_for_the_nonprismatic_subdivision_count(qtbot, monkeypatch, tmp_path) -> None:  # type: ignore[no-untyped-def]
     from opensees_studio.views.main_window import MainWindow
 
-    text = PORTAL.read_text(encoding="utf-8-sig").replace("AnalSect=R30x50", "AnalSect=VAR")
+    text = portal_text().replace("AnalSect=R30x50", "AnalSect=VAR")
     text = text.replace(
         "END TABLE DATA",
         'TABLE:  "FRAME SECTION PROPERTIES 01 - GENERAL"\n'
@@ -110,7 +111,7 @@ def test_export_writes_a_file_that_imports_back(qtbot, monkeypatch, tmp_path) ->
 
     mw = MainWindow()
     qtbot.addWidget(mw)
-    mw._vm.adopt(import_s2k(PORTAL).project)
+    mw._vm.adopt(import_s2k(write_portal(tmp_path)).project)
     target = tmp_path / "out"
     monkeypatch.setattr(
         QFileDialog, "getSaveFileName", staticmethod(lambda *a, **k: (str(target), ""))
@@ -127,10 +128,10 @@ def test_export_writes_a_file_that_imports_back(qtbot, monkeypatch, tmp_path) ->
 
 
 @pytest.mark.gui
-def test_import_e2k_makes_the_building_the_unsaved_project(qtbot, monkeypatch) -> None:  # type: ignore[no-untyped-def]
+def test_import_e2k_makes_the_building_the_unsaved_project(qtbot, monkeypatch, tmp_path) -> None:  # type: ignore[no-untyped-def]
     from opensees_studio.views.main_window import MainWindow
 
-    e2k = PORTAL.parents[1] / "e2k" / "two_storey.e2k"
+    e2k = write_two_storey(tmp_path)
     mw = MainWindow()
     qtbot.addWidget(mw)
     mw._vm.new_project()

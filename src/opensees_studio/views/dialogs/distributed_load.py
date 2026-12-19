@@ -7,6 +7,7 @@ from PySide6.QtWidgets import (
     QDialogButtonBox,
     QFormLayout,
     QLabel,
+    QMessageBox,
     QVBoxLayout,
     QWidget,
 )
@@ -88,6 +89,9 @@ class AssignDistributedLoadDialog(FittedDialog):
         self._sync_mode()
 
     def _on_accept(self) -> None:
+        if self.target.mode() != DELETE and not any(self.values()):
+            QMessageBox.warning(self, self.windowTitle(), "Enter a non-zero load.")
+            return
         self.target.remember()
         self.accept()
 

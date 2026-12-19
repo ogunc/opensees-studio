@@ -36,7 +36,7 @@ from PySide6.QtWidgets import (
 )
 
 from opensees_studio.core.materials.library import is_uniaxial
-from opensees_studio.core.number_format import format_number
+from opensees_studio.core.number_format import fill, format_number
 from opensees_studio.core.sections.drawing import (
     CommandError,
     describe,
@@ -59,6 +59,7 @@ from opensees_studio.views.dialogs.section_preview import SectionPreview
 from opensees_studio.views.float_field import FloatField
 from opensees_studio.views.i18n import tr
 from opensees_studio.views.screen_fit import FittedDialog, MessageArea, scroll_area
+from opensees_studio.views.table_copy import enable_full_copy, list_item
 from opensees_studio.views.theme import set_text_tone
 
 #: Shape buttons: label and the command template they type.
@@ -158,6 +159,7 @@ class SectionDesignerDialog(FittedDialog):
         regions = QGroupBox("Regions")
         region_layout = QVBoxLayout(regions)
         self._list = QListWidget()
+        enable_full_copy(self._list)
         self._list.currentRowChanged.connect(lambda _row: self._draw())
         region_layout.addWidget(self._list)
         row = QHBoxLayout()
@@ -352,7 +354,7 @@ class SectionDesignerDialog(FittedDialog):
         self._list.blockSignals(True)
         self._list.clear()
         for k, region in enumerate(self._regions):
-            self._list.addItem(f"{k + 1}. {describe(region)}")
+            self._list.addItem(list_item(fill("{}. {}", k + 1, describe(region))))
         self._list.setCurrentRow(min(row, len(self._regions) - 1))
         self._list.blockSignals(False)
         self._undo.setEnabled(bool(self._history))

@@ -99,6 +99,7 @@ def test_transient_under_a_non_ascii_directory_has_full_results(tmp_path) -> Non
         "elements_localForce.out",
         "nodes_accel.out",
         "nodes_disp.out",
+        "nodes_reaction.out",
         "nodes_vel.out",
     ]
     assert not _stages() - before, "the staging directory is removed after the run"

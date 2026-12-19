@@ -14,9 +14,11 @@ from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import (
     QComboBox,
     QFormLayout,
+    QFrame,
     QGroupBox,
     QLabel,
     QPushButton,
+    QScrollArea,
     QSlider,
     QVBoxLayout,
     QWidget,
@@ -25,6 +27,8 @@ from PySide6.QtWidgets import (
 from opensees_studio.core import UnitConverter
 from opensees_studio.services.element_forces import ForceComponent
 from opensees_studio.views.float_field import FloatField
+from opensees_studio.views.i18n import tr
+from opensees_studio.views.theme import set_text_tone
 
 
 class ForceDiagramView(QWidget):
@@ -77,6 +81,15 @@ class ForceDiagramView(QWidget):
         self._pending_component_change = False
         self._emit_changed()
 
+    def set_note(self, text: str) -> None:
+        """Show ``text`` as a warning under the settings, or hide it when empty."""
+        self._note.setText(tr("Warning: {text}").format(text=tr(text)) if text else "")
+        self._note.setVisible(bool(text))
+
+    def note(self) -> str:
+        """The warning on show, "" when none."""
+        return "" if self._note.isHidden() else self._note.text()
+
     def current_component(self) -> ForceComponent:
         return self._component.currentData()
 
@@ -87,7 +100,18 @@ class ForceDiagramView(QWidget):
 
     # ── UI build ────────────────────────────────────────────────────
     def _build_ui(self, suggested_scale: float) -> None:
-        root = QVBoxLayout(self)
+        # Under the Project panel the dock is short: its settings scroll instead of
+        # raising the window's minimum height past the screen (817 px against 793 at
+        # 125 % on a 1536 x 864 screen), which squeezed the Scale field's text.
+        outer = QVBoxLayout(self)
+        outer.setContentsMargins(0, 0, 0, 0)
+        scroll = QScrollArea(self)
+        scroll.setWidgetResizable(True)
+        scroll.setFrameShape(QFrame.Shape.NoFrame)
+        body = QWidget(scroll)
+        scroll.setWidget(body)
+        outer.addWidget(scroll)
+        root = QVBoxLayout(body)
 
         group = QGroupBox("Diagram Settings", self)
         form = QFormLayout(group)
@@ -115,6 +139,14 @@ class ForceDiagramView(QWidget):
         # Which units the numbers on the diagram (colour bar, end labels) read in.
         self._units_label = QLabel("")
         root.addWidget(self._units_label)
+
+        # What the diagram cannot show of the results on screen (an old pushover file).
+        self._note = QLabel("")
+        self._note.setObjectName("staleResultsNote")
+        set_text_tone(self._note, "error")
+        self._note.setWordWrap(True)
+        self._note.setVisible(False)
+        root.addWidget(self._note)
 
         info = QLabel(
             "Scale auto-adjusts when you switch components. The slider "

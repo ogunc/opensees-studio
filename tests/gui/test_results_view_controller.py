@@ -75,6 +75,7 @@ class _Rig:
             lock=lambda: self.calls.append("lock"),
             unlock=lambda: self.calls.append("unlock"),
             set_caption=self.captions.append,
+            results_changed=lambda: self.calls.append("results_changed"),
             back_to_model=lambda: self.calls.append("back_to_model"),
             show_reactions_dock=lambda: self.calls.append("reactions_dock"),
             action=lambda action_id: self.actions[action_id],

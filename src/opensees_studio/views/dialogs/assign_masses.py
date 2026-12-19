@@ -35,11 +35,17 @@ class AssignMassesDialog(FittedDialog):
         parent: QWidget | None = None,
         *,
         ndm: int = 3,
+        current: tuple[float, ...] | None = None,
     ) -> None:
         super().__init__(parent)
         self.setWindowTitle("Assign Masses")
         self._active = dof_indices(ndm, ndf)
         self._build_ui(n_selected)
+        if current is not None:
+            # The selection's mass: an OK without an edit keeps it.
+            fields = (self._mx, self._my, self._mz, self._mxx, self._myy, self._mzz)
+            for field, value in zip(fields, current, strict=True):
+                field.setValue(value)
 
     def _build_ui(self, n_selected: int) -> None:
         root = QVBoxLayout(self)

@@ -48,9 +48,11 @@ def _top_canvas(qtbot) -> ModelCanvas:  # type: ignore[no-untyped-def]
 
 
 def _click_world(canvas: ModelCanvas, point: tuple[float, float, float]) -> None:
-    screen = canvas._project_world_to_screen(np.asarray([point], dtype=float), canvas.renderer)
+    # `_handle_click` takes Qt logical pixels; VTK's projection is in device
+    # pixels, which differ on a scaled display (125 or 150 percent).
+    screen = canvas.to_logical_pixels(np.asarray([point], dtype=float))
     assert screen is not None
-    canvas._handle_click(float(screen[0][0]), canvas.height() - float(screen[0][1]))
+    canvas._handle_click(float(screen[0][0]), float(screen[0][1]))
 
 
 def _seen(canvas: ModelCanvas) -> list[tuple]:

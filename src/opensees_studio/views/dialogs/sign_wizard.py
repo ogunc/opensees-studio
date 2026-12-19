@@ -227,22 +227,22 @@ class SignWizard(ParametricWizard):
         self._zone = QComboBox()
         for zone in RNC07_ZONES:
             self._zone.addItem(str(zone), userData=zone)
-        self._zone.setToolTip("RNC-07 Art. 50, Tabla 5 and Figura 7: wind zone. Managua is zone 1.")
+        self._zone.setToolTip("RNC-07 Art. 50, Table 5 and Figure 7: wind zone. Managua is zone 1.")
         self._group = QComboBox()
         for key in ("A", "B"):
             self._group.addItem(key, userData=key)
         self._group.setCurrentIndex(1)
-        self._group.setToolTip("RNC-07 Tabla 5: group A (essential, 200 years) or B (50 years).")
+        self._group.setToolTip("RNC-07 Table 5: group A (essential, 200 years) or B (50 years).")
         self._roughness = QComboBox()
         for key in RNC07_ROUGHNESS:
             self._roughness.addItem(key, userData=key)
         self._roughness.setCurrentIndex(max(0, self._roughness.findData("R2")))
-        self._roughness.setToolTip("RNC-07 Art. 51, Tabla 6: terrain roughness R1 to R4.")
+        self._roughness.setToolTip("RNC-07 Art. 51, Table 6: terrain roughness R1 to R4.")
         self._topography = QComboBox()
         for key in RNC07_TOPOGRAPHY:
             self._topography.addItem(key, userData=key)
         self._topography.setCurrentIndex(max(0, self._topography.findData("T3")))
-        self._topography.setToolTip("RNC-07 Art. 52, Tabla 7: local topography T1 to T5.")
+        self._topography.setToolTip("RNC-07 Art. 52, Table 7: local topography T1 to T5.")
         self._solidity = number_field(1.0, minimum=0.01, maximum=1.0, step=0.05)
         self._solidity.setToolTip(
             "Solid area of the panel over its gross area: 1 for a solid sign. ASCE 7-22 "
@@ -341,7 +341,7 @@ class SignWizard(ParametricWizard):
             tr("ASCE 7-22 Figure 26.5-1: basic wind speed V (3-s gust at 10 m).")
             if asce
             else tr(
-                "RNC-07 Tabla 5: regional speed VR. 0 takes the value of the table for the "
+                "RNC-07 Table 5: regional speed VR. 0 takes the value of the table for the "
                 "zone and group."
             )
         )

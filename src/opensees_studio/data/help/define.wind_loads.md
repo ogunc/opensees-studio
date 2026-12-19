@@ -17,12 +17,12 @@ The pressures are the ones the Warehouse Wizard computes, with the same inputs:
 the same height gives the same pressure in both.
 
 # Values
-- **Code** — RNC-07 Título IV (Nicaragua, static method) or ASCE 7-16 chapter 27
+- **Code** — RNC-07 Title IV (Nicaragua, static method) or ASCE 7-16 chapter 27
   (directional procedure, enclosed building).
-- **RNC-07**: **wind zone** (Figura 7; Managua is zone 1) and **group** give VR
-  (Tabla 5: 30, 45, 56 m/s for group B, 36, 60, 70 m/s for group A); **terrain
-  roughness** R1 to R4 (Tabla 6, α and δ of Fα) and **topography** T1 to T5
-  (Tabla 7, FTR). VD = FTR Fα VR and pz = 0.0479 Cp VD² kg/m².
+- **RNC-07**: **wind zone** (Figure 7; Managua is zone 1) and **group** give VR
+  (Table 5: 30, 45, 56 m/s for group B, 36, 60, 70 m/s for group A); **terrain
+  roughness** R1 to R4 (Table 6, α and δ of Fα) and **topography** T1 to T5
+  (Table 7, FTR). VD = FTR Fα VR and pz = 0.0479 Cp VD² kg/m².
 - **ASCE 7-16**: **basic wind speed V** in m/s (Figure 26.5-1, at the risk
   category of the building), **exposure** B, C or D (Kz of Table 26.10-1),
   **Kzt** (topography), **Kd** (0.85 for buildings), **Ke** (ground elevation)
@@ -39,7 +39,7 @@ the same height gives the same pressure in both.
 - **The building** is the box around the joints: its plan is their extent
   along X and Y, its height the highest storey above the base (the lowest
   joint), with a flat roof.
-- **Walls**: RNC-07 Tabla 8, windward 0.8 (pressure growing with the height)
+- **Walls**: RNC-07 Table 8, windward 0.8 (pressure growing with the height)
   and leeward -0.4 (constant, at half the height); ASCE 7-16 Figure 27.3-1,
   windward 0.8 with qz and leeward -0.5, -0.3 or -0.2 by L/B with qh, both
   times G. Both push the building along the wind, so the **net pressure** in

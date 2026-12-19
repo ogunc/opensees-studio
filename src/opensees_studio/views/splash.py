@@ -6,7 +6,7 @@ can exist, which takes seconds on a warm disk and much longer on a cold one.
 built, before any of that is imported, so a double-click answers at once.
 
 Import only Qt from here: the module is loaded before the heavy libraries on
-purpose. The logo carries its own dark panel, so it reads the same on the light
+purpose. The splash paints its own dark panel, so it reads the same on the light
 and the dark theme. The analysis and batch command lines never reach this
 module (``__main__`` dispatches them first).
 """
@@ -16,26 +16,27 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from PySide6.QtCore import QByteArray, QRectF, QSettings, Qt
+from PySide6.QtCore import QRectF, QSettings, Qt
 from PySide6.QtGui import QColor, QFont, QPainter, QPixmap
-from PySide6.QtSvg import QSvgRenderer
 from PySide6.QtWidgets import QApplication, QSplashScreen, QWidget
 
 from opensees_studio import __version__
 
-#: The wordmark, shipped with the package (and the frozen bundle).
-LOGO = Path(__file__).resolve().parents[1] / "data" / "logo.svg"
+_DATA = Path(__file__).resolve().parents[1] / "data"
+
+#: The logo, shipped with the package (and the frozen bundle).
+LOGO = _DATA / "branding" / "icon_512.png"
 
 #: Same key as ``views.i18n.SETTINGS_KEY`` (not imported: see :func:`translated`).
 LANGUAGE_KEY = "interface/language"
 
-#: Logical size of the splash; the logo's 4:1 panel plus a strip for the stage.
+#: Logical size of the splash: the logo and the name, plus a strip for the stage.
 _WIDTH = 600
 _LOGO_HEIGHT = 150
 _STRIP = 34
 
-#: Colours of the logo's panel, so the strip under it continues it.
-_PANEL = "#0F1620"
+#: Colours of the splash; the panel is the logo's own tile, so the two are one.
+_PANEL = "#253548"
 _TEXT = "#C9D4E5"
 _MUTED = "#8FA2BF"
 _ACCENT = "#4F92E8"
@@ -61,7 +62,7 @@ def translated(stage: str) -> str:
     The catalog keys drop the trailing ``…``, as :func:`core.i18n.translate` does.
     """
     language = stored_language()
-    path = LOGO.parent / "i18n" / f"{language}.json"
+    path = _DATA / "i18n" / f"{language}.json"
     if language == "en" or not path.is_file():
         return stage
     try:
@@ -80,10 +81,23 @@ def _pixmap(ratio: float) -> QPixmap:
     painter = QPainter(pixmap)
     painter.setRenderHint(QPainter.RenderHint.Antialiasing)
     if LOGO.is_file():
-        renderer = QSvgRenderer(QByteArray(LOGO.read_bytes()))
-        renderer.render(painter, QRectF(0, 0, _WIDTH, _LOGO_HEIGHT))
+        painter.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform)
+        logo = QPixmap(str(LOGO)).scaledToHeight(
+            int(_LOGO_HEIGHT * ratio), Qt.TransformationMode.SmoothTransformation
+        )
+        painter.drawPixmap(QRectF(0, 0, _LOGO_HEIGHT, _LOGO_HEIGHT), logo, QRectF(logo.rect()))
+    painter.setPen(QColor(_TEXT))
+    title = QFont(painter.font())
+    title.setPixelSize(44)
+    title.setWeight(QFont.Weight.DemiBold)
+    painter.setFont(title)
+    painter.drawText(
+        QRectF(_LOGO_HEIGHT, 0, _WIDTH - _LOGO_HEIGHT - 16, _LOGO_HEIGHT),
+        int(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter),
+        "OpenSees Studio",
+    )
     painter.setPen(QColor(_MUTED))
-    font = QFont(painter.font())
+    font = QFont(QApplication.font())
     font.setPointSizeF(9)
     painter.setFont(font)
     painter.drawText(

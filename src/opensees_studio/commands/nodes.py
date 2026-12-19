@@ -146,6 +146,13 @@ class SetRestraintCommand(ProjectCommand):
         self._new_restraint = restraint
         self._previous: dict[int, tuple[bool, ...]] = {}
 
+    def changes_nothing(self) -> bool:
+        return all(
+            tuple(n.restraint) == tuple(self._new_restraint)
+            for n in self.project.nodes
+            if n.id in self._node_ids
+        )
+
     def redo(self) -> None:
         self._previous.clear()
         for i, n in enumerate(self.project.nodes):
@@ -175,6 +182,13 @@ class SetMassCommand(ProjectCommand):
         self._new_mass = mass
         self._previous: dict[int, tuple[float, ...]] = {}
 
+    def changes_nothing(self) -> bool:
+        return all(
+            tuple(n.mass) == tuple(self._new_mass)
+            for n in self.project.nodes
+            if n.id in self._node_ids
+        )
+
     def redo(self) -> None:
         self._previous.clear()
         for i, n in enumerate(self.project.nodes):
@@ -203,6 +217,13 @@ class SetSpringCommand(ProjectCommand):
         self._node_ids = set(node_ids)
         self._new_spring = spring
         self._previous: dict[int, tuple[float, ...]] = {}
+
+    def changes_nothing(self) -> bool:
+        return all(
+            tuple(n.spring) == tuple(self._new_spring)
+            for n in self.project.nodes
+            if n.id in self._node_ids
+        )
 
     def redo(self) -> None:
         self._previous.clear()

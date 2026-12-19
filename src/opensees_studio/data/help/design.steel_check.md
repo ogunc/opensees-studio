@@ -41,9 +41,12 @@ The other families use their own sections of the Specification:
 - **Tees**: E4 flexural-torsional buckling, the stem as an unstiffened element
   (E7), F9 yielding, lateral-torsional buckling, flange and stem local buckling.
   The sign of the moment is not tracked, so the strength is the smaller of the
-  stem in tension and the stem in compression.
-- **Equal-leg angles**: E3 about the minor principal axis z, E4, F10 about the
-  geometric axes without lateral-torsional restraint (0.8 My, toe in
+  stem in tension and the stem in compression. G3 along the stem, G6 along the
+  flange. Chapter F has no section for a tee bent about the axis of its stem:
+  F6 is applied to the flange by analogy, and the report says so.
+- **Equal-leg angles**: E3 about the minor principal axis z (E7 with that
+  stress when a leg is slender), E4 only when b/t > 0.71 √(E/Fy) (E5), F10
+  about the geometric axes without lateral-torsional restraint (0.8 My, toe in
   compression), G3.
 - **Unequal-leg angles**: E3 about z, or the E4-4 cubic of an unsymmetric
   member when b/t > 0.71 √(E/Fy), E7 with both legs; F10 about the principal
@@ -57,15 +60,17 @@ The other families use their own sections of the Specification:
   symmetry, G3. See that page.
 - **Rectangular HSS**: E7 walls, F7 flange and web local buckling (the effective
   section modulus of F7-3 for a slender flange) and lateral-torsional buckling
-  of a deep tube, G4. **Round HSS and pipes**: E7-6, F8, G5 with Lv half the
+  of a deep tube, G4. **Round HSS and pipes**: E7-7, F8, G5 with Lv half the
   member length.
 
 HSS walls use the design thickness 0.93 tnom. **Fy and Fu** of a hot-rolled
 member are the member's own grade, else the grade of its shape's family, else
 those of its **section's steel material** (A36, A572Gr50, A992, A500GrB of the
 default materials, or a Steel01/Steel02 material; Fu the dialog's when the
-material has none), else the dialog's values (50 and 65 ksi by default). The
-report's Grade column names the material that gave them. Torsion is not checked. The base member check does not by itself satisfy
+material has none), else the dialog's values (50 and 65 ksi by default; A500
+Grade C round HSS is 46 ksi, A53 pipe 35 ksi). The report's Grade column names
+the material that gave them. Torsion (H3) is not checked (the report of a
+channel, tee, angle or HSS says so). The base member check does not by itself satisfy
 the seismic provisions of AISC 341 or the connection provisions of Chapter J:
 the **Seismic system** field adds the AISC 341 checks described below, and the
 connection checks live in their own dialogs.
@@ -147,8 +152,9 @@ Each member is read at 25 stations along its length, span loads included. Every
 station is checked with its own axial force, moments and shears, so the interaction
 uses forces that act at the same place; the governing station is reported. Cb comes
 from the major-axis moment diagram (F1-1) of the whole laterally unbraced
-segment unless you set it. **Set Cb = 1.0 for a cantilever**: F1-1 assumes both
-ends braced.
+segment unless you set it. A segment that ends at a free end (a cantilever or
+overhang tip: nothing frames in there and nothing supports it) takes Cb = 1.0,
+as F1 requires, since F1-1 assumes both ends of the segment are braced.
 
 # Members and unbraced lengths
 The check works on **physical members**, not analysis elements: collinear
@@ -223,7 +229,7 @@ checked with its whole unbraced length, not a quarter of it.
   direction (column within 20% of vertical, beam within 20% of horizontal,
   otherwise a brace). The **Ry** field (1.1 default) gives the expected yield
   stress `Ry Fy` of the limits of a member without a grade (one with a grade
-  takes its grade's Ry, Table A3.1) and of `Ca = Pr/(αs Ry Fy Ag)`, with `αs` 1.0
+  takes its grade's Ry, Table A3.1) and of `Ca = αs Pr/(Ry Fy Ag)`, with `αs` 1.0
   LRFD / 1.5 ASD. With **SMF**, each beam-to-column joint is also checked for
   E3.4a (in a 3D model once per vertical frame plane through the joint, listed
   with its direction X, Y or an angle: the columns bend about the axis that

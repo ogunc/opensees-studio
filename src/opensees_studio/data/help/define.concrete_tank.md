@@ -233,7 +233,7 @@ forces and pressures:
   9.4.2 with the sloshing period `Tc` of 9.2.4).
 - **EQ Y IMPULSIVE** and **EQ Y CONVECTIVE** — the same along Y.
 
-The combinations: **EQ V**, the vertical acceleration `üv = Ct I b / Ri`, at
+The combinations: **EQ V**, the vertical acceleration `ü_v = Ct I b / Ri`, at
 least `0.2 SDS` (4.1.4), times the liquid of every cell; **EQ X** and
 **EQ Y**, the square root of the sum of the squares of the impulsive, the
 convective and EQ V (5.3.2), a ± bound; and the strength combinations of

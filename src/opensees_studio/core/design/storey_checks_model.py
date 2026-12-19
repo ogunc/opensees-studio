@@ -68,7 +68,7 @@ class StoreyCheckSettings(BaseModel):
         description="RNC-07 ductility factor Q: second-order displacements are Q Ω times the elastic ones.",
     )
     category: SeismicCategory = Field(
-        default="D", description="Seismic design category (ASCE 7 11.6, NSCM Tabla 5.3.1)."
+        default="D", description="Seismic design category (ASCE 7 11.6, NSCM Table 5.3.1)."
     )
     beta: PositiveFloat = Field(
         default=1.0,

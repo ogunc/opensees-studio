@@ -91,6 +91,21 @@ class SelectionState(QObject):
         self._elements = set(elements)
         self._emit()
 
+    def keep_only(self, nodes: set[int], elements: set[int]) -> None:
+        """Forget the selected (and previously selected) ids that are not in the model.
+
+        An edit, an undo or a redo can take away a joint or an element that is
+        selected; the selection follows the model, so Delete, the Properties panel
+        and Select → Previous never act on one that is gone.
+        """
+        prev_nodes, prev_elements = self._previous
+        self._previous = (prev_nodes & nodes, prev_elements & elements)
+        if self._nodes <= nodes and self._elements <= elements:
+            return
+        self._nodes &= nodes
+        self._elements &= elements
+        self._emit()
+
     def _emit(self) -> None:
         current = (self.nodes, self.elements)
         if current != self._emitted:

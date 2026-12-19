@@ -50,14 +50,14 @@ class Mp001(MasonryCode):
         "scope": "2.1",
         "slenderness": "2.1, 1.1",
         "free_edge": "8.6 a)",
-        "wall_end": "1.1 (mampostería confinada)",
+        "wall_end": "1.1 (confined masonry)",
         "intersection": "8.6 b)",
         "castillo_spacing": "8.6 c), 8.7",
-        "opening": "8.6 (aberturas)",
-        "floor_level": "8.6 a) (vigas)",
-        "dala_spacing": "8.6 b) (vigas), 8.7",
+        "opening": "8.6 (openings)",
+        "floor_level": "8.6 a) (beams)",
+        "dala_spacing": "8.6 b) (beams), 8.7",
         "transverse_walls": "8.7",
-        "continuity": "1.1 (muro portante)",
+        "continuity": "1.1 (load-bearing wall)",
     }
 
 

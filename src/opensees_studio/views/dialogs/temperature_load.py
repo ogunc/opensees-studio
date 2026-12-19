@@ -6,6 +6,7 @@ from PySide6.QtWidgets import (
     QDialogButtonBox,
     QFormLayout,
     QLabel,
+    QMessageBox,
     QVBoxLayout,
     QWidget,
 )
@@ -64,9 +65,16 @@ class AssignTemperatureLoadDialog(FittedDialog):
             QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel,
             parent=self,
         )
-        buttons.accepted.connect(self.accept)
+        buttons.accepted.connect(self._on_accept)
         buttons.rejected.connect(self.reject)
         layout.addWidget(buttons)
+
+    def _on_accept(self) -> None:
+        values = self.values()
+        if not any(values[k] for k in ("uniform", "gradient_y", "gradient_z")):
+            QMessageBox.warning(self, self.windowTitle(), "Enter a non-zero temperature change.")
+            return
+        self.accept()
 
     def values(self) -> dict[str, float]:
         return {

@@ -70,8 +70,9 @@ def test_extract_axial_yields_correct_per_end_values(
     # Sign-flipped j-end so diagrams show continuous internal forces:
     # raw end-i = [100, -50], raw end-j = [-100, 50]
     # flipped end-j = [100, -50]  → internal force same along each element.
-    np.testing.assert_array_equal(data.values_i, [100.0, -50.0])
-    np.testing.assert_array_equal(data.values_j, [100.0, -50.0])
+    # Tension positive: OpenSees' end-i force 100 (compression) draws -100.
+    np.testing.assert_array_equal(data.values_i, [-100.0, 50.0])
+    np.testing.assert_array_equal(data.values_j, [-100.0, 50.0])
     assert data.abs_max == 100.0
 
 
@@ -90,7 +91,7 @@ def test_extract_handles_2d_force_vectors(project_3d: Project) -> None:
     forces_10 = np.array([[100.0, 5.0, 9.0, -100.0, -5.0, -9.0]])
     results = StaticResults(case_id=1, case_name="2d", n_steps=1, element_forces={10: forces_10})
     n_data = extract_diagram_data(project_3d, results, ForceComponent.N)
-    np.testing.assert_array_equal(n_data.values_i, [100.0])
+    np.testing.assert_array_equal(n_data.values_i, [-100.0])
     v3_data = extract_diagram_data(project_3d, results, ForceComponent.V3)
     assert v3_data.element_ids.size == 0  # V3 not available in 2D output
 
@@ -103,9 +104,9 @@ def test_extract_uses_specified_step(project_3d: Project) -> None:
     f[2, 0] = 30.0
     results = StaticResults(case_id=1, case_name="push", n_steps=3, element_forces={10: f})
     data = extract_diagram_data(project_3d, results, ForceComponent.N, step=0)
-    np.testing.assert_array_equal(data.values_i, [10.0])
+    np.testing.assert_array_equal(data.values_i, [-10.0])
     data = extract_diagram_data(project_3d, results, ForceComponent.N, step=2)
-    np.testing.assert_array_equal(data.values_i, [30.0])
+    np.testing.assert_array_equal(data.values_i, [-30.0])
 
 
 # ──────────────────────────────────────────────────────────────────────
@@ -176,10 +177,10 @@ def test_truss_axial_uses_correct_index_map(truss_project_2d: Project) -> None:
     )
     data = extract_diagram_data(truss_project_2d, results, ForceComponent.N)
     assert data.element_ids.tolist() == [1]
-    assert data.values_i[0] == pytest.approx(-1500.0)
+    assert data.values_i[0] == pytest.approx(1500.0)
     # values_j is sign-flipped (equilibrium convention) so the diagram
     # draws a single-sign line along the bar.
-    assert data.values_j[0] == pytest.approx(-1500.0)
+    assert data.values_j[0] == pytest.approx(1500.0)
 
 
 def test_truss_has_no_shear_or_moment_components(truss_project_2d: Project) -> None:

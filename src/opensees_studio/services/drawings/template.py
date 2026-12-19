@@ -24,6 +24,11 @@ from ezdxf.enums import TextEntityAlignment as TA  # noqa: N814 - the skill's na
 from ezdxf.filemanagement import new as _nuevo_dxf
 from ezdxf.fonts import fonts
 
+from opensees_studio.core.i18n import resource
+
+_TEXT = resource("es_drawings")
+"""Its Spanish words, data (``data/i18n/es_drawings.json``)."""
+
 FONT = "arial.ttf"
 
 FORMATOS = {
@@ -200,17 +205,17 @@ def lamina(
     )
     psp.add_line((xt, y0), (xt, y1), dxfattribs=L)
     filas = [  # de abajo hacia arriba: (alto, etiqueta, clave, altura de texto)
-        (24, "LÁMINA", "id", 7),
+        (24, _TEXT["sheet"], "id", 7),
         (26, "CONTENIDO", "titulo", 3.5),
         (11, "ESCALA", "escala", 2.5),
         (11, "FECHA", "fecha", 2.5),
-        (11, "REVISÓ", "reviso", 2.5),
-        (11, "DIBUJÓ", "dibujo", 2.5),
-        (11, "DISEÑÓ", "diseno", 2.5),
+        (11, _TEXT["checked_by"], "reviso", 2.5),
+        (11, _TEXT["drawn_by"], "dibujo", 2.5),
+        (11, _TEXT["designed_by"], "diseno", 2.5),
         (30, "REVISIONES", "revisiones", 2.5),
-        (14, "UBICACIÓN", "ubicacion", 2.5),
+        (14, _TEXT["location"], "ubicacion", 2.5),
         (14, "CLIENTE", "cliente", 2.5),
-        (22, "PROYECTO", "proyecto", 3.5),
+        (22, _TEXT["project"], "proyecto", 3.5),
     ]
     datos = {**datos, "id": id_lamina}
     y = y0

@@ -254,3 +254,22 @@ def test_tension_without_rod_data_requires_verification() -> None:
 def test_a_too_small_plate_cannot_bear_the_moment() -> None:
     result = check_base_plate(PLAN_PLATE, pu=0.0, mu=5e9)
     assert result.governing is not None and result.governing.ratio == math.inf
+
+
+def test_the_tension_side_lever_arm_of_a_heavy_column_is_to_its_flange_centre() -> None:
+    """DG1 bends the tension side about the flange's centre, ``x = f - d/2 + tf/2``.
+
+    ``f - 0.95 d/2`` stands for it when tf = 0.05 d; a heavy column (here a
+    W14X730-like section, d = 22.4 in, tf = 4.91 in) has the longer arm at its
+    flange, so the plate's tension side needs that arm, not the shorter one.
+    """
+    from opensees_studio.core.design.base_plate import BasePlate
+
+    common = dict(d=22.4, bf=17.9, n_length=34.0, b_width=30.0, tp=4.0, fy=36.0, fc=4.0)
+    f = 14.0
+    heavy = BasePlate(**common, tf=4.91)  # type: ignore[arg-type]
+    assert heavy.tension_lever(f) == pytest.approx(f - 22.4 / 2.0 + 4.91 / 2.0, rel=1e-12)
+    light = BasePlate(**common, tf=0.5)  # type: ignore[arg-type]
+    assert light.tension_lever(f) == pytest.approx(f - 0.95 * 22.4 / 2.0, rel=1e-12)
+    unknown = BasePlate(**common)  # type: ignore[arg-type]
+    assert unknown.tension_lever(f) == pytest.approx(f - 0.95 * 22.4 / 2.0, rel=1e-12)

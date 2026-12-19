@@ -48,6 +48,25 @@ def _cell(panel: ResultsPanel, row: int, column: int, role: int = Qt.ItemDataRol
 
 
 @pytest.mark.gui
+def test_results_on_show_do_not_make_the_panel_taller(qtbot) -> None:  # type: ignore[no-untyped-def]
+    """The dock shares the bottom of the window: a short one scrolls, the window keeps its height.
+
+    At 125 % on a 1536 x 864 screen the window grew past the screen once a case ran,
+    because the tables and the tab bar raised the dock's minimum height to 196 px.
+    """
+    panel = _panel(qtbot)
+    empty = panel.minimumSizeHint().height()
+    panel.show_results(_static(), _project())
+    panel.resize(600, 300)
+    panel.show()
+    qtbot.waitExposed(panel)
+    assert panel.minimumSizeHint().height() <= max(empty, 80)
+    panel.resize(600, 60)
+    qtbot.wait(20)
+    assert panel.height() == 60
+
+
+@pytest.mark.gui
 def test_decimals_change_the_display_only(qtbot, tmp_path: Path) -> None:  # type: ignore[no-untyped-def]
     panel = _panel(qtbot)
     panel.show_results(_static(), _project())
@@ -197,3 +216,19 @@ def test_the_totals_tab_sums_the_supports(qtbot) -> None:  # type: ignore[no-unt
     # Only joint 1 has a restraint; the 2D reaction is (Fx, Fz, My) = (0.3, 0, 12345.678…).
     assert table.rows[0][3] == pytest.approx(0.1 + 0.2)
     assert table.rows[0][5] == pytest.approx(12345.678901234567)
+
+
+def test_copy_from_the_table_keeps_every_digit(qtbot) -> None:  # type: ignore[no-untyped-def]
+    from PySide6.QtGui import QGuiApplication
+
+    from opensees_studio.views.docks.results_panel import ResultTableView
+
+    panel = _panel(qtbot)
+    panel.show_results(_static(), _project())
+    view = panel._tabs.currentWidget().findChild(ResultTableView)
+    assert view is not None
+    view.selectRow(0)
+    assert _cell(panel, 0, 1) == "0.333"  # what the cell shows
+    qtbot.keyClick(view, Qt.Key.Key_C, Qt.KeyboardModifier.ControlModifier)
+    copied = QGuiApplication.clipboard().text()
+    assert copied.split("\t") == ["1", repr(THIRD), "1e-10", "-2.0322856141383964e-06"]

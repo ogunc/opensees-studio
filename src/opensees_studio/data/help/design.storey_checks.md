@@ -48,7 +48,7 @@ storey weight against its neighbours (mass, the lighter roof excepted), and the
 floor's extent along the load (geometry, 130 %). Types 1 and 2 do not apply
 when no storey drift ratio exceeds 130 % of the storey above, to one-storey
 buildings, or to two-storey buildings in category B to D. With the NSCM the
-table gives ΦP and ΦE (Tabla 5.4.1) for Ro = R ΦP ΦE.
+table gives ΦP and ΦE (Table 5.4.1) for Ro = R ΦP ΦE.
 
 **RNC-07 Art. 23.** Conditions 7 (weight), 8 (floor area), 10 (stiffness against
 the storey below) and 12 (static eccentricity es ≤ 0.1 b), and the strongly

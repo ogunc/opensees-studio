@@ -63,6 +63,7 @@ from opensees_studio.core import (
     Project,
     ProjectMeta,
     QuadElement,
+    QuadPatch,
     RectangularPatch,
     RigidDiaphragm,
     RigidLink,
@@ -81,6 +82,20 @@ from opensees_studio.services.tcl_expr import arithmetic as _arithmetic
 from opensees_studio.services.tcl_expr import is_on as _is_on
 from opensees_studio.services.tcl_expr import truth as _truth
 from opensees_studio.services.tcl_expr import whole_number as _whole_number
+from opensees_studio.services.tcl_text import (
+    TclImportError as TclImportError,  # raised here, re-exported
+)
+from opensees_studio.services.tcl_text import (
+    _join_list,
+    _Lexer,
+    _list_index,
+    _located,
+    _matching,
+    _split_list,
+    _unescape,
+    _Word,
+)
+from opensees_studio.services.text_files import decode_text
 
 #: Label the dialog and the log use for the file's own units.
 TCL_SOURCE = "OpenSees Tcl"
@@ -115,10 +130,6 @@ _QUERY_COMMANDS = frozenset({"getTime", "print", "puts", "nodeDisp", "nodeReacti
 _UNSUPPORTED_MESH = frozenset({"block3D"})
 
 
-class TclImportError(ValueError):
-    """The file cannot be read or its Tcl syntax is broken."""
-
-
 @dataclass
 class TclImport:
     """The translated project and what the reader had to leave out."""
@@ -137,202 +148,6 @@ class TclImport:
             f"{len(project.materials)} material(s), {len(project.sections)} section(s), "
             f"{len(project.load_patterns)} load pattern(s)"
         )
-
-
-# ─────────────────────────── script lexer ───────────────────────────
-
-
-@dataclass(frozen=True)
-class _Word:
-    """One Tcl word. Braced words are taken literally; the rest are expanded."""
-
-    text: str
-    braced: bool = False
-
-
-class _Lexer:
-    """Split a Tcl script into commands, following Tcl's brace/quote rules."""
-
-    def __init__(self, text: str, source: str) -> None:
-        self._text = text
-        self._source = source
-        self._pos = 0
-
-    def commands(self) -> list[list[_Word]]:
-        out: list[list[_Word]] = []
-        while True:
-            self._skip_separators()
-            if self._pos >= len(self._text):
-                return out
-            words: list[_Word] = []
-            while True:
-                self._skip_inline_space()
-                if self._pos >= len(self._text) or self._text[self._pos] in "\n;":
-                    break
-                words.append(self._read_word())
-            if words:
-                out.append(words)
-
-    def _skip_separators(self) -> None:
-        while self._pos < len(self._text):
-            char = self._text[self._pos]
-            if char in " \t\r\n;":
-                self._pos += 1
-            elif char == "#":
-                end = self._text.find("\n", self._pos)
-                self._pos = len(self._text) if end < 0 else end + 1
-            else:
-                return
-
-    def _skip_inline_space(self) -> None:
-        while self._pos < len(self._text) and self._text[self._pos] in " \t\r":
-            self._pos += 1
-
-    def _read_word(self) -> _Word:
-        char = self._text[self._pos]
-        if char == "{":
-            return _Word(self._read_braced(), braced=True)
-        if char == '"':
-            return _Word(self._read_quoted())
-        return _Word(self._read_bare())
-
-    def _read_braced(self) -> str:
-        start = self._pos
-        self._pos += 1
-        depth = 1
-        while self._pos < len(self._text):
-            char = self._text[self._pos]
-            if char == "\\" and self._pos + 1 < len(self._text):
-                self._pos += 2
-                continue
-            if char == "{":
-                depth += 1
-            elif char == "}":
-                depth -= 1
-                if depth == 0:
-                    self._pos += 1
-                    return self._text[start + 1 : self._pos - 1]
-            self._pos += 1
-        raise TclImportError(f"{self._source}: missing '}}' for the brace at offset {start}.")
-
-    def _read_quoted(self) -> str:
-        start = self._pos
-        self._pos += 1
-        while self._pos < len(self._text):
-            char = self._text[self._pos]
-            if char == "\\" and self._pos + 1 < len(self._text):
-                self._pos += 2
-                continue
-            if char == '"':
-                self._pos += 1
-                return self._text[start + 1 : self._pos - 1]
-            self._pos += 1
-        raise TclImportError(f"{self._source}: missing '\"' for the quote at offset {start}.")
-
-    def _read_bare(self) -> str:
-        start = self._pos
-        while self._pos < len(self._text):
-            char = self._text[self._pos]
-            if char == "\\" and self._pos + 1 < len(self._text):
-                self._pos += 2
-                continue
-            if char == "[":
-                self._pos = _matching(self._text, self._pos, "[", "]") + 1
-                continue
-            if char in " \t\r\n;":
-                break
-            self._pos += 1
-        return self._text[start : self._pos]
-
-
-def _matching(text: str, start: int, opening: str, closing: str) -> int:
-    """Index of the ``closing`` that balances ``opening`` at ``start``.
-
-    Inside ``[...]`` a braced string may contain a ``]`` and a quoted string
-    may contain brackets, so both are skipped whole. Inside braces quotes are
-    literal, which is why they are only special for the bracket case.
-    """
-    depth = 0
-    quote = False
-    index = start
-    while index < len(text):
-        char = text[index]
-        if char == "\\":
-            index += 2
-            continue
-        if opening != "{":
-            if quote:
-                if char == '"':
-                    quote = False
-                index += 1
-                continue
-            if char == '"':
-                quote = True
-                index += 1
-                continue
-            if char == "{":
-                index = _matching(text, index, "{", "}") + 1
-                continue
-        if char == opening:
-            depth += 1
-        elif char == closing:
-            depth -= 1
-            if depth == 0:
-                return index
-        index += 1
-    raise TclImportError(f"unbalanced '{opening}' at offset {start}.")
-
-
-def _split_list(text: str) -> list[str]:
-    """A Tcl list as words, with braces and quotes removed."""
-    words: list[str] = []
-    index = 0
-    length = len(text)
-    while index < length:
-        while index < length and text[index] in " \t\r\n":
-            index += 1
-        if index >= length:
-            break
-        if text[index] == "{":
-            end = _matching(text, index, "{", "}")
-            words.append(text[index + 1 : end])
-            index = end + 1
-        elif text[index] == '"':
-            start = index + 1
-            index = start
-            while index < length:
-                if text[index] == "\\" and index + 1 < length:
-                    index += 2
-                    continue
-                if text[index] == '"':
-                    break
-                index += 1
-            words.append(text[start:index])
-            index += 1
-        else:
-            start = index
-            while index < length and text[index] not in " \t\r\n":
-                if text[index] == "\\" and index + 1 < length:
-                    index += 2
-                    continue
-                index += 1
-            words.append(_unescape(text[start:index]))
-    return words
-
-
-def _unescape(text: str) -> str:
-    escapes = {"n": "\n", "t": "\t", "r": "\r", "\\": "\\", "$": "$", "[": "[", "]": "]"}
-    out: list[str] = []
-    index = 0
-    while index < len(text):
-        char = text[index]
-        if char == "\\" and index + 1 < len(text):
-            index += 1
-            out.append(escapes.get(text[index], text[index]))
-        else:
-            out.append(char)
-        index += 1
-    return "".join(out)
 
 
 # ─────────────────────────── project builder ───────────────────────────
@@ -776,10 +591,34 @@ class _Interpreter:
         return word.text
 
     # ── script execution ─────────────────────────────────────────────
-    def eval_script(self, text: str, source: Path | None = None) -> str:
+    def eval_script(
+        self, text: str, source: Path | None = None, *, whole_file: bool = False
+    ) -> str:
+        """Run ``text``. For the text of a whole file (``whole_file``) an error names the
+        file, the line and the command it stopped at, and a value the reader cannot use
+        stops with that message instead of a traceback."""
         result = ""
-        for words in _Lexer(text, str(source or self.path)).commands():
-            result = self._command(words, source or self.path)
+        lexer = _Lexer(text, str(source or self.path))
+        commands = lexer.commands()
+        for line, words in zip(lexer.lines, commands, strict=True):
+            if not whole_file:
+                result = self._command(words, source or self.path)
+                continue
+            try:
+                result = self._command(words, source or self.path)
+            except _ReturnError:
+                raise
+            except TclImportError as exc:
+                if getattr(exc, "located", False):
+                    raise
+                raise _located(exc, source or self.path, line, words[0].text) from exc
+            except (ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError) as exc:
+                raise _located(
+                    TclImportError(f"cannot read it ({type(exc).__name__}: {exc})."),
+                    source or self.path,
+                    line,
+                    words[0].text,
+                ) from exc
         return result
 
     def _command(self, words: list[_Word], source: Path) -> str:
@@ -921,7 +760,9 @@ class _Interpreter:
             raise TclImportError("source files nest more than 10 deep.")
         self._source_depth += 1
         try:
-            return self.eval_script(target.read_text(encoding="utf-8", errors="replace"), target)
+            return self.eval_script(
+                target.read_text(encoding="utf-8", errors="replace"), target, whole_file=True
+            )
         finally:
             self._source_depth -= 1
 
@@ -948,6 +789,50 @@ class _Interpreter:
             key="for-limit",
         )
         return result
+
+    # ── Tcl lists: what a model script builds its coordinates and tags with ──
+    def _ctrl_list(self, words: list[_Word], source: Path) -> str:
+        return _join_list([self._word(word) for word in words])
+
+    def _ctrl_llength(self, words: list[_Word], source: Path) -> str:
+        return str(len(_split_list(self._word(words[0])))) if words else "0"
+
+    def _ctrl_lindex(self, words: list[_Word], source: Path) -> str:
+        if not words:
+            return ""
+        value = self._word(words[0])
+        for index_word in words[1:]:
+            items = _split_list(value)
+            at = _list_index(self._word(index_word), len(items))
+            value = items[at] if 0 <= at < len(items) else ""
+        return value
+
+    def _ctrl_lrange(self, words: list[_Word], source: Path) -> str:
+        items = _split_list(self._word(words[0]))
+        first = max(0, _list_index(self._word(words[1]), len(items)))
+        last = min(len(items) - 1, _list_index(self._word(words[2]), len(items)))
+        return _join_list(items[first : last + 1])
+
+    def _ctrl_lappend(self, words: list[_Word], source: Path) -> str:
+        name = self._word(words[0])
+        items = _split_list(self._get(name)) + [self._word(word) for word in words[1:]]
+        return self._set(name, _join_list(items))
+
+    def _ctrl_concat(self, words: list[_Word], source: Path) -> str:
+        return " ".join(self._word(word).strip() for word in words if self._word(word).strip())
+
+    def _ctrl_split(self, words: list[_Word], source: Path) -> str:
+        text = self._word(words[0])
+        chars = self._word(words[1]) if len(words) > 1 else " \t\n\r"
+        parts, current = [], ""
+        for char in text:
+            if char in chars:
+                parts.append(current)
+                current = ""
+            else:
+                current += char
+        parts.append(current)
+        return _join_list(parts)
 
     def _ctrl_switch(self, words: list[_Word], source: Path) -> str:
         self.builder.ignore("switch")
@@ -987,13 +872,14 @@ class _Interpreter:
 
     def _cmd_model(self, words: list[_Word], source: Path) -> str:
         values = [self._word(word) for word in words]
-        ndm, ndf = 3, 6
+        ndm, ndf = 3, None
         for index, value in enumerate(values):
             if value == "-ndm" and index + 1 < len(values):
                 ndm = int(values[index + 1])
             elif value == "-ndf" and index + 1 < len(values):
                 ndf = int(values[index + 1])
-        self.builder.set_model(ndm, ndf)
+        # OpenSees' own default: ndm (ndm + 1) / 2 (1, 3 or 6).
+        self.builder.set_model(ndm, ndf if ndf is not None else ndm * (ndm + 1) // 2)
         return ""
 
     def _cmd_node(self, words: list[_Word], source: Path) -> str:
@@ -1014,6 +900,37 @@ class _Interpreter:
         tag = int(values[0])
         flags = [_is_on(value) for value in values[1 : 1 + self.builder.ndf]]
         self.builder.add_fix(tag, flags)
+        return ""
+
+    def _cmd_fixX(self, words: list[_Word], source: Path) -> str:
+        return self._fix_at(0, words)
+
+    def _cmd_fixY(self, words: list[_Word], source: Path) -> str:
+        return self._fix_at(1, words)
+
+    def _cmd_fixZ(self, words: list[_Word], source: Path) -> str:
+        return self._fix_at(2, words)
+
+    def _fix_at(self, axis: int, words: list[_Word]) -> str:
+        """``fixX x flags… <-tol tol>``: fix every joint defined so far whose solver
+        coordinate ``axis`` is ``x`` (within ``tol``, 1e-10 by default), as OpenSees does."""
+        values = [self._word(word) for word in words]
+        tol = 1e-10
+        if "-tol" in values:
+            at = values.index("-tol")
+            tol = float(values[at + 1])
+            values = values[:at] + values[at + 2 :]
+        if axis >= self.builder.ndm:
+            raise TclImportError(
+                f"there is no coordinate {'XYZ'[axis]} in a {self.builder.ndm}D model."
+            )
+        where = float(values[0])
+        flags = [_is_on(value) for value in values[1 : 1 + self.builder.ndf]]
+        # A 2D model's solver y is the global Z (core.plane).
+        slot = (0, 2)[axis] if self.builder.ndm == 2 else axis
+        for tag, node in list(self.builder.nodes.items()):
+            if abs(float(node.coords[slot]) - where) <= tol:
+                self.builder.add_fix(tag, flags)
         return ""
 
     def _cmd_mass(self, words: list[_Word], source: Path) -> str:
@@ -1121,6 +1038,23 @@ class _Interpreter:
                         z_j=float(values[7]),
                     )
                 )
+            elif kind == "quad" and len(values) >= 12:
+                c = [float(v) for v in values[4:12]]
+                section.patches.append(
+                    QuadPatch(
+                        material_id=int(values[1]),
+                        n_fib_ij=int(values[2]),
+                        n_fib_jk=int(values[3]),
+                        y_i=c[0],
+                        z_i=c[1],
+                        y_j=c[2],
+                        z_j=c[3],
+                        y_k=c[4],
+                        z_k=c[5],
+                        y_l=c[6],
+                        z_l=c[7],
+                    )
+                )
             elif kind == "circ" and len(values) >= 8:
                 section.patches.append(
                     CircularPatch(
@@ -1131,6 +1065,8 @@ class _Interpreter:
                         z_center=float(values[5]),
                         r_inner=float(values[6]),
                         r_outer=float(values[7]),
+                        start_angle=float(values[8]) if len(values) >= 10 else 0.0,
+                        end_angle=float(values[9]) if len(values) >= 10 else 360.0,
                     )
                 )
             else:
@@ -1634,8 +1570,14 @@ def _element(
             nodes = (int(values[0]), int(values[1]))
             area, material = float(values[2]), int(values[3])
             truss_cls: Any = TrussElement if name == "truss" else CorotTrussElement
+            options = values[4:]
+            mass: dict[str, Any] = {}
+            if "-rho" in options[:-1]:
+                mass["rho"] = float(options[options.index("-rho") + 1])
+            if "-cMass" in options[:-1]:
+                mass["consistent_mass"] = int(float(options[options.index("-cMass") + 1])) != 0
             return (
-                truss_cls(id=tag, nodes=nodes, area=area, material_id=material),
+                truss_cls(id=tag, nodes=nodes, area=area, material_id=material, **mass),
                 nodes,
             )
         if name == "elasticbeamcolumn":
@@ -1882,12 +1824,16 @@ def import_tcl(path: str | Path, *, units: UnitSystem = UnitSystem.SI_M_N) -> Tc
     """Read ``path`` and translate its model into a :class:`Project`."""
     source = Path(path)
     try:
-        text = source.read_text(encoding="utf-8", errors="replace")
+        text = decode_text(source.read_bytes(), fallback="cp1252")
     except OSError as exc:
         raise TclImportError(f"Cannot read {source.name}: {exc}") from exc
+    # Windows (CRLF) and old Mac (CR) line ends: a CR alone would join every line.
+    text = text.replace("\r\n", "\n").replace("\r", "\n")
+    if not text.strip():
+        raise TclImportError(f"{source.name} is empty: there is no model to import.")
     interpreter = _Interpreter(source, units)
     try:
-        interpreter.eval_script(text)
+        interpreter.eval_script(text, whole_file=True)
         if not interpreter.builder.nodes:
             interpreter.builder.restore_last()
         project = interpreter.builder.project()

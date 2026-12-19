@@ -1,0 +1,1005 @@
+{
+  "schema_version": 3,
+  "meta": {
+    "name": "Reinforced concrete 3D frame",
+    "description": "Solved from the example by Amir Hossein Namadchi (AmirHosseinNamadchi/OpenSeesPy-Examples, MIT License), after the model of Fernando Gutierrez Urzua.",
+    "author": "",
+    "units": "SI (m, kN, t, s, kPa)"
+  },
+  "ndm": 3,
+  "ndf": 6,
+  "coord_systems": [
+    {
+      "name": "Global",
+      "coord": {
+        "origin": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "grid": {
+        "x_grid_lines": [],
+        "y_grid_lines": [],
+        "z_grid_lines": [],
+        "visible": true,
+        "is_general": false,
+        "hide_all": false,
+        "glue_to_grid": false,
+        "bubble_size": 20
+      }
+    }
+  ],
+  "nodes": [
+    {
+      "id": 1,
+      "name": "",
+      "coords": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "id": 2,
+      "name": "",
+      "coords": [
+        6.0,
+        0.0,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "id": 3,
+      "name": "",
+      "coords": [
+        0.0,
+        7.0,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "id": 4,
+      "name": "",
+      "coords": [
+        6.0,
+        7.0,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "id": 5,
+      "name": "",
+      "coords": [
+        0.0,
+        0.0,
+        3.5
+      ],
+      "mass": [
+        50.0,
+        50.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 6,
+      "name": "",
+      "coords": [
+        6.0,
+        0.0,
+        3.5
+      ],
+      "mass": [
+        50.0,
+        50.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 7,
+      "name": "",
+      "coords": [
+        0.0,
+        7.0,
+        3.5
+      ],
+      "mass": [
+        50.0,
+        50.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 8,
+      "name": "",
+      "coords": [
+        6.0,
+        7.0,
+        3.5
+      ],
+      "mass": [
+        50.0,
+        50.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    }
+  ],
+  "materials": [
+    {
+      "id": 1,
+      "name": "Unconfined concrete",
+      "type": "Concrete02",
+      "fpc": -25000.0,
+      "epsc0": -0.002,
+      "fpcu": -5000.0,
+      "epsU": -0.02,
+      "lambda": 0.1,
+      "ft": 2500.0,
+      "Ets": 1250000.0
+    },
+    {
+      "id": 2,
+      "name": "Confined concrete",
+      "type": "Concrete02",
+      "fpc": -28000.0,
+      "epsc0": -0.002,
+      "fpcu": -5600.0,
+      "epsU": -0.02,
+      "lambda": 0.1,
+      "ft": 2800.0,
+      "Ets": 1400000.0
+    },
+    {
+      "id": 3,
+      "name": "Rebar",
+      "type": "Steel02",
+      "Fy": 420000.0,
+      "E0": 210000000.0,
+      "b": 0.005,
+      "R0": 20.0,
+      "cR1": 0.925,
+      "cR2": 0.15
+    }
+  ],
+  "sections": [
+    {
+      "id": 1,
+      "name": "Column 300 x 400",
+      "type": "FiberSection",
+      "GJ": 1000000000.0,
+      "patches": [
+        {
+          "kind": "quad",
+          "material_id": 2,
+          "n_fib_ij": 8,
+          "n_fib_jk": 8,
+          "y_i": -0.16,
+          "z_i": 0.10999999999999999,
+          "y_j": -0.16,
+          "z_j": -0.10999999999999999,
+          "y_k": 0.16,
+          "z_k": -0.10999999999999999,
+          "y_l": 0.16,
+          "z_l": 0.10999999999999999
+        },
+        {
+          "kind": "quad",
+          "material_id": 1,
+          "n_fib_ij": 2,
+          "n_fib_jk": 8,
+          "y_i": -0.2,
+          "z_i": 0.15,
+          "y_j": -0.16,
+          "z_j": 0.10999999999999999,
+          "y_k": 0.16,
+          "z_k": 0.10999999999999999,
+          "y_l": 0.2,
+          "z_l": 0.15
+        },
+        {
+          "kind": "quad",
+          "material_id": 1,
+          "n_fib_ij": 2,
+          "n_fib_jk": 8,
+          "y_i": -0.16,
+          "z_i": -0.10999999999999999,
+          "y_j": -0.2,
+          "z_j": -0.15,
+          "y_k": 0.2,
+          "z_k": -0.15,
+          "y_l": 0.16,
+          "z_l": -0.10999999999999999
+        },
+        {
+          "kind": "quad",
+          "material_id": 1,
+          "n_fib_ij": 8,
+          "n_fib_jk": 2,
+          "y_i": -0.2,
+          "z_i": 0.15,
+          "y_j": -0.2,
+          "z_j": -0.15,
+          "y_k": -0.16,
+          "z_k": -0.10999999999999999,
+          "y_l": -0.16,
+          "z_l": 0.10999999999999999
+        },
+        {
+          "kind": "quad",
+          "material_id": 1,
+          "n_fib_ij": 8,
+          "n_fib_jk": 2,
+          "y_i": 0.16,
+          "z_i": 0.10999999999999999,
+          "y_j": 0.16,
+          "z_j": -0.10999999999999999,
+          "y_k": 0.2,
+          "z_k": -0.15,
+          "y_l": 0.2,
+          "z_l": 0.15
+        }
+      ],
+      "layers": [
+        {
+          "kind": "straight",
+          "material_id": 3,
+          "n_bars": 2,
+          "bar_area": 0.0004908738521234052,
+          "y_start": -0.16,
+          "z_start": 0.10999999999999999,
+          "y_end": 0.16,
+          "z_end": 0.10999999999999999
+        },
+        {
+          "kind": "straight",
+          "material_id": 3,
+          "n_bars": 2,
+          "bar_area": 0.0004908738521234052,
+          "y_start": -0.16,
+          "z_start": -0.10999999999999999,
+          "y_end": 0.16,
+          "z_end": -0.10999999999999999
+        },
+        {
+          "kind": "straight",
+          "material_id": 3,
+          "n_bars": 3,
+          "bar_area": 0.0004908738521234052,
+          "y_start": 0.16,
+          "z_start": 0.10999999999999999,
+          "y_end": 0.16,
+          "z_end": -0.10999999999999999
+        },
+        {
+          "kind": "straight",
+          "material_id": 3,
+          "n_bars": 3,
+          "bar_area": 0.0004908738521234052,
+          "y_start": -0.16,
+          "z_start": 0.10999999999999999,
+          "y_end": -0.16,
+          "z_end": -0.10999999999999999
+        }
+      ],
+      "fibres": []
+    },
+    {
+      "id": 2,
+      "name": "Beam 300 x 600",
+      "type": "FiberSection",
+      "GJ": 1000000000.0,
+      "patches": [
+        {
+          "kind": "quad",
+          "material_id": 2,
+          "n_fib_ij": 8,
+          "n_fib_jk": 8,
+          "y_i": -0.26,
+          "z_i": 0.10999999999999999,
+          "y_j": -0.26,
+          "z_j": -0.10999999999999999,
+          "y_k": 0.26,
+          "z_k": -0.10999999999999999,
+          "y_l": 0.26,
+          "z_l": 0.10999999999999999
+        },
+        {
+          "kind": "quad",
+          "material_id": 1,
+          "n_fib_ij": 2,
+          "n_fib_jk": 8,
+          "y_i": -0.3,
+          "z_i": 0.15,
+          "y_j": -0.26,
+          "z_j": 0.10999999999999999,
+          "y_k": 0.26,
+          "z_k": 0.10999999999999999,
+          "y_l": 0.3,
+          "z_l": 0.15
+        },
+        {
+          "kind": "quad",
+          "material_id": 1,
+          "n_fib_ij": 2,
+          "n_fib_jk": 8,
+          "y_i": -0.26,
+          "z_i": -0.10999999999999999,
+          "y_j": -0.3,
+          "z_j": -0.15,
+          "y_k": 0.3,
+          "z_k": -0.15,
+          "y_l": 0.26,
+          "z_l": -0.10999999999999999
+        },
+        {
+          "kind": "quad",
+          "material_id": 1,
+          "n_fib_ij": 8,
+          "n_fib_jk": 2,
+          "y_i": -0.3,
+          "z_i": 0.15,
+          "y_j": -0.3,
+          "z_j": -0.15,
+          "y_k": -0.26,
+          "z_k": -0.10999999999999999,
+          "y_l": -0.26,
+          "z_l": 0.10999999999999999
+        },
+        {
+          "kind": "quad",
+          "material_id": 1,
+          "n_fib_ij": 8,
+          "n_fib_jk": 2,
+          "y_i": 0.26,
+          "z_i": 0.10999999999999999,
+          "y_j": 0.26,
+          "z_j": -0.10999999999999999,
+          "y_k": 0.3,
+          "z_k": -0.15,
+          "y_l": 0.3,
+          "z_l": 0.15
+        }
+      ],
+      "layers": [
+        {
+          "kind": "straight",
+          "material_id": 3,
+          "n_bars": 2,
+          "bar_area": 0.0004908738521234052,
+          "y_start": -0.26,
+          "z_start": 0.10999999999999999,
+          "y_end": 0.26,
+          "z_end": 0.10999999999999999
+        },
+        {
+          "kind": "straight",
+          "material_id": 3,
+          "n_bars": 2,
+          "bar_area": 0.0004908738521234052,
+          "y_start": -0.26,
+          "z_start": -0.10999999999999999,
+          "y_end": 0.26,
+          "z_end": -0.10999999999999999
+        },
+        {
+          "kind": "straight",
+          "material_id": 3,
+          "n_bars": 3,
+          "bar_area": 0.0004908738521234052,
+          "y_start": 0.26,
+          "z_start": 0.10999999999999999,
+          "y_end": 0.26,
+          "z_end": -0.10999999999999999
+        },
+        {
+          "kind": "straight",
+          "material_id": 3,
+          "n_bars": 3,
+          "bar_area": 0.0004908738521234052,
+          "y_start": -0.26,
+          "z_start": 0.10999999999999999,
+          "y_end": -0.26,
+          "z_end": -0.10999999999999999
+        }
+      ],
+      "fibres": []
+    }
+  ],
+  "friction_models": [],
+  "elements": [
+    {
+      "id": 1,
+      "name": "",
+      "local_axis_angle": 180.0,
+      "type": "ForceBeamColumn",
+      "nodes": [
+        1,
+        5
+      ],
+      "section_id": 1,
+      "integration_points": 8,
+      "geom_transf": "PDelta",
+      "max_iter": 10,
+      "tolerance": 1e-12
+    },
+    {
+      "id": 2,
+      "name": "",
+      "local_axis_angle": 180.0,
+      "type": "ForceBeamColumn",
+      "nodes": [
+        2,
+        6
+      ],
+      "section_id": 1,
+      "integration_points": 8,
+      "geom_transf": "PDelta",
+      "max_iter": 10,
+      "tolerance": 1e-12
+    },
+    {
+      "id": 3,
+      "name": "",
+      "local_axis_angle": 180.0,
+      "type": "ForceBeamColumn",
+      "nodes": [
+        3,
+        7
+      ],
+      "section_id": 1,
+      "integration_points": 8,
+      "geom_transf": "PDelta",
+      "max_iter": 10,
+      "tolerance": 1e-12
+    },
+    {
+      "id": 4,
+      "name": "",
+      "local_axis_angle": 180.0,
+      "type": "ForceBeamColumn",
+      "nodes": [
+        4,
+        8
+      ],
+      "section_id": 1,
+      "integration_points": 8,
+      "geom_transf": "PDelta",
+      "max_iter": 10,
+      "tolerance": 1e-12
+    },
+    {
+      "id": 5,
+      "name": "",
+      "local_axis_angle": -90.0,
+      "type": "ForceBeamColumn",
+      "nodes": [
+        5,
+        6
+      ],
+      "section_id": 2,
+      "integration_points": 8,
+      "geom_transf": "Linear",
+      "max_iter": 10,
+      "tolerance": 1e-12
+    },
+    {
+      "id": 6,
+      "name": "",
+      "local_axis_angle": -90.0,
+      "type": "ForceBeamColumn",
+      "nodes": [
+        7,
+        8
+      ],
+      "section_id": 2,
+      "integration_points": 8,
+      "geom_transf": "Linear",
+      "max_iter": 10,
+      "tolerance": 1e-12
+    },
+    {
+      "id": 7,
+      "name": "",
+      "local_axis_angle": 90.0,
+      "type": "ForceBeamColumn",
+      "nodes": [
+        5,
+        7
+      ],
+      "section_id": 2,
+      "integration_points": 8,
+      "geom_transf": "Linear",
+      "max_iter": 10,
+      "tolerance": 1e-12
+    },
+    {
+      "id": 8,
+      "name": "",
+      "local_axis_angle": 90.0,
+      "type": "ForceBeamColumn",
+      "nodes": [
+        6,
+        8
+      ],
+      "section_id": 2,
+      "integration_points": 8,
+      "geom_transf": "Linear",
+      "max_iter": 10,
+      "tolerance": 1e-12
+    }
+  ],
+  "mp_constraints": [],
+  "time_series": [
+    {
+      "id": 1,
+      "name": "Linear",
+      "type": "Linear",
+      "factor": 1.0
+    },
+    {
+      "id": 2,
+      "name": "acc_1",
+      "type": "Path",
+      "factor": 1.0,
+      "dt": 0.02,
+      "times": null,
+      "record_id": 1,
+      "file_path": "fgu_acc_1.txt",
+      "use_last": false,
+      "generator": null
+    }
+  ],
+  "load_patterns": [
+    {
+      "id": 1,
+      "name": "Gravity",
+      "type": "Plain",
+      "time_series_id": 1,
+      "nodal_loads": [
+        {
+          "node_id": 5,
+          "forces": [
+            0.0,
+            0.0,
+            -80.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 6,
+          "forces": [
+            0.0,
+            0.0,
+            -80.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 7,
+          "forces": [
+            0.0,
+            0.0,
+            -80.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 8,
+          "forces": [
+            0.0,
+            0.0,
+            -80.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "element_loads": []
+    },
+    {
+      "id": 2,
+      "name": "Push X",
+      "type": "Plain",
+      "time_series_id": 1,
+      "nodal_loads": [
+        {
+          "node_id": 5,
+          "forces": [
+            200.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 6,
+          "forces": [
+            200.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 7,
+          "forces": [
+            200.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 8,
+          "forces": [
+            200.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "element_loads": []
+    },
+    {
+      "id": 3,
+      "name": "Push Y",
+      "type": "Plain",
+      "time_series_id": 1,
+      "nodal_loads": [
+        {
+          "node_id": 5,
+          "forces": [
+            0.0,
+            200.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 6,
+          "forces": [
+            0.0,
+            200.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 7,
+          "forces": [
+            0.0,
+            200.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 8,
+          "forces": [
+            0.0,
+            200.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "element_loads": []
+    },
+    {
+      "id": 4,
+      "name": "Ground motion X",
+      "type": "UniformExcitation",
+      "direction": 1,
+      "accel_series_id": 2,
+      "vel_series_id": null,
+      "disp_series_id": null,
+      "factor": 1.0
+    },
+    {
+      "id": 5,
+      "name": "Ground motion Y",
+      "type": "UniformExcitation",
+      "direction": 2,
+      "accel_series_id": 2,
+      "vel_series_id": null,
+      "disp_series_id": null,
+      "factor": 1.0
+    }
+  ],
+  "spectra": [],
+  "ground_motions": [
+    {
+      "id": 1,
+      "name": "acc_1 (OpenSeesPy-Examples)",
+      "source_path": "data/namadchi/fgu_acc_1.txt",
+      "content_hash": "8d3d63d95d5755d3e270b7724c0f195fa9cbc210683b1840a94270cacde6ebee",
+      "format": "single_column",
+      "dt": 0.02,
+      "npts": 6047,
+      "accel_units": "project",
+      "source_note": "The example's acc_1.txt, used by it as m/s^2 with factor 1.",
+      "status": "ok",
+      "total_duration": 120.92
+    }
+  ],
+  "target_spectra": [],
+  "analyses": [
+    {
+      "id": 1,
+      "name": "Gravity",
+      "type": "Static",
+      "pattern_ids": [
+        1
+      ],
+      "n_steps": 10,
+      "load_factor_increment": 0.1,
+      "system": "BandGeneral",
+      "constraints": "Transformation",
+      "integrator": "LoadControl",
+      "algorithm": "Newton",
+      "test": "NormDispIncr",
+      "tolerance": 1e-06,
+      "max_iter": 100
+    },
+    {
+      "id": 2,
+      "name": "Modal",
+      "type": "Modal",
+      "n_modes": 3,
+      "solver": "auto"
+    },
+    {
+      "id": 3,
+      "name": "Pushover X",
+      "type": "Pushover",
+      "pattern_ids": [
+        2
+      ],
+      "control_node": 5,
+      "control_dof": 1,
+      "target_disp": 0.1,
+      "step_size": 1e-05,
+      "base_nodes": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "system": "BandGeneral",
+      "constraints": "Transformation",
+      "algorithm": "NewtonLineSearch",
+      "test": "NormDispIncr",
+      "tolerance": 1e-06,
+      "max_iter": 100,
+      "preload_case_ids": [
+        1
+      ]
+    },
+    {
+      "id": 4,
+      "name": "Pushover Y",
+      "type": "Pushover",
+      "pattern_ids": [
+        3
+      ],
+      "control_node": 5,
+      "control_dof": 2,
+      "target_disp": 0.1,
+      "step_size": 1e-05,
+      "base_nodes": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "system": "BandGeneral",
+      "constraints": "Transformation",
+      "algorithm": "NewtonLineSearch",
+      "test": "NormDispIncr",
+      "tolerance": 1e-06,
+      "max_iter": 100,
+      "preload_case_ids": [
+        1
+      ]
+    },
+    {
+      "id": 5,
+      "name": "Time history X",
+      "test_norm": 0,
+      "type": "Transient",
+      "pattern_ids": [
+        4
+      ],
+      "dt": 0.002,
+      "n_steps": 17537,
+      "system": "BandGeneral",
+      "constraints": "Transformation",
+      "integrator": "Newmark",
+      "integrator_params": [
+        0.5,
+        0.25
+      ],
+      "algorithm": "NewtonLineSearch",
+      "test": "NormDispIncr",
+      "tolerance": 1e-06,
+      "max_iter": 5000,
+      "rayleigh_alpha_m": 0.0,
+      "rayleigh_beta_k": 0.007810480258620623,
+      "rayleigh_beta_k_init": 0.0,
+      "rayleigh_beta_k_comm": 0.0,
+      "rayleigh_mode1_damping": null,
+      "preload_case_ids": [
+        1
+      ],
+      "remove_patterns": []
+    },
+    {
+      "id": 6,
+      "name": "Time history Y",
+      "test_norm": 0,
+      "type": "Transient",
+      "pattern_ids": [
+        5
+      ],
+      "dt": 0.002,
+      "n_steps": 17537,
+      "system": "BandGeneral",
+      "constraints": "Transformation",
+      "integrator": "Newmark",
+      "integrator_params": [
+        0.5,
+        0.25
+      ],
+      "algorithm": "NewtonLineSearch",
+      "test": "NormDispIncr",
+      "tolerance": 1e-06,
+      "max_iter": 5000,
+      "rayleigh_alpha_m": 0.0,
+      "rayleigh_beta_k": 0.005839071681027864,
+      "rayleigh_beta_k_init": 0.0,
+      "rayleigh_beta_k_comm": 0.0,
+      "rayleigh_mode1_damping": null,
+      "preload_case_ids": [
+        1
+      ],
+      "remove_patterns": []
+    }
+  ]
+}

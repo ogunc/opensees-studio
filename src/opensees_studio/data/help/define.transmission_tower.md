@@ -95,7 +95,7 @@ face, at the panel's mid-height, half to the legs of each of its levels:
 - **ASCE 7-22 / MOP 74** (the default): the larger of the two on each panel
   and arm, with the same speed. For the same V, MOP 74's `Gt` (0.78 to 0.87)
   is above ASCE 7's `Kd G = 0.72`, so it usually governs.
-- **RNC-07** Art. 54 Caso III (lattices): `pz` of Ec. 30 with the design speed
+- **RNC-07** Art. 54 Case III (lattices): `pz` of Ec. 30 with the design speed
   of Ec. 28 at that height, `Cp = 2.0` on the windward face plus the leeward
   face with the shielding factor `1 - 1.7 (Φ - 0.01 x)`, `x = 1`. The
   regulation has no rule for a diagonal wind: it takes the force normal to a

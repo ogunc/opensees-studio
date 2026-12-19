@@ -10,9 +10,13 @@ from typing import Any
 
 from ezdxf.fonts import fonts
 
+from opensees_studio.core.i18n import resource
 from opensees_studio.core.number_format import format_number
 from opensees_studio.services.drawings import template as t
 from opensees_studio.services.drawings.rc_members import ConcreteDrawing
+
+_TEXT = resource("es_drawings")
+"""Its Spanish words, data (``data/i18n/es_drawings.json``)."""
 
 NOTES_WIDTH = 105.0
 """Paper width of the notes column, mm."""
@@ -66,20 +70,16 @@ def material_lines(drawing: ConcreteDrawing) -> list[str]:
     lines = [
         f"CONCRETO: f'c = {format_number(round(fc, 1))} MPa "
         f"({format_number(round(fc / KG_CM2))} kg/cm²).",
-        f"ACERO DE REFUERZO: fy = {format_number(round(fy))} MPa "
-        f"({format_number(round(fy / KG_CM2))} kg/cm²).",
+        _TEXT["rebar_steel"].format(format_number(round(fy)), format_number(round(fy / KG_CM2))),
         "DIMENSIONES EN mm.",
     ]
     if drawing.special:
-        lines.append(
-            "PÓRTICO ESPECIAL RESISTENTE A MOMENTO (ACI 318-19 CAP. 18): ARO CERRADO CON "
-            "GANCHOS SÍSMICOS DE 135° Y GRAPAS CON GANCHO DE 135° Y 90° ALTERNADOS (25.3.4)."
-        )
+        lines.append(_TEXT["special_frame_hoops"])
     return lines
 
 
 def development_rows(drawing: ConcreteDrawing) -> list[list[str]]:
-    rows = [["BARRA", "ld INF.", "ld SUP.", "ldh 90°", "TRASL. INF.", "TRASL. SUP."]]
+    rows = [[_TEXT["bar"], "ld INF.", "ld SUP.", "ldh 90°", "TRASL. INF.", "TRASL. SUP."]]
     for dev in drawing.developments.values():
         rows.append(
             [
@@ -137,10 +137,8 @@ def notes_column(
     t.texto(psp, "LONGITUDES DE DESARROLLO Y TRASLAPE (mm)", (x, y), capa="S-ANNO-NOTE")
     y = table(psp, development_rows(drawing), x, y - 2.5, NOTES_WIDTH) - 5.0
     general = [
-        "ld: ACI 318-19 25.4.2.3 SIMPLIFICADA (SEPARACIÓN LIBRE ≥ db, RECUBRIMIENTO ≥ db, "
-        "ESTRIBOS ≥ MÍNIMO); SUPERIORES ψt = 1.3. TRASLAPES CLASE B = 1.3 ld (25.5.2).",
-        "ldh: GANCHO ESTÁNDAR DE 90° CON EXTENSIÓN 12 db, "
-        + ("18.8.5.1." if drawing.special else "25.4.3.1 (ψr = 1.6)."),
+        _TEXT["development_length"],
+        _TEXT["hook_development"] + ("18.8.5.1." if drawing.special else "25.4.3.1 (ψr = 1.6)."),
         *extra,
     ]
     for line in general:

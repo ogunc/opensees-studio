@@ -27,9 +27,11 @@ envelope, an SRSS, an Absolute Add, or anything that includes a spectrum has a
 maximum and a minimum. With a negative scale factor the two swap.
 
 Element forces are enveloped as **internal forces**, the sign the force diagram
-draws, so the diagram of the maximum is the upper envelope of the case diagrams.
-The results table lists each end force as OpenSees reports it (localForce), with
-its maximum and minimum.
+draws (the axial force tension positive), so the diagram of the maximum is the
+upper envelope of the case diagrams and an axial maximum is the largest tension.
+The results table lists the axial force tension positive at both ends and the
+other end forces as OpenSees reports them (localForce), each with its maximum and
+minimum.
 
 # Which combination governs
 An envelope records, for every value, which of its terms gives the maximum and
@@ -181,7 +183,7 @@ Earthquake Eh. LRFD (7.5.1, 7.5.4):
 - 0.9CM + V
 - 1.2CM + Ev + Eh + CV + 0.2CCV; 0.9CM - Ev + Eh
 
-The vertical component Ev = 0.2 a0 Fas CM (Ec. 7.8-4) is folded into the dead
+The vertical component Ev = 0.2 a0 Fas CM (Eq. 7.8-4) is folded into the dead
 factor, from the **a0·Fas** field (0.513 for Managua on class D). The
 overstrength option adds the Ω0 Eh combinations, and the allowable stress option
 the ASD set of 7.6.1 and 7.6.5. Combinations 5 and 7 of 7.6.1 are printed with

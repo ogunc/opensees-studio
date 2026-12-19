@@ -236,8 +236,6 @@ def test_interpolation_finds_a_point_on_a_skewed_quad() -> None:
 
 # ──────────────────────────── SAP2000 text ────────────────────────────
 _TANK_WALL = """\
-TABLE:  "PROGRAM CONTROL"
-   ProgramName=SAP2000   CurrUnits="KN, m, C"
 TABLE:  "JOINT COORDINATES"
    Joint=1   CoordSys=GLOBAL   CoordType=Cartesian   XorR=0   Y=0   Z=0
    Joint=2   CoordSys=GLOBAL   CoordType=Cartesian   XorR=2   Y=0   Z=0
@@ -280,14 +278,16 @@ END TABLE DATA
 @pytest.fixture
 def tank_wall(tmp_path: Path) -> Path:
     path = tmp_path / "wall.s2k"
-    path.write_text(_TANK_WALL, encoding="utf-8")
+    from tests.s2k_text import units_table
+
+    path.write_text(units_table("KN, m, C") + _TANK_WALL, encoding="utf-8")
     return path
 
 
 def test_sap2000_joint_patterns_and_area_loads_are_read(tank_wall: Path) -> None:
     from opensees_studio.services.sap2000_text import import_s2k
 
-    imported = import_s2k(tank_wall)
+    imported = import_s2k(tank_wall, units=UnitSystem.SI_M_N)  # values checked in N
     project = imported.project
     assert project.meta.units is UnitSystem.SI_M_N
     (water,) = project.joint_patterns  # "Default" has no value and no load: left out

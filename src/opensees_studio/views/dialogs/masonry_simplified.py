@@ -30,7 +30,6 @@ from PySide6.QtWidgets import (
     QLineEdit,
     QSplitter,
     QTableWidget,
-    QTableWidgetItem,
     QVBoxLayout,
     QWidget,
 )
@@ -46,12 +45,13 @@ from opensees_studio.core.masonry.simplified import (
     simplified_check,
 )
 from opensees_studio.core.masonry.simplified_report import build_simplified_report
-from opensees_studio.core.number_format import format_number
+from opensees_studio.core.number_format import fill, format_number
 from opensees_studio.core.seismic_codes import SEISMIC_CODES, ElfError, seismic_code
 from opensees_studio.core.units import labels_for
 from opensees_studio.views.float_field import FloatField, format_float, parse_float
 from opensees_studio.views.i18n import current_language, tr
 from opensees_studio.views.screen_fit import FittedDialog, MessageArea
+from opensees_studio.views.table_copy import enable_full_copy, rounded, table_item
 
 #: Save Report's file types, and the suffix each one gives a name without one.
 REPORT_FILTERS = ("PDF (*.pdf)", "HTML (*.html)", "Markdown (*.md)")
@@ -74,10 +74,11 @@ def _table(columns: list[str]) -> QTableWidget:
 
 def _fill(table: QTableWidget, rows: list[list[str]]) -> None:
     table.setRowCount(0)
+    enable_full_copy(table)
     for r, values in enumerate(rows):
         table.insertRow(r)
         for c, text in enumerate(values):
-            table.setItem(r, c, QTableWidgetItem(text))
+            table.setItem(r, c, table_item(text))
 
 
 class SimplifiedCheckDialog(FittedDialog):
@@ -113,7 +114,7 @@ class SimplifiedCheckDialog(FittedDialog):
             return box
 
         self.vm_field = field(settings.vm_mpa, "MPa")
-        self.vm_field.setToolTip("NTC-M Tabla 12.2.3.2.2: 0.2 MPa for the usual pieces.")
+        self.vm_field.setToolTip("NTC-M Table 12.2.3.2.2: 0.2 MPa for the usual pieces.")
         self.fr_field = field(settings.fr, "")
         self.gamma_field = field(settings.unit_weight_kn_m3, "kN/m³")
         self.dead_field = field(settings.floor_dead_kpa, "kPa", 0.0)
@@ -147,7 +148,7 @@ class SimplifiedCheckDialog(FittedDialog):
         self.code_combo.currentIndexChanged.connect(self._refresh)
         self.reduced_check = QCheckBox("Reduced coefficient of the simplified method")
         self.reduced_check.setToolTip(
-            "RNC-07 Art. 31, Tabla 3: c_R by zone, soil, height and kind of piece; it "
+            "RNC-07 Art. 31, Table 3: c_R by zone, soil, height and kind of piece; it "
             "already holds the reductions for ductility and overstrength."
         )
         self.reduced_check.setChecked(settings.reduced_coefficient)
@@ -367,11 +368,11 @@ class SimplifiedCheckDialog(FittedDialog):
             [
                 [
                     str(s.index),
-                    f"{format_number(s.floor)}",
-                    f"{format_number(s.weight)}",
-                    f"{format_number(s.shear)}",
-                    f"{s.ratio(0):.3f}",
-                    f"{s.ratio(1):.3f}",
+                    rounded("{}", s.floor),
+                    rounded("{}", s.weight),
+                    rounded("{}", s.shear),
+                    rounded("{:.3f}", s.ratio(0)),
+                    rounded("{:.3f}", s.ratio(1)),
                 ]
                 for s in result.storeys
             ],
@@ -381,15 +382,15 @@ class SimplifiedCheckDialog(FittedDialog):
                 str(s.index),
                 "XY"[w.direction],
                 w.name,
-                f"{format_number(w.length)}",
-                f"{format_number(w.height)}",
-                f"{w.fae:.3f}",
-                f"{format_number(w.ae)}",
-                f"{format_number(w.p)}",
-                f"{format_number(w.demand)}",
-                f"{format_number(w.vmr)}",
-                f"{format_number(w.vsr)}",
-                f"{w.ratio:.3f}",
+                rounded("{}", w.length),
+                rounded("{}", w.height),
+                rounded("{:.3f}", w.fae),
+                rounded("{}", w.ae),
+                rounded("{}", w.p),
+                rounded("{}", w.demand),
+                rounded("{}", w.vmr),
+                rounded("{}", w.vsr),
+                rounded("{:.3f}", w.ratio),
                 ""
                 if w.reinforcement is None
                 else w.reinforcement.describe(tr("every"), tr("course(s)")),
@@ -400,7 +401,8 @@ class SimplifiedCheckDialog(FittedDialog):
         _fill(self.walls, rows)
         ratio_column = len(self.walls_columns) - 2
         for r, row in enumerate(rows):
-            if float(row[ratio_column]) > 1.0:
+            # The ratio itself, not its text: 1.0004 shows 1.000 and still fails.
+            if float(getattr(row[ratio_column], "full", row[ratio_column])) > 1.0:
                 item = self.walls.item(r, ratio_column)
                 if item is not None:
                     item.setForeground(QColor(STATUS_COLOURS["fails"]))
@@ -410,7 +412,7 @@ class SimplifiedCheckDialog(FittedDialog):
                 [
                     _status_text(c.status),
                     c.clause,
-                    tr(c.template).format(**dict(c.values)),
+                    fill(tr(c.template), **dict(c.values)),
                 ]
                 for c in result.conditions
             ],

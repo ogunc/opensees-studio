@@ -35,12 +35,23 @@ An IFC file can describe the structure twice:
 The analytical model is chosen when the file has one.
 
 # Units
-The file's unit assignment says what its numbers are in. The project gets the
-nearest of the four systems (millimetres → SI mm-N, metres → SI m-N, feet and
-inches → the US systems) or the one you pick, and every value is converted by
-its dimension. A unit the file does not declare is derived from its length and
-force units; a modulus without its own unit is read in the file's pressure unit,
-and a density without one in kg/m³.
+The file's unit assignment says what its numbers are in: its length, force,
+mass, time and temperature units. The project gets the system with the file's
+length **and** force units (kN and m → SI m-kN, kgf and cm → Metric cm-kgf, lb
+and in → US in-lb), or the one you pick, and every value is converted by its
+dimension.
+
+- A file with a mass unit and no force unit gets the force of that mass (tonnes
+  and metres → kN).
+- A file with neither is read in newtons, and one without a length unit in
+  metres; the dialog and the log say which units were assumed.
+- A length and force no system has (metres and kip) get the system nearest the
+  length unit (millimetres → SI mm-N, metres → SI m-N, feet and inches → the US
+  kip systems), and the log says so.
+- A unit the file does not declare is derived from its length and force units;
+  a modulus without its own unit is read in the file's pressure unit, and a
+  density without one in kg/m³. Nothing the import reads is a time or a
+  temperature, so those units are only reported.
 
 # Sections and materials
 - A profile named after an **AISC v16 shape** (W14X90, HSS6X6X1/4, also as the

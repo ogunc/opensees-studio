@@ -30,7 +30,7 @@ memory print them as well.
 - **Shells and plane elements**: the area of each face times its thickness.
 - **Kind of material**: steel or concrete as the design checks read it (the
   material model, or Fy and f'c of the material); a material that does not
-  say is known by its name (steel, acero, concreto, CMU, block…), and an
+  say is known by its name (steel, concrete, CMU, block…, in English or Spanish), and an
   elastic section without a material by its modulus (150 to 250 GPa steel, 12
   to 60 GPa concrete). A section named *rigid* is a dummy member and is not
   counted.

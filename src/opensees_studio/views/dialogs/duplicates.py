@@ -31,9 +31,9 @@ from PySide6.QtWidgets import (
 
 from opensees_studio.core import Project
 from opensees_studio.core.duplicates import DuplicateReport, check_duplicates, default_tolerance
-from opensees_studio.core.number_format import format_number
 from opensees_studio.views.float_field import FloatField
 from opensees_studio.views.screen_fit import FittedDialog, MessageArea
+from opensees_studio.views.table_copy import enable_full_copy, rounded, table_item
 from opensees_studio.views.theme import tone
 
 SelectEntities = Callable[[Sequence[int], Sequence[int]], None]
@@ -150,8 +150,9 @@ class DuplicatesDialog(FittedDialog):
         rows = [*self._report.node_clusters, *self._report.exempt_clusters]
         table = self._nodes_table
         table.setRowCount(len(rows))
+        enable_full_copy(table)
         for row, cluster in enumerate(rows):
-            coords = ", ".join(f"{format_number(value)}" for value in cluster.coords)
+            coords = rounded(", ".join("{}" for _ in cluster.coords), *cluster.coords)
             note = cluster.exempt_reason or f"merge into node {cluster.keeper_id}"
             cells = [
                 str(cluster.keeper_id),
@@ -160,7 +161,7 @@ class DuplicatesDialog(FittedDialog):
                 note,
             ]
             for column, text in enumerate(cells):
-                item = QTableWidgetItem(text)
+                item = table_item(text)
                 if cluster.exempt_reason is not None:
                     item.setForeground(QBrush(QColor(tone("warning"))))
                 table.setItem(row, column, item)
@@ -169,6 +170,7 @@ class DuplicatesDialog(FittedDialog):
         rows = [*self._report.element_clusters, *self._report.parallel_clusters]
         table = self._elements_table
         table.setRowCount(len(rows))
+        enable_full_copy(table)
         for row, cluster in enumerate(rows):
             note = (
                 "check by hand: same nodes, different properties"

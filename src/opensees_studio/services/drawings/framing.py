@@ -26,8 +26,12 @@ from opensees_studio.core.drawings.framing import (
     schedule,
 )
 from opensees_studio.core.drawings.general_notes import title_block
+from opensees_studio.core.i18n import resource
 from opensees_studio.core.number_format import format_number
 from opensees_studio.services.drawings import template as t
+
+_TEXT = resource("es_drawings")
+"""Its Spanish words, data (``data/i18n/es_drawings.json``)."""
 
 SCALES = (20, 50, 100, 200, 500, 1000, 2000)
 """ISO 5455 scales tried, the largest drawing first."""
@@ -141,7 +145,7 @@ def _readable(angle: float) -> float:
 
 TYPICAL = 3
 """Parallel members of one designation and span, at least this many, are labelled once."""
-TYPICAL_SUFFIX = " TÍP."
+TYPICAL_SUFFIX = _TEXT["typical"]
 ALONG = (0.5, 0.3, 0.7, 0.4, 0.6, 0.2, 0.8)
 """Where along a member its label is tried, as fractions of its length."""
 
@@ -379,7 +383,14 @@ def framing_sheet(project: Any, sheet: str, size: str) -> tuple[Any, list[str]]:
     return doc, notes
 
 
-HEADERS = ("DESIGNACIÓN", "GRADO", "N.º BARRAS", "LONGITUD (m)", "PESO (kg/m)", "PESO (kg)")
+HEADERS = (
+    _TEXT["designation"],
+    "GRADO",
+    _TEXT["bar_count"],
+    "LONGITUD (m)",
+    _TEXT["weight_per_length"],
+    _TEXT["weight"],
+)
 ROW = 7.0
 
 
@@ -442,11 +453,11 @@ def schedule_sheet(project: Any, size: str) -> tuple[Any, list[str]]:
     total = format_number(round(table.total_weight))
     cells.append(["TOTAL", "", str(sum(r.count for r in table.rows)), "", "", total])
     lines = [
-        "LONGITUDES ENTRE NUDOS DEL MODELO; N.º BARRAS ES EL NÚMERO DE ELEMENTOS DEL MODELO.",
-        "PESO DE LA SECCIÓN SIN CONEXIONES, PLACAS NI PINTURA.",
+        _TEXT["framing_lengths_note"],
+        _TEXT["framing_weight_note"],
     ]
     if any(row.unit_weight is None for row in table.rows):
-        lines.append("-: LA SECCIÓN NO TIENE PESO UNITARIO EN EL MODELO.")
+        lines.append(_TEXT["framing_no_weight_note"])
     doc = table_sheet(project, "S-601", size, SCHEDULE_TITLE, cells, lines)
     return doc, list(table.undefined)
 

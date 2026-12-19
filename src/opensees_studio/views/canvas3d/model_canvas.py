@@ -18,15 +18,29 @@ from typing import Any
 
 import numpy as np
 from PySide6.QtCore import QPoint, QPointF, QRectF, Qt, QTimer, Signal
-from PySide6.QtGui import QColor, QMouseEvent, QPainter, QPen, QResizeEvent
-from PySide6.QtWidgets import QLabel, QToolTip, QWidget
+from PySide6.QtGui import QColor, QMouseEvent, QPainter, QPen, QResizeEvent, QWheelEvent
+from PySide6.QtWidgets import QToolTip, QWidget
 from pyvistaqt import QtInteractor
 
 from opensees_studio.core import Project
 from opensees_studio.core.reactions import ReactionRow
 from opensees_studio.core.selection import box_selection, line_selection
 from opensees_studio.core.view_settings import ViewSettings
+from opensees_studio.views.canvas3d import camera_zoom
+from opensees_studio.views.canvas3d.corner_overlay import (
+    MARGIN,
+    CornerOverlay,
+    Run,
+    case_label_enabled,
+)
 from opensees_studio.views.canvas3d.model_renderer import ModelRenderer
+from opensees_studio.views.canvas3d.pattern_key import (
+    PatternEntry,
+    PatternKey,
+    hidden_patterns,
+    remember_hidden,
+)
+from opensees_studio.views.canvas3d.release_guard import ReleaseWhenWindowCloses
 from opensees_studio.views.canvas3d.selection import SelectionState
 from opensees_studio.views.canvas3d.snapping import FrameSnap, SnapMode, frame_snap_candidates
 from opensees_studio.views.canvas3d.style import RenderStyle
@@ -157,6 +171,7 @@ class ModelCanvas(QtInteractor):
         self._settings = ViewSettings()
         self.selection = selection or SelectionState(self)
         self._renderer = ModelRenderer(self, self._style, self._settings)
+        self._release_guard = ReleaseWhenWindowCloses(self)  # finalized when its window closes
         # Camera-settled resize of screen-relative markers. The timer collapses
         # a burst of ModifiedEvent callbacks (a wheel zoom emits many) into one
         # cheap update: the node point size is a property write, and only the
@@ -211,21 +226,21 @@ class ModelCanvas(QtInteractor):
         self.setMouseTracking(True)
 
         self._build_scene_furniture()
-        #: Top-left caption: which results this viewport is showing.
-        self._result_label = QLabel(self)
-        self._result_label.setObjectName("resultCaption")
-        self._result_label.setStyleSheet(
-            "QLabel#resultCaption {"
-            " background: rgba(18, 22, 30, 0.78);"
-            " color: #f4f7fb;"
-            " border-radius: 6px;"
-            " padding: 4px 10px;"
-            " font-weight: 600;"
-            " }"
-        )
-        # It must never swallow a click meant for the canvas.
-        self._result_label.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents, True)
-        self._result_label.hide()
+        #: Top-left label: the case on screen; without one, the load pattern key.
+        self._case_label = CornerOverlay(self, "top-left")
+        self._case_label_on = case_label_enabled()
+        self._case_label.set_on(self._case_label_on)
+        #: Which project the hidden load patterns are remembered for (the window sets it).
+        self.project_key: Callable[[], str] = str
+        self._pattern_key = PatternKey(self)
+        self._pattern_key.hiddenChanged.connect(self._on_hidden_patterns)
+        self._renderer.hidden_load_patterns = lambda: hidden_patterns(self.project_key())
+        #: Top-right key of View → Color By.
+        self._color_key = CornerOverlay(self, "top-right")
+        #: Bottom-left line of an exported video's frames (scale and time).
+        self._frame_note = CornerOverlay(self, "bottom-left")
+        self._result_caption = ""
+        self._renderer.on_keys_changed = self._update_overlays
         # No track_click_position — we use Qt's mousePressEvent directly.
 
         # Re-render on selection change so highlighting updates.
@@ -236,6 +251,7 @@ class ModelCanvas(QtInteractor):
         self._style = style
         self.set_background(style.background_bottom, top=style.background_top)  # type: ignore[arg-type]
         self._renderer.set_style(style)
+        self._update_overlays()
 
     # ── Qt event override: this is the actual entry point for picking. ──
     def mousePressEvent(self, event: QMouseEvent) -> None:
@@ -389,9 +405,7 @@ class ModelCanvas(QtInteractor):
         if self.element_tooltip is not None or self.node_tooltip is not None:
             self._update_element_tooltip(event.position().x(), event.position().y())
         pos = event.position()
-        dpr = float(self.devicePixelRatioF()) if hasattr(self, "devicePixelRatioF") else 1.0
-        cx = pos.x() * dpr
-        cy = (self.height() - pos.y()) * dpr
+        cx, cy, dpr = self._to_device(pos.x(), pos.y())
         if not self._snap_preview_enabled:
             # No tool to snap for: report where the pointer meets the working plane.
             free = self.world_on_working_plane(cx, cy)
@@ -448,9 +462,19 @@ class ModelCanvas(QtInteractor):
         super().leaveEvent(event)  # type: ignore[no-untyped-call]
 
     def _to_device(self, qt_x: float, qt_y: float) -> tuple[float, float, float]:
-        """Qt logical (top-left) position to VTK device pixels (bottom-up) plus the DPR."""
+        """Qt logical (top-left) position to VTK device pixels (bottom-up) plus the DPR.
+
+        Flipped against the render window's whole rows, not ``height() * dpr``
+        (601 logical rows are 751.25 at 125 percent): see ``_device_height``.
+        """
         dpr = float(self.devicePixelRatioF()) if hasattr(self, "devicePixelRatioF") else 1.0
-        return qt_x * dpr, (self.height() - qt_y) * dpr, dpr
+        return qt_x * dpr, self._device_height(dpr) - qt_y * dpr, dpr
+
+    def _device_height(self, dpr: float) -> float:
+        """VTK's display height in device pixels: the render window's, else ``height() * dpr``."""
+        window = getattr(self, "render_window", None)
+        height = int(window.GetSize()[1]) if window is not None else 0
+        return float(height) if height > 0 else self.height() * dpr
 
     def _nearest_frame(self, qt_x: float, qt_y: float) -> tuple[int, float, float] | None:
         """The frame-style element nearest the pointer: id, distance and on-screen length.
@@ -682,31 +706,21 @@ class ModelCanvas(QtInteractor):
         rectangle fits in the viewport (the tighter of width and height), so
         everything inside the rectangle stays in view.
         """
-        camera = self.camera
-        renderer = self.renderer
-        if camera is None or renderer is None or rect.width() <= 0 or rect.height() <= 0:
+        if self.camera is None or self.renderer is None:
             return
-        center_x, center_y, dpr = self._to_device(rect.center().x(), rect.center().y())
-        width, height = renderer.GetSize()
-        if width <= 0 or height <= 0:
-            return
-        focal = np.asarray(camera.GetFocalPoint(), dtype=float)
-        renderer.SetWorldPoint(float(focal[0]), float(focal[1]), float(focal[2]), 1.0)
-        renderer.WorldToDisplay()
-        depth = float(renderer.GetDisplayPoint()[2])
-        renderer.SetDisplayPoint(center_x, center_y, depth)
-        renderer.DisplayToWorld()
-        world = np.asarray(renderer.GetWorldPoint(), dtype=float)
-        if abs(world[3]) < 1e-300:
-            return
-        shift = world[:3] / world[3] - focal
-        position = np.asarray(camera.GetPosition(), dtype=float)
-        camera.SetFocalPoint(*(focal + shift))
-        camera.SetPosition(*(position + shift))
-        factor = min(width / (rect.width() * dpr), height / (rect.height() * dpr))
-        camera.Zoom(factor)
-        renderer.ResetCameraClippingRange()
+        centre_x, centre_y, dpr = self._to_device(rect.center().x(), rect.center().y())
+        size = (rect.width() * dpr, rect.height() * dpr)
+        camera_zoom.zoom_window(self.camera, self.renderer, (centre_x, centre_y), size)
         self.render()
+
+    def wheelEvent(self, event: QWheelEvent) -> None:
+        """One wheel notch zooms one step towards the point under the pointer (``camera_zoom``)."""
+        self._wheel_delta += event.angleDelta().y()
+        notches = int(self._wheel_delta / camera_zoom.WHEEL_NOTCH)
+        if notches:
+            self._wheel_delta = 0
+            camera_zoom.wheel_zoom(self, event.position().x(), event.position().y(), notches)
+        event.accept()
 
     def _screen_positions(self, project: Project) -> dict[int, tuple[float, float]] | None:
         """Each joint's position on screen, in device pixels from the bottom-left."""
@@ -762,7 +776,7 @@ class ModelCanvas(QtInteractor):
         out = np.empty((len(coords), 2), dtype=float)
         for row, point in enumerate(coords):
             coord.SetValue(float(point[0]), float(point[1]), float(point[2]))
-            display_value = coord.GetComputedDisplayValue(renderer)
+            display_value = coord.GetComputedDoubleDisplayValue(renderer)
             out[row] = (float(display_value[0]), float(display_value[1]))
         return out
 
@@ -857,15 +871,11 @@ class ModelCanvas(QtInteractor):
     def _handle_click(self, qt_x: float, qt_y: float) -> None:
         """Run our screen-space picking from Qt-coordinate (top-left origin).
 
-        Qt gives us *logical* pixels (DPI-aware). VTK works in *device*
-        pixels (physical). On HiDPI displays (typical Windows scaling
-        125-200%) these differ — we must scale by devicePixelRatio.
+        Qt gives logical pixels, VTK works in device pixels (bottom-up); on a
+        scaled display they differ, and ``_to_device`` converts.
         """
-        dpr = float(self.devicePixelRatioF()) if hasattr(self, "devicePixelRatioF") else 1.0
-        # Qt's Y axis is top-down; VTK display coords are bottom-up.
         h_logical = self.height()
-        cx = qt_x * dpr
-        cy = (h_logical - qt_y) * dpr
+        cx, cy, dpr = self._to_device(qt_x, qt_y)
         self._last_snap_kind = "plane"
         # Where the click was, in logical pixels, for Select Walls.
         self.last_click_pos = (qt_x, qt_y)
@@ -1124,7 +1134,11 @@ class ModelCanvas(QtInteractor):
         points = np.asarray([node.coords for node in project.nodes], dtype=float)
         low = points.min(axis=0)
         high = points.max(axis=0)
-        pad = 0.05 * max(float(np.max(high - low)), 1e-9)
+        span = float(np.max(high - low))
+        # Joints all at one point (springs between coincident joints, a lone joint)
+        # have no size to fit: one unit of length around them, not a box of 1e-10
+        # that zooms the camera into the axis triad.
+        pad = 0.05 * span if span > 0.0 else 1.0
         return (
             float(low[0] - pad),
             float(high[0] + pad),
@@ -1332,7 +1346,7 @@ class ModelCanvas(QtInteractor):
         if screen is None:
             return None
         dpr = float(self.devicePixelRatioF()) if hasattr(self, "devicePixelRatioF") else 1.0
-        return np.column_stack([screen[:, 0] / dpr, self.height() - screen[:, 1] / dpr])
+        return np.column_stack([screen[:, 0], self._device_height(dpr) - screen[:, 1]]) / dpr
 
     def set_masonry_selection(self, ids: Collection[int]) -> None:
         """Draw the masonry walls in ``ids`` as selected."""
@@ -1379,21 +1393,54 @@ class ModelCanvas(QtInteractor):
         return settings.background_top, settings.background_bottom
 
     def set_result_label(self, text: str | None) -> None:
-        """Show ``text`` in the viewport's top-left corner (None clears it)."""
-        caption = (text or "").strip()
-        self._result_label.setText(caption)
-        self._result_label.adjustSize()
-        self._result_label.move(12, 12)
-        self._result_label.setVisible(bool(caption))
-        if caption:
-            self._result_label.raise_()
+        """Name the results on screen in the top-left corner (None: the load pattern drawn)."""
+        self._result_caption = (text or "").strip()
+        self._update_overlays()
+
+    def set_case_label_visible(self, on: bool) -> None:
+        """View → Show Case Label: the case or load pattern in the top-left corner."""
+        self._case_label_on = on
+        self._case_label.set_on(on)
+        self._update_overlays()
+        self.render()
+
+    def _on_hidden_patterns(self, hidden: frozenset[int]) -> None:
+        """A box of the pattern key changed: remember it and draw the loads again."""
+        remember_hidden(self.project_key(), hidden)
+        self._renderer.refresh_loads()
+        self.render()
+
+    def set_frame_note(self, text: str | None) -> None:
+        """One line in the bottom-left corner of the frames of an exported video."""
+        self._frame_note.set_lines([[Run(text)]] if text else [])
+        self._update_overlays()
+
+    @property
+    def case_label_text(self) -> str:
+        """The label's whole text, whether or not it is shown or elided."""
+        lines = self._case_label.lines
+        return lines[0] if lines else ""
+
+    def _update_overlays(self) -> None:
+        """Redraw the corner texts for this viewport's size, scaling and style."""
+        self._case_label.set_lines([[Run(self._result_caption)]] if self._result_caption else [])
+        hidden = hidden_patterns(self.project_key())
+        rows = [PatternEntry(i, n, c, i in hidden) for i, n, c in self._renderer.load_key_rows]
+        self._pattern_key.set_entries(rows, self._style)
+        self._pattern_key.setVisible(bool(rows) and self._case_label_on)
+        self._color_key.set_lines([[Run(name, color)] for name, color in self._renderer.color_key])
+        dpr = float(self.devicePixelRatioF())
+        for overlay in (self._case_label, self._color_key, self._frame_note):
+            overlay.update(self._style, float(self.width()), dpr)
+        # Loads drawn under a case name (results in memory) keep their key, below the name.
+        label_height = self._case_label.size[1] / dpr
+        self._pattern_key.place(MARGIN + label_height + MARGIN / 2 if label_height else MARGIN)
 
     def resizeEvent(self, event: QResizeEvent) -> None:
-        """Keep the caption pinned to the top-left corner."""
+        """Elide the corner texts to the new width."""
         super().resizeEvent(event)
-        label = getattr(self, "_result_label", None)
-        if label is not None:
-            label.move(12, 12)
+        if getattr(self, "_frame_note", None) is not None:
+            self._update_overlays()
         timer = getattr(self, "_screen_scale_timer", None)
         if timer is not None:
             timer.start()
@@ -1438,6 +1485,20 @@ class ModelCanvas(QtInteractor):
             camera.OrthogonalizeViewUp()
         self.renderer.ResetCameraClippingRange()
         self.render()
+
+    def release(self) -> None:
+        """Finalize the render window now, while this widget and its OpenGL context exist.
+
+        A closed window is destroyed later, by Qt's deferred delete. Left to that,
+        the render window is torn down in the middle of whatever runs next, and the
+        next canvas to render dies with a segmentation fault. Call it when the window
+        that holds the canvas closes; the canvas does not render again.
+        """
+        for name in ("_screen_scale_timer", "_spin_timer"):
+            timer = getattr(self, name, None)
+            if timer is not None:
+                timer.stop()
+        self.close()
 
     def set_spinning(self, on: bool) -> None:
         """Turn the view continuously about the vertical axis until switched off."""
@@ -1512,7 +1573,7 @@ class ModelCanvas(QtInteractor):
             out = np.empty((points.shape[0], 2), dtype=float)
             for i, p in enumerate(points):
                 coord.SetValue(float(p[0]), float(p[1]), float(p[2]))
-                px = coord.GetComputedDisplayValue(renderer)
+                px = coord.GetComputedDoubleDisplayValue(renderer)  # not rounded to a pixel
                 out[i, 0] = float(px[0])
                 out[i, 1] = float(px[1])
             return out

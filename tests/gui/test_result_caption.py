@@ -37,10 +37,10 @@ def test_the_caption_names_the_results_on_screen(qtbot, tmp_path) -> None:  # ty
 
     window.results_view.on_finished(_results("DEAD"))
 
-    label = window._main_canvas._result_label
-    assert label.isVisibleTo(window._main_canvas)
-    assert "DEAD" in label.text()
-    assert "Static" in label.text()
+    canvas = window._main_canvas
+    assert canvas._case_label.visible
+    assert canvas.case_label_text.startswith("Case: DEAD")
+    assert "Static" in canvas.case_label_text
 
 
 @pytest.mark.gui
@@ -50,7 +50,7 @@ def test_going_back_to_the_model_clears_the_caption(qtbot, tmp_path) -> None:  #
 
     window.display.back_to_model()
 
-    assert not window._main_canvas._result_label.isVisibleTo(window._main_canvas)
+    assert not window._main_canvas._case_label.visible
 
 
 @pytest.mark.gui
@@ -68,7 +68,7 @@ def test_delete_all_results_clears_memory_and_the_file(qtbot, tmp_path, monkeypa
 
     assert not db.exists()
     assert window.results.latest is None
-    assert not window._main_canvas._result_label.isVisibleTo(window._main_canvas)
+    assert not window._main_canvas._case_label.visible
     assert not window._act_clear_results.isEnabled()
 
 

@@ -16,7 +16,7 @@ this follows the NTC-Mampostería 2023, the same code as the check:
 * **Spacing** (6.5.3.2): at most six courses and 450 mm.
 * **Ratio** (6.5.3.3): ``ph fyh ≥ 0.3 MPa``, ``ph = Ash / (sh t)``; and at most
   5 % of the joint, ``Ash ≤ 0.05 hj t``.
-* **Anchorage** (4.2.6.2): 90° hooks inside the castillos.
+* **Anchorage** (4.2.6.2): 90° hooks inside the confining columns.
 
 :func:`joint_layout` picks the bars per joint and the courses between
 reinforced joints with the least steel per metre of height that meets the
@@ -27,6 +27,8 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass
+
+from opensees_studio.core.number_format import fill, shown_number
 
 #: 6.5.3.3.1: the minimum ph fyh, MPa.
 MIN_PH_FYH_MPA = 0.3
@@ -101,9 +103,14 @@ class JointLayout:
 
     def describe(self, every: str = "every", course: str = "course(s)") -> str:
         """``2 Ø6.35 mm every 2 course(s) (400 mm)``; the words can be translated."""
-        return (
-            f"{self.bars} Ø{self.diameter_mm:g} mm {every} {self.courses} {course} "
-            f"({self.spacing_mm:g} mm)"
+        return fill(
+            "{} Ø{} mm {} {} {} ({} mm)",
+            self.bars,
+            shown_number(self.diameter_mm),
+            every,
+            self.courses,
+            course,
+            shown_number(self.spacing_mm),
         )
 
 

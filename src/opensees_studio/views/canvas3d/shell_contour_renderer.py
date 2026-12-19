@@ -33,6 +33,7 @@ from opensees_studio.services.shell_fields import (
     shell_elements,
     warped_positions,
 )
+from opensees_studio.views.canvas3d.colour_bar import bar_args, labels_under_bar
 
 #: Diverging map: a moment or a membrane force is read by its sign.
 CMAP = "coolwarm"
@@ -125,7 +126,7 @@ class ShellContourRenderer:
             cmap=CMAP,
             clim=self.range,
             show_scalar_bar=True,
-            scalar_bar_args={"title": title, "n_labels": 5},
+            scalar_bar_args=bar_args(title),
             show_edges=True,
             edge_color="#333333",
             line_width=0.5,
@@ -133,6 +134,7 @@ class ShellContourRenderer:
             pickable=False,
             render=False,
         )
+        labels_under_bar(self._plotter, title)
         self.points = len(coords)
         self.cells = drawn
 

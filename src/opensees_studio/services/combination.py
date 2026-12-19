@@ -14,6 +14,7 @@ would draw the end-j minimum. A sum is unaffected either way.
 from __future__ import annotations
 
 from collections.abc import Mapping
+from typing import Any
 
 import numpy as np
 
@@ -30,6 +31,7 @@ from opensees_studio.core.combinations import (
     required_case_ids,
     superposition_warnings,
 )
+from opensees_studio.services.element_forces import AXIAL_SIGN, axial_indices
 from opensees_studio.services.results import (
     CombinationResults,
     ResponseSpectrumResults,
@@ -50,12 +52,15 @@ class MissingCaseResultsError(LookupError):
         )
 
 
-def _two_node_ids(project: Project) -> set[int]:
-    return {el.id for el in project.elements if len(el.nodes) == 2}
+def _two_node_ids(project: Project) -> dict[int, Any]:
+    """The two-node elements, by id."""
+    return {el.id: el for el in project.elements if len(el.nodes) == 2}
 
 
-def _flip_end_j(forces: dict[int, np.ndarray], two_node: set[int]) -> dict[int, np.ndarray]:
-    """Reverse the end-j half of each two-node element's force vector.
+def _flip_end_j(forces: dict[int, np.ndarray], two_node: dict[int, Any]) -> dict[int, np.ndarray]:
+    """Reverse the end-j half of each two-node element's force vector, and turn a frame
+    member's or truss's axial force tension positive at both ends (the diagram's sign,
+    ``element_forces.AXIAL_SIGN``), so an envelope's maximum is the largest tension.
 
     Its own inverse: applied to ``localForce`` it gives internal forces, applied
     to internal forces it gives ``localForce`` back.
@@ -65,6 +70,9 @@ def _flip_end_j(forces: dict[int, np.ndarray], two_node: set[int]) -> dict[int, 
         vec = np.asarray(vec, dtype=float).copy()
         if eid in two_node and vec.size % 2 == 0:
             vec[vec.size // 2 :] *= -1.0
+            axial = axial_indices(two_node[eid], vec.size)
+            if axial is not None:
+                vec[list(axial)] *= AXIAL_SIGN
         out[eid] = vec
     return out
 

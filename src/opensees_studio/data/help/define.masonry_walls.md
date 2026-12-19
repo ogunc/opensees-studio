@@ -9,7 +9,7 @@ order: 945
 The walls drawn with Masonry → Draw Wall, or added here, and their openings. Every
 change plans the confinement again with the chosen masonry code, so the
 elevation and the table under it show at once where the confining columns
-(castillos) and bond beams (dalas) go and the rule behind each one.
+and bond beams go and the rule behind each one.
 
 # The wall
 - **Masonry code** — the code whose rules place the columns and beams: MP-001

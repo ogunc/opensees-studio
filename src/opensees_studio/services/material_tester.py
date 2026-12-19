@@ -249,7 +249,9 @@ def test_uniaxial_material(
     if ops_module is None:
         import openseespy.opensees as _ops_default
 
-        ops_module = _ops_default
+        from opensees_studio.services.ops_guard import GuardedOps
+
+        ops_module = GuardedOps(_ops_default)
 
     ops = ops_module
     if isinstance(material, CatalogMaterial):
@@ -285,7 +287,6 @@ def test_uniaxial_material(
         ops.numberer("RCM")
         ops.test("NormDispIncr", 1e-12, 200)
         ops.algorithm("Newton")
-        ops.analysis("Static")
 
         waypoints = _waypoints(protocol)
         strains: list[float] = []
@@ -297,6 +298,8 @@ def test_uniaxial_material(
                 continue
             delta = (target - current) / protocol.n_steps_per_branch
             ops.integrator("DisplacementControl", 2, 1, delta)
+            if not strains:  # after the first integrator, or OpenSees warns of its default
+                ops.analysis("Static")
             for _ in range(protocol.n_steps_per_branch):
                 ok = ops.analyze(1)
                 if ok != 0:

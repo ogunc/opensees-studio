@@ -576,6 +576,9 @@ class _Writer:
                 + ", ".join(f"{n} {t}" for t, n in sorted(skipped.items()))
                 + "."
             )
+        lost = not_carried(self.project)
+        if lost:
+            self.notes.append("Not carried by IFC: " + ", ".join(lost) + ".")
         for node in self.project.nodes:
             if node.id not in connected:
                 continue
@@ -903,6 +906,61 @@ class _Writer:
                 )
             )
         return actions
+
+
+def _count(n: int, what: str) -> list[str]:
+    return [f"{n} {what}"] if n else []
+
+
+def not_carried(project: Project) -> list[str]:
+    """What an IFC export of ``project`` leaves out, though the project holds it.
+
+    IFC's structural analysis model carries joints, members, their supports and
+    releases, and the static load cases with their loads and combinations. It has
+    no nodal or member mass, no analysis other than the static load cases, no
+    ground motion, no constraint between joints, and no member behaviour other
+    than an elastic one: each of those is counted here so the export summary
+    names it, instead of leaving it out silently.
+    """
+    lost: list[str] = []
+    lost += _count(sum(1 for n in project.nodes if any(n.mass)), "joint mass(es)")
+    lost += _count(
+        sum(1 for e in project.elements if float(getattr(e, "rho", 0.0) or 0.0) > 0.0),
+        "member mass(es) per length",
+    )
+    lost += _count(
+        sum(1 for e in project.elements if getattr(e, "consistent_mass", False)),
+        "consistent mass flag(s)",
+    )
+    if project.mass_source is not None:
+        lost.append("the mass source")
+    inelastic: dict[str, int] = {}
+    for e in project.elements:
+        if isinstance(e, CorotTrussElement):
+            inelastic["CorotTruss member(s) written as trusses"] = (
+                inelastic.get("CorotTruss member(s) written as trusses", 0) + 1
+            )
+        elif isinstance(e, FRAME_ELEMENT_CLASSES) and e.type != "ElasticBeamColumn":
+            key = f"{e.type} member(s) written as elastic members"
+            inelastic[key] = inelastic.get(key, 0) + 1
+    lost += [f"{n} {what}" for what, n in sorted(inelastic.items())]
+    kinds: dict[str, int] = {}
+    for case in project.analyses:
+        if case.type != "Static":
+            kinds[case.type] = kinds.get(case.type, 0) + 1
+    lost += [f"{n} {kind} analysis case(s)" for kind, n in sorted(kinds.items())]
+    patterns: dict[str, int] = {}
+    for pattern in project.load_patterns:
+        if not isinstance(pattern, PlainLoadPattern):
+            patterns[pattern.type] = patterns.get(pattern.type, 0) + 1
+    lost += [f"{n} {kind} load pattern(s)" for kind, n in sorted(patterns.items())]
+    plain = [p for p in project.load_patterns if isinstance(p, PlainLoadPattern)]
+    lost += _count(sum(len(p.temperature_loads) for p in plain), "temperature load(s)")
+    lost += _count(sum(len(p.tendon_loads) for p in plain), "tendon load(s)")
+    lost += _count(len(project.diaphragms), "rigid diaphragm(s)")
+    lost += _count(len(project.mp_constraints), "joint constraint(s)")
+    lost += _count(len(project.rigid_links), "rigid link(s)")
+    return lost
 
 
 @dataclass

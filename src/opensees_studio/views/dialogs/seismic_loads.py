@@ -22,7 +22,6 @@ from PySide6.QtWidgets import (
     QLabel,
     QPushButton,
     QTableWidget,
-    QTableWidgetItem,
     QVBoxLayout,
     QWidget,
 )
@@ -47,6 +46,7 @@ from opensees_studio.views.dialogs.lateral_patterns import write_nodal_patterns
 from opensees_studio.views.float_field import FloatField
 from opensees_studio.views.i18n import tr
 from opensees_studio.views.screen_fit import FittedDialog, MessageArea
+from opensees_studio.views.table_copy import enable_full_copy, rounded, table_item
 
 AXES = ("X", "Y")
 
@@ -179,7 +179,7 @@ class SeismicLoadsDialog(FittedDialog):
     def _build_nicaragua_rows(self, form: QFormLayout) -> None:
         """a0, soil, group / category, zone, regularity rows of RNC-07 and NSCM."""
         self.a0 = _field(0.3, 0.0, 2.0)
-        self.a0.setToolTip("RNC-07 zone or Anexo C value; NSCM Tabla 14.2 (Managua 0.36667).")
+        self.a0.setToolTip("RNC-07 zone or Annex C value; NSCM Table 14.2 (Managua 0.36667).")
         self._a0_label = QLabel("a0 (g):")
         form.addRow(self._a0_label, self.a0)
         self.soil = QComboBox()
@@ -203,10 +203,10 @@ class SeismicLoadsDialog(FittedDialog):
         )
         self._regularity_label = QLabel("Regularity:")
         form.addRow(self._regularity_label, self.regularity)
-        self.use_period = QCheckBox("Reduce with the period (Art. 32 b, Ec. 13)")
+        self.use_period = QCheckBox("Reduce with the period (Art. 32 b, Eq. 13)")
         form.addRow("", self.use_period)
         self.ta = _field(0.0, 0.0, 100.0)
-        self.ta.setToolTip("Approximate period Ta (Ec. 8.2-4): T is capped at Cu·Ta; 0 = no cap.")
+        self.ta.setToolTip("Approximate period Ta (Eq. 8.2-4): T is capped at Cu·Ta; 0 = no cap.")
         self._ta_label = QLabel("Ta for Cu·Ta (s):")
         form.addRow(self._ta_label, self.ta)
         self._nicaragua_code = ""
@@ -369,6 +369,7 @@ class SeismicLoadsDialog(FittedDialog):
         self.message.show_message("")
         self._ok.setEnabled(True)
         lines: list[str] = []
+        enable_full_copy(self.table)
         for axis, result in results.items():
             for name, height, weight, force in result.table():
                 row = self.table.rowCount()
@@ -376,12 +377,12 @@ class SeismicLoadsDialog(FittedDialog):
                 for col, text in enumerate(
                     (
                         f"{name} ({axis})",
-                        f"{format_number(height)}",
-                        f"{format_number(weight)}",
-                        f"{format_number(force)}",
+                        rounded("{}", height),
+                        rounded("{}", weight),
+                        rounded("{}", force),
                     )
                 ):
-                    self.table.setItem(row, col, QTableWidgetItem(text))
+                    self.table.setItem(row, col, table_item(text))
             lines.append(
                 f"{axis}: W = {format_number(result.total_weight)}, V = {format_number(result.base_shear)} "
                 f"(V/W = {format_number(result.coefficient)}). " + " ".join(result.notes)

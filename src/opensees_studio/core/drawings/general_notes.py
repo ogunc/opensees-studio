@@ -15,8 +15,12 @@ from collections.abc import Iterable
 from dataclasses import dataclass, field
 from typing import Any
 
+from opensees_studio.core.i18n import resource
 from opensees_studio.core.number_format import format_number
 from opensees_studio.core.units import UnitSystem, length_scale, stress_scale
+
+_TEXT = resource("es_drawings")
+"""Its Spanish words, data (``data/i18n/es_drawings.json``)."""
 
 PENDING = "POR DEFINIR"
 
@@ -97,14 +101,14 @@ WORKSPACE_CODES = {
 }
 
 SEISMIC_SYSTEMS = {
-    "R3": "ACERO NO DETALLADO PARA SISMO (R = 3)",
-    "OMF": "PÓRTICO ORDINARIO A MOMENTO (OMF)",
-    "IMF": "PÓRTICO INTERMEDIO A MOMENTO (IMF)",
-    "SMF": "PÓRTICO ESPECIAL A MOMENTO (SMF)",
-    "OCBF": "PÓRTICO ORDINARIO ARRIOSTRADO CONCÉNTRICAMENTE (OCBF)",
-    "SCBF": "PÓRTICO ESPECIAL ARRIOSTRADO CONCÉNTRICAMENTE (SCBF)",
-    "EBF": "PÓRTICO ARRIOSTRADO EXCÉNTRICAMENTE (EBF)",
-    "BRBF": "PÓRTICO CON RIOSTRAS DE PANDEO RESTRINGIDO (BRBF)",
+    "R3": _TEXT["system_r3"],
+    "OMF": _TEXT["system_omf"],
+    "IMF": _TEXT["system_imf"],
+    "SMF": _TEXT["system_smf"],
+    "OCBF": _TEXT["system_ocbf"],
+    "SCBF": _TEXT["system_scbf"],
+    "EBF": _TEXT["system_ebf"],
+    "BRBF": _TEXT["system_brbf"],
 }
 
 
@@ -121,17 +125,15 @@ def general_notes(project: Any) -> GeneralNotes:
     plates = list(getattr(design, "base_plates", []) or [])
 
     notes.add(
-        "DATOS DEL PROYECTO",
+        _TEXT["project_data"],
         [
-            f"PROYECTO: {meta.name.upper()}",
+            _TEXT["project_line"].format(meta.name.upper()),
             meta.description.upper(),
             f"CLIENTE: {meta.client.upper()}" if meta.client else "",
-            f"UBICACIÓN: {meta.location.upper()}" if meta.location else "",
-            "COTAS EN MILÍMETROS Y NIVELES EN METROS, SALVO INDICACIÓN."
-            if _metric(units)
-            else "COTAS EN PULGADAS Y NIVELES EN PIES, SALVO INDICACIÓN.",
+            _TEXT["location_line"].format(meta.location.upper()) if meta.location else "",
+            _TEXT["dimensions_metric"] if _metric(units) else _TEXT["dimensions_imperial"],
             "NO TOMAR MEDIDAS A ESCALA SOBRE EL PLANO.",
-            "VERIFICAR LAS DIMENSIONES EN OBRA ANTES DE FABRICAR.",
+            _TEXT["verify_dimensions"],
         ],
     )
 
@@ -142,39 +144,39 @@ def general_notes(project: Any) -> GeneralNotes:
     if steel:
         method = getattr(design, "method", "LRFD") if design is not None else "LRFD"
         code = getattr(design, "code", "AISC 360-16") if design is not None else "AISC 360-16"
-        codes.append(f"ACERO: {code} ({method})")
+        codes.append(_TEXT["steel_code"].format(code, method))
         systems = {
             getattr(design, "seismic_system", "none"),
             getattr(design, "seismic_system_y", None),
         }
         systems -= {None, "none", "R3"}
         if systems:
-            codes.append("ACERO SISMORRESISTENTE: AISC 341-22")
+            codes.append(_TEXT["seismic_steel_code"])
         if _cold_formed(project):
-            codes.append("PERFILES CONFORMADOS EN FRÍO: AISI S100-16")
+            codes.append(_TEXT["cold_formed_code"])
     if concrete or footings or (design is not None and design.concrete is not None):
         codes.append("CONCRETO: ACI 318-19")
     if getattr(project, "masonry_walls", None):
-        codes.append(notes.pending("MAMPOSTERÍA"))
+        codes.append(notes.pending(_TEXT["masonry"]))
     basis = getattr(meta, "design_basis", None)
 
     def stated(label: str, value: str) -> str:
         """As typed: upper case would spoil the units (kg/m², m/s, a0)."""
         return f"{label}: {value.strip()}" if value.strip() else notes.pending(label)
 
-    codes.append(stated("SISMO", getattr(basis, "seismic_code", "")))
-    codes.append(stated("VIENTO", getattr(basis, "wind_code", "")))
-    codes.append(stated("COMBINACIONES DE CARGA (NORMA)", getattr(basis, "combinations", "")))
-    notes.add("NORMAS DE DISEÑO", codes)
+    codes.append(stated(_TEXT["seismic"], getattr(basis, "seismic_code", "")))
+    codes.append(stated(_TEXT["wind"], getattr(basis, "wind_code", "")))
+    codes.append(stated(_TEXT["load_combinations_code"], getattr(basis, "combinations", "")))
+    notes.add(_TEXT["design_codes"], codes)
 
     loads = []
     names = [p.name.upper() for p in project.load_patterns if getattr(p, "name", "")]
     if names:
-        loads.append("CASOS DE CARGA DEL MODELO: " + ", ".join(names) + ".")
-    loads.append("MAGNITUDES Y COMBINACIONES SEGÚN LA MEMORIA DE CÁLCULO.")
+        loads.append(_TEXT["model_load_cases"] + ", ".join(names) + ".")
+    loads.append(_TEXT["magnitudes_per_calculation"])
     if project.combinations:
-        loads.append(f"{len(project.combinations)} COMBINACIONES DE CARGA EN EL MODELO.")
-    loads.append(stated("CARGA VIVA DE DISEÑO", getattr(basis, "live_load", "")))
+        loads.append(_TEXT["model_combinations"].format(len(project.combinations)))
+    loads.append(stated(_TEXT["design_live_load"], getattr(basis, "live_load", "")))
     system_x = getattr(design, "seismic_system", "none") if design is not None else "none"
     if system_x in SEISMIC_SYSTEMS:
         loads.append(f"SISTEMA SISMORRESISTENTE: {SEISMIC_SYSTEMS[system_x]}")
@@ -184,18 +186,18 @@ def general_notes(project: Any) -> GeneralNotes:
     sds = getattr(design, "sds", None) if design is not None else None
     seismic = getattr(basis, "seismic_parameters", "")
     if seismic.strip():
-        loads.append(stated("PARÁMETROS SÍSMICOS", seismic))
+        loads.append(stated(_TEXT["seismic_parameters"], seismic))
     elif sds:
         loads.append(f"SDS = {format_number(sds)}")
     else:
-        loads.append(notes.pending("PARÁMETROS SÍSMICOS"))
-    loads.append(stated("VELOCIDAD DE VIENTO Y EXPOSICIÓN", getattr(basis, "wind_parameters", "")))
-    notes.add("CARGAS DE DISEÑO", loads)
+        loads.append(notes.pending(_TEXT["seismic_parameters"]))
+    loads.append(stated(_TEXT["wind_speed_exposure"], getattr(basis, "wind_parameters", "")))
+    notes.add(_TEXT["design_loads"], loads)
 
     mats = []
     grades = getattr(design, "steel_grades", {}) if design is not None else {}
     for m in steel:
-        mats.append(f"ACERO {m.name.upper()}: FY = {stress_text(float(m.Fy), units)}")
+        mats.append(_TEXT["steel_material"].format(m.name.upper(), stress_text(float(m.Fy), units)))
     for shape, grade in sorted(grades.items()):
         mats.append(f"{shape}: {grade.upper()}")
     for m in concrete:
@@ -209,18 +211,16 @@ def general_notes(project: Any) -> GeneralNotes:
     elif steel:
         mats.append(notes.pending("ANCLAS (ASTM F1554)"))
     for f in footings[:1]:
-        mats.append(f"REFUERZO DE ZAPATAS: FY = {stress_text(f.fy, units)}")
-    notes.add("MATERIALES", mats)
+        mats.append(_TEXT["footing_reinforcement"].format(stress_text(f.fy, units)))
+    notes.add(_TEXT["materials"], mats)
 
     if steel:
         notes.add(
             "SOLDADURA",
             [
-                "AWS D1.1"
-                + (" Y D1.3 (CONFORMADOS EN FRÍO)" if _cold_formed(project) else "")
-                + ".",
+                "AWS D1.1" + (_TEXT["welding_cold_formed"] if _cold_formed(project) else "") + ".",
                 notes.pending("ELECTRODOS"),
-                "SÍMBOLOS SEGÚN AWS A2.4.",
+                _TEXT["weld_symbols"],
             ],
         )
 
@@ -231,36 +231,35 @@ def general_notes(project: Any) -> GeneralNotes:
         depth_line = (
             "PROFUNDIDAD DE DESPLANTE Df: "
             + ", ".join(length_text(d, units) for d in depths)
-            + " BAJO LA BASE DE LAS COLUMNAS"
+            + _TEXT["under_column_bases"]
             if depths and depths[0] > 0.0
             else notes.pending("PROFUNDIDAD DE DESPLANTE")
         )
         notes.add(
             "FUNDACIONES",
             [
-                f"CAPACIDAD ADMISIBLE DEL SUELO: {stress_text(bearing, units)}",
-                f"CONCRETO DE ZAPATAS: F'C = {stress_text(footings[0].fc, units)}",
+                _TEXT["soil_bearing_line"].format(stress_text(bearing, units)),
+                _TEXT["footing_concrete"].format(stress_text(footings[0].fc, units)),
                 f"RECUBRIMIENTO LIBRE DEL REFUERZO: {length_text(cover, units)}",
                 depth_line,
             ],
         )
     elif concrete or plates:
-        notes.add("FUNDACIONES", [notes.pending("CAPACIDAD ADMISIBLE DEL SUELO")])
+        notes.add("FUNDACIONES", [notes.pending(_TEXT["soil_bearing"])])
 
     if steel:
         notes.add(
             "PINTURA Y MONTAJE",
             [
-                notes.pending("PREPARACIÓN DE SUPERFICIE Y SISTEMA DE PINTURA"),
-                "EL MONTAJE Y LA INSPECCIÓN SIGUEN AISC 303.",
+                notes.pending(_TEXT["surface_paint"]),
+                _TEXT["erection_inspection"],
             ],
         )
 
     notes.add(
         "ALCANCE DEL PLANO",
         [
-            "DOCUMENTO DE TRABAJO SIN SELLO NI FIRMA: LA REVISIÓN Y LA APROBACIÓN SON DEL "
-            "INGENIERO RESPONSABLE.",
+            _TEXT["working_document"],
             f"GENERADO POR OPENSEES STUDIO EL {_dt.date.today().isoformat()}.",
         ],
     )

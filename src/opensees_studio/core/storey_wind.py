@@ -85,7 +85,7 @@ if TYPE_CHECKING:
 
 #: The codes Define → Wind Loads offers: key -> label.
 WIND_LOAD_CODES: dict[str, str] = {
-    "rnc07": "RNC-07 Título IV (Nicaragua)",
+    "rnc07": "RNC-07 Title IV (Nicaragua)",
     "asce7_16": "ASCE 7-16 chapter 27 (directional)",
 }
 

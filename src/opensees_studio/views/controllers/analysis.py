@@ -12,7 +12,7 @@ from PySide6.QtWidgets import QDialog, QMessageBox, QWidget
 from opensees_studio.commands import MeshCommand
 from opensees_studio.core.combination_pruning import describe_skip, prune, skip_reason
 from opensees_studio.core.mesh import pre_run_auto_mesh
-from opensees_studio.core.model_check import Finding, check_model
+from opensees_studio.core.model_check import Finding, review_model
 from opensees_studio.services.stability import StabilityReport
 from opensees_studio.viewmodels import AnalysisRunner
 from opensees_studio.viewmodels.results_session import ResultsSession
@@ -96,7 +96,7 @@ class AnalysisController(QObject):
         if project is None:
             QMessageBox.information(self._window, "Check Model", "Open or create a project first.")
             return
-        report = check_model(project)
+        report = review_model(project)
         dlg = ModelCheckDialog(
             project, report=report, on_select=self._select_rows, parent=self._window
         )
@@ -120,7 +120,7 @@ class AnalysisController(QObject):
         project = self._vm.project
         if project is None:
             return True
-        report = check_model(project)
+        report = review_model(project)
         if report.has_errors:
             dlg = ModelCheckDialog(
                 project,

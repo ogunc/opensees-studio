@@ -229,7 +229,7 @@ class StairWizard(ParametricWizard):
         self._live = self.pressure_field(0.0)
         self._live.setToolTip(
             "Live load per area of plan: ASCE 7-22 Table 4.3-1 (100 psf, 4.79 kPa), "
-            "RNC-07 Tabla 1 and NSCM Tabla 7.1.1 (500 kg/m²). It follows the code; change it "
+            "RNC-07 Table 1 and NSCM Table 7.1.1 (500 kg/m²). It follows the code; change it "
             "for a heavier use."
         )
         self._damping = number_field(BARE_STAIR_DAMPING, minimum=0.001, maximum=0.2, step=0.005)

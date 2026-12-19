@@ -29,7 +29,7 @@ class ProjectInfoDialog(FittedDialog):
 
     def __init__(self, meta: ProjectMeta, parent: QWidget | None = None) -> None:
         super().__init__(parent)
-        self._original = meta
+        self._meta = meta
         self.setWindowTitle("Project Information")
         self.setProperty(TOPIC_PROPERTY, "file.project_info")
         layout = QVBoxLayout(self)
@@ -53,7 +53,8 @@ class ProjectInfoDialog(FittedDialog):
         form.addRow("Location:", self._location)
         self._checked_by = QLineEdit(meta.checked_by)
         form.addRow("Checked by:", self._checked_by)
-        self._date = QLineEdit(meta.date or _dt.date.today().isoformat())
+        self._shown_date = meta.date or _dt.date.today().isoformat()
+        self._date = QLineEdit(self._shown_date)
         self._date.setPlaceholderText("YYYY-MM-DD")
         form.addRow("Date:", self._date)
         self._description = QPlainTextEdit(meta.description)
@@ -143,8 +144,12 @@ class ProjectInfoDialog(FittedDialog):
                     description=self._cell(row, 3),
                 )
             )
-        # A copy keeps what the dialog does not show (units, display units, workspace).
-        return self._original.model_copy(
+        date = self._date.text().strip()
+        if not self._meta.date and date == self._shown_date:
+            date = ""  # today's date was only offered: the report still dates itself
+        # A copy of the project's own metadata: what the dialog does not edit (the
+        # units, the display units, the workspace) stays as it is.
+        return self._meta.model_copy(
             update={
                 "name": self._name.text().strip() or "Untitled",
                 "description": self._description.toPlainText().strip(),
@@ -153,7 +158,7 @@ class ProjectInfoDialog(FittedDialog):
                 "client": self._client.text().strip(),
                 "location": self._location.text().strip(),
                 "checked_by": self._checked_by.text().strip(),
-                "date": self._date.text().strip(),
+                "date": date,
                 "revisions": revisions,
                 "design_basis": DesignBasis(
                     **{key: field.text().strip() for key, field in self._basis.items()}

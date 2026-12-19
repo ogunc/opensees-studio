@@ -21,6 +21,7 @@ from opensees_studio.commands import (
 from opensees_studio.core import LinearTimeSeries
 from opensees_studio.core.design.settings import DesignSettings
 from opensees_studio.core.design.stability import notional_pattern
+from opensees_studio.core.labels import label_of
 from opensees_studio.core.number_format import format_number
 from opensees_studio.services.design_cache import steel_frame_report
 from opensees_studio.services.steel_design import CheckCancelledError
@@ -74,8 +75,7 @@ class DesignController(QObject):
         if dialog.exec() != QDialog.DialogCode.Accepted:
             return
         settings = dialog.settings()
-        if settings != project.design:
-            self._vm.apply_command(SetDesignSettingsCommand(self._vm, settings))
+        if self._vm.apply_command(SetDesignSettingsCommand(self._vm, settings)):
             self._shell.log(
                 f"Design basis: {settings.method}, {settings.stability_method} stability "
                 f"design, system {settings.seismic_system}"
@@ -403,7 +403,8 @@ class DesignController(QObject):
         report = dialog.report()
         if report is not None:
             self._shell.log(
-                f"Steel frame check ({settings.code}, {settings.method}): {report.summary()}"
+                f"Steel frame check ({settings.code}, {settings.method}): "
+                f"{report.summary(lambda eid: label_of(project, 'element', eid))}"
             )
             for note in report.notes:
                 self._shell.log(note)
@@ -492,7 +493,8 @@ class DesignController(QObject):
             QMessageBox.information(self._window, "Display Steel Ratios", reason)
             return
         self._shell.log(
-            f"Steel frame check ({settings.code}, {settings.method}): {report.summary()}"
+            f"Steel frame check ({settings.code}, {settings.method}): "
+            f"{report.summary(lambda eid: label_of(project, 'element', eid))}"
         )
         self._show_ratios(report, settings)
 

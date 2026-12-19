@@ -20,10 +20,12 @@ from PySide6.QtCore import QAbstractTableModel, QModelIndex, QPersistentModelInd
 from PySide6.QtWidgets import (
     QComboBox,
     QFileDialog,
+    QFrame,
     QHBoxLayout,
     QHeaderView,
     QLabel,
     QPushButton,
+    QScrollArea,
     QSpinBox,
     QTableView,
     QTabWidget,
@@ -33,12 +35,14 @@ from PySide6.QtWidgets import (
 
 from opensees_studio.core import COMBINATION_LABELS, Project
 from opensees_studio.core.number_format import DECIMALS, format_number
+from opensees_studio.services.element_forces import stale_pushover_note
 from opensees_studio.services.result_tables import (
     HISTORY_KINDS,
     ResultTable,
     buckling_tables,
     combination_tables,
     display_text,
+    full_text,
     ida_table,
     influence_stops_table,
     modal_tables,
@@ -61,6 +65,7 @@ from opensees_studio.services.results import (
     StaticResults,
     TransientResults,
 )
+from opensees_studio.services.step_balance import balance_notes
 from opensees_studio.services.storey_checks import (
     check_tables,
     scale_factor_updates,
@@ -69,6 +74,7 @@ from opensees_studio.services.storey_checks import (
 from opensees_studio.services.summary_tables import totals_for_result
 from opensees_studio.views.docks.storey_checks_view import StoreyChecksView
 from opensees_studio.views.i18n import tr
+from opensees_studio.views.table_copy import COPY_ROLE, copy_selection, enable_full_copy
 from opensees_studio.views.theme import set_text_tone
 
 DEFAULT_DECIMALS = DECIMALS
@@ -105,6 +111,8 @@ class ResultTableModel(QAbstractTableModel):
             return display_text(value, self._decimals)
         if role == Qt.ItemDataRole.UserRole:
             return value
+        if role == COPY_ROLE:
+            return full_text(value)
         if role == Qt.ItemDataRole.TextAlignmentRole and not isinstance(value, str):
             return Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter
         return None
@@ -115,6 +123,18 @@ class ResultTableModel(QAbstractTableModel):
         if role == Qt.ItemDataRole.DisplayRole and orientation == Qt.Orientation.Horizontal:
             return self.table.columns[section]
         return None
+
+
+class ResultTableView(QTableView):
+    """A results table whose Copy puts every digit on the clipboard (``views.table_copy``)."""
+
+    def __init__(self, parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        enable_full_copy(self)
+
+    def copy_selection(self) -> str:
+        """The selected cells at full precision, tab-separated, one line per row."""
+        return copy_selection(self)
 
 
 class ResultsPanel(QWidget):
@@ -133,11 +153,29 @@ class ResultsPanel(QWidget):
         self._build_ui()
 
     def _build_ui(self) -> None:
-        layout = QVBoxLayout(self)
+        # The dock shares the bottom of the window with Console and Reactions: with a
+        # case on show its tables would raise the dock's minimum height and push the
+        # window past the screen at 125 %, so a short dock scrolls instead.
+        outer = QVBoxLayout(self)
+        outer.setContentsMargins(0, 0, 0, 0)
+        scroll = QScrollArea(self)
+        scroll.setWidgetResizable(True)
+        scroll.setFrameShape(QFrame.Shape.NoFrame)
+        body = QWidget(scroll)
+        scroll.setWidget(body)
+        outer.addWidget(scroll)
+        layout = QVBoxLayout(body)
         layout.setContentsMargins(4, 4, 4, 4)
         self._title = QLabel("<i>(no results yet)</i>")
         self._title.setWordWrap(True)
         layout.addWidget(self._title)
+        # What the results on show cannot be trusted for (an old pushover file).
+        self._warning = QLabel("")
+        self._warning.setObjectName("staleResultsNote")
+        set_text_tone(self._warning, "error")
+        self._warning.setWordWrap(True)
+        self._warning.setVisible(False)
+        layout.addWidget(self._warning)
 
         bar = QHBoxLayout()
         bar.addWidget(QLabel("Decimals:"))
@@ -179,6 +217,13 @@ class ResultsPanel(QWidget):
         self._transient = None
         self._results = results
         self._project = project
+        stale = stale_pushover_note(project, results)
+        warnings = [tr(stale)] if stale else []
+        warnings += balance_notes(results)
+        self._warning.setText(
+            "<br>".join(tr("Warning: {text}").format(text=text) for text in warnings)
+        )
+        self._warning.setVisible(bool(warnings))
         if results is None:
             self._title.clear()
             self._export.setEnabled(False)
@@ -331,7 +376,7 @@ class ResultsPanel(QWidget):
     def _table_view(self, table: ResultTable) -> QTableView:
         model = ResultTableModel(table, self._decimals.value())
         self._models.append(model)
-        view = QTableView()
+        view = ResultTableView()
         view.setModel(model)
         view.verticalHeader().setVisible(False)
         view.setSelectionBehavior(QTableView.SelectionBehavior.SelectRows)
@@ -407,7 +452,7 @@ class ResultsPanel(QWidget):
         layout.addLayout(pick)
         self._history_caption = QLabel("")
         layout.addWidget(self._history_caption)
-        self._history_view = QTableView()
+        self._history_view = ResultTableView()
         self._history_view.verticalHeader().setVisible(False)
         self._history_view.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
         layout.addWidget(self._history_view)

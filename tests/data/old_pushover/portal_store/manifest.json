@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "project": "portal.osmodel",
+  "cases": [
+    {
+      "case_id": 1,
+      "case_name": "Push X",
+      "result_type": "PushoverResults",
+      "files": [
+        "case_1.results.h5"
+      ],
+      "completed_steps": 4,
+      "early_stop": false,
+      "warnings": [],
+      "control_node": 3,
+      "control_dof": 1
+    }
+  ]
+}

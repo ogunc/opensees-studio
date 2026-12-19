@@ -10,7 +10,7 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
-from tools.release_notes import main, release_notes
+from tools.release_notes import SUMMARY_LIMIT, main, release_notes, summary_line
 
 CHANGELOG = Path(__file__).resolve().parents[2] / "CHANGELOG.md"
 
@@ -58,3 +58,32 @@ def test_main_writes_the_notes_and_reports_usage(capsys: pytest.CaptureFixture[s
 
     assert main(["v9.9.9"]) == 1
     assert "no notes for 9.9.9" in capsys.readouterr().err
+
+
+def test_the_summary_is_the_first_paragraph_in_plain_text(tmp_path: Path) -> None:
+    """The release workflow puts it under the title of the annotated tag."""
+    changelog = tmp_path / "CHANGELOG.md"
+    changelog.write_text(
+        "## [1.2.3] - 2026-01-01\n\n**Action needed.** Run `HHT` cases again,\n"
+        "see [the notes](https://example.org):\n\n- one\n\n## [1.2.2] - 2025-12-31\n\n"
+        "### Fixed\n\n- **A fix.** In the [runner](x).\n- Another.\n",
+        encoding="utf-8",
+    )
+    assert summary_line("v1.2.3", changelog=changelog) == (
+        "Action needed. Run HHT cases again, see the notes."
+    )
+    assert summary_line("1.2.2", changelog=changelog) == "A fix. In the runner."
+
+
+def test_a_long_summary_is_cut_at_a_word() -> None:
+    line = summary_line("v0.0.4")
+    assert "\n" not in line
+    assert len(line) <= SUMMARY_LIMIT
+    assert line.startswith("The AISC v16 shape library")
+    assert line.endswith("...")
+
+
+def test_main_writes_the_summary(capsys: pytest.CaptureFixture[str]) -> None:
+    assert main(["--summary", "v0.0.4"]) == 0
+    assert capsys.readouterr().out == summary_line("v0.0.4") + "\n"
+    assert main(["--summary"]) == 2

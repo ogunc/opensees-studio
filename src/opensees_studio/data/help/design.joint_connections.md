@@ -37,8 +37,11 @@ sides to the support. Checked under the **largest end shear** over every
 alternative of the design load sets (the direct analysis cases when they
 exist): bolt shear on the most loaded bolt with the full eccentricity a
 (elastic method, conservative), bolt bearing and tearout on the plate and the
-beam web, plate shear yielding and rupture, block shear, the welds, the
+beam web of each bolt under its resultant from the same method (Lev for the end
+bolts, s for the others), plate shear yielding and rupture, block shear, the welds, the
 detailing rule w >= 5/8 tp and the ductility limit tp <= d/2 + 1/16 in. A beam
 end starts from 3/4 in A325-N bolts at 3 in, a 3/8 in A36 plate and 1/4 in E70
 welds, with as many bolts as fit in the beam's clear depth. Axial force in the
-beam (a collector) is not checked.
+beam (a collector) is not checked, nor are the minimum spacing and edge
+distances (J3.3, J3.4), Leh >= 2 d, the beam web's shear and block shear at a
+cope, and the support's own strength (the notes say so).

@@ -133,3 +133,21 @@ def test_imposed_disp_matches_uniform_excitation_twin(tmp_path) -> None:  # type
     # Round-3 mechanism experiment: ~0.006% of peak for this mechanism;
     # a broken velocity coupling sits at ~30%.
     assert residual < 0.001 * peak
+
+
+@pytest.mark.parametrize("handler", ["Plain", "Transformation"])
+def test_the_support_moves_whatever_handler_the_case_names(handler: str, tmp_path) -> None:  # type: ignore[no-untyped-def]
+    """Plain cannot impose a nonzero support motion: OpenSees prints "non-homogeneos
+    constraint ... homogeneous constraint assumed" at the first step and the support
+    stays still. Such a case runs with Transformation, as a support settlement does.
+    """
+    disp, _ = _series()
+    imposed = ImposedSupportMotionPattern(id=9, direction=1, disp_series_id=1, node_ids=[1])
+    project = _project(imposed, disp)
+    case = project.analyses[0].model_copy(update={"constraints": handler, "n_steps": 1600})
+    project.analyses[0] = case
+    results = OpenSeesRunner(project).run(case, tmp_path)
+    with h5py.File(results.h5_path, "r") as f:
+        ground = np.asarray(f["nodes/1/disp"])[:, 0]
+    expected = np.interp(np.arange(1, 1601) * DT, np.arange(NPTS) * DT_SERIES, disp)
+    assert np.max(np.abs(ground - expected)) < 1e-9

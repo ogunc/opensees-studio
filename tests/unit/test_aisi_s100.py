@@ -350,6 +350,7 @@ def test_the_interaction_adds_the_three_ratios() -> None:
     )
     assert check.equations["Compression"].startswith("AISI S100-16 E")
     assert "Web crippling (G5, H3) is not checked." in check.notes
+    assert "Bending with torsional loading (H4) is not checked." in check.notes
     assert len(check.notes) == len(set(check.notes))
     assert {c.name for c in check.checks} == set(ratios)
     assert check.governing[0] == "P-M interaction"

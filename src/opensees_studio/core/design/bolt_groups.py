@@ -8,8 +8,9 @@
   ``δ = 1 - d'/p``, ``tc = √(4 B b' / (φ p Fu))`` with ``φ = 0.90`` and ``B``
   the bolt's available tension; ``α' = ((tc/t)² - 1) / (δ (1 + ρ))`` clipped to
   [0, 1], ``Q = (t/tc)² (1 + δ α') ≤ 1``, and the available tension per bolt
-  with prying is ``B Q``. The thickness with no prying is
-  ``√(4 T b' / (φ p Fu (1 + δ)))`` for the demand ``T`` per bolt.
+  with prying is ``B Q``. The thickness with no prying (``α' = 0``, the flange
+  a cantilever from the stem to the bolt line) is ``√(4 T b' / (φ p Fu))`` for
+  the demand ``T`` per bolt.
 * **Eccentric bolt group** (elastic method, Manual Part 7): bolts at ``(x, y)``
   about the group's centroid, a force ``(Px, Py)`` at ``(ex, ey)``; each bolt
   takes ``P/n`` plus the torsion ``M r / Ip`` (``Ip = Σ r²``). Conservative next
@@ -69,7 +70,7 @@ def prying_action(
     alpha = ((tc / t) ** 2 - 1.0) / (delta * (1.0 + rho)) if delta > 0.0 else 1.0
     alpha = min(max(alpha, 0.0), 1.0)
     q = min(1.0, (t / tc) ** 2 * (1.0 + delta * alpha))
-    t_free = math.sqrt(4.0 * demand * b_prime / (PHI_PRYING * pitch * fu * (1.0 + delta)))
+    t_free = math.sqrt(4.0 * demand * b_prime / (PHI_PRYING * pitch * fu))
     return PryingResult(
         b_prime=b_prime,
         a_prime=a_prime,

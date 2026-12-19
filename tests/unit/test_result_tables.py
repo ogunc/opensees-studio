@@ -90,7 +90,7 @@ def test_static_headers_name_the_units() -> None:
     ]
     truss = [row for row in forces.rows if row[0] == 2]
     assert truss[0][1] == "TrussElement"
-    assert [r[2] for r in truss[:3]] == ["node 1 DOF 1", "node 1 DOF 2", "node 1 DOF 3"]
+    assert [r[2] for r in truss[:3]] == ["N i", "node 1 DOF 2", "node 1 DOF 3"]
     assert [r[3] for r in truss[:3]] == ["kip", "kip", "kip·in"]
 
 
@@ -113,7 +113,10 @@ def test_static_csv_reads_back_the_result_object_exactly(tmp_path: Path) -> None
     _header, rows = _read(write_csv(forces, tmp_path / "forces.csv"))
     for eid, recorded in results.element_forces.items():
         exported = [float(r[4]) for r in rows if int(r[0]) == eid]
-        assert np.array_equal(exported, recorded[-1])
+        # Exactly the stored values, N i with its sign turned (tension positive).
+        expected = np.array(recorded[-1], dtype=float)
+        expected[0] = -expected[0]
+        assert np.array_equal(exported, expected)
 
 
 def test_display_rounds_and_export_does_not(tmp_path: Path) -> None:
@@ -184,7 +187,7 @@ def test_showing_a_us_model_in_si_converts_displacements_and_headers() -> None:
     frame = [r for r in forces.rows if r[0] == 1]
     assert [r[3] for r in frame] == ["N", "N", "N·m", "N", "N", "N·m"]
     recorded = np.asarray(results.element_forces[1][-1])
-    factors = np.array([KIP_N, KIP_N, KIP_N * IN_M] * 2)
+    factors = np.array([-KIP_N, KIP_N, KIP_N * IN_M, KIP_N, KIP_N, KIP_N * IN_M])
     assert [r[4] for r in frame] == pytest.approx(list(recorded * factors))
     # A rotation column is unit-free, so it must not move.
     assert disp.columns[3].endswith("[rad]")

@@ -48,4 +48,8 @@ def test_static_export_matches_the_results_exactly(example: str, tmp_path: Path)
     assert {int(r[0]) for r in rows} == set(results.element_forces)
     for eid, recorded in results.element_forces.items():
         exported = np.array([float(r[4]) for r in rows if int(r[0]) == eid])
-        assert np.array_equal(exported, recorded[-1])
+        # Exactly the stored values, the axial force at end i turned (tension positive).
+        expected = np.array(recorded[-1], dtype=float)
+        names = [str(r[2]) for r in rows if int(r[0]) == eid]
+        expected[[k for k, name in enumerate(names) if name == "N i"]] *= -1.0
+        assert np.array_equal(exported, expected)

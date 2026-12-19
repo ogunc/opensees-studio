@@ -2,10 +2,10 @@
 
 Three tabs, one dock:
 
-* **Árbol** — every entity of the project, by category, with counts.
-* **Editar** — the categories with their counts and the rows of the selected
+* **Tree**: every entity of the project, by category, with counts.
+* **Edit**: the categories with their counts and the rows of the selected
   one; the buttons trigger the dialogs that already edit them.
-* **Ayuda** — the help page of the current ribbon tab.
+* **Help**: the help page of the current ribbon tab.
 
 The dock is read-only: it never mutates the project. Editing goes through the
 existing actions, so undo, validation and help stay the same.
@@ -33,20 +33,32 @@ from PySide6.QtWidgets import (
 )
 
 from opensees_studio.core.help import TOPICS
-from opensees_studio.core.number_format import format_number
+from opensees_studio.views.column_fit import fit_to_contents
 from opensees_studio.views.i18n import tr
+from opensees_studio.views.table_copy import enable_full_copy, rounded, set_copy_text, table_item
 
-#: category id → (label, project attribute, row builder)
+#: category id → (label, project attribute, row builder); the label is translated when it shows
 CATEGORIES: tuple[tuple[str, str, str], ...] = (
-    ("nodes", "Nudos", "nodes"),
-    ("elements", "Elementos", "elements"),
-    ("materials", "Materiales", "materials"),
-    ("sections", "Secciones", "sections"),
-    ("patterns", "Patrones", "load_patterns"),
-    ("analyses", "Casos", "analyses"),
-    ("combinations", "Combinaciones", "combinations"),
-    ("connections", "Conexiones", "connections"),
+    ("nodes", "Nodes", "nodes"),
+    ("elements", "Elements", "elements"),
+    ("materials", "Materials", "materials"),
+    ("sections", "Sections", "sections"),
+    ("patterns", "Patterns", "load_patterns"),
+    ("analyses", "Cases", "analyses"),
+    ("combinations", "Combinations", "combinations"),
+    ("connections", "Connections", "connections"),
 )
+
+#: Category → the window's command that edits it; joints and elements are
+#: selected instead, so Properties shows them.
+EDIT_COMMANDS: dict[str, str] = {
+    "materials": "_act_material_library",
+    "sections": "_act_section_library",
+    "patterns": "_act_table_editing",  # a pattern's loads are its table rows
+    "analyses": "_act_case_manager",
+    "combinations": "_act_load_combinations",
+    "connections": "_act_joint_connections",
+}
 
 
 def _name(entity: Any) -> str:
@@ -55,15 +67,17 @@ def _name(entity: Any) -> str:
 
 def _detail(entity: Any, category: str) -> str:
     if category == "nodes":
-        coords = ", ".join(f"{format_number(c)}" for c in entity.coords)
-        return f"{coords}  ·  {entity.type}" if hasattr(entity, "type") else coords
+        template = ", ".join("{}" for _ in entity.coords)
+        if hasattr(entity, "type"):
+            return rounded(template + "  ·  {}", *entity.coords, entity.type)
+        return rounded(template, *entity.coords)
     if category == "elements":
         return str(getattr(entity, "type", ""))
     return str(getattr(entity, "type", ""))
 
 
 class ProjectDock(QWidget):
-    """Árbol / Editar / Ayuda for the open project."""
+    """Tree / Edit / Help for the open project."""
 
     editRequested = Signal(str, int)
     """``(category, entity id)``: the user asked to edit one row."""
@@ -121,9 +135,9 @@ class ProjectDock(QWidget):
 
         buttons = QHBoxLayout()
         for label, slot in (
-            ("Editar", self.editRequested.emit),
-            ("Eliminar", self._emit_delete),
-            ("Tabla", self._emit_table),
+            (tr("Edit"), self._emit_edit),
+            (tr("Delete"), self._emit_delete),
+            (tr("Table"), self._emit_table),
         ):
             button = QPushButton(label, page)
             button.clicked.connect(lambda _=False, fn=slot: fn())
@@ -162,21 +176,25 @@ class ProjectDock(QWidget):
             return
         for category, label, _attr in CATEGORIES:
             items = self._entities(category)
-            parent = QTreeWidgetItem([label, str(len(items))])
+            parent = QTreeWidgetItem([tr(label), str(len(items))])
             self._tree.addTopLevelItem(parent)
             for entity in items:
-                child = QTreeWidgetItem(
-                    [f"#{entity.id}  {_name(entity)}", _detail(entity, category)]
-                )
+                detail = _detail(entity, category)
+                child = QTreeWidgetItem([f"#{entity.id}  {_name(entity)}", detail])
+                set_copy_text(child, detail, 1)
                 child.setData(0, Qt.ItemDataRole.UserRole, (category, entity.id))
                 parent.addChild(child)
             parent.setExpanded(True)
+        # The default first column (100 px) cut a four-digit id to "#90..." at 125 %, and a
+        # stretched last column cut the coordinates: both follow their text, and a narrow
+        # dock scrolls sideways.
+        fit_to_contents(self._tree)
 
     def _fill_categories(self) -> None:
         self._cats.blockSignals(True)
         self._cats.clear()
         for category, label, _attr in CATEGORIES:
-            item = QListWidgetItem(f"{label}  ({len(self._entities(category))})")
+            item = QListWidgetItem(f"{tr(label)}  ({len(self._entities(category))})")
             item.setData(Qt.ItemDataRole.UserRole, category)
             self._cats.addItem(item)
         for row in range(self._cats.count()):
@@ -188,12 +206,14 @@ class ProjectDock(QWidget):
     def _fill_rows(self) -> None:
         items = self._entities(self._category)
         self._rows.setRowCount(0)
+        enable_full_copy(self._rows)
+        enable_full_copy(self._tree)
         for entity in items:
             row = self._rows.rowCount()
             self._rows.insertRow(row)
             self._rows.setItem(row, 0, QTableWidgetItem(str(entity.id)))
             self._rows.setItem(row, 1, QTableWidgetItem(_name(entity)))
-            self._rows.setItem(row, 2, QTableWidgetItem(_detail(entity, self._category)))
+            self._rows.setItem(row, 2, table_item(_detail(entity, self._category)))
             row_item = self._rows.item(row, 0)
             if row_item is not None:
                 row_item.setData(Qt.ItemDataRole.UserRole, entity.id)
@@ -201,7 +221,7 @@ class ProjectDock(QWidget):
     # ── help ─────────────────────────────────────────────────────
     def show_topic(self, topic_id: str) -> None:
         topic = TOPICS.get(topic_id)
-        self._help.setHtml(topic.html() if topic is not None else "<p>Sin ayuda.</p>")
+        self._help.setHtml(topic.html() if topic is not None else f"<p>{tr('No help.')}</p>")
 
     def show_help_tab(self) -> None:
         self._tabs.setCurrentIndex(2)
@@ -241,6 +261,10 @@ class ProjectDock(QWidget):
             return 0
         item = self._rows.item(rows[0].row(), 0)
         return int(item.text()) if item is not None else 0
+
+    def _emit_edit(self) -> None:
+        """Edit: the category on screen and the selected row's id (0: no row selected)."""
+        self.editRequested.emit(self._category, self._selected_entity_id())
 
     def _emit_delete(self) -> None:
         self.deleteRequested.emit()

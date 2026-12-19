@@ -89,7 +89,7 @@ def test_a_2d_member_reports_axial_shear_and_in_plane_moment() -> None:
         ForceComponent.M3,
     ]
     np.testing.assert_allclose(series[0].x, [0.0, 4.0])
-    np.testing.assert_allclose(series[0].values, [100.0, 100.0])
+    np.testing.assert_allclose(series[0].values, [-100.0, -100.0])  # tension positive
     np.testing.assert_allclose(series[1].values, [5.0, 5.0])
     np.testing.assert_allclose(series[2].values, [9.0, 9.0])
 
@@ -137,7 +137,7 @@ def test_a_truss_reports_only_its_axial_force() -> None:
     series = element_force_curves(project, results, 1, stations=False)
 
     assert [item.component for item in series] == [ForceComponent.N]
-    np.testing.assert_allclose(series[0].values, [-1500.0, -1500.0])
+    np.testing.assert_allclose(series[0].values, [1500.0, 1500.0])  # in tension: positive
 
 
 def test_a_rigid_chord_has_no_relative_deformation() -> None:

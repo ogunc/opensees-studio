@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import tempfile
 from pathlib import Path
 
 import pytest
@@ -10,12 +11,12 @@ pytest.importorskip("openseespy")
 
 from opensees_studio.services.etabs_text import import_e2k
 from opensees_studio.services.opensees_runner import OpenSeesRunner
-
-FIXTURE = Path(__file__).resolve().parents[1] / "fixtures" / "e2k" / "two_storey.e2k"
+from tests.e2k_text import write_two_storey
 
 
 def _base_reaction(case_name: str, component: int) -> float:
-    project = import_e2k(FIXTURE).project
+    with tempfile.TemporaryDirectory() as directory:
+        project = import_e2k(write_two_storey(Path(directory))).project
     case = next(c for c in project.analyses if c.name == case_name)
     reactions = OpenSeesRunner(project).run(case).node_reaction
     base = [n.id for n in project.nodes if n.coords[2] == 0.0]

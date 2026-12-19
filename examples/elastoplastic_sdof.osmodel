@@ -1,0 +1,336 @@
+{
+  "schema_version": 3,
+  "meta": {
+    "name": "Elastoplastic SDOF system",
+    "description": "Solved from the example by Amir Hossein Namadchi (AmirHosseinNamadchi/OpenSeesPy-Examples, MIT License).",
+    "author": "",
+    "units": "US (in, kip, kip·s²/in, s, ksi)"
+  },
+  "ndm": 2,
+  "ndf": 3,
+  "coord_systems": [
+    {
+      "name": "Global",
+      "coord": {
+        "origin": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "grid": {
+        "x_grid_lines": [],
+        "y_grid_lines": [],
+        "z_grid_lines": [],
+        "visible": true,
+        "is_general": false,
+        "hide_all": false,
+        "glue_to_grid": false,
+        "bubble_size": 20
+      }
+    }
+  ],
+  "nodes": [
+    {
+      "id": 1,
+      "name": "",
+      "coords": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "id": 2,
+      "name": "",
+      "coords": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "mass": [
+        0.1,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "id": 3,
+      "name": "",
+      "coords": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "id": 4,
+      "name": "",
+      "coords": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "mass": [
+        0.1,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    }
+  ],
+  "materials": [
+    {
+      "id": 1,
+      "name": "Elastoplastic spring",
+      "type": "ElasticPP",
+      "E": 5.0,
+      "epsy_pos": 1.2,
+      "epsy_neg": null,
+      "eps0": 0.0
+    },
+    {
+      "id": 2,
+      "name": "Elastic spring",
+      "type": "Elastic",
+      "E": 5.0,
+      "eta": 0.0,
+      "Eneg": null
+    }
+  ],
+  "sections": [],
+  "friction_models": [],
+  "elements": [
+    {
+      "id": 1,
+      "name": "",
+      "type": "ZeroLength",
+      "nodes": [
+        1,
+        2
+      ],
+      "material_ids": [
+        1
+      ],
+      "dofs": [
+        1
+      ],
+      "do_rayleigh": false
+    },
+    {
+      "id": 2,
+      "name": "",
+      "type": "ZeroLength",
+      "nodes": [
+        3,
+        4
+      ],
+      "material_ids": [
+        2
+      ],
+      "dofs": [
+        1
+      ],
+      "do_rayleigh": false
+    }
+  ],
+  "mp_constraints": [],
+  "time_series": [
+    {
+      "id": 1,
+      "name": "Pulse",
+      "type": "Path",
+      "factor": 1.0,
+      "dt": null,
+      "times": [
+        0.0,
+        0.1,
+        0.2,
+        0.3,
+        0.4,
+        0.5,
+        0.6,
+        0.7,
+        0.8
+      ],
+      "values": [
+        0.0,
+        5.0,
+        8.0,
+        7.0,
+        5.0,
+        3.0,
+        2.0,
+        1.0,
+        0.0
+      ],
+      "record_id": null,
+      "file_path": null,
+      "use_last": false,
+      "generator": null
+    }
+  ],
+  "load_patterns": [
+    {
+      "id": 1,
+      "name": "Pulse on node 2",
+      "type": "Plain",
+      "time_series_id": 1,
+      "nodal_loads": [
+        {
+          "node_id": 2,
+          "forces": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "element_loads": []
+    },
+    {
+      "id": 2,
+      "name": "Pulse on node 4",
+      "type": "Plain",
+      "time_series_id": 1,
+      "nodal_loads": [
+        {
+          "node_id": 4,
+          "forces": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "element_loads": []
+    }
+  ],
+  "spectra": [],
+  "ground_motions": [],
+  "target_spectra": [],
+  "analyses": [
+    {
+      "id": 1,
+      "name": "Elastoplastic",
+      "numberer": "Plain",
+      "type": "Transient",
+      "pattern_ids": [
+        1
+      ],
+      "dt": 0.01,
+      "n_steps": 100,
+      "system": "ProfileSPD",
+      "constraints": "Plain",
+      "integrator": "Newmark",
+      "integrator_params": [
+        0.5,
+        0.25
+      ],
+      "algorithm": "ModifiedNewton",
+      "test": "NormUnbalance",
+      "tolerance": 1e-07,
+      "max_iter": 100,
+      "rayleigh_alpha_m": 2.0,
+      "rayleigh_beta_k": 0.0,
+      "rayleigh_beta_k_init": 0.0,
+      "rayleigh_beta_k_comm": 0.0,
+      "rayleigh_mode1_damping": null,
+      "preload_case_ids": [],
+      "remove_patterns": []
+    },
+    {
+      "id": 2,
+      "name": "Elastic",
+      "numberer": "Plain",
+      "type": "Transient",
+      "pattern_ids": [
+        2
+      ],
+      "dt": 0.01,
+      "n_steps": 100,
+      "system": "ProfileSPD",
+      "constraints": "Plain",
+      "integrator": "Newmark",
+      "integrator_params": [
+        0.5,
+        0.25
+      ],
+      "algorithm": "ModifiedNewton",
+      "test": "NormUnbalance",
+      "tolerance": 1e-07,
+      "max_iter": 100,
+      "rayleigh_alpha_m": 2.0,
+      "rayleigh_beta_k": 0.0,
+      "rayleigh_beta_k_init": 0.0,
+      "rayleigh_beta_k_comm": 0.0,
+      "rayleigh_mode1_damping": null,
+      "preload_case_ids": [],
+      "remove_patterns": []
+    }
+  ]
+}

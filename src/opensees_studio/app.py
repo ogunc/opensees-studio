@@ -41,6 +41,14 @@ def run(argv: list[str]) -> int:
 
     _configure_qt()
 
+    from opensees_studio.views.app_icon import (
+        DESKTOP_FILE,
+        application_icon,
+        claim_taskbar_identity,
+    )
+
+    claim_taskbar_identity()
+
     # Force the C locale app-wide so every QDoubleSpinBox parses "." as
     # the decimal separator — keeps copy/paste from OpenSees Tcl scripts
     # (which always use ".") working on Turkish / European Windows where
@@ -50,6 +58,8 @@ def run(argv: list[str]) -> int:
     app = QApplication(argv)
     app.setApplicationName("OpenSees Studio")
     app.setOrganizationName("OpenSees Studio")
+    app.setWindowIcon(application_icon())
+    app.setDesktopFileName(DESKTOP_FILE)
 
     # The splash goes up first, before the heavy imports (the `core` package,
     # VTK, PyVista...), so a double-click answers at once; it closes when the

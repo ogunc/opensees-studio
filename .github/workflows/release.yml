@@ -1,0 +1,118 @@
+name: Release
+
+# Releases from GitHub itself, for a maintainer who cannot push a tag (a
+# cloud session's proxy refuses tag pushes). Actions → Release → Run workflow
+# with the version, for example 0.0.87:
+#
+# 1. `tag` checks out main and refuses unless __version__ is that version,
+#    the newest CI run on main is green on that very commit, and the tag does
+#    not exist yet. It then creates the annotated tag v<version> on main with
+#    the owner as tagger (title line plus a summary line from CHANGELOG.md)
+#    and pushes it.
+# 2. `desktop` calls desktop.yml for that tag: the bundles are built,
+#    smoke-tested and published with the CHANGELOG section as the release
+#    body. A tag pushed with the workflow token starts no other workflow, so
+#    the build is called here instead of waiting for desktop.yml's push
+#    trigger, which stays for tags pushed from a workstation.
+#
+# If `desktop` fails after the tag exists, fix the cause on main through a
+# pull request and re-run the failed jobs of this run: the tag is already
+# there, so dispatching again would stop at the tag check.
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version to release, without the v (for example 0.0.87)"
+        required: true
+        type: string
+
+permissions: {}
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  tag:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # create and push the tag
+      actions: read # read main's CI runs
+    outputs:
+      tag: ${{ steps.tag.outputs.tag }}
+    env:
+      VERSION: ${{ inputs.version }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: The version is a version
+        run: |
+          if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::'$VERSION' is not a version such as 0.0.87."
+            exit 1
+          fi
+
+      - name: main carries that version
+        run: |
+          actual=$(python -c "import re, pathlib; print(re.search(r'^__version__ = \"([^\"]+)\"', pathlib.Path('src/opensees_studio/__init__.py').read_text(encoding='utf-8'), re.M).group(1))")
+          if [ "$actual" != "$VERSION" ]; then
+            echo "::error::main's __version__ is $actual, not $VERSION."
+            exit 1
+          fi
+          python tools/release_notes.py "v$VERSION" > /dev/null
+
+      - name: The tag does not exist yet
+        run: |
+          if git ls-remote --exit-code --tags origin "refs/tags/v$VERSION" > /dev/null; then
+            echo "::error::Tag v$VERSION already exists."
+            exit 1
+          fi
+
+      # The newest CI run on main (push, schedule or manual) must be for this
+      # commit and green: a release is never cut from a commit whose full run
+      # is missing, still running or red.
+      - name: main's latest CI run is green on this commit
+        run: |
+          sha=$(git rev-parse HEAD)
+          read -r run_sha status conclusion url < <(gh api \
+            "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?branch=main&per_page=1" \
+            --jq '.workflow_runs[0] | "\(.head_sha) \(.status) \(.conclusion) \(.html_url)"')
+          echo "main is at $sha; latest CI run: $url ($run_sha, $status, $conclusion)"
+          if [ "$run_sha" != "$sha" ]; then
+            echo "::error::The latest CI run on main is for $run_sha, not for main's head $sha."
+            exit 1
+          fi
+          if [ "$status" != "completed" ] || [ "$conclusion" != "success" ]; then
+            echo "::error::The latest CI run on main is $status/$conclusion: $url"
+            exit 1
+          fi
+
+      - name: Create and push the annotated tag
+        id: tag
+        run: |
+          summary=$(python tools/release_notes.py --summary "v$VERSION")
+          git config user.name "ogunc"
+          git config user.email "96911368+ogunc@users.noreply.github.com"
+          printf 'OpenSees Studio %s\n\n%s\n' "$VERSION" "$summary" > "$RUNNER_TEMP/tag-message.txt"
+          git tag -a "v$VERSION" -F "$RUNNER_TEMP/tag-message.txt" HEAD
+          git push origin "refs/tags/v$VERSION"
+          git cat-file -p "v$VERSION"
+          echo "tag=v$VERSION" >> "$GITHUB_OUTPUT"
+
+  desktop:
+    needs: tag
+    permissions:
+      contents: write # publish the release and attach the bundles
+    uses: ./.github/workflows/desktop.yml
+    with:
+      tag: ${{ needs.tag.outputs.tag }}
+    secrets: inherit # the optional signing certificates

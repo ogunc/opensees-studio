@@ -45,7 +45,12 @@ def gusset_yielding(
         "gusset yielding",
         (),
         (
-            CalcStep("Gusset area", "Ag = b t", f"{width:g} x {thickness:g}", width * thickness),
+            CalcStep(
+                "Gusset area",
+                "Ag = b t",
+                f"{format_number(width)} x {format_number(thickness)}",
+                width * thickness,
+            ),
             CalcStep("Nominal strength", "Pn = Fy Ag", f"{format_number(nominal)}", nominal),
         ),
     )

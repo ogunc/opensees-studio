@@ -38,6 +38,7 @@ from opensees_studio.core.design.moment_connections import (
 )
 from opensees_studio.core.design.settings import DesignSettings
 from opensees_studio.core.design.wuf_w import CPR, WufWPlate, check_wuf_w
+from opensees_studio.core.i18n import resource
 from opensees_studio.core.labels import element_label
 from opensees_studio.core.number_format import format_number
 from opensees_studio.core.units import length_scale, stress_scale
@@ -49,6 +50,9 @@ from opensees_studio.services.smf_hinges import (
     hinge_shear,
 )
 from opensees_studio.services.steel_design import shape_in_units, static_field
+
+_TEXTS = resource("es_moment_connection_check")
+"""Its words in Spanish, data (``data/i18n/es_moment_connection_check.json``)."""
 
 
 @dataclass
@@ -415,44 +419,7 @@ __all__ = [
 
 
 #: The report's Spanish (``report_i18n`` reads this table too).
-SPANISH_MOMENT_CONNECTIONS: dict[str, str] = {
-    "Moment connections — AISC 358-22 end plates and WUF-W": (
-        "Conexiones a momento — placas extremas y WUF-W de AISC 358-22"
-    ),
-    "Connection": "Conexión",
-    "Type": "Tipo",
-    "Check": "Verificación",
-    "Demand": "Demanda",
-    "Capacity": "Capacidad",
-    "Clause": "Cláusula",
-    "Not checked": "No verificada",
-    "Continuity plates required, Fsu": "Placas de continuidad requeridas, Fsu",
-    "Bolt diameter db,req ≤ db": "Diámetro de perno db,req ≤ db",
-    "End plate tp,req ≤ tp": "Placa extrema tp,req ≤ tp",
-    "Extension shear yielding Ffu/2": "Fluencia por corte de la extensión Ffu/2",
-    "Extension shear rupture Ffu/2": "Rotura por corte de la extensión Ffu/2",
-    "Stiffener ts,req ≤ ts": "Rigidizador ts,req ≤ ts",
-    "Stiffener hst/ts": "Rigidizador hst/ts",
-    "Compression bolts shear Vu": "Corte en pernos de compresión Vu",
-    "Bearing/tearout, end plate": "Aplastamiento/desgarro, placa extrema",
-    "Bearing/tearout, column flange": "Aplastamiento/desgarro, ala de la columna",
-    "Column flange tcf,req ≤ tcf": "Ala de la columna tcf,req ≤ tcf",
-    "Column flange tcf,req (stiffened) ≤ tcf": "Ala de la columna tcf,req (rigidizada) ≤ tcf",
-    "Column web local yielding Ffu": "Fluencia local del alma de la columna Ffu",
-    "Column web crippling Ffu": "Aplastamiento del alma de la columna Ffu",
-    "Column flange local bending Ffu": "Flexión local del ala de la columna Ffu",
-    "Beam shear Vu": "Corte en la viga Vu",
-    "Single plate tw ≤ tp": "Placa simple tw ≤ tp",
-    "Single plate weld 0.6 Ry Fyp hp tp": "Soldadura de la placa simple 0,6 Ry Fyp hp tp",
-    "Gage g ≤ bbf": "Gramil g ≤ bbf",
-    "End plate width bbf ≤ bp": "Ancho de la placa extrema bbf ≤ bp",
-    "Beam W36 maximum": "Viga W36 como máximo",
-    "Column W36 maximum": "Columna W36 como máximo",
-    "Beam weight ≤ 150 lb/ft": "Peso de la viga ≤ 150 lb/ft",
-    "Beam flange tbf ≤ 1 in.": "Ala de la viga tbf ≤ 1 in.",
-    "Clear span / depth ≥ 7": "Luz libre / altura ≥ 7",
-    "Clear span / depth ≥ 5": "Luz libre / altura ≥ 5",
-}
+SPANISH_MOMENT_CONNECTIONS: dict[str, str] = _TEXTS["SPANISH_MOMENT_CONNECTIONS"]
 
 
 def moment_connections_section(project: Any, results: Mapping[int, Any], table: Any) -> str:

@@ -19,6 +19,11 @@ import sys
 def main() -> int:
     """Launch the GUI, or the analysis CLI when the child flag is present."""
     from opensees_studio.child_cli import BATCH_FLAG, CLI_FLAG
+    from opensees_studio.console import use_utf8_streams
+
+    # The GUI's own diagnostics print too (a console started with
+    # PYTHONIOENCODING, a redirected log); the CLIs call it again, harmlessly.
+    use_utf8_streams()
     from opensees_studio.diagnostics.performance import configure_from_argv
 
     argv = configure_from_argv(sys.argv)

@@ -164,3 +164,18 @@ def test_the_check_reports_its_progress_and_stops_when_asked() -> None:
         steel_frame_check(project, results, settings, progress=cancel)
     with pytest.raises(CheckCancelledError):
         propose(project, results, settings, progress=lambda d, t: cancel(1, t))
+
+
+def test_a_member_that_passes_is_only_offered_a_lighter_shape() -> None:
+    """With optimize_all a passing group never moves to a heavier shape of its list."""
+    project, settings = _columns(("Heavy", "Heavy", "Heavy"))
+    project = apply_changes(project, [SectionChange(1, "Heavy", [1, 2, 3], "W8X18", 0.0, "W14X90")])
+    settings = settings.model_copy(
+        update={"auto_select_lists": [AutoSelectList(name="Heavy", shapes=["W14X120"])]}
+    )
+    results = _solve(project)
+    assert steel_frame_check(project, results, settings).members[0].ratio <= 1.0
+
+    (change,) = propose(project, results, settings, optimize_all=True).changes
+    assert change.current == "W14X90" and not change.changes
+    assert change.notes == ["The list Heavy has no lighter shape to try."]

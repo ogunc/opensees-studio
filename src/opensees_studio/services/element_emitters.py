@@ -30,6 +30,7 @@ from opensees_studio.core import (
     CorotTrussElement,
     DispBeamColumn,
     ElasticBeamColumn,
+    ElasticSection,
     ForceBeamColumn,
     MVLEMElement,
     Project,
@@ -111,15 +112,45 @@ def emit_element(el: Any, ctx: ElementContext) -> None:
 # ─────────────────────── trusses ───────────────────────
 @element_emitter(TrussElement)
 def _truss(el: TrussElement, ctx: ElementContext) -> None:
-    ctx.ops.element("truss", el.id, *el.nodes, el.area, el.material_id, "-rho", el.rho)
+    ctx.ops.element("truss", el.id, *el.nodes, el.area, el.material_id, *_truss_mass(el))
 
 
 @element_emitter(CorotTrussElement)
 def _corot_truss(el: CorotTrussElement, ctx: ElementContext) -> None:
-    ctx.ops.element("corotTruss", el.id, *el.nodes, el.area, el.material_id, "-rho", el.rho)
+    ctx.ops.element("corotTruss", el.id, *el.nodes, el.area, el.material_id, *_truss_mass(el))
+
+
+def _truss_mass(el: TrussElement | CorotTrussElement) -> list[Any]:
+    """``-rho`` and, for a consistent mass matrix, ``-cMass 1``."""
+    return ["-rho", el.rho, "-cMass", 1] if el.consistent_mass else ["-rho", el.rho]
 
 
 # ─────────────────────── frames ───────────────────────
+def _inline_properties(el: ElasticBeamColumn, ctx: ElementContext) -> tuple[float, ...] | None:
+    """``A E Iz`` (2D) or ``A E G J Iy Iz`` (3D) of a member on a plain elastic section.
+
+    The section's own values, or those of the derived section its modifiers made
+    (``services.frame_members``); None for any other section (it keeps the section form).
+    """
+    tag = ctx.frame_section(el)
+    derived = next((d for d in ctx.frame_plan.sections if d.tag == tag), None)
+    if derived is not None:
+        args = tuple(derived.args)
+    else:
+        section = next((s for s in ctx.project.sections if s.id == tag), None)
+        if not isinstance(section, ElasticSection):
+            return None
+        if ctx.ndm == 2:
+            args = (section.E, section.A, section.Iz)
+        else:
+            args = (section.E, section.A, section.Iz, section.Iy, section.G, section.J)
+    if ctx.ndm == 2:
+        e, a, iz = args
+        return (a, e, iz)
+    e, a, iz, iy, g, j = args
+    return (a, e, g, j, iy, iz)
+
+
 @element_emitter(ElasticBeamColumn)
 def _elastic_beam_column(el: ElasticBeamColumn, ctx: ElementContext) -> None:
     member = ctx.frame_plan.members.get(el.id)
@@ -130,7 +161,12 @@ def _elastic_beam_column(el: ElasticBeamColumn, ctx: ElementContext) -> None:
         return
     tag = ctx.transf_tags[el.id]
     rho = member.rho if member is not None and member.rho is not None else el.rho
-    ebc_args: list[Any] = [ctx.frame_section(el), tag, "-mass", rho]
+    # A plain elastic member gets its properties inline: the section form makes OpenSees
+    # hold E = 1, A = EA, I = EI, which rounds the last digit differently (scripts write
+    # the properties inline, and a snap-through amplifies the difference to 1e-8).
+    inline = _inline_properties(el, ctx)
+    head: list[Any] = list(inline) if inline is not None else [ctx.frame_section(el)]
+    ebc_args: list[Any] = [*head, tag, "-mass", rho]
     if el.consistent_mass:
         ebc_args.append("-cMass")
     if member is not None and member.timoshenko is not None:
@@ -289,9 +325,28 @@ def _bearing(el: Any, ctx: ElementContext) -> None:
     ctx.ops.element(*bearing_args(el, ctx.project))
 
 
+def link_args(el: TwoNodeLinkElement, project: Project) -> list[object]:
+    """The ``twoNodeLink`` arguments after the nodes, with the global axes for a zero-length link.
+
+    OpenSees takes a link whose nodes coincide and that has no ``-orient``, but its axes
+    are then undefined and every step fails (NaN). Such a link without an orientation
+    gets the global axes (x along X, y along Y; in a 2D model the x of OpenSees' plane,
+    global X), which is what a link along X has by default.
+    """
+    args = el.opensees_args(project.ndm)
+    if el.orient is not None:
+        return args
+    pi = np.asarray(project.node(el.nodes[0]).coords, dtype=float)
+    pj = np.asarray(project.node(el.nodes[1]).coords, dtype=float)
+    if float(np.linalg.norm(pj - pi)) > 1e-12:
+        return args
+    axes: list[object] = [1.0, 0.0, 0.0] if project.ndm == 2 else [1.0, 0.0, 0.0, 0.0, 1.0, 0.0]
+    return [*args, "-orient", *axes]
+
+
 @element_emitter(TwoNodeLinkElement)
 def _two_node_link(el: TwoNodeLinkElement, ctx: ElementContext) -> None:
-    ctx.ops.element("twoNodeLink", el.id, *el.nodes, *el.opensees_args(ctx.ndm))
+    ctx.ops.element("twoNodeLink", el.id, *el.nodes, *link_args(el, ctx.project))
 
 
 @element_emitter(TripleFrictionPendulumElement)
@@ -429,4 +484,5 @@ __all__ = [
     "bearing_orient",
     "element_emitter",
     "emit_element",
+    "link_args",
 ]

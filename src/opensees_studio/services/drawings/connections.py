@@ -33,9 +33,13 @@ from opensees_studio.core.design.base_plate import ROD_GRADES
 from opensees_studio.core.design.shear_tab_model import BOLT_GRADES
 from opensees_studio.core.drawings.foundations import bar_name, detail_sheets
 from opensees_studio.core.drawings.general_notes import PENDING, title_block
+from opensees_studio.core.i18n import resource
 from opensees_studio.core.units import UnitSystem, length_scale, stress_scale
 from opensees_studio.services.drawings import template as t
 from opensees_studio.services.drawings.framing import DrawingError, free_area
+
+_TEXT = resource("es_drawings")
+"""Its Spanish words, data (``data/i18n/es_drawings.json``)."""
 
 PER_SHEET = 4
 SCALES = (5, 10, 20)
@@ -141,7 +145,7 @@ def connection_sheets(project: Any) -> list[ConnectionSheet]:
     tabs = tab_types(project)
     for k in range(0, len(tabs), PER_SHEET):
         tab_group = tabs[k : k + PER_SHEET]
-        title = "Detalles de conexiones de corte " + ", ".join(p.mark for p in tab_group)
+        title = _TEXT["shear_connection_details_title"] + ", ".join(p.mark for p in tab_group)
         out.append(ConnectionSheet(f"S-{number}", title, tabs=tab_group))
         number += 1
     return out
@@ -266,9 +270,9 @@ def _plate_detail(
     return [
         f"PL {tp:.0f}x{B:.0f}x{N:.0f} {p.plate_grade}",
         f"{p.rods_total} ANCLAS {bar_name(dia, units)} {grade}, EMB. {hef:.0f}",
-        f"COLUMNA {ptype.column or PENDING}",
-        f"PROYECCIÓN DE ANCLAS, AGUJEROS EN PLACA Y MORTERO: {PENDING}",
-        f"SOLDADURA COLUMNA-PLACA: {PENDING}",
+        _TEXT["column_heading"].format(ptype.column or PENDING),
+        _TEXT["anchor_projection_line"].format(PENDING),
+        _TEXT["column_plate_weld"].format(PENDING),
     ]
 
 
@@ -316,7 +320,7 @@ def _tab_detail(
     )
     t.texto(
         msp,
-        "ELEVACIÓN",
+        _TEXT["elevation_upper"],
         (ox + width / 2, L / 2 + 20.0 * esc),
         h=3.5,
         esc=esc,
@@ -330,7 +334,7 @@ def _tab_detail(
     return [
         f"PL {tab.tp * mm:.0f}x{width:.0f}x{L:.0f} {tab.plate_grade}",
         f"{tab.bolts} PERNOS {bolt} {grade}, AGUJEROS STD",
-        f"VIGA {ttype.beam or PENDING}",
+        _TEXT["beam_short_heading"].format(ttype.beam or PENDING),
         f"TIPO DE JUNTA (APRETADA O PRETENSADA): {PENDING}",
     ]
 
@@ -378,7 +382,7 @@ def connection_sheet(project: Any, sheet: str, size: str) -> tuple[Any, list[str
         centre = (left + cell_w / 2.0, top - (cell_h - CELL_TITLE) / 2.0)
         _w, h = t.vista(psp, centre, entities, esc)
         title_at = (left + 10.0, centre[1] - h / 2.0 - 10.0)
-        name = "PLACA BASE" if isinstance(item, PlateType) else "CONEXIÓN DE CORTE"
+        name = "PLACA BASE" if isinstance(item, PlateType) else _TEXT["shear_connection"]
         t.titulo_vista(psp, title_at, str(k + 1), f"{name} {item.mark}", esc)
         places = (
             [f"N{n}" for n in item.nodes]
@@ -397,9 +401,9 @@ def connection_sheet(project: Any, sheet: str, size: str) -> tuple[Any, list[str
             )
     undefined = []
     for item in content.plates:
-        undefined.append(f"Soldadura, mortero, agujeros y proyección de anclas ({item.mark})")
+        undefined.append(_TEXT["weld_grout_holes_anchors"].format(item.mark))
     for item in content.tabs:
-        undefined.append(f"Tipo de junta de los pernos ({item.mark})")
+        undefined.append(_TEXT["bolt_joint_type"].format(item.mark))
     return doc, undefined
 
 

@@ -94,6 +94,14 @@ class PushoverResults:
     element_stresses: dict[int, np.ndarray] = field(default_factory=dict)
     """element_id → shape (n_steps + 1, 8) shell stress resultants, as in
     :attr:`StaticResults.element_stresses`."""
+    load_factor: np.ndarray | None = None
+    """shape (n_steps + 1,): the pseudo-time of the displacement control at each step
+    (0 at step 0), the load factor of a reference pattern on a Linear series of
+    factor 1; each reference pattern acts with its series at this time. None in a
+    result stored before 0.0.84: its reference patterns' span loads are not known."""
+    warnings: list[str] = field(default_factory=list)
+    """What the run wants read: the steps a fallback algorithm saved, and where the
+    push stopped when nothing converged."""
 
 
 @dataclass
@@ -170,6 +178,8 @@ class TransientResults:
     dt: float
     n_steps_requested: int
     """Steps the case asked for (``TransientCase.n_steps``)."""
+    warnings: list[str] = field(default_factory=list)
+    """What the run wants read: the steps a fallback algorithm saved."""
 
     @property
     def early_stop(self) -> bool:
@@ -213,6 +223,32 @@ class TransientResults:
                 )
             return f[key][:]
 
+    def node_reaction_history(self, node_id: int) -> np.ndarray:
+        """Return shape-(n_steps, ndf) reaction history of a support ``node_id``.
+
+        The force the support carries in the dynamic state: the static reaction
+        plus the damping and inertia forces of the members (and of the joint's own
+        mass) at the support, OpenSees' ``reactionIncInertia``.
+        """
+        return self._node_history(node_id, "reaction")
+
+    @property
+    def node_reaction(self) -> dict[int, np.ndarray]:
+        """Support node id → its reaction history (see :meth:`node_reaction_history`).
+
+        Empty for a result stored before 0.0.88, which recorded no reactions.
+        """
+        import h5py
+
+        with h5py.File(self.h5_path, "r") as f:
+            if "nodes" not in f:
+                return {}
+            return {
+                int(nid): np.asarray(group["reaction"][:], dtype=float)
+                for nid, group in f["nodes"].items()
+                if "reaction" in group
+            }
+
     def element_force_history(self, element_id: int) -> np.ndarray:
         """Return shape-(n_steps, n_force_components) force history."""
         import h5py
@@ -230,6 +266,19 @@ class TransientResults:
             return None
         with h5py.File(self.h5_path, "r") as f:
             return read_energy(f)
+
+    def element_forces_at(self, step: int = -1) -> dict[int, np.ndarray]:
+        """Element id → force vector at one recorded step (``-1`` is the last one)."""
+        import h5py
+
+        row = step % max(self.n_steps, 1)
+        with h5py.File(self.h5_path, "r") as f:
+            if "elements" not in f:
+                return {}
+            return {
+                int(eid): np.asarray(group["forces"][row], dtype=float)
+                for eid, group in f["elements"].items()
+            }
 
 
 @dataclass
@@ -303,9 +352,9 @@ class CombinationResults:
     the same numbers in both.
 
     Element forces are bounded as *internal* forces, the sign a force diagram
-    draws (OpenSees ``localForce`` with the end-j half reversed): the diagram of
-    ``max`` is the upper envelope, that of ``min`` the lower one. The tables
-    turn them back into per-component ``localForce`` bounds.
+    draws (OpenSees ``localForce`` with the end-j half reversed, the axial force
+    tension positive): the diagram of ``max`` is the upper envelope, that of
+    ``min`` the lower one. The tables show those bounds per component.
     """
 
     combination_id: int

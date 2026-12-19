@@ -225,15 +225,24 @@ class ProjectViewModel(QObject):
             discard_run_snapshot(self._path)
 
     # ── command application ─────────────────────────────────────────
-    def apply_command(self, command) -> None:  # type: ignore[no-untyped-def]
-        """Push a :class:`ProjectCommand` to the undo stack and execute it."""
+    def apply_command(self, command) -> bool:  # type: ignore[no-untyped-def]
+        """Push a :class:`ProjectCommand` to the undo stack and execute it.
+
+        Returns ``False``, and pushes nothing, when the command says it would
+        change nothing (``changes_nothing``): an unedited dialog leaves no undo
+        entry and does not mark the project as changed.
+        """
         if self._project is None:
             raise RuntimeError("Cannot apply a command without an active project.")
+        unchanged = getattr(command, "changes_nothing", None)
+        if unchanged is not None and unchanged():
+            return False
         check = getattr(command, "check", None)
         if check is not None:
             check()  # before the push: an error raised in redo() is lost
         with perf.span(f"command.{type(command).__name__}"):
             self._undo_stack.push(command)
+        return True
 
     def mark_dirty(self) -> None:
         self._set_dirty(True)

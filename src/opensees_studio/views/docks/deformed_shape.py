@@ -60,6 +60,15 @@ class DeformedShapeView(QWidget):
         self._peak = peak
         self._refresh_peak_label()
 
+    def set_suggested(self, suggested: float) -> None:
+        """Start again from another result's suggested scale (fires ``scaleChanged``)."""
+        self._suggested = max(suggested, 1e-6)
+        self._suggested_label.setText(f"{self._suggested:g}")
+        self._spin.blockSignals(True)
+        self._spin.setValue(self._suggested)
+        self._spin.blockSignals(False)
+        self._on_spin(self._suggested)
+
     def show_bounds(self, visible: bool) -> None:
         """Offer the Max/Min picker (results with two bounds) or hide it."""
         self._has_bounds = visible

@@ -26,6 +26,9 @@ class ApplyModelTablesCommand(ProjectCommand):
         for name, items in values.items():
             getattr(self.project, name)[:] = items
 
+    def changes_nothing(self) -> bool:
+        return all(self._new[name] == list(getattr(self.project, name)) for name in TABLE_FIELDS)
+
     def redo(self) -> None:
         self._old = {name: list(getattr(self.project, name)) for name in TABLE_FIELDS}
         self._put(self._new)

@@ -53,9 +53,9 @@ beams.
 
 - **Design code** — RNC-07, NSCM (Managua) or ASCE 7-16 (LRFD or ASD).
 - **Use of the floors** — residential, classrooms, hospital, offices or
-  assembly. It fills the four live loads below from the code: RNC-07 Tabla 1
+  assembly. It fills the four live loads below from the code: RNC-07 Table 1
   (the maximum CV and the reduced CVR that goes with the earthquake), NSCM
-  Tabla 7.1.1 (with 0.15 CV in the seismic weight, 9.6 a) or ASCE 7-16 Table
+  Table 7.1.1 (with 0.15 CV in the seismic weight, 9.6 a) or ASCE 7-16 Table
   4.3-1 (no live load in the seismic weight outside storage, 12.7.2). You can
   type other values.
 - **Floor dead load** and **roof dead load** — slab, finishes, ceilings and
@@ -81,7 +81,7 @@ lateral force of the code, the same one as Define → Seismic Loads:
   with the **regularity** of RNC-07 Art. 23; **SDS**, **SD1** and **Ie** for
   ASCE 7.
 - **Reduction factor** — Q, Ro or R. It starts at the value of an ordinary
-  moment frame of the material (RNC-07 Q = 2; NSCM Tabla 5.5.1 and ASCE 7-16
+  moment frame of the material (RNC-07 Q = 2; NSCM Table 5.5.1 and ASCE 7-16
   Table 12.2-1: 3.5 in steel, 3 in concrete). Raise it only for a system
   detailed for more ductility.
 - **Period along X** and **along Y** — 0 takes the empirical period of the code
@@ -101,7 +101,7 @@ stays disabled.
 
 In the combinations the `+e` and `-e` cases of a direction are alternatives.
 RNC-07 (Art. 32 f) and NSCM take each direction with 30 % of the other; NSCM's
-vertical component Ev = 0.2 a0 Fas CM (Ec. 7.8-4) goes into the dead load factor
+vertical component Ev = 0.2 a0 Fas CM (Eq. 7.8-4) goes into the dead load factor
 with the a0 and the site class of this page.
 
 # Afterwards

@@ -40,7 +40,7 @@ you asked the recorder for.
   vibration.
 - **Record the energy balance** — the run adds up, at every step, the input
   energy (the work of the applied load, under a ground motion the effective
-  load −M ι üg), the kinetic energy ½ vᵀMv of the nodal masses, the
+  load −M ι ü_g), the kinetic energy ½ vᵀMv of the nodal masses, the
   deformation energy (the work of the elements' resisting forces: elastic strain
   plus hysteresis) and the damping energy (the work of the Rayleigh forces).
   Display → Time History → **Energy balance** plots them and the report lists

@@ -60,6 +60,7 @@ run neither, so none is shared. The menus show the same keys next to each entry.
 # View
 - **Ctrl+E** — Zoom extents.
 - **Ctrl++** / **Ctrl+-** — Zoom in / out.
+- **Mouse wheel**: zoom towards the point under the pointer.
 - **Ctrl+1** / **Ctrl+2** / **Ctrl+3** / **Ctrl+4** — Isometric, Top (XY),
   Front (XZ), Right (YZ).
 - **Ctrl+Up** / **Ctrl+Down** — Move up / down in the Level list (plan or

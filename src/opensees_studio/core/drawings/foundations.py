@@ -24,7 +24,11 @@ from typing import Any
 
 from opensees_studio.core.drawings.framing import Axis, plan_system
 from opensees_studio.core.drawings.general_notes import PENDING, stress_text
+from opensees_studio.core.i18n import resource
 from opensees_studio.core.units import UnitSystem, length_scale, metres_per_unit
+
+_TEXT = resource("es_drawings")
+"""Its Spanish words, data (``data/i18n/es_drawings.json``)."""
 
 DETAILS_PER_SHEET = 2
 """Footing types per detail sheet (S-501, S-502…)."""
@@ -424,8 +428,8 @@ def foundation_sheets(project: Any) -> list[tuple[str, str]]:
     if project.ndm == 3:
         out.append((FOUNDATION_PLAN, "Planta de fundaciones"))
     for sheet, group in detail_sheets(project):
-        out.append((sheet, "Detalles de zapatas " + ", ".join(t.mark for t in group)))
-    out.append((FOOTING_SCHEDULE, "Cuadro de zapatas"))
+        out.append((sheet, _TEXT["footing_details_title"] + ", ".join(t.mark for t in group)))
+    out.append((FOOTING_SCHEDULE, _TEXT["footing_schedule_title"]))
     return out
 
 

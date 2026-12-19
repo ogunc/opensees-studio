@@ -1,10 +1,9 @@
-"""The icon and version resource build.py embeds in the Windows executable."""
+"""The version resource build.py embeds in the Windows executable."""
 
 from __future__ import annotations
 
 import ast
 import importlib.util
-import struct
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -47,18 +46,3 @@ def test_the_version_resource_names_the_product_and_the_version() -> None:
     assert "StringStruct('ProductName', 'OpenSees Studio')" in text
     assert "StringStruct('ProductVersion', '0.0.87')" in text
     assert "StringStruct('OriginalFilename', 'OpenSeesStudio.exe')" in text
-
-
-def test_the_ico_directory_points_at_each_png() -> None:
-    module = _build_module()
-    images = {16: b"\x89PNG-16", 256: b"\x89PNG-256-longer"}
-    data = module.ico_bytes(images)
-    reserved, kind, count = struct.unpack_from("<HHH", data, 0)
-    assert (reserved, kind, count) == (0, 1, 2)
-    for index, size in enumerate(sorted(images)):
-        width, height, _, _, planes, bits, length, offset = struct.unpack_from(
-            "<BBBBHHII", data, 6 + 16 * index
-        )
-        expected = 0 if size == 256 else size
-        assert (width, height, planes, bits) == (expected, expected, 1, 32)
-        assert data[offset : offset + length] == images[size]
