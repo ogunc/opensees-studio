@@ -24,6 +24,7 @@ if __package__ is None or __package__ == "":
 
 from examples.seaoc_v1_e26_redundancy import build_walls
 
+from opensees_studio.console import use_utf8_streams
 from opensees_studio.core import Project
 from opensees_studio.services import load_project, save_project
 
@@ -43,4 +44,5 @@ def main() -> Path:
 
 
 if __name__ == "__main__":
+    use_utf8_streams()
     main()

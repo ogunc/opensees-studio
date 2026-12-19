@@ -55,6 +55,7 @@ from __future__ import annotations
 import math
 from pathlib import Path
 
+from opensees_studio.console import use_utf8_streams
 from opensees_studio.core import Node, Project, UnitSystem
 from opensees_studio.core.design.footing import FootingDesign
 from opensees_studio.core.geometry.elements import ElasticBeamColumn, ZeroLengthElement
@@ -65,9 +66,35 @@ from opensees_studio.core.warehouse import portable
 from opensees_studio.services import load_project, save_project
 
 if __package__:
-    from .rnc07_ejemplo_iii import AXIS_X, AXIS_Y, BEARING, COLUMN, FC, FOOTING_DEPTH, FY, TF, X_LINES, Y_LINES, build_example, footing_design
+    from .rnc07_ejemplo_iii import (
+        AXIS_X,
+        AXIS_Y,
+        BEARING,
+        COLUMN,
+        FC,
+        FOOTING_DEPTH,
+        FY,
+        TF,
+        X_LINES,
+        Y_LINES,
+        build_example,
+        footing_design,
+    )
 else:
-    from rnc07_ejemplo_iii import AXIS_X, AXIS_Y, BEARING, COLUMN, FC, FOOTING_DEPTH, FY, TF, X_LINES, Y_LINES, build_example, footing_design
+    from rnc07_ejemplo_iii import (
+        AXIS_X,
+        AXIS_Y,
+        BEARING,
+        COLUMN,
+        FC,
+        FOOTING_DEPTH,
+        FY,
+        TF,
+        X_LINES,
+        Y_LINES,
+        build_example,
+        footing_design,
+    )
 
 #: Tie beam (fibre section 7, elastic twin 8): 30 x 60, 4 + 4 φ20, φ10 at 150 mm.
 TIE_BEAM = 8
@@ -278,4 +305,5 @@ def main() -> None:
 
 
 if __name__ == "__main__":
+    use_utf8_streams()
     main()

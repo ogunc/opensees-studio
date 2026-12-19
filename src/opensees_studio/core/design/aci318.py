@@ -296,6 +296,25 @@ def _design_curve(
     return design
 
 
+#: The swept points of a curve sorted by (sign, depth), by id of the curve. Each
+#: entry holds its curve, so the id cannot be reused while the entry is there.
+_SWEEPS: dict[int, tuple[list[CurvePoint], list[CurvePoint]]] = {}
+
+
+def _sweeps(curve: list[CurvePoint]) -> list[CurvePoint]:
+    """The points of ``curve`` with a neutral-axis depth, by sweep and depth; sorted once."""
+    found = _SWEEPS.get(id(curve))
+    if found is not None and found[0] is curve:
+        return found[1]
+    sweeps = sorted(
+        (p for p in curve if p.c is not None and p.sign != 0.0), key=lambda p: (p.sign, p.c)
+    )
+    if len(_SWEEPS) >= 512:
+        _SWEEPS.clear()
+    _SWEEPS[id(curve)] = (curve, sweeps)
+    return sweeps
+
+
 def point_at_axial_force(
     section: RcSection, axis: Literal["y", "z"], sign: float, pn: float
 ) -> CurvePoint:
@@ -315,20 +334,19 @@ def point_at_axial_force(
 
 
 def design_moment_capacity(
-    curve: list[CurvePoint], pu: float, section: RcSection, sign: float
+    curve: list[CurvePoint], pu: float, section: RcSection, sign: float, *, fast: bool = False
 ) -> tuple[float, float]:
     """``(φMn, φ)`` at the factored axial force ``pu`` (compression positive), for
     moments of ``sign``. ``(0, φ)`` when ``pu`` is outside the curve.
 
     Between two sampled neutral-axis depths of one sweep the point is found by
     bisection (:func:`_refine`), so the capacity is the section's, not a chord's;
-    points without a depth (given by hand) are interpolated linearly.
+    points without a depth (given by hand) are interpolated linearly. ``fast``
+    interpolates every point linearly (a screen: within a few percent, never the
+    value reported; ``services.concrete_design`` checks again what it keeps).
     """
     best: tuple[float, float] = (0.0, section.phi_compression)
-    sweeps = sorted(
-        (p for p in curve if p.c is not None and p.sign != 0.0),
-        key=lambda p: (p.sign, p.c),
-    )
+    sweeps = [] if fast else _sweeps(curve)
     if sweeps:
         for p1, p2 in itertools.pairwise(sweeps):
             if p1.sign != p2.sign:
@@ -368,18 +386,18 @@ def design_moment_capacity(
     return best
 
 
-def axial_capacity_at(curve: list[CurvePoint], eccentricity: float, section: RcSection) -> float:
+def axial_capacity_at(
+    curve: list[CurvePoint], eccentricity: float, section: RcSection, *, fast: bool = False
+) -> float:
     """``φPn`` where the design curve meets the eccentricity ``e = M / P`` (compression side),
-    found by bisection between the sampled depths that bracket it."""
+    found by bisection between the sampled depths that bracket it (``fast``: linearly
+    between the sampled points, a screen as in :func:`design_moment_capacity`)."""
 
     def eccentricity_of(p: CurvePoint) -> float:
         axial = _design_axial(p, section)
         return p.phi * abs(p.mn) / axial if axial > 0.0 else math.inf
 
-    sweeps = sorted(
-        (p for p in curve if p.c is not None and p.sign != 0.0 and p.pn > 0.0),
-        key=lambda p: (p.sign, p.c),
-    )
+    sweeps = [] if fast else [p for p in _sweeps(curve) if p.pn > 0.0]
     if sweeps:
         found = 0.0
         for p1, p2 in itertools.pairwise(sweeps):
@@ -515,10 +533,13 @@ def check_station(
     t: float,
     shear: ShearReinforcement | None,
     lam: float = 1.0,
+    fast: bool = False,
 ) -> RcMemberCheck:
     """ACI 318-19 checks of one station; forces factored, compression ``pu`` positive.
 
     ``m3`` bends about local z (curve ``"y"``), ``m2`` about local y (curve ``"z"``).
+    ``fast`` reads the curves linearly between their points (a screen, see
+    :func:`design_moment_capacity`).
     """
     out = RcMemberCheck()
     ag = section.gross_area
@@ -535,7 +556,7 @@ def check_station(
         if abs(moment) <= 0.0:
             continue
         capacity, _phi = design_moment_capacity(
-            curves[key], pu, section, math.copysign(1.0, moment)
+            curves[key], pu, section, math.copysign(1.0, moment), fast=fast
         )
         capacities[name] = capacity
         ratio = abs(moment) / capacity if capacity > 0.0 else math.inf
@@ -545,8 +566,8 @@ def check_station(
     if len(capacities) == 2:
         if pu >= 0.1 * section.fc * ag:
             # Bresler's reciprocal load: 1/φPni = 1/φPnx + 1/φPny - 1/φP0.
-            p_x = axial_capacity_at(curves["y"], abs(m3) / pu, section)
-            p_y = axial_capacity_at(curves["z"], abs(m2) / pu, section)
+            p_x = axial_capacity_at(curves["y"], abs(m3) / pu, section, fast=fast)
+            p_y = axial_capacity_at(curves["z"], abs(m2) / pu, section, fast=fast)
             p_0 = section.phi_compression * section.p0
             inverse = 1.0 / p_x + 1.0 / p_y - 1.0 / p_0 if p_x > 0 and p_y > 0 else math.inf
             ratio = pu * inverse if math.isfinite(inverse) else math.inf

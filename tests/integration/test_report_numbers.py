@@ -303,7 +303,19 @@ REPORT_ALLOWED: list[tuple[re.Pattern[str], str]] = [
     ),
     (re.compile(r"^Footings — ACI 318-19 and the soil$"), "the code's edition in a heading"),
     (re.compile(r"^Steel frame check — AISC 360-16$"), "the code's edition in a heading"),
+    (
+        re.compile(r"^\d+ member\(s\) not checked: their section's material is"),
+        "how many members are not of steel (services.member_steel)",
+    ),
 ]
+
+
+#: Chapters whose numbers are traced by tests of their own, not here (heading → tests).
+OWN_TESTS: dict[str, str] = {
+    "Reaction totals (about the origin)": "test_reaction_totals.py, test_reaction_totals_run.py",
+    "Seismic storey checks": "test_storey_checks.py, test_storey_checks_run.py",
+    "Material quantities": "test_material_quantities.py",
+}
 
 
 # ─────────────────────────── the checks of the report page ───────────────────────────
@@ -343,6 +355,9 @@ class ReportCheck:
             if pattern.search(text):
                 self.ledger.allow(b, -1, 0, text, reason)
                 return
+        if block.h2 in OWN_TESTS:
+            self.ledger.allow(b, -1, 0, text, OWN_TESTS[block.h2])
+            return
         if block.kind == "h2" and text.startswith("Results — "):
             self.reaction_peak = 0.0
             self.ledger.allow(b, -1, 0, text, "a case name")
@@ -425,6 +440,11 @@ class ReportCheck:
                 return self.footing_summary(b, block)
             if cols[0] == "Check":
                 return self.footing_checks(b, block)
+        if h2 in OWN_TESTS:
+            for r, row in enumerate(block.rows):
+                for c, v in enumerate(row):
+                    self.ledger.allow(b, r, c, v, OWN_TESTS[h2])
+            return
         self.ledger.failures.append(f"no check for the table {h2!r} / {h3!r} {cols}")
 
     def cover(self, b: int, block: Block) -> None:
@@ -743,7 +763,7 @@ class ReportCheck:
 
     # design
     def steel_settings(self, b: int, block: Block) -> None:
-        from opensees_studio.services.steel_design import default_fu, default_fy
+        from opensees_studio.services.member_steel import default_fu, default_fy
 
         s = self.p.design
         _, _, stress = self.m.scale

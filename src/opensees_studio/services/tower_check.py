@@ -208,25 +208,22 @@ def _guy_checks(
     from opensees_studio.core.warehouse import force_from_kn
 
     newton = force_from_kn(1e-3, project.meta.units)
-    nodes = {n.id: n for n in project.nodes}
     elements = {e.id: e for e in project.elements}
     checks: list[GuyCheck] = []
     for eid, strand in sorted(strands.items()):
         el = elements.get(eid)
         if el is None:
             continue
-        a, b = (np.asarray(nodes[n].coords, dtype=float) for n in el.nodes)
-        e = (b - a) / np.linalg.norm(b - a)
         tension, by = 0.0, ""
         for name, forces in sets:
             if eid not in forces:
                 continue
             arr = np.asarray(forces[eid], dtype=float)
             row = arr[-1] if arr.ndim > 1 else arr
-            if row.size < 6:
+            if row.size < 4:
                 continue
-            # Force on the guy at its end i: -T e in tension.
-            value = -float(np.dot(row[:3], e))
+            # A corotational truss stores ``[-N, 0, 0, N, 0, 0]`` (services.truss_forces).
+            value = -float(row[0])
             if value > tension:
                 tension, by = value, name
         strength = PHI_GUY * STRANDS[strand].breaking * newton

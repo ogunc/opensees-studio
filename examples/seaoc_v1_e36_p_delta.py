@@ -51,6 +51,7 @@ if __package__ is None or __package__ == "":
 
 from examples._seaoc_v1_storeys import FT, stick_model
 
+from opensees_studio.console import use_utf8_streams
 from opensees_studio.core import NodalLoad, PlainLoadPattern, Project, StaticCase
 from opensees_studio.core.design.settings import DesignSettings
 from opensees_studio.core.design.storey_checks_model import GravityTerm, StoreyCheckSettings
@@ -156,4 +157,5 @@ def main() -> Path:
 
 
 if __name__ == "__main__":
+    use_utf8_streams()
     main()

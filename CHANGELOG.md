@@ -1194,6 +1194,29 @@ Entries after this repository's own come from marcel1983's fork, its releases 0.
   Solver stops a download longer than the published file and keeps the
   previous OpenSeesPy if the new one cannot be put in place.
 
+- **The fork's design checks read the axial force tension positive, as everything here
+  does.** The SMF joint check (Pr), the special RC frame, the automatic reinforcement,
+  special walls and piles turn the diagrams back to compression positive. The SCBF and
+  BRBF capacity designs and the tank beams' tension were already written tension
+  positive and read the opposite brace or face before: the SCBF beams of
+  `seaoc_v4_e2_scbf` and the BRBF members of `seaoc_v4_e3_brbf` change.
+- **The concrete frame check is fast again with the exact interaction capacity.** Each
+  station is screened with the curves read linearly, and the stations near a member's
+  largest flexure or biaxial ratio are checked again exactly, so every ratio is the
+  exact one (the fork's RNC-07 and NSCM buildings: about ten times faster).
+- **Guy tensions of a guyed mast check are the axial forces again.** A corotational
+  truss now stores its axial force in the layout of a truss, and the tower check read
+  the guy's tension from the old global end forces.
+- **Span diagrams after chained preloads hold each preload where it ended.** The
+  runner freezes each preload before the next one starts; the diagram drew the first
+  preload's linear patterns ramped through the whole chain.
+- **A soil block weighed by its body forces runs.** A case whose patterns are empty is
+  not refused when quads or bricks carry body forces, which act in every case.
+- **Bond_SP01 is accepted by the solver.** OpenSees's reminder that its model is in ksi
+  and inches no longer reads as a refusal.
+- **An IFC export names the static cases it cannot carry** (a combination of patterns
+  or a case with preloads; IFC's load cases are the patterns).
+
 ### Results changed
 
 - `seaoc_v1_e2_spectrum`, case RS X: the 10 s oscillator takes SD1 TL / T²

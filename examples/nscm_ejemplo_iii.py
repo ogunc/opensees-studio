@@ -65,6 +65,7 @@ if __package__ is None or __package__ == "":
     sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
     sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+from opensees_studio.console import use_utf8_streams
 from opensees_studio.core import (
     ModalCase,
     NodalLoad,
@@ -88,9 +89,23 @@ from opensees_studio.core.warehouse import portable
 from opensees_studio.services import load_project, save_project
 
 if __package__:
-    from .rnc07_ejemplo_iii import Z_LINES, build_frame, code_combinations, footing_design, gravity_loads, wind_loads
+    from .rnc07_ejemplo_iii import (
+        Z_LINES,
+        build_frame,
+        code_combinations,
+        footing_design,
+        gravity_loads,
+        wind_loads,
+    )
 else:
-    from rnc07_ejemplo_iii import Z_LINES, build_frame, code_combinations, footing_design, gravity_loads, wind_loads
+    from rnc07_ejemplo_iii import (
+        Z_LINES,
+        build_frame,
+        code_combinations,
+        footing_design,
+        gravity_loads,
+        wind_loads,
+    )
 
 #: W = CM + 0.15 CV per floor, tonnes-force (see the docstring).
 FLOOR_WEIGHTS = (125.22, 125.22, 125.22, 100.57)
@@ -277,4 +292,5 @@ def main() -> None:
 
 
 if __name__ == "__main__":
+    use_utf8_streams()
     main()

@@ -912,6 +912,12 @@ def _count(n: int, what: str) -> list[str]:
     return [f"{n} {what}"] if n else []
 
 
+def _one_pattern(case: Any) -> bool:
+    """A static case IFC carries: one load pattern at factor 1, with no preload."""
+    factors = list(case.pattern_factors or [1.0])
+    return len(case.pattern_ids) == 1 and factors == [1.0] and not case.preload_case_ids
+
+
 def not_carried(project: Project) -> list[str]:
     """What an IFC export of ``project`` leaves out, though the project holds it.
 
@@ -949,6 +955,10 @@ def not_carried(project: Project) -> list[str]:
         if case.type != "Static":
             kinds[case.type] = kinds.get(case.type, 0) + 1
     lost += [f"{n} {kind} analysis case(s)" for kind, n in sorted(kinds.items())]
+    lost += _count(
+        sum(1 for case in project.analyses if case.type == "Static" and not _one_pattern(case)),
+        "Static analysis case(s) that are not one load pattern (IFC's load cases are the patterns)",
+    )
     patterns: dict[str, int] = {}
     for pattern in project.load_patterns:
         if not isinstance(pattern, PlainLoadPattern):

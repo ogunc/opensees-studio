@@ -187,7 +187,8 @@ def test_brbf_capacity_column_forces_of_line_4(building) -> None:  # type: ignor
     alternatives, records = brbf_capacity_alternatives(
         project,
         fields,
-        [("EQ X", {case: 1.0})],
+        # The earthquake towards -X is the one that compresses the columns of line 4.
+        [("EQ X", {case: -1.0})],
         project.design,
         roles,
         extra=extra,

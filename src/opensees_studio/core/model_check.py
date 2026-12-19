@@ -879,6 +879,11 @@ def _carries_nothing(pattern: Any) -> bool:
     )
 
 
+def has_body_forces(project: Any) -> bool:
+    """Some quad or brick carries a body force (``b1``..``b3``), which acts in every case."""
+    return any(getattr(el, name, 0.0) for el in project.elements for name in ("b1", "b2", "b3"))
+
+
 def _case_findings(project: Project) -> list[Finding]:
     """A case that names a missing pattern or preload, or applies no load at all."""
     findings: list[Finding] = []
@@ -891,7 +896,7 @@ def _case_findings(project: Project) -> list[Finding]:
         findings.extend(_dynamic_case_findings(project, case, label))
         if not isinstance(case, StaticCase) or case.preload_case_ids:
             continue
-        if case.notional_ratio > 0.0:
+        if case.notional_ratio > 0.0 or has_body_forces(project):
             continue
         applied = [patterns[i] for i in case.pattern_ids if i in patterns]
         if applied and all(_carries_nothing(p) for p in applied):

@@ -77,6 +77,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from opensees_studio.console import use_utf8_streams
 from opensees_studio.core import (
     CoordinateGridSystem,
     ElasticBeamColumn,
@@ -95,18 +96,18 @@ from opensees_studio.core import (
     UnitSystem,
     make_grid_lines,
 )
+from opensees_studio.core.code_combinations import EARTHQUAKE_DIRECTIONS, generate_for_code
+from opensees_studio.core.combinations import CombinationTerm, LoadCombination
+from opensees_studio.core.design.footing import FootingDesign
+from opensees_studio.core.design.settings import ConcreteDesign, DesignLoadSet, DesignSettings
 from opensees_studio.core.equivalent_lateral import (
     ElfParameters,
     equivalent_lateral_forces,
     nodal_forces,
 )
-from opensees_studio.core.code_combinations import EARTHQUAKE_DIRECTIONS, generate_for_code
-from opensees_studio.core.combinations import CombinationTerm, LoadCombination
 from opensees_studio.core.loads import FloorLoad
 from opensees_studio.core.mass_source import effective_nodal_masses
 from opensees_studio.core.project import DesignBasis
-from opensees_studio.core.design.footing import FootingDesign
-from opensees_studio.core.design.settings import ConcreteDesign, DesignLoadSet, DesignSettings
 from opensees_studio.core.sections.concrete import (
     ConcreteSectionSpec,
     bar_size,
@@ -695,4 +696,5 @@ def main() -> None:
 
 
 if __name__ == "__main__":
+    use_utf8_streams()
     main()

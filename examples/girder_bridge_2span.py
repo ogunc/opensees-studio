@@ -26,6 +26,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from opensees_studio.console import use_utf8_streams
 from opensees_studio.core import Project, ProjectMeta
 from opensees_studio.core.bridges import aashto_lrfd as lrfd
 from opensees_studio.core.bridges.girder import (
@@ -91,4 +92,5 @@ def main() -> None:
 
 
 if __name__ == "__main__":
+    use_utf8_streams()
     main()

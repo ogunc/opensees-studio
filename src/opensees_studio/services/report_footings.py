@@ -62,9 +62,14 @@ def footings_section(project: Any, results: Mapping[int, Any], settings: Any, ta
         + ").</p>",
         f"<p class='note'>{_e(SI_FORMULAS_NOTE)}</p>",
     ]
+
+    def label(report: Any) -> str:
+        """The footing's name, or its joint's label (``N4``)."""
+        return str(report.name or ids.node(report.node_id))
+
     rows = [
         [
-            r.label,
+            label(r),
             ", ".join(ids.node(n) for n in r.node_ids),
             f"{format_number(r.plan[2] * length)} × {format_number(r.plan[3] * length)}",
             q_max_cell(r),
@@ -88,7 +93,7 @@ def footings_section(project: Any, results: Mapping[int, Any], settings: Any, ta
     for report in reports:
         if not report.checks:
             continue
-        out.append(f"<h3>Footing {_e(report.label)}</h3>")
+        out.append(f"<h3>Footing {_e(label(report))}</h3>")
         out.append(
             table(
                 ["Check", "Ratio", "Values", "Reference", "Load set"],

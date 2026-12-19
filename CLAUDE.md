@@ -470,7 +470,8 @@ These are non-obvious things that are easy to break if you don't know:
 - **No SAP2000 file is ever committed**: no `.s2k`, `.$2k`, `.sdb` or `.e2k` of any
   origin, and no file holding the program control table SAP2000 writes
   (`tests/unit/test_no_sap2000_files.py`).
-  A test builds its SAP2000 text at run time under `tmp_path` (`tests/s2k_text.py`:
+  A test builds its SAP2000 or ETABS text at run time under `tmp_path` (`tests/s2k_text.py`,
+  `tests/e2k_text.py`:
   the units table from the application's exporter, made-up values for the rest). A
   real export is used locally only, outside the working tree, and is never copied
   in: the clean-room provenance of `services/sap2000_text.py` depends on it.

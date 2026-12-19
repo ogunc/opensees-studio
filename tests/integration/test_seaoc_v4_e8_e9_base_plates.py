@@ -59,8 +59,9 @@ def test_example_8_large_moment_method(model) -> None:  # type: ignore[no-untype
     assert _check(out, "Anchor rod steel in tension").ratio == pytest.approx(
         120.0 / 133.0, abs=0.01
     )
-    # tp of the compression side (p. 262); the program keeps the larger of the two sides.
-    assert _check(out, "Plate thickness").value == "tp,req = 3.416"
+    # tp of the compression side (p. 262, 3.42 in); the program keeps the larger of the
+    # two sides, with DG1's 2.11 taken exactly as sqrt(4 / 0.9) = 2.108.
+    assert _check(out, "Plate thickness").value == "tp,req = 3.413"
 
 
 @pytest.mark.xfail(

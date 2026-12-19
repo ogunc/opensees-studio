@@ -26,6 +26,7 @@ if __package__ is None or __package__ == "":
     sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
     sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+from opensees_studio.console import use_utf8_streams
 from opensees_studio.core import Project
 from opensees_studio.core.design.base_plate import BasePlateDesign
 from opensees_studio.services import load_project, save_project
@@ -75,4 +76,5 @@ def main() -> Path:
 
 
 if __name__ == "__main__":
+    use_utf8_streams()
     main()

@@ -279,6 +279,14 @@ def load_set_demands(
     return out
 
 
+#: The checks that read the interaction curves, screened linearly first.
+CURVE_CHECKS = ("Flexure", "Biaxial")
+#: A station is checked again exactly when one of its screened curve checks is
+#: within this fraction of that check's largest screened ratio over the member
+#: (the linear reading is within a few percent of the exact one).
+SCREEN_MARGIN = 0.10
+
+
 def concrete_frame_check(
     project: Any, results: Mapping[int, Any], settings: DesignSettings | None = None
 ) -> ConcreteReport:
@@ -341,11 +349,51 @@ def concrete_frame_check(
         worst: tuple[float, Any, str, float] | None = None
         senses = [{1.0: 0.0, -1.0: 0.0} for _ in zones]  # largest Mu of each sense per zone
         largest_compression = 0.0
+        stations: list[tuple[str, float, Any]] = []  # (load set, station, outcome)
+        evaluations: list[tuple[int, Any, Any, Any, Any]] = []
+
+        def evaluate(k: int, values: Any, rc: Any, curves: Any, shear: Any, fast: bool) -> Any:
+            m2 = float(values["M2"][k])
+            outcome = check_station(
+                rc,
+                curves,
+                pu=-float(values["N"][k]),
+                m3=-float(values["M3"][k]),
+                m2=0.0,
+                v2=float(values["V2"][k]),
+                v3=float(values["V3"][k]),
+                t=float(values["T"][k]),
+                shear=shear,
+                lam=concrete.lam,
+                fast=fast,
+            )
+            if m2 != 0.0:
+                both = [
+                    check_station(
+                        rc,
+                        curves,
+                        pu=-float(values["N"][k]),
+                        m3=-float(values["M3"][k]),
+                        m2=sign * abs(m2),
+                        v2=0.0,
+                        v3=0.0,
+                        t=0.0,
+                        shear=None,
+                        lam=concrete.lam,
+                        fast=fast,
+                    )
+                    for sign in (1.0, -1.0)
+                ]
+                worse = max(both, key=lambda o: o.governing.ratio if o.governing else 0.0)
+                outcome.checks = [
+                    c for c in outcome.checks if not c.name.startswith(("Flexure", "Biaxial"))
+                ] + [c for c in worse.checks if c.name.startswith(("Flexure", "Biaxial"))]
+            return outcome
+
         for label, alt in alternatives:
             values = demands.values(alt, element.id)
             largest_compression = max(largest_compression, float(-values["N"].min()))
             for k, station in enumerate(_GRID):
-                m2 = float(values["M2"][k])
                 index = zone_of(float(station)) if len(zones) == 3 else 0
                 rc, curves = zones[index]
                 moment = -float(values["M3"][k])
@@ -353,46 +401,34 @@ def concrete_frame_check(
                 senses[index][sense] = max(senses[index][sense], abs(moment))
                 if detail is not None:
                     shear = detail_shear(detail, float(station), length, fyt, project.meta.units)
-                outcome = check_station(
-                    rc,
-                    curves,
-                    pu=-float(values["N"][k]),
-                    m3=-float(values["M3"][k]),
-                    m2=0.0,
-                    v2=float(values["V2"][k]),
-                    v3=float(values["V3"][k]),
-                    t=float(values["T"][k]),
-                    shear=shear,
-                    lam=concrete.lam,
-                )
-                if m2 != 0.0:
-                    both = [
-                        check_station(
-                            rc,
-                            curves,
-                            pu=-float(values["N"][k]),
-                            m3=-float(values["M3"][k]),
-                            m2=sign * abs(m2),
-                            v2=0.0,
-                            v3=0.0,
-                            t=0.0,
-                            shear=None,
-                            lam=concrete.lam,
-                        )
-                        for sign in (1.0, -1.0)
-                    ]
-                    worse = max(both, key=lambda o: o.governing.ratio if o.governing else 0.0)
-                    outcome.checks = [
-                        c for c in outcome.checks if not c.name.startswith(("Flexure", "Biaxial"))
-                    ] + [c for c in worse.checks if c.name.startswith(("Flexure", "Biaxial"))]
-                for check in outcome.checks:
-                    result.ratios[check.name] = max(result.ratios.get(check.name, 0.0), check.ratio)
-                governing = outcome.governing
-                if governing is not None and (worst is None or governing.ratio > worst[0]):
-                    worst = (governing.ratio, governing, label, float(station))
-                for note in outcome.notes:
-                    if note not in result.notes:
-                        result.notes.append(note)
+                # A screen first: the curves read linearly (a few percent off at most).
+                outcome = evaluate(k, values, rc, curves, shear, True)
+                stations.append((label, float(station), outcome))
+                evaluations.append((k, values, rc, curves, shear))
+        # Checked again exactly: every station within SCREEN_MARGIN of the largest
+        # screened ratio of one of its curve checks (flexure, biaxial bending).
+        top: dict[str, float] = {}
+        for _label, _station, outcome in stations:
+            for check in outcome.checks:
+                if check.name.startswith(CURVE_CHECKS):
+                    top[check.name] = max(top.get(check.name, 0.0), check.ratio)
+        for n, (label, at, outcome) in enumerate(stations):
+            if any(
+                check.name.startswith(CURVE_CHECKS)
+                and check.ratio >= (1.0 - SCREEN_MARGIN) * top[check.name]
+                for check in outcome.checks
+            ):
+                k, values, rc, curves, shear = evaluations[n]
+                stations[n] = (label, at, evaluate(k, values, rc, curves, shear, False))
+        for label, at, outcome in stations:
+            for check in outcome.checks:
+                result.ratios[check.name] = max(result.ratios.get(check.name, 0.0), check.ratio)
+            governing = outcome.governing
+            if governing is not None and (worst is None or governing.ratio > worst[0]):
+                worst = (governing.ratio, governing, label, at)
+            for note in outcome.notes:
+                if note not in result.notes:
+                    result.notes.append(note)
         # A beam carries Pu < 0.1 f'c Ag (9.3.3.1, 9.6.1.2); otherwise ACI's column rules.
         beam = largest_compression < 0.1 * rc.fc * rc.gross_area
         for (rc, curves), demand in zip(zones, senses, strict=True):

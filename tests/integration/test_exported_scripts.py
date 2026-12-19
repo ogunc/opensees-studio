@@ -139,7 +139,7 @@ def _compare(project: Any, case: Any, stored: Any, probe: Any) -> dict[str, floa
         )
         return out
     if kind == "StaticCase":
-        patterns = sorted(reader._static_pattern_ids(case))
+        patterns = sorted(reader._history_pattern_ids(case))
         stride = 2 if reader._needs_correction_solve(case, patterns) else 1
         rows = list(range(n - 1, n - 1 - stride * case.n_steps, -stride))[::-1]
     elif kind == "InfluenceLineCase":

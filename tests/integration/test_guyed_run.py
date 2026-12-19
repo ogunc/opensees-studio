@@ -15,11 +15,9 @@ from opensees_studio.services.opensees_runner import OpenSeesRunner
 
 
 def _tension(results, project, element_id: int) -> float:  # type: ignore[no-untyped-def]
-    el = next(e for e in project.elements if e.id == element_id)
-    nodes = {n.id: np.asarray(n.coords) for n in project.nodes}
-    e = nodes[el.nodes[1]] - nodes[el.nodes[0]]
-    e /= np.linalg.norm(e)
-    return -float(np.dot(np.asarray(results.element_forces[element_id])[-1][:3], e))
+    """A guy's tension: a corotational truss stores ``[-N, 0, 0, N, 0, 0]``
+    (``services.truss_forces``)."""
+    return float(np.asarray(results.element_forces[element_id])[-1][project.ndm])
 
 
 def test_the_guys_hold_the_mast() -> None:
