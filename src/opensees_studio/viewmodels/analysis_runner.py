@@ -316,7 +316,7 @@ class AnalysisRunner(QObject):
     def _on_stderr(self) -> None:
         if self._process is None:
             return
-        self._stderr_capture.feed(bytes(self._process.readAllStandardError()))
+        self._stderr_capture.feed(bytes(self._process.readAllStandardError().data()))
 
     def _handle_line(self, line: str) -> None:
         if not line:

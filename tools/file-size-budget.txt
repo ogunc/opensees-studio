@@ -16,10 +16,10 @@
 # path (from src/opensees_studio)            max lines
 core/catalog/generated/fiber.py              exempt
 services/sap2000_text.py                     3550
-services/opensees_runner.py                  2500
+services/opensees_runner.py                  2450
 views/main_window.py                         2650
-services/steel_design.py                     2350
-views/canvas3d/model_renderer.py             2750
+services/steel_design.py                     2300
+views/canvas3d/model_renderer.py             2600
 core/warehouse.py                            2350
 services/ifc_import.py                       2600
 services/tcl_import.py                       1950

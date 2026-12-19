@@ -146,6 +146,14 @@ EXPLICIT: dict[str, dict[str, Any]] = {
     "ShearTabDesign": {"end": "i"},
     "TargetSpectrum": {"sds": 1.0, "sd1": 0.4},
     "TwoNodeLinkElement": {"dirs": (1,)},
+    "WallSection": {
+        "length": 4.0,
+        "thickness": 0.3,
+        "cover": 0.05,
+        "boundary_lines": [{"distance": 0.1}],
+        "web_spacing": 0.2,
+        "horizontal_spacing": 0.2,
+    },
 }
 
 

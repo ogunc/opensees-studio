@@ -16,7 +16,7 @@ pytest.importorskip("openseespy.opensees")
 
 from opensees_studio.services import load_project
 from opensees_studio.services.opensees_runner import OpenSeesRunner
-from opensees_studio.services.steel_design import storey_drift_check
+from opensees_studio.services.steel_drift import storey_drift_check
 from opensees_studio.services.storey_checks import direction_notes, storey_checks
 
 EXAMPLES = Path(__file__).resolve().parents[2] / "examples"

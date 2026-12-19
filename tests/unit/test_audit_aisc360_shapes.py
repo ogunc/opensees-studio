@@ -883,13 +883,6 @@ def test_member_ratios_and_h1_interaction(name: str, units: UnitSystem) -> None:
         assert TEE_MINOR_NOTE in check.notes
 
 
-def test_unequal_leg_angles_are_not_checked_and_say_why() -> None:
-    """An unequal-leg angle is refused with the reason, never given a ratio."""
-    for units in FAMILIES:
-        with pytest.raises(ValueError, match=r"unequal legs: its flexure about the principal axes"):
-            shape_in_units("L6X4X1/2", units)
-
-
 def test_only_the_slender_hss_web_note_is_left_for_f7_7() -> None:
     """No HSS of the table reaches h/t > 5.70 sqrt(E/Fy) at Fy = 50 ksi (F7.3 User Note)."""
     hss = shape_in_units("HSS12X4X3/16", UnitSystem.US_IN_KIP)

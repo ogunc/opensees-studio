@@ -142,7 +142,7 @@ def _check(
             shears = np.hypot(values["V2"], values["V3"])
             for k in range(STATIONS):
                 pu, mu, vu, depth = (
-                    float(values["N"][k]),
+                    -float(values["N"][k]),  # compression positive
                     float(moments[k]),
                     float(shears[k]),
                     float(depths[k]),

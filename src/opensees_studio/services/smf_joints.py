@@ -507,7 +507,8 @@ def _joint_plane(
             for cid, factor in alt.items():
                 values = fields.get(cid, {}).get("N", {}).get(element.id)
                 if values is not None:
-                    pr += factor * float(values[joint_station(element, node.id)])
+                    # The diagram is tension positive; Pr is the compression.
+                    pr -= factor * float(values[joint_station(element, node.id)])
             joint_columns.append(JointColumn(z, fy, shape.A, max(0.0, pr), depth))
         # E3.4a: Mv is Vh over the distance from the hinge to the column centre line.
         joint_beams = [

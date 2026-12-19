@@ -34,8 +34,8 @@ from opensees_studio.services.opensees_runner import OpenSeesRunner
 from opensees_studio.services.steel_design import (
     ishape_in_units,
     steel_frame_check,
-    storey_drift_check,
 )
+from opensees_studio.services.steel_drift import storey_drift_check
 
 KIP_IN = UnitSystem.US_IN_KIP
 E, G = 29000.0, 11200.0

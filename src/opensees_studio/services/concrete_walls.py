@@ -218,7 +218,7 @@ def _ends(
     bottom = member.bottom_station
     top = -1 if bottom == 0 else 0
     return [
-        (float(values["N"][k]), float(values[moment][k]), float(values[shear][k]), k == bottom)
+        (-float(values["N"][k]), float(values[moment][k]), float(values[shear][k]), k == bottom)
         for k in (bottom, top)
     ]
 

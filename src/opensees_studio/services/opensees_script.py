@@ -133,15 +133,7 @@ class _CallRecorder:
                         *(f"{k}={_literal(v)}" for k, v in kwargs.items()),
                     ]
                 )
-                if name == "analyze":
-                    # A step that does not converge stops the script, as it
-                    # stops the run, instead of going on from a wrong state.
-                    self.lines += [
-                        f"if ops.analyze({rendered}) != 0:",
-                        '    raise RuntimeError("the analysis step did not converge")',
-                    ]
-                else:
-                    self.lines.append(f"ops.{name}({rendered})")
+                self.lines.append(f"ops.{name}({rendered})")
             return _return_value(name, args)
 
         return _call

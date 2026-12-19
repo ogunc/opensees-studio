@@ -33,7 +33,7 @@ _PATTERNS: list[tuple[re.Pattern[str], str]] = [
 
 def _rc_summary(m: re.Match[str]) -> str:
     """The concrete frame check's summary line."""
-    text = _TEXTS["rc_summary"].format(m[1], m[2], m[3], _phrase(m[4]), m[5])
+    text: str = _TEXTS["rc_summary"].format(m[1], m[2], m[3], _phrase(m[4]), m[5])
     if m[6]:
         text += _TEXTS["rc_summary_joints"].format(m[6], m[7])
     return text

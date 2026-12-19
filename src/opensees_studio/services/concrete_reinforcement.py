@@ -370,13 +370,13 @@ def _column_row(context: _Context, member: _Member) -> RcDesignRow:
     rows = member.rows
     last = len(_GRID) - 1
     points = [
-        (float(v["N"][k]), -float(v["M3"][k]), float(v["M2"][k]))
+        (-float(v["N"][k]), -float(v["M3"][k]), float(v["M2"][k]))
         for v in rows
         for k in (0, last // 2, last)
     ]
     v2 = max(abs(float(v["V2"][k])) for v in rows for k in (0, last))
     v3 = max(abs(float(v["V3"][k])) for v in rows for k in (0, last))
-    nu = max(0.0, min(float(v["N"][k]) for v in rows for k in (0, last)))
+    nu = max(0.0, min(-float(v["N"][k]) for v in rows for k in (0, last)))
     special: SpecialColumn | None = None
     notes: list[str] = []
     if context.frame is not None and member.element.id in context.frame.members:

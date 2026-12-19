@@ -49,8 +49,8 @@ from opensees_studio.services.steel_design import (
     DesignReport,
     default_load_sets,
     load_set_label,
-    storey_drift_check,
 )
+from opensees_studio.services.steel_drift import storey_drift_check
 from opensees_studio.views.design_progress import DesignProgress
 from opensees_studio.views.float_field import FloatField
 from opensees_studio.views.i18n import tr

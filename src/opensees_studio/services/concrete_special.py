@@ -198,7 +198,7 @@ class SpecialFrameChecks:
         rho = rc.steel_area / (geometry.b * geometry.h)
         out = column_checks_ch18(b=geometry.b, h=geometry.h, rho=rho, hx=hx, mm=mm)
         values = self._values(eid)
-        axial = [float(v["N"][k]) for v in values for k in (0, -1)] or [0.0]
+        axial = [-float(v["N"][k]) for v in values for k in (0, -1)] or [0.0]
         clear = self.frame.column_clear_height(eid)
         conf = confinement(
             b=geometry.b,
@@ -257,7 +257,7 @@ class SpecialFrameChecks:
                     mn_cols = 0.0
                     for c in columns:
                         values = self._values(c)
-                        axial = [float(v["N"][k]) for v in values for k in (0, -1)] or [0.0]
+                        axial = [-float(v["N"][k]) for v in values for k in (0, -1)] or [0.0]
                         mn_cols += smallest_moment_over(self._zone(c, 0), curve, axial)
                     scwb = strong_column_ratio(mn_cols, mn_beams)
                 hc = col.depth_along(axis)

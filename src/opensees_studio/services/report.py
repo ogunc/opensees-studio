@@ -71,8 +71,8 @@ from opensees_studio.services.results import (
 from opensees_studio.services.steel_design import (
     default_load_sets,
     load_set_label,
-    storey_drift_check,
 )
+from opensees_studio.services.steel_drift import storey_drift_check
 from opensees_studio.services.step_balance import balance_notes
 from opensees_studio.services.summary_tables import quantity_tables, totals_table
 

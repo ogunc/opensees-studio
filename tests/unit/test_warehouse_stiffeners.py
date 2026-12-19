@@ -14,6 +14,7 @@ from opensees_studio.core.warehouse import (
     build_warehouse,
     roof_pressure_loads,
 )
+from opensees_studio.core.warehouse_stiffeners import STIFFENER_VERTICAL_RELEASES
 
 SECTIONS = {key: n for n, key in enumerate(SECTION_KEYS, start=1)}
 
@@ -140,10 +141,11 @@ def test_a_stiffening_truss_hangs_under_its_line_with_a_web() -> None:
     assert {by_id[i].section_id for i in webs} == {SECTIONS["stiffener_web"]}
     verticals = [i for i in webs if len({nodes[n].coords[1] for n in by_id[i].nodes}) == 1]
     assert len(verticals) == 4
-    # The verticals are posts framed in at both ends (they hold the bottom chord
-    # across the building); the diagonals are pinned.
-    assert not any(by_id[i].releases.any for i in verticals)
-    assert all(by_id[i].releases.any for i in webs if i not in verticals)
+    # The verticals are pinned in the plane of the truss only (M3) and framed in
+    # across it (they hold the bottom chord across the building); the diagonals
+    # are pinned.
+    assert all(by_id[i].releases == STIFFENER_VERTICAL_RELEASES for i in verticals)
+    assert all(by_id[i].releases.any for i in webs)
 
 
 def test_the_verticals_of_a_stiffening_truss_hold_its_bottom_chord_sideways() -> None:
