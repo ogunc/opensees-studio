@@ -28,7 +28,7 @@ from typing import Any
 import pytest
 
 from opensees_studio.core import UnitSystem
-from opensees_studio.core.units import labels_for
+from opensees_studio.core.units import labels_for, unit_system_label
 from opensees_studio.services import save_project
 from opensees_studio.services.result_store import load_manifest, load_results
 from tests.integration._unit_models import SI, build
@@ -162,7 +162,7 @@ def test_the_si_model_shown_in_any_system_shows_that_systems_tables(  # type: ig
     assert labels.length in _units_of(headers) and labels.force in _units_of(headers)
 
     # The status bar's picker names the system; the model is the same model.
-    assert window.units.combo.currentText() == units.value
+    assert window.units.combo.currentText() == unit_system_label(units)
     after = _project_json(window._vm.project)
     assert window._vm.project.meta.units is SI
     assert window._vm.project.meta.display_units is units

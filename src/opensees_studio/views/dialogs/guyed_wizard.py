@@ -37,9 +37,9 @@ class GuyedWizard(TowerWizard):
     TITLE = "Guyed Mast Wizard"
     TOPIC = "define.guyed"
 
-    def __init__(self, *args: Any, **kwargs: Any) -> None:
+    def __init__(self, sections: list[Any], **kwargs: Any) -> None:
         self._guy_error = ""
-        super().__init__(*args, **kwargs)
+        super().__init__(sections, **kwargs)
         self._taper.setValue(0.0)
         self._base_width.setValue(self._top_width.value())
         self._panels.setValue(20)

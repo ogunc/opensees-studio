@@ -370,7 +370,9 @@ def test_the_tabs_start_at_the_left_where_the_style_centres_tab_bars(
             window.resize(width, 600)
             QApplication.processEvents()
             first = tabbar.mapTo(ribbon, tabbar.tabRect(0).topLeft())
-            assert first.x() <= 10, width
+            quick = ribbon._quick
+            start = quick.mapTo(ribbon, quick.rect().topRight()).x() if quick.isVisible() else 0
+            assert first.x() <= max(0, start) + 10, width  # after the quick access buttons
             menus = ribbon._menus_button
             assert menus is not None
             assert menus.geometry().right() >= ribbon.width() - 12, width  # still at the right

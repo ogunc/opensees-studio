@@ -132,6 +132,7 @@ PROPER_NAMES = (
     "León",  # municipalities and departments of Nicaragua
     "TBDY",
     "Türkiye",
+    "ejemplo_iii",  # file names of RNC-07 Annex D "Ejemplo III" (examples/*ejemplo_iii*)
 )
 
 

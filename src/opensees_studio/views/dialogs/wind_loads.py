@@ -19,7 +19,6 @@ from PySide6.QtWidgets import (
     QHeaderView,
     QLabel,
     QTableWidget,
-    QTableWidgetItem,
     QVBoxLayout,
     QWidget,
 )
@@ -46,6 +45,7 @@ from opensees_studio.views.dialogs.warehouse_wizard import WIND_EXPOSURES, WIND_
 from opensees_studio.views.float_field import FloatField
 from opensees_studio.views.i18n import tr
 from opensees_studio.views.screen_fit import FittedDialog, MessageArea
+from opensees_studio.views.table_copy import enable_full_copy, rounded, table_item
 
 
 def _field(value: float, lo: float = 0.0, hi: float = 1e6) -> FloatField:
@@ -171,6 +171,7 @@ class WindLoadsDialog(FittedDialog):
         self.table = QTableWidget(0, 4)
         self.table.setHorizontalHeaderLabels(["Storey", "Height", "Net pressure", "Force"])
         self.table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
+        enable_full_copy(self.table)
         layout.addWidget(self.table)
         self.summary = QLabel()
         self.summary.setWordWrap(True)
@@ -264,15 +265,12 @@ class WindLoadsDialog(FittedDialog):
             for name, height, pressure, force in result.table():
                 row = self.table.rowCount()
                 self.table.insertRow(row)
-                for col, text in enumerate(
-                    (
-                        f"{name} ({axis})",
-                        format_number(height),
-                        format_number(pressure),
-                        format_number(force),
-                    )
-                ):
-                    self.table.setItem(row, col, QTableWidgetItem(text))
+                cells = (
+                    f"{name} ({axis})",
+                    *(rounded("{}", value) for value in (height, pressure, force)),
+                )
+                for col, text in enumerate(cells):
+                    self.table.setItem(row, col, table_item(text))
             lines.append(
                 tr("{axis}: base shear {v} {force}, B = {b}, L = {d} {length}.").format(
                     axis=axis,

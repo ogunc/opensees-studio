@@ -32,7 +32,7 @@ from PySide6.QtWidgets import QDialog, QDialogButtonBox, QFileDialog, QMessageBo
 from opensees_studio.core import Project
 from opensees_studio.services.persistence import _project_json
 from tests.gui.interface_probe import (
-    NEEDS_RESULTS,
+    NOT_BUILDABLE,
     construct,
     probe_arguments,
     sample_project,
@@ -59,11 +59,12 @@ NEEDS_A_MODEL = {
 #: entry, and undoing it gives the model back.
 ACCEPT_MAKES = {
     "SeismicLoadsDialog": "the equivalent lateral load patterns it computes",
+    "WindLoadsDialog": "the storey wind load patterns it computes",
 }
 
 #: The results windows: each shows a solved case and is given no project or view
 #: model it could change.
-NOT_BUILT = {**NEEDS_RESULTS}
+NOT_BUILT = {**NOT_BUILDABLE}
 
 
 @pytest.fixture

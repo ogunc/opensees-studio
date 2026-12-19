@@ -559,7 +559,7 @@ class DesignController(QObject):
         dialog.run_check()
         if dialog.exec() != QDialog.DialogCode.Accepted:
             return
-        settings = dialog.settings()
+        settings = _unedited_as_none(project.design, dialog.settings(), "storey_checks")
         if settings != project.design:
             self._vm.apply_command(SetDesignSettingsCommand(self._vm, settings))
 
@@ -585,10 +585,12 @@ class DesignController(QObject):
         dialog.compute()
         if dialog.exec() != QDialog.DialogCode.Accepted:
             return
-        settings = (project.design or DesignSettings()).model_copy(
-            update={"nsp": dialog.settings()}
+        settings = _unedited_as_none(
+            project.design,
+            (project.design or DesignSettings()).model_copy(update={"nsp": dialog.settings()}),
+            "nsp",
         )
-        if settings != project.design:
+        if settings != (project.design or DesignSettings()):
             self._vm.apply_command(SetDesignSettingsCommand(self._vm, settings))
         if dialog.outcome is not None:
             self._shell.log(
@@ -999,3 +1001,18 @@ class DesignController(QObject):
         results = self._results()
         reports = all_footing_reports(project, results, project.design)
         FootingPressuresDialog(project, reports, self._window).exec()
+
+
+def _unedited_as_none(
+    current: DesignSettings | None, settings: DesignSettings, field: str
+) -> DesignSettings:
+    """``settings`` with ``field`` put back to None when the dialog only showed its defaults.
+
+    A dialog opened on a project without that part of the settings shows the default
+    one (a default storey check or NSP); accepted unedited, it must leave the project
+    as it was and push no undo entry.
+    """
+    after = getattr(settings, field)
+    if getattr(current or DesignSettings(), field) is None and after == type(after)():
+        return settings.model_copy(update={field: None})
+    return settings

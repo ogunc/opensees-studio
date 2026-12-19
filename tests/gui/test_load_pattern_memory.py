@@ -37,6 +37,7 @@ def test_the_assign_load_dialog_remembers_the_name_with_the_id(qtbot) -> None:  
     dlg = AssignLoadDialog(1, existing_patterns=[(1, "DEAD"), (3, "SNOW")])
     qtbot.addWidget(dlg)
     dlg._pattern_cb.setCurrentIndex(dlg._pattern_cb.findData(3))
+    dlg._spinboxes["Fz"].setValue(-1.0)  # a zero load is refused with a message box
     dlg._on_accept()
     assert load_target.last_pattern_id([(3, "SNOW")]) == 3
     assert load_target.last_pattern_id([(3, "LIVE")]) is None
