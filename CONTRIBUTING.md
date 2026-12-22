@@ -70,11 +70,12 @@ Fast loop while working on one area: `pytest -m "not slow"` skips the
 tests that spawn extra interpreters (`tests/integration/test_cli_result_parity.py`).
 CI does not skip them.
 
-A pull request's CI runs only the required checks: `lint` and
-`test (ubuntu-latest, 3.12)`. The GUI suite, the headless unit run, Windows,
-macOS, Python 3.13/3.14 and CodeQL run after the merge on `main`, weekly and
-on demand (Actions → CI → Run workflow), so run `pytest tests/gui` yourself
-before opening a PR that touches the interface.
+A pull request's CI runs the lint, the type check, import-linter and every suite,
+the GUI one included, on Linux with Python 3.12, in parallel shards behind the
+required check `test (ubuntu-latest, 3.12)`. Windows, macOS, Python 3.13 and 3.14
+and the headless unit run follow on every push to `main`, weekly, and on demand
+(Actions → CI → Run workflow). While working, `python tools/affected_tests.py` runs
+the tests nearest to what you changed.
 
 ### The mypy ratchet
 
