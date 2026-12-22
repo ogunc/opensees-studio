@@ -12,7 +12,6 @@ from __future__ import annotations
 
 import struct
 import sys
-from collections.abc import Iterator
 
 import pytest
 from PySide6.QtCore import QByteArray, QRect, QSettings, Qt
@@ -24,14 +23,6 @@ from opensees_studio.views import window_layout
 pytestmark = pytest.mark.gui
 
 MAXIMISED = Qt.WindowState.WindowMaximized
-
-
-@pytest.fixture(autouse=True)
-def _no_layout_left_behind() -> Iterator[None]:
-    """The settings are the session's: the next window of another test must not open from these."""
-    yield
-    for key in (window_layout.GEOMETRY_KEY, window_layout.STATE_KEY, window_layout.VERSION_KEY):
-        QSettings().remove(key)
 
 
 def _blob(frame: QRect, normal: QRect, *, maximized: bool) -> QByteArray:

@@ -27,6 +27,22 @@ def _isolated_settings(tmp_path_factory) -> None:  # type: ignore[no-untyped-def
 
 
 @pytest.fixture(autouse=True)
+def _no_window_settings_left_behind(_isolated_settings: None) -> Iterator[None]:
+    """A window saves its layout and its view as it closes; the next test's starts from neither.
+
+    Otherwise a test passes or fails by what ran before it, and CI runs them in
+    another order in each shard.
+    """
+    yield
+    from PySide6.QtCore import QSettings
+
+    settings = QSettings()
+    if settings.format() == QSettings.Format.IniFormat:  # the session's own file, never the user's
+        settings.remove("window")
+        settings.remove("view/default")
+
+
+@pytest.fixture(autouse=True)
 def _fresh_load_pattern_memory() -> Iterator[None]:
     """The load dialogs offer the last pattern used; one test must not choose for the next."""
     from opensees_studio.views.dialogs import load_target
