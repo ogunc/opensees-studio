@@ -563,7 +563,7 @@ further from some GUI tests than that, and the pull request catches those.
   `pytest.importorskip("pyvista")`.
 - `tests/gui/` — `qtbot` fixture, `@pytest.mark.gui`.
   Run it in one pytest process: `pytest tests/gui` (2,600 tests, 15 to 20
-  minutes). CI does the same on Windows and in shards on Linux. Check the exit code, not only the pass count: any non-zero code (for
+  minutes). CI does the same weekly (`gui-one-process`) and in shards otherwise. Check the exit code, not only the pass count: any non-zero code (for
   example `0xC0000374` after all tests pass) is a teardown bug.
   `tests/gui/conftest.py` closes plotters and top-level widgets at session
   end. Fallback for diagnosing a crash: run one process per test file, which
