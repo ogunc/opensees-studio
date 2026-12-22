@@ -7,6 +7,7 @@ from pathlib import Path
 import pytest
 from tools.shard_weights import file_of, weights_of
 
+from tests.conftest import shares_a_fixture
 from tests.sharding import assign, load_weights, parse_shard
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -45,3 +46,18 @@ def test_the_weights_come_from_junit_files(tmp_path: Path) -> None:
     )
     assert file_of("tests.gui.test_x") == "tests/gui/test_x.py"
     assert weights_of(tmp_path) == {"tests/unit/test_a.py": 3.2}
+
+
+@pytest.fixture(scope="module")
+def _built_once() -> int:
+    return 1
+
+
+def test_a_test_with_a_module_fixture_stays_with_its_file(
+    request: pytest.FixtureRequest, _built_once: int
+) -> None:
+    assert shares_a_fixture(request.node)
+
+
+def test_any_other_test_may_run_in_any_process(request: pytest.FixtureRequest) -> None:
+    assert not shares_a_fixture(request.node)

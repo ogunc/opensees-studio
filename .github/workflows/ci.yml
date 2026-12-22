@@ -136,7 +136,7 @@ jobs:
           COVERAGE_FILE: coverage-data.${{ strategy.job-index }}
         run: >-
           pytest tests/unit tests/integration tests/tools
-          -n auto --dist loadfile --junitxml=junit.xml
+          -n auto --dist loadgroup --junitxml=junit.xml
           ${{ matrix.os == 'ubuntu-latest' && matrix.python-version == '3.12' && '--cov --cov-report=' || '' }}
       - name: Keep the test times
         if: always()

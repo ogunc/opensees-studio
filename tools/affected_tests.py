@@ -126,7 +126,7 @@ def main(argv: list[str] | None = None) -> int:
     other = [f for f in files if f not in gui]
     runs = [
         subprocess.Popen([sys.executable, "-m", "pytest", *extra, *group], cwd=ROOT)
-        for group, extra in ((gui, []), (other, ["-n", str(WORKERS), "--dist", "loadfile"]))
+        for group, extra in ((gui, []), (other, ["-n", str(WORKERS), "--dist", "loadgroup"]))
         if group
     ]
     return max((run.wait() != 0 for run in runs), default=0)
