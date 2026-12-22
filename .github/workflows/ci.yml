@@ -1,12 +1,14 @@
 name: CI
 
-# A pull request runs only the required checks: `lint` and
-# `test (ubuntu-latest, 3.12)`, which carries the type check, import-linter and
-# the unit, integration and tools suites. The rest of the matrix (Windows,
-# macOS, Python 3.13/3.14), `headless` and `gui` run on every push to main, on
-# the weekly schedule and on demand (Actions → CI → Run workflow), so a
-# platform-only break shows up right after the merge instead of in every PR.
-# Branch protection requires the two job names above: keep them unchanged.
+# A pull request runs `lint`, `checks` (type check, import-linter), and the unit,
+# integration, tools and GUI tests on Linux with Python 3.12, split into shards
+# (tests/sharding.py) that run side by side. `test (ubuntu-latest, 3.12)` waits
+# for them, puts their coverage together and is green only if all of them are.
+# The rest of the matrix (Windows, macOS, Python 3.13/3.14) and `headless` run on
+# every push to main, on the weekly schedule and on demand (Actions -> CI -> Run
+# workflow).
+# Branch protection requires `lint` and `test (ubuntu-latest, 3.12)`: keep the
+# two job names unchanged.
 
 on:
   push:
@@ -17,6 +19,11 @@ on:
   schedule:
     # Weekly, Monday 04:17 UTC, an hour after CodeQL's run.
     - cron: "17 4 * * 1"
+
+concurrency:
+  # A new push to a pull request stops the run of the push before it.
+  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: true
 
 jobs:
   lint:
@@ -29,44 +36,22 @@ jobs:
       - run: pip install ruff==0.16.8
       - run: ruff check src tests
       - run: ruff format --check src tests
-      # mypy itself runs in the `test` job, where the dependencies are
+      # mypy itself runs in the `checks` job, where the dependencies are
       # installed: type checking against a bare environment reports a
       # different (meaningless) number of errors.
 
-  test:
+  checks:
     needs: lint
-    strategy:
-      fail-fast: false
-      matrix:
-        # 3.12 everywhere: the Windows opensees.pyd links against
-        # python312.dll, so it cannot load on 3.13+. Linux/macOS wheels are
-        # not tied to one interpreter: the full run checks the newer Pythons
-        # there. A pull request gets only the required Ubuntu 3.12 entry.
-        include: ${{ fromJSON(github.event_name == 'pull_request'
-          && '[{"os":"ubuntu-latest","python-version":"3.12"}]'
-          || '[{"os":"ubuntu-latest","python-version":"3.12"},{"os":"windows-latest","python-version":"3.12"},{"os":"macos-latest","python-version":"3.12"},{"os":"ubuntu-latest","python-version":"3.13"},{"os":"ubuntu-latest","python-version":"3.14"}]') }}
-    runs-on: ${{ matrix.os }}
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
         with:
-          python-version: ${{ matrix.python-version }}
-      - name: Install Linux Qt deps
-        if: runner.os == 'Linux'
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y libegl1 libxkbcommon-x11-0 libxcb-icccm4 \
-            libxcb-image0 libxcb-keysyms1 libxcb-randr0 libxcb-render-util0 \
-            libxcb-shape0 libxcb-sync1 libxcb-xfixes0 libxcb-xinerama0 \
-            libxcb-cursor0 libdbus-1-3 libgl1 libxkbcommon0 xvfb
-      # Mesa llvmpipe on Windows; the step is shared with the gui job.
-      - name: Software OpenGL on Windows
-        if: runner.os == 'Windows'
-        uses: ./.github/actions/windows-opengl
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: pyproject.toml
       - run: pip install --retries 5 -e ".[gui,dev]"
       - name: Type check (ratchet)
-        # Once, on the reference interpreter: the budget is a single number.
-        if: runner.os == 'Linux' && matrix.python-version == '3.12'
         # mypy is pinned here, in the job that runs it: tools/mypy-budget.txt is
         # an exact error count, and a new mypy release could move it for reasons
         # that are not our code. The `dev` extra alone installs any mypy>=1.8.
@@ -77,25 +62,96 @@ jobs:
         # Views > commands > viewmodels > services > core, plus "core and
         # services stay headless". Needs the dependencies importable, hence
         # this job rather than `lint`.
-        if: runner.os == 'Linux' && matrix.python-version == '3.12'
         run: lint-imports
+
+  suite:
+    # tests/unit, tests/integration and tests/tools, a shard per job and a
+    # process per core in it.
+    needs: lint
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        # 3.12 everywhere: the Windows opensees.pyd links against
+        # python312.dll, so it cannot load on 3.13+. Linux/macOS wheels are
+        # not tied to one interpreter: the full run checks the newer Pythons
+        # there.
+        include: ${{ fromJSON(github.event_name == 'pull_request'
+          && '[{"os":"ubuntu-latest","python-version":"3.12","shard":"1/5"},
+          {"os":"ubuntu-latest","python-version":"3.12","shard":"2/5"},
+          {"os":"ubuntu-latest","python-version":"3.12","shard":"3/5"},
+          {"os":"ubuntu-latest","python-version":"3.12","shard":"4/5"},
+          {"os":"ubuntu-latest","python-version":"3.12","shard":"5/5"}]'
+          || '[{"os":"ubuntu-latest","python-version":"3.12","shard":"1/5"},
+          {"os":"ubuntu-latest","python-version":"3.12","shard":"2/5"},
+          {"os":"ubuntu-latest","python-version":"3.12","shard":"3/5"},
+          {"os":"ubuntu-latest","python-version":"3.12","shard":"4/5"},
+          {"os":"ubuntu-latest","python-version":"3.12","shard":"5/5"},
+          {"os":"windows-latest","python-version":"3.12","shard":"1/3"},
+          {"os":"windows-latest","python-version":"3.12","shard":"2/3"},
+          {"os":"windows-latest","python-version":"3.12","shard":"3/3"},
+          {"os":"macos-latest","python-version":"3.12","shard":"1/2"},
+          {"os":"macos-latest","python-version":"3.12","shard":"2/2"},
+          {"os":"ubuntu-latest","python-version":"3.13","shard":"1/3"},
+          {"os":"ubuntu-latest","python-version":"3.13","shard":"2/3"},
+          {"os":"ubuntu-latest","python-version":"3.13","shard":"3/3"},
+          {"os":"ubuntu-latest","python-version":"3.14","shard":"1/3"},
+          {"os":"ubuntu-latest","python-version":"3.14","shard":"2/3"},
+          {"os":"ubuntu-latest","python-version":"3.14","shard":"3/3"}]') }}
+    name: suite (${{ matrix.os }}, ${{ matrix.python-version }}, ${{ matrix.shard }})
+    runs-on: ${{ matrix.os }}
+    env:
+      PYTEST_SHARD: ${{ matrix.shard }}
+      QT_QPA_PLATFORM: offscreen
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - name: Install Linux Qt deps
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libegl1 libxkbcommon-x11-0 libxcb-icccm4 \
+            libxcb-image0 libxcb-keysyms1 libxcb-randr0 libxcb-render-util0 \
+            libxcb-shape0 libxcb-sync1 libxcb-xfixes0 libxcb-xinerama0 \
+            libxcb-cursor0 libdbus-1-3 libgl1 libxkbcommon0 xvfb
+      # Mesa llvmpipe on Windows; the step is shared with the other test job.
+      - name: Software OpenGL on Windows
+        if: runner.os == 'Windows'
+        uses: ./.github/actions/windows-opengl
+      - run: pip install --retries 5 -e ".[gui,dev]"
+      - name: Shard name for the artifacts
+        if: always()
+        shell: bash
+        run: echo "SHARD_NAME=${PYTEST_SHARD//\//-of-}" >> "$GITHUB_ENV"
       # No `-m "not slow"` here: the `slow` marker is a developer convenience
       # for the inner loop, and CI skipping tests is how coverage quietly
       # disappears. Everything runs, on every platform.
       - name: Run unit, integration and tools tests
+        shell: bash
         env:
-          QT_QPA_PLATFORM: offscreen
+          COVERAGE_FILE: coverage-data.${{ strategy.job-index }}
         run: >-
           pytest tests/unit tests/integration tests/tools
-          --cov --cov-report=xml --cov-report=term-missing
-          --cov-fail-under=75
-      - name: Keep the coverage report
-        if: always() && matrix.os == 'ubuntu-latest' && matrix.python-version == '3.12'
+          -n auto --dist loadfile --junitxml=junit.xml
+          ${{ matrix.os == 'ubuntu-latest' && matrix.python-version == '3.12' && '--cov --cov-report=' || '' }}
+      - name: Keep the test times
+        if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: coverage-xml
-          path: coverage.xml
+          name: junit-${{ matrix.os }}-${{ matrix.python-version }}-suite-${{ env.SHARD_NAME }}
+          path: junit.xml
           if-no-files-found: warn
+      - name: Keep the coverage data
+        if: matrix.os == 'ubuntu-latest' && matrix.python-version == '3.12'
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage-data-${{ env.SHARD_NAME }}
+          path: coverage-data.*
+          if-no-files-found: error
 
   headless:
     # tests/unit is the pure-logic suite (CLAUDE.md): it must run with the
@@ -118,30 +174,41 @@ jobs:
         run: pytest tests/unit -q
 
   gui:
-    # The GUI suite runs in one pytest process. For a crash, rerun it one
+    # One process per shard: the tests share the clipboard and the window
+    # focus. Windows runs the whole suite in one process, which is what shows a
+    # crash that needs many windows to build up; for such a crash, rerun it one
     # process per file to find the failing file (see CLAUDE.md).
     needs: lint
-    # Not a required check: full runs only (see the note at the top).
-    if: github.event_name != 'pull_request'
     # A hang (macOS has been stopping around test 145 with no output) must fail
     # in well under an hour, not hold a runner for GitHub's six-hour default.
-    # The macOS GUI run grows with the suite: 8-10 minutes in October, 17, 19
-    # and 22 minutes on the last three main runs; 36 minutes on 0.0.91's main
-    # run and 43 to 47 on slice 25's branch (the menu audit's fourth model, 5
-    # to 8 minutes for the audit alone). 60 minutes keeps that clear of the
-    # limit and still catches a hang.
     timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
-        python-version: ["3.12"]
+        include: ${{ fromJSON(github.event_name == 'pull_request'
+          && '[{"os":"ubuntu-latest","shard":"1/4"},
+          {"os":"ubuntu-latest","shard":"2/4"},
+          {"os":"ubuntu-latest","shard":"3/4"},
+          {"os":"ubuntu-latest","shard":"4/4"}]'
+          || '[{"os":"ubuntu-latest","shard":"1/4"},
+          {"os":"ubuntu-latest","shard":"2/4"},
+          {"os":"ubuntu-latest","shard":"3/4"},
+          {"os":"ubuntu-latest","shard":"4/4"},
+          {"os":"windows-latest","shard":"1/1"},
+          {"os":"macos-latest","shard":"1/3"},
+          {"os":"macos-latest","shard":"2/3"},
+          {"os":"macos-latest","shard":"3/3"}]') }}
+    name: gui (${{ matrix.os }}, ${{ matrix.shard }})
     runs-on: ${{ matrix.os }}
+    env:
+      PYTEST_SHARD: ${{ matrix.shard }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
         with:
-          python-version: ${{ matrix.python-version }}
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: pyproject.toml
       - name: Install Linux Qt deps
         if: runner.os == 'Linux'
         run: |
@@ -150,19 +217,67 @@ jobs:
             libxcb-image0 libxcb-keysyms1 libxcb-randr0 libxcb-render-util0 \
             libxcb-shape0 libxcb-sync1 libxcb-xfixes0 libxcb-xinerama0 \
             libxcb-cursor0 libdbus-1-3 libgl1 libxkbcommon0 xvfb
-      # Mesa llvmpipe on Windows; the step is shared with the test job.
+      # Mesa llvmpipe on Windows; the step is shared with the other test job.
       - name: Software OpenGL on Windows
         if: runner.os == 'Windows'
         uses: ./.github/actions/windows-opengl
       - run: pip install --retries 5 -e ".[gui,dev]"
-      - name: Run GUI tests, one process (Linux, headless)
+      - name: Shard name for the artifacts
+        if: always()
+        shell: bash
+        run: echo "SHARD_NAME=${PYTEST_SHARD//\//-of-}" >> "$GITHUB_ENV"
+      - name: Run GUI tests (Linux, headless)
         if: runner.os == 'Linux'
-        run: xvfb-run -a pytest tests/gui
-      - name: Run GUI tests, one process (Windows)
+        run: xvfb-run -a pytest tests/gui --junitxml=junit.xml
+      - name: Run GUI tests (Windows)
         if: runner.os == 'Windows'
-        run: pytest tests/gui
+        run: pytest tests/gui --junitxml=junit.xml
       # One line per test (-vv: addopts has -q), and a test running past 5 minutes dumps every thread's
       # traceback (pytest's faulthandler), so a hang names its test and line.
-      - name: Run GUI tests, one process (macOS, diagnosing a hang)
+      - name: Run GUI tests (macOS, diagnosing a hang)
         if: runner.os == 'macOS'
-        run: pytest tests/gui -vv -o faulthandler_timeout=300
+        run: pytest tests/gui -vv -o faulthandler_timeout=300 --junitxml=junit.xml
+      - name: Keep the test times
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: junit-${{ matrix.os }}-3.12-gui-${{ env.SHARD_NAME }}
+          path: junit.xml
+          if-no-files-found: warn
+
+  test:
+    # The required check. It must run even when a job before it failed or was
+    # skipped: GitHub takes a skipped required check for a passed one.
+    name: test (ubuntu-latest, 3.12)
+    needs: [lint, checks, suite, gui]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Every shard passed
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "lint, checks, suite, gui: $RESULTS"
+          for result in $RESULTS; do
+            [ "$result" = success ] || exit 1
+          done
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: coverage-data-*
+          merge-multiple: true
+      - name: Coverage of all shards together
+        run: |
+          pip install coverage
+          coverage combine coverage-data.*
+          coverage xml
+          coverage report --fail-under=75
+      - name: Keep the coverage report
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage-xml
+          path: coverage.xml
+          if-no-files-found: warn

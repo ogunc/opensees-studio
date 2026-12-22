@@ -6,18 +6,30 @@ instance. We add convenience fixtures here as the suite grows.
 
 from __future__ import annotations
 
+import os
 from collections.abc import Iterator
 
 import pytest
 
 from tests.examples_guard import changes, snapshot
+from tests.sharding import assign, load_weights, parse_shard
+
+
+def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item]) -> None:
+    """Keep the test files of this CI shard only (``PYTEST_SHARD``, see ``tests/sharding.py``)."""
+    wanted = os.environ.get("PYTEST_SHARD")
+    if not wanted:
+        return
+    number, total = parse_shard(wanted)
+    files = {item: item.nodeid.partition("::")[0] for item in items}
+    shards = assign(files.values(), total, load_weights())
+    config.hook.pytest_deselected(items=[i for i in items if shards[files[i]] != number])
+    items[:] = [i for i in items if shards[files[i]] == number]
 
 
 @pytest.fixture(scope="session", autouse=True)
 def _app_data_dir_in_tmp(tmp_path_factory: pytest.TempPathFactory) -> None:
     """Keep pre-run snapshots of never-saved projects out of the user's data directory."""
-    import os
-
     os.environ["OPENSEES_STUDIO_DATA_DIR"] = str(tmp_path_factory.mktemp("app-data"))
 
 

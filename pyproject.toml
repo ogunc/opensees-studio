@@ -73,6 +73,8 @@ dev = [
     "pytest>=7.4",
     "pytest-qt>=4.2",
     "pytest-cov>=4.1",
+    # CI runs each shard of the unit and integration suites on every core.
+    "pytest-xdist>=3.5",
     "ruff>=0.4",
     "mypy>=1.8",
     "pre-commit>=3.6",
