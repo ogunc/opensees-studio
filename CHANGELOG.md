@@ -9,6 +9,10 @@ refused instead of silently downgraded).
 
 ## [Unreleased]
 
+## [0.0.94] - 2026-12-22
+
+**Action needed.** SAP2000 text files (.s2k) with tapered sections, partial fixity, projected gravity loads, or areas written by SAP2000 26 were imported differently before (loads, springs or areas could be missing, and tapers were too heavy or too stiff): import those files again. Reaction tables listed joints held by a diaphragm, an equalDOF or a rigid link as supports; they now list real supports only, so read again any support count or table you copied. If you defined tapered sections in the application, open each one and check its variation: it now describes the bending stiffness, and a rectangle whose depth tapers is Cubic.
+
 ### Fixed
 
 - **S2K import of files written by SAP2000 itself** (checked against SAP2000 26.3.0): a partial fixity keeps its spring when the general release table has no `PartialFix` field (the member came in fully released); a load along projected gravity written as `Dir="Grav Proj"` comes across (it was dropped and reported); a non-prismatic section whose segments have `LengthType=Variable` imports. **Import again** any SAP2000 model with partial fixity, projected gravity loads or variable-length tapers.

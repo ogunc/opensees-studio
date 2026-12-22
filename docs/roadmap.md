@@ -1152,6 +1152,8 @@ and text cut in the concrete check, the Reactions panel and the Project tree (fe
   diaphragm, an equalDOF or a rigid link as a support; they list the joints with a
   restraint or a support spring (slice 28, 8c08c64e).
 
+These three fixes are released as 0.0.94 (2026-12-22).
+
 Defect boxes still open, each with why:
 
 - the support reactions of inelastic time histories damped on the committed
