@@ -637,6 +637,9 @@ checkout, settings and licensed programs:
   never force-killed; what it does is taken from its official documentation only, in own
   words. No SAP2000 file and no licence information is ever committed (see the rule
   above); the models and what they gave stay outside the repository.
+- Fork intake work happens only on the branch `intake/fork`.
+- Nothing from the fork reaches `main` except through the pull request of slice I8.
+- Read the "Fork intake" section of `docs/roadmap.md` first.
 
 ## Before opening a PR
 
