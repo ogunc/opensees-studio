@@ -37,6 +37,7 @@ on:
   pull_request:
     paths:
       - "packaging/**"
+      - "tools/scan_bundles.py"
       - ".github/workflows/desktop.yml"
 
 permissions:
@@ -272,6 +273,11 @@ jobs:
         shell: bash
         run: du -sh dist/OpenSeesStudio $(ls -d dist/*.app 2>/dev/null) dist/*.zip $(ls dist/*.AppImage 2>/dev/null)
 
+      # An artifact of a public repository is public: a bundle with a SAP2000
+      # file or licence data in it must not even be uploaded.
+      - name: Scan the bundle for SAP2000 files and licence data
+        run: python tools/scan_bundles.py dist
+
       - uses: actions/upload-artifact@v7
         with:
           name: ${{ matrix.artifact }}
@@ -326,6 +332,10 @@ jobs:
               exit 1
             fi
           done
+
+      # Again on exactly the files that are about to be published.
+      - name: Scan the bundles for SAP2000 files and licence data
+        run: python tools/scan_bundles.py dist
 
       # Users have no way to check a 500 MB download against anything. The
       # hashes are cheap and they also make a corrupted upload obvious.

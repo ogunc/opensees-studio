@@ -468,6 +468,9 @@ These are non-obvious things that are easy to break if you don't know:
   the units table from the application's exporter, made-up values for the rest). A
   real export is used locally only, outside the working tree, and is never copied
   in: the clean-room provenance of `services/sap2000_text.py` depends on it.
+  The release bundles are held to the same rule: `tools/scan_bundles.py` opens each
+  one (packed Python modules and nested zips too) before `desktop.yml` uploads it and
+  again before it publishes; never make that step optional.
 
 ## Dependency split
 
@@ -533,12 +536,22 @@ pytest tests/integration -v    # real openseespy runs (slow)
 
 ## Test structure
 
-CI scope: a pull request runs only the required checks, `lint` and
-`test (ubuntu-latest, 3.12)` (ruff, the mypy ratchet, import-linter, unit,
-integration and tools). The Windows/macOS/Python 3.13–3.14 entries of `test`,
-the `headless` and `gui` jobs and CodeQL run on every push to `main`, weekly,
-and from Actions → Run workflow. So run `pytest tests/gui` locally before a PR
-that touches the GUI: no PR check will.
+CI scope: a pull request runs `lint`, `checks` (the mypy ratchet, import-linter)
+and every suite, the GUI one included, on Linux with Python 3.12, split into shards
+that run side by side; `test (ubuntu-latest, 3.12)` is green only if all of them are,
+and combines their coverage. Windows, Python 3.13 and 3.14, `headless` and CodeQL run
+on every push to `main`, weekly, and from Actions → Run workflow. macOS runs only when
+its box there is ticked: nothing requires it (the owner's ruling, 2026-12-22).
+
+A shard takes whole files (`PYTEST_SHARD=2/5`, `tests/sharding.py`), balanced by
+`tests/shard_weights.json`; `tools/shard_weights.py` rewrites it from the JUnit files a
+run keeps. `tests/unit`, `tests/integration` and `tests/tools` also run on several
+processes (`-n`), so a test there writes only under `tmp_path`. The GUI tests share the
+clipboard and the focus: one process per shard, never `-n`.
+
+While working, run `python tools/affected_tests.py`: the tests within two imports of
+what the branch changed (`--list`, `--depth`). A change to something many views show is
+further from some GUI tests than that, and the pull request catches those.
 
 - `tests/unit/` — pure logic, instant. No Qt, no openseespy.
   It runs without any `QT_QPA_PLATFORM` setting; a test that needs `qtbot`
@@ -549,13 +562,12 @@ that touches the GUI: no PR check will.
   `tests/unit/test_action_specs.py`), and a renderer test skips itself with
   `pytest.importorskip("pyvista")`.
 - `tests/gui/` — `qtbot` fixture, `@pytest.mark.gui`.
-  Run it in one pytest process: `pytest tests/gui` (255 tests in 45 files
-  as of 2026-09-28, about 50 s on Windows). CI does the same in its `gui`
-  job. Check the exit code, not only the pass count: any non-zero code (for
+  Run it in one pytest process: `pytest tests/gui` (2,600 tests, 15 to 20
+  minutes). CI does the same weekly (`gui-one-process`) and in shards otherwise. Check the exit code, not only the pass count: any non-zero code (for
   example `0xC0000374` after all tests pass) is a teardown bug.
   `tests/gui/conftest.py` closes plotters and top-level widgets at session
   end. Fallback for diagnosing a crash: run one process per test file, which
-  names the failing file (about 185 s on Windows):
+  names the failing file:
   `Get-ChildItem tests\gui\test_*.py | ForEach-Object { python -m pytest $_.FullName }`.
   The single process used to segfault around test 73 because VTK render
   windows accumulated (see `reports/STATUS_2026-09-12.md`); since the

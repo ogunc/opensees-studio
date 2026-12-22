@@ -9,6 +9,10 @@ refused instead of silently downgraded).
 
 ## [Unreleased]
 
+### Changed
+
+- **Every release bundle is scanned before it is uploaded and before it is published**: a SAP2000 file, the table that opens one, or a licence number anywhere in it, packed modules and nested archives included, stops the release.
+
 ## [0.0.94] - 2026-12-22
 
 **Action needed.** SAP2000 text files (.s2k) with tapered sections, partial fixity, projected gravity loads, or areas written by SAP2000 26 were imported differently before (loads, springs or areas could be missing, and tapers were too heavy or too stiff): import those files again. Reaction tables listed joints held by a diaphragm, an equalDOF or a rigid link as supports; they now list real supports only, so read again any support count or table you copied. If you defined tapered sections in the application, open each one and check its variation: it now describes the bending stiffness, and a rectangle whose depth tapers is Cubic.
