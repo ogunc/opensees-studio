@@ -115,7 +115,8 @@ Conventional Commits — `feat:`, `fix:`, `refactor:`, `docs:`, `test:`,
 
 A release is a tag `v<version>` on `main`, and pushing the tag is what
 publishes: `.github/workflows/desktop.yml` builds the Linux, Windows and macOS
-bundles, smoke-tests each one, writes `SHA256SUMS.txt` and publishes the
+bundles, smoke-tests each one, scans each for SAP2000 files and licence data
+(`tools/scan_bundles.py`), writes `SHA256SUMS.txt` and publishes the
 GitHub release with the version's `CHANGELOG.md` section as its body. Prepare
 it the same way either way: a pull request that sets `__version__` in
 `src/opensees_studio/__init__.py`, moves `Unreleased` under the new version

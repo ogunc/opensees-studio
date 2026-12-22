@@ -468,6 +468,9 @@ These are non-obvious things that are easy to break if you don't know:
   the units table from the application's exporter, made-up values for the rest). A
   real export is used locally only, outside the working tree, and is never copied
   in: the clean-room provenance of `services/sap2000_text.py` depends on it.
+  The release bundles are held to the same rule: `tools/scan_bundles.py` opens each
+  one (packed Python modules and nested zips too) before `desktop.yml` uploads it and
+  again before it publishes; never make that step optional.
 
 ## Dependency split
 
