@@ -1132,29 +1132,25 @@ and text cut in the concrete check, the Reactions panel and the Project tree (fe
   deformation of a frame with releases (3), a combination term on a case not imported
   (2), a nonlinear static case, a Range Add combination, a zero spectrum period, an
   out-of-plane release of a 2D frame, the drawn shape of angle, channel, tee and circle
-  sections (properties kept) and an EI22 variation other than EI33's (1 each). Reading
+  sections (properties kept; 1 each). An EI22 variation of its own is read since slice 28. Reading
   the offsets and insertion points first is what would change results.
-- ⬜ The nonprismatic variation law is not SAP2000's. SAP2000 varies EI33 (and EI22)
-  linearly, by its square root (parabolic) or its cube root (cubic) along a segment, and
-  the area, torsion, shear areas, mass and weight always linearly; `section_at` here
-  interpolates every property with u, u^2 or u^3, or through the shape between the end
-  shapes. A SAP2000 taper from a 500 mm to a 300 mm I section (cubic) weighed 0.6 % more
-  and its dead load reactions differed by 5.9e-3. The import now says so (3a418cde). A
-  fix changes the results of the application's own tapers, so it needs the owner's
-  ruling and a results-changes entry.
-- ⬜ A start crashes (`0xC0000005` inside the first `show`) about one start in two when
-  the saved layout was written by a window that had grown past the screen: the saved
-  maximised geometry with the saved dock state crashes 3 starts in 4, either alone 0 in
-  8, fresh settings 0 in 8. Slice 27 stopped the growth that writes such a layout
-  (c08e56ad, d13b7b65), but a layout already saved that way still crashes. Needs a
-  native stack (procdump) and a guard in `window_layout.restore`; View > Reset Window
-  Layout is not reachable when the start crashes, so deleting the `window` keys of the
-  settings is the workaround.
-- ⬜ The Reactions panel lists a joint held by a rigid diaphragm as a restrained node:
-  OpenSees reports the constraint's forces at the constrained joints, so the RC
-  three-storey frame shows "19 restrained node(s)" for its 4 supports, the floor joints
-  with non-zero values. The rows should be the supports (and springs) only, and the
-  count with them.
+- ✅ The nonprismatic variation law was not SAP2000's. By the owner's ruling (slice 28,
+  517a5de1) EI33 and EI22 each vary linearly, by their square root (parabolic) or their
+  cube root (cubic) along a segment and every other property, mass and weight linearly.
+  The dead load reactions of the SAP2000-written taper differ by 2e-15 (5.9e-3 before) and
+  the other 16 models are unchanged. The application's own tapers changed with it
+  (`docs/results-changes.md`); no example has one. Still named by the import: absolute
+  segment lengths alone that do not fill a member, for which the documentation gives no
+  rule.
+- ✅ A start crashed (`0xC0000005` inside the first `show`) with a layout saved by a
+  maximised window that had grown past the screen: 17 starts in 20. Qt keeps a second copy
+  of the state restored into a hidden maximised window and applies it in the first layout
+  pass; the ribbon was placed after the restore, which freed the toolbar items the copy
+  points to. The layout is now settled first and restored last (slice 28, 27949999): 0 in
+  50 starts, and 0 in 8 each at 100 % and 150 %.
+- ✅ The Reactions panel, the Results table and the report listed a joint held by a rigid
+  diaphragm, an equalDOF or a rigid link as a support; they list the joints with a
+  restraint or a support spring (slice 28, 8c08c64e).
 
 Defect boxes still open, each with why:
 
@@ -1178,9 +1174,8 @@ Defect boxes still open, each with why:
 - slice 26's boxes above: 1D Tcl models, Tcl arrays, `sp` in Tcl, IFC meshes and moment
   load arcs are new features; the IFC export of large models is a performance defect
   still to profile;
-- slice 27's boxes above: the S2K tables not read and the nonprismatic law are new
-  features (the law needs a ruling); the start crash from an overgrown saved layout needs
-  a native stack; the Reactions panel's diaphragm joints are a defect for the next slice.
+- slice 27's box above: the S2K tables not read are new features; the end length offsets
+  and insertion points are the first to add, because they change results.
 
 ## Maintenance / debt
 - ⬜ Canonical float serialization in `.osmodel` (platform last-digit noise

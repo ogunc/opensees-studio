@@ -33,6 +33,7 @@ from opensees_studio.core.labels import label_of
 from opensees_studio.core.mass_source import effective_nodal_masses
 from opensees_studio.core.number_format import DECIMALS, format_number
 from opensees_studio.core.plane import dof_indices
+from opensees_studio.core.reactions import supports_only
 from opensees_studio.core.section_cuts import cut_geometry
 from opensees_studio.core.storey_results import (
     BASE_NAME,
@@ -167,6 +168,11 @@ class Layout:
 
 
 # ─────────────────────────── builders ───────────────────────────
+def _supports(project: Project | None, reactions: dict[int, np.ndarray]) -> dict[int, np.ndarray]:
+    """The reactions of the supports only (``core.reactions.support_node_ids``)."""
+    return supports_only(project, reactions)  # type: ignore[return-value]
+
+
 def _node_table(
     title: str,
     values: dict[int, np.ndarray],
@@ -257,7 +263,7 @@ def static_tables(r: StaticResults, project: Project | None = None) -> list[Resu
     layout = Layout.of(project, ndf)
     return [
         _node_table("Final-step displacements", r.node_disp, layout, "disp"),
-        _node_table("Final-step reactions", r.node_reaction, layout, "force"),
+        _node_table("Final-step reactions", _supports(project, r.node_reaction), layout, "force"),
         element_force_table("Final-step element forces", r.element_forces, project, layout),
     ]
 
@@ -386,6 +392,8 @@ def combination_tables(
         if name in r.missing_fields:
             continue
         upper, lower = getattr(r.max, name), getattr(r.min, name)
+        if name == "node_reaction":
+            upper, lower = _supports(project, upper), _supports(project, lower)
         title = f"Combination '{r.combination_name}' {what}"
         governing = (
             (r.governing["max"].get(name, {}), r.governing["min"].get(name, {}))
@@ -479,13 +487,14 @@ def response_spectrum_tables(
             ]
         )
     tables = [combined]
+    reactions = _supports(project, r.node_reaction)
     ndf = next(iter(r.node_reaction.values())).shape[-1] if r.node_reaction else None
     layout = Layout.of(project, ndf)
-    if r.node_reaction:
+    if reactions:
         tables.append(
             _node_table(
                 f"{r.combination} combined peak reactions (magnitudes)",
-                r.node_reaction,
+                reactions,
                 layout,
                 "force",
             )
@@ -596,7 +605,7 @@ def storey_table(results: object, project: Project | None) -> ResultTable | None
             table.notes.append(
                 "Storey shears need a re-run: the storeys changed after the analysis."
             )
-        base = base_shear_from_reactions(project, last(results.node_reaction))
+        base = base_shear_from_reactions(project, last(_supports(project, results.node_reaction)))
         table.rows = _storey_rows(
             profile.disp, profile.drift, shears, profile.base, base, levels, base_z, layout, []
         )

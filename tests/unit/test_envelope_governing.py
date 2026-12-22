@@ -16,6 +16,7 @@ B_FORCES = [5.0, -1.0, 0.0, -5.0, 1.0, -7.0]
 
 def _project():  # type: ignore[no-untyped-def]
     project = _cases_project()
+    project.nodes[0].restraint = (True,) * 6  # the support: only a support has a reaction row
     project.combinations.extend(
         [
             LoadCombination(id=1, name="1.2D", terms=[CombinationTerm(ref_id=1, factor=1.2)]),

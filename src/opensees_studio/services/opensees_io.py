@@ -27,6 +27,7 @@ from __future__ import annotations
 import os
 import shutil
 import stat
+import sys
 import tempfile
 import time
 from collections.abc import Iterable, Iterator
@@ -62,7 +63,7 @@ def fallback_staging_root() -> Path:
     system drive letter is always ASCII; ProgramData is writable by
     every user), ``/tmp/opensees-studio-<uid>/runs`` elsewhere.
     """
-    if os.name == "nt":
+    if sys.platform == "win32":
         drive = os.environ.get("SYSTEMDRIVE", "C:")
         if not (is_ascii_path(drive) and len(drive) == 2 and drive.endswith(":")):
             drive = "C:"
@@ -89,7 +90,7 @@ def staging_root(temp_dir: str | os.PathLike[str] | None = None) -> Path:
 
 def _ensure_root(root: Path) -> None:
     """Create ``root``; the POSIX fallback under the shared /tmp must be private."""
-    if os.name == "nt" or root != fallback_staging_root():
+    if sys.platform == "win32" or root != fallback_staging_root():
         root.mkdir(parents=True, exist_ok=True)
         return
     private = root.parent  # /tmp/opensees-studio-<uid>
@@ -111,7 +112,7 @@ def _pid_alive(pid: int) -> bool:
     """Whether process ``pid`` still runs (an unknown answer counts as alive)."""
     if pid <= 0:
         return False
-    if os.name == "nt":
+    if sys.platform == "win32":
         import ctypes
         from ctypes import wintypes
 
