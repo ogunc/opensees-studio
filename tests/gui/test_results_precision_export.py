@@ -20,7 +20,12 @@ THIRD = 1.0 / 3.0
 
 def _project() -> Project:
     return Project(
-        ndm=2, ndf=3, nodes=[Node(id=1, coords=(0, 0.0, 0)), Node(id=2, coords=(1, 0.0, 0))]
+        ndm=2,
+        ndf=3,
+        nodes=[
+            Node(id=1, coords=(0, 0.0, 0), restraint=(True,) * 6),
+            Node(id=2, coords=(1, 0.0, 0)),
+        ],
     )
 
 

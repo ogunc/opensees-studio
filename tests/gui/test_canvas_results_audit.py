@@ -31,10 +31,11 @@ pytest.importorskip("openseespy.opensees")
 
 import pyvista as pv
 
+from opensees_studio.core.diaphragms import constrained_node_ids
 from opensees_studio.core.geometry.local_axes import frame_local_axes
 from opensees_studio.core.number_format import format_number
 from opensees_studio.core.plane import dof_indices
-from opensees_studio.core.reactions import reaction_rows
+from opensees_studio.core.reactions import reaction_rows, support_node_ids
 from opensees_studio.core.units import UnitConverter, UnitSystem
 from opensees_studio.core.view_settings import ViewSettings
 from opensees_studio.services import load_project
@@ -245,7 +246,7 @@ def test_shell_contours_cover_what_is_drawn(plotter: Any, solved: Any) -> None:
                 assert (low, high) == pytest.approx((values.min(), values.max())), field.key
 
 
-def test_reactions_are_the_stored_reactions(plotter: Any, solved: Any) -> None:
+def test_the_supports_reactions_are_the_stored_ones(plotter: Any, solved: Any) -> None:
     project, results = solved
     for res in results.values():
         if not isinstance(res, StaticResults):
@@ -255,11 +256,25 @@ def test_reactions_are_the_stored_reactions(plotter: Any, solved: Any) -> None:
         renderer.render(project)
         renderer.set_reactions(reaction_rows(project, res.node_reaction), show=True)
         coords = {n.id: np.asarray(n.coords, dtype=float) for n in project.nodes}
-        expected = []
-        for nid, values in res.node_reaction.items():
-            force = _global(project, np.atleast_2d(values)[-1])[:3]
-            if np.linalg.norm(force) > 0.0 and nid in coords:
-                expected.append((coords[nid], force / np.linalg.norm(force)))
+        forces = {
+            nid: _global(project, np.atleast_2d(values)[-1])[:3]
+            for nid, values in res.node_reaction.items()
+            if nid in coords
+        }
+        supports = support_node_ids(project)
+        largest = max(np.linalg.norm(f) for f in forces.values())
+        tied = {n for d in project.diaphragms for n in constrained_node_ids(project, d)}
+        for tie in (*project.diaphragms, *project.mp_constraints, *project.rigid_links):
+            tied |= {tie.retained_node, getattr(tie, "constrained_node", tie.retained_node)}
+        # What is left out is a tie's force, or what the solve leaves at a free joint: up to
+        # 0.2 % of a reaction for a P-Delta case solved in one Linear step.
+        for nid, force in forces.items():
+            assert nid in supports | tied or np.linalg.norm(force) <= 1e-2 * largest, nid
+        expected = [
+            (coords[nid], force / np.linalg.norm(force))
+            for nid, force in forces.items()
+            if nid in supports and np.linalg.norm(force) > 0.0
+        ]
         tips, dirs = _arrows(plotter, "reactions_forces")
         assert len(tips) == len(expected)
         for tip, direction in zip(tips, dirs, strict=True):
