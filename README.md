@@ -1101,8 +1101,8 @@ pytest tests/integration   # real OpenSeesPy runs on bundled examples
 ```
 
 `python tools/affected_tests.py` runs only the tests nearest to what a branch
-changed. CI runs every suite on Linux for a pull request, and on Windows, macOS and
-Python 3.13 and 3.14 after the merge.
+changed. CI runs every suite on Linux for a pull request, and on Windows and Python
+3.13 and 3.14 after the merge; macOS runs on demand and is not required.
 
 ## Profiling large models
 

@@ -536,8 +536,9 @@ pytest tests/integration -v    # real openseespy runs (slow)
 CI scope: a pull request runs `lint`, `checks` (the mypy ratchet, import-linter)
 and every suite, the GUI one included, on Linux with Python 3.12, split into shards
 that run side by side; `test (ubuntu-latest, 3.12)` is green only if all of them are,
-and combines their coverage. Windows, macOS, Python 3.13 and 3.14, `headless` and
-CodeQL run on every push to `main`, weekly, and from Actions → Run workflow.
+and combines their coverage. Windows, Python 3.13 and 3.14, `headless` and CodeQL run
+on every push to `main`, weekly, and from Actions → Run workflow. macOS runs only when
+its box there is ticked: nothing requires it (the owner's ruling, 2026-12-22).
 
 A shard takes whole files (`PYTEST_SHARD=2/5`, `tests/sharding.py`), balanced by
 `tests/shard_weights.json`; `tools/shard_weights.py` rewrites it from the JUnit files a
@@ -559,7 +560,7 @@ further from some GUI tests than that, and the pull request catches those.
   `pytest.importorskip("pyvista")`.
 - `tests/gui/` — `qtbot` fixture, `@pytest.mark.gui`.
   Run it in one pytest process: `pytest tests/gui` (2,600 tests, 15 to 20
-  minutes). CI does the same on Windows and in shards elsewhere. Check the exit code, not only the pass count: any non-zero code (for
+  minutes). CI does the same on Windows and in shards on Linux. Check the exit code, not only the pass count: any non-zero code (for
   example `0xC0000374` after all tests pass) is a teardown bug.
   `tests/gui/conftest.py` closes plotters and top-level widgets at session
   end. Fallback for diagnosing a crash: run one process per test file, which
