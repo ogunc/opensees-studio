@@ -61,9 +61,10 @@ def test_results_on_show_do_not_make_the_panel_taller(qtbot) -> None:  # type: i
     panel.show()
     qtbot.waitExposed(panel)
     assert panel.minimumSizeHint().height() <= max(empty, 80)
-    panel.resize(600, 60)
+    # 80 px, not less: a top-level window keeps its layout's minimum (68 px on Linux).
+    panel.resize(600, 80)
     qtbot.wait(20)
-    assert panel.height() == 60
+    assert panel.height() == 80
 
 
 @pytest.mark.gui
