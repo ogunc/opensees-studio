@@ -3,12 +3,13 @@
 The ribbon has the first row of the window to itself and the View toolbar the row
 under it. ``QMainWindow`` puts two toolbars of one area side by side unless a break
 separates them, and a saved state carries the breaks of the build that wrote it, so
-:func:`place_ribbon` runs after every restore too.
+:func:`place_ribbon` runs after every restore too (inside :func:`restore`, whose order matters).
 """
 
 from __future__ import annotations
 
 import contextlib
+from collections.abc import Callable
 
 from PySide6.QtCore import QByteArray, QSettings, Qt
 from PySide6.QtWidgets import QDockWidget, QMainWindow, QToolBar
@@ -38,28 +39,40 @@ def place_ribbon(window: QMainWindow, ribbon: QToolBar, below: QToolBar) -> None
     ribbon.setHidden(hidden)  # inserting a toolbar shows it
 
 
-def restore(window: QMainWindow, default: QByteArray) -> None:
-    """The geometry and the panel layout of the last session.
+def restore(window: QMainWindow, default: QByteArray, place: Callable[[], None]) -> None:
+    """The geometry and the panel layout of the last session, the toolbars put by ``place``.
 
     A layout of another version, one Qt cannot read, or one that hides every panel
     leaves the window as built. A window with no panel at all is not something a
     user can work in (View > Panels is the only way back), and macOS crashed
     showing one (slice 24).
+
+    The order matters. A state restored into a hidden window that is to be maximised
+    is kept by Qt a second time and applied again in the first layout pass, and
+    inserting a toolbar (``place``) after that frees the items the copy points to: the
+    start crashed (``0xC0000005`` in the first ``show``) whenever the freed memory had
+    been used again. So the layout is settled while the window is a normal one, the
+    geometry comes next, and the settled layout is restored last.
     """
     settings = QSettings()
+    state = settings.value(STATE_KEY)
+    if state is not None and str(settings.value(VERSION_KEY, "")) == str(LAYOUT_VERSION):
+        restored = False
+        with contextlib.suppress(Exception):
+            restored = window.restoreState(state, LAYOUT_VERSION)
+        if not restored or not _shows_a_panel(window):
+            # Whatever Qt applied before it gave up is taken back.
+            window.restoreState(default, LAYOUT_VERSION)
+    place()
+    settled = window.saveState(LAYOUT_VERSION)
     geometry = settings.value(GEOMETRY_KEY)
     if geometry is not None:
+        # Qt brings a window saved past the screen, or on a monitor that is gone, inside
+        # the available area of a present one.
         with contextlib.suppress(Exception):  # a corrupt stored value
             window.restoreGeometry(geometry)
-    state = settings.value(STATE_KEY)
-    if state is None or str(settings.value(VERSION_KEY, "")) != str(LAYOUT_VERSION):
-        return
-    restored = False
-    with contextlib.suppress(Exception):
-        restored = window.restoreState(state, LAYOUT_VERSION)
-    if not restored or not _shows_a_panel(window):
-        # Whatever Qt applied before it gave up is taken back.
-        window.restoreState(default, LAYOUT_VERSION)
+    if window.isMaximized() or window.isFullScreen():
+        window.restoreState(settled, LAYOUT_VERSION)
 
 
 def _shows_a_panel(window: QMainWindow) -> bool:
