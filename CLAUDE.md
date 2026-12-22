@@ -608,6 +608,24 @@ To regenerate every example after changing the data model:
 for f in examples/*.py; do python "$f"; done
 ```
 
+## Sessions on the owner's machine
+
+A session that runs on the owner's Windows computer shares it with the owner's own
+checkout, settings and licensed programs:
+
+- Work in the git worktree made for sessions, never in the owner's checkout and never on
+  `develop`. Print the working directory first, use absolute paths only (a relative path
+  has written into the owner's checkout twice), and compare that checkout's HEAD and
+  `git status` before and after.
+- Start the application with isolated settings (`QSettings.setPath` to a scratch folder,
+  or a test's fixture); export the owner's settings before and after and compare them.
+- Screenshots come from the application's own window (`QWidget.grab`), never the screen.
+- Stop only processes the session started.
+- SAP2000: one instance at a time, driven inside `try`/`finally` with `ApplicationExit`,
+  never force-killed; what it does is taken from its official documentation only, in own
+  words. No SAP2000 file and no licence information is ever committed (see the rule
+  above); the models and what they gave stay outside the repository.
+
 ## Before opening a PR
 
 **Always update from `main` first.** Before opening a PR (and before

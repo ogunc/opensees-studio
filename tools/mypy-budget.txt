@@ -70,4 +70,7 @@
 # narrowed `p` made five errors): 157 -> 152.
 # The Run All runner reads its child through `QByteArray.data()` like the other readers
 # (`bytes(QByteArray)` matched no overload): 152 -> 151.
-151
+# The Windows-only and POSIX-only calls of `services/opensees_io.py` sit behind
+# `sys.platform`, which mypy narrows on (`os.name` it does not), so Linux, Windows and
+# macOS now report the same count: 151 -> 148.
+148
