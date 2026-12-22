@@ -359,7 +359,14 @@ class NonprismaticSectionForm(SectionFormBase):
     type_label = "Nonprismatic Section"
     needs_project = True
 
-    _HEADERS = ("Start section", "End section", "Length type", "Length", "Variation")
+    _HEADERS = (
+        "Start section",
+        "End section",
+        "Length type",
+        "Length",
+        "Variation",
+        "Iz variation",
+    )
 
     def __init__(self, project: Any = None, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -402,6 +409,13 @@ class NonprismaticSectionForm(SectionFormBase):
                 "of the member. A member is subdivided into the number of pieces above."
             )
         )
+        law = QLabel(
+            "<i>Variation: EI (linear), its square root (parabolic) or its cube root (cubic) "
+            "is linear along the segment; area, shear areas, torsion, mass and weight are always "
+            "linear. A rectangle whose depth tapers is Cubic, an I section about Parabolic."
+        )
+        law.setWordWrap(True)
+        self._layout.addRow(law)
         if self._elastic_sections:
             self._add_row(
                 start=self._elastic_sections[0].id,
@@ -435,8 +449,10 @@ class NonprismaticSectionForm(SectionFormBase):
         combo.setCurrentIndex(max(0, index))
         return combo
 
-    def _variation_combo(self, value: str) -> QComboBox:
+    def _variation_combo(self, value: str | None, same: bool = False) -> QComboBox:
         combo = QComboBox()
+        if same:
+            combo.addItem(tr("Same as Iy"), None)
         for label, key in (
             ("Linear", "linear"),
             ("Parabolic", "parabolic"),
@@ -454,6 +470,7 @@ class NonprismaticSectionForm(SectionFormBase):
         length_type: str = "absolute",
         length: float = 1.0,
         variation: str = "linear",
+        variation_iz: str | None = None,
     ) -> None:
         row = self._table.rowCount()
         self._table.insertRow(row)
@@ -465,6 +482,7 @@ class NonprismaticSectionForm(SectionFormBase):
         field.setValue(length)
         self._table.setCellWidget(row, 3, field)
         self._table.setCellWidget(row, 4, self._variation_combo(variation))
+        self._table.setCellWidget(row, 5, self._variation_combo(variation_iz, same=True))
 
     def _on_add_row(self) -> None:
         start = self._elastic_sections[0].id if self._elastic_sections else None
@@ -487,6 +505,7 @@ class NonprismaticSectionForm(SectionFormBase):
                 length_type=segment.length_type,
                 length=segment.length,
                 variation=segment.variation,
+                variation_iz=segment.variation_iz,
             )
 
     def _read_specific(self, section_id: int) -> NonprismaticSection:
@@ -499,11 +518,13 @@ class NonprismaticSectionForm(SectionFormBase):
             type_widget = self._table.cellWidget(row, 2)
             length_widget = self._table.cellWidget(row, 3)
             variation_widget = self._table.cellWidget(row, 4)
+            iz_widget = self._table.cellWidget(row, 5)
             if not (
                 isinstance(start_widget, QComboBox)
                 and isinstance(end_widget, QComboBox)
                 and isinstance(type_widget, QComboBox)
                 and isinstance(variation_widget, QComboBox)
+                and isinstance(iz_widget, QComboBox)
                 and isinstance(length_widget, FloatField)
             ):
                 raise ValueError(f"Segment {row + 1} is incomplete.")
@@ -521,6 +542,7 @@ class NonprismaticSectionForm(SectionFormBase):
                     length_type=type_widget.currentData(),
                     length=length,
                     variation=variation_widget.currentData(),
+                    variation_iz=iz_widget.currentData(),
                 )
             )
         return NonprismaticSection(

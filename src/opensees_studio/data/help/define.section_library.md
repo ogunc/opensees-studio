@@ -39,11 +39,18 @@ Sections are what frame, shell and zero-length-section elements point at.
   areas scale As2 / As3, and a multiplier of 0 turns shear deformation off.
 - **Nonprismatic (tapered) section** - a table of segments, each running from one
   **elastic** section to another over an absolute length or a fraction of the
-  member, with a linear, parabolic or cubic variation. Assigning it splits each
-  member into its **Subdivisions** pieces (minimum 12, default 12) of ordinary
-  elastic beam-columns; the section at each piece is interpolated from the
-  segment's start and end sections (the drawn rectangle/I/pipe/tube dimensions
-  are interpolated, so a rectangular depth taper follows its true cubic inertia).
+  member. The bending stiffness varies as the segment says: EI itself is linear
+  (**Linear**), its square root is (**Parabolic**) or its cube root is
+  (**Cubic**); **Iz variation** gives Iz one of its own. The area, the shear areas,
+  the torsion constant, the mass and the weight are always linear, and a shear area
+  that is zero at one end is zero along the segment. Choose Cubic for a rectangle
+  whose depth tapers and Linear for one whose width does; an I section whose depth
+  tapers is close to Parabolic. The drawn shape follows the end sections and changes
+  no property. Assigning the section splits each member into its **Subdivisions**
+  pieces (minimum 12, default 12) of ordinary elastic beam-columns, each with the
+  stiffness at its middle; a segment boundary is always the end of a piece, and the
+  weight and mass of each segment and their centroid are exact whatever the number
+  of pieces. The properties vary along the clear length, between the end offsets.
   The pieces keep the frame's end releases, end offsets, insertion and
   modifiers, and every element load is split across them. Editing the template
   refreshes the section properties of members already built from it; changing

@@ -43,9 +43,13 @@ inside SAP2000 itself.
 A `FRAME SECTION PROPERTIES 05 - NONPRISMATIC` definition is read in the file's
 segment order and becomes a `NonprismaticSection` template. Each member is
 subdivided into ordinary elastic beam-columns — 12 pieces by default, editable
-from 12 to 200 — with the section interpolated at each piece. This is a
-numerical approximation of SAP2000's taper, not the same internal integration;
-the import dialog asks for the piece count. The template and its pieces are
+from 12 to 200, ending at every segment boundary. The bending stiffnesses follow
+`EI33Var` and `EI22Var` (EI, its square root or its cube root is linear along the
+segment) and every other property, the mass and the weight are linear, as SAP2000
+documents it. Weight and mass and their centroids are exact; the stiffness of a
+piece is the law's at its middle, so deflections converge with the square of the
+piece's length (within 0.5 % at 12 pieces for a cubic taper of 8 to 1 in EI). The
+import dialog asks for the piece count. The template and its pieces are
 documented in the application help and in the changelog.
 
 ## Known limitations
@@ -105,8 +109,9 @@ not read and every approximation that was made. The main gaps are:
   including on the subdivisions of a nonprismatic frame: each static case that
   applies such a load runs that member with As2 = As3 = 0 (OpenSees 3.8's
   Timoshenko beam takes only full-length uniform loads) and says so.
-- The advanced nonprismatic definition is read as equal subdivisions of the
-  member; SAP2000's own segment-by-segment integration is not reproduced.
+- A nonprismatic definition made of absolute lengths only, shorter together than a
+  member it is assigned to, is stretched to fill it and named in the report:
+  SAP2000's documentation does not say what covers the rest.
 
 ### Loads
 

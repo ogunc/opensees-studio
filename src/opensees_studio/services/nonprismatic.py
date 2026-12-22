@@ -3,9 +3,10 @@
 A nonprismatic section is a library template made of prismatic elastic
 sections.  OpenSees has no linear tapered frame element, so the modeler
 materialises the template as a chain of ordinary ``elasticBeamColumn``
-elements: the member is split into ``subdivisions`` equal pieces and each
-piece gets the elastic section interpolated at its midpoint.  The original
-frame's loads are split across the pieces too.
+elements: the member is split into ``subdivisions`` pieces, equal along each
+segment and ending at every segment boundary, and each piece gets the elastic
+section interpolated at its midpoint.  The original frame's loads are split
+across the pieces too.
 
 The template (and the prismatic sections it refers to) stays in
 ``project.sections`` so the Section Library can keep editing it, but no
@@ -19,7 +20,9 @@ a nonprismatic section is assigned to a selection.
 from __future__ import annotations
 
 import math
+from bisect import bisect_right
 from dataclasses import dataclass, field
+from itertools import pairwise
 from typing import TYPE_CHECKING, Any
 
 from opensees_studio.core import (
@@ -28,15 +31,12 @@ from opensees_studio.core import (
     Group,
     Node,
     NonprismaticSection,
-    PipeShape,
+    NonprismaticSegment,
     PlainLoadPattern,
     PointElementLoad,
-    RectShape,
     TemperatureLoad,
     TrapezoidalElementLoad,
-    TubeShape,
     UniformElementLoad,
-    WideFlangeShape,
 )
 from opensees_studio.core.geometry.frame_options import (
     EndRelease,
@@ -47,8 +47,12 @@ from opensees_studio.core.geometry.frame_options import (
 if TYPE_CHECKING:
     from opensees_studio.core import Project
 
-_VARIATION_EXPONENT = {"linear": 1.0, "parabolic": 2.0, "cubic": 3.0}
+_VARIATION_ORDER = {"linear": 1, "parabolic": 2, "cubic": 3}
+"""The root of EI that is linear along a segment."""
+
 _EPS = 1e-12
+_POSITION_DIGITS = 11
+"""Positions are rounded, so a refresh finds the sections the first split made."""
 
 NONPRISMATIC_GROUP_PREFIX = "Nonprismatic section"
 """Name prefix of the group that remembers one subdivided member.
@@ -85,105 +89,28 @@ def _clamp01(value: float) -> float:
     return 0.0 if value < 0.0 else 1.0 if value > 1.0 else value
 
 
-def _variation(value: str, u: float) -> float:
-    return float(_clamp01(u) ** _VARIATION_EXPONENT.get(value, 1.0))
+def _interp(a: float, b: float, u: float) -> float:
+    return a if a == b else a + (b - a) * u
 
 
-def _interp(a: float, b: float, f: float) -> float:
-    return a + (b - a) * f
+def _stiffness(
+    a: float, b: float, modulus_a: float, modulus_b: float, u: float, variation: str = "linear"
+) -> float:
+    """The property at ``u`` whose product with the modulus follows ``variation``.
 
-
-def _interp_optional(a: float | None, b: float | None, f: float) -> float | None:
-    if a is None and b is None:
-        return None
-    if a is None:
-        return b
-    if b is None:
+    The product's root of the variation's order is linear from ``a`` to ``b``; the
+    modulus itself is linear, so the product over it is the property.
+    """
+    if a == b and modulus_a == modulus_b:
         return a
-    return _interp(a, b, f)
+    n = _VARIATION_ORDER[variation]
+    if modulus_a == modulus_b:
+        return float(_interp(a ** (1 / n), b ** (1 / n), u) ** n)
+    product = _interp((modulus_a * a) ** (1 / n), (modulus_b * b) ** (1 / n), u) ** n
+    return float(product / _interp(modulus_a, modulus_b, u))
 
 
-def _shape_properties(shape: Any, ndm: int = 3) -> dict[str, float] | None:
-    """A, Iz, Iy, J, As2, As3 of a drawing hint, in the project's local axes.
-
-    The shape's ``d`` is the SAP2000 depth: local z in a 3D model, local y in a
-    2D one (where the model bends in the X-Z plane).  ``Iz`` is the in-plane
-    inertia in 2D; in 3D ``Iz`` is the weak axis and ``Iy`` the strong one for
-    the rectangular-depth shapes.
-    """
-    if isinstance(shape, RectShape):
-        d, b = shape.d, shape.b
-        long, short = max(d, b), min(d, b)
-        j = long * short**3 * (1 / 3 - 0.21 * short / long * (1 - short**4 / (12 * long**4)))
-        return {
-            "A": d * b,
-            "Iz": b * d**3 / 12 if ndm == 2 else d * b**3 / 12,
-            "Iy": d * b**3 / 12 if ndm == 2 else b * d**3 / 12,
-            "J": j,
-            "As2": 5 / 6 * d * b,
-            "As3": 5 / 6 * d * b,
-        }
-    if isinstance(shape, PipeShape):
-        r_o, r_i = shape.od / 2, shape.od / 2 - shape.t
-        if r_i <= 0:
-            return None
-        i = math.pi / 4 * (r_o**4 - r_i**4)
-        a = math.pi * (r_o**2 - r_i**2)
-        return {"A": a, "Iz": i, "Iy": i, "J": 2 * i, "As2": a / 2, "As3": a / 2}
-    if isinstance(shape, TubeShape):
-        d, b, t = shape.d, shape.b, shape.t
-        if d <= 2 * t or b <= 2 * t:
-            return None
-        a = d * b - (d - 2 * t) * (b - 2 * t)
-        iz = (d * b**3 - (d - 2 * t) * (b - 2 * t) ** 3) / 12
-        iy = (b * d**3 - (b - 2 * t) * (d - 2 * t) ** 3) / 12
-        return {
-            "A": a,
-            "Iz": iy if ndm == 2 else iz,
-            "Iy": iz if ndm == 2 else iy,
-            "J": 4 * ((d - t) * (b - t)) ** 2 / (2 * (d - t) / t + 2 * (b - t) / t),
-            "As2": 2 * d * t,
-            "As3": 2 * b * t,
-        }
-    if isinstance(shape, WideFlangeShape):
-        d, bf, tw, tf = shape.d, shape.bf, shape.tw, shape.tf
-        hw = d - 2 * tf
-        if hw <= 0:
-            return None
-        iz = (2 * tf * bf**3 + hw * tw**3) / 12
-        iy = (bf * d**3 - (bf - tw) * hw**3) / 12
-        return {
-            "A": 2 * bf * tf + hw * tw,
-            "Iz": iy if ndm == 2 else iz,
-            "Iy": iz if ndm == 2 else iy,
-            "J": (2 * bf * tf**3 + (d - tf) * tw**3) / 3,
-            "As2": d * tw,
-            "As3": 5 / 3 * bf * tf,
-        }
-    return None
-
-
-def _shape_matches(shape: Any, section: ElasticSection, ndm: int = 3) -> bool:
-    """The drawn shape and the section's A/Iz/Iy agree (it is not a generic hint).
-
-    A 2D section has no ``Iy``; the out-of-plane property is not used by the
-    analysis, so only ``A`` and ``Iz`` are compared there.
-    """
-    props = _shape_properties(shape, ndm)
-    if props is None:
-        return False
-    for key in ("A", "Iz", "Iy"):
-        value = getattr(section, key)
-        if value is None:
-            if key == "Iy":
-                continue
-            return False
-        if abs(props[key] - value) > 1e-6 + 0.02 * abs(value):
-            return False
-    return True
-
-
-def _interp_shape(start: Any, end: Any, f: float) -> Any:
+def _interp_shape(start: Any, end: Any, u: float) -> Any:
     """Interpolate two shape hints of the same kind, for the extruded view only."""
     if start is None or end is None or start.kind != end.kind:
         return start if start is not None else end
@@ -194,110 +121,185 @@ def _interp_shape(start: Any, end: Any, f: float) -> Any:
         a = getattr(start, name)
         b = getattr(end, name)
         if isinstance(a, (int, float)) and isinstance(b, (int, float)):
-            values[name] = _interp(float(a), float(b), f)
+            values[name] = _interp(float(a), float(b), u)
     try:
         return type(start)(**values)
     except (TypeError, ValueError):
         return start
 
 
-def section_at(project: Project, section: NonprismaticSection, t: float) -> ElasticSection:
-    """The elastic section of ``section`` at relative position ``t`` (0 = end i).
-
-    Properties vary with the segment's ``variation`` (linear, parabolic or
-    cubic); the elastic modulus, shear modulus and unit weight vary linearly.
-    A shape hint is interpolated when both ends use the same shape kind, so a
-    subdivided member still draws as a taper.
-    """
+def _segment_at(
+    project: Project, section: NonprismaticSection, t: float
+) -> tuple[NonprismaticSegment, ElasticSection, ElasticSection, float]:
+    """The segment at ``t``, its two end sections and the position ``u`` within it."""
     t = _clamp01(t)
-    fractions = section.fractions()
     by_id = {s.id: s for s in project.sections}
     accumulator = 0.0
-    start: ElasticSection | None = None
-    end: ElasticSection | None = None
-    u = 0.0
-    variation = "linear"
-    for index, (segment, length) in enumerate(zip(section.segments, fractions, strict=True)):
-        if t <= accumulator + length + _EPS or index == len(section.segments) - 1:
-            s = by_id.get(segment.start_section_id)
-            e = by_id.get(segment.end_section_id)
-            if not isinstance(s, ElasticSection) or not isinstance(e, ElasticSection):
+    last = len(section.segments) - 1
+    for index, (segment, length) in enumerate(
+        zip(section.segments, section.fractions(), strict=True)
+    ):
+        if t <= accumulator + length + _EPS or index == last:
+            start = by_id.get(segment.start_section_id)
+            end = by_id.get(segment.end_section_id)
+            if not isinstance(start, ElasticSection) or not isinstance(end, ElasticSection):
                 raise ValueError(
                     f"Nonprismatic section {section.id}: every segment must reference an "
                     "ElasticSection."
                 )
-            start, end = s, e
             u = 0.0 if length <= 0.0 else _clamp01((t - accumulator) / length)
-            variation = segment.variation
-            break
+            return segment, start, end, u
         accumulator += length
-    if start is None or end is None:
-        raise ValueError(f"Nonprismatic section {section.id} has no segments.")
-    f = _variation(variation, u)
-    linear = u
-    shape = _interp_shape(start.shape, end.shape, f)
-    values = {
-        # The material properties do not follow the section-depth curve.
-        "E": _interp(start.E, end.E, linear),
-        "G": _interp_optional(start.G, end.G, linear),
-        "unit_weight": _interp(start.unit_weight, end.unit_weight, linear),
-        # A, Iz and Iy follow the section geometry when both ends describe a
-        # real shape (a rectangular depth taper, for example).  Otherwise fall
-        # back to interpolating the properties directly.
-        "A": _interp(start.A, end.A, f),
-        "Iz": _interp(start.Iz, end.Iz, f),
-        "Iy": _interp_optional(start.Iy, end.Iy, f),
-        "J": _interp_optional(start.J, end.J, f),
-        "As2": _interp_optional(start.As2, end.As2, f),
-        "As3": _interp_optional(start.As3, end.As3, f),
-        "shape": shape,
-    }
-    same_properties = all(
-        math.isclose(float(a), float(b), rel_tol=1e-12, abs_tol=1e-15)
-        for a, b in (
-            (start.A, end.A),
-            (start.Iz, end.Iz),
-            (start.Iy or 0.0, end.Iy or 0.0),
-        )
-    )
-    if (
-        not same_properties
-        and start.shape is not None
-        and end.shape is not None
-        and start.shape.kind == end.shape.kind
-        and _shape_matches(start.shape, start, project.ndm)
-        and _shape_matches(end.shape, end, project.ndm)
-    ):
-        props = _shape_properties(shape, project.ndm)
-        if props is not None:
-            values["A"] = props["A"]
-            values["Iz"] = props["Iz"]
-            if start.Iy is not None:
-                values["Iy"] = props["Iy"]
+    raise ValueError(f"Nonprismatic section {section.id} has no segments.")
+
+
+def _shear_area(
+    start: float | None, end: float | None, g_start: float, g_end: float, u: float
+) -> float | None:
+    """The shear area at ``u``; one that is zero at an end is zero along the segment."""
+    if start is None and end is None:
+        return None
+    if not start or not end:
+        return 0.0
+    return _stiffness(start, end, g_start, g_end, u)
+
+
+def section_at(
+    project: Project, section: NonprismaticSection, t: float, weight_at: float | None = None
+) -> ElasticSection:
+    """The elastic section of ``section`` at relative position ``t`` (0 = end i).
+
+    Along a segment the bending stiffness follows the segment's variation:
+    ``EI`` itself (linear), its square root (parabolic) or its cube root (cubic)
+    is linear between the two ends, about each axis with its own variation. The
+    axial, shear and torsional stiffness and the weight per length are always
+    linear, and a shear area that is zero at one end is zero along the segment.
+    With one material that is a linear area and torsion constant; two materials
+    interpolate the products, and ``E`` and ``G`` are linear.
+
+    A shape hint is interpolated when both ends use the same shape kind, so a
+    subdivided member still draws as a taper; no property is taken from it.
+    ``weight_at`` reads the weight per length at another position than ``t``
+    (see :func:`_weight_positions`).
+    """
+    segment, start, end, u = _segment_at(project, section, t)
+    e = _interp(start.E, end.E, u)
+    g_start, g_end = start.G or end.G or 1.0, end.G or start.G or 1.0
+    g = _interp(g_start, g_end, u)
+    area = _stiffness(start.A, end.A, start.E, end.E, u)
+    iy = start.Iy if end.Iy is None else end.Iy
+    if start.Iy is not None and end.Iy is not None:
+        iy = _stiffness(start.Iy, end.Iy, start.E, end.E, u, segment.variation)
+    variation_iz = segment.variation_iz or segment.variation
+    j = start.J if end.J is None else end.J
+    if start.J is not None and end.J is not None:
+        j = _stiffness(start.J, end.J, g_start, g_end, u)
+    unit_weight = start.unit_weight
+    if weight_at is not None or start.unit_weight != end.unit_weight or start.E != end.E:
+        weights = {s.id: s.unit_weight * s.A for s in (start, end)}
+        weight = _linear_at(project, section, t if weight_at is None else weight_at, weights)
+        if weights[start.id] != weights[end.id] or start.A != end.A:
+            unit_weight = weight / area
     return ElasticSection(
         id=1,
         name=f"{section.name or 'Nonprismatic'} @ {t:g}",
-        **values,
+        E=e,
+        G=None if start.G is None and end.G is None else g,
+        A=area,
+        Iz=_stiffness(start.Iz, end.Iz, start.E, end.E, u, variation_iz),
+        Iy=iy,
+        J=j,
+        As2=_shear_area(start.As2, end.As2, g_start, g_end, u),
+        As3=_shear_area(start.As3, end.As3, g_start, g_end, u),
+        unit_weight=unit_weight,
+        shape=_interp_shape(start.shape, end.shape, u),
     )
 
 
+def _linear_at(
+    project: Project, section: NonprismaticSection, t: float, values: dict[int, float] | None
+) -> float:
+    """What each section has per unit length (its area without ``values``), linear at ``t``."""
+    _, start, end, u = _segment_at(project, section, t)
+    if values is None:
+        return _interp(start.A, end.A, u)
+    return _interp(values.get(start.id, 0.0), values.get(end.id, 0.0), u)
+
+
+def member_stations(section: NonprismaticSection, count: int) -> list[float]:
+    """The ends of the pieces a member is split into, 0 to 1, over its clear length.
+
+    A segment boundary is always the end of a piece, so a step between two
+    segments and the kink of a taper fall between pieces. The ``count`` pieces
+    are shared among the segments by length, at least one each.
+    """
+    fractions = section.fractions()
+    count = max(count, len(fractions))
+    pieces = [max(1, int(f * count + 1e-9)) for f in fractions]
+    while sum(pieces) < count:
+        k = max(range(len(pieces)), key=lambda i: fractions[i] / pieces[i])
+        pieces[k] += 1
+    while sum(pieces) > count:
+        k = min((i for i, n in enumerate(pieces) if n > 1), key=lambda i: fractions[i] / pieces[i])
+        pieces[k] -= 1
+    stations = [0.0]
+    start = 0.0
+    for fraction, n in zip(fractions, pieces, strict=True):
+        stations.extend(start + fraction * k / n for k in range(1, n + 1))
+        start += fraction
+    stations[-1] = 1.0
+    return stations
+
+
+def _weight_positions(section: NonprismaticSection, middles: list[float]) -> list[float]:
+    """Where each piece reads its weight and mass per length.
+
+    A piece carries its weight uniformly, so ``n`` equal pieces with the values
+    at their middles have the weight of a linear variation but only ``1 - 1/n^2``
+    of the moment its slope makes about the segment's centre. Reading them at
+    ``n^2 / (n^2 - 1)`` times the distance to that centre makes both exact.
+    """
+    bounds, start = [], 0.0
+    for fraction in section.fractions():
+        bounds.append((start, fraction))
+        start += fraction
+    owner = [
+        next((i for i, (s, f) in enumerate(bounds) if t <= s + f + _EPS), len(bounds) - 1)
+        for t in middles
+    ]
+    positions = []
+    for t, index in zip(middles, owner, strict=True):
+        n = owner.count(index)
+        centre = bounds[index][0] + bounds[index][1] / 2
+        positions.append(t if n == 1 else centre + (t - centre) * n * n / (n * n - 1))
+    return positions
+
+
+def _clear_span(length: float, offset_i: float, offset_j: float) -> tuple[float, float]:
+    """Where the clear length starts and how long it is, as fractions of the member.
+
+    The properties vary along the clear length only; the first and last pieces
+    also hold the end offsets.
+    """
+    if length <= 0.0 or offset_i + offset_j >= length:
+        return 0.0, 1.0
+    return offset_i / length, 1.0 - (offset_i + offset_j) / length
+
+
 def _section_key(section: ElasticSection) -> tuple[Any, ...]:
+    """Two sections with this in common are one: every property to 12 digits, and the shape."""
+    names = ("E", "A", "Iz", "Iy", "G", "J", "As2", "As3", "unit_weight")
+    values = [getattr(section, name) for name in names]
     return (
-        round(section.E, 9),
-        round(section.A, 12),
-        round(section.Iz, 12),
-        None if section.Iy is None else round(section.Iy, 12),
-        None if section.G is None else round(section.G, 9),
-        None if section.J is None else round(section.J, 12),
-        None if section.As2 is None else round(section.As2, 12),
-        None if section.As3 is None else round(section.As3, 12),
-        round(section.unit_weight, 9),
+        *(None if value is None else f"{value:.12g}" for value in values),
         None if section.shape is None else section.shape.model_dump_json(),
     )
 
 
-def _load_zones(pattern: PlainLoadPattern, element_id: int, count: int, sub_ids: list[int]) -> None:
-    """Split the element loads of one frame across its ``count`` pieces."""
+def _load_zones(
+    pattern: PlainLoadPattern, element_id: int, stations: list[float], sub_ids: list[int]
+) -> None:
+    """Split the element loads of one frame across its pieces, which end at ``stations``."""
     if not any(
         load.element_id == element_id
         for load in (
@@ -308,6 +310,12 @@ def _load_zones(pattern: PlainLoadPattern, element_id: int, count: int, sub_ids:
         )
     ):
         return
+
+    def local_at(x: float, k: int) -> float:
+        return _clamp01((x - stations[k]) / (stations[k + 1] - stations[k]))
+
+    def piece_at(x: float) -> int:
+        return min(max(bisect_right(stations, x + _EPS) - 1, 0), len(sub_ids) - 1)
 
     # Full-length uniform loads: the intensity is per unit length, so every
     # piece gets the same value.
@@ -334,15 +342,14 @@ def _load_zones(pattern: PlainLoadPattern, element_id: int, count: int, sub_ids:
         if point_load.element_id != element_id:
             points.append(point_load)
             continue
-        k = min(int(point_load.x * count), count - 1)
-        local = _clamp01(point_load.x * count - k)
+        k = piece_at(point_load.x)
         points.append(
             PointElementLoad(
                 element_id=sub_ids[k],
                 px=point_load.px,
                 py=point_load.py,
                 pz=point_load.pz,
-                x=local,
+                x=local_at(point_load.x, k),
             )
         )
     pattern.point_loads = points
@@ -365,8 +372,8 @@ def _load_zones(pattern: PlainLoadPattern, element_id: int, count: int, sub_ids:
             wx0, wx1 = wx1, wx0
         span = x1 - x0
         if span <= _EPS:
-            k = min(int(x0 * count), count - 1)
-            local = _clamp01(x0 * count - k)
+            k = piece_at(x0)
+            local = local_at(x0, k)
             distributed.append(
                 TrapezoidalElementLoad(
                     element_id=sub_ids[k],
@@ -386,15 +393,15 @@ def _load_zones(pattern: PlainLoadPattern, element_id: int, count: int, sub_ids:
             return start + (end - start) * ((x - x0) / span)
 
         for k, sub_id in enumerate(sub_ids):
-            a = max(x0, k / count)
-            b = min(x1, (k + 1) / count)
+            a = max(x0, stations[k])
+            b = min(x1, stations[k + 1])
             if b - a <= _EPS:
                 continue
             distributed.append(
                 TrapezoidalElementLoad(
                     element_id=sub_id,
-                    x_start=_clamp01(a * count - k),
-                    x_end=_clamp01(b * count - k),
+                    x_start=local_at(a, k),
+                    x_end=local_at(b, k),
                     wy_start=value(wy0, wy1, a),
                     wy_end=value(wy0, wy1, b),
                     wz_start=value(wz0, wz1, a),
@@ -438,6 +445,7 @@ def materialize_nonprismatic(
     *,
     element_ids: set[int] | None = None,
     subdivisions: int | None = None,
+    masses: dict[int, float] | None = None,
 ) -> MaterializationReport:
     """Split every elastic frame that uses a nonprismatic section.
 
@@ -445,6 +453,17 @@ def materialize_nonprismatic(
     ``subdivisions`` overrides the template value for this call.  The original
     element id is kept for the first piece, so an existing single-element
     reference stays meaningful; the remaining pieces get new ids.
+
+    Each piece is a prismatic beam with the properties of :func:`section_at` at
+    its middle. The weight and mass of a segment and their centroid are exactly
+    those of a linear variation (:func:`_weight_positions`); the stiffness
+    converges with the square of the piece's length.
+
+    ``masses`` is the mass per length of each prismatic section, when the source
+    gives one (the SAP2000 import): the member's mass is then linear between
+    those, and what the member has beyond its start section's (an added mass)
+    stays uniform. Without it the member's ``rho`` belongs to its start section
+    and follows the area.
 
     Raises:
         ValueError: if a target is not an ``ElasticBeamColumn`` or a template
@@ -493,8 +512,6 @@ def materialize_nonprismatic(
     for target in targets:
         template = templates[target.section_id]
         count = subdivisions if subdivisions is not None else template.subdivisions
-        if count < 12:
-            count = 12
         count = max(12, min(200, int(count)))
         node_i = node_by_id.get(target.nodes[0])
         node_j = node_by_id.get(target.nodes[1])
@@ -503,13 +520,26 @@ def materialize_nonprismatic(
         p_i = node_i.coords
         p_j = node_j.coords
 
-        start_section = section_at(project, template, 0.0)
-        a_ref = start_section.A if start_section.A > 0.0 else None
+        clear_start, clear_length = _clear_span(
+            math.dist(p_i, p_j), target.end_offsets.length_i, target.end_offsets.length_j
+        )
+        clear = member_stations(template, count)
+        count = len(clear) - 1
+        stations = [clear_start + clear_length * t for t in clear]
+        stations[0], stations[-1] = 0.0, 1.0
+        mass_start = _linear_at(project, template, 0.0, masses)
 
+        middles = [round((a + b) / 2, _POSITION_DIGITS) for a, b in pairwise(clear)]
         pieces = []
-        for k in range(count):
-            t = (k + 0.5) / count
-            section = section_at(project, template, t)
+        for k, (t, weight_at) in enumerate(
+            zip(middles, _weight_positions(template, middles), strict=True)
+        ):
+            section = section_at(project, template, t, weight_at)
+            mass = _linear_at(project, template, weight_at, masses)
+            if masses is not None:
+                rho = target.rho - mass_start + mass
+            else:
+                rho = target.rho if mass == mass_start else target.rho * (mass / mass_start)
             key = _section_key(section)
             existing = section_by_key.get(key)
             if existing is None:
@@ -524,12 +554,12 @@ def materialize_nonprismatic(
                 project.sections.append(existing)
                 section_by_key[key] = existing
                 report.sections += 1
-            pieces.append((k, existing))
+            pieces.append((k, existing, rho))
 
         # Interior joints.
         interior: list[int] = [target.nodes[0]]
         for k in range(1, count):
-            fraction = k / count
+            fraction = stations[k]
             coords = tuple(
                 float(a) + (float(b) - float(a)) * fraction for a, b in zip(p_i, p_j, strict=True)
             )
@@ -541,7 +571,7 @@ def materialize_nonprismatic(
         interior.append(target.nodes[1])
 
         new_elements: list[ElasticBeamColumn] = []
-        for k, section in pieces:
+        for k, section, rho in pieces:
             eid = target.id if k == 0 else next_element
             if k > 0:
                 next_element += 1
@@ -560,9 +590,6 @@ def materialize_nonprismatic(
                 offsets = offsets.model_copy(update={"length_j": 0.0})
             elif k == count - 1:
                 offsets = offsets.model_copy(update={"length_i": 0.0})
-            rho = target.rho
-            if a_ref is not None:
-                rho = target.rho * (section.A / a_ref)
             new_elements.append(
                 target.model_copy(
                     update={
@@ -581,7 +608,7 @@ def materialize_nonprismatic(
         sub_ids = [el.id for el in new_elements]
         for pattern in project.load_patterns:
             if isinstance(pattern, PlainLoadPattern):
-                _load_zones(pattern, target.id, count, sub_ids)
+                _load_zones(pattern, target.id, stations, sub_ids)
         _replace_groups(project, target.id, sub_ids)
         group_name = _taper_group_name(template.id, target.id)
         group = next((g for g in project.groups if g.name == group_name), None)
@@ -611,6 +638,27 @@ def _group_member_ids(project: Project, template_id: int) -> list[list[int]]:
         for group in project.groups
         if group.name.startswith(prefix) and group.element_ids
     ]
+
+
+def _piece_middles(project: Project, pieces: list[Any]) -> list[float]:
+    """Where the middle of each piece of a member is along its clear length, 0 to 1."""
+    coords = {n.id: n.coords for n in project.nodes}
+    lengths = [math.dist(coords[e.nodes[0]], coords[e.nodes[1]]) for e in pieces]
+    offset_i = offset_j = 0.0
+    if isinstance(pieces[0], ElasticBeamColumn):
+        offset_i = pieces[0].end_offsets.length_i
+    if isinstance(pieces[-1], ElasticBeamColumn):
+        offset_j = pieces[-1].end_offsets.length_j
+    if offset_i < lengths[0] and offset_j < lengths[-1]:
+        lengths[0] -= offset_i
+        lengths[-1] -= offset_j
+    total = sum(lengths)
+    middles, position = [], 0.0
+    for length in lengths:
+        middle = (position + length / 2) / total if total > 0.0 else 0.0
+        middles.append(round(middle, _POSITION_DIGITS))
+        position += length
+    return middles
 
 
 @dataclass
@@ -648,14 +696,16 @@ def refresh_nonprismatic(project: Project, section: NonprismaticSection) -> Refr
         if not ids:
             continue
         count = len(ids)
-        if count != section.subdivisions:
+        if count != max(section.subdivisions, len(section.segments)):
             report.stale_counts += 1
+        middles = _piece_middles(project, [elements[elements_by_id[eid]] for eid in ids])
+        weights = _weight_positions(section, middles)
         for k, element_id in enumerate(ids):
             index = elements_by_id[element_id]
             element = elements[index]
             if not isinstance(element, ElasticBeamColumn):
                 continue
-            new_section = section_at(project, section, (k + 0.5) / count)
+            new_section = section_at(project, section, middles[k], weights[k])
             key = _section_key(new_section)
             existing = section_by_key.get(key)
             if existing is None:
@@ -692,6 +742,7 @@ __all__ = [
     "MaterializationReport",
     "RefreshReport",
     "materialize_nonprismatic",
+    "member_stations",
     "nonprismatic_template_ids",
     "refresh_nonprismatic",
     "section_at",
