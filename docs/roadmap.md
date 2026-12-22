@@ -1180,6 +1180,8 @@ Defect boxes still open, each with why:
   and insertion points are the first to add, because they change results.
 
 ## Maintenance / debt
+- ✅ 2026-12-22: `main` is protected by the repository ruleset `main`: a pull request, the green required
+  check `test (ubuntu-latest, 3.12)` (it waits for `lint`, `checks` and every Linux shard) and the owner's review.
 - ⬜ Canonical float serialization in `.osmodel` (platform last-digit noise
   seen on 18 non-GM examples, 2026-09-24): regenerating every example on
   the Linux container changed only the last digit of some floats in 18

@@ -31,6 +31,11 @@ Spanish; write in either.
   requests against it. Changes from it reach `main` through selected,
   reviewed pull requests.
 
+`main` is protected: a change enters it only through a pull request whose required
+check `test (ubuntu-latest, 3.12)` is green and that the owner has approved. A new
+commit dismisses an earlier approval, and force pushes to `main` and deleting it are
+blocked. The owner merges.
+
 In a fork, with this repository added as the `upstream` remote:
 
 ```bash
