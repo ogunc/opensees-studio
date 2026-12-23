@@ -16,6 +16,14 @@ refused instead of silently downgraded).
   writes just below it (0.3 with steps of 0.1, 0.88 with steps of 0.002), the
   last step was not run. No bundled example was affected. Found by the
   snap-through case of the Verification Manual.
+- **Results changed: zees with inclined lips were slightly too small.** The
+  flange and the lip of a cold-formed zee stopped short of the outside corner
+  when the lip is not at 90°. An 8ZS2.25x059 with lips at 50° had 0.5 % less area
+  and Ix and 3 % less Iy than the AISI Manual prints; it now agrees to the printed
+  figures. The old values were on the safe side for strength and stiffness. Cees and zees with lips at 90°
+  do not change, and no bundled example uses a zee. In a project already
+  saved, the analysis keeps the stored section properties and the design check uses
+  the corrected ones; pick the section again to update both. Found by the Verification Manual.
 
 ### Changed
 
@@ -38,6 +46,15 @@ refused instead of silently downgraded).
   each quantity. Three AISC citations were wrong and are corrected, with no change
   in the program's results: D-01 is 893 kips in Example E.1A (not 892), D-02 is
   305 kip-ft in F.1-2B (not 306 in F.1-2A) and D-04 is Example H.1B (not H.1A).
+- **Verification Manual: design by material.** Twenty-two new design cases (D-16
+  to D-37) from published examples, each compared with its publication: end plates
+  and plate shear walls (AISC Design Guides 4 and 20), special walls, coupling
+  beams and flat plates (SEAOC, StructurePoint), cold-formed members and deck
+  diaphragms (AISI, SDI), reinforced masonry walls and the simplified method of
+  RNC-07 (Taly, Klingner, RNC-07), composite beams, floor vibration and joists (AISC,
+  AISC Design Guide 11, Vulcraft), and base plates, footings and piles (AISC Design
+  Guide 1, ACI 318, SEAOC). Cold-formed steel, masonry, composite members and
+  foundations had no case before.
 - **Verification Manual: the design codes compared with their text.** The eleven
   cases that cited AISC 360-16, AISC 341-22 or ACI 318-19 without having been
   compared with them (V-24, D-05 and D-07 to D-15) now give the page of each

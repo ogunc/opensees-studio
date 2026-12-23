@@ -10,11 +10,11 @@ independently; the relative error must stay within the tolerance shown. CI
 regenerates this file and fails when a tolerance is exceeded or the file is out
 of date (`tests/integration/test_verification_manual.py`).
 
-Units are SI (m, N, kg, s) for the V cases and D-15, and kip-inch for the other D (design)
-cases, as in the AISC examples. Errors below 1e-6 are floating-point noise
+Units are SI (m, N, kg, s) for the V cases and D-15. The other D (design) cases
+keep the units of their publication, mostly kips and inches. Errors below 1e-6 are floating-point noise
 and are printed as `< 1e-6`.
 
-**52 of 52 cases pass.**
+**74 of 74 cases pass.**
 
 ## How to check a case yourself
 
@@ -23,7 +23,7 @@ their models in [examples/verification](../examples/verification): open the file
 of the case (File → Open), press Run and compare what *Where to read it* names with
 the table of the case. A joint is `N` and its number, a member `B` and its number.
 
-36 of the 52 cases cite a publication; the others are closed forms,
+58 of the 74 cases cite a publication; the others are closed forms,
 independent computations or statics that can be derived by hand. Each citation says how
 it was confirmed: read in the publication, or through another published verification
 that cites it. A citation that nobody has compared with the publication yet says
@@ -37,17 +37,13 @@ so (⚠️): none.
 | [A2](#section-a2) | Analysis | Nonlinear static | P-Δ, buckling, large rotation, snap-through, plastic collapse, tension-only braces, creep and shrinkage | 9 | 25 | 9.3e-03 | ✅ pass |
 | [A3](#section-a3) | Analysis | Linear dynamic | Modes, damping, harmonic and ground motion histories, response spectra | 8 | 19 | 3.6e-04 | ✅ pass |
 | [A4](#section-a4) | Analysis | Nonlinear dynamic | Yielding, friction and large displacements in time, energy balance | 4 | 12 | 7.3e-04 | ✅ pass |
-| [D1](#section-d1) | Design | Structural steel | AISC 360 members and connections, AISC 341 braced frames | 13 | 44 | 3.4e-03 | ✅ pass |
-| [D2](#section-d2) | Design | Reinforced concrete | ACI 318 beam and column | 1 | 4 | 1.9e-03 | ✅ pass |
-| D3 | Design | Cold-formed steel | AISI S100 | 0 | 0 | — | ⏳ no case yet |
-| D4 | Design | Masonry | TMS 402, MP-001 | 0 | 0 | — | ⏳ no case yet |
-| D5 | Design | Composite steel and concrete | AISC 360 Chapter I, SJI joists | 0 | 0 | — | ⏳ no case yet |
-| D6 | Design | Foundations and base plates | ACI 318, AISC Design Guide 1 | 0 | 0 | — | ⏳ no case yet |
+| [D1](#section-d1) | Design | Structural steel | AISC 360 members and connections, AISC 341 braced frames, end plates and plate shear walls | 16 | 70 | 5.2e-03 | ✅ pass |
+| [D2](#section-d2) | Design | Reinforced concrete | ACI 318 beam, column, special wall, coupling beams and flat plate | 4 | 33 | 9.4e-03 | ✅ pass |
+| [D3](#section-d3) | Design | Cold-formed steel | AISI S100 section properties and Direct Strength Method, AISI S310 deck diaphragms | 3 | 31 | 4.0e-02 | ✅ pass |
+| [D4](#section-d4) | Design | Masonry | TMS 402 reinforced walls, simplified method of RNC-07 | 4 | 15 | 1.3e-02 | ✅ pass |
+| [D5](#section-d5) | Design | Composite steel and concrete | AISC 360 Chapter I beams, AISC Design Guide 11 vibration, SJI joists | 5 | 38 | 8.4e-03 | ✅ pass |
+| [D6](#section-d6) | Design | Foundations and base plates | AISC Design Guide 1 base plates, ACI 318 footing and pile | 4 | 19 | 9.7e-03 | ✅ pass |
 | [R1](#section-r1) | Reports | Calculation memory and report | What is printed is what was computed | 1 | 3 | < 1e-06 | ✅ pass |
-
-*No case yet* means that the subject has no case in this manual, not that it is
-untested: the unit tests of the repository compare it with published examples, and
-the [SEAOC validation](validation/seaoc.md) rebuilds whole buildings.
 
 <a id="section-a1"></a>
 
@@ -863,6 +859,9 @@ the [SEAOC validation](validation/seaoc.md) rebuilds whole buildings.
 | [D-12](#d-12) | AISC 360 Chapter J: weld, bolts and block shear | Design, AISC 360-16 | 1.1e-05 | ✅ pass |
 | [D-13](#d-13) | AISC 360 Chapter J: concentrated forces | Design, AISC 360-16 | 2.2e-06 | ✅ pass |
 | [D-14](#d-14) | AISC 360 Chapter J: fillers, splices and bearing | Design, AISC 360-16 | < 1e-06 | ✅ pass |
+| [D-16](#d-16) | Four-bolt extended end plate | Design, AISC Design Guide 4 | 1.1e-03 | ✅ pass |
+| [D-17](#d-17) | Eight-bolt stiffened end plate | Design, AISC Design Guide 4 | 5.7e-04 | ✅ pass |
+| [D-18](#d-18) | Special plate shear wall: tension field and beam forces | Design, AISC 341 | 5.2e-03 | ✅ pass |
 
 <a id="d-01"></a>
 
@@ -1087,6 +1086,71 @@ the [SEAOC validation](validation/seaoc.md) rebuilds whole buildings.
 | Bearing nominal J7-1 | kip | 180 | 180 | < 1e-06 | 1e-09 | ✅ |
 | Concrete bearing nominal J8-2 | kip | 680 | 680 | < 1e-06 | 1e-09 | ✅ |
 
+<a id="d-16"></a>
+
+### D-16 — Four-bolt extended end plate
+
+**Model.** W21x55 beam on a W14x109 column, plate of 9 x 1 1/4 in., 1 1/4 in. A490 bolts.
+
+**Reference.** Bolt heights, yield line parameters and column web strengths. Only what the 2003 procedure of the guide shares with AISC 358-22 is compared.
+
+**Source.** T. M. Murray and E. A. Sumner, AISC Design Guide 4, *Extended End-Plate Moment Connections: Seismic and Wind Applications*, 2nd ed., Chapter 4, example of the 4E connection, p. 32 to 34. *Read in the publication.*
+
+| Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
+|---|---|---|---|---|---|---|
+| Outer bolts h0 | in | 22.539 | 22.54 | 4.4e-05 | 5e-03 | ✅ |
+| Inner bolts h1 | in | 18.017 | 18.02 | 1.7e-04 | 5e-03 | ✅ |
+| Plate yield line Yp | in | 148.199 | 148.2 | 5.9e-06 | 5e-03 | ✅ |
+| Column flange yield line Yc | in | 170.107 | 170.1 | 4.3e-05 | 5e-03 | ✅ |
+| Moment at the column face | kip·in | 8039 | 8039 | < 1e-06 | 5e-03 | ✅ |
+| Flange force Ffu | kip | 396.439 | 396 | 1.1e-03 | 5e-03 | ✅ |
+| Column web local yielding φRn | kip | 325.684 | 326 | 9.7e-04 | 5e-03 | ✅ |
+| Column web crippling φRn | kip | 284.125 | 284 | 4.4e-04 | 5e-03 | ✅ |
+
+<a id="d-17"></a>
+
+### D-17 — Eight-bolt stiffened end plate
+
+**Model.** W21x55 beam on a W14x109 column, plate of 9 x 7/8 in., 1 in. bolts.
+
+**Reference.** Bolt heights and yield line parameters of the plate and of the column flange, without and with continuity plates.
+
+**Source.** T. M. Murray and E. A. Sumner, AISC Design Guide 4, *Extended End-Plate Moment Connections: Seismic and Wind Applications*, 2nd ed., Chapter 4, example of the 8ES connection, p. 43 to 45. *Read in the publication.*
+
+| Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
+|---|---|---|---|---|---|---|
+| Bolt row h1 | in | 25.289 | 25.29 | 4.0e-05 | 5e-03 | ✅ |
+| Bolt row h2 | in | 22.289 | 22.29 | 4.5e-05 | 5e-03 | ✅ |
+| Bolt row h3 | in | 18.267 | 18.27 | 1.6e-04 | 5e-03 | ✅ |
+| Bolt row h4 | in | 15.267 | 15.27 | 2.0e-04 | 5e-03 | ✅ |
+| Plate yield line Yp | in | 277.549 | 277.6 | 1.8e-04 | 5e-03 | ✅ |
+| Column flange Yc, unstiffened | in | 224.614 | 224.6 | 6.4e-05 | 5e-03 | ✅ |
+| Bolt pitch to the stiffener pso | in | 1.761 | 1.76 | 5.7e-04 | 5e-03 | ✅ |
+| Column flange Yc, stiffened | in | 377.624 | 377.7 | 2.0e-04 | 5e-03 | ✅ |
+
+<a id="d-18"></a>
+
+### D-18 — Special plate shear wall: tension field and beam forces
+
+**Model.** A36 webs in a 20 ft bay, storeys of 13 ft over a first one of 18 ft.
+
+**Reference.** Tension field angles of three storeys, and the load, axial forces and reduced hinge moments of the ninth floor beam.
+
+**Source.** AISC Design Guide 20, *Steel Plate Shear Walls*, Design Example II, Tables 5-9 and 5-10, p. 101 to 104. *Read in the publication.*
+
+| Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
+|---|---|---|---|---|---|---|
+| Tension field angle, tw = 0.0673 in | deg | 42.9967 | 43 | 7.7e-05 | 5e-03 | ✅ |
+| Tension field angle, tw = 0.1046 in | deg | 41.89 | 41.9 | 2.4e-04 | 5e-03 | ✅ |
+| Tension field angle, tw = 0.25 in | deg | 37.2183 | 37.2 | 4.9e-04 | 5e-03 | ✅ |
+| Load on the beam wu | kip/in | 1.02731 | 1.03 | 2.6e-03 | 5e-03 | ✅ |
+| Axial force from the columns | kip | 233.115 | 233 | 5.0e-04 | 5e-03 | ✅ |
+| Axial force from the webs | kip | 192.302 | 192 | 1.6e-03 | 5e-03 | ✅ |
+| Largest axial force | kip | 329.266 | 329 | 8.1e-04 | 5e-03 | ✅ |
+| Smallest axial force | kip | 136.965 | 137 | 2.6e-04 | 1e-02 | ✅ |
+| Hinge moment with 329 kip | kip·in | 9596.09 | 9620 | 2.5e-03 | 1e-02 | ✅ |
+| Hinge moment with 137 kip | kip·in | 10644.1 | 10700 | 5.2e-03 | 1e-02 | ✅ |
+
 <a id="section-d2"></a>
 
 ## D2 — Design: reinforced concrete
@@ -1094,6 +1158,9 @@ the [SEAOC validation](validation/seaoc.md) rebuilds whole buildings.
 | Case | Title | Group | Max. error | Verdict |
 |---|---|---|---|---|
 | [D-15](#d-15) | ACI 318: reinforced concrete beam and column | Design, ACI 318-19 | 1.9e-03 | ✅ pass |
+| [D-19](#d-19) | Special structural wall | Design, ACI 318-19 | 9.4e-03 | ✅ pass |
+| [D-20](#d-20) | Coupling beams with diagonal bars | Design, ACI 318-19 | 1.7e-03 | ✅ pass |
+| [D-21](#d-21) | Two-way flat plate: direct design and punching | Design, ACI 318 | 6.5e-03 | ✅ pass |
 
 <a id="d-15"></a>
 
@@ -1115,6 +1182,432 @@ the [SEAOC validation](validation/seaoc.md) rebuilds whole buildings.
 | Beam shear ratio Vu / φVn | - | 0.770257 | 0.768823 | 1.9e-03 | 2e-02 | ✅ |
 | Column P0 | N | 4.06788e+06 | 4.06788e+06 | < 1e-06 | 1e-09 | ✅ |
 | Column balanced Pb | N | 1.55585e+06 | 1.55585e+06 | < 1e-06 | 1e-03 | ✅ |
+
+<a id="d-19"></a>
+
+### D-19 — Special structural wall
+
+**Model.** Wall of 366 x 20 in., f'c = 5 ksi, fy = 60 ksi, fifteen #11 at each end and #8 at 9 in. in two curtains, Pu = 1060 kip.
+
+**Reference.** Neutral axis and Mn of the base section by strain compatibility, and shear friction at the construction joint.
+
+**Source.** SEAOC, *2012 IBC Structural/Seismic Design Manual*, Volume 3: Examples for Concrete Buildings, Design Example 1, p. 10, 11 and 24. *Read in the publication.*
+
+| Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
+|---|---|---|---|---|---|---|
+| Neutral axis c | in | 57.679 | 57.6 | 1.4e-03 | 5e-03 | ✅ |
+| Mn with Pn = 1180 kip | kip·ft | 85786 | 86600 | 9.4e-03 | 1e-02 | ✅ |
+| Steel across the joint Avf | in2 | 89.46 | 89.5 | 4.5e-04 | 1e-03 | ✅ |
+| Shear friction Vn | kip | 6430 | 6430 | < 1e-06 | 2e-03 | ✅ |
+
+<a id="d-20"></a>
+
+### D-20 — Coupling beams with diagonal bars
+
+**Model.** Coupling beams 16 in. wide and 72 or 120 in. deep, f'c = 4 ksi, fy = 60 ksi.
+
+**Reference.** Vn = 2 Avd fy sin α and the confinement of the diagonals. The example takes φ = 0.75, so that factor is used here; the program designs with the 0.85 of ACI 318-19.
+
+**Source.** SEAOC, *2012 IBC Structural/Seismic Design Manual*, Volume 3: Examples for Concrete Buildings, Design Example 2, Table 2-1 and Part 9, p. 33, 64 and 67. *Read in the publication.*
+
+| Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
+|---|---|---|---|---|---|---|
+| 0.75 Vn, Avd = 3.16 in2 | kip | 174.703 | 175 | 1.7e-03 | 1e-02 | ✅ |
+| 0.75 Vn, Avd = 6.24 in2 | kip | 344.983 | 345 | 5.1e-05 | 1e-02 | ✅ |
+| 0.75 Vn, Avd = 9.36 in2 | kip | 495.15 | 495 | 3.0e-04 | 1e-02 | ✅ |
+| 0.75 Vn, Avd = 4 in2 | kip | 287.886 | 288 | 3.9e-04 | 1e-02 | ✅ |
+| Ash, each group, short side | in2 | 0.216 | 0.216 | < 1e-06 | 5e-03 | ✅ |
+| Ash, each group, long side | in2 | 0.348 | 0.348 | < 1e-06 | 5e-03 | ✅ |
+| Ash, whole section, short side | in2 | 0.336 | 0.336 | < 1e-06 | 5e-03 | ✅ |
+| Ash, whole section, long side | in2 | 2.832 | 2.83 | 7.1e-04 | 5e-03 | ✅ |
+
+<a id="d-21"></a>
+
+### D-21 — Two-way flat plate: direct design and punching
+
+**Model.** Panels of 18 x 14 ft, 7 in. slab, 16 in. columns, f'c = 4 ksi, fy = 60 ksi, qu = 193 psf.
+
+**Reference.** Moments of the strips, steel, and the punching stresses at an interior, an edge and a corner column. The example is to ACI 318-14; ACI 318-19 gives the same here.
+
+**Source.** StructurePoint, *Two-Way Flat Plate Concrete Floor System Analysis and Design (ACI 318-14)*, version of April 10, 2023, p. 9, 11 and 37 to 42. *Read in the publication.*
+
+| Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
+|---|---|---|---|---|---|---|
+| Static moment Mo | kip·ft | 93.8194 | 93.82 | 5.9e-06 | 1e-03 | ✅ |
+| Exterior negative, column strip | kip·ft | 24.3931 | 24.39 | 1.3e-04 | 1e-03 | ✅ |
+| Positive, column strip | kip·ft | 29.2717 | 29.27 | 5.7e-05 | 1e-03 | ✅ |
+| Positive, middle strip | kip·ft | 19.5144 | 19.52 | 2.8e-04 | 1e-03 | ✅ |
+| Interior negative, column strip | kip·ft | 49.2552 | 49.25 | 1.1e-04 | 1e-03 | ✅ |
+| Interior negative, middle strip | kip·ft | 16.4184 | 16.42 | 9.7e-05 | 1e-03 | ✅ |
+| Steel for 49.25 kip·ft | in2 | 1.97461 | 1.98 | 2.7e-03 | 5e-03 | ✅ |
+| Interior column: b0 | in | 87 | 87 | < 1e-06 | 1e-03 | ✅ |
+| Interior column: Jc | in4 | 40130.7 | 40131 | 6.7e-06 | 1e-03 | ✅ |
+| Interior column: vu | psi | 110.126 | 110.12 | 5.2e-05 | 1e-03 | ✅ |
+| Edge column: b0 | in | 59.5 | 59.5 | < 1e-06 | 1e-03 | ✅ |
+| Edge column: Jc | in4 | 14109.5 | 14109 | 3.4e-05 | 1e-03 | ✅ |
+| Edge column: vu | psi | 137.194 | 137.2 | 4.3e-05 | 1e-03 | ✅ |
+| Corner column: b0 | in | 37.75 | 37.75 | < 1e-06 | 1e-03 | ✅ |
+| Corner column: Jc | in4 | 8354.43 | 8354 | 5.2e-05 | 1e-03 | ✅ |
+| Corner column: vu | psi | 108.36 | 108.37 | 9.2e-05 | 1e-03 | ✅ |
+| φvc | psi | 188.515 | 189.74 | 6.5e-03 | 1e-02 | ✅ |
+
+<a id="section-d3"></a>
+
+## D3 — Design: cold-formed steel
+
+| Case | Title | Group | Max. error | Verdict |
+|---|---|---|---|---|
+| [D-22](#d-22) | Gross properties of a cee and a zee | Design, AISI S100 | 3.9e-03 | ✅ pass |
+| [D-23](#d-23) | Direct Strength Method: buckling loads and a braced beam | Design, AISI S100-16 | 4.0e-02 | ✅ pass |
+| [D-24](#d-24) | Steel deck diaphragm: strength and stiffness | Design, AISI S310 | 6.6e-04 | ✅ pass |
+
+<a id="d-22"></a>
+
+### D-22 — Gross properties of a cee and a zee
+
+**Model.** Cee 9CS2.5x059 and zee 8ZS2.25x059 (lips at 50°), inside radius 3/16 in.
+
+**Reference.** The printed properties of the full section, three significant figures. The manual takes Cw with square corners, so it is compared that way; the program designs with the rounded corners, which give 6 % less for the cee and 2 % less for the zee. The manual's j is left out: it divides a square-corner integral by the Iy of the rounded section.
+
+**Source.** AISI, *Manual Cold-Formed Steel Design*, 2002 edition, Tables I-1 and I-4 (C- and Z-sections with lips), p. I-16 and I-29. *Read in the publication.*
+
+| Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
+|---|---|---|---|---|---|---|
+| 9CS2.5x059: A | in2 | 0.88108 | 0.881 | 9.1e-05 | 1e-02 | ✅ |
+| 9CS2.5x059: Ix | in4 | 10.2974 | 10.3 | 2.5e-04 | 1e-02 | ✅ |
+| 9CS2.5x059: Iy | in4 | 0.697461 | 0.698 | 7.7e-04 | 1e-02 | ✅ |
+| 9CS2.5x059: J | in4 | 0.00102235 | 0.00102 | 2.3e-03 | 1e-02 | ✅ |
+| 9CS2.5x059: ro | in | 3.89842 | 3.9 | 4.0e-04 | 1e-02 | ✅ |
+| 9CS2.5x059: Cw, square corners | in6 | 11.9057 | 11.9 | 4.8e-04 | 1e-02 | ✅ |
+| 8ZS2.25x059: A | in2 | 0.821987 | 0.822 | 1.6e-05 | 1e-02 | ✅ |
+| 8ZS2.25x059: Ix | in4 | 7.75833 | 7.76 | 2.2e-04 | 1e-02 | ✅ |
+| 8ZS2.25x059: Iy | in4 | 1.07588 | 1.08 | 3.8e-03 | 1e-02 | ✅ |
+| 8ZS2.25x059: I2 | in4 | 0.480584 | 0.481 | 8.6e-04 | 1e-02 | ✅ |
+| 8ZS2.25x059: J | in4 | 0.000953779 | 0.000954 | 2.3e-04 | 1e-02 | ✅ |
+| 8ZS2.25x059: Cw, square corners | in6 | 12.6505 | 12.7 | 3.9e-03 | 1e-02 | ✅ |
+
+<a id="d-23"></a>
+
+### D-23 — Direct Strength Method: buckling loads and a braced beam
+
+**Model.** 9CS2.5x059, Fy = 55 ksi, E = 29500 ksi, bent about its major axis, fully braced.
+
+**Reference.** Elastic local and distortional buckling of the section (the guide uses the finite strip program CUFSM and prints two decimals), and Mnl, Mnd, φMn and Mn/Ω of the fully braced beam.
+
+**Source.** AISI, *Direct Strength Method (DSM) Design Guide*, CF06-1, 2006, Section 3.2.1 and Example 8.1.1, p. 17 to 18 and from 78. *Read in the publication.*
+
+| Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
+|---|---|---|---|---|---|---|
+| My | kip·in | 125.858 | 126.55 | 5.5e-03 | 1e-02 | ✅ |
+| Py | kip | 48.4594 | 48.42 | 8.1e-04 | 1e-02 | ✅ |
+| Mcrl / My | - | 0.683184 | 0.67 | 2.0e-02 | 3e-02 | ✅ |
+| Mcrd / My | - | 0.85754 | 0.85 | 8.9e-03 | 3e-02 | ✅ |
+| Pcrl / Py | - | 0.124757 | 0.12 | 4.0e-02 | 4e-02 | ✅ |
+| Pcrd / Py | - | 0.270736 | 0.27 | 2.7e-03 | 3e-02 | ✅ |
+| Mnl, local buckling | kip·in | 94.1486 | 94 | 1.6e-03 | 1e-02 | ✅ |
+| Mnd, distortional | kip·in | 92.8044 | 93 | 2.1e-03 | 1e-02 | ✅ |
+| φMn (LRFD) | kip·in | 83.524 | 84 | 5.7e-03 | 1e-02 | ✅ |
+| Mn/Ω (ASD) | kip·in | 55.5715 | 56 | 7.7e-03 | 1e-02 | ✅ |
+
+<a id="d-24"></a>
+
+### D-24 — Steel deck diaphragm: strength and stiffness
+
+**Model.** WR 20 gage roof deck, three 6 ft spans: 5/8 in. arc spot welds (36/7 at the ends, 36/4 inside), four #10 side-lap screws and three #12 edge screws per span.
+
+**Reference.** Fastener strengths, Sni, Snc, Sne, wind design strength and G'. The panel buckling strength of the example (11.03 kip/ft) is left out: it takes I where Eq. D2.1-1 has I³. It governs neither way.
+
+**Source.** Steel Deck Institute, *Diaphragm Design Manual*, 4th ed., 2015, Example 17, p. 10-81 to 10-92. *Read in the publication.*
+
+| Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
+|---|---|---|---|---|---|---|
+| Arc spot weld Pnf | kip | 2.08824 | 2.088 | 1.2e-04 | 5e-03 | ✅ |
+| Side-lap screw Pns | kip | 0.558037 | 0.558 | 6.7e-05 | 5e-03 | ✅ |
+| Edge screw into the HSS | kip | 0.939535 | 0.94 | 4.9e-04 | 5e-03 | ✅ |
+| Sni, interior panel | kip/ft | 0.945086 | 0.945 | 9.1e-05 | 5e-03 | ✅ |
+| Snc, corner fasteners | kip/ft | 0.964295 | 0.964 | 3.1e-04 | 5e-03 | ✅ |
+| Sne, edge panel | kip/ft | 1.24311 | 1.243 | 9.1e-05 | 5e-03 | ✅ |
+| φSn, wind (LRFD) | kip/ft | 0.661561 | 0.662 | 6.6e-04 | 5e-03 | ✅ |
+| Sn/Ω, wind (ASD) | kip/ft | 0.402164 | 0.402 | 4.1e-04 | 5e-03 | ✅ |
+| Stiffness G' | kip/in | 86.1559 | 86.1 | 6.5e-04 | 5e-03 | ✅ |
+
+<a id="section-d4"></a>
+
+## D4 — Design: masonry
+
+| Case | Title | Group | Max. error | Verdict |
+|---|---|---|---|---|
+| [D-25](#d-25) | Reinforced masonry shear wall: flexure with axial load | Design, TMS 402 | 1.3e-02 | ✅ pass |
+| [D-26](#d-26) | Reinforced masonry shear wall: shear | Design, TMS 402 | 3.4e-04 | ✅ pass |
+| [D-27](#d-27) | Reinforced masonry shear wall: maximum flexural steel | Design, TMS 402 | 1.2e-04 | ✅ pass |
+| [D-28](#d-28) | Masonry house by the simplified method | Design, RNC-07 | 1.2e-04 | ✅ pass |
+
+<a id="d-25"></a>
+
+### D-25 — Reinforced masonry shear wall: flexure with axial load
+
+**Model.** Wall 224 in. long and 7.625 in. thick, ten #6 at 24 in., f'm = 2 ksi, fy = 60 ksi; without axial load and with 465 kip.
+
+**Reference.** Mn by strain compatibility. The book stops its trials with 2.5 and 1.2 kip out of balance; the program solves for the exact neutral axis.
+
+**Source.** N. Taly, *Design of Reinforced Masonry Structures*, 2nd ed., McGraw-Hill, Examples 7.17 and 7.18, p. 7.99 to 7.108. *Read in the publication.*
+
+| Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
+|---|---|---|---|---|---|---|
+| Neutral axis c, no axial load | in | 20.2639 | 20 | 1.3e-02 | 2e-02 | ✅ |
+| Mn, no axial load | kip·ft | 2279.89 | 2297 | 7.4e-03 | 1e-02 | ✅ |
+| Neutral axis c, 465 kip | in | 59.4611 | 60 | 9.0e-03 | 1e-02 | ✅ |
+| φMn, 465 kip | kip·ft | 4728.28 | 4712 | 3.5e-03 | 1e-02 | ✅ |
+
+<a id="d-26"></a>
+
+### D-26 — Reinforced masonry shear wall: shear
+
+**Model.** Clay wall 285 x 7.5 in., f'm = 2500 psi, Pu = 324 kip, Mu/Vu dv = 1.05; block wall 96 x 7.63 in., f'm = 2000 psi, Pu = 18.6 kip.
+
+**Reference.** Vnm = (4 - 1.75 Mu/Vu dv) An √f'm + 0.25 Pu and Vns = 0.5 Av/s fy dv. The example of the clay wall adds them (431.8 kip); the code limits Vn to 4 An √f'm.
+
+**Source.**
+
+- R. E. Klingner, *Masonry Structural Design*, McGraw-Hill, 2010, Section 6.4.3, p. 215 to 218. *Read in the publication.*
+- N. Taly, *Design of Reinforced Masonry Structures*, 2nd ed., McGraw-Hill, Example 7.16, p. 7.94. *Read in the publication.*
+
+| Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
+|---|---|---|---|---|---|---|
+| Clay wall, Vnm | kip | 321.469 | 321.4 | 2.1e-04 | 2e-03 | ✅ |
+| Clay wall, Vns (#5 at 24 in.) | kip | 110.438 | 110.4 | 3.4e-04 | 2e-03 | ✅ |
+| Clay wall, Vn at its limit | kip | 427.5 | 427.5 | < 1e-06 | 1e-09 | ✅ |
+| Block wall, Vnm | lb | 78354.4 | 78354 | 4.8e-06 | 1e-03 | ✅ |
+
+<a id="d-27"></a>
+
+### D-27 — Reinforced masonry shear wall: maximum flexural steel
+
+**Model.** Wall 285 x 7.5 in. with 2001 bars, f'm = 2500 psi, fy = 60 ksi; special (α = 4) and intermediate (α = 3) walls.
+
+**Reference.** With evenly spread steel and no axial load, the critical strain condition gives ρmax = 0.64 f'm εmu / (fy (α εy - εmu)). At that ratio the section must hold no axial load.
+
+**Source.** R. E. Klingner, *Masonry Structural Design*, McGraw-Hill, 2010, Section 6.4.4, Figure 6.29, p. 219 to 222. *Read in the publication.*
+
+| Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
+|---|---|---|---|---|---|---|
+| 1 + N / (f'm b d) at ρmax, α = 4 | - | 1.0001 | 1 | 9.5e-05 | 2e-03 | ✅ |
+| 1 + N / (f'm b d) at ρmax, α = 3 | - | 1.00012 | 1 | 1.2e-04 | 2e-03 | ✅ |
+
+<a id="d-28"></a>
+
+### D-28 — Masonry house by the simplified method
+
+**Model.** Two storeys of 2.5 m, 9 x 7 m in plan, in Managua (zone C, soil II, group B), with the weights of the example: 43.16 and 40.64 ton.
+
+**Reference.** Reduced coefficient of Tabla 3, base shear c W and Ec. 11 for the storey forces.
+
+**Source.** *Reglamento Nacional de la Construcción*, RNC-07, Nicaragua, 2007, Anexo D, Ejemplo I, p. 131 to 132. *Read in the publication.*
+
+| Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
+|---|---|---|---|---|---|---|
+| Coefficient c, solid pieces | - | 0.31 | 0.31 | < 1e-06 | 1e-09 | ✅ |
+| Coefficient c, hollow pieces | - | 0.42 | 0.42 | < 1e-06 | 1e-09 | ✅ |
+| Base shear | ton | 25.978 | 25.98 | 7.7e-05 | 1e-03 | ✅ |
+| Force on the roof | ton | 16.968 | 16.97 | 1.2e-04 | 1e-03 | ✅ |
+| Force on the first level | ton | 9.01005 | 9.01 | 5.4e-06 | 1e-03 | ✅ |
+
+<a id="section-d5"></a>
+
+## D5 — Design: composite steel and concrete
+
+| Case | Title | Group | Max. error | Verdict |
+|---|---|---|---|---|
+| [D-29](#d-29) | Composite beam with the deck across it | Design, AISC 360-22 | 3.1e-03 | ✅ pass |
+| [D-30](#d-30) | Composite girder with the deck along it | Design, AISC 360-22 | 8.4e-03 | ✅ pass |
+| [D-31](#d-31) | Walking vibration of an office bay with hot-rolled beams | Design, AISC Design Guide 11 | 7.3e-03 | ✅ pass |
+| [D-32](#d-32) | Walking vibration of an office bay with open web joists | Design, AISC Design Guide 11 | 3.8e-03 | ✅ pass |
+| [D-33](#d-33) | Moment of inertia of a K-series joist | Design, SJI | 1.3e-03 | ✅ pass |
+
+<a id="d-29"></a>
+
+### D-29 — Composite beam with the deck across it
+
+**Model.** W21x50, Fy = 50 ksi, 45 ft span at 10 ft; 4 1/2 in. of 4 ksi concrete over a 3 in. deck; 3/4 in. studs in the weak position.
+
+**Reference.** Stud strength, flexural strength of the partially composite section and lower bound moment of inertia, as printed (three figures).
+
+**Source.** AISC, *Design Examples*, v16.0 (AISC 360-22, 16th ed. Manual), Example I.1, p. I-10 to I-11. *Read in the publication.*
+
+| Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
+|---|---|---|---|---|---|---|
+| Stud strength Qn, one per rib | kip | 17.2297 | 17.2 | 1.7e-03 | 1e-02 | ✅ |
+| Stud strength Qn, two per rib | kip | 14.6452 | 14.6 | 3.1e-03 | 1e-02 | ✅ |
+| Compression block a | in | 0.946078 | 0.946 | 8.3e-05 | 1e-02 | ✅ |
+| φMn with ΣQn = 386 kip | kip·ft | 769.736 | 769 | 9.6e-04 | 1e-02 | ✅ |
+| Lower bound inertia ILB | in4 | 2521.24 | 2520 | 4.9e-04 | 1e-02 | ✅ |
+
+<a id="d-30"></a>
+
+### D-30 — Composite girder with the deck along it
+
+**Model.** W24x76, Fy = 50 ksi, 30 ft span, effective width 90 in.; the slab of D-29; ΣQn = 560 kip for strength and 581 kip for deflection.
+
+**Reference.** The direct calculation of the example: Mn, Qn, Itr, ILB and the equivalent inertia.
+
+**Source.** AISC, *Design Examples*, v16.0 (AISC 360-22, 16th ed. Manual), Example I.2, p. I-26 to I-34. *Read in the publication.*
+
+| Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
+|---|---|---|---|---|---|---|
+| Stud strength Qn | kip | 21.5371 | 21.5 | 1.7e-03 | 1e-02 | ✅ |
+| Compression block a | in | 1.83007 | 1.83 | 3.6e-05 | 1e-02 | ✅ |
+| Mn at 50 % composite action | kip·ft | 1408.1 | 1420 | 8.4e-03 | 1e-02 | ✅ |
+| Transformed inertia Itr | in4 | 6772.16 | 6790 | 2.6e-03 | 1e-02 | ✅ |
+| Lower bound inertia ILB | in4 | 4718.75 | 4730 | 2.4e-03 | 1e-02 | ✅ |
+| Equivalent inertia | in4 | 5465.09 | 5480 | 2.7e-03 | 1e-02 | ✅ |
+
+<a id="d-31"></a>
+
+### D-31 — Walking vibration of an office bay with hot-rolled beams
+
+**Model.** Exterior bay: W18x35 beams of 35 ft at 10 ft on a W21x50 girder of 30 ft, 5 1/4 in. of lightweight concrete, 3 % damping.
+
+**Reference.** Every step the example prints, from the transformed inertias to ap/g.
+
+**Source.** AISC Design Guide 11, *Vibrations of Steel-Framed Structural Systems*, 2nd ed., Example 4.1, p. 30 to 37. *Read in the publication.*
+
+| Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
+|---|---|---|---|---|---|---|
+| Beam inertia Ij | in4 | 1833.47 | 1840 | 3.5e-03 | 1e-02 | ✅ |
+| Beam deflection | in | 0.377833 | 0.376 | 4.9e-03 | 1e-02 | ✅ |
+| Beam frequency | Hz | 5.75329 | 5.77 | 2.9e-03 | 1e-02 | ✅ |
+| Beam panel width | ft | 32.2355 | 32.2 | 1.1e-03 | 1e-02 | ✅ |
+| Beam panel weight | lb | 100696 | 101000 | 3.0e-03 | 1e-02 | ✅ |
+| Girder inertia Ig | in4 | 3274.42 | 3280 | 1.7e-03 | 1e-02 | ✅ |
+| Girder deflection | in | 0.409283 | 0.408 | 3.1e-03 | 1e-02 | ✅ |
+| Girder frequency | Hz | 5.52782 | 5.54 | 2.2e-03 | 1e-02 | ✅ |
+| Girder panel width | ft | 63.8919 | 63.8 | 1.4e-03 | 1e-02 | ✅ |
+| Girder panel weight | lb | 116785 | 116000 | 6.8e-03 | 1e-02 | ✅ |
+| Floor frequency fn | Hz | 3.98609 | 3.99 | 9.8e-04 | 1e-02 | ✅ |
+| Equivalent weight W | lb | 108773 | 109000 | 2.1e-03 | 1e-02 | ✅ |
+| Peak acceleration ap/g | - | 0.00493598 | 0.0049 | 7.3e-03 | 1e-02 | ✅ |
+
+<a id="d-32"></a>
+
+### D-32 — Walking vibration of an office bay with open web joists
+
+**Model.** Interior bay: 30K12 joists of 30 ft at 4 ft on a W24x55 girder of 20 ft, 5 in. of normal weight concrete, 3 % damping.
+
+**Reference.** Every step the example prints, with the joist shear reduction (3-9a) and the joist seats on the girder (3-11).
+
+**Source.** AISC Design Guide 11, *Vibrations of Steel-Framed Structural Systems*, 2nd ed., Example 4.2, p. 37 to 45. *Read in the publication.*
+
+| Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
+|---|---|---|---|---|---|---|
+| Beam inertia Ij | in4 | 586.88 | 587 | 2.0e-04 | 1e-02 | ✅ |
+| Beam deflection | in | 0.311825 | 0.312 | 5.6e-04 | 1e-02 | ✅ |
+| Beam frequency | Hz | 6.33301 | 6.33 | 4.8e-04 | 1e-02 | ✅ |
+| Beam panel width | ft | 31.2577 | 31.2 | 1.9e-03 | 1e-02 | ✅ |
+| Beam panel weight | lb | 68266.9 | 68100 | 2.5e-03 | 1e-02 | ✅ |
+| Girder inertia Ig | in4 | 2300.28 | 2300 | 1.2e-04 | 1e-02 | ✅ |
+| Girder deflection | in | 0.120831 | 0.121 | 1.4e-03 | 1e-02 | ✅ |
+| Girder frequency | Hz | 10.1737 | 10.2 | 2.6e-03 | 1e-02 | ✅ |
+| Girder panel width | ft | 37.6364 | 37.7 | 1.7e-03 | 1e-02 | ✅ |
+| Girder panel weight | lb | 56178.5 | 56300 | 2.2e-03 | 1e-02 | ✅ |
+| Floor frequency fn | Hz | 5.37644 | 5.37 | 1.2e-03 | 1e-02 | ✅ |
+| Equivalent weight W | lb | 65865.2 | 65700 | 2.5e-03 | 1e-02 | ✅ |
+| Peak acceleration ap/g | - | 0.00501073 | 0.00503 | 3.8e-03 | 1e-02 | ✅ |
+
+<a id="d-33"></a>
+
+### D-33 — Moment of inertia of a K-series joist
+
+**Model.** 24K7 of 40 ft, with 148 lb/ft for L/360.
+
+**Reference.** IJ = 26.767 W (L - 0.33)³ 10⁻⁶ from the L/360 load of the load table.
+
+**Source.** Vulcraft, *Steel Joist and Joist Girder Systems* manual, V2020.1J, Joist moment of inertia and deflection, p. 21. *Read in the publication.*
+
+| Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
+|---|---|---|---|---|---|---|
+| Joist inertia IJ | in4 | 247.314 | 247 | 1.3e-03 | 5e-03 | ✅ |
+
+<a id="section-d6"></a>
+
+## D6 — Design: foundations and base plates
+
+| Case | Title | Group | Max. error | Verdict |
+|---|---|---|---|---|
+| [D-34](#d-34) | Base plate under axial load, with and without confinement | Design, AISC Design Guide 1 | 2.8e-03 | ✅ pass |
+| [D-35](#d-35) | Base plate with a small and a large moment | Design, AISC Design Guide 1 | 8.3e-03 | ✅ pass |
+| [D-36](#d-36) | Isolated footing: shear, flexure and punching | Design, ACI 318-19 | < 1e-06 | ✅ pass |
+| [D-37](#d-37) | Cast-in-place concrete pile | Design, ACI 318-19 | 9.7e-03 | ✅ pass |
+
+<a id="d-34"></a>
+
+### D-34 — Base plate under axial load, with and without confinement
+
+**Model.** W12x96 with Pu = 700 kip, f'c = 3 ksi, Fy = 36 ksi: a 22 x 20 in. plate with A2 = A1, and a 20 x 18 in. plate on a 24 x 24 in. pedestal.
+
+**Reference.** φcPp and the required plate thickness (LRFD).
+
+**Source.** J. M. Fisher and L. A. Kloiber, AISC Design Guide 1, *Base Plate and Anchor Rod Design*, 2nd ed., 2006, Examples 4.1 and 4.2, p. 31 to 33. *Read in the publication.*
+
+| Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
+|---|---|---|---|---|---|---|
+| 22 x 20 in.: φcPp | kip | 729.3 | 729 | 4.1e-04 | 5e-03 | ✅ |
+| 22 x 20 in.: plate thickness | in | 1.60448 | 1.6 | 2.8e-03 | 5e-03 | ✅ |
+| 20 x 18 in. confined: φcPp | kip | 716.04 | 716 | 5.6e-05 | 5e-03 | ✅ |
+| 20 x 18 in. confined: plate thickness | in | 1.42737 | 1.43 | 1.8e-03 | 5e-03 | ✅ |
+
+<a id="d-35"></a>
+
+### D-35 — Base plate with a small and a large moment
+
+**Model.** W12x96 with Pu = 376 kip, f'c = 4 ksi, Fy = 36 ksi: 19 x 19 in. with Mu = 940 kip·in, and 22 x 22 in. with Mu = 3600 kip·in and the rods 1.5 in. from the edge.
+
+**Reference.** Eccentricity, bearing length, tension of the rods and plate thickness (LRFD).
+
+**Source.** J. M. Fisher and L. A. Kloiber, AISC Design Guide 1, *Base Plate and Anchor Rod Design*, 2nd ed., 2006, Examples 4.6 and 4.7, p. 37 to 40. *Read in the publication.*
+
+| Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
+|---|---|---|---|---|---|---|
+| Small moment: eccentricity e | in | 2.5 | 2.5 | < 1e-06 | 5e-03 | ✅ |
+| Small moment: bearing length Y | in | 14 | 14 | < 1e-06 | 5e-03 | ✅ |
+| Small moment: plate thickness | in | 1.36405 | 1.36 | 3.0e-03 | 5e-03 | ✅ |
+| Large moment: eccentricity e | in | 9.57447 | 9.57 | 4.7e-04 | 5e-03 | ✅ |
+| Large moment: bearing length Y | in | 9.3095 | 9.3 | 1.0e-03 | 5e-03 | ✅ |
+| Large moment: rod tension Tu | kip | 76.6277 | 76 | 8.3e-03 | 2e-02 | ✅ |
+| Large moment: plate thickness | in | 2.25935 | 2.26 | 2.9e-04 | 5e-03 | ✅ |
+
+<a id="d-36"></a>
+
+### D-36 — Isolated footing: shear, flexure and punching
+
+**Model.** Square footing of 2.5 m and 600 mm, column of 400 mm, φ16 at 150 mm both ways, f'c = 21 MPa, fy = 420 MPa, Pu = 1500 kN.
+
+**Reference.** By hand from the uniform pressure Pu / A: one-way shear at d from the column, flexure at its face, and two-way shear at d/2 around it.
+
+**Source.** ACI 318-19, *Building Code Requirements for Structural Concrete*, Tables 22.5.5.1 and 22.6.5.2, Equation 22.5.5.1.3, p. 419 and 430. *Read in the publication.*
+
+| Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
+|---|---|---|---|---|---|---|
+| One-way shear ratio | - | 0.983399 | 0.983399 | < 1e-06 | 1e-03 | ✅ |
+| Flexure ratio | - | 0.520945 | 0.520945 | < 1e-06 | 1e-03 | ✅ |
+| Punching ratio | - | 0.764043 | 0.764043 | < 1e-06 | 2e-03 | ✅ |
+
+<a id="d-37"></a>
+
+### D-37 — Cast-in-place concrete pile
+
+**Model.** Pile of 16 in. with six #6 and a #3 spiral at 4 in., f'c = 5 ksi, fy = 60 ksi.
+
+**Reference.** φPn,max, φVn, the moment 3 √f'c S that sets the reinforced length, and the volumetric ratio of the spiral.
+
+**Source.** SEAOC, *2012 IBC Structural/Seismic Design Manual*, Volume 3: Examples for Concrete Buildings, Design Example 5, p. 183 to 186. *Read in the publication.*
+
+| Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
+|---|---|---|---|---|---|---|
+| φPn,max | kip | 520.88 | 521 | 2.3e-04 | 2e-03 | ✅ |
+| φVn without axial load | kip | 53.9165 | 53.4 | 9.7e-03 | 1e-02 | ✅ |
+| 3 √f'c S | kip·in | 84.9253 | 85 | 8.8e-04 | 1e-02 | ✅ |
+| Volumetric ratio of the spiral | - | 0.011 | 0.011 | < 1e-06 | 1e-02 | ✅ |
+| Required volumetric ratio | - | 0.005 | 0.005 | < 1e-06 | 1e-09 | ✅ |
 
 <a id="section-r1"></a>
 

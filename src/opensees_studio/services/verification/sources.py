@@ -83,3 +83,27 @@ AISC_EXAMPLES_16 = "AISC, *Design Examples*, v16.0 (AISC 360-22, 16th ed. Manual
 AISC_360_16 = "ANSI/AISC 360-16, *Specification for Structural Steel Buildings*"
 AISC_341_22 = "ANSI/AISC 341-22, *Seismic Provisions for Structural Steel Buildings*"
 ACI_318_19 = "ACI 318-19, *Building Code Requirements for Structural Concrete*"
+AISC_DG1 = (
+    "J. M. Fisher and L. A. Kloiber, AISC Design Guide 1, *Base Plate and Anchor Rod Design*, "
+    "2nd ed., 2006"
+)
+AISC_DG4 = (
+    "T. M. Murray and E. A. Sumner, AISC Design Guide 4, *Extended End-Plate Moment "
+    "Connections: Seismic and Wind Applications*, 2nd ed."
+)
+AISC_DG11 = "AISC Design Guide 11, *Vibrations of Steel-Framed Structural Systems*, 2nd ed."
+AISC_DG20 = "AISC Design Guide 20, *Steel Plate Shear Walls*"
+AISI_MANUAL_2002 = "AISI, *Manual Cold-Formed Steel Design*, 2002 edition"
+AISI_DSM_GUIDE = "AISI, *Direct Strength Method (DSM) Design Guide*, CF06-1, 2006"
+SDI_DDM4 = "Steel Deck Institute, *Diaphragm Design Manual*, 4th ed., 2015"
+SEAOC_V3 = (
+    "SEAOC, *2012 IBC Structural/Seismic Design Manual*, Volume 3: Examples for Concrete Buildings"
+)
+STRUCTUREPOINT_FLAT_PLATE = (
+    "StructurePoint, *Two-Way Flat Plate Concrete Floor System Analysis and Design "
+    "(ACI 318-14)*, version of April 10, 2023"
+)
+TALY = "N. Taly, *Design of Reinforced Masonry Structures*, 2nd ed., McGraw-Hill"
+KLINGNER = "R. E. Klingner, *Masonry Structural Design*, McGraw-Hill, 2010"
+RNC_07 = "*Reglamento Nacional de la Construcción*, RNC-07, Nicaragua, 2007"
+VULCRAFT = "Vulcraft, *Steel Joist and Joist Girder Systems* manual, V2020.1J"

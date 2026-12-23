@@ -41,7 +41,7 @@ def test_bars_of_the_example_wall() -> None:
     assert len(bars.ends) == 30  # fifteen #11 at each end
     assert len(bars.web) == 54  # 27 #8 per curtain
     assert bars.web_spacing == pytest.approx(9.0)
-    assert float(bars.all[:, 2].sum()) == pytest.approx(30 * 1.56 + 54 * 0.79)  # Avf, p. 21
+    assert float(bars.all[:, 2].sum()) == pytest.approx(30 * 1.56 + 54 * 0.79)  # Avf, p. 24
 
 
 def test_web_ratios() -> None:
@@ -150,7 +150,7 @@ def test_end_ties_of_table_18_10_6_5b() -> None:
 
 
 def test_shear_friction_of_the_example() -> None:
-    """p. 21: Vn = 6430 kips, capped at (480 + 0.08 f'c) Ac = 6442 kips (ACI 318-11)."""
+    """p. 24: Vn = 6430 kips, capped at (480 + 0.08 f'c) Ac = 6442 kips (ACI 318-11)."""
     phi_vn = walls.shear_friction(
         avf=89.5, fy=60.0, nu=1060.0, ac=7320.0, fc=5.0, lam=1.0, mpa=KSI_MPA
     )

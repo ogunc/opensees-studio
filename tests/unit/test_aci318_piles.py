@@ -1,7 +1,7 @@
 """ACI 318-19 18.13.5.7 cast-in-place piles, against SEAOC 2012 SSDM Vol. 3 Design Example 5.
 
 The 16 in pile with six #6 and a #3 spiral at 4 in, f'c = 5 ksi, fy = 60 ksi,
-48 ft long (pp. 105-112 of the manual).
+48 ft long (pp. 183-186 of the manual).
 """
 
 from __future__ import annotations
@@ -49,7 +49,7 @@ def test_the_fibres_add_up_to_the_section() -> None:
 
 
 def test_axial_limit_is_521_kips() -> None:
-    """p. 109: φPn,max = 0.80 (0.65) [0.85 f'c (Ag - Ast) + fy Ast] = 521 kips.
+    """p. 183: φPn,max = 0.80 (0.65) [0.85 f'c (Ag - Ast) + fy Ast] = 521 kips.
 
     A #3 spiral at 4 in has 3.6 in clear between turns, more than the 75 mm of
     25.7.3.1, so it is not a spiral of 25.7.3 and the tied factors apply.
@@ -67,7 +67,7 @@ def test_design_points_of_table_5_6_are_inside_the_diagram(pu: float, mu: float)
 
 
 def test_shear_strength_is_part_8_3() -> None:
-    """p. 111: φVn = 0.75 [2√f'c (16)(12.8) + 2 (0.11)(60)(12.8)/4] = 53.4 kips (Nu = 0)."""
+    """p. 186: φVn = 0.75 [2√f'c (16)(12.8) + 2 (0.11)(60)(12.8)/4] = 53.4 kips (Nu = 0)."""
     phi_vn = 0.75 * ap.shear_strength(PILE, 0.0, 1.0, UNITS, MPA)
     assert phi_vn == pytest.approx(53.4, rel=0.015)
     assert ap.shear_strength(PILE, 439.0, 1.0, UNITS, MPA) > ap.shear_strength(
@@ -76,7 +76,7 @@ def test_shear_strength_is_part_8_3() -> None:
 
 
 def test_cracking_moment_for_the_flexural_length() -> None:
-    """p. 111: 3√f'c Sm = 85 kip-in, which is 0.4 Mcr of ACI 318-19."""
+    """p. 184: 3√f'c Sm = 85 kip-in, which is 0.4 Mcr of ACI 318-19."""
     assert 0.4 * ap.cracking_moment(PILE, 1.0, MPA) == pytest.approx(85.3, rel=0.01)
 
 
@@ -91,7 +91,7 @@ def test_transverse_steel_is_table_5_8() -> None:
 
 
 def test_minimum_reinforced_length_is_half_the_pile() -> None:
-    """p. 108 and 111: half of 48 ft governs; the flexural length is 165 in."""
+    """p. 184: half of 48 ft governs; the flexural length is 165 in."""
     assert ap.minimum_reinforced_length(PILE, 576.0, 165.0, MM) == pytest.approx(288.0)
     soft = PILE.model_copy(update={"soft_site": True})
     assert ap.minimum_reinforced_length(soft, 576.0, 165.0, MM) == 576.0

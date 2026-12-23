@@ -1341,8 +1341,11 @@ coverage table that says what is verified and what has no case yet:
   dynamic (modes, damping, resonance, ground motion, SRSS and CQC) and nonlinear
   dynamic (yielding, Coulomb friction, a pendulum at 90°, an elastoplastic
   oscillator under a ground motion with its energy balance).
-- **Design**, by material: the AISC 360 and AISC 341 examples and an ACI 318-19
-  beam and column.
+- **Design**, by material: structural steel (AISC 360, AISC 341, end plates),
+  reinforced concrete (ACI 318 members, walls, coupling beams, flat plate),
+  cold-formed steel (AISI S100, deck diaphragms), masonry (TMS 402, RNC-07),
+  composite floors (AISC 360 Chapter I, vibration, joists) and foundations (base
+  plates, footings, piles), against published worked examples.
 - **Reports**: the calculation memory prints every limit state and step.
 
 Every analysis case comes with its model in

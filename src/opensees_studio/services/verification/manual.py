@@ -10,8 +10,13 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from opensees_studio.services.verification import (
+    design_cold_formed,
+    design_composite,
     design_concrete,
+    design_foundations,
+    design_masonry,
     design_steel,
+    design_steel_seismic,
     dynamic_linear,
     dynamic_nonlinear,
     reports,
@@ -76,20 +81,44 @@ SECTIONS: tuple[Section, ...] = (
         "D1",
         "Design",
         "Structural steel",
-        "AISC 360 members and connections, AISC 341 braced frames",
-        tuple(design_steel.CASES),
+        "AISC 360 members and connections, AISC 341 braced frames, end plates and plate shear walls",
+        (*design_steel.CASES, *design_steel_seismic.CASES),
     ),
     Section(
         "D2",
         "Design",
         "Reinforced concrete",
-        "ACI 318 beam and column",
+        "ACI 318 beam, column, special wall, coupling beams and flat plate",
         tuple(design_concrete.CASES),
     ),
-    Section("D3", "Design", "Cold-formed steel", "AISI S100"),
-    Section("D4", "Design", "Masonry", "TMS 402, MP-001"),
-    Section("D5", "Design", "Composite steel and concrete", "AISC 360 Chapter I, SJI joists"),
-    Section("D6", "Design", "Foundations and base plates", "ACI 318, AISC Design Guide 1"),
+    Section(
+        "D3",
+        "Design",
+        "Cold-formed steel",
+        "AISI S100 section properties and Direct Strength Method, AISI S310 deck diaphragms",
+        tuple(design_cold_formed.CASES),
+    ),
+    Section(
+        "D4",
+        "Design",
+        "Masonry",
+        "TMS 402 reinforced walls, simplified method of RNC-07",
+        tuple(design_masonry.CASES),
+    ),
+    Section(
+        "D5",
+        "Design",
+        "Composite steel and concrete",
+        "AISC 360 Chapter I beams, AISC Design Guide 11 vibration, SJI joists",
+        tuple(design_composite.CASES),
+    ),
+    Section(
+        "D6",
+        "Design",
+        "Foundations and base plates",
+        "AISC Design Guide 1 base plates, ACI 318 footing and pile",
+        tuple(design_foundations.CASES),
+    ),
     Section(
         "R1",
         "Reports",
@@ -152,6 +181,8 @@ def _coverage(outcomes: list[Outcome]) -> list[str]:
             f"| {section.covers} | {len(mine)} | {quantities} | {_worst(mine)} "
             f"| {_verdict(mine)} |"
         )
+    if all(section.cases for section in SECTIONS):
+        return lines
     return [
         *lines,
         "",
@@ -265,8 +296,8 @@ def render(outcomes: list[Outcome]) -> str:
         "regenerates this file and fails when a tolerance is exceeded or the file is out",
         "of date (`tests/integration/test_verification_manual.py`).",
         "",
-        "Units are SI (m, N, kg, s) for the V cases and D-15, and kip-inch for the other D (design)",
-        "cases, as in the AISC examples. Errors below 1e-6 are floating-point noise",
+        "Units are SI (m, N, kg, s) for the V cases and D-15. The other D (design) cases",
+        "keep the units of their publication, mostly kips and inches. Errors below 1e-6 are floating-point noise",
         "and are printed as `< 1e-6`.",
         "",
         f"**{passed} of {len(outcomes)} cases pass.**",

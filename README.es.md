@@ -299,8 +299,12 @@ no tiene caso todavía:
   sismo, SRSS y CQC) y dinámico no lineal (plastificación, fricción de Coulomb, un
   péndulo a 90°, un oscilador elastoplástico bajo un sismo con su balance de
   energía).
-- **Diseño**, por material: los ejemplos de AISC 360 y AISC 341, y una viga y una
-  columna de ACI 318-19.
+- **Diseño**, por material: acero estructural (AISC 360, AISC 341, placas
+  extremas), hormigón armado (elementos, muros, vigas de acople y losa plana de
+  ACI 318), acero conformado en frío (AISI S100, diafragmas de lámina),
+  mampostería (TMS 402, RNC-07), entrepisos compuestos (AISC 360 capítulo I,
+  vibración, joists) y fundaciones (placas base, zapatas, pilotes), contra
+  ejemplos resueltos publicados.
 - **Reportes**: la memoria de cálculo imprime cada estado límite y cada paso.
 
 Cada caso de análisis trae su modelo en

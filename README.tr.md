@@ -257,7 +257,8 @@ tanım alanı, spektrum, bir kabuk plak (`ShellDKGQ`/`ShellDKGT` ile de),
 Scordelis-Lo çatısı, kat kat inşa edilen bir kolon, bir kolonun 10 000 günlük
 sünme ve rötresi, ucundaki bir momentle çeyrek daire biçiminde bükülen bir
 konsol (büyük dönmeler), ACI 318-19'dan bir kiriş ve bir kolon, lifli bir
-kesitin plastik momenti ve AISC tasarım örnekleri — her biri bağıl hatası ve
+kesitin plastik momenti ve yapısal çelik, betonarme, soğuk şekillendirilmiş
+çelik, yığma, kompozit döşeme ve temeller için yayımlanmış tasarım örnekleri — her biri bağıl hatası ve
 toleransıyla. Analiz durumlarının modelleri
 [`examples/verification/`](examples/verification) klasöründedir ve uygulamada
 açılabilir. Kılavuz gerçek analizlerden üretilir

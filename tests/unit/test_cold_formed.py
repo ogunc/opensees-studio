@@ -124,8 +124,9 @@ def test_the_profile_survives_a_save() -> None:
 
 def test_a_lipped_c_agrees_with_the_aisi_manual() -> None:
     # 9CS2.5x059 (R = 0.1875 in) in the AISI Cold-Formed Steel Design Manual,
-    # Table I-1 and I-2: A 0.881 in², Ix 10.3 in⁴, Iy 0.698 in⁴, J 0.00102 in⁴,
-    # Cw 11.1 in⁶, xo -1.65 in, j 4.85 in, ro 3.90 in.
+    # Table I-1: A 0.881 in², Ix 10.3 in⁴, Iy 0.698 in⁴, J 0.00102 in⁴, ro 3.90 in,
+    # xo -1.66 in. Its Cw (11.9 in⁶) and j (5.10 in) come from equations with
+    # square corners; with the rounded midline they are 11.1 in⁶ and 4.85 in.
     p = properties(ColdFormedShape(profile="CS", d=9, bf=2.5, t=0.059, r=0.1875, lip=0.773))
     assert pytest.approx(0.881, rel=5e-3) == p.A
     assert p.Ix == pytest.approx(10.3, rel=5e-3)
@@ -215,3 +216,23 @@ def test_an_assembly_is_drawn_as_two_sheets(assembly: str) -> None:
     drawn = section_properties(regions, plastic=False)
     p = properties(shape)
     assert pytest.approx(p.A, rel=2e-3) == drawn.A
+
+
+def test_a_zee_with_inclined_lips_agrees_with_the_aisi_manual() -> None:
+    # 8ZS2.25x059 (lips at 50°), Table I-4: the flange and the lip end at the
+    # outside corner, which is t/2 tan 25° beyond the midlines' corner.
+    p = properties(
+        ColdFormedShape(profile="ZS", d=8, bf=2.25, t=0.059, r=0.1875, lip=0.91, lip_angle=50)
+    )
+    assert pytest.approx(0.822, abs=5e-4) == p.A
+    assert p.Ix == pytest.approx(7.76, abs=5e-3)
+    assert p.Iy == pytest.approx(1.08, abs=5e-3)
+    assert pytest.approx(0.481, abs=5e-4) == p.I2
+
+
+def test_a_right_angle_lip_of_a_zee_is_that_of_a_cee() -> None:
+    size = {"d": 8.0, "bf": 2.5, "t": 0.07, "r": 0.1875, "lip": 0.9}
+    zee = properties(ColdFormedShape(profile="ZS", **size))
+    cee = properties(ColdFormedShape(profile="CS", **size))
+    assert pytest.approx(cee.A) == zee.A
+    assert zee.Ix == pytest.approx(cee.Ix)
