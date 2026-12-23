@@ -14,7 +14,7 @@ Units are SI (m, N, kg, s) for the V cases and D-15. The other D (design) cases
 keep the units of their publication, mostly kips and inches. Errors below 1e-6 are floating-point noise
 and are printed as `< 1e-6`.
 
-**74 of 74 cases pass.**
+**75 of 75 cases pass.**
 
 ## How to check a case yourself
 
@@ -23,7 +23,7 @@ their models in [examples/verification](../examples/verification): open the file
 of the case (File → Open), press Run and compare what *Where to read it* names with
 the table of the case. A joint is `N` and its number, a member `B` and its number.
 
-58 of the 74 cases cite a publication; the others are closed forms,
+59 of the 75 cases cite a publication; the others are closed forms,
 independent computations or statics that can be derived by hand. Each citation says how
 it was confirmed: read in the publication, or through another published verification
 that cites it. A citation that nobody has compared with the publication yet says
@@ -37,7 +37,7 @@ so (⚠️): none.
 | [A2](#section-a2) | Analysis | Nonlinear static | P-Δ, buckling, large rotation, snap-through, plastic collapse, tension-only braces, creep and shrinkage | 9 | 25 | 9.3e-03 | ✅ pass |
 | [A3](#section-a3) | Analysis | Linear dynamic | Modes, damping, harmonic and ground motion histories, response spectra | 8 | 19 | 3.6e-04 | ✅ pass |
 | [A4](#section-a4) | Analysis | Nonlinear dynamic | Yielding, friction and large displacements in time, energy balance | 4 | 12 | 7.3e-04 | ✅ pass |
-| [D1](#section-d1) | Design | Structural steel | AISC 360 members and connections, AISC 341 braced frames, end plates and plate shear walls | 16 | 70 | 5.2e-03 | ✅ pass |
+| [D1](#section-d1) | Design | Structural steel | AISC 360 members and connections, AISC 341 braced frames, end plates and plate shear walls | 17 | 74 | 5.2e-03 | ✅ pass |
 | [D2](#section-d2) | Design | Reinforced concrete | ACI 318 beam, column, special wall, coupling beams and flat plate | 4 | 33 | 9.4e-03 | ✅ pass |
 | [D3](#section-d3) | Design | Cold-formed steel | AISI S100 section properties and Direct Strength Method, AISI S310 deck diaphragms | 3 | 31 | 4.0e-02 | ✅ pass |
 | [D4](#section-d4) | Design | Masonry | TMS 402 reinforced walls, simplified method of RNC-07 | 4 | 15 | 1.3e-02 | ✅ pass |
@@ -846,19 +846,20 @@ so (⚠️): none.
 
 | Case | Title | Group | Max. error | Verdict |
 |---|---|---|---|---|
-| [D-01](#d-01) | AISC: column available strength | Design, AISC 360-16 | 2.3e-04 | ✅ pass |
-| [D-02](#d-02) | AISC: beam flexural strength and LTB | Design, AISC 360-16 | 3.4e-03 | ✅ pass |
-| [D-03](#d-03) | AISC: web shear strength | Design, AISC 360-16 | 8.8e-04 | ✅ pass |
-| [D-04](#d-04) | AISC: combined axial force and biaxial flexure | Design, AISC 360-16 | 2.5e-03 | ✅ pass |
-| [D-05](#d-05) | Steel frame check of a beam, end to end | Design, AISC 360-16 | 3.2e-04 | ✅ pass |
+| [D-01](#d-01) | AISC: column available strength | Design, AISC 360-22 | 2.3e-04 | ✅ pass |
+| [D-02](#d-02) | AISC: beam flexural strength and LTB | Design, AISC 360-22 | 3.4e-03 | ✅ pass |
+| [D-03](#d-03) | AISC: web shear strength | Design, AISC 360-22 | 8.8e-04 | ✅ pass |
+| [D-04](#d-04) | AISC: combined axial force and biaxial flexure | Design, AISC 360-22 | 2.5e-03 | ✅ pass |
+| [D-05](#d-05) | Steel frame check of a beam, end to end | Design, AISC 360-22 | 3.2e-04 | ✅ pass |
 | [D-07](#d-07) | AISC 341: expected SCBF brace strength | Design, AISC 341-22 | < 1e-06 | ✅ pass |
 | [D-08](#d-08) | AISC 341: SCBF brace connection demands | Design, AISC 341-22 | 2.9e-05 | ✅ pass |
 | [D-09](#d-09) | AISC 341: SCBF beam-to-column connection moment | Design, AISC 341-22 | < 1e-06 | ✅ pass |
 | [D-10](#d-10) | AISC 341: SCBF column splice demand | Design, AISC 341-22 | < 1e-06 | ✅ pass |
 | [D-11](#d-11) | AISC 341: OCBF brace slenderness | Design, AISC 341-22 | < 1e-06 | ✅ pass |
-| [D-12](#d-12) | AISC 360 Chapter J: weld, bolts and block shear | Design, AISC 360-16 | 1.1e-05 | ✅ pass |
-| [D-13](#d-13) | AISC 360 Chapter J: concentrated forces | Design, AISC 360-16 | 2.2e-06 | ✅ pass |
-| [D-14](#d-14) | AISC 360 Chapter J: fillers, splices and bearing | Design, AISC 360-16 | < 1e-06 | ✅ pass |
+| [D-12](#d-12) | AISC 360 Chapter J: weld, bolts and block shear | Design, AISC 360-22 | 1.1e-05 | ✅ pass |
+| [D-13](#d-13) | AISC 360 Chapter J: concentrated forces | Design, AISC 360-22 | 2.2e-06 | ✅ pass |
+| [D-14](#d-14) | AISC 360 Chapter J: fillers, splices and bearing | Design, AISC 360-22 | < 1e-06 | ✅ pass |
+| [D-38](#d-38) | AISC 360-22: what changed from 360-16 | Design, AISC 360-22 | 2.6e-03 | ✅ pass |
 | [D-16](#d-16) | Four-bolt extended end plate | Design, AISC Design Guide 4 | 1.1e-03 | ✅ pass |
 | [D-17](#d-17) | Eight-bolt stiffened end plate | Design, AISC Design Guide 4 | 5.7e-04 | ✅ pass |
 | [D-18](#d-18) | Special plate shear wall: tension field and beam forces | Design, AISC 341 | 5.2e-03 | ✅ pass |
@@ -1085,6 +1086,27 @@ so (⚠️): none.
 | Groove-welded splice nominal J6 | kip | 1000 | 1000 | < 1e-06 | 1e-09 | ✅ |
 | Bearing nominal J7-1 | kip | 180 | 180 | < 1e-06 | 1e-09 | ✅ |
 | Concrete bearing nominal J8-2 | kip | 680 | 680 | < 1e-06 | 1e-09 | ✅ |
+
+<a id="d-38"></a>
+
+### D-38 — AISC 360-22: what changed from 360-16
+
+**Model.** HSS10X6X3/16 with a noncompact flange; a two-sided 5/16 in. E70 fillet weld loaded at 60°; W14X90 with minor-axis braces every 5 ft on one flange (ya = 7 in.) and twist held at its ends, 30 ft; an I of 16 x 1/4 in. flanges and a 15.5 x 1/2 in. web bent about its minor axis. Fy = 50 ksi.
+
+**Reference.** Mn = 796 kip-in. (F.7B, which rounds λp and λr to three figures) and φRn = 19.5 kip/in. (J.2A); Pn = Fcr Ag with Fe of E4-10 and Mn = 0.70 E Sy / (b/tf)², by hand.
+
+**Source.**
+
+- AISC, *Design Examples*, v16.0 (AISC 360-22, 16th ed. Manual), Example F.7B, p. F-34 to F-36. *Read in the publication.*
+- AISC, *Design Examples*, v16.0 (AISC 360-22, 16th ed. Manual), Example J.2A, p. J-5 to J-6. *Read in the publication.*
+- ANSI/AISC 360-22, *Specification for Structural Steel Buildings*, Equations E4-10, E4-11 and F6-4, p. 16.1-43 and 16.1-62. *Read in the publication.*
+
+| Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
+|---|---|---|---|---|---|---|
+| Mn of the HSS, F7-2 (F.7B) | kip·in | 798.048 | 796 | 2.6e-03 | 4e-03 | ✅ |
+| φRn of the weld at 60°, J2-4 (J.2A) | kip/in | 19.5309 | 19.5 | 1.6e-03 | 3e-03 | ✅ |
+| Pn of the column, E4-10 | kip | 833.103 | 833.1 | 4.2e-06 | 1e-04 | ✅ |
+| Mn of the plate girder, F6-4 | kip·in | 423.317 | 423.32 | 7.6e-06 | 1e-04 | ✅ |
 
 <a id="d-16"></a>
 
@@ -1615,7 +1637,7 @@ so (⚠️): none.
 
 | Case | Title | Group | Max. error | Verdict |
 |---|---|---|---|---|
-| [D-06](#d-06) | Calculation memory of the D-05 beam | Design, AISC 360-16 | < 1e-06 | ✅ pass |
+| [D-06](#d-06) | Calculation memory of the D-05 beam | Design, AISC 360-22 | < 1e-06 | ✅ pass |
 
 <a id="d-06"></a>
 

@@ -128,6 +128,8 @@ class SteelMemberDesign(BaseModel):
         "length_major",
         "length_minor",
         "length_ltb",
+        "length_torsion",
+        "bracing_offset",
         "cb",
         "net_area",
         "shear_lag",
@@ -168,6 +170,21 @@ class SteelMemberDesign(BaseModel):
         description=(
             "Unbraced length of the compression flange (LTB); None = between the lateral "
             "bracing points."
+        ),
+    )
+    length_torsion: PositiveFloat | None = Field(
+        default=None,
+        description=(
+            "I-shapes: length Lcz between the points braced against twist (AISC 360 E4); "
+            "None = the minor-axis length, or the whole member with a bracing offset."
+        ),
+    )
+    bracing_offset: PositiveFloat | None = Field(
+        default=None,
+        description=(
+            "I-shapes, AISC 360-22 E4(d): distance ya along the web from the shear centre "
+            "to minor-axis braces that do not hold the twist (girts or purlins on one "
+            "flange); None = braces that hold the section at its centre."
         ),
     )
     cb: PositiveFloat | None = Field(
@@ -357,10 +374,10 @@ class DesignSettings(BaseModel):
     )
 
     code: Literal["AISC 360-16", "AISC 360-22", "EN 1993-1-1:2022"] = Field(
-        default="AISC 360-16",
+        default="AISC 360-22",
         description=(
-            "Code of the steel frame check. AISC 360-22 adds the H3 torsion of round and "
-            "rectangular HSS to 360-16; EN 1993-1-1:2022 (Eurocode 3) checks I shapes and "
+            "Code of the steel frame check. AISC 360-22 is the edition of new projects; "
+            "360-16 keeps the equations of a project checked with it; EN 1993-1-1:2022 (Eurocode 3) checks I shapes and "
             "hollow sections with the partial factors below (core.design.ec3)."
         ),
     )
@@ -400,8 +417,8 @@ class DesignSettings(BaseModel):
     p_delta: bool = Field(
         default=False,
         description=(
-            "Amplify the moments of members in compression by B1 (AISC 360-16 "
-            "C2.1b) when the analysis captures P-Delta but not member curvature."
+            "Amplify the moments of members in compression by B1 (AISC 360 "
+            "Appendix 8, A-8-3) when the analysis captures P-Delta but not member curvature."
         ),
     )
     seismic_system: SeismicSystem = Field(

@@ -208,11 +208,11 @@ yolu değil.
   boyları kullanır, böylece ağ örülmüş bir eleman gerçek boylarını korur.
 - **Tasarım**: Design → Steel Frame Check, W, M, S ve HP profillerinden —ve U
   profiller, T'ler, eşit kollu köşebentler, dikdörtgen ve dairesel HSS'ler ve
-  borulardan— oluşan elemanları **AISC 360-16**'ya göre (LRFD ya da ASD) kontrol
+  borulardan— oluşan elemanları **AISC 360-22**'ye (ya da 360-16'ya) göre (LRFD ya da ASD) kontrol
   eder: çekme (D2), basınç (E3, E4, E7), eğilme (F2–F10), kesme (G2–G6) ve H1
   etkileşimi; önceden çalıştırılmış kombinasyonlar üzerinde, 25 noktada,
   diyagramdan `Cb` ve eleman bazında K, Lb, Cb, net alan ve gecikme
-  ayarlarıyla. İsteğe bağlı bir **P-δ için B1 büyütmesi** (AISC 360-16 C2.1b),
+  ayarlarıyla. İsteğe bağlı bir **P-δ için B1 büyütmesi** (AISC 360 Ek 8),
   birinci mertebe bir analizin dışarıda bıraktığı eğriliği karşılar. Bir
   **sismik sistem** (AISC 341-22); `Ry` ve `Ca` ile Tablo D1.1 narinlik
   kontrolünü, SMF düğümlerini (E3.4a, panel bölgesi J10.6 ve süreklilik
@@ -280,7 +280,7 @@ notları bunu **Results changed** başlığında duyurur.
 
 Adım adım anlatımlar, İngilizce ve İspanyolca: [docs/tutorials](docs/tutorials/README.md).
 
-1. AISC 360-16'ya göre bir çelik çerçevenin tasarımı.
+1. AISC 360-22'ye göre bir çelik çerçevenin tasarımı.
 2. Rijit döşemeli bir bina: modlar, davranış spektrumu ve kat ötelemeleri.
 3. Bir PORTICO modelini OpenSees Studio'ya aktarmak.
 

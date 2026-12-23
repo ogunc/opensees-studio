@@ -36,8 +36,8 @@ Check (the member's grade, else the project's).
 - **Mf** `= Mpr + Vh Sh` (Eq. 2.4-4).
 
 # End plate (Section 6.7)
-- Bolts: `db,req = √(2 Mf / (π φn Fnt Σh))` (Eq. 6.7-3, 6.7-4); A325 (Group A)
-  Fnt = 90 ksi, A490 (Group B) 113 ksi; Fnv 54 / 68 ksi (68 / 84 with the
+- Bolts: `db,req = √(2 Mf / (π φn Fnt Σh))` (Eq. 6.7-3, 6.7-4); A325 (Group 120)
+  Fnt = 90 ksi, A490 (Group 150) 113 ksi; Fnv 54 / 68 ksi (68 / 84 with the
   threads excluded).
 - End plate: `tp,req = √(1.11 Mf / (φd Fyp Yp))` (Eq. 6.7-5) with the yield line
   parameter Yp of Tables 6.2 to 6.4; for 4E the shear yielding and rupture of the

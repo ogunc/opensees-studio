@@ -233,13 +233,13 @@ script o un notebook de Jupyter: la interfaz es una forma de usarlo, no la únic
   colineales de una misma sección), su rol y las longitudes no arriostradas Lx,
   Ly y Lb según sus puntos de arriostramiento; la verificación usa esas
   longitudes, así un miembro mallado conserva las reales.
-- **Diseño**: Design → Steel Frame Check verifica según **AISC 360-16** (LRFD o
+- **Diseño**: Design → Steel Frame Check verifica según **AISC 360-22** (o 360-16; LRFD o
   ASD) los miembros de perfiles W, M, S y HP —y canales, tees, ángulos de alas
   iguales, HSS rectangulares y circulares y tubos—: tracción (D2), compresión
   (E3, E4, E7), flexión (F2–F10), corte (G2–G6) e interacción H1, sobre las
   combinaciones ya corridas, en 25 estaciones, con `Cb` del diagrama y ajustes
   por miembro de K, Lb, Cb, área neta y retraso; una **amplificación opcional
-  B1 de P-δ** (AISC 360-16 C2.1b) cubre la curvatura que un análisis de primer
+  B1 de P-δ** (AISC 360, Apéndice 8) cubre la curvatura que un análisis de primer
   orden deja fuera. Una barra con sección **formada en frío** (canal con o sin
   labios, zeta con labios) se verifica en cambio por **AISI S100-16** con el
   **Método de Resistencia Directa**: las cargas de pandeo local y distorsional
@@ -331,7 +331,7 @@ de versión lo anuncian en **Results changed**.
 
 Recorridos paso a paso, en español e inglés: [docs/tutorials](docs/tutorials/README.es.md).
 
-1. Diseño de un marco de acero según AISC 360-16.
+1. Diseño de un marco de acero según AISC 360-22.
 2. Un edificio con losas rígidas: modos, espectro de respuesta y derivas.
 3. Traer un modelo de PORTICO a OpenSees Studio.
 

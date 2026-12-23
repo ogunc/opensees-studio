@@ -26,6 +26,7 @@ from opensees_studio.core.design.aisc360 import (
     Method,
     Steel,
     StrengthMemo,
+    TorsionalBracing,
     check_member,
 )
 from opensees_studio.core.design.station_ratios import aisc_ratios, aisi_ratios
@@ -60,11 +61,13 @@ class MemberSetup:
     v_major: str
     v_minor: str
     about_major: bool
-    edition: str = "AISC 360-16"
+    edition: str = "AISC 360-22"
     """The code of the design settings: an AISC 360 edition (360-22 adds H3 torsion of
     HSS) or :data:`core.design.ec3.EDITION`."""
     gamma_m: tuple[float, float, float] = (1.0, 1.0, 1.25)
     """The EN 1993-1-1 partial factors, read only under that code."""
+    torsion: TorsionalBracing | None = None
+    """How an I-shape is held against twist (AISC 360 E4), read only by that code."""
 
 
 def scalar_only(code: str, shape: Any) -> bool:
@@ -127,8 +130,8 @@ def station_check(setup: MemberSetup, demand: Demand, *, records: bool) -> Membe
     if setup.cold:
         # One ksi in the project's stresses, for the Fy limit of B4.1.
         extra["ksi"] = setup.ksi
-    if not setup.cold and setup.edition != "AISC 360-16":
-        extra["edition"] = setup.edition
+    else:
+        extra["torsion"] = setup.torsion
     if _sheeted(setup):
         # True when this station's moment compresses the sheeted flange.
         extra["sheeted"] = setup.sheeted_side * demand.moment_major >= 0.0
@@ -189,7 +192,9 @@ def _ratios(setup: MemberSetup, arrays: tuple[np.ndarray, ...]) -> dict[str, np.
         "memo": setup.memo,
     }
     if not setup.cold:
-        return aisc_ratios(setup.shape, setup.steel, setup.method, *arrays, **common)
+        return aisc_ratios(
+            setup.shape, setup.steel, setup.method, *arrays, torsion=setup.torsion, **common
+        )
     sheeted = setup.sheeted_side * arrays[1] >= 0.0 if _sheeted(setup) else None
     return aisi_ratios(
         setup.shape,

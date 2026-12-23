@@ -1,6 +1,6 @@
 """The steel design fields of the Loads page of the Warehouse Wizard.
 
-The direct analysis method of AISC 360-16 Chapter C (every combination solved
+The direct analysis method of AISC 360 Chapter C (every combination solved
 to second order, with the reduced stiffness and the notional loads) and the
 AISC 341 lateral system of each direction, which the steel check reads.
 :meth:`DesignFields.loads_fields` hands them to

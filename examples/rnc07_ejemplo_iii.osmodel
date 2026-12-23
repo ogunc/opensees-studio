@@ -8542,7 +8542,7 @@
     }
   ],
   "design": {
-    "code": "AISC 360-16",
+    "code": "AISC 360-22",
     "concrete": {
       "stirrup_area": 0.000157079632679,
       "stirrup_spacing": 0.1,

@@ -6,7 +6,7 @@ combinations, then the results the session has for the model as it is now
 (each case, then the reaction totals of every case and combination), the
 material quantities, and
 — when the project carries design settings (Design → Steel Frame Check) — the
-AISC 360-16 member check and the storey drift check over those results.
+AISC 360 member check and the storey drift check over those results.
 Results reuse the Results panel's tables (:mod:`services.result_tables`), so the
 units and signs are the ones the panel shows; long tables are summarised (peak
 displacement per DOF, reactions of the supports only) rather than printed node

@@ -1,4 +1,4 @@
-"""Design → Steel Frame Check (AISC 360-16) and Design → Storey Drift Check.
+"""Design → Steel Frame Check (AISC 360) and Design → Storey Drift Check.
 
 Both dialogs read the results of the cases run in this session (the window's
 case results cache) and never run an analysis themselves: a load set whose
@@ -84,7 +84,7 @@ _ON_TINT = QColor("#1f2937")
 
 
 class SteelDesignDialog(FittedDialog):
-    """Settings, member overrides and the result table of the AISC 360-16 check."""
+    """Settings, member overrides and the result table of the steel frame check."""
 
     def __init__(
         self,
@@ -139,10 +139,10 @@ class SteelDesignDialog(FittedDialog):
         self._method.addItems(["LRFD", "ASD"])
         form.addRow("Method:", self._method)
         self._code = QComboBox()
-        self._code.addItems(["AISC 360-16", "AISC 360-22", "EN 1993-1-1:2022"])
+        self._code.addItems(["AISC 360-22", "AISC 360-16", "EN 1993-1-1:2022"])
         self._code.setToolTip(
-            "Code of the member check. AISC 360-22 adds the H3 torsion of round and "
-            "rectangular HSS to 360-16. EN 1993-1-1:2022 (Eurocode 3) checks I and H "
+            "Code of the member check. AISC 360-22 is the edition of new projects; 360-16 "
+            "keeps the equations of a project checked with it. EN 1993-1-1:2022 (Eurocode 3) checks I and H "
             "shapes and hollow sections with the partial factors γM; the method, Ry, "
             "P-δ and the AISC 341 seismic system do not apply to it."
         )
@@ -167,7 +167,7 @@ class SteelDesignDialog(FittedDialog):
         form.addRow("Ratio limit:", self._limit)
         self._p_delta = QCheckBox("Amplify P-δ (B1)")
         self._p_delta.setToolTip(
-            "AISC 360-16 C2.1b: amplify the moments of members in compression by B1 "
+            "AISC 360 Appendix 8 (A-8-3): amplify the moments of members in compression by B1 "
             "when the analysis includes P-Δ but not the member's own curvature. "
             "Pe1 is taken on 0.8 τb EI."
         )
@@ -228,6 +228,21 @@ class SteelDesignDialog(FittedDialog):
             "Unbraced length of the compression flange; 0 = between the bracing points."
         )
         over.addRow(f"Lb (LTB) [{length}]:", self._lb)
+        self._lz = FloatField()
+        self._lz.setRange(0.0, 1e9)
+        self._lz.setToolTip(
+            "I-shapes: length between the points braced against twist (AISC 360 E4); 0 = Ly, "
+            "or the whole member when a bracing offset is given."
+        )
+        over.addRow(f"Lz, torsion [{length}]:", self._lz)
+        self._offset = FloatField()
+        self._offset.setRange(0.0, 1e9)
+        self._offset.setToolTip(
+            "I-shapes, AISC 360-22 E4(d): distance along the web from the centre of the "
+            "section to minor-axis braces that do not hold the twist, such as girts on one "
+            "flange. 0 = no offset."
+        )
+        over.addRow(f"Bracing offset ya [{length}]:", self._offset)
         self._shown_lengths: dict[str, float] = {}
         self._cb = FloatField()
         self._cb.setRange(0.0, 3.0)
@@ -346,7 +361,13 @@ class SteelDesignDialog(FittedDialog):
             self._shown_lengths[name] = shown
 
     def _length_fields(self) -> dict[str, FloatField]:
-        return {"length_major": self._lx, "length_minor": self._ly, "length_ltb": self._lb}
+        return {
+            "length_major": self._lx,
+            "length_minor": self._ly,
+            "length_ltb": self._lb,
+            "length_torsion": self._lz,
+            "bracing_offset": self._offset,
+        }
 
     def _apply_overrides(self) -> None:
         shape = self._shape.text().strip() or None

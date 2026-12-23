@@ -239,7 +239,7 @@ def test_the_menu_stores_the_settings_in_one_undo_step(qtbot, monkeypatch) -> No
     project = mw._vm.project
     assert isinstance(project.design, DesignSettings)
     assert project.design.method == "ASD"
-    assert "Steel frame check (AISC 360-16, ASD)" in mw._console.toPlainText()
+    assert "Steel frame check (AISC 360-22, ASD)" in mw._console.toPlainText()
     mw._vm.undo_stack.undo()
     assert project.design is None
 
@@ -382,3 +382,22 @@ def test_the_eurocode_and_its_partial_factors_round_trip(qtbot) -> None:  # type
     qtbot.addWidget(again)
     assert again._code.currentText() == "EN 1993-1-1:2022"
     assert again._gamma[1].value() == pytest.approx(1.1)
+
+
+@pytest.mark.gui
+def test_the_offset_braces_of_a_column_are_overrides(qtbot) -> None:  # type: ignore[no-untyped-def]
+    """New settings start at AISC 360-22; Lz and ya reach the check and are saved."""
+    project = _beam_project()
+    project.design = None
+    first = project.elements[0].id
+    dialog = SteelDesignDialog(project, _results(project), selected_elements=frozenset({first}))
+    qtbot.addWidget(dialog)
+    assert dialog._code.currentText() == "AISC 360-22"
+    dialog._lz.setValue(4.0)
+    dialog._offset.setValue(0.2)
+    dialog._apply_overrides()
+    dialog.run_check()
+    member = next(m for m in dialog.settings().members if m.element_id == first)
+    assert (member.length_torsion, member.bracing_offset) == (4.0, 0.2)
+    checked = next(m for m in dialog.report().members if m.element_id == first)
+    assert checked.twist is not None and checked.twist.offset == 0.2

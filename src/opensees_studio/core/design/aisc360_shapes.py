@@ -1,4 +1,4 @@
-"""AISC 360-16 available strengths of channels, tees, angles and HSS.
+"""AISC 360-22 and 360-16 available strengths of channels, tees, angles and HSS.
 
 Each class carries the properties of one family, in one consistent unit system
 (the caller scales the AISC table once), and the limit states that apply to it,
@@ -9,7 +9,7 @@ so :func:`core.design.aisc360.check_member` works on any of them:
   the web and G6 along the flanges (full flange width).
 * :class:`Tee` (WT, MT, ST): E3, E4 flexural-torsional buckling, E7 with the stem
   as an unstiffened element; F9 (yielding, lateral-torsional buckling, flange and
-  stem local buckling); G2.1(b) along the stem with ``kv = 1.2``. The demand's
+  stem local buckling); G3 along the stem and G6 along the flange. The demand's
   sign is not known, so the major-axis strength is the smaller of the stem in
   tension and the stem in compression.
 * :class:`EqualLegAngle` (L with equal legs): E3 about the minor principal axis,
@@ -48,6 +48,7 @@ from opensees_studio.core.design.aisc360 import (
     _effective_width,
     flexure_major,
     flexure_minor,
+    minor_flange_factor,
     tension,
 )
 from opensees_studio.core.design.calc import CalcStep
@@ -77,7 +78,7 @@ def _flexural_buckling(
 
 
 def _flexural_torsional(f_axis: float, f_z: float, h: float) -> float:
-    """E4-5 (singly symmetric): ``Fe`` from the buckling stress about the axis of symmetry."""
+    """E4-3 (singly symmetric): ``Fe`` from the buckling stress about the axis of symmetry."""
     total = f_axis + f_z
     return total / (2.0 * h) * (1.0 - math.sqrt(max(0.0, 1.0 - 4.0 * f_axis * f_z * h / total**2)))
 
@@ -232,7 +233,7 @@ class Channel:
             fez = (math.pi**2 * e * self.Cw / lcy**2 + steel.G * self.J) / (self.A * ro2)
             ftb = _flexural_torsional(fex, fez, h)
             if ftb < fe:
-                fe, which = ftb, "E4-5 flexural-torsional"
+                fe, which = ftb, "E4-3 flexural-torsional"
         fcr = fy if math.isinf(fe) else _critical_stress(fy, fe)
         root = math.sqrt(e / fy)
         b_e = _effective_width(self.bf, self.flange_ratio, 0.56 * root, 0.22, 1.49, fy, fcr)
@@ -269,7 +270,7 @@ class Channel:
             (),
             (
                 CalcStep("Web area", "Aw = d tw", f"{self.d:g} x {self.tw:g}", self.d * self.tw),
-                CalcStep("Shear coefficient", "Cv1 from G2-2/G2-3", f"{format_number(cv1)}", cv1),
+                CalcStep("Shear coefficient", "Cv1 from G2-3/G2-4", f"{format_number(cv1)}", cv1),
                 CalcStep("G2-1", "Vn = 0.6 Fy Aw Cv1", f"{format_number(nominal)}", nominal),
             ),
         )
@@ -363,7 +364,7 @@ class Tee:
             fez = (math.pi**2 * e * self.Cw / lcy**2 + steel.G * self.J) / (self.A * ro2)
             ftb = _flexural_torsional(fey, fez, h)
             if ftb < fe:
-                fe, which = ftb, "E4-5 flexural-torsional"
+                fe, which = ftb, "E4-3 flexural-torsional"
         fcr = fy if math.isinf(fe) else _critical_stress(fy, fe)
         root = math.sqrt(e / fy)
         half = self.bf / 2.0
@@ -446,7 +447,8 @@ class Tee:
             mn = mp - (mp - 0.7 * fy * self.Sy) * (lam - lpf) / (lrf - lpf)
             candidates.append((mn, "F6-2 flange local buckling"))
         elif lam > lrf:
-            candidates.append((0.69 * e / lam**2 * self.Sy, "F6-3 flange local buckling"))
+            fcr = minor_flange_factor(steel) * e / lam**2
+            candidates.append((fcr * self.Sy, "F6-3 flange local buckling"))
         nominal, equation = min(candidates)
         return Strength(
             nominal,
@@ -460,20 +462,18 @@ class Tee:
         )
 
     def shear_major(self, steel: Steel, method: Method, *, length: float) -> Strength:
-        """G2.1(b) along the stem: ``Aw = d tw``, ``kv = 1.2``."""
-        e, fy = steel.E, steel.Fy
-        limit = 1.10 * math.sqrt(1.2 * e / fy)
-        cv1 = 1.0 if self.stem_ratio <= limit else limit / self.stem_ratio
-        nominal = 0.6 * fy * self.d * self.tw * cv1
+        """G3 along the stem: ``Vn = 0.6 Fy d tw Cv2`` with ``kv = 1.2``."""
+        cv2 = _cv2(self.stem_ratio, 1.2, steel.E, steel.Fy)
+        nominal = 0.6 * steel.Fy * self.d * self.tw * cv2
         return Strength(
             nominal,
             _available(nominal, "shear", method),
-            f"G2-1 (Cv1 = {cv1:.3f})",
+            f"G3-1 (Cv2 = {cv2:.3f})",
             (),
             _steps(
                 ("Stem area", "Aw = d tw", self.d * self.tw),
-                ("Shear coefficient", "Cv1 from G2-2/G2-3", cv1),
-                ("G2-1", "Vn = 0.6 Fy Aw Cv1", nominal),
+                ("Shear coefficient", "Cv2 from G2-9 to G2-11", cv2),
+                ("G3-1", "Vn = 0.6 Fy Aw Cv2", nominal),
             ),
         )
 
@@ -575,7 +575,7 @@ class EqualLegAngle:
             fez = (math.pi**2 * e * self.Cw / lc**2 + steel.G * self.J) / (self.A * ro2)
             ftb = _flexural_torsional(few, fez, h)
             if ftb < fe:
-                fe, which = ftb, "E4-5 flexural-torsional"
+                fe, which = ftb, "E4-3 flexural-torsional"
         fcr = fy if math.isinf(fe) else _critical_stress(fy, fe)
         root = math.sqrt(e / fy)
         b_e = _effective_width(self.b, self.leg_ratio, 0.45 * root, 0.22, 1.49, fy, fcr)
@@ -745,7 +745,13 @@ class RectHSS:
         notes: list[str] = []
         lam_f = flange_flat / self.t
         if 1.12 * root < lam_f <= 1.40 * root:
-            mn = mp - (mp - fy * s) * (3.57 * lam_f * math.sqrt(fy / e) - 4.0)
+            # F7-2: 360-22 writes the interpolation between the limits, 360-16 rounds it.
+            step = (
+                3.57 * lam_f * math.sqrt(fy / e) - 4.0
+                if steel.edition == "AISC 360-16"
+                else (lam_f / root - 1.12) / (1.40 - 1.12)
+            )
+            mn = mp - (mp - fy * s) * step
             candidates.append((min(mn, mp), "F7-2 flange local buckling"))
         elif lam_f > 1.40 * root:
             b_eff = min(flange_flat, 1.92 * self.t * root * (1.0 - 0.38 / lam_f * root))
@@ -753,10 +759,15 @@ class RectHSS:
             candidates.append((fy * se, "F7-3 flange local buckling"))
         lam_w = web_flat / self.t
         if 2.42 * root < lam_w <= 5.70 * root:
-            mn = mp - (mp - fy * s) * (0.305 * lam_w * math.sqrt(fy / e) - 0.738)
-            candidates.append((min(mn, mp), "F7-5 web local buckling"))
+            step = (  # F7-6, as F7-2 above
+                0.305 * lam_w * math.sqrt(fy / e) - 0.738
+                if steel.edition == "AISC 360-16"
+                else (lam_w / root - 2.42) / (5.70 - 2.42)
+            )
+            mn = mp - (mp - fy * s) * step
+            candidates.append((min(mn, mp), "F7-6 web local buckling"))
         elif lam_w > 5.70 * root:
-            notes.append(f"Slender HSS web (h/t = {lam_w:.1f}): F7-6 not covered.")
+            notes.append(f"Slender HSS web (h/t = {lam_w:.1f}): F7-7 not covered.")
         if unbraced > 0 and r_minor > 0:
             root_ja = math.sqrt(self.J * self.A)
             lp = 0.13 * e * r_minor * root_ja / mp

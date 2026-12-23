@@ -9,6 +9,7 @@ from opensees_studio.services.verification.base import Case, Check, run_case
 from opensees_studio.services.verification.sources import (
     AISC_341_22,
     AISC_360_16,
+    AISC_360_22,
     AISC_EXAMPLES,
     AISC_EXAMPLES_16,
     READ,
@@ -497,11 +498,51 @@ def _aisc_chapter_j_fillers() -> list[Check]:
     ]
 
 
+def _aisc_360_22() -> list[Check]:
+    """The strengths AISC 360-22 writes differently from 360-16."""
+    from opensees_studio.core.design.aisc360 import TorsionalBracing, compression, flexure_minor
+    from opensees_studio.core.design.built_up import built_up_ishape
+    from opensees_studio.core.design.built_up_model import BuiltUpShape
+    from opensees_studio.core.design.chapter_j import fillet_weld_strength
+    from opensees_studio.core.units import UnitSystem
+    from opensees_studio.services.steel_design import shape_in_units
+
+    hss = shape_in_units("HSS10X6X3/16", UnitSystem.US_IN_KIP)
+    column = compression(
+        _aisc("W14X90"),
+        _a992(),
+        "LRFD",
+        length_x=30 * _FT,
+        length_y=5 * _FT,
+        torsion=TorsionalBracing(30 * _FT, 7.0),
+    )
+    plates = built_up_ishape(BuiltUpShape(name="BU16", d=16.0, bf=16.0, tf=0.25, tw=0.5))
+    weld = fillet_weld_strength(fexx=70.0, leg=0.3125, length=1.0, angle=60.0)
+    return [
+        Check(
+            "Mn of the HSS, F7-2 (F.7B)",
+            "kip·in",
+            hss.flexure_major(_a992(), "LRFD", unbraced=0.0).nominal,
+            796.0,
+            4e-3,
+        ),
+        Check("φRn of the weld at 60°, J2-4 (J.2A)", "kip/in", weld.available, 19.5, 3e-3),
+        Check("Pn of the column, E4-10", "kip", column.nominal, 833.10, 1e-4),
+        Check(
+            "Mn of the plate girder, F6-4",
+            "kip·in",
+            flexure_minor(plates, _a992(), "LRFD").nominal,
+            423.32,
+            1e-4,
+        ),
+    ]
+
+
 CASES: list[Case] = [
     Case(
         "D-01",
         "AISC: column available strength",
-        "Design, AISC 360-16",
+        "Design, AISC 360-22",
         "φcPn = 893 kips (Table 4-1a). Example E.1C computes 892 kips from the equations.",
         "W14X132, Fy = 50 ksi, Lc = 30 ft about both axes (E3, minor-axis buckling).",
         _aisc_compression,
@@ -517,7 +558,7 @@ CASES: list[Case] = [
     Case(
         "D-02",
         "AISC: beam flexural strength and LTB",
-        "Design, AISC 360-16",
+        "Design, AISC 360-22",
         "φbMn = 379 kip-ft continuously braced; Lp = 5.83 ft, Lr = 16.9 ft and "
         "φbMn = 305 kip-ft braced at thirds, computed (the tables of F.1-2A read 302).",
         "W18X50, Fy = 50 ksi; continuously braced, and braced at thirds of a 35 ft span.",
@@ -537,7 +578,7 @@ CASES: list[Case] = [
     Case(
         "D-03",
         "AISC: web shear strength",
-        "Design, AISC 360-16",
+        "Design, AISC 360-22",
         "φvVn = 306 kips (φv = 1.00); G2.1(a) is the same in AISC 360-16 and 360-22.",
         "W24X62, Fy = 50 ksi (G2.1(a)).",
         _aisc_shear,
@@ -553,7 +594,7 @@ CASES: list[Case] = [
     Case(
         "D-04",
         "AISC: combined axial force and biaxial flexure",
-        "Design, AISC 360-16",
+        "Design, AISC 360-22",
         "φcPn = 1130 kips, φbMnx = 642 and φbMny = 311 kip-ft, ratio 0.929 (H1-1a).",
         "W14X99, Fy = 50 ksi, Lc = Lb = 14 ft, Pu = 400 kips, Mux = 250 and Muy = 80 kip-ft.",
         _aisc_interaction,
@@ -569,7 +610,7 @@ CASES: list[Case] = [
     Case(
         "D-05",
         "Steel frame check of a beam, end to end",
-        "Design, AISC 360-16",
+        "Design, AISC 360-22",
         "M = wL²/8, V = wL/2, Cb = 1.136 for a uniform load (F1-1).",
         "Simply supported W18X50, 20 ft, w = 0.22 kip/in, solved by OpenSees and checked by "
         "Design → Steel Frame Check with Lb = the span.",
@@ -671,7 +712,7 @@ CASES: list[Case] = [
     Case(
         "D-12",
         "AISC 360 Chapter J: weld, bolts and block shear",
-        "Design, AISC 360-16",
+        "Design, AISC 360-22",
         "Nominal strengths of J2-4, J3-1, J3-6 and J4-5, by hand.",
         "Fillet weld E70, 1/4 in. leg, 10 in.; four 3/4 in. A325 bolts; "
         "1/2 in. plate, 1.5 in. edge distance; block shear with Agv = 6, "
@@ -689,7 +730,7 @@ CASES: list[Case] = [
     Case(
         "D-13",
         "AISC 360 Chapter J: concentrated forces",
-        "Design, AISC 360-16",
+        "Design, AISC 360-22",
         "Nominal strengths of J10-1 to J10-4, J10-5b and J10-6 to J10-8, by hand.",
         "W-shape web with Fy = 50 ksi, tf = 1/2 in., tw = 0.3 in., "
         "bf = 6 in., k = 1 in., d = 14 in., lb = 2 in. (4 in. in J10-5b); sidesway "
@@ -708,7 +749,7 @@ CASES: list[Case] = [
     Case(
         "D-14",
         "AISC 360 Chapter J: fillers, splices and bearing",
-        "Design, AISC 360-16",
+        "Design, AISC 360-22",
         "J5.1/J5.2 and the nominal strengths of J6, J7-1 and J8-2, by hand.",
         "1/2 in. filler; 1/4 in. weld leg with a 1/8 in. filler; 1000 kip "
         "splice; 50 ksi bearing on 2 in.2; f'c = 4 ksi, A1 = 100 in.2 and "
@@ -719,6 +760,28 @@ CASES: list[Case] = [
                 AISC_360_16,
                 item="Sections J5 and J6, Equations J7-1 and J8-2",
                 page="16.1-139 to 16.1-141",
+                checked=READ,
+            ),
+        ),
+    ),
+    Case(
+        "D-38",
+        "AISC 360-22: what changed from 360-16",
+        "Design, AISC 360-22",
+        "Mn = 796 kip-in. (F.7B, which rounds λp and λr to three figures) and φRn = 19.5 kip/in. "
+        "(J.2A); Pn = Fcr Ag with Fe of E4-10 and Mn = 0.70 E Sy / (b/tf)², by hand.",
+        "HSS10X6X3/16 with a noncompact flange; a two-sided 5/16 in. E70 fillet weld loaded at "
+        "60°; W14X90 with minor-axis braces every 5 ft on one flange (ya = 7 in.) and twist "
+        "held at its ends, 30 ft; an I of 16 x 1/4 in. flanges and a 15.5 x 1/2 in. web bent "
+        "about its minor axis. Fy = 50 ksi.",
+        _aisc_360_22,
+        source=(
+            Citation(AISC_EXAMPLES_16, item="Example F.7B", page="F-34 to F-36", checked=READ),
+            Citation(AISC_EXAMPLES_16, item="Example J.2A", page="J-5 to J-6", checked=READ),
+            Citation(
+                AISC_360_22,
+                item="Equations E4-10, E4-11 and F6-4",
+                page="16.1-43 and 16.1-62",
                 checked=READ,
             ),
         ),

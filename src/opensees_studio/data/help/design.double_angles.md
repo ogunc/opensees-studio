@@ -1,7 +1,7 @@
 ---
 title: Design → Double Angles
 group: Design
-summary: Two AISC angles back to back, in contact or with a gap, checked by AISC 360-16.
+summary: Two AISC angles back to back, in contact or with a gap, checked by AISC 360.
 see_also: design.steel_check, design.built_up, design.auto_select
 order: 415
 ---

@@ -14,7 +14,7 @@ from pydantic import BaseModel, ConfigDict, Field, PositiveFloat, PositiveInt
 
 from opensees_studio.core._base import omit_when_default
 
-#: AISC 360-16 Table J3.2, ksi: (Fnt, Fnv threads included, Fnv threads excluded).
+#: AISC 360-22 Table J3.2, ksi: (Fnt, Fnv threads included, Fnv threads excluded).
 BOLT_STRESSES: dict[str, tuple[float, float, float]] = {
     "A325": (90.0, 54.0, 68.0),
     "A490": (113.0, 68.0, 84.0),

@@ -1260,7 +1260,7 @@
     }
   ],
   "design": {
-    "code": "AISC 360-16",
+    "code": "AISC 360-22",
     "fy": 50.0,
     "fu": 65.0,
     "seismic_system": "OCBF",

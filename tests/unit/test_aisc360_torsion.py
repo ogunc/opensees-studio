@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import math
+from dataclasses import replace
 
 import pytest
 
@@ -63,13 +64,12 @@ def _check(edition: str, torsion: float):  # type: ignore[no-untyped-def]
     demand = Demand(-50.0, 300.0, 100.0, 10.0, 5.0, torsion=torsion)
     return check_member(
         _square(8.0, 0.465),
-        STEEL,
+        replace(STEEL, edition=edition),
         "LRFD",
         demand,
         length_x=120.0,
         length_y=120.0,
         length_ltb=120.0,
-        edition=edition,
     )
 
 
@@ -102,4 +102,4 @@ def test_the_default_editions_leave_the_saved_settings_unchanged() -> None:
 
     assert "code" not in ConcreteDesign().model_dump()
     assert ConcreteDesign(code="ACI 318-25").model_dump()["code"] == "ACI 318-25"
-    assert DesignSettings().code == "AISC 360-16"
+    assert DesignSettings().code == "AISC 360-22"

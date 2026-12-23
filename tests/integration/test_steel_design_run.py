@@ -1020,7 +1020,7 @@ def test_360_22_checks_the_torsion_of_an_hss() -> None:
         update={"nodal_loads": [NodalLoad(node_id=5, forces=(0.0, 0.0, 0.0, torque, 0.0, 0.0))]}
     )
     results = _results(project)
-    old = steel_frame_check(project, results, DesignSettings())
+    old = steel_frame_check(project, results, DesignSettings(code="AISC 360-16"))
     new = steel_frame_check(project, results, DesignSettings(code="AISC 360-22"))
     middle_old = next(m for m in old.members if m.element_id == 2)
     middle_new = next(m for m in new.members if m.element_id == 2)

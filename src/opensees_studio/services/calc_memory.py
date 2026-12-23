@@ -40,7 +40,7 @@ _LABELS: dict[Language, dict[str, str]] = {
         "area_m2": "Area [m²]",
         "volume_m3": "Volume [m³]",
         "mass_kg": "Mass [kg]",
-        "subtitle": "AISC 360-16 steel member checks",
+        "subtitle": "AISC 360-22 steel member checks",
         "project": "Project",
         "author": "Author",
         "company": "Company",
@@ -184,6 +184,8 @@ _LABELS: dict[Language, dict[str, str]] = {
         "unbraced_x": "Unbraced length, major axis",
         "unbraced_y": "Unbraced length, minor axis",
         "unbraced_b": "Unbraced length of the compression flange",
+        "unbraced_z": "Length between twist braces",
+        "bracing_offset": "Offset of the minor-axis braces",
         "k_x": "Effective length factor, major axis",
         "k_y": "Effective length factor, minor axis",
         "kl_x": "Effective length, major axis",
@@ -200,7 +202,7 @@ _LABELS: dict[Language, dict[str, str]] = {
         "area_m2": "Área [m²]",
         "volume_m3": "Volumen [m³]",
         "mass_kg": "Masa [kg]",
-        "subtitle": "Verificación de barras de acero AISC 360-16",
+        "subtitle": "Verificación de barras de acero AISC 360-22",
         "project": "Proyecto",
         "author": "Autor",
         "company": "Empresa",
@@ -344,6 +346,8 @@ _LABELS: dict[Language, dict[str, str]] = {
         "unbraced_x": "Longitud no arriostrada, eje mayor",
         "unbraced_y": "Longitud no arriostrada, eje menor",
         "unbraced_b": "Longitud no arriostrada del ala comprimida",
+        "unbraced_z": "Longitud entre arriostramientos al giro",
+        "bracing_offset": "Excentricidad de los arriostramientos del eje menor",
         "k_x": "Factor de longitud efectiva, eje mayor",
         "k_y": "Factor de longitud efectiva, eje menor",
         "kl_x": "Longitud efectiva, eje mayor",
@@ -428,6 +432,13 @@ def _length_rows(
         [labels["unbraced_x"], "Lx", "", _fmt(lx), unit],
         [labels["unbraced_y"], "Ly", "", _fmt(ly), unit],
         [labels["unbraced_b"], "Lb", "", _fmt(lb), unit],
+    ]
+    twist = getattr(member, "twist", None)
+    if twist is not None:
+        rows.append([labels["unbraced_z"], "Lcz", "", _fmt(twist.length), unit])
+        if twist.offset > 0.0:
+            rows.append([labels["bracing_offset"], "ya", "", _fmt(twist.offset), unit])
+    rows += [
         [labels["k_x"], "Kx", "", _fmt(kx), "-"],
         [labels["k_y"], "Ky", "", _fmt(ky), "-"],
         [labels["kl_x"], "Kx Lx", f"{_fmt(kx)} × {_fmt(lx)}", _fmt(kx * lx), unit],
@@ -867,13 +878,13 @@ def _markdown(project: Any, report: Any, labels: dict[str, str]) -> str:
 def _edition(labels: dict[str, str] | None, project: Any) -> dict[str, str] | None:
     """``labels`` with the subtitles naming the project's AISC 360 and ACI 318 editions."""
     design = getattr(project, "design", None)
-    code = getattr(design, "code", "AISC 360-16")
+    code = getattr(design, "code", "AISC 360-22")
     concrete = getattr(getattr(design, "concrete", None), "code", "ACI 318-19")
-    if labels is None or (code, concrete) == ("AISC 360-16", "ACI 318-19"):
+    if labels is None or (code, concrete) == ("AISC 360-22", "ACI 318-19"):
         return labels
     return {
         **labels,
-        "subtitle": labels["subtitle"].replace("AISC 360-16", code),
+        "subtitle": labels["subtitle"].replace("AISC 360-22", code),
         "rc_subtitle": labels["rc_subtitle"].replace("ACI 318-19", concrete),
     }
 

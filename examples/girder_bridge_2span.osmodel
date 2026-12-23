@@ -1053,7 +1053,7 @@
     }
   ],
   "design": {
-    "code": "AISC 360-16",
+    "code": "AISC 360-22",
     "girder_bridge": {
       "lines": [
         {

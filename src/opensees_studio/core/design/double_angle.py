@@ -1,4 +1,4 @@
-"""Double angles (2L) to AISC 360-16: their properties and their available strengths.
+"""Double angles (2L) to AISC 360: their properties and their available strengths.
 
 Two equal angles of the AISC table stand back to back, one leg of each (the
 *web legs*) against the other with a gap ``s`` between their backs (``s = 0``:

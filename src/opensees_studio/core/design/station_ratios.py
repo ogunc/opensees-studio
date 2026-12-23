@@ -28,6 +28,7 @@ from opensees_studio.core.design.aisc360 import (
     Steel,
     SteelShape,
     StrengthMemo,
+    TorsionalBracing,
     member_strengths,
 )
 
@@ -118,6 +119,7 @@ def aisc_ratios(
     k_y: float = 1.0,
     net_area: float | None = None,
     shear_lag: float = 1.0,
+    torsion: TorsionalBracing | None = None,
     p_delta: bool = False,
     memo: StrengthMemo | None = None,
 ) -> Ratios | None:
@@ -145,6 +147,7 @@ def aisc_ratios(
             k_y=k_y,
             net_area=net_area,
             shear_lag=shear_lag,
+            torsion=torsion,
             memo=memo,
         )
         capacities[row] = [strength.available for strength in found]

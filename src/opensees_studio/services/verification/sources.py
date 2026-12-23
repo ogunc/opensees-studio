@@ -81,6 +81,7 @@ FIB_MC2010 = "*fib Model Code for Concrete Structures 2010*"
 AISC_EXAMPLES = "AISC, *Design Examples*, v15.1 (AISC 360-16, 15th ed. Manual)"
 AISC_EXAMPLES_16 = "AISC, *Design Examples*, v16.0 (AISC 360-22, 16th ed. Manual)"
 AISC_360_16 = "ANSI/AISC 360-16, *Specification for Structural Steel Buildings*"
+AISC_360_22 = "ANSI/AISC 360-22, *Specification for Structural Steel Buildings*"
 AISC_341_22 = "ANSI/AISC 341-22, *Seismic Provisions for Structural Steel Buildings*"
 ACI_318_19 = "ACI 318-19, *Building Code Requirements for Structural Concrete*"
 AISC_DG1 = (

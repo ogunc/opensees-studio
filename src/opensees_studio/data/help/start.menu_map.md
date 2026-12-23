@@ -63,7 +63,7 @@ tables (storeys, section cuts) and exports them to CSV.
 In the order a steel design is done:
 - Design Basis (AISC), Direct Analysis Method, Generate Notional Loads (DAM);
 - Member Classification, Built-Up Shapes;
-- Steel Frame Check (AISC 360-16), Display Steel Ratios on Model, Storey Drift
+- Steel Frame Check (AISC 360), Display Steel Ratios on Model, Storey Drift
   Check;
 - **Steel Connections**: Connections by Joint, Base Plates (Column Bases),
   Connections (AISC 358-22), Gussets (AISC 341-22), Column Splices (AISC

@@ -141,7 +141,7 @@ def general_notes(project: Any) -> GeneralNotes:
         codes.append(workspace_code)
     if steel:
         method = getattr(design, "method", "LRFD") if design is not None else "LRFD"
-        code = getattr(design, "code", "AISC 360-16") if design is not None else "AISC 360-16"
+        code = getattr(design, "code", "AISC 360-22") if design is not None else "AISC 360-22"
         codes.append(f"ACERO: {code} ({method})")
         systems = {
             getattr(design, "seismic_system", "none"),

@@ -15,7 +15,7 @@ left edge and 10 mm from the others, and the title block on the right.
 # Sheets
 - **S-001 Notas generales y simbología**: project data, design codes, loads,
   materials, welding, foundations, paint and erection, and the symbols used on
-  the sheets. The code editions are those of the program's checks (AISC 360-16,
+  the sheets. The code editions are those of the program's checks (AISC 360-22,
   AISC 341-22 when a seismic system is set, AISI S100-16 for cold-formed
   members, ACI 318-19 for concrete and footings, AASHTO LRFD 9th ed. for a
   bridge, AWWA D100-21 for a tank). Materials are those the members use, with

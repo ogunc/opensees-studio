@@ -137,7 +137,7 @@ def test_new_design_basis_fields_save_only_when_used(tmp_path: Path) -> None:
     project = Project()
     project.design = DesignSettings()
     path = save_project(project, tmp_path / "plain.osmodel")
-    assert json.loads(path.read_text(encoding="utf-8"))["design"] == {"code": "AISC 360-16"}
+    assert json.loads(path.read_text(encoding="utf-8"))["design"] == {"code": "AISC 360-22"}
 
     project.design = DesignSettings(
         stability_method="direct",

@@ -45,7 +45,7 @@ CASES: list[Case] = [
     Case(
         "D-06",
         "Calculation memory of the D-05 beam",
-        "Design, AISC 360-16",
+        "Design, AISC 360-22",
         "Every limit state and calculation step of the member check appears in the memory.",
         "The D-05 beam, rendered as the English HTML calculation memory.",
         _aisc_memory_check,

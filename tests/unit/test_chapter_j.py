@@ -256,7 +256,7 @@ def test_j10_sidesway_constants_follow_the_project_stress_unit() -> None:
         moment_scale,
         stress_scale,
     )
-    from opensees_studio.services.steel_design import _chapter_j_strength
+    from opensees_studio.services.chapter_j_check import chapter_j_strength
 
     def check(units: UnitSystem, mr: float = 1000.0) -> ChapterJCheck:
         length = length_scale(UnitSystem.US_IN_KIP, units)
@@ -294,6 +294,6 @@ def test_j10_sidesway_constants_follow_the_project_stress_unit() -> None:
             (1000.0, 5783.04, cr_high, 960_000.0),
             (6000.0, 2891.52, cr_low, 480_000.0),
         ):
-            strength = _chapter_j_strength(check(units, mr), "LRFD", units=units)
+            strength = chapter_j_strength(check(units, mr), "LRFD", units=units)
             expected = expected_us * (cr_table[units] / cr_us) * length**2
             assert strength.nominal == pytest.approx(expected, rel=1e-9)

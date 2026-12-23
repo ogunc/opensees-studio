@@ -381,7 +381,7 @@ class DesignController(QObject):
 
     # ── steel frame ───────────────────────────────────────────────────
     def steel_check(self) -> None:
-        """Design → Steel Frame Check: AISC 360-16 ratios over this session's results.
+        """Design → Steel Frame Check: AISC 360 ratios over this session's results.
 
         The dialog reads the case results cache and runs nothing itself; its
         settings are stored on OK with one undoable command.
@@ -471,7 +471,7 @@ class DesignController(QObject):
     def steel_ratios(self) -> None:
         """Design → Display Steel Ratios: paint the members by the stored check's ratios.
 
-        Runs the AISC 360-16 check with the project's design settings (the
+        Runs the AISC 360 check with the project's design settings (the
         defaults when none were stored) over this session's results, as the
         Steel Frame Check dialog would, and shows the overlay with its legend.
         """

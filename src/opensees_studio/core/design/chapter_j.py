@@ -6,11 +6,11 @@ strength, equation and calculation steps.
 
 Implemented limit states:
 
-* J2.4 fillet weld in shear, ``Rn = 0.60 Fexx (0.707 w) l``;
-* J3.1 bolt shear/tension, ``Rn = Fn Ab``;
-* J3.6 bolt bearing and tearout, ``2.4 d t Fu`` / ``1.2 lc t Fu`` (or the
+* J2.4 fillet weld, ``Rn = 0.60 Fexx (0.707 w) l kds`` with ``kds = 1 + 0.5 sin^1.5 θ``;
+* J3.7 bolt shear/tension, ``Rn = Fn Ab`` (sections of 360-22; J3.6 in 360-16);
+* J3.11 bolt bearing and tearout, ``2.4 d t Fu`` / ``1.2 lc t Fu`` (or the
   3.0 and 1.5 variants when deformation is not a design consideration);
-* J3.4 slip-critical bolts, ``Rn = mu Du hf Tb ns``;
+* J3.9 slip-critical bolts, ``Rn = mu Du hf Tb ns``;
 * J4.3 plate shear yielding, ``0.60 Fy Agv``;
 * J4.4 plate shear rupture, ``0.60 Fu Anv``;
 * J4.5 block shear, the lesser of ``0.60 Fu Anv + Ubs Fu Ant`` and
@@ -44,7 +44,7 @@ from opensees_studio.core.number_format import format_number
 FILLET_THROAT = math.sqrt(0.5)
 FILLET_PHI = 0.75
 FILLET_OMEGA = 2.00
-#: AISC 360 J3.1/J3.6: bolt factors.
+#: AISC 360-22 J3.7/J3.11: bolt factors.
 BOLT_PHI = 0.75
 BOLT_OMEGA = 2.00
 #: AISC 360 J4.3/J4.4: plate shear factors.
@@ -55,13 +55,13 @@ SHEAR_RUPTURE_OMEGA = 2.00
 #: AISC 360 J4.5: block-shear factor.
 BLOCK_SHEAR_PHI = 0.75
 BLOCK_SHEAR_OMEGA = 2.00
-#: AISC 360 J3.4: slip-critical factors by hole type.
+#: AISC 360-22 J3.9: slip-critical factors by hole type.
 SLIP_FACTORS: dict[str, tuple[float, float]] = {
     "standard": (1.00, 1.50),
     "oversized": (0.85, 1.76),
     "long_slotted": (0.70, 2.14),
 }
-#: AISC 360 J3.4: the hole factor and the filler factor.
+#: AISC 360-22 J3.9: the hole factor and the filler factor.
 SLIP_DU = 1.13
 SLIP_HF = 1.0
 
@@ -124,9 +124,16 @@ def fillet_weld_strength(
     both_sides: bool = True,
     filler_thickness: float | None = None,
     filler_transfers_force: bool = False,
+    angle: float = 0.0,
+    hss_end_tension: bool = False,
     method: Method = "LRFD",
 ) -> Strength:
-    """J2.4: fillet-weld shear strength, ``Rn = 0.60 Fexx (0.707 w) l``.
+    """J2.4: fillet-weld strength, ``Rn = 0.60 Fexx (0.707 w) l kds`` (J2-4).
+
+    ``angle`` is the one, in degrees, between the load and the weld axis:
+    ``kds = 1.0 + 0.50 sin^1.5 angle`` (J2-5), for welds whose elements deform
+    together. ``hss_end_tension`` keeps ``kds = 1.0``, as 360-22 requires for welds to
+    the end of a rectangular HSS in tension.
 
     A filler that does not transfer force is reported under J5.1a; the caller
     must increase the leg by the filler thickness (the provided leg is what is
@@ -134,10 +141,13 @@ def fillet_weld_strength(
     """
     if min(fexx, leg, length) <= 0.0:
         raise ValueError("Fexx, the weld leg and the length must be positive.")
+    if not 0.0 <= angle <= 90.0:
+        raise ValueError("The angle between the load and the weld is 0 to 90 degrees.")
     sides = 2.0 if both_sides else 1.0
     throat = FILLET_THROAT * leg
     area = throat * length * sides
-    nominal = 0.60 * fexx * area
+    kds = 1.0 if hss_end_tension else 1.0 + 0.50 * math.sin(math.radians(angle)) ** 1.5
+    nominal = 0.60 * fexx * area * kds
     available = _available(nominal, FILLET_PHI, FILLET_OMEGA, method)
     notes: tuple[str, ...] = ()
     if filler_thickness is not None and not filler_transfers_force:
@@ -158,7 +168,13 @@ def fillet_weld_strength(
                 f"{format_number(throat)} x {length:g} x {sides:g}",
                 area,
             ),
-            CalcStep("Nominal strength", "0.60 Fexx Awe", f"{format_number(nominal)}", nominal),
+            CalcStep(
+                "Directional factor",
+                "kds = 1.0 + 0.50 sin^1.5 θ" if not hss_end_tension else "kds = 1.0 (HSS end)",
+                f"θ = {format_number(angle)}°",
+                kds,
+            ),
+            CalcStep("Nominal strength", "0.60 Fexx Awe kds", f"{format_number(nominal)}", nominal),
         ),
         notes,
     )
@@ -174,7 +190,7 @@ def bolt_shear_strength(
     filler_slope: float = 0.4,
     method: Method = "LRFD",
 ) -> Strength:
-    """J3.1: bolt shear, ``Rn = n Fnv Ab``, with the J5.2 filler factor."""
+    """J3.7: bolt shear, ``Rn = n Fnv Ab``, with the J5.2 filler factor."""
     if min(fnv, diameter) <= 0.0 or count < 1:
         raise ValueError("Fnv and the bolt diameter must be positive, and n >= 1.")
     area = math.pi * diameter**2 / 4.0
@@ -211,7 +227,7 @@ def bolt_tension_strength(
     count: int,
     method: Method = "LRFD",
 ) -> Strength:
-    """J3.1: bolt tension, ``Rn = n Fnt Ab``."""
+    """J3.7: bolt tension, ``Rn = n Fnt Ab``."""
     if min(fnt, diameter) <= 0.0 or count < 1:
         raise ValueError("Fnt and the bolt diameter must be positive, and n >= 1.")
     area = math.pi * diameter**2 / 4.0
@@ -244,7 +260,7 @@ def bolt_bearing_strength(
     deformation: bool = True,
     method: Method = "LRFD",
 ) -> Strength:
-    """J3.6: bolt bearing and tearout at a standard hole.
+    """J3.11: bolt bearing and tearout at a standard hole.
 
     ``edge_distance`` is measured from the bolt center to the material edge;
     the clear distance ``lc`` subtracts half the hole. ``hole_diameter``
@@ -297,7 +313,7 @@ def slip_critical_strength(
     hole_type: HoleType = "standard",
     method: Method = "LRFD",
 ) -> Strength:
-    """J3.4: slip-critical bolt strength, ``Rn = mu Du hf Tb ns`` per bolt."""
+    """J3.9: slip-critical bolt strength, ``Rn = mu Du hf Tb ns`` per bolt."""
     if min(mu, tb) <= 0.0 or ns < 1 or count < 1:
         raise ValueError("mu, Tb and ns must be positive, and n >= 1.")
     if hole_type not in SLIP_FACTORS:

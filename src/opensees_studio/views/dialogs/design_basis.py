@@ -94,7 +94,7 @@ class DesignBasisDialog(FittedDialog):
 
         code = QGroupBox("Code and method")
         form = QFormLayout(code)
-        form.addRow("Code:", QLabel("AISC 360-16, AISC 341-22, ASCE 7-16/22 combinations"))
+        form.addRow("Code:", QLabel("AISC 360-22, AISC 341-22, ASCE 7-16/22 combinations"))
         self._method = QComboBox()
         self._method.addItems(["LRFD", "ASD"])
         self._method.setCurrentText(self._base.method)

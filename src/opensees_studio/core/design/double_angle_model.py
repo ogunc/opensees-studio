@@ -16,7 +16,7 @@ from pydantic import BaseModel, ConfigDict, Field, NonNegativeFloat, PositiveFlo
 #: Which legs of an unequal-leg angle stand back to back (AISC's LLBB and SLBB).
 BackToBack = Literal["long", "short"]
 
-#: How the stitch connectors join the two angles (AISC 360-16 E6.1).
+#: How the stitch connectors join the two angles (AISC 360 E6.1).
 Connectors = Literal["welded", "snug"]
 
 

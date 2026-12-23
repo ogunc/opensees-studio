@@ -153,7 +153,8 @@ def bolt_grade_text(grade: str) -> str:
         return grade
     name, threads = grade.split("-")
     where = "ROSCA INCLUIDA" if threads == "N" else "ROSCA EXCLUIDA"
-    return f"ASTM F3125 {name} ({where} EN EL PLANO DE CORTE)"
+    standard = "ASTM F3148" if name == "F3148" else f"ASTM F3125 {name}"
+    return f"{standard} ({where} EN EL PLANO DE CORTE)"
 
 
 def _rect(msp: Any, x0: float, y0: float, x1: float, y1: float, layer: str) -> None:

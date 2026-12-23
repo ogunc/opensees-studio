@@ -11,6 +11,12 @@ refused instead of silently downgraded).
 
 ### Fixed
 
+- **Results changed: shear of tee stems.** The stem of a tee now takes its shear
+  strength from G3 (`Cv2` with kv = 1.2), as both editions of AISC 360 ask, where
+  it took the web formula of G2.1. Only five shapes with very thin stems change
+  at Fy = 50 ksi (MT6X5.4 and MT6.25X6.2 among them): 3 to 11 % less strength.
+- **Labels of flexural-torsional buckling.** Tees and channels cite E4-3, the
+  equation they use, where they said E4-5.
 - **A pushover could stop one step before its target.** When the target
   displacement divided by the step size is a whole number that floating point
   writes just below it (0.3 with steps of 0.1, 0.88 with steps of 0.002), the
@@ -27,6 +33,19 @@ refused instead of silently downgraded).
 
 ### Changed
 
+- **Steel design to AISC 360-22.** New projects are checked with AISC 360-22;
+  a project saved with 360-16 keeps it until you change **Edition** in Design →
+  Steel Frame Check. A file that never stored design settings takes 360-22. Under
+  360-22, besides the HSS torsion of H3 that was already there: minor-axis bending
+  with slender flanges uses 0.70 E (F6-4, 1.4 % more), noncompact HSS walls the exact
+  interpolation of F7-2 and F7-6 (under 0.1 %), and a column whose girts or purlins
+  hold one flange only can be checked for torsional buckling about them (E4-10) with
+  the new **Bracing offset ya**. A new **Lz** gives an I-shape its own torsional
+  length in both editions. Both are saved only when used.
+- **Connection checks to AISC 360-22.** Fillet welds take the load angle
+  (`kds`, J2-5), and kds = 1.0 for welds to the end of a rectangular HSS in tension;
+  shear tabs offer ASTM F3148 bolts (Group 144); bolt groups and section numbers are
+  those of the 2022 edition.
 - **Verification Manual as quality control.** `docs/verification-manual.md` is
   organised as Analysis (linear static, nonlinear static, linear dynamic,
   nonlinear dynamic), Design by material and Reports, with a coverage table that

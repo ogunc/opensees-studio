@@ -1,4 +1,4 @@
-"""AISC 360-16 Chapter C, the Direct Analysis Method, as analysis cases.
+"""AISC 360 Chapter C, the Direct Analysis Method, as analysis cases.
 
 A combination of separate results is a sum, and a second-order analysis cannot be
 summed: ``1.2D + 1.6L`` with P-Delta has to be solved as one analysis under the
@@ -7,7 +7,7 @@ factored loads. So each load combination becomes one
 factors, and the case itself says what the method requires when it runs:
 
 * **Second order** (C2.1): ``p_delta`` runs every frame as PDelta. P-delta (the
-  member's own curvature) is left to ``B1`` in the member check (C2.1b).
+  member's own curvature) is left to ``B1`` in the member check (A-8-3).
 * **Reduced stiffness** (C2.3): ``stiffness_factor = 0.8`` on the elastic frames
   and trusses. ``tau_b`` is taken as 1.0 with the additional notional load of
   C2.3(c), ``0.001 alpha Yi`` in every combination, so no iteration on the axial
@@ -402,7 +402,7 @@ def direct_analysis_cases(
 
     out = GeneratedCases()
     out.notes.append(
-        "AISC 360-16 Chapter C, LRFD: P-Delta in every frame, stiffness x0.8 (C2.3), "
+        "AISC 360 Chapter C, LRFD: P-Delta in every frame, stiffness x0.8 (C2.3), "
         "tau_b = 1.0 with the additional notional load 0.001 alpha Yi (C2.3(c)) in every "
         "combination, K = 1 in the member check."
     )

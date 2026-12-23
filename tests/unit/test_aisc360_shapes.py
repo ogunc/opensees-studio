@@ -1,4 +1,4 @@
-"""AISC 360-16 strengths of channels, tees, angles and HSS, against hand calculations.
+"""AISC 360 strengths of channels, tees, angles and HSS, against hand calculations.
 
 Each test writes the Specification's equation out with the shape's tabulated
 values (kip and inch, Fy = 50 ksi, E = 29 000 ksi, G = 11 200 ksi), so a wrong
@@ -178,7 +178,7 @@ def test_channel_lateral_torsional_buckling_uses_c_of_f2_8b() -> None:
 
 
 def test_channel_flexural_torsional_buckling() -> None:
-    """E4-5 about the axis of symmetry (x) governs a channel braced about y; the
+    """E4-3 about the axis of symmetry (x) governs a channel braced about y; the
     web (h/tw = 39 > 1.49 sqrt(E/Fy)) is slender, so E7 trims it at Fcr."""
     channel = shape_in_units("C12X20.7", KIP_IN)
     assert isinstance(channel, Channel)
@@ -196,7 +196,7 @@ def test_channel_flexural_torsional_buckling() -> None:
     he = (12.0 - 2 * 0.501) * (1 - 0.18 * math.sqrt(fel / fcr)) * math.sqrt(fel / fcr)
     effective = 6.08 - (12.0 - 2 * 0.501 - he) * 0.282
     strength = channel.compression(STEEL, "LRFD", length_x=lcx, length_y=lcy)
-    assert strength.equation == "E7-1 (E4-5 flexural-torsional, effective area)"
+    assert strength.equation == "E7-1 (E4-3 flexural-torsional, effective area)"
     assert strength.nominal == pytest.approx(fcr * effective)
     assert "Elastic buckling" in [step.label for step in strength.steps]
 

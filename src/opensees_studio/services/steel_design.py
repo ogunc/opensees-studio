@@ -1,4 +1,4 @@
-"""Steel frame check (AISC 360-16, AISI S100-16) and storey drift check over analysis results.
+"""Steel frame check (AISC 360-22 or 360-16, AISI S100-16) and storey drift check over analysis results.
 
 The equations are in :mod:`core.design.aisc360` and, for cold-formed members,
 :mod:`core.design.aisi_s100`; this module finds the demands.
@@ -70,6 +70,8 @@ from opensees_studio.core.design.aisc360 import (
     Steel,
     SteelShape,
     StrengthMemo,
+    TorsionalBracing,
+    aisc_edition,
 )
 from opensees_studio.core.design.aisc360_shapes import (
     ANGLE_FAMILIES,
@@ -94,24 +96,6 @@ from opensees_studio.core.design.brace_connections import (
 from opensees_studio.core.design.built_up import built_up_ishape
 from opensees_studio.core.design.built_up_model import BuiltUpShape
 from opensees_studio.core.design.calc import CalcStep, LimitStateCheck
-from opensees_studio.core.design.chapter_j import (
-    bearing_strength,
-    block_shear_strength,
-    bolt_bearing_strength,
-    bolt_shear_strength,
-    bolt_tension_strength,
-    concrete_bearing_strength,
-    fillet_weld_strength,
-    flange_local_bending,
-    plate_shear_rupture,
-    plate_shear_yielding,
-    slip_critical_strength,
-    splice_strength,
-    web_compression_buckling,
-    web_local_crippling,
-    web_local_yielding,
-    web_sidesway_buckling,
-)
 from opensees_studio.core.design.connections import (
     rbs_geometry,
     rbs_mpe,
@@ -148,7 +132,8 @@ from opensees_studio.core.plane import VERTICAL_AXIS
 from opensees_studio.core.project import Project
 from opensees_studio.core.sections import ElasticSection
 from opensees_studio.core.sections.cold_formed import ColdFormedShape
-from opensees_studio.core.units import UnitSystem, labels_for, length_scale, stress_scale
+from opensees_studio.core.units import length_scale, stress_scale
+from opensees_studio.services.chapter_j_check import ChapterJResult, chapter_j_results
 from opensees_studio.services.element_forces import (
     ForceComponent,
     extract_diagram_data,
@@ -596,6 +581,8 @@ class MemberResult:
     """The physical member (its first element) the element belongs to."""
     unbraced: tuple[float, float, float] = (0.0, 0.0, 0.0)
     """``(Lx, Ly, Lb)`` the check used: from the bracing points, or the overrides."""
+    twist: TorsionalBracing | None = None
+    """Lcz and the bracing offset of an I-shape, when the overrides give them."""
     length: float = 0.0
     """Length of the element between its two joints (offsets included)."""
     member_length: float = 0.0
@@ -691,23 +678,6 @@ class ColumnSpliceResult:
     moment: float = 0.0
     shear: float = 0.0
     status: str = "not checked"
-    steps: list[CalcStep] = field(default_factory=list)
-    notes: list[str] = field(default_factory=list)
-
-
-@dataclass
-class ChapterJResult:
-    """One saved AISC 360 Chapter J check and its outcome."""
-
-    check_id: int
-    name: str
-    check_type: str
-    demand: float = 0.0
-    nominal: float = 0.0
-    available: float = 0.0
-    ratio: float = 0.0
-    status: str = "not checked"
-    equation: str = ""
     steps: list[CalcStep] = field(default_factory=list)
     notes: list[str] = field(default_factory=list)
 
@@ -972,7 +942,7 @@ def _capacity_alternatives(
             )
             expected = expected_brace_strength(
                 shape,
-                Steel(Fy=brace_fy, E=e, G=g, Fu=brace_fu),
+                Steel(Fy=brace_fy, E=e, G=g, Fu=brace_fu, edition=aisc_edition(settings.code)),
                 ry=member_ry(settings, family, overrides),
                 length_x=lengths[0],
                 length_y=lengths[1],
@@ -1068,235 +1038,6 @@ def _prefix_check(check: MemberCheck, prefix: str) -> None:
     check.checks = [replace(item, name=prefix + item.name) for item in check.checks]
 
 
-def _value(value: float | int | None, name: str) -> float:
-    if value is None:
-        raise ValueError(f"Missing {name} for this Chapter J check.")
-    return float(value)
-
-
-def _filler_constants(units: Any) -> tuple[float, float]:
-    """J5.2 threshold and slope in the project's length units."""
-    if units == UnitSystem.SI_MM_N:
-        return 6.0, 0.0154
-    if units == UnitSystem.SI_M_N:
-        return 0.006, 15.4
-    if units == UnitSystem.US_FT_KIP:
-        return 0.25 / 12.0, 4.8
-    if units == UnitSystem.US_IN_KIP:
-        return 0.25, 0.4
-    # Any other system: the SI values (6 mm, 0.0154 per mm) in its length unit;
-    # US systems from the inch values.
-    if labels_for(units).length in ("in", "ft"):
-        inch = length_scale(UnitSystem.US_IN_KIP, units)
-        return 0.25 * inch, 0.4 / inch
-    mm = length_scale(UnitSystem.SI_MM_N, units)
-    return 6.0 * mm, 0.0154 / mm
-
-
-def _sidesway_cr(units: Any) -> tuple[float, float]:
-    """J10.4 Cr (low, high) in the project's stress unit."""
-    if units == UnitSystem.SI_MM_N:
-        return 3.3e6, 6.6e6
-    if units == UnitSystem.SI_M_N:
-        return 3.3e12, 6.6e12
-    if units == UnitSystem.US_FT_KIP:
-        return 480_000.0 * 144.0, 960_000.0 * 144.0
-    if units == UnitSystem.US_IN_KIP:
-        return 480_000.0, 960_000.0
-    # Any other system: the SI (MPa) or US (ksi) values in its stress unit.
-    if labels_for(units).length in ("in", "ft"):
-        ksi = stress_scale(UnitSystem.US_IN_KIP, units)
-        return 480_000.0 * ksi, 960_000.0 * ksi
-    mpa = stress_scale(UnitSystem.SI_MM_N, units)
-    return 3.3e6 * mpa, 6.6e6 * mpa
-
-
-def _chapter_j_strength(check: Any, method: Any, *, units: Any) -> Any:
-    """Dispatch one saved Chapter J check to its strength function."""
-    kind = check.check_type
-    filler_threshold, filler_slope = _filler_constants(units)
-    if kind == "fillet_weld":
-        return fillet_weld_strength(
-            fexx=_value(check.fexx, "fexx"),
-            leg=_value(check.weld_leg, "weld_leg"),
-            length=_value(check.weld_length, "weld_length"),
-            both_sides=check.weld_both_sides,
-            filler_thickness=check.filler_thickness,
-            filler_transfers_force=check.filler_transfers_force,
-            method=method,
-        )
-    if kind == "bolt_shear":
-        return bolt_shear_strength(
-            fnv=_value(check.fn, "fn"),
-            diameter=_value(check.bolt_diameter, "bolt_diameter"),
-            count=int(_value(check.bolt_count, "bolt_count")),
-            filler_thickness=check.filler_thickness,
-            filler_threshold=filler_threshold,
-            filler_slope=filler_slope,
-            method=method,
-        )
-    if kind == "bolt_tension":
-        return bolt_tension_strength(
-            fnt=_value(check.fn, "fn"),
-            diameter=_value(check.bolt_diameter, "bolt_diameter"),
-            count=int(_value(check.bolt_count, "bolt_count")),
-            method=method,
-        )
-    if kind == "bolt_bearing":
-        return bolt_bearing_strength(
-            fu=_value(check.fu, "fu"),
-            thickness=_value(check.thickness, "thickness"),
-            diameter=_value(check.bolt_diameter, "bolt_diameter"),
-            count=int(_value(check.bolt_count, "bolt_count")),
-            edge_distance=_value(check.edge_distance, "edge_distance"),
-            hole_diameter=check.hole_diameter,
-            deformation=check.deformation,
-            method=method,
-        )
-    if kind == "slip_critical":
-        return slip_critical_strength(
-            mu=_value(check.mu, "mu"),
-            tb=_value(check.tb, "tb"),
-            ns=int(_value(check.slip_planes, "slip_planes")),
-            count=int(_value(check.bolt_count, "bolt_count")),
-            hole_type=check.hole_type,
-            method=method,
-        )
-    if kind == "plate_shear_yielding":
-        return plate_shear_yielding(
-            fy=_value(check.fy, "fy"), agv=_value(check.agv, "agv"), method=method
-        )
-    if kind == "plate_shear_rupture":
-        return plate_shear_rupture(
-            fu=_value(check.fu, "fu"), anv=_value(check.anv, "anv"), method=method
-        )
-    if kind == "block_shear":
-        return block_shear_strength(
-            fy=_value(check.fy, "fy"),
-            fu=_value(check.fu, "fu"),
-            agv=_value(check.agv, "agv"),
-            anv=_value(check.anv, "anv"),
-            ant=float(check.ant or 0.0),
-            uniform_tension=check.uniform_tension,
-            method=method,
-        )
-    if kind == "bearing_strength":
-        return bearing_strength(
-            fy=_value(check.fy, "fy"),
-            apb=_value(check.apb, "apb"),
-            method=method,
-        )
-    if kind == "concrete_bearing":
-        return concrete_bearing_strength(
-            fc=_value(check.fc, "fc"),
-            a1=_value(check.a1, "a1"),
-            a2=check.a2,
-            method=method,
-        )
-    if kind == "splice":
-        return splice_strength(
-            nominal=_value(check.splice_nominal, "splice_nominal"),
-            method=method,
-        )
-    if kind == "flange_local_bending":
-        return flange_local_bending(
-            fyf=_value(check.fy, "fy"),
-            tf=_value(check.flange_thickness, "flange_thickness"),
-            bf=_value(check.flange_width, "flange_width"),
-            lb=_value(check.bearing_length, "bearing_length"),
-            distance_to_end=_value(check.distance_to_end, "distance_to_end"),
-            method=method,
-        )
-    if kind == "web_local_yielding":
-        return web_local_yielding(
-            fyw=_value(check.fy, "fy"),
-            tw=_value(check.web_thickness, "web_thickness"),
-            k=_value(check.fillet_k, "fillet_k"),
-            lb=_value(check.bearing_length, "bearing_length"),
-            d=_value(check.member_depth, "member_depth"),
-            distance_to_end=_value(check.distance_to_end, "distance_to_end"),
-            method=method,
-        )
-    if kind == "web_local_crippling":
-        return web_local_crippling(
-            fyw=_value(check.fy, "fy"),
-            e=_value(check.elastic_modulus, "elastic_modulus"),
-            tw=_value(check.web_thickness, "web_thickness"),
-            tf=_value(check.flange_thickness, "flange_thickness"),
-            d=_value(check.member_depth, "member_depth"),
-            lb=_value(check.bearing_length, "bearing_length"),
-            distance_to_end=_value(check.distance_to_end, "distance_to_end"),
-            qf=check.chord_factor,
-            method=method,
-        )
-    if kind == "web_sidesway_buckling":
-        cr_low, cr_high = _sidesway_cr(units)
-        return web_sidesway_buckling(
-            fy=_value(check.fy, "fy"),
-            sx=_value(check.section_modulus, "section_modulus"),
-            mr=_value(check.required_moment, "required_moment"),
-            tw=_value(check.web_thickness, "web_thickness"),
-            tf=_value(check.flange_thickness, "flange_thickness"),
-            h=_value(check.clear_web_height, "clear_web_height"),
-            bf=_value(check.flange_width, "flange_width"),
-            lb=_value(check.bearing_length, "bearing_length"),
-            restrained=check.flange_restrained,
-            cr_low=cr_low,
-            cr_high=cr_high,
-            method=method,
-        )
-    if kind == "web_compression_buckling":
-        return web_compression_buckling(
-            e=_value(check.elastic_modulus, "elastic_modulus"),
-            fyw=_value(check.fy, "fy"),
-            tw=_value(check.web_thickness, "web_thickness"),
-            h=_value(check.clear_web_height, "clear_web_height"),
-            qf=check.chord_factor,
-            distance_to_end=_value(check.distance_to_end, "distance_to_end"),
-            d=_value(check.member_depth, "member_depth"),
-            method=method,
-        )
-    raise ValueError(f"Unknown Chapter J check type {kind!r}.")
-
-
-def _chapter_j_results(project: Any, settings: DesignSettings) -> list[ChapterJResult]:
-    """Run every saved Chapter J check with the design method."""
-    out: list[ChapterJResult] = []
-    for check in project.chapter_j_checks:
-        result = ChapterJResult(
-            check_id=check.id,
-            name=check.name,
-            check_type=check.check_type,
-            demand=check.demand,
-        )
-        try:
-            strength = _chapter_j_strength(
-                check,
-                settings.method,
-                units=project.meta.units,
-            )
-        except ValueError as exc:
-            result.status = "invalid"
-            result.notes.append(str(exc))
-            out.append(result)
-            continue
-        result.nominal = strength.nominal
-        result.available = strength.available
-        if strength.available <= 0.0 and strength.nominal <= 0.0:
-            result.status = "not required"
-            result.ratio = 0.0
-        else:
-            result.ratio = (
-                check.demand / strength.available if strength.available > 0.0 else math.inf
-            )
-            result.status = "OK" if result.ratio <= 1.0 else "NG"
-        result.equation = strength.equation
-        result.steps = list(strength.steps)
-        result.notes = list(strength.notes)
-        out.append(result)
-    return out
-
-
 def steel_frame_check(
     project: Any,
     results: Mapping[int, Any],
@@ -1306,7 +1047,7 @@ def steel_frame_check(
     station_fields: Mapping[int, Field] | None = None,
     progress: Callable[[int, int], None] | None = None,
 ) -> DesignReport:
-    """Check every frame member against AISC 360-16 over the chosen load sets.
+    """Check every frame member against AISC 360 over the chosen load sets.
 
     A member with a cold-formed section is checked against AISI S100-16.
     ``only`` restricts the check to those element ids and leaves the joints,
@@ -1325,8 +1066,9 @@ def steel_frame_check(
     direct = settings.stability_method == "direct"
     if direct:
         report.notes.append(
-            "Direct Analysis Method (AISC 360-16 C1, C3): K = 1 for every member, and B1 "
-            "amplifies the moments of members in compression for P-delta (C2.1b)."
+            f"Direct Analysis Method ({aisc_edition(settings.code)} C1, C3): K = 1 for every "
+            "member, and B1 amplifies the moments of members in compression for P-delta "
+            "(Appendix 8, A-8-3)."
         )
     if settings.seismic_system not in CHECKED_SEISMIC_SYSTEMS:
         report.notes.append(
@@ -1540,7 +1282,7 @@ def steel_frame_check(
                 f"The analysis section's area differs from {shape.name}'s by "
                 f"{abs(section.A - shape.A) / shape.A:.0%}."
             )
-        steel = Steel(Fy=member_fy, E=e, G=g, Fu=member_fu)
+        steel = Steel(Fy=member_fy, E=e, G=g, Fu=member_fu, edition=aisc_edition(settings.code))
         role = _member_role(project, element, settings)
         m_major, v_major, m_minor, v_minor, about_major = _axes(project, section, shape)
         if not about_major:
@@ -1577,6 +1319,15 @@ def steel_frame_check(
         governing_station = -1
         # The first pass compares every station of every load set by its ratios
         # alone; the second checks the governing station again with its records.
+        torsion_length = overrides.length_torsion or (
+            result.member_length if overrides.bracing_offset else None
+        )
+        twist = (
+            TorsionalBracing(torsion_length, overrides.bracing_offset or 0.0)
+            if torsion_length and isinstance(shape, IShape) and settings.code != ec3.EDITION
+            else None
+        )
+        result.twist = twist
         setup = MemberSetup(
             shape=shape,
             cold=cold is not None,
@@ -1601,14 +1352,15 @@ def steel_frame_check(
             about_major=about_major,
             edition=settings.code,
             gamma_m=settings.gamma_m,
+            torsion=twist,
         )
         # Without AISC 341 ratios to add, the load sets are screened with arrays
         # and only the stations that can govern are checked one by one.
         screened = None
         # The arrays carry no torsion (AISC 360-22 HSS) and no EN 1993-1-1: station by station.
-        torsion = scalar_only(settings.code, shape)
+        one_by_one = scalar_only(settings.code, shape)
         braced = system in ("SCBF", "OCBF") and role == "brace"
-        if member_seismic == "none" and not torsion and not braced:
+        if member_seismic == "none" and not one_by_one and not braced:
             if terms is None:
                 terms = AlternativeTerms([alt for _, alt in alternatives])
             plan = plan_demands(
@@ -1915,7 +1667,7 @@ def steel_frame_check(
     if project.column_splices:
         report.column_splices = _column_splice_results(project, settings, units, fy=fy)
     if project.chapter_j_checks:
-        report.chapter_j = _chapter_j_results(project, settings)
+        report.chapter_j = chapter_j_results(project, settings)
     from opensees_studio.services.special_members import attach_special_reports
 
     attach_special_reports(report, project, results, settings)
@@ -2276,7 +2028,7 @@ def _gusset_results(
         length = _length(project, brace)
         expected = expected_brace_strength(
             shape,
-            Steel(Fy=fy, E=e, G=g),
+            Steel(Fy=fy, E=e, G=g, edition=aisc_edition(settings.code)),
             ry=settings.ry,
             length_x=overrides.length_major or length,
             length_y=overrides.length_minor or length,

@@ -26,7 +26,7 @@ DESIGN_ACTIONS: tuple[ActionSpec, ...] = (
     _design("spsw_panels", "S&PSW Panels (AISC 341-22 F5)…"),
     _design("deck_diaphragms", "Deck &Diaphragms (ASCE 7 12.10, SDI)…"),
     # Steel frame.
-    _design("steel_check", "&Steel Frame Check (AISC 360-16)…"),
+    _design("steel_check", "&Steel Frame Check (AISC 360)…"),
     _design("steel_ratios", "Display Steel &Ratios on Model"),
     _design("auto_select", "Auto Select Sec&tions…"),
     _design("drift_check", "Storey &Drift Check…"),

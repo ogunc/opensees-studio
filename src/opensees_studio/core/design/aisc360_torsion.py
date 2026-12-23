@@ -10,8 +10,7 @@ torsion while ``Tr ≤ 0.2 Tc``; above it the member is limited by H3-6,
 
 with ``Vr/Vc`` the larger of the two axes, every term positive. The 2022
 edition writes both bending axes and both shears into H3-6; the check uses it
-only when the design settings pick AISC 360-22, so a 360-16 project keeps the
-ratios it had.
+only under AISC 360-22, so a 360-16 project keeps the ratios it had.
 
 Pure: shapes are read by their dimensions (``D`` and ``t`` for a round HSS,
 ``H``, ``B`` and ``t`` for a rectangular one).
