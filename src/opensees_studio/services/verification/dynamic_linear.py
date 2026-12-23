@@ -198,7 +198,7 @@ def _harmonic_load() -> list[Check]:
     return checks
 
 
-def _shear_chain() -> tuple[Any, float, float]:
+def shear_chain() -> tuple[Any, float, float]:
     """Two equal masses on two equal springs: the two-storey shear building."""
     from opensees_studio.core import ElasticUniaxial
 
@@ -210,7 +210,7 @@ def _two_storey_spectrum() -> list[Check]:
     from opensees_studio.core import ModalCase, ResponseSpectrum, ResponseSpectrumCase
 
     zeta, sa = 0.05, 3.0
-    project, m, k = _shear_chain()
+    project, m, k = shear_chain()
     project.spectra.append(
         ResponseSpectrum(id=1, name="Flat", periods=[0.01, 10.0], accelerations=[sa, sa])
     )

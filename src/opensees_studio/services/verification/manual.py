@@ -122,9 +122,23 @@ SECTIONS: tuple[Section, ...] = (
     Section(
         "R1",
         "Reports",
-        "Calculation memory and report",
-        "What is printed is what was computed",
-        tuple(reports.CASES),
+        "Model and results report",
+        "Static, modal, spectrum, storey and design results, units, Word and Spanish",
+        tuple(reports.REPORT),
+    ),
+    Section(
+        "R2",
+        "Reports",
+        "Calculation memory",
+        "Limit states and steps, four formats, two languages",
+        tuple(reports.MEMORY),
+    ),
+    Section(
+        "R3",
+        "Reports",
+        "Results workbook",
+        "Every displacement, reaction and force in .xlsx and .ods, combinations, quantities",
+        tuple(reports.WORKBOOK),
     ),
 )
 
@@ -296,7 +310,7 @@ def render(outcomes: list[Outcome]) -> str:
         "regenerates this file and fails when a tolerance is exceeded or the file is out",
         "of date (`tests/integration/test_verification_manual.py`).",
         "",
-        "Units are SI (m, N, kg, s) for the V cases and D-15. The other D (design) cases",
+        "Units are SI (m, N, kg, s) for the V cases and D-15; the R cases name theirs. The other D (design) cases",
         "keep the units of their publication, mostly kips and inches. Errors below 1e-6 are floating-point noise",
         "and are printed as `< 1e-6`.",
         "",

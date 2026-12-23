@@ -8,11 +8,12 @@ What counts as a support:
 
 * every joint with a restraint, its reaction as the run recorded it (a joint
   tied by a rigid diaphragm or a rigid link reports the force of the constraint,
-  which is not a support, so a joint without a restraint is left out);
-* the support springs of a joint (Assign → Joint → Springs) and the distributed
-  ones (line, edge and area springs), whose ground the run hides: their force is
-  ``-k u`` along their direction, from the joint's displacement, and a one-sided
-  spring adds it only when it is engaged.
+  which is not a support, so a joint without a restraint is left out). That
+  reaction already carries the force of the springs at the same joint;
+* the support springs of a joint without restraints (Assign → Joint → Springs)
+  and the distributed ones (line, edge and area springs): their force is ``-k u``
+  along their direction, from the joint's displacement, and a one-sided spring
+  adds it only when it is engaged.
 
 A **static** case gives its final step. A **response spectrum** case keeps only
 the peak reaction of each joint, and a sum of peaks is not the peak of the sum,
@@ -103,6 +104,12 @@ def _canonical(project: Any, vector: Any) -> np.ndarray:
     return out
 
 
+def support_joints(project: Any) -> set[int]:
+    """The joints that rest on something: a restraint or a support spring of any kind."""
+    ids = {n.id for n in project.nodes if any(n.restraint) or any(k > 0.0 for k in n.spring)}
+    return ids | {s.node_id for s in nodal_springs(project)}
+
+
 def support_forces(
     project: Any, reactions: Mapping[int, Any], displacements: Mapping[int, Any]
 ) -> dict[int, np.ndarray]:
@@ -112,14 +119,16 @@ def support_forces(
     def add(nid: int, vector: np.ndarray) -> None:
         forces[nid] = forces.get(nid, np.zeros(6)) + vector
 
+    recorded = set()  # their reaction includes what their springs take
     for node in project.nodes:
         if any(node.restraint) and node.id in reactions:
             add(node.id, _canonical(project, reactions[node.id]))
-        if any(k > 0.0 for k in node.spring) and node.id in displacements:
+            recorded.add(node.id)
+        elif any(k > 0.0 for k in node.spring) and node.id in displacements:
             u = _canonical(project, displacements[node.id])
             add(node.id, -np.asarray(node.spring, dtype=float) * u)
     for spring in nodal_springs(project):
-        if spring.node_id not in displacements:
+        if spring.node_id in recorded or spring.node_id not in displacements:
             continue
         u = _canonical(project, displacements[spring.node_id])[:3]
         d = np.asarray(spring.direction, dtype=float)

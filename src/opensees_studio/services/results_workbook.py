@@ -28,7 +28,7 @@ from typing import Any
 
 from opensees_studio import __version__
 from opensees_studio.core.units import UnitSystem, unit_system_label
-from opensees_studio.services.reaction_totals import reaction_totals
+from opensees_studio.services.reaction_totals import reaction_totals, support_joints
 from opensees_studio.services.result_tables import (
     Cell,
     ResultTable,
@@ -93,13 +93,6 @@ def stack(title: str, parts: Sequence[tuple[str, ResultTable]]) -> ResultTable:
         notes += [f"{name}: {n}" for n in table.notes if f"{name}: {n}" not in notes]
     out.notes = notes
     return out
-
-
-def _supports(project: Any) -> set[int]:
-    from opensees_studio.core.support_springs import nodal_springs
-
-    ids = {n.id for n in project.nodes if any(n.restraint) or any(k > 0 for k in n.spring)}
-    return ids | {s.node_id for s in nodal_springs(project)}
 
 
 def _supports_only(table: ResultTable, supports: set[int]) -> ResultTable:
@@ -246,7 +239,7 @@ def workbook_sheets(
             if row.source == "case" or any(c.combination_name == row.name for c in combinations)
         ]
         sheets.append(Sheet("Reaction totals", totals_table(project, totals)))
-    supports = _supports(project)
+    supports = support_joints(project)
     parts: dict[str, list[tuple[str, ResultTable]]] = {key: [] for key in SHEET_TITLES}
     for r in everything:
         for key, table in _tables_of(project, r, supports).items():

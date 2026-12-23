@@ -74,6 +74,16 @@ def test_a_spring_counts_as_a_support() -> None:
     np.testing.assert_allclose(total, [0, 0, 10, 20, -30, 0])
 
 
+def test_the_springs_of_a_restrained_joint_count_once() -> None:
+    """Its recorded reaction already carries the spring (a footing: X and Y fixed, Z sprung)."""
+    project = _project()
+    foot = project.nodes[0]
+    project.nodes[0] = foot.model_copy(update={"spring": (0.0, 0.0, 1000.0, 0.0, 0.0, 0.0)})
+    results = _static(1, [0, 0, 50, 0, 0, 0], [0, 0, 70, 0, 0, 0], [0] * 6)
+    results.node_disp[foot.id] = np.array([[0, 0, -0.05, 0, 0, 0]])
+    np.testing.assert_allclose(static_totals(project, results), [0, 0, 120, 0, -420, 0])
+
+
 def test_a_linear_add_sums_the_totals_of_its_cases() -> None:
     project = _project()
     project.combinations.append(

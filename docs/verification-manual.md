@@ -10,11 +10,11 @@ independently; the relative error must stay within the tolerance shown. CI
 regenerates this file and fails when a tolerance is exceeded or the file is out
 of date (`tests/integration/test_verification_manual.py`).
 
-Units are SI (m, N, kg, s) for the V cases and D-15. The other D (design) cases
+Units are SI (m, N, kg, s) for the V cases and D-15; the R cases name theirs. The other D (design) cases
 keep the units of their publication, mostly kips and inches. Errors below 1e-6 are floating-point noise
 and are printed as `< 1e-6`.
 
-**75 of 75 cases pass.**
+**85 of 85 cases pass.**
 
 ## How to check a case yourself
 
@@ -23,7 +23,7 @@ their models in [examples/verification](../examples/verification): open the file
 of the case (File → Open), press Run and compare what *Where to read it* names with
 the table of the case. A joint is `N` and its number, a member `B` and its number.
 
-59 of the 75 cases cite a publication; the others are closed forms,
+61 of the 85 cases cite a publication; the others are closed forms,
 independent computations or statics that can be derived by hand. Each citation says how
 it was confirmed: read in the publication, or through another published verification
 that cites it. A citation that nobody has compared with the publication yet says
@@ -43,7 +43,9 @@ so (⚠️): none.
 | [D4](#section-d4) | Design | Masonry | TMS 402 reinforced walls, simplified method of RNC-07 | 4 | 15 | 1.3e-02 | ✅ pass |
 | [D5](#section-d5) | Design | Composite steel and concrete | AISC 360 Chapter I beams, AISC Design Guide 11 vibration, SJI joists | 5 | 38 | 8.4e-03 | ✅ pass |
 | [D6](#section-d6) | Design | Foundations and base plates | AISC Design Guide 1 base plates, ACI 318 footing and pile | 4 | 19 | 9.7e-03 | ✅ pass |
-| [R1](#section-r1) | Reports | Calculation memory and report | What is printed is what was computed | 1 | 3 | < 1e-06 | ✅ pass |
+| [R1](#section-r1) | Reports | Model and results report | Static, modal, spectrum, storey and design results, units, Word and Spanish | 6 | 61 | 1.3e-03 | ✅ pass |
+| [R2](#section-r2) | Reports | Calculation memory | Limit states and steps, four formats, two languages | 3 | 17 | 1.3e-03 | ✅ pass |
+| [R3](#section-r3) | Reports | Results workbook | Every displacement, reaction and force in .xlsx and .ods, combinations, quantities | 2 | 9 | < 1e-06 | ✅ pass |
 
 <a id="section-a1"></a>
 
@@ -1633,11 +1635,165 @@ so (⚠️): none.
 
 <a id="section-r1"></a>
 
-## R1 — Reports: calculation memory and report
+## R1 — Reports: model and results report
+
+| Case | Title | Group | Max. error | Verdict |
+|---|---|---|---|---|
+| [R-01](#r-01) | Static results in the report | Reports, HTML | < 1e-06 | ✅ pass |
+| [R-02](#r-02) | The same report in every unit system | Reports, units | 4.5e-04 | ✅ pass |
+| [R-03](#r-03) | Modal and response spectrum results in the report | Reports, HTML | 8.3e-04 | ✅ pass |
+| [R-04](#r-04) | Storey response in the report | Reports, HTML | < 1e-06 | ✅ pass |
+| [R-05](#r-05) | Design ratios in the report | Reports, design | 1.3e-03 | ✅ pass |
+| [R-06](#r-06) | The report in Word and in Spanish | Reports, formats | < 1e-06 | ✅ pass |
+
+<a id="r-01"></a>
+
+### R-01 — Static results in the report
+
+**Model.** Beam of 6 m, EI = 20 MN·m², pinned at one end and on a vertical spring of 5 MN/m at the other, with D = 20 and L = 10 kN/m. The model is in N and m and the report in kN and mm.
+
+**Reference.** 5wL⁴/384EI plus half the settlement of the spring, wL/2 at each end, and the statics of the whole beam.
+
+**Source.** Derived here from the principles named above; no publication is cited.
+
+| Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
+|---|---|---|---|---|---|---|
+| Peak displacement, D | mm | -22.875 | -22.875 | < 1e-06 | 5e-04 | ✅ |
+| Reaction at the pin, D | kN | 60 | 60 | < 1e-06 | 5e-04 | ✅ |
+| Reaction at the spring, D | kN | 60 | 60 | < 1e-06 | 5e-04 | ✅ |
+| Sum of the reactions, D | kN | 120 | 120 | < 1e-06 | 5e-04 | ✅ |
+| Total Fz, D | kN | 120 | 120 | < 1e-06 | 5e-04 | ✅ |
+| Total My about the origin, D | kN·mm | -360000 | -360000 | < 1e-06 | 5e-04 | ✅ |
+| Total Fz, 1.2D+1.6L | kN | 240 | 240 | < 1e-06 | 5e-04 | ✅ |
+| Total Fz, envelope of D and -L, Max | kN | 120 | 120 | < 1e-06 | 5e-04 | ✅ |
+| Total Fz, envelope of D and -L, Min | kN | -60 | -60 | < 1e-06 | 5e-04 | ✅ |
+
+<a id="r-02"></a>
+
+### R-02 — The same report in every unit system
+
+**Model.** Beam of 6 m, EI = 20 MN·m², pinned at one end and on a vertical spring of 5 MN/m at the other, with D = 20 and L = 10 kN/m.
+
+**Reference.** Each number, converted to SI with the unit printed in its own header, is the value of R-01. 1 in = 0.0254 m and 1 kip = 4448.2216152605 N.
+
+**Source.** Derived here from the principles named above; no publication is cited.
+
+| Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
+|---|---|---|---|---|---|---|
+| Displacement (m, N) | m | -0.02287 | -0.022875 | 2.2e-04 | 5e-04 | ✅ |
+| Total Fz (m, N) | N | 120000 | 120000 | < 1e-06 | 5e-04 | ✅ |
+| Total My (m, N) | N·m | -360000 | -360000 | < 1e-06 | 5e-04 | ✅ |
+| Displacement (mm, N) | m | -0.022875 | -0.022875 | < 1e-06 | 5e-04 | ✅ |
+| Total Fz (mm, N) | N | 120000 | 120000 | < 1e-06 | 5e-04 | ✅ |
+| Total My (mm, N) | N·m | -360000 | -360000 | < 1e-06 | 5e-04 | ✅ |
+| Displacement (ft, kip) | m | -0.0228752 | -0.022875 | 1.0e-05 | 5e-04 | ✅ |
+| Total Fz (ft, kip) | N | 120000 | 120000 | 2.7e-06 | 5e-04 | ✅ |
+| Total My (ft, kip) | N·m | -359999 | -360000 | 1.4e-06 | 5e-04 | ✅ |
+| Displacement (in, kip) | m | -0.0228854 | -0.022875 | 4.5e-04 | 5e-04 | ✅ |
+| Total Fz (in, kip) | N | 120000 | 120000 | 2.7e-06 | 5e-04 | ✅ |
+| Total My (in, kip) | N·m | -360000 | -360000 | < 1e-06 | 5e-04 | ✅ |
+| Displacement (m, kN) | m | -0.02287 | -0.022875 | 2.2e-04 | 5e-04 | ✅ |
+| Total Fz (m, kN) | N | 120000 | 120000 | < 1e-06 | 5e-04 | ✅ |
+| Total My (m, kN) | N·m | -360000 | -360000 | < 1e-06 | 5e-04 | ✅ |
+| Displacement (mm, kN) | m | -0.022875 | -0.022875 | < 1e-06 | 5e-04 | ✅ |
+| Total Fz (mm, kN) | N | 120000 | 120000 | < 1e-06 | 5e-04 | ✅ |
+| Total My (mm, kN) | N·m | -360000 | -360000 | < 1e-06 | 5e-04 | ✅ |
+| Displacement (m, kgf) | m | -0.02287 | -0.022875 | 2.2e-04 | 5e-04 | ✅ |
+| Total Fz (m, kgf) | N | 120000 | 120000 | < 1e-06 | 5e-04 | ✅ |
+| Total My (m, kgf) | N·m | -360000 | -360000 | < 1e-06 | 5e-04 | ✅ |
+| Displacement (cm, kgf) | m | -0.02287 | -0.022875 | 2.2e-04 | 5e-04 | ✅ |
+| Total Fz (cm, kgf) | N | 120000 | 120000 | < 1e-06 | 5e-04 | ✅ |
+| Total My (cm, kgf) | N·m | -360002 | -360000 | 5.9e-06 | 5e-04 | ✅ |
+| Displacement (m, tonf) | m | -0.02287 | -0.022875 | 2.2e-04 | 5e-04 | ✅ |
+| Total Fz (m, tonf) | N | 120004 | 120000 | 3.3e-05 | 5e-04 | ✅ |
+| Total My (m, tonf) | N·m | -360002 | -360000 | 5.9e-06 | 5e-04 | ✅ |
+| Displacement (in, lb) | m | -0.0228854 | -0.022875 | 4.5e-04 | 5e-04 | ✅ |
+| Total Fz (in, lb) | N | 120000 | 120000 | < 1e-06 | 5e-04 | ✅ |
+| Total My (in, lb) | N·m | -359970 | -360000 | 8.4e-05 | 5e-04 | ✅ |
+| Displacement (ft, lb) | m | -0.0228752 | -0.022875 | 1.0e-05 | 5e-04 | ✅ |
+| Total Fz (ft, lb) | N | 120000 | 120000 | < 1e-06 | 5e-04 | ✅ |
+| Total My (ft, lb) | N·m | -360000 | -360000 | < 1e-06 | 5e-04 | ✅ |
+
+<a id="r-03"></a>
+
+### R-03 — Modal and response spectrum results in the report
+
+**Model.** Two masses of 20 t on two springs of 8 MN/m, flat spectrum Sa = 3 m/s².
+
+**Reference.** The closed form of V-32: ω² = (3 ∓ √5)/2 k/m, modal masses and the SRSS base shear.
+
+**Source.** Derived here from the principles named above; no publication is cited.
+
+| Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
+|---|---|---|---|---|---|---|
+| Period T1 | s | 0.508 | 0.50832 | 6.3e-04 | 1e-03 | ✅ |
+| Frequency f1 | Hz | 1.967 | 1.96726 | 1.3e-04 | 5e-04 | ✅ |
+| Mass ratio, mode 1 | - | 0.947 | 0.947214 | 2.3e-04 | 1e-03 | ✅ |
+| Period T2 | s | 0.194 | 0.194161 | 8.3e-04 | 1e-03 | ✅ |
+| Frequency f2 | Hz | 5.15 | 5.15036 | 7.0e-05 | 5e-04 | ✅ |
+| Mass ratio, mode 2 | - | 0.05279 | 0.0527864 | 6.8e-05 | 1e-03 | ✅ |
+| Base shear, SRSS | N | 113842 | 113842 | < 1e-06 | 5e-04 | ✅ |
+
+<a id="r-04"></a>
+
+### R-04 — Storey response in the report
+
+**Model.** Column of two storeys of 3 m, EI = 20 MN·m², 10 kN at the first level and 20 kN at the second.
+
+**Reference.** Cantilever with two loads: displacements P a²(3x - a)/6EI, drift between levels and the loads above each storey.
+
+**Source.** Derived here from the principles named above; no publication is cited.
+
+| Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
+|---|---|---|---|---|---|---|
+| Level 2: displacement | m | 0.08325 | 0.08325 | < 1e-06 | 5e-04 | ✅ |
+| Level 2: drift ratio | - | 0.01875 | 0.01875 | < 1e-06 | 5e-04 | ✅ |
+| Level 2: shear | N | 20000 | 20000 | < 1e-06 | 5e-04 | ✅ |
+| Level 1: displacement | m | 0.027 | 0.027 | < 1e-06 | 5e-04 | ✅ |
+| Level 1: drift ratio | - | 0.009 | 0.009 | < 1e-06 | 5e-04 | ✅ |
+| Level 1: shear | N | 30000 | 30000 | < 1e-06 | 5e-04 | ✅ |
+
+<a id="r-05"></a>
+
+### R-05 — Design ratios in the report
+
+**Model.** The beams of D-05 (W18X50) and D-15 (300 x 500 mm), each in its own report.
+
+**Reference.** wL²/8 over φMn: F2-3 and F2-4 with Cb = 1.136 for the steel beam, the rectangular stress block for the concrete one.
+
+**Source.** ANSI/AISC 360-16, *Specification for Structural Steel Buildings*, Equations F2-3 and F2-4, p. 16.1-47. *Read in the publication.*
+
+| Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
+|---|---|---|---|---|---|---|
+| Steel beam: governing ratio | - | 0.645 | 0.645844 | 1.3e-03 | 5e-03 | ✅ |
+| Concrete beam: governing ratio | - | 1.838 | 1.83827 | 1.5e-04 | 1e-02 | ✅ |
+
+<a id="r-06"></a>
+
+### R-06 — The report in Word and in Spanish
+
+**Model.** The report of R-01.
+
+**Reference.** Every table cell with a number holds the same numbers as the English HTML page.
+
+**Source.** Derived here from the principles named above; no publication is cited.
+
+| Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
+|---|---|---|---|---|---|---|
+| English, HTML: cells that agree | - | 109 | 109 | < 1e-06 | 0e+00 | ✅ |
+| English, Word: cells that agree | - | 109 | 109 | < 1e-06 | 0e+00 | ✅ |
+| Spanish, HTML: cells that agree | - | 109 | 109 | < 1e-06 | 0e+00 | ✅ |
+| Spanish, Word: cells that agree | - | 109 | 109 | < 1e-06 | 0e+00 | ✅ |
+
+<a id="section-r2"></a>
+
+## R2 — Reports: calculation memory
 
 | Case | Title | Group | Max. error | Verdict |
 |---|---|---|---|---|
 | [D-06](#d-06) | Calculation memory of the D-05 beam | Design, AISC 360-22 | < 1e-06 | ✅ pass |
+| [R-07](#r-07) | Numbers of the calculation memory, by hand | Reports, calculation memory | 1.3e-03 | ✅ pass |
+| [R-08](#r-08) | Calculation memory in four formats and two languages | Reports, calculation memory | < 1e-06 | ✅ pass |
 
 <a id="d-06"></a>
 
@@ -1654,3 +1810,87 @@ so (⚠️): none.
 | Limit states printed in the member sheet | - | 6 | 6 | < 1e-06 | 0e+00 | ✅ |
 | Calculation steps printed | - | 20 | 20 | < 1e-06 | 0e+00 | ✅ |
 | Governing ratio printed | - | 1 | 1 | < 1e-06 | 0e+00 | ✅ |
+
+<a id="r-07"></a>
+
+### R-07 — Numbers of the calculation memory, by hand
+
+**Model.** The D-05 beam.
+
+**Reference.** KL/r, wL²/8, φMn by F2-3 and F2-4 with Cb = 1.136, and φVn = 0.6 Fy d tw.
+
+**Source.** ANSI/AISC 360-16, *Specification for Structural Steel Buildings*, Equations F2-3 and F2-4, p. 16.1-47. *Read in the publication.*
+
+| Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
+|---|---|---|---|---|---|---|
+| Slenderness Ky Ly / ry | - | 145.455 | 145.455 | 3.1e-06 | 5e-04 | ✅ |
+| Moment demand | kip·in | 1584 | 1584 | < 1e-06 | 5e-04 | ✅ |
+| φMn | kip·in | 2455.72 | 2452.61 | 1.3e-03 | 5e-03 | ✅ |
+| Flexure ratio | - | 0.645 | 0.645844 | 1.3e-03 | 5e-03 | ✅ |
+| φVn | kip | 191.7 | 191.7 | < 1e-06 | 5e-04 | ✅ |
+
+<a id="r-08"></a>
+
+### R-08 — Calculation memory in four formats and two languages
+
+**Model.** The D-05 beam as HTML, Markdown, LaTeX and OpenDocument, in English and Spanish.
+
+**Reference.** Demand, capacity, ratio and every step are the values of the check, and each cell with a number is the same in every format and language.
+
+**Source.** Derived here from the principles named above; no publication is cited.
+
+| Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
+|---|---|---|---|---|---|---|
+| Values printed as computed | - | 38 | 38 | < 1e-06 | 0e+00 | ✅ |
+| English, HTML: cells that agree | - | 116 | 116 | < 1e-06 | 0e+00 | ✅ |
+| English, Markdown: cells that agree | - | 116 | 116 | < 1e-06 | 0e+00 | ✅ |
+| English, LaTeX: cells that agree | - | 116 | 116 | < 1e-06 | 0e+00 | ✅ |
+| English, OpenDocument: cells that agree | - | 116 | 116 | < 1e-06 | 0e+00 | ✅ |
+| Spanish, HTML: cells that agree | - | 116 | 116 | < 1e-06 | 0e+00 | ✅ |
+| Spanish, Markdown: cells that agree | - | 116 | 116 | < 1e-06 | 0e+00 | ✅ |
+| Spanish, LaTeX: cells that agree | - | 116 | 116 | < 1e-06 | 0e+00 | ✅ |
+| Spanish, OpenDocument: cells that agree | - | 116 | 116 | < 1e-06 | 0e+00 | ✅ |
+
+<a id="section-r3"></a>
+
+## R3 — Reports: results workbook
+
+| Case | Title | Group | Max. error | Verdict |
+|---|---|---|---|---|
+| [R-09](#r-09) | Results workbook of a combination, by hand | Reports, workbook | < 1e-06 | ✅ pass |
+| [R-10](#r-10) | Results workbook against the stored results | Reports, workbook | < 1e-06 | ✅ pass |
+
+<a id="r-09"></a>
+
+### R-09 — Results workbook of a combination, by hand
+
+**Model.** Beam of 6 m, EI = 20 MN·m², pinned at one end and on a vertical spring of 5 MN/m at the other, with D = 20 and L = 10 kN/m. Read from the .xlsx file.
+
+**Reference.** The closed forms of R-01 for 1.2D + 1.6L, wL²/8 and the mass A L 7850 kg/m³. The workbook keeps every digit, so nothing is allowed for rounding.
+
+**Source.** Derived here from the principles named above; no publication is cited.
+
+| Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
+|---|---|---|---|---|---|---|
+| Midspan displacement | mm | -45.75 | -45.75 | < 1e-06 | 1e-09 | ✅ |
+| Reaction at the spring | kN | 120 | 120 | < 1e-06 | 1e-09 | ✅ |
+| Total Fz | kN | 240 | 240 | < 1e-06 | 1e-09 | ✅ |
+| Total My | kN·mm | -720000 | -720000 | < 1e-06 | 1e-09 | ✅ |
+| Midspan moment | kN·mm | 180000 | 180000 | < 1e-06 | 1e-09 | ✅ |
+| Steel mass | kg | 471 | 471 | < 1e-06 | 1e-09 | ✅ |
+
+<a id="r-10"></a>
+
+### R-10 — Results workbook against the stored results
+
+**Model.** The workbook of R-09, read from the .xlsx and from the .ods file.
+
+**Reference.** Every displacement, reaction and element force of the cases, converted here.
+
+**Source.** Derived here from the principles named above; no publication is cited.
+
+| Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
+|---|---|---|---|---|---|---|
+| xlsx: values equal to the results | - | 54 | 54 | < 1e-06 | 0e+00 | ✅ |
+| ods: values equal to the results | - | 54 | 54 | < 1e-06 | 0e+00 | ✅ |
+| Cells that agree, .xlsx and .ods | - | 264 | 264 | < 1e-06 | 0e+00 | ✅ |

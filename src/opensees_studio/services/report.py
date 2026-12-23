@@ -40,7 +40,7 @@ from opensees_studio.services.member_steel import default_fu, default_fy
 from opensees_studio.services.memory_tables import Ids
 from opensees_studio.services.moment_connection_check import moment_connections_section
 from opensees_studio.services.nsp_check import nsp_section
-from opensees_studio.services.reaction_totals import reaction_totals
+from opensees_studio.services.reaction_totals import reaction_totals, support_joints
 from opensees_studio.services.report_concrete import concrete_section
 from opensees_studio.services.report_footings import footings_section
 from opensees_studio.services.report_slabs import slabs_section
@@ -187,11 +187,11 @@ def _peaks(table: ResultTable, title: str, project: Project | None = None) -> Re
 
 
 def _supports_only(table: ResultTable, project: Project) -> ResultTable:
-    restrained = {n.id for n in project.nodes if any(n.restraint)}
+    supports = support_joints(project)
     rows = [
         [label_of(project, "node", int(row[0])), *row[1:]]
         for row in table.rows
-        if row and row[0] in restrained
+        if row and row[0] in supports
     ]
     sums = ["Sum"] + [
         float(sum(float(row[c]) for row in rows)) for c in range(1, len(table.columns))
@@ -204,7 +204,7 @@ def _model_summary(project: Project) -> str:
     types = Counter(e.type for e in project.elements)
     rows: list[list[Any]] = [
         ["Joints", len(project.nodes)],
-        ["Supported joints", sum(1 for n in project.nodes if any(n.restraint))],
+        ["Supported joints", len(support_joints(project))],
         *([f"Elements: {t}", n] for t, n in sorted(types.items())),
         ["Materials", len(project.materials)],
         ["Sections", len(project.sections)],

@@ -1346,7 +1346,9 @@ coverage table that says what is verified and what has no case yet:
   cold-formed steel (AISI S100, deck diaphragms), masonry (TMS 402, RNC-07),
   composite floors (AISC 360 Chapter I, vibration, joists) and foundations (base
   plates, footings, piles), against published worked examples.
-- **Reports**: the calculation memory prints every limit state and step.
+- **Reports**: the numbers printed in the report, the calculation memory and the
+  results workbook, read back from the files and compared with closed forms and
+  with the results, in every unit system, file format and language.
 
 Every analysis case comes with its model in
 [`examples/verification/`](examples/verification): open the file, press Run and

@@ -305,7 +305,9 @@ no tiene caso todavía:
   mampostería (TMS 402, RNC-07), entrepisos compuestos (AISC 360 capítulo I,
   vibración, joists) y fundaciones (placas base, zapatas, pilotes), contra
   ejemplos resueltos publicados.
-- **Reportes**: la memoria de cálculo imprime cada estado límite y cada paso.
+- **Reportes**: los números impresos en el reporte, la memoria de cálculo y el
+  libro de Excel, leídos de los archivos y comparados con soluciones exactas y
+  con los resultados, en cada sistema de unidades, formato e idioma.
 
 Cada caso de análisis trae su modelo en
 [`examples/verification/`](examples/verification): se abre el archivo, se corre y

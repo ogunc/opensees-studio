@@ -258,7 +258,8 @@ Scordelis-Lo çatısı, kat kat inşa edilen bir kolon, bir kolonun 10 000 günl
 sünme ve rötresi, ucundaki bir momentle çeyrek daire biçiminde bükülen bir
 konsol (büyük dönmeler), ACI 318-19'dan bir kiriş ve bir kolon, lifli bir
 kesitin plastik momenti ve yapısal çelik, betonarme, soğuk şekillendirilmiş
-çelik, yığma, kompozit döşeme ve temeller için yayımlanmış tasarım örnekleri — her biri bağıl hatası ve
+çelik, yığma, kompozit döşeme ve temeller için yayımlanmış tasarım örnekleri; ayrıca raporda,
+hesap belgesinde ve sonuç çalışma kitabında basılan sayılar — her biri bağıl hatası ve
 toleransıyla. Analiz durumlarının modelleri
 [`examples/verification/`](examples/verification) klasöründedir ve uygulamada
 açılabilir. Kılavuz gerçek analizlerden üretilir
