@@ -10,6 +10,7 @@ import numpy as np
 from opensees_studio.services.verification.base import Case, Check, run_case
 from opensees_studio.services.verification.sources import (
     ACI_318_19,
+    READ,
     Citation,
 )
 
@@ -183,7 +184,9 @@ CASES: list[Case] = [
         source=(
             Citation(
                 ACI_318_19,
-                item="Sections 22.2, 22.4 and 22.5",
+                item="Sections 21.2, 22.2, 22.4 and 22.5",
+                page="405 to 406, 412 to 415, 419 and 424 of the Spanish edition",
+                checked=READ,
             ),
         ),
         read="case *1.2D+1.6L*, then Design → Concrete Frame Check: ratios of member B1 (the column has no model)",

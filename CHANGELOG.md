@@ -38,6 +38,11 @@ refused instead of silently downgraded).
   each quantity. Three AISC citations were wrong and are corrected, with no change
   in the program's results: D-01 is 893 kips in Example E.1A (not 892), D-02 is
   305 kip-ft in F.1-2B (not 306 in F.1-2A) and D-04 is Example H.1B (not H.1A).
+- **Verification Manual: the design codes compared with their text.** The eleven
+  cases that cited AISC 360-16, AISC 341-22 or ACI 318-19 without having been
+  compared with them (V-24, D-05 and D-07 to D-15) now give the page of each
+  clause. No equation or expected value changed; D-12 to D-14 now say that they
+  check nominal strengths, and D-13 gives all the dimensions it uses.
 - **Masonry → Reinforced Walls checked against the TMS 402-16 text.** A squat
   wall (Mu/(Vu dv) below 1) of any class now has the maximum flexural
   reinforcement of α = 1.5 (9.3.3.2.4: no limit only with R ≤ 1.5), where an

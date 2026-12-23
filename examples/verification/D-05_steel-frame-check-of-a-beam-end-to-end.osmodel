@@ -2,7 +2,7 @@
   "schema_version": 3,
   "meta": {
     "name": "D-05 Steel frame check of a beam, end to end",
-    "description": "Verification Manual, case D-05.\nModel: Simply supported W18X50, 20 ft, w = 0.22 kip/in, solved by OpenSees and checked by Design → Steel Frame Check with Lb = the span.\nReference: M = wL²/8, V = wL/2, Cb = 1.136 for a uniform load (F1-1).\nSource: ANSI/AISC 360-16, Specification for Structural Steel Buildings, Equation F1-1, not compared with the publication yet.\nWhere to read it: case w, then Design → Steel Frame Check: ratios of member B1.",
+    "description": "Verification Manual, case D-05.\nModel: Simply supported W18X50, 20 ft, w = 0.22 kip/in, solved by OpenSees and checked by Design → Steel Frame Check with Lb = the span.\nReference: M = wL²/8, V = wL/2, Cb = 1.136 for a uniform load (F1-1).\nSource: ANSI/AISC 360-16, Specification for Structural Steel Buildings, Equation F1-1, p. 16.1-46.\nWhere to read it: case w, then Design → Steel Frame Check: ratios of member B1.",
     "author": "",
     "units": "US (in, kip, kip·s²/in, s, ksi)"
   },

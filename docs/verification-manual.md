@@ -27,7 +27,7 @@ the table of the case. A joint is `N` and its number, a member `B` and its numbe
 independent computations or statics that can be derived by hand. Each citation says how
 it was confirmed: read in the publication, or through another published verification
 that cites it. A citation that nobody has compared with the publication yet says
-so (⚠️): V-24, D-05, D-07, D-08, D-09, D-10, D-11, D-12, D-13, D-14, D-15.
+so (⚠️): none.
 
 ## Coverage
 
@@ -376,7 +376,7 @@ the [SEAOC validation](validation/seaoc.md) rebuilds whole buildings.
 
 **Reference.** M = 1.2 wL²/2 + 1.6 PL, δ = 1.2 wL⁴/8EI + 1.6 PL³/3EI; with 0.8 E the same moment and δ / 0.8 (AISC 360 C2.3).
 
-**Source.** ANSI/AISC 360-16, *Specification for Structural Steel Buildings*, Section C2.3. ⚠️ *Not compared with the publication yet.*
+**Source.** ANSI/AISC 360-16, *Specification for Structural Steel Buildings*, Section C2.3, p. 16.1-26. *Read in the publication.*
 
 **Open it.** [V-24_factored-combination-and-reduced-stiffness.osmodel](../examples/verification/V-24_factored-combination-and-reduced-stiffness.osmodel).
 
@@ -937,7 +937,7 @@ the [SEAOC validation](validation/seaoc.md) rebuilds whole buildings.
 
 **Reference.** M = wL²/8, V = wL/2, Cb = 1.136 for a uniform load (F1-1).
 
-**Source.** ANSI/AISC 360-16, *Specification for Structural Steel Buildings*, Equation F1-1. ⚠️ *Not compared with the publication yet.*
+**Source.** ANSI/AISC 360-16, *Specification for Structural Steel Buildings*, Equation F1-1, p. 16.1-46. *Read in the publication.*
 
 **Open it.** [D-05_steel-frame-check-of-a-beam-end-to-end.osmodel](../examples/verification/D-05_steel-frame-check-of-a-beam-end-to-end.osmodel).
 
@@ -958,8 +958,8 @@ the [SEAOC validation](validation/seaoc.md) rebuilds whole buildings.
 
 **Source.**
 
-- ANSI/AISC 341-22, *Seismic Provisions for Structural Steel Buildings*, Section F2.3. ⚠️ *Not compared with the publication yet.*
-- ANSI/AISC 360-16, *Specification for Structural Steel Buildings*, Section E3. ⚠️ *Not compared with the publication yet.*
+- ANSI/AISC 341-22, *Seismic Provisions for Structural Steel Buildings*, Section F2.3, p. 9.1-69. *Read in the publication.*
+- ANSI/AISC 360-16, *Specification for Structural Steel Buildings*, Section E3, p. 16.1-35 to 16.1-36. *Read in the publication.*
 
 | Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
 |---|---|---|---|---|---|---|
@@ -975,7 +975,7 @@ the [SEAOC validation](validation/seaoc.md) rebuilds whole buildings.
 
 **Reference.** F2.6c: RyFyAg/alpha_s, P_expected/alpha_s, 1.1RyFyZ/alpha_s and the F2.6c.4 weld leg for 0.6RyFytp/alpha_s with E70 fillets.
 
-**Source.** ANSI/AISC 341-22, *Seismic Provisions for Structural Steel Buildings*, Section F2.6c. ⚠️ *Not compared with the publication yet.*
+**Source.** ANSI/AISC 341-22, *Seismic Provisions for Structural Steel Buildings*, Section F2.6c, p. 9.1-74 to 9.1-76. *Read in the publication.*
 
 | Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
 |---|---|---|---|---|---|---|
@@ -992,7 +992,7 @@ the [SEAOC validation](validation/seaoc.md) rebuilds whole buildings.
 
 **Reference.** F2.6b: min(1.1RyFybZb/alpha_s, 1.1RyΣFycZc/alpha_s).
 
-**Source.** ANSI/AISC 341-22, *Seismic Provisions for Structural Steel Buildings*, Section F2.6b. ⚠️ *Not compared with the publication yet.*
+**Source.** ANSI/AISC 341-22, *Seismic Provisions for Structural Steel Buildings*, Section F2.6b, p. 9.1-74. *Read in the publication.*
 
 | Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
 |---|---|---|---|---|---|---|
@@ -1008,7 +1008,7 @@ the [SEAOC validation](validation/seaoc.md) rebuilds whole buildings.
 
 **Reference.** F2.6d: 0.5 min(Mp_top, Mp_bottom)/alpha_s and (Mp_top + Mp_bottom)/(alpha_s Hc).
 
-**Source.** ANSI/AISC 341-22, *Seismic Provisions for Structural Steel Buildings*, Section F2.6d. ⚠️ *Not compared with the publication yet.*
+**Source.** ANSI/AISC 341-22, *Seismic Provisions for Structural Steel Buildings*, Section F2.6d, p. 9.1-76. *Read in the publication.*
 
 | Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
 |---|---|---|---|---|---|---|
@@ -1023,7 +1023,7 @@ the [SEAOC validation](validation/seaoc.md) rebuilds whole buildings.
 
 **Reference.** F1.5b: Lc/r <= 4 sqrt(E/Fy) for V and inverted-V braces.
 
-**Source.** ANSI/AISC 341-22, *Seismic Provisions for Structural Steel Buildings*, Section F1.5b. ⚠️ *Not compared with the publication yet.*
+**Source.** ANSI/AISC 341-22, *Seismic Provisions for Structural Steel Buildings*, Section F1.5b, Equation F1-1, p. 9.1-67. *Read in the publication.*
 
 | Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
 |---|---|---|---|---|---|---|
@@ -1037,9 +1037,9 @@ the [SEAOC validation](validation/seaoc.md) rebuilds whole buildings.
 
 **Model.** Fillet weld E70, 1/4 in. leg, 10 in.; four 3/4 in. A325 bolts; 1/2 in. plate, 1.5 in. edge distance; block shear with Agv = 6, Anv = 4.375 and Ant = 1 in.2.
 
-**Reference.** J2-4, J3-1, J3-6 and J4-5 with the AISC 360 factors.
+**Reference.** Nominal strengths of J2-4, J3-1, J3-6 and J4-5, by hand.
 
-**Source.** ANSI/AISC 360-16, *Specification for Structural Steel Buildings*, Equations J2-4, J3-1, J3-6 and J4-5. ⚠️ *Not compared with the publication yet.*
+**Source.** ANSI/AISC 360-16, *Specification for Structural Steel Buildings*, Equations J2-4, J3-1, J3-6 and J4-5, p. 16.1-122, 16.1-131, 16.1-136 and 16.1-138. *Read in the publication.*
 
 | Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
 |---|---|---|---|---|---|---|
@@ -1052,11 +1052,11 @@ the [SEAOC validation](validation/seaoc.md) rebuilds whole buildings.
 
 ### D-13 — AISC 360 Chapter J: concentrated forces
 
-**Model.** W-shape web with Fy = 50 ksi, tf = 1/2 in., tw = 0.3 in., bf = 6 in., h = 12 in., d = 14 in., lb = 2 in.; sidesway with tw = 1 in., h = 10 in., bf = 8 in., Lb = 100 in.
+**Model.** W-shape web with Fy = 50 ksi, tf = 1/2 in., tw = 0.3 in., bf = 6 in., k = 1 in., d = 14 in., lb = 2 in. (4 in. in J10-5b); sidesway with tw = 1 in., h = 10 in., bf = 8 in., Lb = 100 in.; web compression with tw = 1/2 in., h = 12 in.
 
-**Reference.** J10-1 to J10-8 with the AISC 360 factors and the 50% end reductions.
+**Reference.** Nominal strengths of J10-1 to J10-4, J10-5b and J10-6 to J10-8, by hand.
 
-**Source.** ANSI/AISC 360-16, *Specification for Structural Steel Buildings*, Equations J10-1 to J10-8. ⚠️ *Not compared with the publication yet.*
+**Source.** ANSI/AISC 360-16, *Specification for Structural Steel Buildings*, Equations J10-1 to J10-4, J10-5b and J10-6 to J10-8, p. 16.1-142 to 16.1-145. *Read in the publication.*
 
 | Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
 |---|---|---|---|---|---|---|
@@ -1075,9 +1075,9 @@ the [SEAOC validation](validation/seaoc.md) rebuilds whole buildings.
 
 **Model.** 1/2 in. filler; 1/4 in. weld leg with a 1/8 in. filler; 1000 kip splice; 50 ksi bearing on 2 in.2; f'c = 4 ksi, A1 = 100 in.2 and A2 = 400 in.2.
 
-**Reference.** J5.1/J5.2, J6, J7-1 and J8-2 with the AISC 360 factors; J9 uses the J3 bolt checks.
+**Reference.** J5.1/J5.2 and the nominal strengths of J6, J7-1 and J8-2, by hand.
 
-**Source.** ANSI/AISC 360-16, *Specification for Structural Steel Buildings*, Sections J5 and J6, Equations J7-1 and J8-2. ⚠️ *Not compared with the publication yet.*
+**Source.** ANSI/AISC 360-16, *Specification for Structural Steel Buildings*, Sections J5 and J6, Equations J7-1 and J8-2, p. 16.1-139 to 16.1-141. *Read in the publication.*
 
 | Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
 |---|---|---|---|---|---|---|
@@ -1103,7 +1103,7 @@ the [SEAOC validation](validation/seaoc.md) rebuilds whole buildings.
 
 **Reference.** Beam: φMn = 0.9 As fy (d - a/2), a = As fy / (0.85 f'c b); Vc = 0.17 √f'c bw d, Vs = Av fyt d / s. Column: P0 = 0.85 f'c (Ag - Ast) + fy Ast and the balanced point of strain compatibility, by hand.
 
-**Source.** ACI 318-19, *Building Code Requirements for Structural Concrete*, Sections 22.2, 22.4 and 22.5. ⚠️ *Not compared with the publication yet.*
+**Source.** ACI 318-19, *Building Code Requirements for Structural Concrete*, Sections 21.2, 22.2, 22.4 and 22.5, p. 405 to 406, 412 to 415, 419 and 424 of the Spanish edition. *Read in the publication.*
 
 **Open it.** [D-15_aci-318-reinforced-concrete-beam-and-column.osmodel](../examples/verification/D-15_aci-318-reinforced-concrete-beam-and-column.osmodel).
 

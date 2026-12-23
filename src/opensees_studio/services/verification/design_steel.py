@@ -578,6 +578,8 @@ CASES: list[Case] = [
             Citation(
                 AISC_360_16,
                 item="Equation F1-1",
+                page="16.1-46",
+                checked=READ,
             ),
         ),
         read="case *w*, then Design → Steel Frame Check: ratios of member B1",
@@ -591,10 +593,12 @@ CASES: list[Case] = [
         "W18X50 brace, Ry = 1.1, Fy = 50 ksi, Lc = 280 in about both axes.",
         _aisc_expected_brace,
         source=(
-            Citation(AISC_341_22, item="Section F2.3"),
+            Citation(AISC_341_22, item="Section F2.3", page="9.1-69", checked=READ),
             Citation(
                 AISC_360_16,
                 item="Section E3",
+                page="16.1-35 to 16.1-36",
+                checked=READ,
             ),
         ),
     ),
@@ -611,6 +615,8 @@ CASES: list[Case] = [
             Citation(
                 AISC_341_22,
                 item="Section F2.6c",
+                page="9.1-74 to 9.1-76",
+                checked=READ,
             ),
         ),
     ),
@@ -625,6 +631,8 @@ CASES: list[Case] = [
             Citation(
                 AISC_341_22,
                 item="Section F2.6b",
+                page="9.1-74",
+                checked=READ,
             ),
         ),
     ),
@@ -639,6 +647,8 @@ CASES: list[Case] = [
             Citation(
                 AISC_341_22,
                 item="Section F2.6d",
+                page="9.1-76",
+                checked=READ,
             ),
         ),
     ),
@@ -652,7 +662,9 @@ CASES: list[Case] = [
         source=(
             Citation(
                 AISC_341_22,
-                item="Section F1.5b",
+                item="Section F1.5b, Equation F1-1",
+                page="9.1-67",
+                checked=READ,
             ),
         ),
     ),
@@ -660,7 +672,7 @@ CASES: list[Case] = [
         "D-12",
         "AISC 360 Chapter J: weld, bolts and block shear",
         "Design, AISC 360-16",
-        "J2-4, J3-1, J3-6 and J4-5 with the AISC 360 factors.",
+        "Nominal strengths of J2-4, J3-1, J3-6 and J4-5, by hand.",
         "Fillet weld E70, 1/4 in. leg, 10 in.; four 3/4 in. A325 bolts; "
         "1/2 in. plate, 1.5 in. edge distance; block shear with Agv = 6, "
         "Anv = 4.375 and Ant = 1 in.2.",
@@ -669,6 +681,8 @@ CASES: list[Case] = [
             Citation(
                 AISC_360_16,
                 item="Equations J2-4, J3-1, J3-6 and J4-5",
+                page="16.1-122, 16.1-131, 16.1-136 and 16.1-138",
+                checked=READ,
             ),
         ),
     ),
@@ -676,15 +690,18 @@ CASES: list[Case] = [
         "D-13",
         "AISC 360 Chapter J: concentrated forces",
         "Design, AISC 360-16",
-        "J10-1 to J10-8 with the AISC 360 factors and the 50% end reductions.",
+        "Nominal strengths of J10-1 to J10-4, J10-5b and J10-6 to J10-8, by hand.",
         "W-shape web with Fy = 50 ksi, tf = 1/2 in., tw = 0.3 in., "
-        "bf = 6 in., h = 12 in., d = 14 in., lb = 2 in.; sidesway with "
-        "tw = 1 in., h = 10 in., bf = 8 in., Lb = 100 in.",
+        "bf = 6 in., k = 1 in., d = 14 in., lb = 2 in. (4 in. in J10-5b); sidesway "
+        "with tw = 1 in., h = 10 in., bf = 8 in., Lb = 100 in.; web compression "
+        "with tw = 1/2 in., h = 12 in.",
         _aisc_chapter_j_concentrated,
         source=(
             Citation(
                 AISC_360_16,
-                item="Equations J10-1 to J10-8",
+                item="Equations J10-1 to J10-4, J10-5b and J10-6 to J10-8",
+                page="16.1-142 to 16.1-145",
+                checked=READ,
             ),
         ),
     ),
@@ -692,7 +709,7 @@ CASES: list[Case] = [
         "D-14",
         "AISC 360 Chapter J: fillers, splices and bearing",
         "Design, AISC 360-16",
-        "J5.1/J5.2, J6, J7-1 and J8-2 with the AISC 360 factors; J9 uses the J3 bolt checks.",
+        "J5.1/J5.2 and the nominal strengths of J6, J7-1 and J8-2, by hand.",
         "1/2 in. filler; 1/4 in. weld leg with a 1/8 in. filler; 1000 kip "
         "splice; 50 ksi bearing on 2 in.2; f'c = 4 ksi, A1 = 100 in.2 and "
         "A2 = 400 in.2.",
@@ -701,6 +718,8 @@ CASES: list[Case] = [
             Citation(
                 AISC_360_16,
                 item="Sections J5 and J6, Equations J7-1 and J8-2",
+                page="16.1-139 to 16.1-141",
+                checked=READ,
             ),
         ),
     ),

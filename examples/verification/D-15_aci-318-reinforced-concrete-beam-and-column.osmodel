@@ -2,7 +2,7 @@
   "schema_version": 3,
   "meta": {
     "name": "D-15 ACI 318: reinforced concrete beam and column",
-    "description": "Verification Manual, case D-15.\nModel: 300 x 500 mm, f'c = 28 MPa, fy = 420 MPa; beam with 3 φ20 at d = 440 mm, simply supported over 6 m under 60 kN/m, solved and checked by Design → Concrete Frame Check; column with 4 φ20 at 60 mm from the faces.\nReference: Beam: φMn = 0.9 As fy (d - a/2), a = As fy / (0.85 f'c b); Vc = 0.17 √f'c bw d, Vs = Av fyt d / s. Column: P0 = 0.85 f'c (Ag - Ast) + fy Ast and the balanced point of strain compatibility, by hand.\nSource: ACI 318-19, Building Code Requirements for Structural Concrete, Sections 22.2, 22.4 and 22.5, not compared with the publication yet.\nWhere to read it: case 1.2D+1.6L, then Design → Concrete Frame Check: ratios of member B1 (the column has no model).",
+    "description": "Verification Manual, case D-15.\nModel: 300 x 500 mm, f'c = 28 MPa, fy = 420 MPa; beam with 3 φ20 at d = 440 mm, simply supported over 6 m under 60 kN/m, solved and checked by Design → Concrete Frame Check; column with 4 φ20 at 60 mm from the faces.\nReference: Beam: φMn = 0.9 As fy (d - a/2), a = As fy / (0.85 f'c b); Vc = 0.17 √f'c bw d, Vs = Av fyt d / s. Column: P0 = 0.85 f'c (Ag - Ast) + fy Ast and the balanced point of strain compatibility, by hand.\nSource: ACI 318-19, Building Code Requirements for Structural Concrete, Sections 21.2, 22.2, 22.4 and 22.5, p. 405 to 406, 412 to 415, 419 and 424 of the Spanish edition.\nWhere to read it: case 1.2D+1.6L, then Design → Concrete Frame Check: ratios of member B1 (the column has no model).",
     "author": "",
     "units": "SI (m, N, kg, s, Pa)"
   },

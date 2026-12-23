@@ -2,7 +2,7 @@
   "schema_version": 3,
   "meta": {
     "name": "V-24 Factored combination and reduced stiffness",
-    "description": "Verification Manual, case V-24.\nModel: 2D cantilever, L = 4 m, D = 5 kN/m and L = 10 kN at the tip: as the combination of two cases, and as one case with pattern factors and a stiffness factor of 0.8.\nReference: M = 1.2 wL²/2 + 1.6 PL, δ = 1.2 wL⁴/8EI + 1.6 PL³/3EI; with 0.8 E the same moment and δ / 0.8 (AISC 360 C2.3).\nSource: ANSI/AISC 360-16, Specification for Structural Steel Buildings, Section C2.3, not compared with the publication yet.\nWhere to read it: combination 1.2D+1.6L; case 0.8E: reaction My of joint N1 and displacement Uz of joint N2.",
+    "description": "Verification Manual, case V-24.\nModel: 2D cantilever, L = 4 m, D = 5 kN/m and L = 10 kN at the tip: as the combination of two cases, and as one case with pattern factors and a stiffness factor of 0.8.\nReference: M = 1.2 wL²/2 + 1.6 PL, δ = 1.2 wL⁴/8EI + 1.6 PL³/3EI; with 0.8 E the same moment and δ / 0.8 (AISC 360 C2.3).\nSource: ANSI/AISC 360-16, Specification for Structural Steel Buildings, Section C2.3, p. 16.1-26.\nWhere to read it: combination 1.2D+1.6L; case 0.8E: reaction My of joint N1 and displacement Uz of joint N2.",
     "author": "",
     "units": "SI (m, N, kg, s, Pa)"
   },

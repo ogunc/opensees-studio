@@ -21,6 +21,7 @@ from opensees_studio.services.verification.sources import (
     AWC_DA6,
     MACNEAL_HARDER,
     PLACE_ONLY,
+    READ,
     TIMOSHENKO_I,
     TIMOSHENKO_PLATES,
     Citation,
@@ -876,6 +877,8 @@ CASES: list[Case] = [
             Citation(
                 AISC_360_16,
                 item="Section C2.3",
+                page="16.1-26",
+                checked=READ,
             ),
         ),
         read="combination *1.2D+1.6L*; case *0.8E*: reaction My of joint N1 and displacement Uz of joint N2",
