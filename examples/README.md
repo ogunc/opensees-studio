@@ -85,6 +85,15 @@ defining materials, sections, loads, and analysis cases.
 | `seaoc_v1_e37_rs_scaling.osmodel` | 2 | 1 | Static × 2, Modal, Response spectrum × 2 | SEAOC Vol. 1 Example 37: one storey with W = 86,050 kips, Tx = 0.95 s, Ty = 0.70 s, ELF and response spectrum cases on Table 37-1, for the spectrum scale check |
 | `seaoc_v1_e44_drift_limit.osmodel` | 5 | 4 | Static | SEAOC Vol. 1 Example 44: four-storey SMF stick with the example's δxe; drifts against Δa / ρ = 0.0192 h |
 
+## Verification models
+
+[`verification/`](verification) holds the models of the
+[Verification Manual](../docs/verification-manual.md), one file per model, named
+by its case (`V-01_…`, `V-25a_…` when a case has several). Open one, press Run and
+compare with the manual: the case says where to read each quantity, and the same
+text is in File → Project Information. They are written by
+`python tools/verification_manual.py --write`, not by a script of this folder.
+
 ## Quick tour
 
 ### 1. Force diagrams — `cantilever.osmodel`

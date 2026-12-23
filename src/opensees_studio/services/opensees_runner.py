@@ -2060,7 +2060,9 @@ class OpenSeesRunner:
         # Number of analysis steps — sign-aware increment.
         sign = 1.0 if case.target_disp >= 0.0 else -1.0
         dU = sign * case.step_size
-        n_steps = int(abs(case.target_disp) / case.step_size)
+        # 0.3 / 0.1 is 2.9999999999999996 in floating point: without the small
+        # margin the pushover would stop a whole step before its target.
+        n_steps = int(abs(case.target_disp) / case.step_size + 1e-6)
         if n_steps == 0:
             raise ValueError(
                 f"Pushover step_size ({case.step_size}) larger than target "

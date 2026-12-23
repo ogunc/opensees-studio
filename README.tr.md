@@ -249,14 +249,18 @@ desteklenmeyenler
 ## Doğrulama
 
 [Doğrulama Kılavuzu](docs/verification-manual.md), OpenSees Studio'yu kapalı
-ve yayımlanmış çözümlerle karşılaştırır — Euler-Bernoulli ve Timoshenko
+ve yayımlanmış çözümlerle karşılaştırır; doğrusal statikten doğrusal olmayan
+dinamiğe analizler, malzemeye göre tasarım ve raporlar için bir kapsam tablosu
+içerir — Euler-Bernoulli ve Timoshenko
 kirişleri, 2B ve 3B, kafes sistemler, mesnet çökmeleri, P-Δ, frekanslar, zaman
 tanım alanı, spektrum, bir kabuk plak (`ShellDKGQ`/`ShellDKGT` ile de),
 Scordelis-Lo çatısı, kat kat inşa edilen bir kolon, bir kolonun 10 000 günlük
 sünme ve rötresi, ucundaki bir momentle çeyrek daire biçiminde bükülen bir
 konsol (büyük dönmeler), ACI 318-19'dan bir kiriş ve bir kolon, lifli bir
 kesitin plastik momenti ve AISC tasarım örnekleri — her biri bağıl hatası ve
-toleransıyla. Kılavuz gerçek analizlerden üretilir
+toleransıyla. Analiz durumlarının modelleri
+[`examples/verification/`](examples/verification) klasöründedir ve uygulamada
+açılabilir. Kılavuz gerçek analizlerden üretilir
 (`tools/verification_manual.py`); bir durum toleransının dışına çıkarsa ya da
 dosya güncel değilse sürekli entegrasyon başarısız olur.
 

@@ -1329,18 +1329,31 @@ nonlinear history. Reproducible families are available with `python tools/stabil
 
 ## Verification
 
-The [Verification Manual](docs/verification-manual.md) compares OpenSees Studio
-with closed-form and published solutions: beams (Euler-Bernoulli and Timoshenko,
-2D and 3D), trusses, support settlement, P-Δ, modal frequencies, a step-load time
-history, a response spectrum, a simply supported plate of shells and the plastic
-moment of a fibre section, the same plate with `ShellDKGQ` and `ShellDKGT`
-shells and the Scordelis-Lo roof, a column built storey by storey, creep and
-shrinkage of a column over 10 000 days, a cantilever bent into a quarter circle
-by a tip moment (large rotations), an ACI 318-19 beam and column, and the AISC 360-16 design examples E.1A, F.1, G.1A
-and H.1A plus an end-to-end beam check, each with its relative error and
-tolerance. The file is
-generated from real runs by `tools/verification_manual.py` (`--write` regenerates
-it), and CI fails when a case leaves its tolerance or the file is stale.
+The [Verification Manual](docs/verification-manual.md) is the quality control of
+the program: small models with a known answer, solved by the same runner the
+application uses, each quantity beside a closed-form, published or independently
+computed reference with its relative error and tolerance. It starts with a
+coverage table that says what is verified and what has no case yet:
+
+- **Analysis**: linear static (beams, trusses, shells, temperature, staged
+  construction, chained cases, combinations), nonlinear static (P-Δ, Euler
+  columns, snap-through, plastic collapse, tension-only braces, creep), linear
+  dynamic (modes, damping, resonance, ground motion, SRSS and CQC) and nonlinear
+  dynamic (yielding, Coulomb friction, a pendulum at 90°, an elastoplastic
+  oscillator under a ground motion with its energy balance).
+- **Design**, by material: the AISC 360 and AISC 341 examples and an ACI 318-19
+  beam and column.
+- **Reports**: the calculation memory prints every limit state and step.
+
+Every analysis case comes with its model in
+[`examples/verification/`](examples/verification): open the file, press Run and
+compare with the manual, which says where to read each quantity. Each case cites
+its source (work, edition, example or equation, page) and says how the citation
+was confirmed; one that nobody has compared with the publication yet is marked.
+
+The file is generated from real runs by `tools/verification_manual.py` (`--write`
+regenerates it and the models; the cases are in `opensees_studio.services.verification`), and CI
+fails when a case leaves its tolerance or the file is stale.
 
 **Results changes are never silent.** Every case of every project in
 `examples/` is pinned by a fingerprint (largest displacement per DOF, reaction

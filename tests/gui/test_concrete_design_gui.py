@@ -7,9 +7,8 @@ import pytest
 pytest.importorskip("PySide6")
 pytest.importorskip("openseespy")
 
-from tools.verification_manual import aci_beam_project
-
 from opensees_studio.services.opensees_runner import OpenSeesRunner
+from opensees_studio.services.verification.design_concrete import aci_beam_project
 
 
 @pytest.mark.gui

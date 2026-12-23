@@ -285,15 +285,32 @@ aproximaciones y lo que no soporta están en
 
 ## Verificación
 
-El [Manual de Verificación](docs/verification-manual.md) compara OpenSees Studio
-con soluciones cerradas y publicadas —vigas Euler-Bernoulli y Timoshenko, 2D y
-3D, reticulados, asentamientos, P-Δ, frecuencias, tiempo-historia, espectro, una
-placa de cáscaras (también con `ShellDKGQ`/`ShellDKGT`), la cubierta de
-Scordelis-Lo, una columna construida piso a piso, la fluencia y retracción de una
-columna a 10 000 días, un voladizo curvado en un cuarto de círculo por un momento
-en la punta (grandes rotaciones), una viga y una columna de ACI 318-19, el momento plástico de una sección de fibras y los ejemplos de
-diseño de AISC— con su error relativo y su tolerancia. Se genera a partir de
-corridas reales (`tools/verification_manual.py`), y la integración continua falla
+El [Manual de Verificación](docs/verification-manual.md) es el control de calidad
+del programa: modelos pequeños con respuesta conocida, resueltos por el mismo
+motor que usa la aplicación, y cada cantidad junto a una referencia cerrada,
+publicada o calculada de forma independiente, con su error relativo y su
+tolerancia. Empieza con una tabla de cobertura que dice qué está verificado y qué
+no tiene caso todavía:
+
+- **Análisis**: estático lineal (vigas, cerchas, cáscaras, temperatura,
+  construcción por etapas, casos encadenados, combinaciones), estático no lineal
+  (P-Δ, columnas de Euler, pandeo por salto, colapso plástico, arriostres solo a
+  tracción, fluencia lenta), dinámico lineal (modos, amortiguamiento, resonancia,
+  sismo, SRSS y CQC) y dinámico no lineal (plastificación, fricción de Coulomb, un
+  péndulo a 90°, un oscilador elastoplástico bajo un sismo con su balance de
+  energía).
+- **Diseño**, por material: los ejemplos de AISC 360 y AISC 341, y una viga y una
+  columna de ACI 318-19.
+- **Reportes**: la memoria de cálculo imprime cada estado límite y cada paso.
+
+Cada caso de análisis trae su modelo en
+[`examples/verification/`](examples/verification): se abre el archivo, se corre y
+se compara con el manual, que dice dónde leer cada cantidad. Cada caso cita su
+fuente (obra, edición, ejemplo o ecuación, página) y dice cómo se confirmó la
+cita; la que nadie comparó todavía con la publicación queda marcada.
+
+Se genera a partir de corridas reales (`tools/verification_manual.py`; los casos
+están en `opensees_studio.services.verification`), y la integración continua falla
 si un caso se sale de su tolerancia o si el archivo quedó desactualizado.
 
 **Ningún cambio de resultados pasa en silencio.** Cada caso de cada proyecto de

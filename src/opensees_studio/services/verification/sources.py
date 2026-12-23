@@ -1,0 +1,85 @@
+"""Where the references of the Verification Manual come from.
+
+A :class:`Citation` says which publication, which example or equation and which
+page, and how that was confirmed. What nobody has compared with the publication
+stays with ``checked`` empty and the manual says so: never fill in a number or a
+page from memory. Cite numbers and pages only; no text or figure of a book enters
+the repository.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+#: ``Citation.checked`` when the item, the page and the values were read there.
+READ = "read in the publication"
+#: The item and the page were found there, but not the formula (it is a drawing).
+PLACE_ONLY = "place only"
+
+
+@dataclass(frozen=True)
+class Citation:
+    """One place in one publication."""
+
+    work: str
+    """Author, title, edition, publisher and year."""
+    item: str = ""
+    """Example, problem, equation, table or section."""
+    page: str = ""
+    checked: str = ""
+    """How the citation was confirmed; empty when it was not."""
+
+    @property
+    def text(self) -> str:
+        """The citation as the manual prints it, with how it was confirmed."""
+        page = f"p. {self.page}" if self.page else ""
+        place = ", ".join(part for part in (self.work, self.item, page) if part)
+        if not self.checked:
+            return f"{place}. ⚠️ *Not compared with the publication yet.*"
+        if self.checked == READ:
+            return f"{place}. *Read in the publication.*"
+        if self.checked == PLACE_ONLY:
+            return f"{place}. *Found in the publication; the formula itself was not compared.*"
+        return f"{place}. *Confirmed through: {self.checked}.*"
+
+
+AWC_DA6 = (
+    "American Wood Council, *Beam Design Formulas with Shear and Moment Diagrams*, "
+    "Design Aid No. 6, 2007"
+)
+TIMOSHENKO_I = (
+    "S. Timoshenko, *Strength of Materials, Part I: Elementary Theory and Problems*, "
+    "3rd ed., Van Nostrand, 1955"
+)
+TIMOSHENKO_II = (
+    "S. Timoshenko, *Strength of Materials, Part II: Advanced Theory and Problems*, "
+    "3rd ed., Van Nostrand, 1956"
+)
+TIMOSHENKO_PLATES = (
+    "S. Timoshenko and S. Woinowsky-Krieger, *Theory of Plates and Shells*, 2nd ed., "
+    "McGraw-Hill, 1959"
+)
+CRANDALL_DAHL = (
+    "S. H. Crandall and N. C. Dahl, *An Introduction to the Mechanics of Solids*, McGraw-Hill, 1959"
+)
+MACNEAL_HARDER = (
+    "R. H. MacNeal and R. L. Harder, *A proposed standard set of problems to test finite "
+    "element accuracy*, Finite Elements in Analysis and Design 1 (1985) 3-20"
+)
+THOMSON = "W. T. Thomson, *Vibration Theory and Applications*, 2nd printing, Prentice-Hall, 1965"
+TSE = "F. S. Tse, I. E. Morse and R. T. Hinkle, *Mechanical Vibrations*, Allyn and Bacon, 1963"
+BIGGS = "J. M. Biggs, *Introduction to Structural Dynamics*, McGraw-Hill, 1964"
+WILSON_CQC = (
+    "E. L. Wilson, A. Der Kiureghian and E. P. Bayo, *A replacement for the SRSS method in "
+    "seismic analysis*, Earthquake Engineering and Structural Dynamics 9 (1981) 187-194"
+)
+NIGAM_JENNINGS = (
+    "N. C. Nigam and P. C. Jennings, *Calculation of response spectra from strong-motion "
+    "earthquake records*, Bulletin of the Seismological Society of America 59(2), 1969"
+)
+FIB_MC2010 = "*fib Model Code for Concrete Structures 2010*"
+AISC_EXAMPLES = "AISC, *Design Examples*, v15.1 (AISC 360-16, 15th ed. Manual)"
+AISC_EXAMPLES_16 = "AISC, *Design Examples*, v16.0 (AISC 360-22, 16th ed. Manual)"
+AISC_360_16 = "ANSI/AISC 360-16, *Specification for Structural Steel Buildings*"
+AISC_341_22 = "ANSI/AISC 341-22, *Seismic Provisions for Structural Steel Buildings*"
+ACI_318_19 = "ACI 318-19, *Building Code Requirements for Structural Concrete*"

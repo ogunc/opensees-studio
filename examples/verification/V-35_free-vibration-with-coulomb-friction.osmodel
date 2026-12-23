@@ -1,0 +1,220 @@
+{
+  "schema_version": 3,
+  "meta": {
+    "name": "V-35 Free vibration with Coulomb friction",
+    "description": "Verification Manual, case V-35.\nModel: T = 1 s, a spring in parallel with a rigid-plastic friction bar of 2 kN (1000 times as stiff as the spring), pulled 100 mm and released.\nReference: Each cycle takes 4 Ff/k off the amplitude: a straight line, not an exponential.\nSource: F. S. Tse, I. E. Morse and R. T. Hinkle, Mechanical Vibrations, Allyn and Bacon, 1963, case 1, p. 175.\nWhere to read it: case Release: history of the displacement Ux of joint N2.",
+    "author": "",
+    "units": "SI (m, N, kg, s, Pa)"
+  },
+  "ndm": 2,
+  "ndf": 2,
+  "coord_systems": [
+    {
+      "name": "Global",
+      "coord": {
+        "origin": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "grid": {
+        "x_grid_lines": [],
+        "y_grid_lines": [],
+        "z_grid_lines": [],
+        "visible": true,
+        "is_general": false,
+        "hide_all": false,
+        "glue_to_grid": false,
+        "bubble_size": 20
+      }
+    }
+  ],
+  "nodes": [
+    {
+      "id": 1,
+      "name": "",
+      "coords": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        true,
+        false,
+        true,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 2,
+      "name": "",
+      "coords": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "mass": [
+        10000.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        true,
+        false,
+        false,
+        false
+      ]
+    }
+  ],
+  "materials": [
+    {
+      "id": 1,
+      "name": "Spring",
+      "type": "Elastic",
+      "E": 394784.1760435743,
+      "eta": 0.0,
+      "Eneg": null
+    },
+    {
+      "id": 2,
+      "name": "Friction",
+      "type": "ElasticPP",
+      "E": 394784176.0435743,
+      "epsy_pos": 5.06605918211689e-06,
+      "epsy_neg": null,
+      "eps0": 0.0
+    }
+  ],
+  "sections": [],
+  "friction_models": [],
+  "elements": [
+    {
+      "id": 1,
+      "name": "",
+      "type": "Truss",
+      "nodes": [
+        1,
+        2
+      ],
+      "area": 1.0,
+      "material_id": 1,
+      "rho": 0.0
+    },
+    {
+      "id": 2,
+      "name": "",
+      "type": "Truss",
+      "nodes": [
+        1,
+        2
+      ],
+      "area": 1.0,
+      "material_id": 2,
+      "rho": 0.0
+    }
+  ],
+  "mp_constraints": [],
+  "time_series": [
+    {
+      "id": 1,
+      "name": "Hold",
+      "type": "Constant",
+      "factor": 1.0
+    }
+  ],
+  "load_patterns": [
+    {
+      "id": 1,
+      "name": "Pull",
+      "type": "Plain",
+      "time_series_id": 1,
+      "nodal_loads": [
+        {
+          "node_id": 2,
+          "forces": [
+            41478.41760435743,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "element_loads": []
+    }
+  ],
+  "spectra": [],
+  "ground_motions": [],
+  "target_spectra": [],
+  "analyses": [
+    {
+      "id": 1,
+      "name": "Pull",
+      "type": "Static",
+      "pattern_ids": [
+        1
+      ],
+      "n_steps": 1,
+      "load_factor_increment": 1.0,
+      "system": "BandGeneral",
+      "constraints": "Plain",
+      "integrator": "LoadControl",
+      "algorithm": "Newton",
+      "test": "NormDispIncr",
+      "tolerance": 1e-10,
+      "max_iter": 50
+    },
+    {
+      "id": 2,
+      "name": "Release",
+      "type": "Transient",
+      "pattern_ids": [],
+      "dt": 0.00025,
+      "n_steps": 13000,
+      "system": "BandGeneral",
+      "constraints": "Plain",
+      "integrator": "Newmark",
+      "integrator_params": [
+        0.5,
+        0.25
+      ],
+      "algorithm": "Newton",
+      "test": "NormDispIncr",
+      "tolerance": 1e-12,
+      "max_iter": 50,
+      "rayleigh_alpha_m": 0.0,
+      "rayleigh_beta_k": 0.0,
+      "rayleigh_beta_k_init": 0.0,
+      "rayleigh_beta_k_comm": 0.0,
+      "rayleigh_mode1_damping": null,
+      "preload_case_ids": [
+        1
+      ],
+      "remove_patterns": [
+        1
+      ]
+    }
+  ]
+}

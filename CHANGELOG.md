@@ -9,8 +9,35 @@ refused instead of silently downgraded).
 
 ## [Unreleased]
 
+### Fixed
+
+- **A pushover could stop one step before its target.** When the target
+  displacement divided by the step size is a whole number that floating point
+  writes just below it (0.3 with steps of 0.1, 0.88 with steps of 0.002), the
+  last step was not run. No bundled example was affected. Found by the
+  snap-through case of the Verification Manual.
+
 ### Changed
 
+- **Verification Manual as quality control.** `docs/verification-manual.md` is
+  organised as Analysis (linear static, nonlinear static, linear dynamic,
+  nonlinear dynamic), Design by material and Reports, with a coverage table that
+  also lists what has no case yet. Fifteen new analysis cases (V-23 to V-37):
+  chained cases, a factored combination with 0.8 E, Euler columns, a three-bar
+  truss and a portal frame pushed to collapse, snap-through, tension-only X
+  bracing, damped free vibration, resonance, SRSS and CQC of a two-storey
+  building, an elastic and an elastoplastic oscillator under a ground motion
+  against solutions computed without OpenSees, a sudden load on a yielding
+  spring, Coulomb friction and a pendulum released at 90°. The cases moved from
+  `tools/verification_manual.py` to `opensees_studio.services.verification`.
+- **Verification Manual: sources and models to open.** Every case says where its
+  reference comes from (work, edition, example or equation, page) and how the
+  citation was confirmed; one not compared with the publication yet is marked.
+  The models of the analysis cases, and of the two design cases that start from
+  an analysis, are in `examples/verification/`, and the manual says where to read
+  each quantity. Three AISC citations were wrong and are corrected, with no change
+  in the program's results: D-01 is 893 kips in Example E.1A (not 892), D-02 is
+  305 kip-ft in F.1-2B (not 306 in F.1-2A) and D-04 is Example H.1B (not H.1A).
 - **Masonry → Reinforced Walls checked against the TMS 402-16 text.** A squat
   wall (Mu/(Vu dv) below 1) of any class now has the maximum flexural
   reinforcement of α = 1.5 (9.3.3.2.4: no limit only with R ≤ 1.5), where an
