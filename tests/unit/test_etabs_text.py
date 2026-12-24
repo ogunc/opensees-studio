@@ -45,9 +45,9 @@ def test_the_fixture_becomes_a_storeyed_frame() -> None:
     assert {node.coords[2] for node in project.nodes} == {0.0, 168.0, 312.0}
     assert len(project.diaphragms) == 1
     assert "kip" in imported.source_units.lower()
-    assert imported.dropped["area object (floor or wall)"] == 1
-    assert imported.dropped["area load"] == 1
-    assert "Not imported: 1 area load, 1 area object" in imported.summary()
+    assert not imported.dropped
+    live = next(p for p in project.load_patterns if p.name == "Live")
+    assert [load.value for load in live.floor_loads] == [0.0003]  # one framed bay
 
 
 def test_cases_patterns_and_combinations_come_across() -> None:
@@ -75,3 +75,20 @@ def test_an_assignment_to_an_undefined_line_is_refused(tmp_path: Path) -> None:
     path.write_text(text, encoding="utf-8")
     with pytest.raises(EtabsTextError, match="'D9' is not defined"):
         import_e2k(path)
+
+
+def test_imported_static_cases_use_umfpack() -> None:
+    project = import_e2k(FIXTURE).project
+    assert {case.system for case in project.analyses} == {"UmfPack"}
+
+
+def test_an_automatic_lateral_load_left_empty_is_counted(tmp_path: Path) -> None:
+    key = "automatic seismic, wind or notional load (pattern left empty)"
+    assert key not in import_e2k(FIXTURE).dropped  # EQX has its point loads
+    text = FIXTURE.read_text(encoding="utf-8")
+    text = text.replace('LC "EQX"  FX 20', 'LC "Live"  FX 20').replace(
+        'LC "EQX"  FX 10', 'LC "Live"  FX 10'
+    )
+    path = tmp_path / "auto.e2k"
+    path.write_text(text, encoding="utf-8")
+    assert import_e2k(path).dropped[key] == 1

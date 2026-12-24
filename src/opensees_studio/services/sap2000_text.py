@@ -595,6 +595,8 @@ class Sap2000Import:
     notes: list[str] = field(default_factory=list)
     dropped: Counter[str] = field(default_factory=Counter)
     unsupported_tables: dict[str, int] = field(default_factory=dict)
+    #: Pattern id a case's scale factor made -> (id of the pattern it copies, factor).
+    scaled_patterns: dict[int, tuple[int, float]] = field(default_factory=dict)
 
     def summary(self) -> str:
         project = self.project
@@ -665,6 +667,8 @@ class _Translator:
         #: Per frame: the thermal expansion coefficient of its material and any added mass.
         self._frame_alpha: dict[str, float] = {}
         self._added_mass: dict[str, float] = {}
+        #: Pattern a case's factor made -> (the pattern it copies, the factor).
+        self.scaled_patterns: dict[int, tuple[int, float]] = {}
         self._added_mass_frames = 0
         #: Nonprismatic frames whose shear-area property modifiers are ignored.
         self._nonprismatic_shear_modifiers = 0
@@ -2135,6 +2139,7 @@ class _Translator:
                     clone = _scaled(used, factor, next_pattern)
                     next_pattern += 1
                     scaled[key] = clone.id
+                    self.scaled_patterns[clone.id] = (used.id, factor)
                     extra.append(clone)
                 pattern_ids.append(scaled[key])
             if not pattern_ids:
@@ -2416,6 +2421,8 @@ def _scaled(pattern: PlainLoadPattern, factor: float, new_id: int) -> PlainLoadP
                 times(d, ("wx_start", "wx_end", "wy_start", "wy_end", "wz_start", "wz_end"))
                 for d in pattern.distributed_loads
             ],
+            "surface_loads": [times(s, ("value",)) for s in pattern.surface_loads],
+            "floor_loads": [times(f, ("value",)) for f in pattern.floor_loads],
         },
         deep=True,
     )
@@ -2543,6 +2550,7 @@ def s2k_to_project(
         notes=translator.notes,
         dropped=translator.dropped,
         unsupported_tables=s2k.unsupported(),
+        scaled_patterns=translator.scaled_patterns,
     )
 
 

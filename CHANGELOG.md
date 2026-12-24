@@ -251,8 +251,26 @@ refused instead of silently downgraded).
   drawn on storeys: points and lines placed on each storey become joints and
   frames, with the storeys, grid lines, rigid diaphragms, materials, frame
   sections, local axes, releases, point and frame loads, linear static cases
-  and combinations. Floors, walls and their loads are reported as not
-  imported. Written from the text format alone, without CSI software (#447).
+  and combinations. Each storey of a wall is a shell that Run meshes into
+  pieces of at most 1 m, with its uniform loads. A floor is not modelled: its
+  uniform loads and load sets, and its slab's own weight (as the load pattern
+  `Slab self weight`, in every static case that carries self weight), go to the
+  beams of the framed bays it covers as floor loads, and its diaphragm takes
+  every joint of the storey inside it. The mass source, eigen modal cases and
+  response spectrum cases on a tabulated spectrum come across too. Sections
+  from a database (W, HSS, L… with `FILE "AISC15"`) are looked up in the AISC
+  v16 table, channels, angles, double angles and tees given by their
+  dimensions are built from their plates, rods and circles need only their
+  diameter, and a point's third coordinate puts it below its storey. A joint
+  only pinned members reach has its rotations held, and a joint no element
+  reaches is removed, so the model solves where ETABS drops those DOFs. Ramps,
+  null areas, deck weights, soil springs under floors, cold-formed and code
+  spectra are counted and reported, and the log says so when no joint is held
+  vertically and when a seismic, wind or notional pattern (ETABS automatic
+  loads) arrives empty. Joints within 5 mm of each other are merged, as ETABS
+  joins them. Imported static cases solve with UmfPack. Written from the text format alone,
+  without CSI software, and checked against the key names of real models (no
+  file ETABS saved is in the repository) (#447).
 - **Energy balance of a time history.** A transient case can record the input,
   kinetic, deformation (strain plus hysteretic) and damping energy at every
   step (Record the energy balance). Display → Time History → Energy balance
@@ -425,6 +443,20 @@ refused instead of silently downgraded).
   the opening) are explained there and pinned in the tests.
 
 ### Fixed
+
+- **SAP2000 import: a case's scale factor on area loads.** A SAP2000 static
+  case that applies a load pattern with a factor other than 1 made a copy of
+  the pattern with every frame and joint load scaled but its area pressures
+  and floor loads left as they were; they are scaled now.
+- **Run's auto-mesh in a model drawn in millimetres.** A frame whose end lands
+  on another one's span, or two frames that cross, were not divided in a model
+  in millimetres or inches (the tolerance that keeps the ends clear was taken
+  as a fraction of the bar instead of a length), so the joint stayed
+  unconnected and the analysis could fail with a singular matrix. The search is
+  also much faster on large models: tens of thousands of frames now take
+  seconds, not minutes. Several crossings at one point no longer leave a
+  piece from a joint to itself, and a crossing next to an existing joint
+  reuses it instead of laying a new one on top without joining them.
 
 - **OCBF brace slenderness (AISC 341 F1.5b) only for V braces.** The
   `4 sqrt(E/Fy)` limit is for braces in V or inverted-V configurations; it was

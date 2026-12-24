@@ -1,8 +1,8 @@
 ---
 title: File → Import → ETABS Text (.e2k)
 group: File
-summary: A building saved as ETABS text, with its storeys, frames, diaphragms, loads, cases and combinations, as a new project.
-see_also: file.import_s2k, define.storeys, file.open
+summary: A building saved as ETABS text, with its storeys, frames, walls, floor loads, diaphragms, mass source, cases and combinations, as a new project.
+see_also: file.import_s2k, define.storeys, assign.floor_load, define.mass_source, file.open
 order: 295
 ---
 
@@ -33,15 +33,68 @@ angles, end releases, loads, cases and combinations behave exactly as there.
 - **Storeys** with their elevations, as the project's storeys, and the **grid
   lines**.
 - **Materials** (E, Poisson's ratio, weight, thermal coefficient, Fy, Fu) and
-  **frame sections** by shape (I/wide flange, channel, angle, tube, pipe,
-  rectangle, circle) or by their property values.
+  **frame sections** by shape (I/wide flange, channel, angle, double angle,
+  tee, tube, pipe, rod, rectangle, circle) or by their property values. A
+  section taken from a database (`SHAPE "W14X48" FILE "AISC15"`, HSS, L…) is
+  looked up by its shape name in the AISC v16 table and keeps the published
+  area, inertias and torsion constant. Channels, angles and tees given by their
+  dimensions are built from their plates.
+- **Points below their storey**: a point's third coordinate puts it that far
+  below the storey it is placed on, so a column can stop or start between
+  storeys.
 - **Restraints** and **rigid diaphragms**: the points of a storey that share a
-  `DIAPH` assignment become one rigid diaphragm.
+  `DIAPH` assignment, and every joint of a storey inside a floor that has one,
+  become one rigid diaphragm.
+- **Walls** (`PANEL` areas of four points): each storey of a wall becomes a
+  shell with the thickness and material of its wall property, which Run meshes
+  into shells of at most 1 m, so the beams and columns along it connect. Its
+  uniform loads (global X, Y, Z, gravity or local 3) come along.
+- **Floors** (`FLOOR` areas) are not modelled as shells. Each floor finds the
+  bays it covers that beams close on four sides and becomes their **floor
+  loads** (Assign → Area → Floor Load to Frames, two-way): its uniform gravity
+  loads and its load sets go into their load patterns, and the slab's own
+  weight (thickness times the material's weight) into the load pattern
+  `Slab self weight`, which joins every static case whose patterns carry self
+  weight, scaled the same way. A floor not covered whole by framed bays loses
+  the load of the rest, and the log says how many.
 - **Load patterns**, **point forces**, **uniform, trapezoidal and point frame
   loads** (gravity, global or local directions), **linear static load cases**
   and **linear-add combinations**.
+- **The mass source**: its load patterns and factors, plus the slab weight
+  (once if it counts the elements' mass, plus each pattern's factor times its
+  self weight multiplier). Frames and walls carry their own mass from their
+  material either way.
+- **Modal cases** (eigen, with their number of modes) and **response
+  spectrum cases** in one direction, CQC or SRSS, on a tabulated spectrum
+  function (its periods and values times the case's scale factor).
+
+# Joints nothing is stiff in
+ETABS drops a degree of freedom that nothing is stiff in; OpenSees cannot. So a
+joint that only pinned members (bracing rods, ties, a beam released at both
+ends) or trusses reach has its rotations held (it carries no moment there
+anyway; one tied by a rigid diaphragm keeps its rotation about Z), and a joint
+no element reaches (a support under a wall or a footing that was not imported)
+is removed with its loads. The log counts both.
+
+When no joint is held vertically (a model that stands on soil springs under its
+footings keeps only supports in X and Y once those springs are left out), the
+log says the model has no vertical support: add joint restraints or springs
+before Run, or the results mean nothing.
+
+Joints within 5 mm of each other become one, as ETABS joins them (a post drawn
+a few millimetres off its beam would otherwise hang loose), and a member shorter
+than that is dropped. The log counts both.
+
+Imported static cases solve with UmfPack: BandGeneral takes minutes per case
+on a building of thousands of joints. A seismic, wind or notional pattern that
+ETABS fills with its automatic lateral loads arrives empty, and the log counts
+it: define those loads here (Define → Seismic Loads, Define → Wind Loads)
+before Run.
 
 # What does not
-Floors and walls (`AREA` objects) and their loads, springs, links, modal and
-spectrum cases and design settings are counted in the log as not imported. Add
-the floor loads with Assign → Area → Floor Load to Frames, or model the slab with shells.
+Ramps and null areas, the weight of a deck, soil springs under a floor,
+cold-formed, Section Designer, nonprismatic and auto select sections, shapes
+that are not in the AISC table (CISC, Eurocode…), floors and walls with other
+than the shapes above, code spectra (ASCE 7, Eurocode…: define them in
+Define → Response Spectra and add the case by hand), Ritz modal cases, springs,
+links and design settings are counted in the log as not imported.

@@ -1239,3 +1239,19 @@ def test_a_kgf_file_opens_in_its_own_system(tmp_path: Path) -> None:
     assert imported.project.meta.units is UnitSystem.MKS_M_KGF
     node_b = next(n for n in imported.project.nodes if n.mass[0])
     assert node_b.mass[0] == pytest.approx(1.0)  # kgf·s²/m, as written in the file
+
+
+def test_a_scaled_copy_of_a_pattern_scales_its_area_loads() -> None:
+    from opensees_studio.core.loads import FloorLoad, PlainLoadPattern, SurfaceLoad
+    from opensees_studio.services.sap2000_text import _scaled
+
+    pattern = PlainLoadPattern(
+        id=1,
+        name="Live",
+        time_series_id=1,
+        surface_loads=[SurfaceLoad(element_id=5, value=2.0, direction="normal")],
+        floor_loads=[FloorLoad(nodes=(1, 2, 3, 4), value=3.0)],
+    )
+    copy = _scaled(pattern, 1.5, 2)
+    assert copy.surface_loads[0].value == 3.0 and copy.floor_loads[0].value == 4.5
+    assert pattern.floor_loads[0].value == 3.0

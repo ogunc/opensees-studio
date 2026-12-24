@@ -28,9 +28,48 @@ def test_dead_reactions_carry_the_point_and_uniform_loads() -> None:
 
 
 def test_live_reactions_carry_the_trapezoid_and_point_loads() -> None:
-    # 0.05 → 0.15 kip/in along the 240 in beam B2, plus 12 kip; the floor load is not imported.
-    assert _base_reaction("Live", 2) == pytest.approx(0.1 * 240 + 12, rel=1e-9)
+    # 0.05 → 0.15 kip/in along the 240 in beam B2, 12 kip, and 0.0003 ksi on the 300 x 240 floor.
+    assert _base_reaction("Live", 2) == pytest.approx(0.1 * 240 + 12 + 0.0003 * 300 * 240, rel=1e-9)
 
 
 def test_lateral_reactions_balance_the_storey_forces() -> None:
     assert _base_reaction("EQX", 0) == pytest.approx(-30.0, rel=1e-9)
+
+
+WALLS = FIXTURE.with_name("walls_floors.e2k")
+
+
+def _reactions(case_name: str) -> list[float]:
+    project = import_e2k(WALLS).project
+    case = next(c for c in project.analyses if c.name == case_name)
+    reactions = OpenSeesRunner(project).run(case).node_reaction
+    base = [n.id for n in project.nodes if n.coords[2] == 0.0]
+    return [sum(reactions[node_id][-1][k] for node_id in base) for k in range(3)]
+
+
+def test_the_floor_load_reaches_the_supports_through_the_beams() -> None:
+    # 0.0004 ksi on 480 x 240 in, on two storeys.
+    assert _reactions("Live")[2] == pytest.approx(0.0004 * 480 * 240 * 2, rel=1e-9)
+
+
+def test_the_dead_case_carries_the_frames_walls_and_slabs() -> None:
+    from opensees_studio.core.mass_source import self_weight_per_node
+
+    project = import_e2k(WALLS).project
+    members = sum(self_weight_per_node(project).values())
+    slabs = 6 * 8.68e-5 * 480 * 240 * 2
+    assert _reactions("Dead")[2] == pytest.approx(members + slabs, rel=1e-9)
+
+
+def test_the_wind_on_the_meshed_wall_is_its_pressure_times_its_area() -> None:
+    assert _reactions("Wind")[0] == pytest.approx(-0.0002 * 240 * 312, rel=1e-9)
+
+
+def test_the_modal_and_spectrum_cases_run() -> None:
+    project = import_e2k(WALLS).project
+    runner = OpenSeesRunner(project)
+    modal = runner.run(next(c for c in project.analyses if c.name == "Modal"))
+    assert len(modal.periods) == 6 and all(t > 0 for t in modal.periods)
+    spectrum = runner.run(next(c for c in project.analyses if c.name == "SpecX"))
+    base = [n.id for n in project.nodes if n.coords[2] == 0.0]
+    assert sum(abs(spectrum.node_reaction[n][0]) for n in base) > 0
