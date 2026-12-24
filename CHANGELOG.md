@@ -9,119 +9,7 @@ refused instead of silently downgraded).
 
 ## [Unreleased]
 
-### Fixed
-
-- **Run's auto-mesh: a bar cut at a crossing is still split at the joints on
-  it.** Its pieces were new elements outside the selection, so a member ending
-  on such a bar beyond the crossing was left unconnected and vibrated on its own.
-
-- **Run's auto-mesh: a frame ending near another's end.** A beam that ends on a
-  chord a few centimetres from the chord's joint was taken as ending at the joint
-  and left unconnected; only a node within a tenth of the tolerance of a bar's
-  end is now its end.
-
-- **Results changed: shear of tee stems.** The stem of a tee now takes its shear
-  strength from G3 (`Cv2` with kv = 1.2), as both editions of AISC 360 ask, where
-  it took the web formula of G2.1. Only five shapes with very thin stems change
-  at Fy = 50 ksi (MT6X5.4 and MT6.25X6.2 among them): 3 to 11 % less strength.
-- **Labels of flexural-torsional buckling.** Tees and channels cite E4-3, the
-  equation they use, where they said E4-5.
-- **A pushover could stop one step before its target.** When the target
-  displacement divided by the step size is a whole number that floating point
-  writes just below it (0.3 with steps of 0.1, 0.88 with steps of 0.002), the
-  last step was not run. No bundled example was affected. Found by the
-  snap-through case of the Verification Manual.
-- **Results changed: zees with inclined lips were slightly too small.** The
-  flange and the lip of a cold-formed zee stopped short of the outside corner
-  when the lip is not at 90°. An 8ZS2.25x059 with lips at 50° had 0.5 % less area
-  and Ix and 3 % less Iy than the AISI Manual prints; it now agrees to the printed
-  figures. The old values were on the safe side for strength and stiffness. Cees and zees with lips at 90°
-  do not change, and no bundled example uses a zee. In a project already
-  saved, the analysis keeps the stored section properties and the design check uses
-  the corrected ones; pick the section again to update both. Found by the Verification Manual.
-- **Results changed: reaction totals of a joint with a restraint and a spring.**
-  The reaction of such a joint (a footing fixed in plan on a vertical spring)
-  already carries its spring, and the reaction totals per case and combination
-  added the spring a second time: a 6 m beam under 20 kN/m gave 180 kN instead of
-  120 kN. The reaction of each joint, the forces and the displacements were right.
-  Found by the Verification Manual.
-- **The report's support reactions leave no support out.** Joints held only by
-  springs were missing from the table of support reactions, from its sum and from
-  the count of supported joints.
-- **The calculation memory prints the largest value of each limit state.** The
-  table and the calculation steps of a steel or cold-formed member showed every
-  limit state at the governing station only, so the shear of a simple beam that
-  governs in bending was printed as zero. Each limit state is now shown where its own
-  ratio is largest, with its load set and station. The governing ratio and the
-  status of every member are the same as before.
-
-### Changed
-
-- **Verification Manual: reports.** Ten new cases (R-01 to R-10) read the finished
-  files back and compare their numbers with closed forms or with the stored
-  results: the report (static, modal, spectrum and storey results, steel and
-  concrete ratios) in every unit system, in Word and in Spanish; the calculation
-  memory in its four formats and two languages; and the results workbook in .xlsx
-  and .ods.
-- **Steel design to AISC 360-22.** New projects are checked with AISC 360-22;
-  a project saved with 360-16 keeps it until you change **Edition** in Design →
-  Steel Frame Check. A file that never stored design settings takes 360-22. Under
-  360-22, besides the HSS torsion of H3 that was already there: minor-axis bending
-  with slender flanges uses 0.70 E (F6-4, 1.4 % more), noncompact HSS walls the exact
-  interpolation of F7-2 and F7-6 (under 0.1 %), and a column whose girts or purlins
-  hold one flange only can be checked for torsional buckling about them (E4-10) with
-  the new **Bracing offset ya**. A new **Lz** gives an I-shape its own torsional
-  length in both editions. Both are saved only when used.
-- **Connection checks to AISC 360-22.** Fillet welds take the load angle
-  (`kds`, J2-5), and kds = 1.0 for welds to the end of a rectangular HSS in tension;
-  shear tabs offer ASTM F3148 bolts (Group 144); bolt groups and section numbers are
-  those of the 2022 edition.
-- **Verification Manual as quality control.** `docs/verification-manual.md` is
-  organised as Analysis (linear static, nonlinear static, linear dynamic,
-  nonlinear dynamic), Design by material and Reports, with a coverage table that
-  also lists what has no case yet. Fifteen new analysis cases (V-23 to V-37):
-  chained cases, a factored combination with 0.8 E, Euler columns, a three-bar
-  truss and a portal frame pushed to collapse, snap-through, tension-only X
-  bracing, damped free vibration, resonance, SRSS and CQC of a two-storey
-  building, an elastic and an elastoplastic oscillator under a ground motion
-  against solutions computed without OpenSees, a sudden load on a yielding
-  spring, Coulomb friction and a pendulum released at 90°. The cases moved from
-  `tools/verification_manual.py` to `opensees_studio.services.verification`.
-- **Verification Manual: sources and models to open.** Every case says where its
-  reference comes from (work, edition, example or equation, page) and how the
-  citation was confirmed; one not compared with the publication yet is marked.
-  The models of the analysis cases, and of the two design cases that start from
-  an analysis, are in `examples/verification/`, and the manual says where to read
-  each quantity. Three AISC citations were wrong and are corrected, with no change
-  in the program's results: D-01 is 893 kips in Example E.1A (not 892), D-02 is
-  305 kip-ft in F.1-2B (not 306 in F.1-2A) and D-04 is Example H.1B (not H.1A).
-- **Verification Manual: design by material.** Twenty-two new design cases (D-16
-  to D-37) from published examples, each compared with its publication: end plates
-  and plate shear walls (AISC Design Guides 4 and 20), special walls, coupling
-  beams and flat plates (SEAOC, StructurePoint), cold-formed members and deck
-  diaphragms (AISI, SDI), reinforced masonry walls and the simplified method of
-  RNC-07 (Taly, Klingner, RNC-07), composite beams, floor vibration and joists (AISC,
-  AISC Design Guide 11, Vulcraft), and base plates, footings and piles (AISC Design
-  Guide 1, ACI 318, SEAOC). Cold-formed steel, masonry, composite members and
-  foundations had no case before.
-- **Verification Manual: the design codes compared with their text.** The eleven
-  cases that cited AISC 360-16, AISC 341-22 or ACI 318-19 without having been
-  compared with them (V-24, D-05 and D-07 to D-15) now give the page of each
-  clause. No equation or expected value changed; D-12 to D-14 now say that they
-  check nominal strengths, and D-13 gives all the dimensions it uses.
-- **Masonry → Reinforced Walls checked against the TMS 402-16 text.** A squat
-  wall (Mu/(Vu dv) below 1) of any class now has the maximum flexural
-  reinforcement of α = 1.5 (9.3.3.2.4: no limit only with R ≤ 1.5), where an
-  ordinary wall had none; an intermediate wall's horizontal bars may be 120 in.
-  apart (7.3.2.3.1; the 48 in. of 7.3.2.5 is for the vertical bars only); and a
-  special wall's vertical reinforcement must be at least a third of the shear
-  reinforcement required (7.3.2.6 c). The other clauses and equations (φ,
-  εmu, stress block, Equations 9-15 to 9-21, 7.3.2.6.1.1) were confirmed.
-- **Deck diaphragm collectors.** Design → Deck Diaphragms designs a collector
-  for the level force of ASCE 7-16 12.10.2.1, the largest of Ω0 Fx, Ω0 Fpx and
-  Fpx,min but not more than Fpx,max, instead of Ω0 times the diaphragm shear
-  without that cap. Checked against SEAOC Vol. 4 Example 7A (Tables 7A-2 and
-  7A-4).
+## [0.0.94] - 2026-12-24
 
 ### Added
 
@@ -137,7 +25,7 @@ refused instead of silently downgraded).
   preload static cases run first and stay on the structure; with P-Delta on the
   preload (1.2D + L, say) the periods are those of the loaded structure. The
   ETABS import turns ETABS's preset P-Delta into such a preload of its modal
-  cases, so their periods match ETABS's. A response spectrum case on such a
+  cases, so their periods come close to ETABS's. A response spectrum case on such a
   modal case takes its preloads and stiffness factor too: its forces are the
   earthquake's on the P-Delta stiffness of the gravity load, without the gravity
   forces themselves. The linear static cases ETABS solves on its preset P-Delta
@@ -297,7 +185,7 @@ refused instead of silently downgraded).
   frames, with the storeys, grid lines, rigid diaphragms, materials, frame
   sections, local axes, releases, point and frame loads, linear static cases
   and combinations. Each storey of a wall is a shell that Run meshes into
-  pieces of at most 1 m, with its uniform loads. A floor is not modelled: its
+  pieces of at most 1 m, with its uniform loads. A floor is not modelled (unless it stands on soil springs): its
   uniform loads and load sets, and its slab's own weight (as the load pattern
   `Slab self weight`, in every static case that carries self weight), go to the
   beams of the framed bays it covers as floor loads, and its diaphragm takes
@@ -309,8 +197,8 @@ refused instead of silently downgraded).
   diameter, and a point's third coordinate puts it below its storey. A joint
   only pinned members reach has its rotations held, and a joint no element
   reaches is removed, so the model solves where ETABS drops those DOFs. Ramps,
-  null areas, deck weights, soil springs under floors, cold-formed and code
-  spectra are counted and reported, and the log says so when no joint is held
+  null areas, cold-formed shapes other than lipped channels and code spectra are
+  counted and reported, and the log says so when no joint is held
   vertically and when a seismic, wind or notional pattern (ETABS automatic
   loads) arrives empty. Joints within 5 mm of each other are merged, as ETABS
   joins them. Imported static cases solve with UmfPack. Written from the text format alone,
@@ -448,8 +336,8 @@ refused instead of silently downgraded).
   model) gives the manual's period, with deflections 15 to 22 % smaller.
   Design Examples 8 and 9 (base plates) reproduce the Design Guide 1 numbers;
   the manual departs from DG1 in the plate thickness and the rod strength.
-  Of Design Example 7 (deck diaphragms) only the composite collector is
-  compared.
+  Design Example 7 (deck diaphragms) agrees on the diaphragm forces, the
+  collector level forces and the end shears of Example 7A.
 - **SEAOC validation, Vol. 4 Examples 5 and 6.** `examples/seaoc_v4_e5_ebf`
   (eccentrically braced frames) and `examples/seaoc_v4_e6_ocbf` (multi-panel
   OCBF) rebuild two worked examples of the 2012 IBC SEAOC Structural/Seismic
@@ -473,9 +361,9 @@ refused instead of silently downgraded).
   pendulum element is 0.6 to 2 % stiffer than the manual's straight bilinear
   line. Dampers: the ELF, the P-Delta deflections and periods, the
   first mode shape and the dampers' damping ratio (24.9 % and 12.4 % against
-  25 % and 12 %) agree; the program's modal analysis has no P-Delta, so its
-  periods are 4 to 8 % shorter. Chapters 17 and 18 of ASCE 7 are not part of
-  the program, and the manual's response history records are not published.
+  25 % and 12 %) agree; the example's modal case is first order, so its
+  periods are 4 to 8 % shorter. The manual's response history records are not
+  published.
 
 - **SEAOC Vol. 3 validation examples.** `seaoc_v3_e3_rc_smf` rebuilds the
   seven-storey reinforced concrete special moment frame of the 2012 IBC SEAOC
@@ -487,7 +375,124 @@ refused instead of silently downgraded).
   agree; the differences (axial loads of the end columns, chord forces beside
   the opening) are explained there and pinned in the tests.
 
+### Changed
+
+- **Verification Manual: reports.** Ten new cases (R-01 to R-10) read the finished
+  files back and compare their numbers with closed forms or with the stored
+  results: the report (static, modal, spectrum and storey results, steel and
+  concrete ratios) in every unit system, in Word and in Spanish; the calculation
+  memory in its four formats and two languages; and the results workbook in .xlsx
+  and .ods.
+- **Steel design to AISC 360-22.** New projects are checked with AISC 360-22;
+  a project saved with 360-16 keeps it until you change **Edition** in Design →
+  Steel Frame Check. A file that never stored design settings takes 360-22. Under
+  360-22, besides the HSS torsion of H3 that was already there: minor-axis bending
+  with slender flanges uses 0.70 E (F6-4, 1.4 % more), noncompact HSS walls the exact
+  interpolation of F7-2 and F7-6 (under 0.1 %), and a column whose girts or purlins
+  hold one flange only can be checked for torsional buckling about them (E4-10) with
+  the new **Bracing offset ya**. A new **Lz** gives an I-shape its own torsional
+  length in both editions. Both are saved only when used.
+- **Connection checks to AISC 360-22.** Fillet welds take the load angle
+  (`kds`, J2-5), and kds = 1.0 for welds to the end of a rectangular HSS in tension;
+  shear tabs offer ASTM F3148 bolts (Group 144); bolt groups and section numbers are
+  those of the 2022 edition.
+- **Verification Manual as quality control.** `docs/verification-manual.md` is
+  organised as Analysis (linear static, nonlinear static, linear dynamic,
+  nonlinear dynamic), Design by material and Reports, with a coverage table that
+  also lists what has no case yet. Fifteen new analysis cases (V-23 to V-37):
+  chained cases, a factored combination with 0.8 E, Euler columns, a three-bar
+  truss and a portal frame pushed to collapse, snap-through, tension-only X
+  bracing, damped free vibration, resonance, SRSS and CQC of a two-storey
+  building, an elastic and an elastoplastic oscillator under a ground motion
+  against solutions computed without OpenSees, a sudden load on a yielding
+  spring, Coulomb friction and a pendulum released at 90°. The cases moved from
+  `tools/verification_manual.py` to `opensees_studio.services.verification`.
+- **Verification Manual: sources and models to open.** Every case says where its
+  reference comes from (work, edition, example or equation, page) and how the
+  citation was confirmed; one not compared with the publication yet is marked.
+  The models of the analysis cases, and of the two design cases that start from
+  an analysis, are in `examples/verification/`, and the manual says where to read
+  each quantity. Three AISC citations were wrong and are corrected, with no change
+  in the program's results: D-01 is 893 kips in Example E.1A (not 892), D-02 is
+  305 kip-ft in F.1-2B (not 306 in F.1-2A) and D-04 is Example H.1B (not H.1A).
+- **Verification Manual: design by material.** Twenty-two new design cases (D-16
+  to D-37) from published examples, each compared with its publication: end plates
+  and plate shear walls (AISC Design Guides 4 and 20), special walls, coupling
+  beams and flat plates (SEAOC, StructurePoint), cold-formed members and deck
+  diaphragms (AISI, SDI), reinforced masonry walls and the simplified method of
+  RNC-07 (Taly, Klingner, RNC-07), composite beams, floor vibration and joists (AISC,
+  AISC Design Guide 11, Vulcraft), and base plates, footings and piles (AISC Design
+  Guide 1, ACI 318, SEAOC). Cold-formed steel, masonry, composite members and
+  foundations had no case before.
+- **Verification Manual: the design codes compared with their text.** The eleven
+  cases that cited AISC 360-16, AISC 341-22 or ACI 318-19 without having been
+  compared with them (V-24, D-05 and D-07 to D-15) now give the page of each
+  clause. No equation or expected value changed; D-12 to D-14 now say that they
+  check nominal strengths, and D-13 gives all the dimensions it uses.
+- **Masonry → Reinforced Walls checked against the TMS 402-16 text.** A squat
+  wall (Mu/(Vu dv) below 1) of any class now has the maximum flexural
+  reinforcement of α = 1.5 (9.3.3.2.4: no limit only with R ≤ 1.5), where an
+  ordinary wall had none; an intermediate wall's horizontal bars may be 120 in.
+  apart (7.3.2.3.1; the 48 in. of 7.3.2.5 is for the vertical bars only); and a
+  special wall's vertical reinforcement must be at least a third of the shear
+  reinforcement required (7.3.2.6 c). The other clauses and equations (φ,
+  εmu, stress block, Equations 9-15 to 9-21, 7.3.2.6.1.1) were confirmed.
+- **Deck diaphragm collectors.** Design → Deck Diaphragms designs a collector
+  for the level force of ASCE 7-16 12.10.2.1, the largest of Ω0 Fx, Ω0 Fpx and
+  Fpx,min but not more than Fpx,max, instead of Ω0 times the diaphragm shear
+  without that cap. Checked against SEAOC Vol. 4 Example 7A (Tables 7A-2 and
+  7A-4).
+
+### Results changed
+
+- `seaoc_v1_e2_spectrum`, case RS X: the 10 s oscillator takes SD1 TL / T²
+  instead of Sa(TL) (see `docs/results-changes.md`).
+
 ### Fixed
+
+- **Run's auto-mesh: a bar cut at a crossing is still split at the joints on
+  it.** Its pieces were new elements outside the selection, so a member ending
+  on such a bar beyond the crossing was left unconnected and vibrated on its own.
+
+- **Run's auto-mesh: a frame ending near another's end.** A beam that ends on a
+  chord a few centimetres from the chord's joint was taken as ending at the joint
+  and left unconnected; only a node within a tenth of the tolerance of a bar's
+  end is now its end.
+
+- **Results changed: shear of tee stems.** The stem of a tee now takes its shear
+  strength from G3 (`Cv2` with kv = 1.2), as both editions of AISC 360 ask, where
+  it took the web formula of G2.1. Only five shapes with very thin stems change
+  at Fy = 50 ksi (MT6X5.4 and MT6.25X6.2 among them): 3 to 11 % less strength.
+- **Labels of flexural-torsional buckling.** Tees and channels cite E4-3, the
+  equation they use, where they said E4-5.
+- **A pushover could stop one step before its target.** When the target
+  displacement divided by the step size is a whole number that floating point
+  writes just below it (0.3 with steps of 0.1, 0.88 with steps of 0.002), the
+  last step was not run. No bundled example was affected. Found by the
+  snap-through case of the Verification Manual.
+- **Results changed: zees with inclined lips were slightly too small.** The
+  flange and the lip of a cold-formed zee stopped short of the outside corner
+  when the lip is not at 90°. An 8ZS2.25x059 with lips at 50° had 0.5 % less area
+  and Ix and 3 % less Iy than the AISI Manual prints; it now agrees to the printed
+  figures. The old values were on the safe side for strength and stiffness. Cees and zees with lips at 90°
+  do not change, and no bundled example uses a zee. In a project already
+  saved, the analysis keeps the stored section properties and the design check uses
+  the corrected ones; pick the section again to update both. Found by the Verification Manual.
+- **Results changed: reaction totals of a joint with a restraint and a spring.**
+  The reaction of such a joint (a footing fixed in plan on a vertical spring)
+  already carries its spring, and the reaction totals per case and combination
+  added the spring a second time: a 6 m beam under 20 kN/m gave 180 kN instead of
+  120 kN. The reaction of each joint, the forces and the displacements were right.
+  Found by the Verification Manual.
+- **The report's support reactions leave no support out.** Joints held only by
+  springs were missing from the table of support reactions, from its sum and from
+  the count of supported joints.
+- **The calculation memory prints the largest value of each limit state.** The
+  table and the calculation steps of a steel or cold-formed member showed every
+  limit state at the governing station only, so the shear of a simple beam that
+  governs in bending was printed as zero. Each limit state is now shown where its own
+  ratio is largest, with its load set and station. The governing ratio and the
+  status of every member are the same as before.
 
 - **SAP2000 import: a case's scale factor on area loads.** A SAP2000 static
   case that applies a load pattern with a factor other than 1 made a copy of
@@ -539,11 +544,6 @@ refused instead of silently downgraded).
 - **ASCE 7 case spectra past TL.** A response spectrum case made from an ASCE 7
   target goes on along SD1 TL / T² up to 4 TL; it used to stop at TL and hold
   Sa(TL) for every longer period.
-
-### Results changed
-
-- `seaoc_v1_e2_spectrum`, case RS X: the 10 s oscillator takes SD1 TL / T²
-  instead of Sa(TL) (see `docs/results-changes.md`).
 
 ## [0.0.93] - 2026-12-14
 
