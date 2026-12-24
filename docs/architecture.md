@@ -267,8 +267,13 @@ The Qt main thread owns all widgets. OpenSees never runs in it:
   `subprocess.run` under the wait cursor). An `error` line keeps the
   exception's type in `error_type`; any other exit is reported with its code and
   the stderr tail.
-- `OPENSEES_STUDIO_IN_PROCESS=1` (`child_cli.in_process_mode`) runs all three in
-  process instead, for debugging.
+- **Help → Verify Calculations** uses the same CLI with `--verify [KEY ...]` and no
+  project: one `verification_started` line and one `verification_case` line per case
+  of `services.verification`. `viewmodels.VerificationRunner` collects them in a
+  `services.verification.record.VerificationRecord`, whose `certificate` is the HTML
+  of the PDF.
+- `OPENSEES_STUDIO_IN_PROCESS=1` (`child_cli.in_process_mode`) runs the analyses, the
+  stability check and the Material Tester in process instead, for debugging.
 
 ## Axes and the solver frame
 

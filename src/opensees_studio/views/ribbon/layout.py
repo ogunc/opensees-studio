@@ -473,7 +473,13 @@ RIBBON_LAYOUT: tuple[tuple[str, str, tuple[tuple[str, tuple[str, ...]], ...]], .
         (
             (
                 "Help",
-                ("*_act_help_contents", "_act_shortcuts", "_act_performance", "_act_about"),
+                (
+                    "*_act_help_contents",
+                    "_act_shortcuts",
+                    "*_act_verify_calculations",
+                    "_act_performance",
+                    "_act_about",
+                ),
             ),
         ),
     ),

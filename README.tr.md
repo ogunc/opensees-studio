@@ -262,7 +262,8 @@ kesitin plastik momenti ve yapısal çelik, betonarme, soğuk şekillendirilmiş
 hesap belgesinde ve sonuç çalışma kitabında basılan sayılar — her biri bağıl hatası ve
 toleransıyla. Analiz durumlarının modelleri
 [`examples/verification/`](examples/verification) klasöründedir ve uygulamada
-açılabilir. Kılavuz gerçek analizlerden üretilir
+açılabilir. **Help → Verify Calculations** aynı durumları kendi bilgisayarınızda
+çözer ve PDF olarak bir doğrulama belgesi kaydeder. Kılavuz gerçek analizlerden üretilir
 (`tools/verification_manual.py`); bir durum toleransının dışına çıkarsa ya da
 dosya güncel değilse sürekli entegrasyon başarısız olur.
 

@@ -116,6 +116,12 @@ refused instead of silently downgraded).
 
 ### Added
 
+- **Help → Verify Calculations.** Solves the cases of the Verification Manual on the
+  user's computer with the installed solver, in a few seconds and without touching the
+  project; lists every quantity beside its reference, error and tolerance; and saves a
+  PDF certificate with the version, the solver, the system and the date, in English or
+  Spanish. The analysis command line does the same with `--verify`, and the smoke test
+  of the packaged application runs it before a release.
 - **Deck diaphragms.** Design → Deck Diaphragms: per storey and direction, the
   diaphragm force Fpx of ASCE 7-16 Eq. 12.10-1 to 12.10-3 from the ELF case and
   the level weights of the model, the end and unit shear, the chord force and

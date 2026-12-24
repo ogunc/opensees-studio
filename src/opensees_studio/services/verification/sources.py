@@ -30,10 +30,15 @@ class Citation:
     """How the citation was confirmed; empty when it was not."""
 
     @property
+    def place(self) -> str:
+        """The publication, the item and the page, in Markdown."""
+        page = f"p. {self.page}" if self.page else ""
+        return ", ".join(part for part in (self.work, self.item, page) if part)
+
+    @property
     def text(self) -> str:
         """The citation as the manual prints it, with how it was confirmed."""
-        page = f"p. {self.page}" if self.page else ""
-        place = ", ".join(part for part in (self.work, self.item, page) if part)
+        place = self.place
         if not self.checked:
             return f"{place}. ⚠️ *Not compared with the publication yet.*"
         if self.checked == READ:

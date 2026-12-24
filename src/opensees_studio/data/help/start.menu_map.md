@@ -76,7 +76,7 @@ In the order a steel design is done:
 - Zoom Extents, Isometric / Top / Front / Right, Parallel Projection, Extruded
 Sections, Show Grids, Show Grid Labels, Grid Line View, Hide Selected, Isolate
 Selected, Show All Objects; Set Display Units; Help Contents (F1), Keyboard
-Shortcuts, About.
+Shortcuts, Verify Calculations, About.
 - **Right-click** on the model view (without dragging: a right drag zooms): with
 something selected, what can be assigned or edited on it (joint, frame or area
 options, group, move, replicate, mirror, delete); with nothing selected, the

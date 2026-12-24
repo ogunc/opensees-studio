@@ -1356,6 +1356,12 @@ compare with the manual, which says where to read each quantity. Each case cites
 its source (work, edition, example or equation, page) and says how the citation
 was confirmed; one that nobody has compared with the publication yet is marked.
 
+**Help → Verify Calculations** solves the same cases on your own computer, with
+your solver, in a few seconds, shows each quantity beside its reference and saves a
+PDF certificate with the version, the solver, the system and the date (English or
+Spanish). From a terminal: `python -m opensees_studio.run --verify` (or `--verify
+V-01 D-05` for some of them).
+
 The file is generated from real runs by `tools/verification_manual.py` (`--write`
 regenerates it and the models; the cases are in `opensees_studio.services.verification`), and CI
 fails when a case leaves its tolerance or the file is stale.

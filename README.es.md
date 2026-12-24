@@ -315,6 +315,11 @@ se compara con el manual, que dice dónde leer cada cantidad. Cada caso cita su
 fuente (obra, edición, ejemplo o ecuación, página) y dice cómo se confirmó la
 cita; la que nadie comparó todavía con la publicación queda marcada.
 
+**Ayuda → Verificar cálculos** resuelve esos mismos casos en su propia
+computadora, con su motor de cálculo, en unos segundos; muestra cada cantidad junto
+a su referencia y guarda una constancia en PDF con la versión, el motor, el sistema
+y la fecha (en español o inglés).
+
 Se genera a partir de corridas reales (`tools/verification_manual.py`; los casos
 están en `opensees_studio.services.verification`), y la integración continua falla
 si un caso se sale de su tolerancia o si el archivo quedó desactualizado.

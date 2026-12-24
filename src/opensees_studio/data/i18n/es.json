@@ -4443,5 +4443,19 @@
  "A490 (Group 150)": "A490 (Grupo 150)",
  "A325 (Group 120)": "A325 (Grupo 120)",
  "ASTM F3148 (Group 144), threads included (N)": "ASTM F3148 (Grupo 144), rosca incluida (N)",
- "ASTM F3148 (Group 144), threads excluded (X)": "ASTM F3148 (Grupo 144), rosca excluida (X)"
+ "ASTM F3148 (Group 144), threads excluded (X)": "ASTM F3148 (Grupo 144), rosca excluida (X)",
+ "Verify Calculations": "Verificar cálculos",
+ "Solve the cases of the Verification Manual on this computer and save a certificate": "Resuelve los casos del Manual de Verificación en esta computadora y guarda una constancia",
+ "Solves the cases of the Verification Manual on this computer and compares each result with a closed-form, published or independently computed solution. Your project is not touched.": "Resuelve los casos del Manual de Verificación en esta computadora y compara cada resultado con una solución exacta, publicada o calculada de forma independiente. Su proyecto no se toca.",
+ "Computed": "Calculado",
+ "Reference": "Referencia",
+ "Largest error": "Error mayor",
+ "Result": "Resultado",
+ "Verify": "Verificar",
+ "Stop": "Detener",
+ "Save Certificate": "Guardar constancia",
+ "The verification was stopped.": "La verificación se detuvo.",
+ "{passed} of {total} cases pass.": "Pasan {passed} de {total} casos.",
+ "Save the verification certificate": "Guardar la constancia de verificación",
+ "Certificate saved: {path}": "Constancia guardada: {path}"
 }

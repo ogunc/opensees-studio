@@ -558,4 +558,5 @@ ACTION_TOPICS: dict[str, str] = {
     "_act_shortcuts": "help.shortcuts",
     "_act_about": "help.about",
     "_act_performance": "help.performance",
+    "_act_verify_calculations": "help.verify_calculations",
 }

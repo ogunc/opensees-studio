@@ -105,6 +105,7 @@ from opensees_studio.views.controllers.results_view import ResultsViewController
 from opensees_studio.views.controllers.select import SelectController
 from opensees_studio.views.controllers.transforms import TransformsController
 from opensees_studio.views.controllers.units import UnitsController
+from opensees_studio.views.controllers.verification import VerificationController
 from opensees_studio.views.controllers.viewport import ViewportController
 from opensees_studio.views.controllers.visibility import VisibilityController
 from opensees_studio.views.controllers.workspace import WorkspaceController
@@ -345,6 +346,7 @@ class MainWindow(QMainWindow):
         self.units = UnitsController(
             shell, refresh=lambda converter: self._refresh_displayed_units(converter)
         )
+        self.verification = VerificationController(shell)
         #: The post-processing views of the Display menu and the dock each one opens.
         self.display: DisplayController = DisplayController(
             shell,
@@ -750,12 +752,9 @@ class MainWindow(QMainWindow):
         self._act_vis_walls = QAction("Masonry Walls", self, checkable=True, checked=True)
         self._act_vis_wall_labels = QAction("Wall Labels", self, checkable=True, checked=True)
 
-        self._act_about = QAction("&About OpenSees Studio…", self)
         # "\tF1" shows the key in the menu's shortcut column without binding it:
         # F1 belongs to the HelpController, which opens the page under the cursor.
         self._act_help_contents = QAction("&Help Contents\tF1", self)
-        self._act_shortcuts = QAction("&Keyboard Shortcuts…", self)
-        self._act_performance = QAction("&Performance monitor…", self)
         self._act_solver_settings = QAction("&Solver…", self)
 
     def _annotate_help_topics(self) -> None:
@@ -1178,10 +1177,10 @@ class MainWindow(QMainWindow):
 
         m_help = mb.addMenu("&Help")
         m_help.addAction(self._act_help_contents)
-        m_help.addAction(self._act_shortcuts)
+        m_help.addAction(act("help.shortcuts"))
         m_help.addSeparator()
-        m_help.addAction(self._act_performance)
-        m_help.addAction(self._act_about)
+        for name in ("verify_calculations", "performance", "about"):
+            m_help.addAction(act(f"help.{name}"))
 
         # A greyed-out entry's tooltip says what it waits for (_explain_disabled_actions).
         for menu in mb.findChildren(QMenu):
@@ -1548,10 +1547,7 @@ class MainWindow(QMainWindow):
     def _wire(self) -> None:
         # File and every other declared command (views/actions).
         self._actions.wire(self)
-        self._act_about.triggered.connect(self._on_about)
         self._act_help_contents.triggered.connect(self._on_help_contents)
-        self._act_shortcuts.triggered.connect(self._on_shortcuts)
-        self._act_performance.triggered.connect(self._on_performance)
         self._act_solver_settings.triggered.connect(self._on_solver_settings)
 
         # Edit
