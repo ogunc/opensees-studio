@@ -44,7 +44,7 @@ so (⚠️): none.
 | [D5](#section-d5) | Design | Composite steel and concrete | AISC 360 Chapter I beams, AISC Design Guide 11 vibration, SJI joists | 5 | 38 | 8.4e-03 | ✅ pass |
 | [D6](#section-d6) | Design | Foundations and base plates | AISC Design Guide 1 base plates, ACI 318 footing and pile | 4 | 19 | 9.7e-03 | ✅ pass |
 | [R1](#section-r1) | Reports | Model and results report | Static, modal, spectrum, storey and design results, units, Word and Spanish | 6 | 61 | 1.3e-03 | ✅ pass |
-| [R2](#section-r2) | Reports | Calculation memory | Limit states and steps, four formats, two languages | 3 | 17 | 1.3e-03 | ✅ pass |
+| [R2](#section-r2) | Reports | Calculation memory | Limit states and steps, four formats, two languages | 3 | 19 | 2.1e-03 | ✅ pass |
 | [R3](#section-r3) | Reports | Results workbook | Every displacement, reaction and force in .xlsx and .ods, combinations, quantities | 2 | 9 | < 1e-06 | ✅ pass |
 
 <a id="section-a1"></a>
@@ -1792,7 +1792,7 @@ so (⚠️): none.
 | Case | Title | Group | Max. error | Verdict |
 |---|---|---|---|---|
 | [D-06](#d-06) | Calculation memory of the D-05 beam | Design, AISC 360-22 | < 1e-06 | ✅ pass |
-| [R-07](#r-07) | Numbers of the calculation memory, by hand | Reports, calculation memory | 1.3e-03 | ✅ pass |
+| [R-07](#r-07) | Numbers of the calculation memory, by hand | Reports, calculation memory | 2.1e-03 | ✅ pass |
 | [R-08](#r-08) | Calculation memory in four formats and two languages | Reports, calculation memory | < 1e-06 | ✅ pass |
 
 <a id="d-06"></a>
@@ -1817,7 +1817,7 @@ so (⚠️): none.
 
 **Model.** The D-05 beam.
 
-**Reference.** KL/r, wL²/8, φMn by F2-3 and F2-4 with Cb = 1.136, and φVn = 0.6 Fy d tw.
+**Reference.** KL/r, wL²/8 and φMn by F2-3 and F2-4 with Cb = 1.136 at midspan; wL/2 and φVn = 0.6 Fy d tw at the support.
 
 **Source.** ANSI/AISC 360-16, *Specification for Structural Steel Buildings*, Equations F2-3 and F2-4, p. 16.1-47. *Read in the publication.*
 
@@ -1827,7 +1827,9 @@ so (⚠️): none.
 | Moment demand | kip·in | 1584 | 1584 | < 1e-06 | 5e-04 | ✅ |
 | φMn | kip·in | 2455.72 | 2452.61 | 1.3e-03 | 5e-03 | ✅ |
 | Flexure ratio | - | 0.645 | 0.645844 | 1.3e-03 | 5e-03 | ✅ |
+| Shear demand | kip | 26.4 | 26.4 | < 1e-06 | 5e-04 | ✅ |
 | φVn | kip | 191.7 | 191.7 | < 1e-06 | 5e-04 | ✅ |
+| Shear ratio | - | 0.138 | 0.137715 | 2.1e-03 | 5e-03 | ✅ |
 
 <a id="r-08"></a>
 
@@ -1842,14 +1844,14 @@ so (⚠️): none.
 | Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
 |---|---|---|---|---|---|---|
 | Values printed as computed | - | 38 | 38 | < 1e-06 | 0e+00 | ✅ |
-| English, HTML: cells that agree | - | 116 | 116 | < 1e-06 | 0e+00 | ✅ |
-| English, Markdown: cells that agree | - | 116 | 116 | < 1e-06 | 0e+00 | ✅ |
-| English, LaTeX: cells that agree | - | 116 | 116 | < 1e-06 | 0e+00 | ✅ |
-| English, OpenDocument: cells that agree | - | 116 | 116 | < 1e-06 | 0e+00 | ✅ |
-| Spanish, HTML: cells that agree | - | 116 | 116 | < 1e-06 | 0e+00 | ✅ |
-| Spanish, Markdown: cells that agree | - | 116 | 116 | < 1e-06 | 0e+00 | ✅ |
-| Spanish, LaTeX: cells that agree | - | 116 | 116 | < 1e-06 | 0e+00 | ✅ |
-| Spanish, OpenDocument: cells that agree | - | 116 | 116 | < 1e-06 | 0e+00 | ✅ |
+| English, HTML: cells that agree | - | 122 | 122 | < 1e-06 | 0e+00 | ✅ |
+| English, Markdown: cells that agree | - | 122 | 122 | < 1e-06 | 0e+00 | ✅ |
+| English, LaTeX: cells that agree | - | 122 | 122 | < 1e-06 | 0e+00 | ✅ |
+| English, OpenDocument: cells that agree | - | 122 | 122 | < 1e-06 | 0e+00 | ✅ |
+| Spanish, HTML: cells that agree | - | 122 | 122 | < 1e-06 | 0e+00 | ✅ |
+| Spanish, Markdown: cells that agree | - | 122 | 122 | < 1e-06 | 0e+00 | ✅ |
+| Spanish, LaTeX: cells that agree | - | 122 | 122 | < 1e-06 | 0e+00 | ✅ |
+| Spanish, OpenDocument: cells that agree | - | 122 | 122 | < 1e-06 | 0e+00 | ✅ |
 
 <a id="section-r3"></a>
 

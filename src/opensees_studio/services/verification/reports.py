@@ -408,7 +408,16 @@ def _memory_by_hand() -> list[Check]:
         # Cb from the diagram, and the shape's own ho and rts.
         Check("φMn", "kip·in", float(flexure[3]), capacity, 5e-3),
         Check("Flexure ratio", "-", float(flexure[4]), moment / capacity, 5e-3),
+        # The shear at the support, not the zero of midspan where the member governs.
+        Check("Shear demand", "kip", float(shear[2]), w * span / 2, _PRINTED),
         Check("φVn", "kip", float(shear[3]), 0.6 * 50.0 * 18.0 * 0.355, _PRINTED),
+        Check(
+            "Shear ratio",
+            "-",
+            float(shear[4]),
+            w * span / 2 / (0.6 * 50.0 * 18.0 * 0.355),
+            _PRINTED * 10,
+        ),
     ]
 
 
@@ -625,7 +634,8 @@ MEMORY: list[Case] = [
         "R-07",
         "Numbers of the calculation memory, by hand",
         "Reports, calculation memory",
-        "KL/r, wL²/8, φMn by F2-3 and F2-4 with Cb = 1.136, and φVn = 0.6 Fy d tw.",
+        "KL/r, wL²/8 and φMn by F2-3 and F2-4 with Cb = 1.136 at midspan; wL/2 and "
+        "φVn = 0.6 Fy d tw at the support.",
         "The D-05 beam.",
         _memory_by_hand,
         source=(

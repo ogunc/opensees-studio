@@ -39,6 +39,12 @@ refused instead of silently downgraded).
 - **The report's support reactions leave no support out.** Joints held only by
   springs were missing from the table of support reactions, from its sum and from
   the count of supported joints.
+- **The calculation memory prints the largest value of each limit state.** The
+  table and the calculation steps of a steel or cold-formed member showed every
+  limit state at the governing station only, so the shear of a simple beam that
+  governs in bending was printed as zero. Each limit state is now shown where its own
+  ratio is largest, with its load set and station. The governing ratio and the
+  status of every member are the same as before.
 
 ### Changed
 

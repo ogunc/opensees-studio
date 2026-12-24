@@ -483,6 +483,12 @@ def _governing_parts(member: Any, labels: dict[str, str]) -> tuple[str, str, str
     return _tr(labels, member.check), _tr(labels, member.equation), rest
 
 
+def _place(member: Any, check: Any, labels: dict[str, str]) -> tuple[str, str]:
+    """The load set and the station where the ratio of a limit state is largest."""
+    load_set, station = member.places.get(check.name, (member.load_set, member.station))
+    return _tr(labels, load_set), f"{station:.2f}"
+
+
 def _member_shape(project: Any, shape_name: str, element_id: int = 0) -> object | None:
     """The AISC shape of that name, or the cold-formed profile of the element's section."""
     design = getattr(project, "design", None)
@@ -594,6 +600,8 @@ def _member_blocks(project: Any, member: Any, labels: dict[str, str]) -> list[_B
                     labels["demand"],
                     labels["capacity"],
                     labels["ratio"],
+                    labels["load_set"],
+                    labels["station"],
                 ),
                 rows=tuple(
                     (
@@ -602,6 +610,7 @@ def _member_blocks(project: Any, member: Any, labels: dict[str, str]) -> list[_B
                         _fmt(c.demand),
                         _fmt(c.capacity),
                         _fmt(c.ratio),
+                        *_place(member, c, labels),
                     )
                     for c in member.checks
                 ),

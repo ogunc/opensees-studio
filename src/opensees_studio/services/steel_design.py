@@ -167,6 +167,7 @@ from opensees_studio.services.steel_demands import (
 )
 from opensees_studio.services.steel_stations import (
     MemberSetup,
+    limit_states,
     scalar_only,
     screen,
     station_check,
@@ -571,8 +572,12 @@ class MemberResult:
     station: float = 0.0
     """Fraction of the member length where the governing check was evaluated."""
     ratios: dict[str, float] = field(default_factory=dict)
+    """The largest value of each ratio over every load set and station."""
     notes: list[str] = field(default_factory=list)
     checks: list[LimitStateCheck] = field(default_factory=list)
+    """Every limit state with its calculation, each where its own ratio is largest."""
+    places: dict[str, tuple[str, float]] = field(default_factory=dict)
+    """``(load set, station)`` of each limit state of :attr:`checks`, by name."""
     capacity_ratio: float = 0.0
     """Worst ratio of the capacity-design alternatives (AISC 341-22 F2.3, F3.3, F4.3)."""
     grade: str = ""
@@ -1315,10 +1320,13 @@ def steel_frame_check(
         worst_capacity = 0.0
         max_ratios: dict[str, float] = {}
         worst: tuple[float, str, Alternative, str, int, float] | None = None
-        governing: MemberCheck | None = None
-        governing_station = -1
+        # Where each ratio is largest: the load set and the station.
+        peaks: dict[str, tuple[str, Alternative, str, int]] = {}
+        # By alternative (one label can have several), prefix and station.
+        recorded: dict[tuple[int, str, int], MemberCheck] = {}
         # The first pass compares every station of every load set by its ratios
-        # alone; the second checks the governing station again with its records.
+        # alone; the second checks the governing station, and the ones where each
+        # ratio is largest, again with their records.
         torsion_length = overrides.length_torsion or (
             result.member_length if overrides.bracing_offset else None
         )
@@ -1368,15 +1376,18 @@ def steel_frame_check(
             )
             screened = screen(setup, plan)
         if screened is not None:
-            max_ratios.update(screened[0])
+            for name, (value, index, k) in screened[0].items():
+                max_ratios[name] = value
+                peaks[name] = (*alternatives[index], "", k)
             ratio, index, k = screened[1]
             label, alt = alternatives[index]
             worst = (ratio, label, alt, "", k, float(_GRID[k]))
         for records in (False, True):
             if records:
                 assert worst is not None
-                passes = [(worst[1], worst[2], worst[3])]
-                governing_station = worst[4]
+                places = (worst[1:5], *peaks.values())
+                wanted = {(id(alt), prefix, k) for _, alt, prefix, k in places}
+                passes = list({(id(at[1]), at[2]): at[:3] for at in places}.values())
             else:
                 # The screened load sets come first in the evaluations.
                 passes = evaluations[len(alternatives) :] if screened else evaluations
@@ -1393,7 +1404,7 @@ def steel_frame_check(
                 # Python floats: reading a numpy array one item at a time is slow.
                 rows = {name: array.tolist() for name, array in values.items()}
                 for k, station_value in enumerate(_GRID):
-                    if records and k != governing_station:
+                    if records and (id(alt), prefix, k) not in wanted:
                         continue
                     demand = station_demand(setup, rows, k, cb)
                     check = station_check(setup, demand, records=records)
@@ -1601,22 +1612,23 @@ def steel_frame_check(
                     if prefix:
                         _prefix_check(check, prefix)
                     if records:
-                        governing = check
+                        recorded[id(alt), prefix, k] = check
                         continue
                     # check.governing[1], and the running maximum of each ratio.
                     ratio = max(check.ratios.values()) if check.ratios else 0.0
                     if prefix:
                         worst_capacity = max(worst_capacity, ratio)
                     for name, value in check.ratios.items():
-                        best = max_ratios.get(name, 0.0)
-                        max_ratios[name] = value if value > best else best
+                        if name not in max_ratios or value > max_ratios[name]:
+                            max_ratios[name] = value if value > 0.0 else 0.0
+                            peaks[name] = (label, alt, prefix, k)
                     if worst is None or ratio > worst[0]:
                         worst = (ratio, label, alt, prefix, k, float(station_value))
         if worst_capacity:
             result.capacity_ratio = worst_capacity
-        assert worst is not None and governing is not None
-        ratio, label, _, _, _, station = worst
-        check = governing
+        assert worst is not None
+        ratio, label, alt, prefix, k, station = worst
+        check = recorded[id(alt), prefix, k]
         key = check.governing[0]
         result.ratio = ratio
         result.check = key
@@ -1624,7 +1636,11 @@ def steel_frame_check(
         result.load_set = label
         result.station = station
         result.ratios = max_ratios
-        result.checks = list(check.checks)
+        at_maximum = {n: recorded[id(at[1]), at[2], at[3]] for n, at in peaks.items()}
+        result.checks = limit_states(check, at_maximum)
+        for state in result.checks:
+            at = peaks.get(state.name)
+            result.places[state.name] = (at[0], float(_GRID[at[3]])) if at else (label, station)
         result.notes.extend(dict.fromkeys(check.notes))
         result.status = "NG" if ratio > settings.ratio_limit else "OK"
     if not_steel_members:
