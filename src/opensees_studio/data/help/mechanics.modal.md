@@ -21,6 +21,13 @@ and a participation factor.
   modal analysis (ETABS with direct analysis design preferences), so the periods
   are 1/√0.8 ≈ 1.12 times longer. Shells, solids and nonlinear materials keep
   their stiffness. Use 1 for the periods of the seismic design.
+- **Preload static cases** — static cases run first and held (as a transient
+  case's preloads are). With **P-Delta** on the preload (a gravity case such as
+  1.2D + L), the modes are those of the structure under that load: its
+  compression takes stiffness away and the sway periods grow, as in ETABS's
+  modal case with P-Delta stiffness. A first-order preload changes nothing in a
+  linear model. A response spectrum case on this modal case solves its own
+  modes without the preloads or the stiffness factor.
 - **Mass** — comes from the nodal masses (Assign → Joint → Masses) and from any
   element mass (a section's density, `rho`). A model with no mass has no modes.
 

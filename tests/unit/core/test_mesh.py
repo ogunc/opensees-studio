@@ -546,3 +546,36 @@ def test_the_summary_says_what_will_change() -> None:
     assert "+2 node(s)" in summary
     assert "-1 element(s) replaced" in summary
     assert math.isclose(plan.new_nodes[0].coords[0], 10.0 / 3.0, rel_tol=1e-12)
+
+
+def test_a_bar_cut_at_a_crossing_is_still_split_at_a_node_on_it() -> None:
+    # Bar 1 crosses bar 2 at the origin, and bar 3 ends on bar 1 at x = 3000.
+    # The pieces of bar 1 are new elements, yet they belong to the selection.
+    project = Project(
+        ndm=3,
+        ndf=6,
+        nodes=[
+            Node(id=1, coords=(-5000.0, 0.0, 0.0)),
+            Node(id=2, coords=(5000.0, 0.0, 0.0)),
+            Node(id=3, coords=(0.0, -5000.0, 0.0)),
+            Node(id=4, coords=(0.0, 5000.0, 0.0)),
+            Node(id=5, coords=(3000.0, 0.0, 0.0)),
+            Node(id=6, coords=(3000.0, 4000.0, 0.0)),
+        ],
+        sections=[_frame_section()],
+        elements=[
+            ElasticBeamColumn(id=1, nodes=(1, 2), section_id=1),
+            ElasticBeamColumn(id=2, nodes=(3, 4), section_id=1),
+            ElasticBeamColumn(id=3, nodes=(5, 6), section_id=1),
+        ],
+    )
+
+    plan = auto_mesh(project, {1, 2, 3}, target_size=1.0, bars=False, shells=False, tolerance=40.0)
+
+    pieces = {e.id: e.nodes for e in plan.new_elements}
+    assert sorted(plan.removed_element_ids) == [1, 2]
+    (crossing,) = [n.id for n in plan.new_nodes]
+    assert [pieces[k] for k in plan.replacements[1]] == [(1, crossing), (crossing, 5), (5, 2)]
+    assert len(plan.replacements[2]) == 2
+    # Only the final pieces are new: the one divided again is not among them.
+    assert len(pieces) == 5

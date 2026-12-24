@@ -223,12 +223,21 @@ def _add_slab_pattern(project: Project, slab: list[FloorLoad]) -> dict[float, in
         return made[factor]
 
     pattern(1.0)
-    for case in project.analyses:
+    for k, case in enumerate(project.analyses):
         if not isinstance(case, StaticCase):
             continue
-        factor = sum(getattr(by_id.get(pid), "self_weight", 0.0) or 0.0 for pid in case.pattern_ids)
+        factor = sum(
+            case.factor_of(n) * (getattr(by_id.get(pid), "self_weight", 0.0) or 0.0)
+            for n, pid in enumerate(case.pattern_ids)
+        )
         if factor:
-            case.pattern_ids = [*case.pattern_ids, pattern(round(factor, 12))]
+            # The slab copy already carries the factor: it enters the case at 1.
+            update: dict[str, list[int] | list[float]] = {
+                "pattern_ids": [*case.pattern_ids, pattern(round(factor, 12))]
+            }
+            if case.pattern_factors:
+                update["pattern_factors"] = [*case.pattern_factors, 1.0]
+            project.analyses[k] = case.model_copy(update=update)
     return made
 
 

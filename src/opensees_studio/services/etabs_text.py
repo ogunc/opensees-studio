@@ -65,6 +65,7 @@ from opensees_studio.services.etabs_labels import (
     keep_etabs_labels,
     keep_frames_whole,
 )
+from opensees_studio.services.etabs_pdelta import preset_p_delta
 from opensees_studio.services.sap2000_text import (
     LENGTH_UNITS,
     S2kFile,
@@ -1457,13 +1458,14 @@ def e2k_to_project(e2k: E2kFile, *, units: UnitSystem | None = None) -> EtabsImp
             f"{whole} frame(s) ETABS does not mesh where others cross them keep Run's "
             "auto-mesh off, so nothing is connected at those crossings."
         )
+    p_delta_notes = preset_p_delta(result.project, e2k)
     floor_notes, floor_dropped = apply_floors(
         result, builder.floors, builder.elevation, builder.mass, builder.self_weight
     )
     for key, n in floor_dropped.items():
         builder.dropped[key] += n
     joint_notes, joint_dropped = hold_free_joints(result.project)
-    floor_notes += joint_notes
+    floor_notes += joint_notes + p_delta_notes
     keep_etabs_labels(result.project, builder.tables)
     if (support := vertical_support_note(result.project)) is not None:
         floor_notes.append(support)

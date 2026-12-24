@@ -387,6 +387,19 @@ class ModalCaseForm(CaseFormBase):
         self._layout.addRow("Number of modes:", self._n_modes)
         self._layout.addRow("Solver:", self._solver)
         self._layout.addRow("Stiffness factor:", self._stiffness)
+        self._preload_picker = _make_analysis_picker(analyses, only_static=True)
+        self._layout.addRow(QLabel("<b>Preload static cases (optional):</b>"))
+        self._layout.addRow(self._preload_picker)
+        self._layout.addRow(
+            _note(
+                tr(
+                    "<i>The modes of the structure under these loads: a preload with "
+                    "P-Delta (1.2D + L, say) adds its geometric stiffness, as ETABS's "
+                    "P-Delta modal case does. Response spectrum cases on this modal "
+                    "case ignore the preloads.</i>"
+                )
+            )
+        )
         self._layout.addRow(
             _note(
                 "<i>Auto gives history-independent results: dense below the threshold, "
@@ -405,6 +418,7 @@ class ModalCaseForm(CaseFormBase):
             index = self._solver.count() - 1
         self._solver.setCurrentIndex(index)
         self._stiffness.setValue(c.stiffness_factor)
+        _select_case_ids(self._preload_picker, c.preload_case_ids)
 
     def _read_specific(self, cid: int) -> ModalCase:
         return ModalCase(
@@ -413,6 +427,7 @@ class ModalCaseForm(CaseFormBase):
             n_modes=self._n_modes.value(),
             solver=str(self._solver.currentData()),
             stiffness_factor=self._stiffness.value(),
+            preload_case_ids=_selected_case_ids(self._preload_picker),
         )
 
 

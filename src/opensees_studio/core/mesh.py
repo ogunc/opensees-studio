@@ -122,6 +122,9 @@ class _Working:
         self.refused: list[str] = []
         #: Nodes a mesh never lands on (a diaphragm's floating centre of mass).
         self.aside: set[int] = set()
+        #: The project element each piece comes from, so a later stage keeps
+        #: treating a piece of a selected element as selected.
+        self.origin: dict[int, int] = {}
         self.next_node = project.next_node_id()
         self.next_element = project.next_element_id()
         self._node_by_id: dict[int, Node] = {node.id: node for node in self.nodes}
@@ -200,9 +203,14 @@ class _Working:
         self._index(node.id, point)
         return node.id
 
+    def selected(self, element: Any, element_ids: set[int] | None) -> bool:
+        """Whether ``element`` is, or is a piece of, one of ``element_ids`` (None: all)."""
+        return element_ids is None or self.origin.get(element.id, element.id) in element_ids
+
     def replace(self, element: Any, chunks: list[list[int]]) -> None:
         """Replace ``element`` with one element per chunk of nodes."""
         self.removed.add(element.id)
+        source = self.origin.get(element.id, element.id)
         for k, nodes in enumerate(chunks):
             update: dict[str, Any] = {"id": self.next_element, "nodes": tuple(nodes)}
             if isinstance(element, FrameMember):
@@ -223,17 +231,33 @@ class _Working:
                     }
                 )
             new = element.model_copy(update=update)
+            self.origin[new.id] = source
             self.next_element += 1
             self.elements.append(new)
             self.added_elements[new.id] = new
             self.replacements[element.id].append(new.id)
 
     def plan(self) -> MeshPlan:
+        # A piece a later stage divided again is neither new nor removed: its
+        # own pieces take its place in the list of the element it came from.
+        def final(element_id: int) -> list[int]:
+            if element_id not in self.removed:
+                return [element_id]
+            return [k for piece in self.replacements[element_id] for k in final(piece)]
+
         return MeshPlan(
             new_nodes=[self.added_nodes[key] for key in sorted(self.added_nodes)],
-            new_elements=[self.added_elements[key] for key in sorted(self.added_elements)],
-            removed_element_ids=sorted(self.removed),
-            replacements={key: value for key, value in self.replacements.items()},
+            new_elements=[
+                self.added_elements[key]
+                for key in sorted(self.added_elements)
+                if key not in self.removed
+            ],
+            removed_element_ids=sorted(self.removed - self.added_elements.keys()),
+            replacements={
+                key: [k for piece in value for k in final(piece)]
+                for key, value in self.replacements.items()
+                if key not in self.added_elements
+            },
             notes=self.notes,
             refused=self.refused,
         )
@@ -374,7 +398,7 @@ def mesh_bars(
         for element in state.elements
         if element.id not in state.removed
         and _bar_like(element)
-        and (element_ids is None or element.id in element_ids)
+        and state.selected(element, element_ids)
     ]
     split = 0
     for element in selected:
@@ -420,7 +444,7 @@ def mesh_shells(
         for element in state.elements
         if element.id not in state.removed
         and _face_like(element)
-        and (element_ids is None or element.id in element_ids)
+        and state.selected(element, element_ids)
     ]
     meshed = 0
     for element in selected:
@@ -492,7 +516,7 @@ def split_bars_at_nodes(
         for element in state.elements
         if element.id not in state.removed
         and _bar_like(element)
-        and (element_ids is None or element.id in element_ids)
+        and state.selected(element, element_ids)
     ]
     ends = np.array(
         [[_coords(e.nodes[0], lookup), _coords(e.nodes[1], lookup)] for e in bars], dtype=float
@@ -554,7 +578,7 @@ def split_bars_at_crossings(
         for element in state.elements
         if element.id not in state.removed
         and _bar_like(element)
-        and (element_ids is None or element.id in element_ids)
+        and state.selected(element, element_ids)
     ]
     cuts: dict[int, list[tuple[float, int]]] = defaultdict(list)
     ends = np.array(

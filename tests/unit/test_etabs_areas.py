@@ -177,3 +177,27 @@ def test_a_floor_on_an_area_spring_is_a_shell_on_its_spring_bed() -> None:
     assert twice_area > 0
     assert not imported.dropped
     assert not any("no vertical support" in note for note in imported.notes)
+
+
+def test_a_preset_p_delta_becomes_the_preload_of_the_modal_case(tmp_path: Path) -> None:
+    from opensees_studio.core.analysis import StaticCase
+    from opensees_studio.services.etabs_pdelta import PRESET_CASE
+
+    text = FIXTURE.read_text(encoding="utf-8").replace(
+        "$ LOAD CASES",
+        '$ ANALYSIS OPTIONS\n  PDELTA  METHOD "ITERATIVE"  TOL 0.0002\n'
+        '  PDELTA  LOAD "Dead"  FACTOR 1.2\n  PDELTA  LOAD "Live"  FACTOR 1\n\n$ LOAD CASES',
+    )
+    path = tmp_path / "p_delta.e2k"
+    path.write_text(text, encoding="utf-8")
+    imported = import_e2k(path)
+    project = imported.project
+    (preset,) = [c for c in project.analyses if c.name == PRESET_CASE]
+    assert isinstance(preset, StaticCase) and preset.p_delta
+    names = {p.id: p.name for p in project.load_patterns}
+    loads = dict(zip((names[i] for i in preset.pattern_ids), preset.pattern_factors, strict=True))
+    # Dead carries self weight, so the slab's weight joins it at Dead's factor.
+    assert loads == {"Dead": 1.2, "Live": 1.0, SLAB_PATTERN + " x 1.2": 1.0}
+    (modal,) = [c for c in project.analyses if isinstance(c, ModalCase)]
+    assert modal.preload_case_ids == [preset.id]
+    assert any(PRESET_CASE in note for note in imported.notes)

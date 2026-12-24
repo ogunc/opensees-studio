@@ -193,15 +193,17 @@ def case_model(project: Project, case: Any) -> tuple[Project, list[str]]:
     """The model ``case`` runs on, and notes on what differs from ``project``.
 
     A static case with P-Delta or a stiffness factor, or a modal case with a
-    stiffness factor, runs on a copy
+    stiffness factor or a preload with P-Delta, runs on a copy
     (``core.design.direct_analysis.analysis_model``); every other case on
     ``project`` itself. The runner and the script export both build from it,
     so an exported script carries the same reduced stiffness and transformation.
     """
     if isinstance(case, StaticCase) and (case.p_delta or case.stiffness_factor != 1.0):
         return analysis_model(project, p_delta=case.p_delta, stiffness_factor=case.stiffness_factor)
-    if isinstance(case, ModalCase) and case.stiffness_factor != 1.0:
-        return analysis_model(project, p_delta=False, stiffness_factor=case.stiffness_factor)
+    if isinstance(case, ModalCase):
+        p_delta = any(p.p_delta for p in preload_history(project.analyses, case))
+        if p_delta or case.stiffness_factor != 1.0:
+            return analysis_model(project, p_delta=p_delta, stiffness_factor=case.stiffness_factor)
     return project, []
 
 
@@ -466,6 +468,9 @@ class OpenSeesRunner:
                 return self._run_static(case)
         if isinstance(case, ModalCase):
             with perf.span("analysis.modal"):
+                # The preloads stay on the structure (loadConst): with P-Delta its
+                # geometric stiffness under them enters the eigen analysis.
+                self._run_preload_sequence(case)
                 return self._run_modal(case)
         if isinstance(case, PushoverCase):
             with perf.span("analysis.pushover"):

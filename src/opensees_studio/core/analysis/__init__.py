@@ -311,7 +311,11 @@ class ModalCase(Entity):
     loads but is refused at run time (lumped mass leaves DOF massless). Any
     other stored name loads with a warning and runs with the default routing.
     ``stiffness_factor`` scales the frames as a static case's does; periods
-    are normally computed with the full stiffness.
+    are normally computed with the full stiffness. ``preload_case_ids`` runs
+    static cases first, as a transient case does: a preload with ``p_delta``
+    gives the modes of the structure under its gravity load, as ETABS's modal
+    case with P-Delta stiffness does. A response spectrum case on this modal
+    case uses neither: it solves its modes on the model as it is.
     """
 
     type: Literal["Modal"] = "Modal"
@@ -328,7 +332,16 @@ class ModalCase(Entity):
         ),
     )
 
-    serialize_without_defaults = omit_when_default("stiffness_factor")
+    preload_case_ids: list[PositiveInt] = Field(
+        default_factory=list,
+        description=(
+            "Static cases run first and locked (loadConst) before the eigen analysis, "
+            "oldest first. With P-Delta on a preload, the modes are those of the "
+            "structure under that load (its geometric stiffness)."
+        ),
+    )
+
+    serialize_without_defaults = omit_when_default("stiffness_factor", "preload_case_ids")
 
     @field_validator("solver", mode="before")
     @classmethod

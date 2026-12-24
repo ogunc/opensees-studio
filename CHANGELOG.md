@@ -11,6 +11,10 @@ refused instead of silently downgraded).
 
 ### Fixed
 
+- **Run's auto-mesh: a bar cut at a crossing is still split at the joints on
+  it.** Its pieces were new elements outside the selection, so a member ending
+  on such a bar beyond the crossing was left unconnected and vibrated on its own.
+
 - **Run's auto-mesh: a frame ending near another's end.** A beam that ends on a
   chord a few centimetres from the chord's joint was taken as ending at the joint
   and left unconnected; only a node within a tenth of the tolerance of a bar's
@@ -120,6 +124,12 @@ refused instead of silently downgraded).
   7A-4).
 
 ### Added
+
+- **Modal cases on a preloaded structure.** Analyze → Analysis Cases, Modal:
+  preload static cases run first and stay on the structure; with P-Delta on the
+  preload (1.2D + L, say) the periods are those of the loaded structure. The
+  ETABS import turns ETABS's preset P-Delta into such a preload of its modal
+  cases, so their periods match ETABS's.
 
 - **Help → Verify Calculations.** Solves the cases of the Verification Manual on the
   user's computer with the installed solver, in a few seconds and without touching the

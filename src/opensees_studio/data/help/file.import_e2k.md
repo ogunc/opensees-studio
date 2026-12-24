@@ -77,6 +77,11 @@ angles, end releases, loads, cases and combinations behave exactly as there.
   auto-mesh off, so two rods of an X are not joined where they cross and do not
   vibrate as loose pieces. It keeps auto-mesh when a joint lies on its span and
   ETABS meshes it at joints, so what ends there stays connected.
+- **Preset P-Delta**: the loads of ETABS's preset P-Delta (`PDELTA LOAD "Dead"
+  FACTOR 1.2`) become the static case `P-Delta (ETABS preset)`, with P-Delta,
+  and every modal case with `INITCOND "PRESET"` starts from it, so its periods
+  are those of the structure under that load, as in ETABS. The static cases stay
+  first order.
 - **Direct analysis**: when the steel design preferences use the direct
   analysis method, ETABS may compute its periods with the steel stiffness times
   0.8, and the log says so. To compare periods, set the modal case's

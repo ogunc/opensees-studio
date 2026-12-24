@@ -139,3 +139,10 @@ def test_a_modal_stiffness_factor_is_saved_only_when_set() -> None:
     reduced = ModalCase(id=1, n_modes=2, stiffness_factor=0.8)
     assert reduced.model_dump()["stiffness_factor"] == 0.8
     assert ModalCase.model_validate(reduced.model_dump()) == reduced
+
+
+def test_a_modal_preload_is_saved_only_when_set() -> None:
+    from opensees_studio.core import ModalCase
+
+    assert "preload_case_ids" not in ModalCase(id=1, n_modes=2).model_dump()
+    assert ModalCase(id=1, n_modes=2, preload_case_ids=[3]).model_dump()["preload_case_ids"] == [3]
