@@ -89,6 +89,8 @@ RIBBON_LAYOUT: tuple[tuple[str, str, tuple[tuple[str, tuple[str, ...]], ...]], .
                     "_act_add_multi_support",
                     "_act_seismic_loads",
                     "_act_wind_loads",
+                    "_act_surface_wind",
+                    "_act_crane_loads",
                 ),
             ),
             ("Cases", ("*_act_case_manager", "_act_load_combinations", "_act_mass_source")),
@@ -536,6 +538,8 @@ CONTEXTUAL_TABS: tuple[tuple[str, str, str, tuple[tuple[str, tuple[str, ...]], .
                 (
                     "_act_seismic_loads",
                     "_act_wind_loads",
+                    "_act_surface_wind",
+                    "_act_crane_loads",
                     "_act_assign_diaphragm",
                     "_act_assign_rigid_link",
                 ),

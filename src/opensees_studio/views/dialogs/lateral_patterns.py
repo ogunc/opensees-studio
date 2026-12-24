@@ -1,7 +1,7 @@
 """Write generated lateral loads (seismic, wind) as Plain load patterns, one undo step.
 
 A pattern whose name is already in the model (the combination generator's
-empty ``EQ X``, or an earlier run) gets its nodal loads replaced, so the cases
+empty ``EQ X``, or an earlier run) gets its loads replaced, so the cases
 and combinations that use it stay as they are; every other name gets a new
 pattern and a linear static case.
 """
@@ -9,12 +9,13 @@ pattern and a linear static case.
 from __future__ import annotations
 
 from collections.abc import Sequence
+from typing import Any
 
 from opensees_studio.commands import (
     AddAnalysisCasesCommand,
     AddLoadPatternCommand,
     AddTimeSeriesCommand,
-    SetPatternNodalLoadsCommand,
+    SetPatternLoadsCommand,
 )
 from opensees_studio.core import NodalLoad, PlainLoadPattern, make_load_cases
 from opensees_studio.viewmodels import ProjectViewModel
@@ -24,6 +25,16 @@ def write_nodal_patterns(
     vm: ProjectViewModel, planned: Sequence[tuple[str, list[NodalLoad]]], title: str
 ) -> list[str]:
     """Write ``(pattern name, nodal loads)`` pairs as one macro called ``title``; returns the names."""
+    return write_patterns(vm, [(name, {"nodal_loads": loads}) for name, loads in planned], title)
+
+
+def write_patterns(
+    vm: ProjectViewModel, planned: Sequence[tuple[str, dict[str, list[Any]]]], title: str
+) -> list[str]:
+    """Write ``(pattern name, {load list: loads})`` pairs as one macro; returns the names.
+
+    An existing pattern gets the lists named replaced, and keeps the others.
+    """
     project = vm.project
     assert project is not None
     existing = {
@@ -39,9 +50,9 @@ def write_nodal_patterns(
             vm.apply_command(AddTimeSeriesCommand(vm, ts))
         for name, loads in planned:
             if name in existing:
-                vm.apply_command(SetPatternNodalLoadsCommand(vm, existing[name].id, loads))
+                vm.apply_command(SetPatternLoadsCommand(vm, existing[name].id, loads))
             else:
-                pattern = fresh[name].model_copy(update={"nodal_loads": loads})
+                pattern = fresh[name].model_copy(update=loads)
                 vm.apply_command(AddLoadPatternCommand(vm, pattern))
         if cases:
             vm.apply_command(AddAnalysisCasesCommand(vm, list(cases)))

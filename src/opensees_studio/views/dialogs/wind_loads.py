@@ -10,9 +10,10 @@ that name already in the model gets its nodal loads replaced.
 
 from __future__ import annotations
 
+from dataclasses import replace
+
 from PySide6.QtWidgets import (
     QCheckBox,
-    QComboBox,
     QDialogButtonBox,
     QFormLayout,
     QHBoxLayout,
@@ -31,7 +32,6 @@ from opensees_studio.core.storey_wind import (
     ASCE7_TORSION_FACTOR,
     ASCE7_TORSION_RATIO,
     AXES,
-    WIND_LOAD_CODES,
     WindError,
     WindLoadParameters,
     WindResult,
@@ -42,17 +42,9 @@ from opensees_studio.core.storey_wind import (
 from opensees_studio.core.units import labels_for
 from opensees_studio.viewmodels import ProjectViewModel
 from opensees_studio.views.dialogs.lateral_patterns import write_nodal_patterns
-from opensees_studio.views.dialogs.warehouse_wizard import WIND_EXPOSURES, WIND_TOPOGRAPHIES
-from opensees_studio.views.float_field import FloatField
+from opensees_studio.views.dialogs.wind_code_fields import WindCodeFields, wind_field
 from opensees_studio.views.i18n import tr
 from opensees_studio.views.screen_fit import FittedDialog, MessageArea
-
-
-def _field(value: float, lo: float = 0.0, hi: float = 1e6) -> FloatField:
-    field = FloatField()
-    field.setRange(lo, hi)
-    field.setValue(value)
-    return field
 
 
 class WindLoadsDialog(FittedDialog):
@@ -77,63 +69,16 @@ class WindLoadsDialog(FittedDialog):
         layout.addWidget(intro)
 
         form = QFormLayout()
-        self.code = QComboBox()
-        for key, label in WIND_LOAD_CODES.items():
-            self.code.addItem(tr(label), key)
-        form.addRow("Code:", self.code)
+        self.fields = WindCodeFields(form)
+        # The names the dialog's own code and its tests use.
+        self.code, self.zone, self.group = self.fields.code, self.fields.zone, self.fields.group
+        self.roughness, self.topography = self.fields.roughness, self.fields.topography
+        self.speed, self.exposure, self.kzt = (
+            self.fields.speed, self.fields.exposure, self.fields.kzt
+        )  # fmt: skip
+        self.kd, self.ke, self.gust = self.fields.kd, self.fields.ke, self.fields.gust
 
-        # RNC-07
-        self.zone = QComboBox()
-        for zone in (1, 2, 3):
-            self.zone.addItem(tr("Zone {n}").format(n=zone), zone)
-        self.group = QComboBox()
-        self.group.addItem(tr("Group B (50 years)"), "B")
-        self.group.addItem(tr("Group A (200 years)"), "A")
-        self.roughness = QComboBox()
-        for key, label in WIND_EXPOSURES["rnc07"]:
-            self.roughness.addItem(tr(label), key)
-        self.roughness.setCurrentIndex(1)
-        self.topography = QComboBox()
-        for key, label in WIND_TOPOGRAPHIES:
-            self.topography.addItem(tr(label), key)
-        self.topography.setCurrentIndex(2)
-        self._rnc_rows: list[QWidget] = []
-        rnc: tuple[tuple[str, QWidget], ...] = (
-            ("Wind zone:", self.zone),
-            ("Group:", self.group),
-            ("Terrain roughness:", self.roughness),
-            ("Topography:", self.topography),
-        )
-        for label, widget in rnc:
-            caption = QLabel(label)
-            form.addRow(caption, widget)
-            self._rnc_rows += [caption, widget]
-
-        # ASCE 7-16
-        self.speed = _field(50.0, 0.0, 200.0)
-        self.exposure = QComboBox()
-        for key, label in WIND_EXPOSURES["asce7"]:
-            self.exposure.addItem(tr(label), key)
-        self.exposure.setCurrentIndex(1)
-        self.kzt = _field(1.0, 0.01, 10.0)
-        self.kd = _field(0.85, 0.01, 10.0)
-        self.ke = _field(1.0, 0.01, 10.0)
-        self.gust = _field(0.85, 0.01, 10.0)
-        self._asce_rows: list[QWidget] = []
-        asce: tuple[tuple[str, QWidget], ...] = (
-            ("Basic wind speed V [m/s]:", self.speed),
-            ("Exposure:", self.exposure),
-            ("Kzt:", self.kzt),
-            ("Kd:", self.kd),
-            ("Ke:", self.ke),
-            ("Gust factor G:", self.gust),
-        )
-        for label, widget in asce:
-            caption = QLabel(label)
-            form.addRow(caption, widget)
-            self._asce_rows += [caption, widget]
-
-        self.tributary = _field(0.0, 0.0, 1e6)
+        self.tributary = wind_field(0.0, 0.0, 1e6)
         self.tributary.setToolTip("Width of building this 2D frame takes the wind of.")
         self._tributary_label = QLabel(f"Tributary width [{self._labels.length}]:")
         form.addRow(self._tributary_label, self.tributary)
@@ -154,8 +99,8 @@ class WindLoadsDialog(FittedDialog):
         self.torsion.setToolTip(
             "ASCE 7-16 Figure 27.3-8, Case 2: 75 % of the wind acting 0.15 B off the centre."
         )
-        self.torsion_factor = _field(ASCE7_TORSION_FACTOR, 0.0, 1.0)
-        self.torsion_ratio = _field(ASCE7_TORSION_RATIO, 0.0, 0.5)
+        self.torsion_factor = wind_field(ASCE7_TORSION_FACTOR, 0.0, 1.0)
+        self.torsion_ratio = wind_field(ASCE7_TORSION_RATIO, 0.0, 0.5)
         torsion_row = QHBoxLayout()
         torsion_row.addWidget(self.torsion)
         torsion_row.addWidget(self.torsion_factor)
@@ -187,12 +132,8 @@ class WindLoadsDialog(FittedDialog):
         self._ok = buttons.button(QDialogButtonBox.StandardButton.Ok)
 
         self.code.currentIndexChanged.connect(self._on_code_changed)
-        for combo in (self.zone, self.group, self.roughness, self.topography, self.exposure):
-            combo.currentIndexChanged.connect(self.refresh)
-        for number in (
-            self.speed, self.kzt, self.kd, self.ke, self.gust, self.tributary,
-            self.torsion_factor, self.torsion_ratio,
-        ):  # fmt: skip
+        self.fields.connect_changes(self.refresh)
+        for number in (self.tributary, self.torsion_factor, self.torsion_ratio):
             number.valueChanged.connect(self.refresh)
         for box in (*self.directions.values(), self.torsion):
             box.toggled.connect(self.refresh)
@@ -200,31 +141,17 @@ class WindLoadsDialog(FittedDialog):
 
     # ── inputs ───────────────────────────────────────────────────────
     def code_key(self) -> str:
-        return str(self.code.currentData())
+        return self.fields.code_key()
 
     def _on_code_changed(self) -> None:
         asce = self.code_key() == "asce7_16"
-        for widget in self._rnc_rows:
-            widget.setEnabled(not asce)
-        for widget in self._asce_rows:
-            widget.setEnabled(asce)
         if self._ndm == 3:
             self.torsion.setChecked(asce)
         self.refresh()
 
     def parameters(self) -> WindLoadParameters:
-        return WindLoadParameters(
-            code=self.code_key(),
-            zone=int(self.zone.currentData()),
-            group=str(self.group.currentData()),
-            roughness=str(self.roughness.currentData()),
-            topography=str(self.topography.currentData()),
-            speed=self.speed.value(),
-            exposure=str(self.exposure.currentData()),
-            kzt=self.kzt.value(),
-            kd=self.kd.value(),
-            ke=self.ke.value(),
-            gust=self.gust.value(),
+        return replace(
+            self.fields.parameters(),
             tributary_width=self.tributary.value(),
             torsion_factor=self.torsion_factor.value(),
             torsion_ratio=self.torsion_ratio.value(),

@@ -32,6 +32,7 @@ import hashlib
 import itertools
 import json
 import math
+import re
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any, Literal, get_args
@@ -512,6 +513,19 @@ def guess_load_role(name: str) -> str | None:
     return None
 
 
+_ONE_SIGNED_WIND = re.compile(r"WIND ([+-][XY]( [A-D])?|CC (SUCTION|PUSH))")
+
+
+def is_one_signed_wind(name: str) -> bool:
+    """A wind case of one direction (``WIND +X``, ``WIND -Y A``, ``WIND CC SUCTION``).
+
+    Its suctions belong to that direction: the opposite wind is another case,
+    not this one reversed, so a combination takes it with one sign. ``WIND X``
+    (storey forces) acts both ways.
+    """
+    return _ONE_SIGNED_WIND.fullmatch(name.strip().upper()) is not None
+
+
 ORTHOGONAL_FACTOR = 0.3
 """Share of the orthogonal direction in the 100%/30% earthquake rule."""
 
@@ -529,8 +543,9 @@ def lateral_variants(
     """The ways the lateral cases of one role act, as :data:`LateralVariant` parts.
 
     A lateral load acts both ways, so a static case gives a ``+1`` and a ``-1``
-    variant. A case of ``peak_cases`` (a response spectrum, already ``±peak``)
-    gives one: the two would be identical. With ``orthogonal`` and several
+    variant. A case of ``peak_cases`` gives one: a response spectrum, already
+    ``±peak``, whose two would be identical, or a wind of one direction
+    (:func:`is_one_signed_wind`). With ``orthogonal`` and several
     cases, each case in turn acts at 100% with every other at 30%
     (``ORTHOGONAL_FACTOR``), each static case in both signs: ``±Ex ± 0.3Ey``
     and ``±0.3Ex ± Ey``.

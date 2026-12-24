@@ -848,7 +848,8 @@ class MainWindow(QMainWindow):
         m_define.addAction(self.action("define.joint_patterns"))
         m_define.addAction(self.action("define.section_cuts"))
         m_define.addAction(self.action("define.mass_source"))
-        m_define.addActions([self.action(f"define.{k}_loads") for k in ("seismic", "wind")])
+        for key in ("seismic_loads", "wind_loads", "surface_wind", "crane_loads"):
+            m_define.addAction(self.action(f"define.{key}"))
         m_define.addAction(self._act_add_node)
         m_define.addAction(self.action("define.create_shell"))
         wizards = ("frame", "truss", "warehouse", "building", "sign", "stair", "tower", "monopole")

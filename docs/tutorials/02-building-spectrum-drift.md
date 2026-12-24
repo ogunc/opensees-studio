@@ -69,6 +69,7 @@ source, modes, CQC and a drift limit, all on one model.
 - **Define → Seismic Loads (Equivalent Lateral Force)…** builds the static
   seismic pattern of ASCE 7 from the same storeys and masses, and **Define →
   Wind Loads (Storey Forces)…** the wind of ASCE 7-16 or RNC-07 on the same
-  storeys.
+  storeys. **Define → Wind on Roof and Cladding…** adds the uplift of the roof
+  and the pressures on purlins, girts or facade shells.
 - The [Verification Manual](../verification-manual.md) shows the SDOF and
   cantilever cases that pin the modal and spectrum solvers to closed form.
