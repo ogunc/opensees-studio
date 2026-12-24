@@ -4484,7 +4484,6 @@
  "Soil Block": "Bloque de suelo",
  "Length X": "Longitud X",
  "Length Y": "Longitud Y",
- "Depth": "Profundidad",
  "A block of soil of brick elements (ndm 3, ndf 3) on a fixed base, its sides on rollers and its own weight as a body force; 0 elements along Y gives a 2D plane-strain mesh.": "Un bloque de suelo de elementos sólidos (ndm 3, ndf 3) sobre una base empotrada, con los costados sobre rodillos y su peso propio como fuerza de cuerpo; 0 elementos en Y da una malla 2D en deformación plana.",
  "Deck Diaphragms (ASCE 7 12.10, SDI)": "Diafragmas de steel deck (ASCE 7 12.10, SDI)",
  "Deck Diaphragms": "Diafragmas de steel deck",
@@ -4587,5 +4586,13 @@
  "Spandrel label": "Etiqueta de spandrel",
  "Empty: takes the label off.": "Vacío: quita la etiqueta.",
  "A pier is every shell with its label within a storey, so one label serves the whole height of a wall. A spandrel is the beam over an opening: every connected set of shells with its label. The results give the axial force, shear and moment of each one.": "Un pier son todas las cáscaras con su etiqueta dentro de un piso, así que una etiqueta sirve para toda la altura del muro. Un spandrel es la viga sobre una abertura: cada conjunto conectado de cáscaras con su etiqueta. Los resultados dan la fuerza axial, el cortante y el momento de cada uno.",
- "By Pier and Spandrel": "Por pier y spandrel"
+ "By Pier and Spandrel": "Por pier y spandrel",
+ "Second direction": "Segunda dirección",
+ "Third direction": "Tercera dirección",
+ "Directional combination": "Combinación de direcciones",
+ "Share of the others": "Fracción de las otras",
+ "100 % of one + a share of the others": "100 % de una + una fracción de las otras",
+ "Accidental eccentricity as a fraction of the floor's dimension across the earthquake: 0.05 by ASCE 7 12.8.4.2 and NSCM 9.8, 0.1 by RNC-07 Art. 32 d. Each floor takes its force times it as a static torque; 0 leaves the torsion out.": "Excentricidad accidental como fracción de la dimensión del piso perpendicular al sismo: 0.05 según ASCE 7 12.8.4.2 y NSCM 9.8, 0.1 según RNC-07 Art. 32 d. Cada piso recibe su fuerza por esa excentricidad como momento torsor estático; 0 deja fuera la torsión.",
+ "How the peaks of the directions are joined: the square root of the sum of the squares (NSCM Ec. 8.2-13), or the worst of 100 % of one direction plus the share of the others (RNC-07 Art. 32 f).": "Cómo se unen los máximos de las direcciones: la raíz de la suma de los cuadrados (NSCM Ec. 8.2-13), o el peor de 100 % de una dirección más la fracción de las otras (RNC-07 Art. 32 f).",
+ "Accidental torsion": "Torsión accidental"
 }

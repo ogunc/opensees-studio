@@ -32,6 +32,7 @@ from opensees_studio.services.reaction_totals import reaction_totals, support_jo
 from opensees_studio.services.result_tables import (
     Cell,
     ResultTable,
+    accidental_torsion_table,
     combination_tables,
     modal_tables,
     pushover_tables,
@@ -64,6 +65,7 @@ SHEET_TITLES = {
     "wall": ("Pier and spandrel forces", "Pier and spandrel forces"),
     "modal": ("Modal periods", "Modal periods and frequencies"),
     "modes": ("Spectrum modes", "Response spectrum modal contributions"),
+    "torsion": ("Accidental torsion", "Accidental torsion of the response spectra"),
     "curve": ("Pushover curves", "Pushover curves"),
 }
 
@@ -132,6 +134,9 @@ def _tables_of(project: Any, results: Any, supports: set[int]) -> dict[str, Resu
                 out["reaction"] = _supports_only(table, supports)
             else:
                 out["force"] = table
+        torsion = accidental_torsion_table(results, project)
+        if torsion is not None:
+            out["torsion"] = torsion
     elif isinstance(results, ModalResults):
         out["modal"] = modal_tables(results)[0]
     elif isinstance(results, PushoverResults):

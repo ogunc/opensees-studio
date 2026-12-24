@@ -130,6 +130,13 @@ SPANISH: dict[str, str] = {
         "Amortiguamiento modal: la energía de amortiguamiento es la que cierra el balance."
     ),
     "Modal contributions": "Contribuciones modales",
+    "Accidental torsion": "Torsión accidental",
+    "Torque": "Momento torsor",
+    "Each floor's peak force along the excitation, combined over the modes, times the "
+    "accidental eccentricity, applied as a static torque; the absolute response is added to "
+    "the spectrum's peaks.": "La fuerza máxima de cada piso en la dirección del sismo, combinada "
+    "entre los modos, por la excentricidad accidental, aplicada como momento torsor estático; el "
+    "valor absoluto de la respuesta se suma a los máximos del espectro.",
     "Storey mode shapes": "Formas modales por piso",
     "Storey response (final step)": "Respuesta por piso (último paso)",
     "Storey response (CQC peaks)": "Respuesta por piso (máximos CQC)",

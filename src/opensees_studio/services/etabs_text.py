@@ -1388,9 +1388,9 @@ class _Builder:
                     "ModalCase": values.get("MODALCASE", ""),
                     "ModalCombo": values.get("MODALCOMBO", "CQC"),
                     "EccenRatio": values.get("ECCENRATIO", values.get("DIAPHECCEN", "0")),
+                    "DirCombo": values.get("DIRCOMBO", "SRSS"),
                 }
-                damping = values.get("CONSTDAMP", values.get("DAMPRATIO"))
-                if damping is not None:
+                if (damping := values.get("CONSTDAMP", values.get("DAMPRATIO"))) is not None:
                     general["ConstDamp"] = damping
                 self.row("CASE - RESPONSE SPECTRUM 1 - GENERAL", line, **general)
                 for r in accels.get(name, []):

@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Any
 
 from opensees_studio.commands.base import ProjectCommand
+from opensees_studio.core.analysis import ResponseSpectrumCase, ScaleKey
 
 if TYPE_CHECKING:
     from opensees_studio.core.design.settings import DesignSettings
@@ -156,21 +157,30 @@ class UpdateAnalysisCaseCommand(ProjectCommand):
 
 
 class SetSpectrumScaleFactorsCommand(ProjectCommand):
-    """Set the scale factor of response spectrum cases, by case id, as one undo step."""
+    """Set the scale factor of response spectrum cases as one undo step.
 
-    def __init__(self, vm: ProjectViewModel, factors: dict[int, float]) -> None:
-        super().__init__(vm, f"Scale {len(factors)} response spectrum case(s)")
+    A key is a case id, or ``(case id, DOF)`` for another direction of the case.
+    """
+
+    def __init__(self, vm: ProjectViewModel, factors: dict[ScaleKey, float]) -> None:
+        cases = {key if isinstance(key, int) else key[0] for key in factors}
+        super().__init__(vm, f"Scale {len(cases)} response spectrum case(s)")
         self._factors = dict(factors)
         self._old: dict[int, Any] = {}
 
     def redo(self) -> None:
         self._old = {}
         for i, case in enumerate(self.project.analyses):
-            if case.id in self._factors:
+            if not isinstance(case, ResponseSpectrumCase):
+                continue
+            wanted = {
+                case.direction if isinstance(key, int) else key[1]: value
+                for key, value in self._factors.items()
+                if case.id == (key if isinstance(key, int) else key[0])
+            }
+            if wanted:
                 self._old[i] = case
-                self.project.analyses[i] = case.model_copy(
-                    update={"scale_factor": self._factors[case.id]}
-                )
+                self.project.analyses[i] = case.with_scale_factors(wanted)
         self._notify()
 
     def undo(self) -> None:

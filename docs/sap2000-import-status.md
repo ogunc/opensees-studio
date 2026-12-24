@@ -59,9 +59,13 @@ not read and every approximation that was made. The main gaps are:
   (`LinBuckling`), modal history and direct-integration history (`LinModHist`),
   steady-state and moving-load cases are not imported.
 - Only CQC and SRSS modal combinations are imported. `ABS` and "10 Percent"
-  combinations are reported; a second direction, a non-zero angle, accidental
-  eccentricity or a second scale factor on a spectrum case is reported rather
-  than guessed.
+  combinations are reported; an angle that is not a multiple of 90 degrees, two
+  spectra along one direction, CQC3 with unequal horizontal spectra or a second
+  scale factor on a spectrum case is reported rather than guessed. The
+  accidental eccentricity (`EccenRatio`) and several directions (SRSS or ABS)
+  are imported; eccentricity overrides per diaphragm are not. The name of the
+  ABS scale factor field was not checked against a real export: without a field
+  that reads as one, 1 is used and the report says so.
 - A modal or spectrum case whose initial condition is another case is run from
   zero when that initial condition is not a supported static preload;
   the report says so.

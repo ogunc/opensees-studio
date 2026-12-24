@@ -466,7 +466,8 @@ script or Jupyter notebook — the GUI is one frontend, not the only one.
   spectrum, or the Nicaraguan **RNC-07** (Art. 27, zone a0, soil S, group,
   elastic or reduced by ΩQ') and **NSCM Managua 2021** (Ec. 6.7-1, a0 Fas I,
   elastic or reduced by Ro) spectra. A response-spectrum case has a scale factor
-  for the code's base-shear scaling. "Use as case spectrum" tabulates it — corners included, g turned
+  for the code's base-shear scaling, an accidental eccentricity (a static torque
+  per floor) and up to three directions joined by SRSS or 100 % + 30 %. "Use as case spectrum" tabulates it — corners included, g turned
   into the project's acceleration unit — for a response-spectrum analysis case
   to read. The tables are transcribed from the standard and pinned by tests; a
   site class F, or class E beyond the tables, is refused by name because ASCE

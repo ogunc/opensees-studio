@@ -248,6 +248,100 @@ def _two_storey_spectrum() -> list[Check]:
     ]
 
 
+def torsion_floor() -> tuple[Any, dict[str, float]]:
+    """A rigid 8 x 6 m floor on four equal corner columns, and its closed-form constants."""
+    from opensees_studio.core import (
+        ElasticBeamColumn,
+        ElasticSection,
+        Node,
+        Project,
+        ProjectMeta,
+        ResponseSpectrum,
+        RigidDiaphragm,
+        Storey,
+        UnitSystem,
+    )
+
+    a, b, h, m, sa = 4.0, 3.0, 3.0, 40e3, 3.0
+    e_mod, inertia, g_mod, j = 25e9, 6.75e-4, 10e9, 1.1e-3
+    corners = [(-a, -b), (a, -b), (a, b), (-a, b)]
+    nodes = [
+        Node(id=i, coords=(x, y, 0.0), restraint=(True,) * 6)
+        for i, (x, y) in enumerate(corners, start=1)
+    ]
+    nodes += [Node(id=i, coords=(x, y, h)) for i, (x, y) in enumerate(corners, start=5)]
+    # Its own rotational mass: the floor is a slab of uniform weight.
+    spin = m * ((2 * a) ** 2 + (2 * b) ** 2) / 12
+    nodes.append(Node(id=9, coords=(0.0, 0.0, h), mass=(m, m, 0.0, 0.0, 0.0, spin)))
+    project = Project(
+        meta=ProjectMeta(name="torsion floor", units=UnitSystem.SI_M_N),
+        nodes=nodes,
+        elements=[ElasticBeamColumn(id=i, nodes=(i, i + 4), section_id=1) for i in range(1, 5)],
+        sections=[
+            ElasticSection(id=1, name="col", E=e_mod, A=0.09, Iz=inertia, Iy=inertia, G=g_mod, J=j)
+        ],
+        storeys=[Storey(id=1, name="Floor", elevation=h)],
+        diaphragms=[RigidDiaphragm(id=1, retained_node=9, constrained_nodes=(5, 6, 7, 8))],
+        spectra=[ResponseSpectrum(id=1, name="Flat", periods=[0.01, 10.0], accelerations=[sa, sa])],
+    )
+    # The slab holds the joints in its plane only: each column is a cantilever.
+    k = 3 * e_mod * inertia / h**3
+    twist = 4 * k * (a**2 + b**2) + 4 * g_mod * j / h
+    return project, {"a": a, "b": b, "k": k, "twist": twist, "V": m * sa}
+
+
+def _torsion_and_directions() -> list[Check]:
+    from opensees_studio.core import ModalCase, ResponseSpectrumCase, SpectrumDirection
+    from opensees_studio.services.reaction_totals import spectrum_totals
+
+    ratio = 0.05
+    project, c = torsion_floor()
+    project.analyses.append(ModalCase(id=1, name="Modal", n_modes=3))
+    common: dict[str, Any] = dict(modal_case_id=1, spectrum_id=1, direction=1)
+    both = [SpectrumDirection(direction=2, spectrum_id=1)]
+    cases = [
+        ResponseSpectrumCase(id=2, name="X", accidental_eccentricity=ratio, **common),
+        ResponseSpectrumCase(
+            id=3, name="XY SRSS", accidental_eccentricity=ratio, other_directions=both, **common
+        ),
+        ResponseSpectrumCase(
+            id=4,
+            name="XY 100+30",
+            accidental_eccentricity=ratio,
+            other_directions=both,
+            directional_combination="ABS",
+            **common,
+        ),
+    ]
+    project.analyses += cases
+    one, srss, share = (run_case(project, case) for case in cases)
+    # Torque of each direction, and the X shear of a corner column under it.
+    torque_x, torque_y = c["V"] * ratio * 2 * c["b"], c["V"] * ratio * 2 * c["a"]
+    per_torque = c["k"] * c["b"] / c["twist"]
+    along = c["V"] / 4 + torque_x * per_torque
+    across = torque_y * per_torque
+    totals = spectrum_totals(project, one)
+    assert totals is not None
+    return [
+        Check("Accidental torque, spectrum in X", "N·m", float(totals[5]), torque_x, 1e-9),
+        Check("Corner column shear, X", "N", float(one.node_reaction[1][0]), along, 1e-6),
+        Check(
+            "Corner column shear, X and Y by SRSS",
+            "N",
+            float(srss.node_reaction[1][0]),
+            math.hypot(along, across),
+            1e-6,
+        ),
+        Check(
+            "Corner column shear, 100 % + 30 %",
+            "N",
+            float(share.node_reaction[1][0]),
+            max(along + 0.3 * across, across + 0.3 * along),
+            1e-6,
+        ),
+    ]
+
+
 def _elastic_ground_motion() -> list[Check]:
     from opensees_studio.core import (
         ElasticUniaxial,
@@ -402,6 +496,18 @@ CASES: list[Case] = [
             ),
         ),
         read="case *Modal*: periods; cases *SRSS* and *CQC*: reaction Fx of joint N1",
+    ),
+    Case(
+        "V-38",
+        "Rigid floor: accidental torsion and two directions",
+        "Dynamics, response spectrum",
+        "Base shear V = m Sa, accidental torque T = V 0.05 L (L across the earthquake), shared by "
+        "k = 3EI/h³ and Kθ = Σk(x² + y²) + ΣGJ/h; the directions by SRSS and by 100 % + 30 %.",
+        "A rigid 8 × 6 m floor of 40 t on four equal corner columns 3 m tall, hinged to the "
+        "floor out of its plane; flat spectrum Sa = 3 m/s².",
+        _torsion_and_directions,
+        source=(),
+        read="cases *X*, *XY SRSS* and *XY 100+30*: reaction Fx of joint N1; Results, Reaction totals: ΣMz",
     ),
     Case(
         "V-33",

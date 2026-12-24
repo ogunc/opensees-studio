@@ -143,6 +143,8 @@ class SpectrumShear:
     shear: float
     """Vt, with the case's scale factor in it."""
     scale_factor: float
+    direction: int = 0
+    """DOF of the excitation the shear and the factor belong to; 0 for the case's own."""
 
 
 # ─────────────────────────── outputs ───────────────────────────
@@ -194,6 +196,8 @@ class ScaleCheck:
     """The case's scale factor now."""
     needed: float
     """The factor the case should carry."""
+    direction: int = 0
+    """DOF of the excitation the factor belongs to; 0 for the case's own."""
 
     @property
     def ok(self) -> bool:
@@ -684,6 +688,7 @@ def scale_check(
         spectrum_shear=spectrum.shear,
         current=spectrum.scale_factor,
         needed=needed,
+        direction=spectrum.direction,
     )
 
 

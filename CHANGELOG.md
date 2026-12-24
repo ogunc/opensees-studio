@@ -27,6 +27,18 @@ refused instead of silently downgraded).
   and load combinations. View → Color By paints the walls by label, the ETABS
   import keeps the labels of the file, and the new example `coupled_shell_wall`
   shows it.
+- **Accidental eccentricity and several directions in a response spectrum case.**
+  Analyze → Cases, Response Spectrum: an accidental eccentricity (5 % in ASCE 7
+  and NSCM, 10 % in RNC-07) adds the absolute response to a static torque on
+  every floor, and the case can act in a second and third direction, each with
+  its own spectrum and scale factor, joined by SRSS or by 100 % of one plus a
+  share (30 %) of the others. Displacements, reactions, member forces, storey
+  shears and drifts, reaction totals, the report and the results workbook carry
+  both; the torques have a table of their own. The storey checks scale each
+  direction of such a case on its own, and the combination generator does not
+  pair it again with the 100 % + 30 % rule.
+- The **SAP2000 import and export** keep a spectrum case's accidental
+  eccentricity and its directions, which used to leave the case out.
 - **Design of concrete walls of shells, and ordinary walls.** Design → Concrete Walls
   adds a wall for each pier label and a coupling beam for each spandrel label, and
   checks every storey with the forces of the shells. A wall is special (ACI 318-19
@@ -61,6 +73,12 @@ refused instead of silently downgraded).
   Load Combinations no longer reverses `WIND +X`, `WIND -X A`,
   `WIND CC SUCTION`…: the opposite wind is another case, and a reversed
   suction is not a wind. `WIND X` and `WIND Y` still act both ways.
+
+### Fixed
+
+- The SAP2000 export wrote a response spectrum case without its scale factor.
+- Display → Response Spectrum drew the spectrum without the case's scale factor,
+  so the mode markers did not fall on the curve.
 
 ## [0.0.94] - 2026-12-24
 

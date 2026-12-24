@@ -10,6 +10,7 @@ in Phase 6/8.
 from __future__ import annotations
 
 import warnings
+from collections.abc import Mapping
 from typing import Annotated, Literal, get_args
 
 from pydantic import (
@@ -555,6 +556,22 @@ class PushoverCase(_SolverOptions):
     )
 
 
+ScaleKey = int | tuple[int, int]
+"""Whose spectrum scale factor: a case id (its own direction) or ``(case id, DOF)``."""
+
+
+class SpectrumDirection(BaseModel):
+    """One more direction a response spectrum case acts in, with its own spectrum."""
+
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False, validate_assignment=True)
+
+    direction: int = Field(..., ge=1, le=6, description="DOF direction (1..6) of the excitation.")
+    spectrum_id: PositiveInt = Field(..., description="ID of the ResponseSpectrum along it.")
+    scale_factor: float = Field(
+        default=1.0, gt=0.0, description="Multiplies the ordinates of that spectrum."
+    )
+
+
 class ResponseSpectrumCase(Entity):
     """Modal response-spectrum analysis with SRSS or CQC combination.
 
@@ -569,6 +586,11 @@ class ResponseSpectrumCase(Entity):
        period; clamped at table ends).
     3. Compute the modal peak response u_i = Γ_i · φ_i · Sa(T_i) / ω_i².
     4. Combine across modes using SRSS or CQC.
+
+    With ``accidental_eccentricity`` the response of each direction gains the
+    absolute static response to the floors' accidental torques
+    (:mod:`core.accidental_torsion`). With ``other_directions`` steps 1 to 4 run
+    for every direction and ``directional_combination`` joins their peaks.
     """
 
     type: Literal["ResponseSpectrum"] = "ResponseSpectrum"
@@ -623,9 +645,68 @@ class ResponseSpectrumCase(Entity):
         ),
     )
 
+    accidental_eccentricity: float = Field(
+        default=0.0,
+        ge=0.0,
+        le=1.0,
+        description=(
+            "Accidental eccentricity as a fraction of each floor's dimension across the "
+            "excitation (0.05 in ASCE 7 §12.8.4.2 and NSCM 9.8, 0.1 in RNC-07 Art. 32 d). "
+            "3D models only; 0 leaves the accidental torsion out."
+        ),
+    )
+    other_directions: list[SpectrumDirection] = Field(
+        default_factory=list,
+        max_length=2,
+        description="Directions the case acts in besides ``direction``, each once.",
+    )
+    directional_combination: Literal["SRSS", "ABS"] = Field(
+        default="SRSS",
+        description=(
+            "How the peaks of the directions are joined: SRSS, or ABS, the largest over the "
+            "directions of 100 % of one plus ``orthogonal_factor`` of each other one."
+        ),
+    )
+    orthogonal_factor: float = Field(
+        default=0.3, ge=0.0, le=1.0, description="ABS only: the share of the other directions."
+    )
+
     direct_analysis: DirectAnalysisTag | None = None
 
-    serialize_without_defaults = omit_when_default("scale_factor", "direct_analysis")
+    serialize_without_defaults = omit_when_default(
+        "scale_factor",
+        "accidental_eccentricity",
+        "other_directions",
+        "directional_combination",
+        "orthogonal_factor",
+        "direct_analysis",
+    )
+
+    @model_validator(mode="after")
+    def _each_direction_once(self) -> ResponseSpectrumCase:
+        directions = [self.direction, *(d.direction for d in self.other_directions)]
+        if len(set(directions)) != len(directions):
+            raise ValueError("A response spectrum case acts once in each direction.")
+        return self
+
+    def with_scale_factors(self, factors: Mapping[int, float]) -> ResponseSpectrumCase:
+        """A copy with the scale factor of each direction in ``factors`` (DOF → factor)."""
+        return self.model_copy(
+            update={
+                "scale_factor": factors.get(self.direction, self.scale_factor),
+                "other_directions": [
+                    d.model_copy(update={"scale_factor": factors.get(d.direction, d.scale_factor)})
+                    for d in self.other_directions
+                ],
+            }
+        )
+
+    def all_directions(self) -> list[SpectrumDirection]:
+        """The case's own direction, then the other ones."""
+        first = SpectrumDirection(
+            direction=self.direction, spectrum_id=self.spectrum_id, scale_factor=self.scale_factor
+        )
+        return [first, *self.other_directions]
 
     @field_validator("damping_ratio", mode="before")
     @classmethod

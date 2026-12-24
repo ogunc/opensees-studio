@@ -15,11 +15,12 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 import numpy as np
 
 if TYPE_CHECKING:
+    from opensees_studio.core.accidental_torsion import FloorTorque
     from opensees_studio.services.energy import EnergyBalance
 
 
@@ -236,6 +237,21 @@ class TransientResults:
 
 
 @dataclass
+class SpectrumDirectionResult:
+    """What one direction of a response spectrum case gave, before they are combined."""
+
+    direction: int
+    modes: list[Any] = field(default_factory=list)
+    """List of ModeContribution for this direction."""
+    torsion_disp: dict[int, np.ndarray] = field(default_factory=dict)
+    """node_id → 3-vector: displacement under the accidental torques (signed, static)."""
+    torques: list[FloorTorque] = field(default_factory=list)
+    """The accidental torque of each floor; empty without accidental eccentricity."""
+    damping_ratio: float | None = None
+    """Damping the CQC correlation used (None for SRSS)."""
+
+
+@dataclass
 class ResponseSpectrumResults:
     """Outputs of a response-spectrum analysis (modal combination).
 
@@ -269,6 +285,32 @@ class ResponseSpectrumResults:
     """Damping the CQC correlation used (None for SRSS)."""
     warnings: list[str] = field(default_factory=list)
     """Closely spaced modes under SRSS, damping substitutions."""
+    directions: list[SpectrumDirectionResult] = field(default_factory=list)
+    """Each direction of the case, the first being ``direction`` with ``modes``.
+    Empty for a case with one direction and no accidental torsion: use :meth:`parts`."""
+    directional_combination: str = "SRSS"
+    """How the directions were joined: "SRSS" or "ABS"."""
+    orthogonal_factor: float = 0.3
+    """ABS only: the share of the other directions."""
+
+    def parts(self) -> list[SpectrumDirectionResult]:
+        """Every direction of the case (one, from ``direction`` and ``modes``, for a plain one)."""
+        return self.directions or [
+            SpectrumDirectionResult(self.direction, self.modes, damping_ratio=self.damping_ratio)
+        ]
+
+    def direction_label(self) -> str:
+        """``DOF 1``, or ``DOF 1 and 2 (SRSS)`` / ``DOF 1 and 2 (100 % + 30 %)``."""
+        parts = self.parts()
+        listed = " and ".join(str(p.direction) for p in parts)
+        if len(parts) == 1:
+            return f"DOF {listed}"
+        rule = (
+            f"100 % + {100 * self.orthogonal_factor:g} %"
+            if self.directional_combination.upper() == "ABS"
+            else "SRSS"
+        )
+        return f"DOF {listed} ({rule})"
 
 
 @dataclass

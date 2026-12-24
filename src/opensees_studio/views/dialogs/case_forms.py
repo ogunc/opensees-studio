@@ -41,6 +41,7 @@ from opensees_studio.core import (
     ModalCase,
     PushoverCase,
     ResponseSpectrumCase,
+    SpectrumDirection,
     StagedCase,
     StaticCase,
     TransientCase,
@@ -812,6 +813,45 @@ class PushoverCaseForm(CaseFormBase):
         )
 
 
+class _DirectionRow(QWidget):
+    """An optional further direction of a spectrum case: DOF, spectrum and scale factor."""
+
+    def __init__(self, direction: int) -> None:
+        super().__init__()
+        layout = QHBoxLayout(self)
+        layout.setContentsMargins(0, 0, 0, 0)
+        self.use = QCheckBox("Add")
+        self.direction = _int_spin(direction, minimum=1, maximum=6)
+        self.spectrum_id = _int_spin(1, minimum=1)
+        self.scale = _spin(1.0, minimum=1e-6, maximum=1e6, step=0.05)
+        layout.addWidget(self.use)
+        for text, field in (
+            ("DOF", self.direction),
+            ("Spectrum ID", self.spectrum_id),
+            ("Scale factor", self.scale),
+        ):
+            layout.addWidget(QLabel(text))
+            layout.addWidget(field, 1)
+            self.use.toggled.connect(field.setEnabled)
+            field.setEnabled(False)
+
+    def show_item(self, item: SpectrumDirection | None) -> None:
+        self.use.setChecked(item is not None)
+        if item is not None:
+            self.direction.setValue(item.direction)
+            self.spectrum_id.setValue(item.spectrum_id)
+            self.scale.setValue(item.scale_factor)
+
+    def item(self) -> SpectrumDirection | None:
+        if not self.use.isChecked():
+            return None
+        return SpectrumDirection(
+            direction=self.direction.value(),
+            spectrum_id=self.spectrum_id.value(),
+            scale_factor=self.scale.value(),
+        )
+
+
 class ResponseSpectrumCaseForm(CaseFormBase):
     type_label = "Response Spectrum — modal SRSS/CQC combination"
 
@@ -842,6 +882,31 @@ class ResponseSpectrumCaseForm(CaseFormBase):
         self._layout.addRow("Combination:", self._combination)
         self._layout.addRow("Modal damping (CQC):", self._damping)
         self._layout.addRow("Scale factor:", self._scale)
+        self._eccentricity = _spin(0.0, minimum=0.0, maximum=1.0, step=0.01)
+        self._eccentricity.setToolTip(
+            "Accidental eccentricity as a fraction of the floor's dimension across the "
+            "earthquake: 0.05 by ASCE 7 12.8.4.2 and NSCM 9.8, 0.1 by RNC-07 Art. 32 d. Each "
+            "floor takes its force times it as a static torque; 0 leaves the torsion out."
+        )
+        self._layout.addRow("Accidental eccentricity:", self._eccentricity)
+        self._others = [_DirectionRow(2), _DirectionRow(3)]
+        self._layout.addRow("Second direction:", self._others[0])
+        self._layout.addRow("Third direction:", self._others[1])
+        self._directional = QComboBox()
+        self._directional.addItem("SRSS", "SRSS")
+        self._directional.addItem(tr("100 % of one + a share of the others"), "ABS")
+        self._directional.setToolTip(
+            "How the peaks of the directions are joined: the square root of the sum of the "
+            "squares (NSCM Ec. 8.2-13), or the worst of 100 % of one direction plus the share "
+            "of the others (RNC-07 Art. 32 f)."
+        )
+        self._share = _spin(0.3, minimum=0.0, maximum=1.0, step=0.05)
+        self._layout.addRow("Directional combination:", self._directional)
+        self._layout.addRow("Share of the others:", self._share)
+        for row in self._others:
+            row.use.toggled.connect(self._sync_directions)
+        self._directional.currentIndexChanged.connect(self._sync_directions)
+        self._sync_directions()
         self._layout.addRow(
             _note(
                 "<i>CQC (default) is independent of the eigen basis inside closely spaced "
@@ -855,6 +920,11 @@ class ResponseSpectrumCaseForm(CaseFormBase):
     def _sync_damping_enabled(self, rule: str) -> None:
         self._damping.setEnabled(rule == "CQC")
 
+    def _sync_directions(self, *_args: object) -> None:
+        several = any(row.use.isChecked() for row in self._others)
+        self._directional.setEnabled(several)
+        self._share.setEnabled(several and self._directional.currentData() == "ABS")
+
     def _populate_specific(self, c: ResponseSpectrumCase) -> None:
         self._modal_case.setValue(c.modal_case_id)
         self._spectrum_id.setValue(c.spectrum_id)
@@ -863,6 +933,12 @@ class ResponseSpectrumCaseForm(CaseFormBase):
         self._damping.setValue(c.damping_ratio if c.damping_ratio is not None else 0.0)
         self._scale.setValue(c.scale_factor)
         self._sync_damping_enabled(c.combination)
+        self._eccentricity.setValue(c.accidental_eccentricity)
+        for k, row in enumerate(self._others):
+            row.show_item(c.other_directions[k] if k < len(c.other_directions) else None)
+        self._directional.setCurrentIndex(self._directional.findData(c.directional_combination))
+        self._share.setValue(c.orthogonal_factor)
+        self._sync_directions()
 
     def _read_specific(self, cid: int) -> ResponseSpectrumCase:
         damp_val = self._damping.value()
@@ -875,6 +951,10 @@ class ResponseSpectrumCaseForm(CaseFormBase):
             combination=self._combination.currentText(),  # type: ignore[arg-type]
             damping_ratio=damp_val if damp_val > 0.0 else None,
             scale_factor=self._scale.value(),
+            accidental_eccentricity=self._eccentricity.value(),
+            other_directions=[d for row in self._others if (d := row.item()) is not None],
+            directional_combination=self._directional.currentData(),
+            orthogonal_factor=self._share.value(),
         )
 
 

@@ -108,18 +108,22 @@ def approximate_period(code: str, system: str, height: float, length_to_m: float
 
 # ─────────────────────────── the levels ───────────────────────────
 @dataclass(frozen=True)
-class _Level:
+class FloorLevel:
+    """A floor the lateral forces act on: a storey, or an elevation that carries mass."""
+
     name: str
     elevation: float
     nodes: tuple[int, ...]
 
 
-def _levels(project: Project, masses: dict[int, np.ndarray], direction: int) -> list[_Level]:
+def floor_levels(
+    project: Project, masses: dict[int, np.ndarray], direction: int
+) -> list[FloorLevel]:
     """The project's storeys, else every elevation above the base that carries mass."""
     levels = storey_levels(project)
     if levels:
         return [
-            _Level(lv.storey.name or f"Storey {k}", lv.storey.elevation, lv.nodes)
+            FloorLevel(lv.storey.name or f"Storey {k}", lv.storey.elevation, lv.nodes)
             for k, lv in enumerate(levels, start=1)
         ]
     base = base_elevation(project)
@@ -131,7 +135,7 @@ def _levels(project: Project, masses: dict[int, np.ndarray], direction: int) -> 
         if mass[direction] > 0.0 and z > base + tol and all(abs(z - e) > tol for e in elevations):
             elevations.append(z)
     return [
-        _Level(f"Level {k}", z, tuple(nodes_at_elevation(project, z)))
+        FloorLevel(f"Level {k}", z, tuple(nodes_at_elevation(project, z)))
         for k, z in enumerate(sorted(elevations), start=1)
     ]
 
@@ -159,7 +163,7 @@ def equivalent_lateral_forces(
     g = gravity(units)
     if masses is None:
         masses = effective_nodal_masses(project)
-    levels = _levels(project, masses, direction)
+    levels = floor_levels(project, masses, direction)
     if not levels:
         raise ElfError(
             "No storey carries mass: define storeys (Define → Storeys) and masses "
@@ -373,11 +377,13 @@ __all__ = [
     "ElfLevel",
     "ElfParameters",
     "ElfResult",
+    "FloorLevel",
     "approximate_period",
     "asce7_cs",
     "asce7_k",
     "building_height",
     "equivalent_lateral_forces",
+    "floor_levels",
     "length_in_metres",
     "nodal_forces",
     "nscm_cs",

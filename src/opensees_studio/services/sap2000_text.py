@@ -63,6 +63,7 @@ from opensees_studio.core.analysis import (
     AnalysisCase,
     ModalCase,
     ResponseSpectrumCase,
+    SpectrumDirection,
     StaticCase,
 )
 from opensees_studio.core.combinations import CombinationTerm, CombinationType, LoadCombination
@@ -2208,33 +2209,42 @@ class _Translator:
         if combination is None:
             self.dropped[f"{rule or 'untyped'} modal combination"] += 1
             return None
-        if _number(general, "EccenRatio", 0.0, where=where):
-            self.dropped["spectrum case with accidental eccentricity"] += 1
-            return None
+        eccentricity = _number(general, "EccenRatio", 0.0, where=where)
+        if not 0.0 <= eccentricity <= 1.0:
+            raise Sap2000TextError(
+                f"{where}EccenRatio must be between 0 and 1, not {eccentricity:g}."
+            )
         if _number(general, "GMCf2", 0.0, where=where):
             self.dropped["spectrum case with a second scale factor"] += 1
             return None
 
         loads = "CASE - RESPONSE SPECTRUM 2 - LOAD ASSIGNMENTS"
         rows = [r for r in self.s2k.rows(loads) if r.get("Case", "") == name]
-        if len(rows) != 1:
-            self.dropped[
-                "spectrum case with no direction"
-                if not rows
-                else "spectrum case with more than one direction"
-            ] += 1
+        if not rows:
+            self.dropped["spectrum case with no direction"] += 1
             return None
-        load = rows[0]
-        load_where = f"Spectrum case {name} ({_at(loads, load)}): "
-        if load.get("CoordSys", "GLOBAL").strip().upper() != "GLOBAL":
-            self.dropped["spectrum in a user coordinate system"] += 1
-            return None
-        if _number(load, "Angle", 0.0, where=load_where):
-            self.dropped["spectrum at a non-zero angle"] += 1
-            return None
-        direction = _DIRECTIONS.get(load.get("LoadName", "").strip().upper())
-        if direction is None:
-            self.dropped[f"spectrum along {load.get('LoadName')!r}"] += 1
+        along: list[tuple[int, S2kRow, str]] = []
+        for load in rows:
+            load_where = f"Spectrum case {name} ({_at(loads, load)}): "
+            if load.get("CoordSys", "GLOBAL").strip().upper() != "GLOBAL":
+                self.dropped["spectrum in a user coordinate system"] += 1
+                return None
+            direction = _DIRECTIONS.get(load.get("LoadName", "").strip().upper())
+            if direction is None:
+                self.dropped[f"spectrum along {load.get('LoadName')!r}"] += 1
+                return None
+            quarters = _number(load, "Angle", 0.0, where=load_where) / 90.0
+            if direction != 3 and quarters != round(quarters):
+                self.dropped["spectrum at an angle that is not a multiple of 90 degrees"] += 1
+                return None
+            if direction != 3 and round(quarters) % 2:
+                direction = 3 - direction  # U1 turned a quarter is Y, U2 is X
+            if any(direction == other for other, _, _ in along):
+                self.dropped["spectrum case with two spectra along one direction"] += 1
+                return None
+            along.append((direction, load, load_where))
+        joined = self._directional_rule(general, along, where)
+        if joined is None:
             return None
 
         modal_name = general.get("ModalCase", "")
@@ -2244,9 +2254,12 @@ class _Translator:
         if modal is None:
             self.dropped["spectrum case without a modal case"] += 1
             return None
-        spectrum_id = self._spectrum(load, general, load_where)
-        if spectrum_id is None:
-            return None
+        directions: list[SpectrumDirection] = []
+        for direction, load, load_where in along:
+            spectrum_id = self._spectrum(load, general, load_where)
+            if spectrum_id is None:
+                return None
+            directions.append(SpectrumDirection(direction=direction, spectrum_id=spectrum_id))
         damping = _number(general, "ConstDamp", 0.0, where=where)
         if not 0.0 <= damping <= 1.0:
             raise Sap2000TextError(f"{where}ConstDamp must be between 0 and 1, not {damping:g}.")
@@ -2254,11 +2267,54 @@ class _Translator:
             id=case_id,
             name=name,
             modal_case_id=modal.id,
-            spectrum_id=spectrum_id,
-            direction=direction,
+            spectrum_id=directions[0].spectrum_id,
+            direction=directions[0].direction,
             combination=combination,
             damping_ratio=damping if damping > 0.0 else None,
+            accidental_eccentricity=eccentricity,
+            other_directions=directions[1:],
+            directional_combination=joined[0],
+            orthogonal_factor=joined[1],
         )
+
+    def _directional_rule(
+        self, general: S2kRow, along: list[tuple[int, S2kRow, str]], where: str
+    ) -> tuple[Literal["SRSS", "ABS"], float] | None:
+        """How the case joins its directions, and the ABS share of the other ones."""
+        if len(along) == 1:
+            return "SRSS", 0.3
+        name = general.get("DirCombo", "SRSS").strip().upper()
+        if name == "SRSS":
+            return "SRSS", 0.3
+        if name == "CQC3":
+            # With one spectrum in both horizontal directions CQC3 is the SRSS.
+            plan = {
+                (row.get("Function", ""), _number(row, "TransAccSF", 0.0, where=at))
+                for direction, row, at in along
+                if direction != 3
+            }
+            if len(plan) == 1:
+                return "SRSS", 0.3
+            self.dropped["CQC3 directional combination with unequal horizontal spectra"] += 1
+            return None
+        if name in ("ABS", "ABSOLUTE"):
+            # The field of the scale factor is spelled differently between versions.
+            key = next(
+                (k for k in general if "ABS" in k.upper() and k.upper().endswith(("SF", "FACTOR"))),
+                None,
+            )
+            if key is None:
+                self.notes.append(
+                    f"Spectrum case {general.get('Case', '')!r}: no scale factor for its ABS "
+                    "directional combination, so 1 is used (the sum of the directions)."
+                )
+                return "ABS", 1.0
+            factor = _number(general, key, 1.0, where=where)
+            if not 0.0 <= factor <= 1.0:
+                raise Sap2000TextError(f"{where}{key} must be between 0 and 1, not {factor:g}.")
+            return "ABS", factor
+        self.dropped[f"{name} directional combination"] += 1
+        return None
 
     def _spectrum(self, load: S2kRow, general: S2kRow, where: str) -> int | None:
         """The project spectrum a load assignment names, built once per function and scale."""
@@ -3290,9 +3346,11 @@ class _Writer:
         for case in p.analyses:
             if isinstance(case, ResponseSpectrumCase):
                 name = case_of[case.id]
-                spectrum_name = spectrum_of.get(case.spectrum_id)
+                along = case.all_directions()
                 modal = by_id.get(case.modal_case_id)
-                if spectrum_name is None or not isinstance(modal, ModalCase):
+                if any(d.spectrum_id not in spectrum_of for d in along) or not isinstance(
+                    modal, ModalCase
+                ):
                     self.report.skipped[
                         "spectrum case on a spectrum or modal case not written"
                     ] += 1
@@ -3317,20 +3375,26 @@ class _Writer:
                         ("GMCf1", "1"),
                         ("GMCf2", "0"),
                         ("PerRigid", "SRSS"),
-                        ("DirCombo", "SRSS"),
+                        ("DirCombo", case.directional_combination),
+                        *(
+                            [("ABSSF", _fmt(case.orthogonal_factor))]
+                            if case.directional_combination == "ABS"
+                            else []
+                        ),
                         ("ConstDamp", _fmt(damping)),
-                        ("EccenRatio", "0"),
+                        ("EccenRatio", _fmt(case.accidental_eccentricity)),
                     ]
                 )
-                spectrum_loads.append(
+                spectrum_loads.extend(
                     [
                         ("Case", _quote(name)),
-                        ("LoadName", _DOF_KEYS[case.direction - 1]),
+                        ("LoadName", _DOF_KEYS[spec.direction - 1]),
                         ("CoordSys", "GLOBAL"),
-                        ("Function", _quote(spectrum_name)),
+                        ("Function", _quote(spectrum_of[spec.spectrum_id])),
                         ("Angle", "0"),
-                        ("TransAccSF", _fmt(gravity_value)),
+                        ("TransAccSF", _fmt(gravity_value * spec.scale_factor)),
                     ]
+                    for spec in along
                 )
                 continue
             if isinstance(case, ModalCase):

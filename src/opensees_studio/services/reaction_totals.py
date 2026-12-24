@@ -49,6 +49,7 @@ from opensees_studio.core.mass_source import effective_nodal_masses
 from opensees_studio.core.modal_combination import (
     DEFAULT_MODAL_DAMPING,
     combine_cqc,
+    combine_directions,
     combine_srss,
     cqc_correlation,
 )
@@ -57,6 +58,7 @@ from opensees_studio.core.support_springs import nodal_springs
 from opensees_studio.services.combination import _governing_names
 from opensees_studio.services.results import (
     ResponseSpectrumResults,
+    SpectrumDirectionResult,
     StaticResults,
 )
 
@@ -162,8 +164,22 @@ def static_totals(project: Any, results: StaticResults) -> np.ndarray:
 
 
 def spectrum_totals(project: Any, results: ResponseSpectrumResults) -> np.ndarray | None:
-    """Peak totals of a response spectrum case, combined over the modes; None without modes."""
-    modes = [m for m in results.modes if m.modal_peak_disp and m.angular_frequency > 0.0]
+    """Peak totals of a response spectrum case, combined over the modes; None without modes.
+
+    Its directions are joined by the case's rule, each with the accidental
+    torques of its floors in ΣMz.
+    """
+    totals = [_direction_totals(project, results, part) for part in results.parts()]
+    found = [t for t in totals if t is not None]
+    if not found:
+        return None
+    return combine_directions(found, results.directional_combination, results.orthogonal_factor)
+
+
+def _direction_totals(
+    project: Any, results: ResponseSpectrumResults, part: SpectrumDirectionResult
+) -> np.ndarray | None:
+    modes = [m for m in part.modes if m.modal_peak_disp and m.angular_frequency > 0.0]
     if not modes:
         return None
     masses = effective_nodal_masses(project)
@@ -184,13 +200,16 @@ def spectrum_totals(project: Any, results: ResponseSpectrumResults) -> np.ndarra
         per_mode.append(resultant(project, inertia))
     peaks = np.array(per_mode)
     if results.combination.upper() == "CQC":
-        damping = results.damping_ratio
+        damping = part.damping_ratio
         rho = cqc_correlation(
             [m.angular_frequency for m in modes],
             damping if damping is not None else DEFAULT_MODAL_DAMPING,
         )
-        return combine_cqc(peaks, rho)
-    return combine_srss(peaks)
+        total = combine_cqc(peaks, rho)
+    else:
+        total = combine_srss(peaks)
+    total[5] += sum(t.torque for t in part.torques)
+    return total
 
 
 def _case_bounds(project: Any, results: Any) -> ResponseBounds | None:

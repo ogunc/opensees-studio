@@ -44,6 +44,18 @@ def _state(runner: OpenSeesRunner, ndf: int) -> dict[str, Field]:
     }
 
 
+def load_label(mode: int) -> str:
+    """What a static load of a spectrum case is: a mode's, or key 0, the accidental torsion."""
+    return f"mode {mode}" if mode else "the accidental torsion"
+
+
+def _displacements(runner: OpenSeesRunner, ndf: int) -> Field:
+    return {
+        n.id: np.array(runner._ops.nodeDisp(n.id), dtype=float)[:ndf] * runner._dof_sign
+        for n in runner.project.nodes
+    }
+
+
 def _difference(after: dict[str, Field], before: dict[str, Field]) -> dict[str, Field]:
     return {
         name: {key: value - before[name][key] for key, value in field.items()}
@@ -66,6 +78,7 @@ def preloaded_modal_responses(
         "node_reaction": {},
         "element_forces": {},
         "element_stresses": {},
+        "node_disp": {},
     }
     ops.wipeAnalysis()
     series = runner._next_extra_series
@@ -79,6 +92,7 @@ def preloaded_modal_responses(
     ops.integrator("LoadControl", 1.0)
     ops.analysis("Static")
     base = _state(runner, ndf)
+    rest = _displacements(runner, ndf) if 0 in loads_by_mode else {}
     for mode, loads in loads_by_mode.items():
         tag = runner._next_extra_pattern
         runner._next_extra_pattern += 1
@@ -89,11 +103,14 @@ def preloaded_modal_responses(
             # Mode shapes carry global signs; OpenSees takes its own.
             ops.load(nid, *[float(x) for x in full * runner._dof_sign])
         if ops.analyze(1) != 0:
-            raise RuntimeError(f"The static solve for the load of mode {mode} failed.")
+            raise RuntimeError(f"The static solve for the load of {load_label(mode)} failed.")
+        if mode == 0:
+            moved = _displacements(runner, ndf)
+            out["node_disp"][mode] = {nid: u - rest[nid] for nid, u in moved.items()}
         for name, field in _difference(_state(runner, ndf), base).items():
             out[name][mode] = field
         ops.remove("loadPattern", tag)
         if ops.analyze(1) != 0:
-            raise RuntimeError(f"Taking the load of mode {mode} off again failed.")
+            raise RuntimeError(f"Taking the load of {load_label(mode)} off again failed.")
     ops.wipeAnalysis()
     return out

@@ -14,5 +14,7 @@ the case's rule.
   plot reports which was used.
 - The modal contributions are listed so the dominant modes are visible, which is
   also how you check that enough modes were asked for.
+- A case in several directions has a **Direction** list above the plot: each has its
+  own spectrum, participation factors and masses.
 - The result is an envelope of maxima, not a time history: nothing here says when
   the peak occurs.

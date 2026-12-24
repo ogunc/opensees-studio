@@ -28,14 +28,12 @@ from opensees_studio.core import (
     Project,
 )
 from opensees_studio.core.labels import element_label
-from opensees_studio.core.mass_source import effective_nodal_masses
 from opensees_studio.core.number_format import DECIMALS, format_number
 from opensees_studio.core.plane import dof_indices
 from opensees_studio.core.section_cuts import cut_geometry
 from opensees_studio.core.storey_results import (
     BASE_NAME,
     base_shear_from_reactions,
-    combine_storey_response,
     storey_profile,
 )
 from opensees_studio.core.storeys import (
@@ -56,6 +54,7 @@ from opensees_studio.services.results import (
     StaticResults,
     TransientResults,
 )
+from opensees_studio.services.spectrum import storey_response
 
 Cell = int | float | str
 
@@ -520,22 +519,34 @@ def response_spectrum_tables(
         combined.rows.append(
             [nid, *(float(v) * converter.length for v in r.combined_disp[nid][:3])],
         )
+    parts = r.parts()
+    several = len(parts) > 1
     modes = ResultTable(
         "Modal contributions",
-        ["Mode", "T [s]", "f [Hz]", "Γ [-]", "Mass ratio [-]", f"Sa(T) [{length}/s²]"],
+        [
+            *(["Direction"] if several else []),
+            "Mode",
+            "T [s]",
+            "f [Hz]",
+            "Γ [-]",
+            "Mass ratio [-]",
+            f"Sa(T) [{length}/s²]",
+        ],
         notes=list(r.warnings),
     )
-    for m in r.modes:
-        modes.rows.append(
-            [
-                m.mode_number,
-                float(m.period),
-                float(m.frequency),
-                float(m.participation_factor),
-                float(m.mass_ratio),
-                float(m.sa_at_period) * converter.length,
-            ]
-        )
+    for part in parts:
+        for m in part.modes:
+            modes.rows.append(
+                [
+                    *([direction_name(part.direction)] if several else []),
+                    m.mode_number,
+                    float(m.period),
+                    float(m.frequency),
+                    float(m.participation_factor),
+                    float(m.mass_ratio),
+                    float(m.sa_at_period) * converter.length,
+                ]
+            )
     tables = [combined]
     ndf = next(iter(r.node_reaction.values())).shape[-1] if r.node_reaction else None
     layout = Layout.of(project, ndf)
@@ -559,6 +570,51 @@ def response_spectrum_tables(
         )
     tables.append(modes)
     return tables
+
+
+def direction_name(dof: int) -> str:
+    """``X`` … ``RZ`` of a DOF number 1..6."""
+    return ("X", "Y", "Z", "RX", "RY", "RZ")[dof - 1]
+
+
+def accidental_torsion_table(
+    r: ResponseSpectrumResults, project: Project | None = None
+) -> ResultTable | None:
+    """The torque each floor took per direction; ``None`` without accidental torsion."""
+    if not any(part.torques for part in r.parts()):
+        return None
+    layout = Layout.of(project)
+    labels = layout.labels
+    force, length = layout.converter.factor("force"), layout.converter.factor("length")
+    table = ResultTable(
+        "Accidental torsion",
+        [
+            "Direction",
+            "Storey",
+            f"Elevation [{labels.length}]",
+            f"Force [{labels.force}]",
+            f"Eccentricity [{labels.length}]",
+            f"Torque [{labels.force}·{labels.length}]",
+        ],
+        notes=[
+            "Each floor's peak force along the excitation, combined over the modes, times the "
+            "accidental eccentricity, applied as a static torque; the absolute response is "
+            "added to the spectrum's peaks."
+        ],
+    )
+    for part in r.parts():
+        for t in reversed(part.torques):
+            table.rows.append(
+                [
+                    direction_name(part.direction),
+                    t.floor,
+                    t.elevation * length,
+                    t.force * force,
+                    t.eccentricity * length,
+                    t.torque * force * length,
+                ]
+            )
+    return table
 
 
 # ─────────────────────────── storeys ───────────────────────────
@@ -694,15 +750,7 @@ def storey_table(results: object, project: Project | None) -> ResultTable | None
             )
         return table
     if isinstance(results, ResponseSpectrumResults):
-        modes = [m for m in results.modes if m.modal_peak_disp]
-        combined = combine_storey_response(
-            project,
-            [m.modal_peak_disp for m in modes],
-            [m.angular_frequency for m in modes],
-            effective_nodal_masses(project),
-            method=results.combination,
-            damping=results.damping_ratio,
-        )
+        combined = storey_response(project, results)
         table = ResultTable(
             f"Storey response ({results.combination} peaks)",
             _storey_columns(layout, leading=[]),

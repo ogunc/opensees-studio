@@ -26,6 +26,7 @@ from typing import Any
 
 import numpy as np
 
+from opensees_studio.core.accidental_torsion import FloorTorque
 from opensees_studio.services.results import (
     BucklingResults,
     IdaResults,
@@ -33,6 +34,7 @@ from opensees_studio.services.results import (
     ModalResults,
     PushoverResults,
     ResponseSpectrumResults,
+    SpectrumDirectionResult,
     StaticResults,
     TransientResults,
 )
@@ -70,6 +72,13 @@ def _read_int_dict(group: Any, name: str) -> dict[int, np.ndarray]:
         return {}
     sub = group[name]
     return {int(k): sub[k][()] for k in sorted(sub.keys(), key=int)}
+
+
+def _read_modes(scalars: list[dict[str, Any]], group: Any) -> list[ModeContribution]:
+    return [
+        ModeContribution(**values, modal_peak_disp=_read_int_dict(group, str(i)))
+        for i, values in enumerate(scalars)
+    ]
 
 
 def _mode_scalars(mode: ModeContribution) -> dict[str, Any]:
@@ -197,6 +206,24 @@ def write_results(results: AnyResults, out_dir: str | Path) -> dict[str, Any]:
             modes = f.create_group("modes")
             for i, mode in enumerate(results.modes):
                 _write_int_dict(modes, str(i), mode.modal_peak_disp)
+            if results.directions:
+                entry["directional_combination"] = results.directional_combination
+                entry["orthogonal_factor"] = results.orthogonal_factor
+                entry["directions"] = [
+                    {
+                        "direction": part.direction,
+                        "damping_ratio": part.damping_ratio,
+                        "modes": [_mode_scalars(m) for m in part.modes] if k else [],
+                        "torques": [asdict(t) for t in part.torques],
+                    }
+                    for k, part in enumerate(results.directions)
+                ]
+                groups = f.create_group("directions")
+                for k, part in enumerate(results.directions):
+                    group = groups.create_group(str(k))
+                    _write_int_dict(group, "torsion_disp", part.torsion_disp)
+                    for i, mode in enumerate(part.modes if k else []):
+                        _write_int_dict(group, str(i), mode.modal_peak_disp)
         else:  # pragma: no cover - guarded by the AnyResults union
             raise TypeError(f"Unsupported result type: {type(results).__name__}")
     return entry
@@ -319,13 +346,17 @@ def load_results(entry: dict[str, Any], out_dir: str | Path) -> AnyResults:
                 warnings=[str(w) for w in entry.get("warnings", [])],
             )
         if kind == "ResponseSpectrumResults":
-            mode_groups = f["modes"]
-            modes = [
-                ModeContribution(
-                    **scalars,
-                    modal_peak_disp=_read_int_dict(mode_groups, str(i)),
+            modes = _read_modes(entry["modes"], f["modes"])
+            directions = [
+                SpectrumDirectionResult(
+                    direction=int(part["direction"]),
+                    # The first direction's modes are the result's own.
+                    modes=modes if k == 0 else _read_modes(part["modes"], f["directions"][str(k)]),
+                    torsion_disp=_read_int_dict(f["directions"][str(k)], "torsion_disp"),
+                    torques=[FloorTorque(**t) for t in part["torques"]],
+                    damping_ratio=part["damping_ratio"],
                 )
-                for i, scalars in enumerate(entry["modes"])
+                for k, part in enumerate(entry.get("directions", []))
             ]
             return ResponseSpectrumResults(
                 case_id=case_id,
@@ -343,5 +374,8 @@ def load_results(entry: dict[str, Any], out_dir: str | Path) -> AnyResults:
                     None if entry.get("damping_ratio") is None else float(entry["damping_ratio"])
                 ),
                 warnings=[str(w) for w in entry.get("warnings", [])],
+                directions=directions,
+                directional_combination=str(entry.get("directional_combination", "SRSS")),
+                orthogonal_factor=float(entry.get("orthogonal_factor", 0.3)),
             )
     raise ValueError(f"Unknown result type in manifest: {kind}")

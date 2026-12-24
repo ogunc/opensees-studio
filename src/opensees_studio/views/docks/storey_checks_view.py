@@ -19,6 +19,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from opensees_studio.core.analysis import ScaleKey
 from opensees_studio.core.number_format import format_number
 from opensees_studio.services.report_storey_checks import translated_table
 from opensees_studio.services.result_tables import ResultTable
@@ -38,8 +39,8 @@ class StoreyChecksView(QWidget):
         self,
         tables: list[ResultTable],
         table_view: Callable[[ResultTable], QTableView],
-        updates: dict[int, float],
-        apply: Callable[[dict[int, float]], None] | None,
+        updates: dict[ScaleKey, float],
+        apply: Callable[[dict[ScaleKey, float]], None] | None,
         parent: QWidget | None = None,
     ) -> None:
         super().__init__(parent)

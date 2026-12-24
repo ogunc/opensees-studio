@@ -14,7 +14,7 @@ Units are SI (m, N, kg, s) for the V cases and D-15; the R cases name theirs. Th
 keep the units of their publication, mostly kips and inches. Errors below 1e-6 are floating-point noise
 and are printed as `< 1e-6`.
 
-**90 of 90 cases pass.**
+**91 of 91 cases pass.**
 
 ## How to check a case yourself
 
@@ -23,7 +23,7 @@ their models in [examples/verification](../examples/verification): open the file
 of the case (File → Open), press Run and compare what *Where to read it* names with
 the table of the case. A joint is `N` and its number, a member `B` and its number.
 
-66 of the 90 cases cite a publication; the others are closed forms,
+66 of the 91 cases cite a publication; the others are closed forms,
 independent computations or statics that can be derived by hand. Each citation says how
 it was confirmed: read in the publication, or through another published verification
 that cites it. A citation that nobody has compared with the publication yet says
@@ -35,7 +35,7 @@ so (⚠️): none.
 |---|---|---|---|---|---|---|---|
 | [A1](#section-a1) | Analysis | Linear static | Beams, trusses, shells, settlement, temperature, influence lines, staged construction, chained cases and load combinations | 16 | 45 | 3.6e-02 | ✅ pass |
 | [A2](#section-a2) | Analysis | Nonlinear static | P-Δ, buckling, large rotation, snap-through, plastic collapse, tension-only braces, creep and shrinkage | 9 | 25 | 9.3e-03 | ✅ pass |
-| [A3](#section-a3) | Analysis | Linear dynamic | Modes, damping, harmonic and ground motion histories, response spectra | 8 | 19 | 3.6e-04 | ✅ pass |
+| [A3](#section-a3) | Analysis | Linear dynamic | Modes, damping, harmonic and ground motion histories, response spectra | 9 | 23 | 3.6e-04 | ✅ pass |
 | [A4](#section-a4) | Analysis | Nonlinear dynamic | Yielding, friction and large displacements in time, energy balance | 4 | 12 | 7.3e-04 | ✅ pass |
 | [D1](#section-d1) | Design | Structural steel | AISC 360 members and connections, AISC 341 braced frames, end plates and plate shear walls | 17 | 74 | 5.2e-03 | ✅ pass |
 | [D2](#section-d2) | Design | Reinforced concrete | ACI 318 beam, column, special and ordinary walls, coupling beams and flat plate | 7 | 52 | 9.6e-03 | ✅ pass |
@@ -594,6 +594,7 @@ so (⚠️): none.
 | [V-30](#v-30) | Damped free vibration | Dynamics, time history | 5.1e-05 | ✅ pass |
 | [V-31](#v-31) | Harmonic load and resonance | Dynamics, time history | 5.7e-05 | ✅ pass |
 | [V-32](#v-32) | Two-storey shear building: modes, SRSS and CQC | Dynamics, response spectrum | < 1e-06 | ✅ pass |
+| [V-38](#v-38) | Rigid floor: accidental torsion and two directions | Dynamics, response spectrum | < 1e-06 | ✅ pass |
 | [V-33](#v-33) | Elastic oscillator under a ground motion | Dynamics, time history | 3.6e-04 | ✅ pass |
 
 <a id="v-10"></a>
@@ -730,6 +731,27 @@ so (⚠️): none.
 | Period, mode 2 | s | 0.194161 | 0.194161 | < 1e-06 | 1e-09 | ✅ |
 | Base shear, SRSS | N | 113842 | 113842 | < 1e-06 | 1e-09 | ✅ |
 | Base shear, CQC | N | 113898 | 113898 | < 1e-06 | 1e-09 | ✅ |
+
+<a id="v-38"></a>
+
+### V-38 — Rigid floor: accidental torsion and two directions
+
+**Model.** A rigid 8 × 6 m floor of 40 t on four equal corner columns 3 m tall, hinged to the floor out of its plane; flat spectrum Sa = 3 m/s².
+
+**Reference.** Base shear V = m Sa, accidental torque T = V 0.05 L (L across the earthquake), shared by k = 3EI/h³ and Kθ = Σk(x² + y²) + ΣGJ/h; the directions by SRSS and by 100 % + 30 %.
+
+**Source.** Derived here from the principles named above; no publication is cited.
+
+**Open it.** [V-38_rigid-floor-accidental-torsion-and-two-directions.osmodel](../examples/verification/V-38_rigid-floor-accidental-torsion-and-two-directions.osmodel).
+
+**Where to read it.** cases *X*, *XY SRSS* and *XY 100+30*: reaction Fx of joint N1; Results, Reaction totals: ΣMz.
+
+| Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
+|---|---|---|---|---|---|---|
+| Accidental torque, spectrum in X | N·m | 36000 | 36000 | < 1e-06 | 1e-09 | ✅ |
+| Corner column shear, X | N | 31001.6 | 31001.6 | < 1e-06 | 1e-06 | ✅ |
+| Corner column shear, X and Y by SRSS | N | 31030.4 | 31030.4 | < 1e-06 | 1e-06 | ✅ |
+| Corner column shear, 100 % + 30 % | N | 31402.3 | 31402.3 | < 1e-06 | 1e-06 | ✅ |
 
 <a id="v-33"></a>
 

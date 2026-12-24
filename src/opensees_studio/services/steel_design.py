@@ -1728,8 +1728,8 @@ def storey_drift_check(
 
     ``None`` when the project has no storeys or the result kind has no drift.
     """
-    from opensees_studio.core.mass_source import effective_nodal_masses
-    from opensees_studio.core.storey_results import combine_storey_response, storey_profile
+    from opensees_studio.core.storey_results import storey_profile
+    from opensees_studio.services.spectrum import storey_response
 
     settings = settings or DesignSettings()
     if not project.storeys:
@@ -1741,15 +1741,7 @@ def storey_drift_check(
         profile = storey_profile(project, last)
         levels, drift = profile.levels, profile.drift
     elif isinstance(results, ResponseSpectrumResults):
-        modes = [m for m in results.modes if m.modal_peak_disp]
-        combined = combine_storey_response(
-            project,
-            [m.modal_peak_disp for m in modes],
-            [m.angular_frequency for m in modes],
-            effective_nodal_masses(project),
-            method=results.combination,
-            damping=results.damping_ratio,
-        )
+        combined = storey_response(project, results)
         levels, drift = combined.levels, combined.drift
     else:
         return None

@@ -11,7 +11,7 @@ from typing import Any
 from PySide6.QtCore import QObject, QPoint, Qt
 from PySide6.QtWidgets import QDockWidget, QMessageBox
 
-from opensees_studio.core import UnitConverter, UnitSystem
+from opensees_studio.core import ResponseSpectrum, ResponseSpectrumCase, UnitConverter, UnitSystem
 from opensees_studio.core.design.settings import DesignSettings
 from opensees_studio.core.labels import label_of
 from opensees_studio.core.model_check import Finding
@@ -675,13 +675,21 @@ class DisplayController(QObject):
         # Find the spectrum referenced by the case so the dock can plot it.
         case_id = self._results.latest.case_id
         case = next((c for c in self._vm.project.analyses if c.id == case_id), None)
-        spectrum = None
-        if case is not None and case.type == "ResponseSpectrum":
-            spectrum = next((s for s in self._vm.project.spectra if s.id == case.spectrum_id), None)
+        spectra: list[ResponseSpectrum | None] = [None]
+        if isinstance(case, ResponseSpectrumCase):
+            by_id = {s.id: s for s in self._vm.project.spectra}
+            spectra = []
+            for item in case.all_directions():
+                spectrum = by_id.get(item.spectrum_id)
+                if spectrum is not None and item.scale_factor != 1.0:
+                    # The curve the modes were read from, scale factor included.
+                    scaled = [a * item.scale_factor for a in spectrum.accelerations]
+                    spectrum = spectrum.model_copy(update={"accelerations": scaled})
+                spectra.append(spectrum)
 
         self.tear_down()
         view = ResponseSpectrumView()
-        view.set_results(self._results.latest, spectrum)
+        view.set_results(self._results.latest, spectra[0], spectra[1:])
         dock = QDockWidget("Response Spectrum", self._window)
         dock.setWidget(view)
         self._window.addDockWidget(Qt.DockWidgetArea.RightDockWidgetArea, dock)

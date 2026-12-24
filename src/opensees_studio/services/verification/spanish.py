@@ -74,6 +74,9 @@ TITLES = {
     "Two-storey shear building: modes, SRSS and CQC": (
         "Edificio de corte de dos pisos: modos, SRSS y CQC"
     ),
+    "Rigid floor: accidental torsion and two directions": (
+        "Losa rígida: torsión accidental y dos direcciones"
+    ),
     "Elastic oscillator under a ground motion": "Oscilador elástico con un sismo",
     "Elastoplastic oscillator under a sudden load": "Oscilador elastoplástico con carga súbita",
     "Free vibration with Coulomb friction": "Vibración libre con fricción de Coulomb",
@@ -291,6 +294,10 @@ QUANTITIES = {
     "Period, mode 2": "Período, modo 2",
     "Base shear, SRSS": "Corte en la base, SRSS",
     "Base shear, CQC": "Corte en la base, CQC",
+    "Accidental torque, spectrum in X": "Momento torsor accidental, espectro en X",
+    "Corner column shear, X": "Corte en la columna de esquina, X",
+    "Corner column shear, X and Y by SRSS": "Corte en la columna de esquina, X e Y por SRSS",
+    "Corner column shear, 100 % + 30 %": "Corte en la columna de esquina, 100 % + 30 %",
     "Peak relative displacement": "Desplazamiento relativo máximo",
     "Peak relative velocity": "Velocidad relativa máxima",
     "Displacement at the end of the record": "Desplazamiento al final del registro",

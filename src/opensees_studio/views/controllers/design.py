@@ -19,6 +19,7 @@ from opensees_studio.commands import (
     SetSpectrumScaleFactorsCommand,
 )
 from opensees_studio.core import LinearTimeSeries
+from opensees_studio.core.analysis import ScaleKey
 from opensees_studio.core.design.settings import DesignSettings
 from opensees_studio.core.design.stability import notional_pattern
 from opensees_studio.core.number_format import format_number
@@ -595,7 +596,7 @@ class DesignController(QObject):
                 f"Target displacement (ASCE 41-23 Eq. 7-29): {format_number(dialog.outcome.delta_t)}"
             )
 
-    def _apply_scales(self, factors: dict[int, float]) -> None:
+    def _apply_scales(self, factors: dict[ScaleKey, float]) -> None:
         if self._vm.project is not None and factors:
             self._vm.apply_command(SetSpectrumScaleFactorsCommand(self._vm, factors))
             self._shell.log("Scale factors set on the response spectrum cases; run them again.")

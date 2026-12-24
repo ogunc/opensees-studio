@@ -782,19 +782,94 @@ def test_a_modal_combination_without_a_counterpart_is_reported(tmp_path: Path, r
     assert not any(isinstance(c, ResponseSpectrumCase) for c in imported.project.analyses)
 
 
-def test_a_spectrum_case_needs_one_direction(tmp_path: Path) -> None:
-    load = (
-        "   Case=RSC   LoadName=U1   CoordSys=GLOBAL   Function=FUNC   Angle=0   "
-        "TransAccSF=9.80665\n"
+_SPECTRUM_LOAD = (
+    "   Case=RSC   LoadName=U1   CoordSys=GLOBAL   Function=FUNC   Angle=0   TransAccSF=9.80665\n"
+)
+
+
+def _two_directions(dir_combo: str = "SRSS", second: str = "") -> str:
+    second = second or _SPECTRUM_LOAD.replace("U1", "U2")
+    text = _SPECTRUM_CASE.replace(_SPECTRUM_LOAD, _SPECTRUM_LOAD + second)
+    return text.replace("DirCombo=SRSS", f"DirCombo={dir_combo}")
+
+
+def _spectral_case(imported: Sap2000Import) -> ResponseSpectrumCase | None:
+    return next((c for c in imported.project.analyses if isinstance(c, ResponseSpectrumCase)), None)
+
+
+def test_a_spectrum_case_keeps_its_accidental_eccentricity(tmp_path: Path) -> None:
+    case = _spectral_case(
+        _spectrum_file(tmp_path, _SPECTRUM_CASE.replace("EccenRatio=0", "EccenRatio=0.05"))
     )
-    extra = _SPECTRUM_CASE.replace(load, load + load.replace("U1", "U2"))
-    imported = _spectrum_file(tmp_path, extra)
-    assert imported.dropped["spectrum case with more than one direction"] == 1
+    assert case is not None and case.accidental_eccentricity == 0.05
+    with pytest.raises(Sap2000TextError, match="EccenRatio must be between 0 and 1"):
+        _spectrum_file(tmp_path, _SPECTRUM_CASE.replace("EccenRatio=0", "EccenRatio=5"))
 
 
-def test_a_spectrum_at_an_angle_is_reported(tmp_path: Path) -> None:
+def test_a_spectrum_case_keeps_both_directions(tmp_path: Path) -> None:
+    second = _SPECTRUM_LOAD.replace("U1", "U2").replace("9.80665", "4.903325")
+    imported = _spectrum_file(tmp_path, _two_directions(second=second))
+    case = _spectral_case(imported)
+    assert case is not None and case.directional_combination == "SRSS"
+    assert [d.direction for d in case.all_directions()] == [1, 2]
+    # Each scale factor has its own ordinates.
+    x, y = (
+        next(s for s in imported.project.spectra if s.id == d.spectrum_id)
+        for d in case.all_directions()
+    )
+    assert x.accelerations[1] == pytest.approx(2 * y.accelerations[1])
+
+
+@pytest.mark.parametrize(
+    ("combo", "expected"),
+    [("ABS   ABSSF=0.3", ("ABS", 0.3)), ("ABS", ("ABS", 1.0)), ("CQC3", ("SRSS", 0.3))],
+)
+def test_the_directional_rule_is_kept(
+    tmp_path: Path, combo: str, expected: tuple[str, float]
+) -> None:
+    imported = _spectrum_file(tmp_path, _two_directions(combo))
+    case = _spectral_case(imported)
+    assert case is not None
+    assert (case.directional_combination, case.orthogonal_factor) == expected
+    assert any("no scale factor" in n for n in imported.notes) == (combo == "ABS")
+
+
+def test_cqc3_with_unequal_spectra_is_reported(tmp_path: Path) -> None:
+    second = _SPECTRUM_LOAD.replace("U1", "U2").replace("9.80665", "4.9")
+    imported = _spectrum_file(tmp_path, _two_directions("CQC3", second))
+    assert _spectral_case(imported) is None
+    assert imported.dropped["CQC3 directional combination with unequal horizontal spectra"] == 1
+
+
+def test_two_spectra_along_one_direction_are_reported(tmp_path: Path) -> None:
+    imported = _spectrum_file(tmp_path, _two_directions(second=_SPECTRUM_LOAD))
+    assert imported.dropped["spectrum case with two spectra along one direction"] == 1
+
+
+def test_a_quarter_turn_is_the_other_axis_and_another_angle_is_reported(tmp_path: Path) -> None:
+    case = _spectral_case(_spectrum_file(tmp_path, _SPECTRUM_CASE.replace("Angle=0", "Angle=90")))
+    assert case is not None and case.direction == 2
     imported = _spectrum_file(tmp_path, _SPECTRUM_CASE.replace("Angle=0", "Angle=15"))
-    assert imported.dropped["spectrum at a non-zero angle"] == 1
+    assert imported.dropped["spectrum at an angle that is not a multiple of 90 degrees"] == 1
+
+
+def test_eccentricity_and_directions_survive_a_round_trip(tmp_path: Path) -> None:
+    text = _two_directions("ABS   ABSSF=0.3").replace("EccenRatio=0", "EccenRatio=0.05")
+    project = _spectrum_file(tmp_path, text).project
+    first = next(c for c in project.analyses if isinstance(c, ResponseSpectrumCase))
+    first.scale_factor = 2.0
+    export_s2k(project, tmp_path / "again.s2k")
+    imported = import_s2k(tmp_path / "again.s2k")
+    case = _spectral_case(imported)
+    assert case is not None
+    assert (case.accidental_eccentricity, case.directional_combination) == (0.05, "ABS")
+    assert case.orthogonal_factor == 0.3
+    # The scale factor travels in the ordinates of its own direction only.
+    x, y = (
+        next(s for s in imported.project.spectra if s.id == d.spectrum_id)
+        for d in case.all_directions()
+    )
+    assert x.accelerations[1] == pytest.approx(2 * y.accelerations[1])
 
 
 def test_a_spectrum_needs_at_least_two_points(tmp_path: Path) -> None:

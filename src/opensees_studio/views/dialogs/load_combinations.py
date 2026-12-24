@@ -52,9 +52,11 @@ from opensees_studio.core import (
     Project,
     make_load_cases,
 )
+from opensees_studio.core.analysis import ResponseSpectrumCase
 from opensees_studio.core.code_combinations import (
     CODES,
     DEFAULT_CODE,
+    EARTHQUAKE_DIRECTIONS,
     GeneratorOption,
     default_options,
     envelope_groups,
@@ -64,6 +66,7 @@ from opensees_studio.core.code_combinations import (
 )
 from opensees_studio.core.combination_pruning import prune, skip_reason
 from opensees_studio.core.combinations import (
+    ALL_DIRECTIONS,
     COMBINABLE_CASE_TYPES,
     LOAD_ROLE_LABELS,
     LOAD_ROLES,
@@ -535,6 +538,14 @@ class LoadCombinationsDialog(FittedDialog):
             if c.type == "ResponseSpectrum" or is_one_signed_wind(c.name)
         ]
         names = {c.id: c.name or str(c.id) for c in project.analyses}
+        whole = {
+            c.id: ALL_DIRECTIONS
+            for c in project.analyses
+            if isinstance(c, ResponseSpectrumCase)
+            and {1, 2} <= {d.direction for d in c.all_directions()}
+        }
+        if whole:
+            options = {**(options or {}), EARTHQUAKE_DIRECTIONS: whole}
         names |= {ENVELOPE_ID_BASE + c.id: c.name for c in crane_envelopes(project)}
         generated = [
             replace(c, terms=with_envelopes(c.terms))

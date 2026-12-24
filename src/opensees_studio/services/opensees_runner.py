@@ -39,7 +39,6 @@ import logging
 import os
 import tempfile
 from collections.abc import Callable, Sequence
-from dataclasses import replace
 from pathlib import Path
 from types import ModuleType, SimpleNamespace
 from typing import Any
@@ -102,14 +101,12 @@ from opensees_studio.core.mass_source import effective_nodal_masses
 from opensees_studio.core.materials.library import materials_in_emission_order
 from opensees_studio.core.modal import (
     SOLVER_AUTO,
-    align_degenerate_modes,
     dof_indices,
     free_dof_count,
     normalize_mode_sign,
     orthogonalize_degenerate_modes,
     resolve_modal_solver,
 )
-from opensees_studio.core.modal_combination import DEFAULT_MODAL_DAMPING, closely_spaced_pairs
 from opensees_studio.core.number_format import format_number
 from opensees_studio.core.plane import dof_signs, to_solver_coords
 from opensees_studio.core.preloads import modal_case_of, preload_history, preload_pattern_ids
@@ -148,9 +145,9 @@ from opensees_studio.services.section_emitters import (
     emit_section,
     fiber_torsion_materials,
 )
-from opensees_studio.services.spectrum_preload import preloaded_modal_responses
+from opensees_studio.services.spectrum_preload import load_label
+from opensees_studio.services.spectrum_run import run_response_spectrum
 from opensees_studio.services.static_record import StaticRecorder
-from opensees_studio.services.wall_forces import modal_wall_forces
 
 _log = logging.getLogger(__name__)
 
@@ -2208,137 +2205,8 @@ class OpenSeesRunner:
         )
 
     def _run_response_spectrum(self, case: ResponseSpectrumCase) -> ResponseSpectrumResults:
-        """Re-run the referenced modal case, then combine via SRSS/CQC.
-
-        We delegate to the spectrum service for the math; the runner's
-        only job is finding the linked ModalCase + ResponseSpectrum and
-        wiring up :class:`ResponseSpectrumResults`.
-        """
-        from opensees_studio.services.spectrum import (
-            combine_modal_field,
-            combine_modal_response,
-            mass_participation,
-            modal_equivalent_loads,
-        )
-
-        modal_case = modal_case_of(self.project.analyses, case)
-        if modal_case is None:
-            raise ValueError(
-                f"ResponseSpectrum case references modal_case_id="
-                f"{case.modal_case_id}, but no such ModalCase exists.",
-            )
-        spectrum = next(
-            (s for s in self.project.spectra if s.id == case.spectrum_id),
-            None,
-        )
-        if spectrum is None:
-            raise ValueError(
-                f"ResponseSpectrum case references spectrum_id="
-                f"{case.spectrum_id}, but no such ResponseSpectrum exists.",
-            )
-        if case.scale_factor != 1.0:
-            spectrum = spectrum.model_copy(
-                update={"accelerations": [a * case.scale_factor for a in spectrum.accelerations]}
-            )
-
-        # The modal case's preloads stay on the structure, as in the modal case
-        # itself: the modes, and the static response to each mode's load, are
-        # those of the structure under them (its P-Delta stiffness).
-        preloaded = bool(preload_history(self.project.analyses, modal_case))
-        self._run_preload_sequence(modal_case)
-        modal_results = self._run_modal(modal_case)
-        # A repeated eigenvalue has no unique basis; turn each such group so one
-        # mode carries its participation in this direction, which makes SRSS,
-        # CQC and the per-mode table independent of the basis LAPACK returned.
-        modal_results = replace(
-            modal_results,
-            mode_shapes={
-                mode: normalize_mode_sign(shape)
-                for mode, shape in align_degenerate_modes(
-                    modal_results.eigenvalues,
-                    modal_results.mode_shapes,
-                    self._node_mass_by_dof(),
-                    case.direction,
-                ).items()
-            },
-        )
-
-        warnings: list[str] = []
-        negative = [k for k, lam in enumerate(modal_results.eigenvalues, start=1) if lam < 0.0]
-        if negative:
-            warnings.append(
-                f"Mode(s) {', '.join(map(str, negative))} have a negative eigenvalue: the model "
-                "is unstable or buckled there, and their periods and spectral response are not "
-                "physical. Run Analyze → Check Model Stability."
-            )
-        damping: float | None = None
-        if case.combination == "CQC":
-            damping = (
-                case.damping_ratio if case.damping_ratio is not None else spectrum.damping_ratio
-            )
-            if damping <= 0.0:
-                warnings.append(
-                    f"CQC needs a positive modal damping ratio; the case leaves it to the "
-                    f"spectrum and spectrum '{spectrum.name}' has {spectrum.damping_ratio:g}. "
-                    f"Using {DEFAULT_MODAL_DAMPING:g}."
-                )
-                damping = DEFAULT_MODAL_DAMPING
-
-        modes = mass_participation(self.project, modal_results, case.direction)
-        combined, modes = combine_modal_response(
-            modes,
-            spectrum,
-            modal_results,
-            case.direction,
-            method=case.combination,
-            damping=damping,
-        )
-
-        # Reactions and element forces: the static response to each mode's
-        # equivalent load, combined across modes with the rule of the case.
-        loads = modal_equivalent_loads(self.project, modal_results, modes)
-        per_mode = (
-            preloaded_modal_responses(self, loads, self._constraints_handler(_MODAL_STATIC_CASE))
-            if preloaded
-            else self._modal_static_responses(loads)
-        )
-        per_mode["wall_forces"] = modal_wall_forces(self.project, per_mode["element_forces"])
-        rule_damping = damping if damping is not None else spectrum.damping_ratio
-        peak = {
-            name: combine_modal_field(modes, by_mode, method=case.combination, damping=rule_damping)
-            for name, by_mode in per_mode.items()
-        }
-
-        if case.combination == "SRSS":
-            pairs = closely_spaced_pairs(
-                [m.angular_frequency for m in modes], ratio=case.closely_spaced_ratio
-            )
-            if pairs:
-                listed = ", ".join(
-                    f"modes {modes[i].mode_number} and {modes[j].mode_number} (ratio {r:.3f})"
-                    for i, j, r in pairs
-                )
-                warnings.append(
-                    f"SRSS with closely spaced modes (frequency ratio at or above "
-                    f"{case.closely_spaced_ratio:g}): {listed}. SRSS ignores their correlation; "
-                    f"use CQC."
-                )
-
-        return ResponseSpectrumResults(
-            case_id=case.id,
-            case_name=case.name,
-            direction=case.direction,
-            combination=case.combination,
-            combined_disp=combined,
-            node_reaction=peak["node_reaction"],
-            element_forces=peak["element_forces"],
-            element_stresses=peak["element_stresses"],
-            wall_forces=peak["wall_forces"],
-            modes=modes,
-            solver=modal_results.solver,
-            damping_ratio=damping,
-            warnings=warnings,
-        )
+        """The sequence of the case is :mod:`services.spectrum_run`."""
+        return run_response_spectrum(self, case, self._constraints_handler(_MODAL_STATIC_CASE))
 
     def _node_mass_by_dof(self) -> dict[int, np.ndarray]:
         """Each node's lumped mass over the model's DOFs, in OpenSees order."""
@@ -2356,7 +2224,9 @@ class OpenSeesRunner:
         ``services.spectrum.modal_equivalent_loads``). Each mode is one linear
         static solve of the built model, with the loads on free DOFs only (the
         mode shape is zero on a restrained one). Returns ``{"node_reaction" |
-        "element_forces" | "element_stresses": {mode: {id: vector}}}``. It runs
+        "element_forces" | "element_stresses": {mode: {id: vector}}}``. Key 0 is
+        not a mode but the accidental torques of the floors, whose displacements
+        come too (``"node_disp"``). It runs
         after the eigen solve and never calls ``eigen``, so it leaves the
         eigen determinism rule alone.
         """
@@ -2366,6 +2236,7 @@ class OpenSeesRunner:
             "node_reaction": {},
             "element_forces": {},
             "element_stresses": {},
+            "node_disp": {},
         }
         ops.wipeAnalysis()
         for mode, loads in loads_by_mode.items():
@@ -2386,9 +2257,14 @@ class OpenSeesRunner:
             status = ops.analyze(1)
             if status != 0:
                 raise RuntimeError(
-                    f"The static solve for the load of mode {mode} failed "
+                    f"The static solve for the load of {load_label(mode)} failed "
                     f"(ops.analyze returned {status})."
                 )
+            if mode == 0:
+                out["node_disp"][mode] = {
+                    n.id: np.array(ops.nodeDisp(n.id), dtype=float)[:ndf] * self._dof_sign
+                    for n in self.project.nodes
+                }
             ops.reactions()
             out["node_reaction"][mode] = {
                 n.id: np.asarray(self._node_reactions(n.id, ndf), dtype=float)

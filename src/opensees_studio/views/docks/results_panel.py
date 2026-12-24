@@ -32,10 +32,12 @@ from PySide6.QtWidgets import (
 )
 
 from opensees_studio.core import COMBINATION_LABELS, Project
+from opensees_studio.core.analysis import ScaleKey
 from opensees_studio.core.number_format import DECIMALS, format_number
 from opensees_studio.services.result_tables import (
     HISTORY_KINDS,
     ResultTable,
+    accidental_torsion_table,
     buckling_tables,
     combination_tables,
     display_text,
@@ -130,7 +132,7 @@ class ResultsPanel(QWidget):
         #: The current case results, from which a combination's totals are combined.
         self.case_results: Callable[[], Mapping[int, Any]] = dict
         #: Writes spectral scale factors (case id → factor); None leaves the button off.
-        self.apply_scales: Callable[[dict[int, float]], None] | None = None
+        self.apply_scales: Callable[[dict[ScaleKey, float]], None] | None = None
         self._build_ui()
 
     def _build_ui(self) -> None:
@@ -240,7 +242,7 @@ class ResultsPanel(QWidget):
             solver = f", eigen solver {results.solver}" if results.solver else ""
             self._title.setText(
                 f"<b>Response spectrum — case #{results.case_id} '{results.case_name}'</b>  "
-                f"({results.combination}{damping}{solver})"
+                f"({results.direction_label()}, {results.combination}{damping}{solver})"
             )
             tabs = ["Combined displacements"]
             if results.node_reaction:
@@ -250,6 +252,9 @@ class ResultsPanel(QWidget):
             tabs.append("Modes")
             for name, table in zip(tabs, response_spectrum_tables(results, project), strict=True):
                 self._add_table_tab(table, name)
+            torsion = accidental_torsion_table(results, project)
+            if torsion is not None:
+                self._add_table_tab(torsion, "Accidental torsion")
         elif isinstance(results, InfluenceLineResults):
             self._title.setText(
                 f"<b>Influence line — case #{results.case_id} '{results.case_name}'</b>  "
