@@ -265,6 +265,13 @@ def _closest_between_segments(
     return s, t, distance
 
 
+#: The stretch at each end of a bar where a node or a crossing does not split it,
+#: as a fraction of the tolerance. A beam that ends 35 mm from a truss joint, on
+#: the chord, still rests on the chord: only a node practically at the end is
+#: taken as the end itself.
+END_CLEARANCE = 0.1
+
+
 def _cell_size(ends: np.ndarray, tolerance: float) -> float:
     """Side of the cells of a :class:`_Cells` grid: about one bar long."""
     lengths = np.linalg.norm(ends[:, 1] - ends[:, 0], axis=1)
@@ -504,12 +511,13 @@ def split_bars_at_nodes(
         )
         ids, points = all_ids[near], all_points[near].reshape(-1, 3)
         # Its position t along the bar and its distance to it, for every node near.
-        # The ends are kept clear by a *length* (the tolerance over the bar's length
-        # in t), so the test means the same in millimetres and in metres.
+        # The ends are kept clear by a *length* (END_CLEARANCE of the tolerance,
+        # over the bar's length in t), so the test means the same in millimetres
+        # and in metres.
         t = (points - start) @ direction / (length * length)
         closest = start + np.clip(t, 0.0, 1.0)[:, None] * direction
         distance = np.linalg.norm(points - closest, axis=1)
-        margin = tolerance / length
+        margin = END_CLEARANCE * tolerance / length
         inside = (distance <= tolerance) & (t > margin) & (t < 1.0 - margin)
         inside &= ~np.isin(ids, element.nodes)
         hits = [(float(t[k]), int(ids[k])) for k in np.flatnonzero(inside)]
@@ -573,8 +581,9 @@ def split_bars_at_crossings(
             b0, b1 = ends[int(other)]
             s, t, distance = _closest_between_segments(a0, a1, b0, b1)
             # The ends are kept clear by a length, as in split_bars_at_nodes.
-            margin_s = tolerance / lengths[index] if lengths[index] > 0 else 1.0
-            margin_t = tolerance / lengths[int(other)] if lengths[int(other)] > 0 else 1.0
+            clear = END_CLEARANCE * tolerance
+            margin_s = clear / lengths[index] if lengths[index] > 0 else 1.0
+            margin_t = clear / lengths[int(other)] if lengths[int(other)] > 0 else 1.0
             if distance > tolerance or not (margin_s < s < 1 - margin_s):
                 continue
             if not (margin_t < t < 1 - margin_t):

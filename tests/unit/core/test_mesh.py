@@ -345,18 +345,22 @@ def test_a_node_slightly_off_a_bar_splits_it_within_the_tolerance() -> None:
 def test_the_tolerance_is_a_length_in_a_millimetre_model() -> None:
     """A 6 m beam drawn in millimetres with a column landing at mid span.
 
-    The tolerance is a length (40 mm here), so it keeps a 40 mm stretch clear at
-    each end, not 40 times the bar's length.
+    The tolerance is a length (40 mm here), so the stretch kept clear at each end
+    is a length too (a tenth of it, 4 mm), not a fraction of the bar.
     """
     project = _bar_project(6000.0)
     project.nodes.extend(
-        [Node(id=3, coords=(3000.0, 0.0, 0.0)), Node(id=4, coords=(5990.0, 0.0, 0.0))]
+        [
+            Node(id=3, coords=(3000.0, 0.0, 0.0)),
+            Node(id=4, coords=(5965.0, 0.0, 0.0)),
+            Node(id=5, coords=(5998.0, 0.0, 0.0)),
+        ]
     )
 
     plan = split_bars_at_nodes(project, {1}, tolerance=40.0)
 
-    # The node 10 mm from the end is within the tolerance of it: no split there.
-    assert [element.nodes for element in plan.new_elements] == [(1, 3), (3, 2)]
+    # A beam end 35 mm from the end still rests on the bar; 2 mm from it is the end.
+    assert [element.nodes for element in plan.new_elements] == [(1, 3), (3, 4), (4, 2)]
 
 
 def test_bars_crossing_in_a_millimetre_model_are_split() -> None:

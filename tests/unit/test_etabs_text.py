@@ -92,3 +92,65 @@ def test_an_automatic_lateral_load_left_empty_is_counted(tmp_path: Path) -> None
     path = tmp_path / "auto.e2k"
     path.write_text(text, encoding="utf-8")
     assert import_e2k(path).dropped[key] == 1
+
+
+def test_joints_and_members_keep_their_etabs_labels() -> None:
+    project = import_e2k(FIXTURE).project
+    names = {n.name for n in project.nodes}
+    assert {"1@Base", "3@Story2"} <= names
+    assert any(e.name.startswith("B1@") for e in project.elements)
+
+
+def test_a_table_export_is_refused_with_what_it_is() -> None:
+    text = 'File x.e2k was saved on 1/1/2026\n \nTABLE:  "PROGRAM CONTROL"\n   ProgramName=ETABS\n'
+    with pytest.raises(EtabsTextError, match="table export"):
+        parse_e2k(text, path="x.e2k")
+
+
+def _with(tmp_path: Path, *replacements: tuple[str, str]) -> Path:
+    text = FIXTURE.read_text(encoding="utf-8")
+    for old, new in replacements:
+        assert old in text
+        text = text.replace(old, new)
+    path = tmp_path / "edited.e2k"
+    path.write_text(text, encoding="utf-8")
+    return path
+
+
+def test_a_frame_etabs_does_not_mesh_at_crossings_is_kept_whole(tmp_path: Path) -> None:
+    path = _with(
+        tmp_path,
+        ('RELEASE "TI M2I M3I M2J M3J"', 'RELEASE "TI M2I M3I M2J M3J"  AUTOMESH "YES"'),
+        (
+            'LINEASSIGN  "B1"  "Story1"  SECTION "W18X35"',
+            'LINEASSIGN  "B1"  "Story1"  SECTION "W18X35"  AUTOMESH "YES"  '
+            'MESHATINTERSECTIONS "YES"',
+        ),
+        (
+            'LINEASSIGN  "C1"  "Story1"  SECTION "W14X90"',
+            'LINEASSIGN  "C1"  "Story1"  SECTION "W14X90"  AUTOMESH "YES"  MESHATJOINTS "NO"',
+        ),
+    )
+    imported = import_e2k(path)
+    meshed = {e.name: e.auto_mesh for e in imported.project.elements}
+    # The brace (meshed at joints, none on its span) and the column (not even at
+    # joints) are left whole; the beam, and every frame of an older file that
+    # says nothing, keep Run's auto-mesh.
+    assert meshed["D1@Story1"] is False
+    assert meshed["C1@Story1"] is False
+    assert meshed["B1@Story1"] is True
+    assert meshed["B2@Story1"] is True
+    assert any("2 frame(s) ETABS does not mesh" in note for note in imported.notes)
+
+
+def test_a_direct_analysis_design_is_noted(tmp_path: Path) -> None:
+    assert not any("direct analysis" in n for n in import_e2k(FIXTURE).notes)
+    path = _with(
+        tmp_path,
+        (
+            "$ LINE ASSIGNS",
+            '$ STEEL DESIGN PREFERENCES\n  STEELPREFERENCE  ANALYSISMETHOD "DIRECT ANALYSIS"'
+            '  STIFFNESSREDUCTIONMETHOD "TAU-B FIXED"\n\n$ LINE ASSIGNS',
+        ),
+    )
+    assert any("stiffness factor to 0.8" in n for n in import_e2k(path).notes)

@@ -11,6 +11,11 @@ refused instead of silently downgraded).
 
 ### Fixed
 
+- **Run's auto-mesh: a frame ending near another's end.** A beam that ends on a
+  chord a few centimetres from the chord's joint was taken as ending at the joint
+  and left unconnected; only a node within a tenth of the tolerance of a bar's
+  end is now its end.
+
 - **Results changed: shear of tee stems.** The stem of a tee now takes its shear
   strength from G3 (`Cv2` with kv = 1.2), as both editions of AISC 360 ask, where
   it took the web formula of G2.1. Only five shapes with very thin stems change
@@ -122,6 +127,23 @@ refused instead of silently downgraded).
   PDF certificate with the version, the solver, the system and the date, in English or
   Spanish. The analysis command line does the same with `--verify`, and the smoke test
   of the packaged application runs it before a release.
+
+- **ETABS import: footings and mats on soil springs.** A floor with an area
+  spring (`AREASPRING ... U3`, compression only when ETABS says so) becomes a
+  meshed shell on its spring bed, so a building that stands on soil springs has
+  vertical support. Filled decks now weigh their concrete and sheet; cold-formed
+  lipped channels are built from their bent plate; joints, frames and shells
+  keep their ETABS label and storey as their name (`B12@Story1`); a bay closed
+  where two beams cross takes its floor load; and a file of ETABS tables (not a
+  model) is refused with what it is. A floor without a diaphragm now ties its
+  storey as a rigid one (ETABS stiffens the deck in its plane), and frames ETABS
+  does not mesh at crossings, such as bracing rods, keep Run's auto-mesh off, so
+  the periods come close to those of ETABS.
+- **Stiffness factor of a modal case.** Analyze → Analysis Cases, Modal: the
+  factor on the frames' stiffness (1 by default; 0.8 to compare with a program
+  that keeps the direct analysis reduction in its periods). The ETABS import
+  says when a file's steel design uses direct analysis.
+
 - **Deck diaphragms.** Design → Deck Diaphragms: per storey and direction, the
   diaphragm force Fpx of ASCE 7-16 Eq. 12.10-1 to 12.10-3 from the ELF case and
   the level weights of the model, the end and unit shear, the chord force and

@@ -53,11 +53,18 @@ from pathlib import Path
 
 from opensees_studio.core.aisc import AISCShape, load_shapes
 from opensees_studio.core.analysis import StaticCase
-from opensees_studio.core.loads import PlainLoadPattern
+from opensees_studio.core.sections.cold_formed import ColdFormedShape
+from opensees_studio.core.sections.cold_formed import properties as cold_formed_properties
 from opensees_studio.core.storeys import Storey
 from opensees_studio.core.units import UnitSystem
 from opensees_studio.services.etabs_floors import apply_floors
 from opensees_studio.services.etabs_joints import hold_free_joints, vertical_support_note
+from opensees_studio.services.etabs_labels import (
+    direct_analysis_note,
+    is_empty,
+    keep_etabs_labels,
+    keep_frames_whole,
+)
 from opensees_studio.services.sap2000_text import (
     LENGTH_UNITS,
     S2kFile,
@@ -75,6 +82,9 @@ class EtabsTextError(RuntimeError):
 
 
 _SECTION = re.compile(r"^\$\s*(?P<name>.+?)\s*$")
+#: ETABS' table export (File → Export → Tables to Text) and a model's sections.
+_TABLE_EXPORT = re.compile(r'^\s*TABLE:\s+"', re.MULTILINE)
+_ANY_SECTION = re.compile(r"^\s*\$", re.MULTILINE)
 _TOKEN = re.compile(r'"[^"]*"|\S+')
 
 #: ETABS frame section shapes, as the SAP2000 names the translator knows.
@@ -100,6 +110,7 @@ _SHAPES = {
     "STEEL DOUBLE ANGLE": "Double Angle",
     "STEEL BOX": "Box/Tube",
     "ROD": "Circle",
+    "COLD FORMED C": "General",
     "GENERAL": "General",
 }
 
@@ -220,6 +231,11 @@ def _record(line: str, number: int) -> E2kRecord | None:
 
 def parse_e2k(text: str, path: Path | str = "model.e2k") -> E2kFile:
     """Split ETABS text into sections of records."""
+    if _TABLE_EXPORT.search(text) and not _ANY_SECTION.search(text):
+        raise EtabsTextError(
+            f"{Path(path).name} is a table export of ETABS (TABLE: lines), not a model. "
+            "In ETABS use File → Export → ETABS .e2k Text File to write the model."
+        )
     sections: dict[str, list[E2kRecord]] = {}
     current: list[E2kRecord] | None = None
     for number, raw in enumerate(text.splitlines(), start=1):
@@ -272,6 +288,12 @@ class EtabsImport:
 
     def summary(self) -> str:
         return f"{len(self.storeys)} storeys, {self.result.summary()}"
+
+
+_MESH_KEYS = ("AUTOMESH", "MESHATINTERSECTIONS", "MESHATJOINTS")
+
+#: The rigid diaphragm a floor without ``DIAPH`` gets, one per storey.
+FLOOR_DIAPHRAGM = "Floor plane"
 
 
 @dataclass
@@ -406,6 +428,36 @@ def _plate_props(shape: str, v: dict[str, str]) -> dict[str, str] | None:
     as2 = sum((y1 - y0) * (z1 - z0) for y0, y1, z0, z1 in webs)
     as3 = 5 / 6 * sum((y1 - y0) * (z1 - z0) for y0, y1, z0, z1 in flanges)
     values = {"AREA": area, "I33": i33, "I22": i22, "J": j, "AS2": as2, "AS3": as3}
+    return {k: repr(x) for k, x in values.items()}
+
+
+def _cold_formed_c(v: dict[str, str]) -> dict[str, str] | None:
+    """A lipped cold-formed channel (``SHAPE "Cold Formed C" D B T RAD LIP``).
+
+    Its properties come from the bent midline (``core.sections.cold_formed``,
+    AISI's linear method), named as the SAP2000 table names them.
+    """
+    try:
+        shape = ColdFormedShape(
+            profile="CS",
+            d=float(v["D"]),
+            bf=float(v["B"]),
+            t=float(v["T"]),
+            r=float(v.get("RAD", "0")),
+            lip=float(v.get("LIP", "0")),
+        )
+    except (KeyError, ValueError):
+        return None
+    props = cold_formed_properties(shape)
+    along, across = shape.shear_areas()
+    values = {
+        "AREA": props.A,
+        "I33": props.Ix,
+        "I22": props.Iy,
+        "J": props.J,
+        "AS2": along,
+        "AS3": across,
+    }
     return {k: repr(x) for k, x in values.items()}
 
 
@@ -574,6 +626,13 @@ class _Builder:
                 shape = "General"
                 if "D" in v and "AREA" not in v:
                     v = {**v, **_circle(float(v["D"]))}
+            if v.get("SHAPE", "").upper() == "COLD FORMED C" and "AREA" not in v:
+                channel = _cold_formed_c(v)
+                if channel is None:
+                    self.dropped["cold-formed channel without its dimensions"] += 1
+                    continue
+                v = {**v, **channel}
+                shape = "General"
             if shape in _PLATES and "AREA" not in v:
                 plates = _plate_props(shape, v)
                 if plates is not None:
@@ -728,6 +787,8 @@ class _Builder:
             if len(r.names) >= 3
         }
         self.frames: dict[tuple[str, str], str] = {}
+        #: Frames ETABS does not mesh at crossings: still meshed at joints on their span?
+        self.whole: dict[str, bool] = {}
         for a in self.e2k.records("LINE ASSIGNS", "LINEASSIGN"):
             if len(a.names) < 2:
                 continue
@@ -748,6 +809,10 @@ class _Builder:
                 continue
             name = f"{line_name}@{storey}"
             self.frames[(line_name, storey)] = name
+            # ETABS writes MESHATINTERSECTIONS only when on, MESHATJOINTS only when off.
+            mesh = {k: a.values.get(k, "").upper() for k in _MESH_KEYS}
+            if mesh["AUTOMESH"] and mesh["MESHATINTERSECTIONS"] != "YES":
+                self.whole[name] = mesh["AUTOMESH"] == "YES" and mesh["MESHATJOINTS"] != "NO"
             self.row("CONNECTIVITY - FRAME", a.line, Frame=name, JointI=joint_i, JointJ=joint_j)
             self.row(
                 "FRAME SECTION ASSIGNMENTS",
@@ -821,7 +886,15 @@ class _Builder:
             prop_name = values.get("SECTION", "")
             prop = props.get(prop_name)
             kind = c.kind or "FLOOR"
-            if kind == "FLOOR":
+            if kind == "FLOOR" and "SPRINGPROP" in values:
+                # A footing or a mat on soil: a meshed shell on its spring bed.
+                on_soil = self.spring_floor(
+                    area, storey, points, offsets, prop_name, prop, values, line
+                )
+                if on_soil and prop_name not in emitted:
+                    emitted.add(prop_name)
+                    self.shell_section(prop_name, prop or {}, line)
+            elif kind == "FLOOR":
                 self.floor(area, storey, points, offsets, prop, values)
             elif kind == "PANEL":
                 if self.wall(area, storey, points, offsets, prop_name, prop, line) and (
@@ -844,14 +917,16 @@ class _Builder:
         if any(offsets) or any(self.drop_below.get(p, 0.0) for p in points):
             self.dropped["sloped floor (points on more than one level)"] += 1
             return
-        if "SPRINGPROP" in values:
-            self.dropped["area spring under a floor (soil springs)"] += 1
         weight = 0.0
         if prop is not None:
             thickness = _thickness(prop)
             material = prop.get("MATERIAL", "")
             if prop.get("PROPTYPE", "").upper() == "DECK":
-                self.dropped["deck self weight (only slab weights are computed)"] += 1
+                deck = self.deck_weight(prop)
+                if deck is None:
+                    self.dropped["deck self weight (a deck that is not filled)"] += 1
+                else:
+                    weight = deck
             elif thickness and material in self.weights:
                 weight = thickness * self.weights[material]
         self.floors.append(
@@ -860,9 +935,90 @@ class _Builder:
                 storey=storey,
                 outline=[self.points[p] for p in points],
                 self_weight=weight,
-                diaphragm=values.get("DIAPH", ""),
+                # ETABS stiffens a floor in its plane (deck, membrane or shell)
+                # even without a diaphragm: a rigid one stands for it here.
+                diaphragm=values.get("DIAPH") or (FLOOR_DIAPHRAGM if prop is not None else ""),
             )
         )
+
+    def deck_weight(self, prop: dict[str, str]) -> float | None:
+        """Weight per area of a filled deck: the concrete over and in the ribs, and the sheet.
+
+        ``DECKSLABDEPTH`` is the concrete over the ribs; a rib of ``DECKRIBDEPTH``
+        between ``DECKRIBWIDTHTOP`` and ``DECKRIBWIDTHBOTTOM`` every
+        ``DECKRIBSPACING`` adds its trapezoid; ``DECKUNITWEIGHT`` is the sheet's
+        weight per area. An unfilled deck (``DECKTYPE "Unfilled"``) or a deck whose
+        concrete has no weight is left out.
+        """
+        if prop.get("DECKTYPE", "Filled").upper() != "FILLED":
+            return None
+        unit_weight = self.weights.get(prop.get("CONCMATERIAL", prop.get("MATERIAL", "")))
+        if unit_weight is None:
+            return None
+        depth = float(prop.get("DECKSLABDEPTH", "0"))
+        rib = float(prop.get("DECKRIBDEPTH", "0"))
+        spacing = float(prop.get("DECKRIBSPACING", "0"))
+        if spacing > 0.0:
+            top = float(prop.get("DECKRIBWIDTHTOP", "0"))
+            bottom = float(prop.get("DECKRIBWIDTHBOTTOM", "0"))
+            depth += rib * (top + bottom) / 2.0 / spacing
+        return depth * unit_weight + float(prop.get("DECKUNITWEIGHT", "0"))
+
+    def area_springs(self) -> dict[str, dict[str, str]]:
+        """``AREASPRING "name" U3 k NONLINEAROPT3 "Compression Only"`` by name."""
+        springs: dict[str, dict[str, str]] = {}
+        for r in self.e2k.records("AREA SPRING PROPERTIES", "AREASPRING"):
+            if r.names:
+                springs.setdefault(r.names[0], {}).update(r.values)
+        return springs
+
+    def spring_floor(
+        self,
+        area: str,
+        storey: str,
+        points: list[str],
+        offsets: list[int],
+        prop_name: str,
+        prop: dict[str, str] | None,
+        values: dict[str, str],
+        line: int,
+    ) -> bool:
+        """A floor on an area spring: a shell, its spring bed and the loads on it."""
+        spring = self.area_springs().get(values["SPRINGPROP"])
+        if spring is None:
+            self.dropped["area spring property that is not defined"] += 1
+            return False
+        if any(spring.get(k) not in (None, "0") for k in ("U1", "U2")):
+            self.dropped["area spring in the plane of the floor (only U3 is imported)"] += 1
+        stiffness = float(spring.get("U3", "0"))
+        if stiffness <= 0.0:
+            self.dropped["area spring of zero stiffness"] += 1
+            return False
+        # Counterclockwise seen from above, so the shell's normal is +Z and its
+        # bottom face, where ETABS puts the soil, is underneath.
+        xy = [self.points[p] for p in points]
+        twice_area = sum(
+            a[0] * b[1] - b[0] * a[1] for a, b in zip(xy, xy[1:] + xy[:1], strict=True)
+        )
+        if twice_area < 0.0:
+            points, offsets = points[::-1], offsets[::-1]
+        if not self.wall(area, storey, points, offsets, prop_name, prop, line, kind="floor"):
+            return False
+        option = spring.get("NONLINEAROPT3", "None").strip().lower()
+        self.row(
+            "AREA SPRING ASSIGNMENTS",
+            line,
+            Area=self.walls[(area, storey)],
+            Type="Simple",
+            Stiffness=stiffness,
+            SimpleType={"compression only": "Compression Only", "tension only": "Tension Only"}.get(
+                option, "Tension And Compression"
+            ),
+            Face="Bottom",
+            Dir1Type="Normal To Face",
+            NormalDir="Inward",
+        )
+        return True
 
     def wall(
         self,
@@ -873,19 +1029,21 @@ class _Builder:
         prop_name: str,
         prop: dict[str, str] | None,
         line: int,
+        *,
+        kind: str = "wall",
     ) -> bool:
         if len(points) != 4:
-            self.dropped["wall with other than four points"] += 1
+            self.dropped[f"{kind} with other than four points"] += 1
             return False
         if prop is None or not _thickness(prop):
-            self.dropped["wall without a section with a thickness"] += 1
+            self.dropped[f"{kind} without a section with a thickness"] += 1
             return False
         joints = [
             self.joint(point, self.storey_down(storey, offset, line), line)
             for point, offset in zip(points, offsets, strict=True)
         ]
         if len(set(joints)) != 4:
-            self.dropped["wall with other than four points"] += 1
+            self.dropped[f"{kind} with other than four points"] += 1
             return False
         name = f"{area}@{storey}"
         self.walls[(area, storey)] = name
@@ -1068,18 +1226,24 @@ class _Builder:
                 )
             if "DIAPH" in a.values:
                 diaphragms.setdefault(f"{a.values['DIAPH']}@{storey}", []).append(joint)
-        # A floor's diaphragm holds every joint of its storey inside or on its outline.
-        for floor in self.floors:
+        # A floor's diaphragm holds every joint of its storey inside or on its outline;
+        # the one of a floor without DIAPH only the joints no named one holds.
+        taken = {joint for joints in diaphragms.values() for joint in joints}
+        for floor in sorted(self.floors, key=lambda f: f.diaphragm == FLOOR_DIAPHRAGM):
             if not floor.diaphragm:
                 continue
+            auto = floor.diaphragm == FLOOR_DIAPHRAGM
             members = diaphragms.setdefault(f"{floor.diaphragm}@{floor.storey}", [])
             for (point, storey), joint in self.joints.items():
                 if (
                     storey == floor.storey
                     and joint not in members
                     and inside(self.points[point], floor.outline, floor.tolerance)
+                    and not (auto and (joint in taken or self.drop_below.get(point)))
                 ):
                     members.append(joint)
+            if not auto:
+                taken.update(members)
         for name, joints in diaphragms.items():
             self.row(
                 "CONSTRAINT DEFINITIONS - DIAPHRAGM", 0, Name=name, CoordSys="GLOBAL", Axis="Z"
@@ -1271,26 +1435,6 @@ class _Builder:
             )
 
 
-def _is_empty(pattern: object) -> bool:
-    """A plain pattern with no load and no self weight."""
-    if not isinstance(pattern, PlainLoadPattern) or pattern.self_weight:
-        return False
-    return not any(
-        getattr(pattern, field)
-        for field in (
-            "nodal_loads",
-            "element_loads",
-            "point_loads",
-            "distributed_loads",
-            "surface_loads",
-            "floor_loads",
-            "imposed_displacements",
-            "temperature_loads",
-            "tendon_loads",
-        )
-    )
-
-
 def e2k_to_project(e2k: E2kFile, *, units: UnitSystem | None = None) -> EtabsImport:
     """Translate a parsed ``.e2k`` into a new project (see the module docstring)."""
     builder = _Builder(e2k)
@@ -1308,6 +1452,11 @@ def e2k_to_project(e2k: E2kFile, *, units: UnitSystem | None = None) -> EtabsImp
         for k, (name, z) in enumerate(levels[1:], start=1)
     ]
     result.project.storeys = storeys
+    if whole := keep_frames_whole(result.project, builder.tables, builder.whole):
+        builder.notes.append(
+            f"{whole} frame(s) ETABS does not mesh where others cross them keep Run's "
+            "auto-mesh off, so nothing is connected at those crossings."
+        )
     floor_notes, floor_dropped = apply_floors(
         result, builder.floors, builder.elevation, builder.mass, builder.self_weight
     )
@@ -1315,15 +1464,23 @@ def e2k_to_project(e2k: E2kFile, *, units: UnitSystem | None = None) -> EtabsImp
         builder.dropped[key] += n
     joint_notes, joint_dropped = hold_free_joints(result.project)
     floor_notes += joint_notes
+    keep_etabs_labels(result.project, builder.tables)
     if (support := vertical_support_note(result.project)) is not None:
         floor_notes.append(support)
+    if tied := sum(1 for f in builder.floors if f.diaphragm == FLOOR_DIAPHRAGM):
+        floor_notes.append(
+            f"{tied} floor(s) without a diaphragm tie their storey's joints as a rigid "
+            f"diaphragm ({FLOOR_DIAPHRAGM!r}), as ETABS stiffens a floor in its plane."
+        )
+    preferences = e2k.records("STEEL DESIGN PREFERENCES", "STEELPREFERENCE")
+    floor_notes += direct_analysis_note([r.values for r in preferences])
     if builder.merged_joints:
         floor_notes.append(
             f"{builder.merged_joints} joint(s) within 5 mm of another one were merged "
             "with it, as ETABS joins them."
         )
     for pattern in result.project.load_patterns:
-        if pattern.name in builder.lateral and _is_empty(pattern):
+        if pattern.name in builder.lateral and is_empty(pattern):
             builder.dropped["automatic seismic, wind or notional load (pattern left empty)"] += 1
     for k, case in enumerate(result.project.analyses):
         if isinstance(case, StaticCase) and case.system == "BandGeneral":

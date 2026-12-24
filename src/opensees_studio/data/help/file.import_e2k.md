@@ -38,13 +38,18 @@ angles, end releases, loads, cases and combinations behave exactly as there.
   section taken from a database (`SHAPE "W14X48" FILE "AISC15"`, HSS, L…) is
   looked up by its shape name in the AISC v16 table and keeps the published
   area, inertias and torsion constant. Channels, angles and tees given by their
-  dimensions are built from their plates.
+  dimensions are built from their plates, and a cold-formed lipped channel
+  (`Cold Formed C`) from its bent plate (AISI's linear method).
 - **Points below their storey**: a point's third coordinate puts it that far
   below the storey it is placed on, so a column can stop or start between
   storeys.
 - **Restraints** and **rigid diaphragms**: the points of a storey that share a
   `DIAPH` assignment, and every joint of a storey inside a floor that has one,
-  become one rigid diaphragm.
+  become one rigid diaphragm. A floor with a property but no `DIAPH` still
+  ties the joints of its storey inside it (those no other diaphragm holds and
+  that are not below the storey) into the diaphragm `Floor plane`, one per
+  storey: ETABS stiffens a deck, membrane or slab in its plane whether or not a
+  diaphragm is assigned, and without it the periods come out far too long.
 - **Walls** (`PANEL` areas of four points): each storey of a wall becomes a
   shell with the thickness and material of its wall property, which Run meshes
   into shells of at most 1 m, so the beams and columns along it connect. Its
@@ -53,10 +58,30 @@ angles, end releases, loads, cases and combinations behave exactly as there.
   bays it covers that beams close on four sides and becomes their **floor
   loads** (Assign → Area → Floor Load to Frames, two-way): its uniform gravity
   loads and its load sets go into their load patterns, and the slab's own
-  weight (thickness times the material's weight) into the load pattern
-  `Slab self weight`, which joins every static case whose patterns carry self
-  weight, scaled the same way. A floor not covered whole by framed bays loses
-  the load of the rest, and the log says how many.
+  weight (thickness times the material's weight; for a filled deck, the
+  concrete over and in its ribs plus the sheet's weight per area) into the load
+  pattern `Slab self weight`, which joins every static case whose patterns carry self
+  weight, scaled the same way. A bay counts as closed where its beams cross or
+  where one ends on another's span, since Run joins them there. A floor not
+  covered whole by framed bays loses the load of the rest, and the log says how
+  many.
+- **Floors on soil springs** (a `FLOOR` with `SPRINGPROP`, an
+  `AREASPRING ... U3 k` property): a footing or a mat becomes a shell of its
+  slab property that Run meshes, on a spring bed of that stiffness per area
+  under it (compression only when `NONLINEAROPT3 "Compression Only"`), so the
+  columns that stand on it and its loads reach the soil through it.
+- **Names**: every joint, frame and shell keeps its ETABS label and storey as
+  its name (`B12@Story1`), as ETABS tables list them.
+- **Frame auto-mesh**: a frame ETABS does not mesh where others cross it
+  (no `MESHATINTERSECTIONS "YES"`, as bracing rods usually are) has Run's
+  auto-mesh off, so two rods of an X are not joined where they cross and do not
+  vibrate as loose pieces. It keeps auto-mesh when a joint lies on its span and
+  ETABS meshes it at joints, so what ends there stays connected.
+- **Direct analysis**: when the steel design preferences use the direct
+  analysis method, ETABS may compute its periods with the steel stiffness times
+  0.8, and the log says so. To compare periods, set the modal case's
+  **Stiffness factor** to 0.8 (Analyze → Analysis Cases); leave it at 1 for the
+  design periods.
 - **Load patterns**, **point forces**, **uniform, trapezoidal and point frame
   loads** (gravity, global or local directions), **linear static load cases**
   and **linear-add combinations**.
@@ -92,9 +117,13 @@ it: define those loads here (Define → Seismic Loads, Define → Wind Loads)
 before Run.
 
 # What does not
-Ramps and null areas, the weight of a deck, soil springs under a floor,
-cold-formed, Section Designer, nonprismatic and auto select sections, shapes
+Ramps and null areas, an unfilled deck's weight, line springs, other
+cold-formed shapes, Section Designer, nonprismatic and auto select sections, shapes
 that are not in the AISC table (CISC, Eurocode…), floors and walls with other
 than the shapes above, code spectra (ASCE 7, Eurocode…: define them in
-Define → Response Spectra and add the case by hand), Ritz modal cases, springs,
+Define → Response Spectra and add the case by hand), Ritz modal cases, point springs,
 links and design settings are counted in the log as not imported.
+
+A file of ETABS tables (File → Export → Tables to Text, `TABLE:` lines) is not
+a model: the import says so. Export the model with File → Export → ETABS .e2k
+Text File.

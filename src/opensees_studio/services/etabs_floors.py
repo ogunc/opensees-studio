@@ -29,9 +29,11 @@ import numpy as np
 
 from opensees_studio.core.analysis import StaticCase
 from opensees_studio.core.area_loads import floor_panels
+from opensees_studio.core.duplicates import default_tolerance
 from opensees_studio.core.geometry.elements import ShellMITC4Element
 from opensees_studio.core.loads import FloorLoad, PlainLoadPattern
 from opensees_studio.core.mass_source import MassSource, MassSourcePattern
+from opensees_studio.core.mesh import AUTO_MESH_TOLERANCE_FACTOR, auto_mesh, auto_mesh_ids
 from opensees_studio.core.plane import VERTICAL_AXIS
 from opensees_studio.core.units import metres_per_unit
 
@@ -88,6 +90,29 @@ def floor_panels_of(
     return panels, covered
 
 
+def _as_run_joins(project: Project) -> Project:
+    """A copy of ``project`` whose frames are divided where Run will divide them."""
+    ids = auto_mesh_ids(project)
+    if not ids:
+        return project
+    plan = auto_mesh(
+        project,
+        ids,
+        target_size=1.0,
+        bars=False,
+        shells=False,
+        tolerance=default_tolerance(project) * AUTO_MESH_TOLERANCE_FACTOR,
+    )
+    removed = set(plan.removed_element_ids)
+    return project.model_copy(
+        update={
+            "nodes": [*project.nodes, *plan.new_nodes],
+            "elements": [e for e in project.elements if e.id not in removed]
+            + list(plan.new_elements),
+        }
+    )
+
+
 def apply_floors(
     result: Sap2000Import,
     floors: list[Floor],
@@ -119,10 +144,16 @@ def apply_floors(
 
     slab: list[FloorLoad] = []
     partial = 0
+    framed = _as_run_joins(project) if floors else project
+    added = {node.id: node for node in framed.nodes[len(project.nodes) :]}
     for floor in floors:
         if not floor.loads and not floor.self_weight:
             continue
-        panels, covered = floor_panels_of(project, floor, length, elevations[floor.storey] * length)
+        panels, covered = floor_panels_of(framed, floor, length, elevations[floor.storey] * length)
+        # A bay closed where two beams cross, or where a beam ends on another's
+        # span, has a corner Run will put there: the joint is added now.
+        for node_id in {n for panel in panels for n in panel if n in added}:
+            project.nodes.append(added.pop(node_id))
         if not panels:
             dropped["floor with no bay closed by frames"] = (
                 dropped.get("floor with no bay closed by frames", 0) + 1

@@ -73,3 +73,47 @@ def test_the_modal_and_spectrum_cases_run() -> None:
     spectrum = runner.run(next(c for c in project.analyses if c.name == "SpecX"))
     base = [n.id for n in project.nodes if n.coords[2] == 0.0]
     assert sum(abs(spectrum.node_reaction[n][0]) for n in base) > 0
+
+
+MAT = FIXTURE.with_name("mat_on_springs.e2k")
+
+
+def test_a_mat_on_soil_springs_carries_the_building() -> None:
+    import numpy as np
+
+    from opensees_studio.core.duplicates import default_tolerance
+    from opensees_studio.core.mass_source import self_weight_per_node
+    from opensees_studio.core.mesh import pre_run_auto_mesh
+    from opensees_studio.core.support_springs import springs_follow_pieces
+
+    project = import_e2k(MAT).project
+    plan = pre_run_auto_mesh(project)
+    removed = set(plan.removed_element_ids)
+    coords = {n.id: np.asarray(n.coords, dtype=float) for n in project.nodes}
+    corners = {
+        e.id: np.array([coords[n] for n in e.nodes])
+        for e in project.elements
+        if e.id in removed and len(e.nodes) == 4
+    }
+    project.nodes.extend(plan.new_nodes)
+    project.elements[:] = [e for e in project.elements if e.id not in removed]
+    project.elements.extend(plan.new_elements)
+    springs_follow_pieces(
+        project,
+        {k: v for k, v in plan.replacements.items() if k in removed},
+        corners,
+        default_tolerance(project),
+    )
+    # Nothing but the springs holds the model up (the mat's corners hold X and Y).
+    assert not any(n.restraint[2] for n in project.nodes)
+    case = project.analyses[0]
+    results = OpenSeesRunner(project).run(case)
+    total = sum(results.node_reaction[n][-1][2] for n in results.node_reaction)
+    # The weight of the mat (6 x 6 x 0.4 m), beams and columns at 24 kN/m³, and
+    # 10 kN/m on the four 4 m beams.
+    weight = sum(self_weight_per_node(project).values())
+    assert weight == pytest.approx(24e3 * (6 * 6 * 0.4 + 4 * 4 * 0.12 + 4 * 3 * 0.09), rel=1e-9)
+    assert total == pytest.approx(weight + 4 * 4 * 10e3, rel=1e-6)
+    # The columns stand on the mat: their bases sink, and no joint moves far.
+    sink = max(abs(results.node_disp[n][-1][2]) for n in results.node_disp)
+    assert 0.0 < sink < 0.01

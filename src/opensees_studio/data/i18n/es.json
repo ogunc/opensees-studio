@@ -4457,5 +4457,7 @@
  "The verification was stopped.": "La verificación se detuvo.",
  "{passed} of {total} cases pass.": "Pasan {passed} de {total} casos.",
  "Save the verification certificate": "Guardar la constancia de verificación",
- "Certificate saved: {path}": "Constancia guardada: {path}"
+ "Certificate saved: {path}": "Constancia guardada: {path}",
+ "Stiffness factor": "Factor de rigidez",
+ "1 for periods. 0.8 is the AISC 360 C2.3 reduction, to compare with ETABS.": "1 para períodos. 0,8 es la reducción de AISC 360 C2.3, para comparar con ETABS."
 }

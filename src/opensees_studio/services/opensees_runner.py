@@ -192,13 +192,16 @@ def _transient_eigen_modes(case: Any, project: Project) -> int | None:
 def case_model(project: Project, case: Any) -> tuple[Project, list[str]]:
     """The model ``case`` runs on, and notes on what differs from ``project``.
 
-    A static case with P-Delta or a stiffness factor runs on a copy
+    A static case with P-Delta or a stiffness factor, or a modal case with a
+    stiffness factor, runs on a copy
     (``core.design.direct_analysis.analysis_model``); every other case on
     ``project`` itself. The runner and the script export both build from it,
     so an exported script carries the same reduced stiffness and transformation.
     """
     if isinstance(case, StaticCase) and (case.p_delta or case.stiffness_factor != 1.0):
         return analysis_model(project, p_delta=case.p_delta, stiffness_factor=case.stiffness_factor)
+    if isinstance(case, ModalCase) and case.stiffness_factor != 1.0:
+        return analysis_model(project, p_delta=False, stiffness_factor=case.stiffness_factor)
     return project, []
 
 

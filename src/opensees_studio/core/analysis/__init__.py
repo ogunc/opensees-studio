@@ -310,11 +310,25 @@ class ModalCase(Entity):
     it), or one of the two solvers this build really runs. ``symmBandLapack``
     loads but is refused at run time (lumped mass leaves DOF massless). Any
     other stored name loads with a warning and runs with the default routing.
+    ``stiffness_factor`` scales the frames as a static case's does; periods
+    are normally computed with the full stiffness.
     """
 
     type: Literal["Modal"] = "Modal"
     n_modes: PositiveInt = 3
     solver: str = SOLVER_AUTO
+    stiffness_factor: float = Field(
+        default=1.0,
+        gt=0.0,
+        le=1.0,
+        description=(
+            "Factor on the elastic stiffness (E, G) of frame sections and elastic truss "
+            "materials in this case. 1 for periods; 0.8 reproduces a program that keeps "
+            "the AISC 360 C2.3 reduction in its modal analysis."
+        ),
+    )
+
+    serialize_without_defaults = omit_when_default("stiffness_factor")
 
     @field_validator("solver", mode="before")
     @classmethod

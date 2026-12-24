@@ -104,6 +104,21 @@ def test_the_floor_ties_its_storey_into_one_diaphragm(imported) -> None:  # type
     assert all(len(d.constrained_nodes) == 5 for d in project.diaphragms)  # six joints
 
 
+def test_a_floor_without_a_diaphragm_is_made_rigid_in_its_plane(tmp_path: Path) -> None:
+    # ETABS stiffens a deck or slab in its plane whether or not DIAPH is given.
+    text = FIXTURE.read_text(encoding="utf-8")
+    old = 'AREAASSIGN  "F1"  "Story2"  SECTION "Slab6"  DIAPH "D1"'
+    assert old in text
+    path = tmp_path / "no_diaph.e2k"
+    path.write_text(
+        text.replace(old, 'AREAASSIGN  "F1"  "Story2"  SECTION "Slab6"'), encoding="utf-8"
+    )
+    imported = import_e2k(path)
+    assert len(imported.project.diaphragms) == 2
+    assert all(len(d.constrained_nodes) == 5 for d in imported.project.diaphragms)
+    assert any("1 floor(s) without a diaphragm" in note for note in imported.notes)
+
+
 def test_the_mass_source_counts_its_patterns_and_the_slab(imported) -> None:  # type: ignore[no-untyped-def]
     project = imported.project
     source = project.mass_source
@@ -137,3 +152,28 @@ def test_what_cannot_come_across_is_counted(imported) -> None:  # type: ignore[n
     assert (
         imported.dropped["spectrum function of type ASCE 7-16 (only tabulated user spectra)"] == 1
     )
+
+
+MAT = FIXTURE.with_name("mat_on_springs.e2k")
+
+
+def test_a_floor_on_an_area_spring_is_a_shell_on_its_spring_bed() -> None:
+    imported = import_e2k(MAT)
+    project = imported.project
+    (mat,) = [e for e in project.elements if isinstance(e, ShellMITC4Element)]
+    assert mat.mesh_size is not None
+    (spring,) = project.area_springs
+    assert spring.element_id == mat.id
+    # 20000 kN/m³ in N/m³, soil under the mat, which lifts off freely.
+    assert spring.stiffness == pytest.approx(20000e3)
+    assert (spring.direction, spring.side, spring.behaviour) == (
+        "normal",
+        "negative",
+        "compression",
+    )
+    # The corners were given clockwise: the shell turns them so its normal is +Z.
+    xyz = [next(n.coords for n in project.nodes if n.id == k) for k in mat.nodes]
+    twice_area = sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(xyz, xyz[1:] + xyz[:1], strict=True))
+    assert twice_area > 0
+    assert not imported.dropped
+    assert not any("no vertical support" in note for note in imported.notes)

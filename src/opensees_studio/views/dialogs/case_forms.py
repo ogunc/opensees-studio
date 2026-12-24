@@ -380,8 +380,13 @@ class ModalCaseForm(CaseFormBase):
         self._solver.addItem(f"Auto (fullGenLapack at or below {threshold} free DOF)", SOLVER_AUTO)
         self._solver.addItem(tr("genBandArpack (ARPACK, iterative)"), SOLVER_ARPACK)
         self._solver.addItem(tr("fullGenLapack (dense, deterministic)"), SOLVER_DENSE)
+        self._stiffness = _spin(1.0, minimum=0.1, maximum=1.0, step=0.05)
+        self._stiffness.setToolTip(
+            tr("1 for periods. 0.8 is the AISC 360 C2.3 reduction, to compare with ETABS.")
+        )
         self._layout.addRow("Number of modes:", self._n_modes)
         self._layout.addRow("Solver:", self._solver)
+        self._layout.addRow("Stiffness factor:", self._stiffness)
         self._layout.addRow(
             _note(
                 "<i>Auto gives history-independent results: dense below the threshold, "
@@ -399,6 +404,7 @@ class ModalCaseForm(CaseFormBase):
             self._solver.addItem(f"{c.solver} (not offered, refused at run time)", c.solver)
             index = self._solver.count() - 1
         self._solver.setCurrentIndex(index)
+        self._stiffness.setValue(c.stiffness_factor)
 
     def _read_specific(self, cid: int) -> ModalCase:
         return ModalCase(
@@ -406,6 +412,7 @@ class ModalCaseForm(CaseFormBase):
             name=self._name_edit.text(),
             n_modes=self._n_modes.value(),
             solver=str(self._solver.currentData()),
+            stiffness_factor=self._stiffness.value(),
         )
 
 

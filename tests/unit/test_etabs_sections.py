@@ -235,3 +235,20 @@ def test_a_member_shorter_than_the_merge_is_dropped() -> None:
         )
     )
     assert _import(text).dropped["member shorter than 5 mm (its ends merged)"] == 1
+
+
+def test_a_cold_formed_channel_is_built_from_its_bent_plate() -> None:
+    from opensees_studio.core.sections.cold_formed import ColdFormedShape, properties
+
+    text = OFFSETS.replace(
+        '  FRAMESECTION "P" MATERIAL',
+        '  FRAMESECTION "CF" MATERIAL "A36" SHAPE "Cold Formed C" D 0.15 B 0.05 T 0.002'
+        ' RAD 0.003 LIP 0.015\n  FRAMESECTION "P" MATERIAL',
+    ).replace('LINEASSIGN "B1" "S1" SECTION "C"', 'LINEASSIGN "B1" "S1" SECTION "CF"')
+    imported = _import(text)
+    section = next(s for s in imported.project.sections if s.name == "CF")
+    shape = ColdFormedShape(profile="CS", d=0.15, bf=0.05, t=0.002, r=0.003, lip=0.015)
+    expected = properties(shape)
+    assert pytest.approx(expected.A) == section.A
+    assert max(section.Iz, section.Iy) == pytest.approx(expected.Ix)
+    assert not any("Cold Formed" in key for key in imported.dropped)
