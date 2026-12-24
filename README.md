@@ -606,6 +606,12 @@ script or Jupyter notebook — the GUI is one frontend, not the only one.
   included, with automatic sizing. Combined footings under two or more
   supports, a plan of the soil pressure under every footing on one colour
   scale, and footings and pedestals drawn in the model view.
+- **Pile caps** — Design → Pile Caps (ACI 318) checks the cap of a support on
+  piles: the force of every pile with the service combinations, and one-way and
+  two-way shear at the column and at the piles, flexure, bearing, development and a
+  strut-and-tie model with the strength ones, after ACI 318-19 or 318-25. It
+  arranges 2 to 12 piles, or takes any group, and sizes the piles, the
+  thickness and the bars (Verification Manual D-45 and D-46).
 - **Base plates and bolted connections** — Design → Steel Connections → Base
   Plates checks the plate and anchor rods of every column base over the design
   load sets (AISC Design Guide 1, ACI 318-19 Chapter 17): pinned bases

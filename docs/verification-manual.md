@@ -14,7 +14,7 @@ Units are SI (m, N, kg, s) for the V cases and D-15; the R cases name theirs. Th
 keep the units of their publication, mostly kips and inches. Errors below 1e-6 are floating-point noise
 and are printed as `< 1e-6`.
 
-**85 of 85 cases pass.**
+**87 of 87 cases pass.**
 
 ## How to check a case yourself
 
@@ -23,7 +23,7 @@ their models in [examples/verification](../examples/verification): open the file
 of the case (File → Open), press Run and compare what *Where to read it* names with
 the table of the case. A joint is `N` and its number, a member `B` and its number.
 
-61 of the 85 cases cite a publication; the others are closed forms,
+63 of the 87 cases cite a publication; the others are closed forms,
 independent computations or statics that can be derived by hand. Each citation says how
 it was confirmed: read in the publication, or through another published verification
 that cites it. A citation that nobody has compared with the publication yet says
@@ -42,7 +42,7 @@ so (⚠️): none.
 | [D3](#section-d3) | Design | Cold-formed steel | AISI S100 section properties and Direct Strength Method, AISI S310 deck diaphragms | 3 | 31 | 4.0e-02 | ✅ pass |
 | [D4](#section-d4) | Design | Masonry | TMS 402 reinforced walls, simplified method of RNC-07 | 4 | 15 | 1.3e-02 | ✅ pass |
 | [D5](#section-d5) | Design | Composite steel and concrete | AISC 360 Chapter I beams, AISC Design Guide 11 vibration, SJI joists | 5 | 38 | 8.4e-03 | ✅ pass |
-| [D6](#section-d6) | Design | Foundations and base plates | AISC Design Guide 1 base plates, ACI 318 footing and pile | 4 | 19 | 9.7e-03 | ✅ pass |
+| [D6](#section-d6) | Design | Foundations and base plates | AISC Design Guide 1 base plates, ACI 318 footing and pile | 6 | 33 | 5.2e-02 | ✅ pass |
 | [R1](#section-r1) | Reports | Model and results report | Static, modal, spectrum, storey and design results, units, Word and Spanish | 6 | 61 | 1.3e-03 | ✅ pass |
 | [R2](#section-r2) | Reports | Calculation memory | Limit states and steps, four formats, two languages | 3 | 19 | 2.1e-03 | ✅ pass |
 | [R3](#section-r3) | Reports | Results workbook | Every displacement, reaction and force in .xlsx and .ods, combinations, quantities | 2 | 9 | < 1e-06 | ✅ pass |
@@ -1561,6 +1561,8 @@ so (⚠️): none.
 | [D-35](#d-35) | Base plate with a small and a large moment | Design, AISC Design Guide 1 | 8.3e-03 | ✅ pass |
 | [D-36](#d-36) | Isolated footing: shear, flexure and punching | Design, ACI 318-19 | < 1e-06 | ✅ pass |
 | [D-37](#d-37) | Cast-in-place concrete pile | Design, ACI 318-19 | 9.7e-03 | ✅ pass |
+| [D-45](#d-45) | Pile cap on five piles, with strut-and-tie | Design, ACI 318-19 | 7.7e-03 | ✅ pass |
+| [D-46](#d-46) | Pile cap on eight piles | Design, ACI 318-14 13.4.2 | 5.2e-02 | ✅ pass |
 
 <a id="d-34"></a>
 
@@ -1632,6 +1634,46 @@ so (⚠️): none.
 | 3 √f'c S | kip·in | 84.9253 | 85 | 8.8e-04 | 1e-02 | ✅ |
 | Volumetric ratio of the spiral | - | 0.011 | 0.011 | < 1e-06 | 1e-02 | ✅ |
 | Required volumetric ratio | - | 0.005 | 0.005 | < 1e-06 | 1e-09 | ✅ |
+
+<a id="d-45"></a>
+
+### D-45 — Pile cap on five piles, with strut-and-tie
+
+**Model.** Five 14 in. square piles at ±42 in. under a 120 in. square cap, d = 39.5 in., column of 24 in., f'c = 4 ksi, fy = 60 ksi. Pu = 1100 kip, and Pu = 940 kip with Mu = 560 kip·ft. The truss has the example's node and depth.
+
+**Reference.** Pile forces with and without moment, flexure at the face, punching strength with the size effect, and the strut and ties to a corner pile.
+
+**Source.** ACI MNL-17(21), *ACI Reinforced Concrete Design Handbook*, Volume 2, 2021, Strut-and-tie Example 5, p. 246 to 259. *Read in the publication.*
+
+| Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
+|---|---|---|---|---|---|---|
+| Axial load: factored pile force | kip | 220 | 220 | < 1e-06 | 1e-03 | ✅ |
+| With moment: largest pile force | kip | 228 | 228 | < 1e-06 | 1e-03 | ✅ |
+| With moment: smallest pile force | kip | 148 | 148 | < 1e-06 | 1e-03 | ✅ |
+| Mu at the face of the column | kip·ft | 1140 | 1140 | < 1e-06 | 1e-03 | ✅ |
+| φvc of the punching section | psi | 119.076 | 120 | 7.7e-03 | 1e-02 | ✅ |
+| Strut angle | ° | 30.7945 | 30.8 | 1.8e-04 | 2e-03 | ✅ |
+| Strut force | kip | 429.72 | 430 | 6.5e-04 | 2e-03 | ✅ |
+| Strut strength at the pile, φFns | kip | 429.526 | 430.5 | 2.3e-03 | 5e-03 | ✅ |
+| Tie force, two piles | kip | 522.034 | 522 | 6.5e-05 | 1e-03 | ✅ |
+
+<a id="d-46"></a>
+
+### D-46 — Pile cap on eight piles
+
+**Model.** Eight 12 in. piles in rows of 3, 2 and 3 at 3 ft, cap of 8.5 x 7.75 ft, d = 26 in., column of 22 in., f'c = 4 ksi, Pu = 910 kip.
+
+**Reference.** Pile force, one-way shear with the piles that cross the section, and the moments at the face of the column.
+
+**Source.** StructurePoint, *Reinforced Concrete Pile Foundation (Pile Cap) Design (ACI 318-14)*. *Read in the publication.*
+
+| Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
+|---|---|---|---|---|---|---|
+| Factored pile force | kip | 113.75 | 114 | 2.2e-03 | 5e-03 | ✅ |
+| One-way shear, long direction | kip | 94.7916 | 96 | 1.3e-02 | 2e-02 | ✅ |
+| One-way shear, short direction | kip | 14.2187 | 15 | 5.2e-02 | 6e-02 | ✅ |
+| Mu, long direction | kip·ft | 540.312 | 541.5 | 2.2e-03 | 5e-03 | ✅ |
+| Mu, short direction | kip·ft | 582.968 | 584.3 | 2.3e-03 | 5e-03 | ✅ |
 
 <a id="section-r1"></a>
 

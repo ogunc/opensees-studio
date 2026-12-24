@@ -49,7 +49,9 @@ from opensees_studio.core.design.base_plate import (
     ColumnKind,
     check_base_plate,
 )
+from opensees_studio.core.design.footing import FootingDesign
 from opensees_studio.core.design.members import direction_role
+from opensees_studio.core.design.pile_cap_model import PileCapDesign
 from opensees_studio.core.design.settings import DesignSettings
 from opensees_studio.core.design.steel_grades import grade_stresses
 from opensees_studio.core.geometry.elements import FRAME_ELEMENT_CLASSES
@@ -296,7 +298,8 @@ def check_bases(
     units = project.meta.units
     bases = column_bases(project, settings)
     plates = {**_designs(project, settings, bases), **(designs or {})}
-    footings = {f.node_id: f for f in settings.footings}
+    footings: dict[int, FootingDesign | PileCapDesign] = {f.node_id: f for f in settings.footings}
+    footings.update({c.node_id: c for c in settings.pile_caps})
     alternatives: list[tuple[str, dict[int, float]]] = []
     skipped: list[str] = []
     for load_set in settings.load_sets or default_load_sets(project):

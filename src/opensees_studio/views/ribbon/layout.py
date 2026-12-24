@@ -394,6 +394,7 @@ RIBBON_LAYOUT: tuple[tuple[str, str, tuple[tuple[str, tuple[str, ...]], ...]], .
                     "_act_slabs",
                     "_act_concrete_tank",
                     "_act_footings",
+                    "_act_pile_caps",
                     "_act_footing_pressures",
                 ),
             ),

@@ -3,14 +3,17 @@
 from __future__ import annotations
 
 import math
+import re
 from typing import Any
 
 from opensees_studio.services.verification.base import Case, Check
 from opensees_studio.services.verification.sources import (
     ACI_318_19,
+    ACI_MNL_17,
     AISC_DG1,
     READ,
     SEAOC_V3,
+    STRUCTUREPOINT_PILE_CAP,
     Citation,
 )
 
@@ -149,6 +152,110 @@ def _pile() -> list[Check]:
     ]
 
 
+_IN, _KIP, _PSI = 25.4, 4448.2216, 0.00689476
+
+
+def _value(result: Any, name: str, symbol: str) -> float:
+    """``symbol = number`` in what the check called ``name`` says (kN, m, MPa)."""
+    text = next(c.value for c in result.checks if c.name == name)
+    found = re.search(rf"{re.escape(symbol)} = ([-\d.]+)", text)
+    return float(found.group(1)) if found else math.nan
+
+
+def _five_pile_cap() -> list[Check]:
+    from opensees_studio.core.design.footing import FootingLoad
+    from opensees_studio.core.design.pile_cap import PileCap, check_pile_cap, strut_and_tie
+
+    s, bar = 42.0 * _IN, 1.128 * _IN
+    cap = PileCap(
+        piles=((-s, -s), (s, -s), (0.0, 0.0), (-s, s), (s, s)),
+        pile_size=14.0 * _IN,
+        pile_shape="square",
+        edge=18.0 * _IN,
+        thickness=53.0 * _IN,
+        cx=24.0 * _IN,
+        cy=24.0 * _IN,
+        fc=4000.0 * _PSI,
+        fy=60_000.0 * _PSI,
+        embedment=6.0 * _IN,
+        # The ties at 7.5 in. above the piles, d = 39.5 in.
+        bar_clearance=7.5 * _IN - bar,
+        bar_x_diameter=bar,
+        bar_y_diameter=bar,
+        with_weight=False,
+        confinement=False,
+    )
+    axial = FootingLoad((0.0, 0.0, 1100.0 * _KIP), label="I")
+    moment = FootingLoad((0.0, 0.0, 940.0 * _KIP), (0.0, -560.0 * 12.0 * _IN * _KIP, 0.0), "II")
+    first, second = (check_pile_cap(cap, [], [load]) for load in (axial, moment))
+    forces = [p.strength_max / _KIP for p in second.piles]
+    truss = strut_and_tie(cap, [220.0 * _KIP] * 5, node=(7.0 * _IN, 7.0 * _IN), z=29.5 * _IN)
+    assert truss is not None
+    strut = truss.struts[0]
+    kip_ft = _KIP * 12.0 * _IN / 1e6
+    return [
+        Check("Axial load: factored pile force", "kip", first.piles[0].strength_max / _KIP,
+              220.0, 1e-3),
+        Check("With moment: largest pile force", "kip", max(forces), 228.0, 1e-3),
+        Check("With moment: smallest pile force", "kip", min(forces), 148.0, 1e-3),
+        Check("Mu at the face of the column", "kip·ft",
+              _value(second, "Flexure (X bars)", "Mu") / kip_ft, 1140.0, 1e-3),
+        Check("φvc of the punching section", "psi",
+              _value(first, "Two-way shear at the column", "φvc") / _PSI, 120.0, 1e-2),
+        Check("Strut angle", "°", strut.angle, 30.8, 2e-3),
+        Check("Strut force", "kip", strut.force / _KIP, 430.0, 2e-3),
+        Check("Strut strength at the pile, φFns", "kip", strut.strength / _KIP, 430.5, 5e-3),
+        Check("Tie force, two piles", "kip", truss.tie_x / _KIP, 522.0, 1e-3),
+    ]  # fmt: skip
+
+
+def _eight_pile_cap() -> list[Check]:
+    from opensees_studio.core.design.footing import FootingLoad
+    from opensees_studio.core.design.pile_cap import PileCap, check_pile_cap
+
+    s, r = 36.0 * _IN, 31.5 * _IN
+    plan = [(-1, -1), (0, -1), (1, -1), (-0.5, 0), (0.5, 0), (-1, 1), (0, 1), (1, 1)]
+    load = FootingLoad((0.0, 0.0, 910.0 * _KIP), label="U")
+
+    def check(lift: float) -> Any:
+        """The example has one depth, 26 in.; ``lift`` puts either layer there."""
+        return check_pile_cap(
+            PileCap(
+                piles=tuple((x * s, y * r) for x, y in plan),
+                pile_size=12.0 * _IN,
+                edge=15.0 * _IN,
+                thickness=33.0 * _IN,
+                cx=22.0 * _IN,
+                cy=22.0 * _IN,
+                fc=4000.0 * _PSI,
+                fy=60_000.0 * _PSI,
+                embedment=4.0 * _IN,
+                bar_clearance=(2.5 - lift) * _IN,
+                bar_x_diameter=_IN,
+                bar_y_diameter=_IN,
+                with_weight=False,
+                method="sectional",
+            ),
+            [],
+            [load],
+        )
+
+    x_layer, y_layer = check(0.0), check(1.0)
+    kip, kip_ft = _KIP / 1e3, _KIP * 12.0 * _IN / 1e6
+    return [
+        Check("Factored pile force", "kip", x_layer.piles[0].strength_max / _KIP, 114.0, 5e-3),
+        Check("One-way shear, long direction", "kip",
+              _value(x_layer, "One-way shear (X direction)", "Vu") / kip, 96.0, 2e-2),
+        # 1/24 of three piles: the example rounds it to a whole kip.
+        Check("One-way shear, short direction", "kip",
+              _value(y_layer, "One-way shear (Y direction)", "Vu") / kip, 15.0, 6e-2),
+        Check("Mu, long direction", "kip·ft",
+              _value(x_layer, "Flexure (X bars)", "Mu") / kip_ft, 541.5, 5e-3),
+        Check("Mu, short direction", "kip·ft",
+              _value(y_layer, "Flexure (Y bars)", "Mu") / kip_ft, 584.3, 5e-3),
+    ]  # fmt: skip
+
+
 CASES: list[Case] = [
     Case(
         "D-34",
@@ -198,5 +305,30 @@ CASES: list[Case] = [
         "Pile of 16 in. with six #6 and a #3 spiral at 4 in., f'c = 5 ksi, fy = 60 ksi.",
         _pile,
         source=(Citation(SEAOC_V3, item="Design Example 5", page="183 to 186", checked=READ),),
+    ),
+    Case(
+        "D-45",
+        "Pile cap on five piles, with strut-and-tie",
+        "Design, ACI 318-19",
+        "Pile forces with and without moment, flexure at the face, punching strength with "
+        "the size effect, and the strut and ties to a corner pile.",
+        "Five 14 in. square piles at ±42 in. under a 120 in. square cap, d = 39.5 in., column of "
+        "24 in., f'c = 4 ksi, fy = 60 ksi. Pu = 1100 kip, and Pu = 940 kip with "
+        "Mu = 560 kip·ft. The truss has the example's node and depth.",
+        _five_pile_cap,
+        source=(
+            Citation(ACI_MNL_17, item="Strut-and-tie Example 5", page="246 to 259", checked=READ),
+        ),
+    ),
+    Case(
+        "D-46",
+        "Pile cap on eight piles",
+        "Design, ACI 318-14 13.4.2",
+        "Pile force, one-way shear with the piles that cross the section, and the moments at "
+        "the face of the column.",
+        "Eight 12 in. piles in rows of 3, 2 and 3 at 3 ft, cap of 8.5 x 7.75 ft, d = 26 in., "
+        "column of 22 in., f'c = 4 ksi, Pu = 910 kip.",
+        _eight_pile_cap,
+        source=(Citation(STRUCTUREPOINT_PILE_CAP, checked=READ),),
     ),
 ]

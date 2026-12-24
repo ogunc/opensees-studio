@@ -154,6 +154,10 @@ TITLES = {
         "Zapata aislada: corte, flexión y punzonamiento"
     ),
     "Cast-in-place concrete pile": "Pilote de concreto colado en sitio",
+    "Pile cap on five piles, with strut-and-tie": (
+        "Cabezal sobre cinco pilotes, con puntal y tensor"
+    ),
+    "Pile cap on eight piles": "Cabezal sobre ocho pilotes",
     "Static results in the report": "Resultados estáticos en el reporte",
     "The same report in every unit system": "El mismo reporte en cada sistema de unidades",
     "Modal and response spectrum results in the report": (
@@ -449,6 +453,22 @@ QUANTITIES = {
     "eccentricity e": "excentricidad e",
     "bearing length Y": "longitud de apoyo Y",
     "rod tension Tu": "tracción del perno de anclaje Tu",
+    "Axial load": "Carga axial",
+    "With moment": "Con momento",
+    "factored pile force": "fuerza mayorada del pilote",
+    "largest pile force": "mayor fuerza de pilote",
+    "smallest pile force": "menor fuerza de pilote",
+    "Mu at the face of the column": "Mu en la cara de la columna",
+    "φvc of the punching section": "φvc de la sección de punzonamiento",
+    "Strut angle": "Ángulo del puntal",
+    "Strut force": "Fuerza del puntal",
+    "Strut strength at the pile, φFns": "Resistencia del puntal en el pilote, φFns",
+    "Tie force, two piles": "Fuerza del tensor, dos pilotes",
+    "Factored pile force": "Fuerza mayorada del pilote",
+    "One-way shear, long direction": "Corte en una dirección, lado largo",
+    "One-way shear, short direction": "Corte en una dirección, lado corto",
+    "Mu, long direction": "Mu, lado largo",
+    "Mu, short direction": "Mu, lado corto",
     "One-way shear ratio": "Relación de corte en una dirección",
     "Flexure ratio": "Relación de flexión",
     "Shear ratio": "Relación de corte",

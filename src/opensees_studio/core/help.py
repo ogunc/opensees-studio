@@ -276,6 +276,7 @@ ACTION_TOPICS: dict[str, str] = {
     "_act_concrete_check": "design.concrete_check",
     "_act_concrete_design": "design.concrete_design",
     "_act_footings": "design.footings",
+    "_act_pile_caps": "design.pile_caps",
     "_act_footing_pressures": "design.footing_pressures",
     "_act_vis_footings": "view.visibility",
     "_act_base_plates": "design.base_plates",

@@ -50,7 +50,7 @@ from opensees_studio.core.area_loads import (
     surface_corner_pressures,
 )
 from opensees_studio.core.color_by import Categories, element_categories
-from opensees_studio.core.design.footing_solids import footing_solids
+from opensees_studio.core.design.footing_solids import FootingSolid, footing_solids
 from opensees_studio.core.diaphragms import constrained_node_ids
 from opensees_studio.core.frame_members import member_layout
 from opensees_studio.core.geometry.faces import element_faces
@@ -375,6 +375,17 @@ edges in one screen pass."""
 def anti_aliasing_for(elements: int) -> str:
     """The anti-aliasing a model of ``elements`` elements is drawn with."""
     return "fxaa" if elements > LARGE_MODEL_ELEMENTS else "ssaa"
+
+
+def _footing_mesh(solid: FootingSolid) -> pv.PolyData:
+    """A footing's box, or the prism on its outline."""
+    if not solid.outline:
+        return pv.Box(bounds=(*solid.x, *solid.y, *solid.z))
+    n = len(solid.outline)
+    points = [(x, y, z) for z in solid.z for x, y in solid.outline]
+    sides = [f for k in range(n) for f in (4, k, (k + 1) % n, n + (k + 1) % n, n + k)]
+    ends = [n, *range(n - 1, -1, -1), n, *range(n, 2 * n)]
+    return pv.PolyData(np.array(points), faces=sides + ends)
 
 
 class ModelRenderer:
@@ -1557,17 +1568,18 @@ class ModelRenderer:
     PEDESTAL_COLOR = (0.55, 0.53, 0.48)
 
     def _build_footings(self, project: Project) -> None:
-        """Design → Footings: every footing and pedestal as a translucent concrete box.
+        """Every footing, pile cap, pile and pedestal as a translucent concrete solid.
 
-        One actor for the footings and one for the pedestals, nothing when the
-        project has none, so a model without footings draws as before.
+        One actor per kind, nothing when the project has none, so a model
+        without footings draws as before.
         """
         solids = footing_solids(project, getattr(project, "design", None))
         for kind, color, name in (
             ("footing", self.FOOTING_COLOR, "footings"),
             ("pedestal", self.PEDESTAL_COLOR, "pedestals"),
+            ("pile", self.PEDESTAL_COLOR, "piles"),
         ):
-            boxes = [pv.Box(bounds=(*s.x, *s.y, *s.z)) for s in solids if s.kind == kind]
+            boxes = [_footing_mesh(s) for s in solids if s.kind == kind]
             if not boxes:
                 continue
             actor = self._plotter.add_mesh(

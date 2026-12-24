@@ -457,7 +457,7 @@ def check_footings(
         if nodes is not None
         else {d.node_id for d in settings.footings} | set((designs or {}).keys())
     )
-    wanted = wanted - combined_nodes(settings)
+    wanted = wanted - combined_nodes(settings) - {c.node_id for c in settings.pile_caps}
     units = project.meta.units
     coords = {n.id: n.coords for n in project.nodes}
     out: list[FootingReport] = []
@@ -486,7 +486,7 @@ def check_footings(
         checked.append((report, result, footing, service))
     tied_sliding([(f, loads, r) for _rep, r, f, loads in checked if f.tied])
     for report, result, _footing, _service in checked:
-        _finish(report, result, settings, units)
+        finish_report(report, result, settings, units)
     return out
 
 
@@ -515,9 +515,10 @@ def tied_sliding(tied: list[tuple[Footing, list[FootingLoad], FootingResult]]) -
             result._keep(check)
 
 
-def _finish(
+def finish_report(
     report: FootingReport, result: FootingResult, settings: DesignSettings, units: UnitSystem
 ) -> None:
+    """Fill ``report`` with the checks, the governing one and the status of ``result``."""
     report.checks = result.checks
     report.notes.extend(n for n in result.notes if n not in report.notes)
     report.q_max = result.q_max / _scales(units).stress
@@ -745,7 +746,7 @@ def check_combined_footings(
             report.notes.append("No load set with static results: run the cases first.")
             continue
         result = check_combined_footing(combined_in_si(project, design), service, strength)
-        _finish(report, result, settings, units)
+        finish_report(report, result, settings, units)
     return out
 
 
@@ -824,6 +825,7 @@ __all__ = [
     "default_combined",
     "default_footing",
     "design_from_si",
+    "finish_report",
     "footing_in_si",
     "footing_load_sets",
     "footing_loads",

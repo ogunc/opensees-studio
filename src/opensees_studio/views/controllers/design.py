@@ -988,6 +988,25 @@ class DesignController(QObject):
             + (f", over the limit: {', '.join(failing)}." if failing else ".")
         )
 
+    def pile_caps(self) -> None:
+        """Design → Pile Caps: the piles and the cap under each support, ACI 318."""
+        from opensees_studio.views.dialogs.pile_caps import PileCapsDialog
+
+        project = self._vm.project
+        if project is None:
+            return
+        dialog = PileCapsDialog(project, self._results(), self._window)
+        if dialog.exec() != QDialog.DialogCode.Accepted:
+            return
+        settings = dialog.settings()
+        if settings != (project.design or DesignSettings()):
+            self._vm.apply_command(SetDesignSettingsCommand(self._vm, settings))
+        failing = [r.label for r in dialog.reports() if r.status == "NG"]
+        self._shell.log(
+            f"Pile caps: {len(settings.pile_caps)} cap(s)"
+            + (f", over the limit: {', '.join(failing)}." if failing else ".")
+        )
+
     def footing_pressures(self) -> None:
         """Design → Footing Pressure Plan: the soil pressure under every footing, in plan."""
         from opensees_studio.services.footings import all_footing_reports

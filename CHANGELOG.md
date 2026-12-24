@@ -11,6 +11,14 @@ refused instead of silently downgraded).
 
 ### Added
 
+- **Pile caps.** Design → Pile Caps (ACI 318) stands a support on 2 to 12 piles
+  in the usual arrangements, or on any group. It checks the compression, tension
+  and lateral force of every pile with the service loads; with the strength
+  loads, one-way shear, punching at the column and at the piles, flexure, bearing
+  and the development of the bars, and a strut-and-tie model (Chapter 23) when the
+  piles are close to the column. It sizes the number of piles, the thickness and the
+  bars. The report has its chapter in English and Spanish, and the 3D view draws
+  the cap and its piles.
 - **Pier and spandrel labels, and the forces of a shell wall.** Assign → Area →
   Pier and Spandrel Labels says which shells act together as a wall pier (per
   storey) or as the beam over an opening. The Results panel, the report and the

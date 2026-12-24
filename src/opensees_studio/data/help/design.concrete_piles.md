@@ -2,7 +2,7 @@
 title: Design → Concrete Piles (ACI 318-19 18.13.5)
 group: Design
 summary: Uncased cast-in-place drilled piles: flexure with axial force and shear along the pile, minimum longitudinal steel, reinforced length and confinement of ACI 318-19 Table 18.13.5.7.1.
-see_also: assign.pile_springs, design.concrete_walls, design.concrete_check, define.load_combinations
+see_also: design.pile_caps, assign.pile_springs, design.concrete_walls, design.concrete_check, define.load_combinations
 order: 483
 ---
 
@@ -47,4 +47,4 @@ Failing Piles** closes the dialog and selects their members.
 # Not computed
 Development of the bars beyond the flexural length (18.13.5.7.3), the
 transverse steel at interfaces of soft and stiff strata (18.13.5.5), metal-cased,
-pipe and precast piles, pile caps and grade beams.
+pipe and precast piles, and grade beams. The cap is Design → Pile Caps.
