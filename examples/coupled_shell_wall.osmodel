@@ -20989,5 +20989,111 @@
         }
       ]
     }
-  ]
+  ],
+  "design": {
+    "code": "AISC 360-22",
+    "concrete": {
+      "stirrup_area": null,
+      "stirrup_spacing": null,
+      "fyt": null,
+      "lam": 1.0,
+      "transverse": "tied",
+      "walls": [
+        {
+          "name": "P1",
+          "pier_label": "P1",
+          "section": {
+            "length": 3.0,
+            "thickness": 0.25,
+            "cover": 0.05,
+            "boundary_bar": "φ25",
+            "boundary_lines": [
+              {
+                "distance": 0.05,
+                "bars": 2
+              },
+              {
+                "distance": 0.2,
+                "bars": 2
+              },
+              {
+                "distance": 0.35,
+                "bars": 2
+              },
+              {
+                "distance": 0.5,
+                "bars": 2
+              }
+            ],
+            "web_bar": "φ12",
+            "web_spacing": 0.2,
+            "curtains": 2,
+            "horizontal_bar": "φ12",
+            "horizontal_spacing": 0.2,
+            "tie": "φ12",
+            "tie_spacing": 0.08,
+            "tie_legs_long": 6
+          },
+          "fc": 28000000.0,
+          "fy": 420000000.0
+        },
+        {
+          "name": "P2",
+          "pier_label": "P2",
+          "section": {
+            "length": 3.5,
+            "thickness": 0.25,
+            "cover": 0.05,
+            "boundary_bar": "φ25",
+            "boundary_lines": [
+              {
+                "distance": 0.05,
+                "bars": 2
+              },
+              {
+                "distance": 0.2,
+                "bars": 2
+              },
+              {
+                "distance": 0.35,
+                "bars": 2
+              },
+              {
+                "distance": 0.5,
+                "bars": 2
+              }
+            ],
+            "web_bar": "φ12",
+            "web_spacing": 0.2,
+            "curtains": 2,
+            "horizontal_bar": "φ12",
+            "horizontal_spacing": 0.2,
+            "tie": "φ12",
+            "tie_spacing": 0.08,
+            "tie_legs_long": 6
+          },
+          "fc": 28000000.0,
+          "fy": 420000000.0
+        }
+      ],
+      "coupling_beams": [
+        {
+          "name": "S1",
+          "spandrel_label": "S1",
+          "height": 1.0,
+          "width": 0.25,
+          "clear_length": 1.5,
+          "fc": 28000000.0,
+          "fy": 420000000.0,
+          "cover": 0.04,
+          "diagonal_bar": "φ25",
+          "diagonal_offset": 0.15,
+          "tie": "φ12",
+          "tie_spacing": 0.1,
+          "tie_legs_horizontal": 10
+        }
+      ]
+    },
+    "drift_amplification": 5.0
+  }
 }

@@ -1,8 +1,8 @@
-"""Design → Concrete Walls (ACI 318-19 18.10): special structural walls.
+"""Design → Concrete Walls (ACI 318-19): special (18.10) and ordinary (Chapter 11) walls.
 
 A wall is a stack of frame members modelled as a wide column (one or more per
-storey, their section the wall's gross section); the Walls tab defines each one
-from the selected members and edits what it is made of, the Check tab runs
+storey, their section the wall's gross section) or the shells of a pier label;
+the Walls tab defines each one from the selected members or the labels and edits what it is made of, the Check tab runs
 :func:`opensees_studio.services.concrete_walls.concrete_wall_check` over the
 results in memory. Lengths and stresses are in the project's units.
 """
@@ -16,6 +16,7 @@ from typing import Any
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QColor
 from PySide6.QtWidgets import (
+    QCheckBox,
     QComboBox,
     QDialogButtonBox,
     QFormLayout,
@@ -40,6 +41,7 @@ from opensees_studio.core.design.wall_model import BarLine, WallPier, WallSectio
 from opensees_studio.core.labels import label_of
 from opensees_studio.core.number_format import format_number
 from opensees_studio.core.units import labels_for, metres_per_unit, newtons_per_unit
+from opensees_studio.core.wall_segments import WallSegment, wall_segments
 from opensees_studio.services.concrete_walls import WallReport, concrete_wall_check
 from opensees_studio.services.design_i18n import translate_design
 from opensees_studio.views.dialogs.coupling_beams_tab import CouplingBeamsTab
@@ -76,6 +78,8 @@ _MEMBER_HEADERS = (
     "Shear",
     "ρl",
     "ρt",
+    "ρt required",
+    "Boundary",
     "Load set",
 )
 
@@ -117,7 +121,7 @@ class ConcreteWallsDialog(FittedDialog):
         parent: QWidget | None = None,
     ) -> None:
         super().__init__(parent)
-        self.setWindowTitle(tr("Concrete Walls (ACI 318-19 18.10)"))
+        self.setWindowTitle(tr("Concrete Walls (ACI 318-19)"))
         self.resize(1100, 680)
         self._project = project
         self._results = case_results
@@ -126,6 +130,7 @@ class ConcreteWallsDialog(FittedDialog):
         self._piers: list[WallPier] = list(concrete.walls)
         self._frames = {e.id for e in project.elements if isinstance(e, FRAME_ELEMENT_CLASSES)}
         self._selected = sorted(e for e in selected_elements if e in self._frames)
+        self._segments = wall_segments(project)
         self._labels = labels_for(project.meta.units)
         self._metre = 1.0 / metres_per_unit(project.meta.units)
         self._mpa = (
@@ -139,10 +144,10 @@ class ConcreteWallsDialog(FittedDialog):
         root = QVBoxLayout(self)
         intro = QLabel(
             tr(
-                "Special structural walls modelled as wide columns: flexure with axial "
-                "force, shear amplified by Ωv ωv (18.10.3), distributed reinforcement, "
-                "special boundary elements by displacement (18.10.6.2), ties of the ends "
-                "and sliding at the base."
+                "Walls of shells with a pier label, or modelled as wide columns. Special "
+                "walls (18.10): flexure with axial force, amplified shear, distributed "
+                "steel, boundary elements and sliding at the base. Ordinary walls "
+                "(Chapter 11): flexure with axial force, shear and least steel."
             )
         )
         intro.setWordWrap(True)
@@ -164,6 +169,7 @@ class ConcreteWallsDialog(FittedDialog):
             },
             self._labels.length,
             self._labels.stress,
+            [s for s in self._segments if s.kind == "spandrel"],
         )
         self.tabs.addTab(self.coupling, tr("Coupling Beams"))
         self._build_results()
@@ -198,9 +204,18 @@ class ConcreteWallsDialog(FittedDialog):
             tr("Select the frame members of one wall in the model before opening this dialog.")
         )
         self.add_button.clicked.connect(self._on_add)
+        self.add_labels_button = QPushButton(tr("Add Walls From Pier Labels"))
+        self.add_labels_button.setToolTip(
+            tr(
+                "One wall for each pier label of the shells that has none yet (Assign → "
+                "Pier and Spandrel Labels)."
+            )
+        )
+        self.add_labels_button.clicked.connect(self._on_add_labels)
         self.remove_button = QPushButton(tr("Remove Wall"))
         self.remove_button.clicked.connect(self._on_remove)
         left.addWidget(self.add_button)
+        left.addWidget(self.add_labels_button)
         left.addWidget(self.remove_button)
         layout.addLayout(left, 1)
 
@@ -211,6 +226,9 @@ class ConcreteWallsDialog(FittedDialog):
         self.name = QLineEdit()
         self.members = QLabel()
         self.members.setWordWrap(True)
+        self.category = QComboBox()
+        self.category.addItem(tr("Special (18.10)"), "special")
+        self.category.addItem(tr("Ordinary (Chapter 11)"), "ordinary")
         self.in_plane = QComboBox()
         self.in_plane.addItem(tr("M3 (wall along local y)"), "M3")
         self.in_plane.addItem(tr("M2 (wall along local z)"), "M2")
@@ -241,6 +259,13 @@ class ConcreteWallsDialog(FittedDialog):
                 "thickness, separated by ';' (for example 75x3; 300x2)."
             )
         )
+        self.flange_ends = QCheckBox(tr("Also at the free ends of the flanges"))
+        self.flange_ends.setToolTip(
+            tr(
+                "For a pier of shells with flanges (T, L, C): the free ends of the flanges "
+                "have the end bars too. The rest of a flange has the web's vertical bars."
+            )
+        )
         self.web_bar = QLineEdit()
         self.web_spacing = number_field(0.0, minimum=0.0, maximum=big, step=1.0, suffix=length)
         self.curtains = QComboBox()
@@ -260,6 +285,7 @@ class ConcreteWallsDialog(FittedDialog):
         rows: list[tuple[str, QWidget]] = [
             ("Name", self.name),
             ("Members", self.members),
+            ("Wall type", self.category),
             ("Moment in the wall's plane", self.in_plane),
             ("f'c", self.fc),
             ("fy", self.fy),
@@ -271,6 +297,7 @@ class ConcreteWallsDialog(FittedDialog):
             ("Cover to bar centre", self.cover),
             ("End bar", self.boundary_bar),
             ("End bar lines", self.boundary_lines),
+            ("", self.flange_ends),
             ("Web vertical bar", self.web_bar),
             ("Web vertical spacing", self.web_spacing),
             ("Curtains", self.curtains),
@@ -282,7 +309,7 @@ class ConcreteWallsDialog(FittedDialog):
             ("Tie legs across the thickness", self.legs_thick),
         ]
         for text, widget in rows:
-            form.addRow(tr(text), widget)
+            form.addRow(tr(text) if text else "", widget)
         self.error = QLabel()
         self.error.setWordWrap(True)
         self.error.setStyleSheet("color: #a00;")
@@ -290,34 +317,74 @@ class ConcreteWallsDialog(FittedDialog):
         layout.addWidget(self.editor, 2)
         self.tabs.addTab(page, tr("Walls"))
 
-    def _default_pier(self, element_ids: list[int]) -> WallPier:
+    def _default_pier(
+        self, name: str, element_ids: list[int], base: WallSegment | None = None
+    ) -> WallPier:
+        """A wall to start from; ``base`` is the lowest storey of a pier of shells."""
         m, mpa = self._metre, self._mpa
+        length, thickness = 3.0 * m, 0.25 * m
+        if base is not None:
+            length = base.start.length
+            thickness = base.start.thickness or thickness
+        cover = min(0.05 * m, 0.25 * thickness)
         section = WallSection(
-            length=3.0 * m,
-            thickness=0.25 * m,
-            cover=0.05 * m,
+            length=length,
+            thickness=thickness,
+            cover=cover,
             boundary_bar="φ20",
-            boundary_lines=[BarLine(distance=0.05 * m, bars=2), BarLine(distance=0.2 * m, bars=2)],
+            boundary_lines=[
+                BarLine(distance=d, bars=2) for d in (cover, 0.2 * m) if d < 0.5 * length
+            ],
             web_bar="φ12",
             web_spacing=0.2 * m,
             horizontal_bar="φ12",
             horizontal_spacing=0.2 * m,
         )
+        return WallPier(
+            name=name,
+            element_ids=element_ids,
+            pier_label=base.label if base is not None else None,
+            section=section,
+            fc=28.0 * mpa,
+            fy=420.0 * mpa,
+        )
+
+    def _new_name(self) -> str:
         names = {p.name for p in self._piers}
         n = len(self._piers) + 1
         while f"W{n}" in names:
             n += 1
-        return WallPier(
-            name=f"W{n}", element_ids=element_ids, section=section, fc=28.0 * mpa, fy=420.0 * mpa
-        )
+        return f"W{n}"
+
+    def _append(self, piers: list[WallPier]) -> None:
+        for pier in piers:
+            self._piers.append(pier)
+            self.wall_list.addItem(pier.name)
+        self.wall_list.setCurrentRow(len(self._piers) - 1)
+        self._enable_editor()
 
     def _on_add(self) -> None:
         self._store()
-        pier = self._default_pier(list(self._selected))
-        self._piers.append(pier)
-        self.wall_list.addItem(pier.name)
-        self.wall_list.setCurrentRow(len(self._piers) - 1)
-        self._enable_editor()
+        self._append([self._default_pier(self._new_name(), list(self._selected))])
+
+    def _free_labels(self) -> dict[str, WallSegment]:
+        """The pier labels no wall has yet, each with its lowest storey."""
+        used = {p.pier_label for p in self._piers}
+        out: dict[str, WallSegment] = {}
+        for segment in self._segments:
+            if segment.kind == "pier" and segment.label not in used:
+                out.setdefault(segment.label, segment)
+        return out
+
+    def _on_add_labels(self) -> None:
+        self._store()
+        names = {p.name for p in self._piers}
+        self._append(
+            [
+                self._default_pier(label if label not in names else f"{label} (shells)", [], base)
+                for label, base in self._free_labels().items()
+            ]
+        )
 
     def _on_remove(self) -> None:
         row = self.wall_list.currentRow()
@@ -332,6 +399,7 @@ class ConcreteWallsDialog(FittedDialog):
         has = bool(self._piers)
         self.editor.setEnabled(has)
         self.remove_button.setEnabled(has)
+        self.add_labels_button.setEnabled(bool(self._free_labels()))
 
     def _on_current(self, row: int) -> None:
         self._store()
@@ -344,8 +412,16 @@ class ConcreteWallsDialog(FittedDialog):
         s = pier.section
         self.name.setText(pier.name)
         self.members.setText(
-            ", ".join(label_of(self._project, "element", e) for e in pier.element_ids)
+            tr("Shells of the pier {label}").format(label=pier.pier_label)
+            if pier.pier_label
+            else ", ".join(label_of(self._project, "element", e) for e in pier.element_ids)
         )
+        for widget in (self.in_plane, self.lw, self.tw):
+            # A wall of shells takes these from its shells, storey by storey.
+            widget.setEnabled(not pier.pier_label)
+        self.flange_ends.setEnabled(self._has_flanges(pier))
+        self.flange_ends.setChecked(s.flange_end_bars)
+        self.category.setCurrentIndex(self.category.findData(pier.category))
         self.in_plane.setCurrentIndex(self.in_plane.findData(pier.in_plane))
         self.fc.setValue(pier.fc)
         self.fy.setValue(pier.fy)
@@ -369,6 +445,11 @@ class ConcreteWallsDialog(FittedDialog):
         self.error.setText("")
         self._loading = False
 
+    def _has_flanges(self, pier: WallPier) -> bool:
+        return any(
+            s.kind == "pier" and s.label == pier.pier_label and not s.flat for s in self._segments
+        )
+
     def _edited(self, pier: WallPier) -> WallPier:
         """``pier`` with what the editor holds; raises ``ValueError`` when it is not valid."""
         tie = self.tie.text().strip() or None
@@ -379,6 +460,7 @@ class ConcreteWallsDialog(FittedDialog):
                 "cover": self.cover.value(),
                 "boundary_bar": self.boundary_bar.text().strip(),
                 "boundary_lines": parse_lines(self.boundary_lines.text()),
+                "flange_end_bars": self.flange_ends.isChecked(),
                 "web_bar": self.web_bar.text().strip(),
                 "web_spacing": self.web_spacing.value(),
                 "curtains": self.curtains.currentData(),
@@ -394,6 +476,7 @@ class ConcreteWallsDialog(FittedDialog):
         data.update(
             name=self.name.text().strip() or pier.name,
             section=section.model_dump(),
+            category=self.category.currentData(),
             in_plane=self.in_plane.currentData(),
             fc=self.fc.value(),
             fy=self.fy.value(),
@@ -470,11 +553,8 @@ class ConcreteWallsDialog(FittedDialog):
     def failing_elements(self) -> set[int]:
         if self._report is None:
             return set()
-        failing = {w.name for w in self._report.walls if w.status == "NG"}
-        out = {e for p in self._piers if p.name in failing for e in p.element_ids}
-        beams = {c.name for c in self._report.coupling if c.status == "NG"}
-        out |= {e for b in self.coupling.beams() if b.name in beams for e in b.element_ids}
-        return out
+        out = {e for w in self._report.walls if w.status == "NG" for e in w.element_ids}
+        return out | {e for b in self._report.coupling if b.status == "NG" for e in b.element_ids}
 
     def _on_select_failing(self) -> None:
         self.select_failing_requested = True
@@ -511,9 +591,9 @@ class ConcreteWallsDialog(FittedDialog):
                 wall.name,
                 str(len(wall.members)),
                 format_number(wall.hw / wall.lw) if wall.lw else "",
-                format_number(wall.omega_v),
-                format_number(wall.omega_dyn),
-                boundary,
+                format_number(wall.omega_v) if wall.category == "special" else "",
+                format_number(wall.omega_dyn) if wall.category == "special" else "",
+                boundary if wall.category == "special" else tr("Ordinary wall"),
                 format_number(wall.ratio),
                 tr(wall.status),
             )
@@ -579,6 +659,8 @@ class ConcreteWallsDialog(FittedDialog):
                 format_number(m.shear),
                 format_number(m.rho_l),
                 format_number(m.rho_t),
+                format_number(m.rho_t_required),
+                t(m.boundary),
                 t(m.load_set),
             )
             for c, text in enumerate(values):
@@ -589,11 +671,13 @@ class ConcreteWallsDialog(FittedDialog):
         self.member_table.resizeColumnsToContents()
         lines = [f"<b>{wall.name}</b>"]
         if wall.lw:
-            lines.append(
-                f"hw = {format_number(wall.hw)}, lw = {format_number(wall.lw)}, "
-                f"δu = {format_number(wall.delta_u)}, c = {format_number(wall.c)}, "
-                f"{t('c limit')} = {format_number(wall.c_limit)}"
-            )
+            line = f"hw = {format_number(wall.hw)}, lw = {format_number(wall.lw)}"
+            if wall.category == "special":
+                line += (
+                    f", δu = {format_number(wall.delta_u)}, c = {format_number(wall.c)}, "
+                    f"{t('c limit')} = {format_number(wall.c_limit)}"
+                )
+            lines.append(line)
             if wall.special_boundary:
                 lines.append(
                     f"{t('Special boundary element')}: {format_number(wall.boundary_length)} "

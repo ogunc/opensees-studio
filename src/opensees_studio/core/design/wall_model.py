@@ -1,11 +1,12 @@
-"""The special structural walls a project saves (ACI 318-19 18.10).
+"""The structural walls a project saves (ACI 318-19 Chapter 11 and 18.10).
 
 Kept apart from :mod:`core.design.aci318_walls`, which checks them, for the
 reason ``rc_detail_model`` is: ``core.design.settings`` imports these models and
 ``Project`` imports the settings.
 
 A wall pier is a stack of frame members that model the wall as a wide column
-(one or more per storey, its section the wall's gross section). What it is made
+(one or more per storey, its section the wall's gross section), or every shell
+with one pier label (:mod:`core.wall_segments`), storey by storey. What it is made
 of is a :class:`WallSection`: the length ``lw`` and thickness ``tw`` of a
 rectangular wall, the vertical bars of each end (lines of bars across the
 thickness at given distances from the end) and of the web (one or two curtains),
@@ -73,8 +74,11 @@ class WallSection(BaseModel):
     along the length of the boundary."""
     tie_legs_thick: PositiveInt = 2
     """Legs crossing the thickness: ``Ash`` for ``bc`` across the thickness."""
+    flange_end_bars: bool = False
+    """Of a pier of shells with flanges: the free ends of the flanges have the end
+    bars too. The rest of a flange has the web's vertical bars."""
     serialize_without_defaults = omit_when_default(
-        "web_count", "tie", "tie_spacing", "tie_legs_long", "tie_legs_thick"
+        "flange_end_bars", "web_count", "tie", "tie_spacing", "tie_legs_long", "tie_legs_thick"
     )
 
     @model_validator(mode="after")
@@ -86,14 +90,24 @@ class WallSection(BaseModel):
         return self
 
 
+def _one_source(element_ids: list[int], label: str | None, kind: str) -> None:
+    if bool(element_ids) == bool(label):
+        raise ValueError(f"Give either frame members or a {kind} label.")
+
+
 class WallPier(BaseModel):
     """One wall: its frame members and what it is made of."""
 
     model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
 
     name: str
-    element_ids: list[PositiveInt] = Field(min_length=1)
+    element_ids: list[PositiveInt] = Field(default_factory=list)
     """The frame members of the wall, in any order (sorted by elevation)."""
+    pier_label: str | None = None
+    """The label of the shells that are the wall, instead of frame members. Its
+    length and thickness are then those of the shells in each storey."""
+    category: Literal["special", "ordinary"] = "special"
+    """``special``: 18.10; ``ordinary``: Chapter 11."""
     section: WallSection
     sections: dict[int, WallSection] = Field(default_factory=dict)
     """A different section for some members (bars that change with height)."""
@@ -115,25 +129,44 @@ class WallPier(BaseModel):
     storeys: PositiveInt | None = None
     """``ns`` of 18.10.3.1.3; None: the members of the stack."""
     serialize_without_defaults = omit_when_default(
-        "sections", "in_plane", "fyt", "es", "delta_u", "storeys"
+        "element_ids",
+        "pier_label",
+        "category",
+        "sections",
+        "in_plane",
+        "fyt",
+        "es",
+        "delta_u",
+        "storeys",
     )
+
+    @model_validator(mode="after")
+    def _is_somewhere(self) -> WallPier:
+        _one_source(self.element_ids, self.pier_label, "pier")
+        return self
 
     def section_of(self, element_id: int) -> WallSection:
         return self.sections.get(element_id, self.section)
 
 
 class CouplingBeam(BaseModel):
-    """A coupling beam between two wall piers (ACI 318-19 18.10.7).
+    """A coupling beam between two wall piers (ACI 318-19 18.10.7, or 9.9 and 22.5).
 
     Its frame members span the clear length between the piers (rigid offsets or
-    links reach the piers' axes). Reinforced with two intersecting groups of
+    links reach the piers' axes); or it is every beam of shells with one spandrel
+    label, each checked by itself. Reinforced with two intersecting groups of
     diagonal bars (``diagonal_bar`` set) or as a beam of 18.6 (stirrups only).
     """
 
     model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
 
     name: str
-    element_ids: list[PositiveInt] = Field(min_length=1)
+    element_ids: list[PositiveInt] = Field(default_factory=list)
+    spandrel_label: str | None = None
+    """The label of the shells that are the beam, instead of frame members. Its
+    depth, width and clear length are then those of the shells."""
+    category: Literal["special", "ordinary"] = "special"
+    """``special``: 18.10.7; ``ordinary``: 9.9 and 22.5."""
     height: PositiveFloat
     """``h``, the overall depth of the beam."""
     width: PositiveFloat
@@ -176,7 +209,14 @@ class CouplingBeam(BaseModel):
     """Without diagonals: the stirrups of 18.6.5."""
     stirrup_spacing: PositiveFloat | None = None
     stirrup_legs: PositiveInt = 2
+    longitudinal_bar: str | None = None
+    """Without diagonals: the bars of the top and of the bottom face."""
+    longitudinal_bars: PositiveInt = 2
+    """How many, at each face."""
     serialize_without_defaults = omit_when_default(
+        "element_ids",
+        "spandrel_label",
+        "category",
         "clear_length",
         "in_plane",
         "fyt",
@@ -194,7 +234,14 @@ class CouplingBeam(BaseModel):
         "stirrup",
         "stirrup_spacing",
         "stirrup_legs",
+        "longitudinal_bar",
+        "longitudinal_bars",
     )
+
+    @model_validator(mode="after")
+    def _is_somewhere(self) -> CouplingBeam:
+        _one_source(self.element_ids, self.spandrel_label, "spandrel")
+        return self
 
 
 class PileDesign(BaseModel):

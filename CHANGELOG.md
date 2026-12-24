@@ -27,6 +27,18 @@ refused instead of silently downgraded).
   and load combinations. View → Color By paints the walls by label, the ETABS
   import keeps the labels of the file, and the new example `coupled_shell_wall`
   shows it.
+- **Design of concrete walls of shells, and ordinary walls.** Design → Concrete Walls
+  adds a wall for each pier label and a coupling beam for each spandrel label, and
+  checks every storey with the forces of the shells. A wall is special (ACI 318-19
+  18.10) or ordinary (Chapter 11: shear, least steel, spacing and out-of-plane axial
+  strength). A coupling beam without diagonals can have longitudinal bars: its
+  flexure is checked and, in a special wall, its shear is not less than 2 Mpr / ln.
+  The report gains a chapter on walls with the bars and boundary elements of each
+  pier. Verification cases D-39 (SEAOC Volume 3, Example 1, with shells) and D-40.
+- **Concrete walls with flanges (T, L, C, I or box).** A pier label may cover shells
+  that turn a corner: Design → Concrete Walls checks it with its effective flanges
+  (18.10.5.2), bending about both axes at once, and the shear of the webs and of the
+  flanges. Verification case D-41.
 
 ## [0.0.94] - 2026-12-24
 

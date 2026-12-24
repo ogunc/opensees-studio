@@ -41,11 +41,14 @@ import numpy as np
 
 from opensees_studio.core.design.aci318 import EPS_CU, RcSection
 from opensees_studio.core.design.wall_model import WallSection
+from opensees_studio.core.design.wall_shape import FlangePart, WallShape, leg_fibres
 from opensees_studio.core.sections.concrete import bar_size
 from opensees_studio.core.units import UnitSystem, length_scale
 
 #: Concrete strips along the length of the wall in its fibre section.
 STRIPS = 300
+#: Fibres across the thickness of a wall with flanges, which bends about both axes.
+LAYERS = 24
 
 
 @dataclass(frozen=True)
@@ -123,6 +126,61 @@ def wall_section(
     concrete = np.column_stack([centres, np.zeros_like(centres), area])
     bars = wall_bars(spec, units).all
     return RcSection(concrete=concrete, bars=bars, fc=fc, fy=fy, es=es, mpa=mpa)
+
+
+def flanged_section(
+    spec: WallSection,
+    shape: WallShape,
+    *,
+    fc: float,
+    fy: float,
+    es: float,
+    units: UnitSystem,
+    mpa: float,
+) -> RcSection:
+    """The fibres of a wall with flanges and its bars: the webs whole, as ``spec`` says
+    (its length and thickness those of each web), and the effective flanges."""
+    concrete, bars = [], []
+    for web in shape.webs:
+        size = {"length": web.length, "thickness": web.thickness}
+        rows = wall_bars(spec.model_copy(update=size), units).all
+        middle = web.at(web.length / 2.0)
+        concrete.append(leg_fibres(web, STRIPS, LAYERS))
+        bars.append(rows + np.array([*middle, 0.0]))
+    for part in shape.parts:
+        concrete.append(leg_fibres(part.leg, max(8, round(STRIPS / 4)), LAYERS))
+        bars.append(_flange_bars(spec, part, units))
+    return RcSection(
+        concrete=np.vstack(concrete), bars=np.vstack(bars), fc=fc, fy=fy, es=es, mpa=mpa
+    )
+
+
+def _flange_bars(spec: WallSection, part: FlangePart, units: UnitSystem) -> np.ndarray:
+    """The end bars at the free ends (where asked for), web bars in the rest."""
+    leg = part.leg
+    inner = leg.thickness / 2.0 - spec.cover
+    end_area, web_area = bar_size(spec.boundary_bar, units)[1], bar_size(spec.web_bar, units)[1]
+    lines = spec.boundary_lines if spec.flange_end_bars else []
+    lines = [line for line in lines if line.distance < leg.length]
+    rows = []
+    low, high = 0.0, leg.length
+    for free, start in ((part.free_start, True), (part.free_end, False)):
+        if not free or not lines:
+            continue
+        for line in lines:
+            s = line.distance if start else leg.length - line.distance
+            across = [0.0] if line.bars == 1 else list(np.linspace(-inner, inner, line.bars))
+            rows += [(*leg.at(s, o), end_area) for o in across]
+        if start:
+            low = max(line.distance for line in lines)
+        else:
+            high = leg.length - max(line.distance for line in lines)
+    count = math.ceil((high - low) / spec.web_spacing - 1e-9)
+    curtains = [0.0] if spec.curtains == 1 else [-inner, inner]
+    for k in range(max(count, 0)):
+        s = low + (k + 0.5) * (high - low) / count
+        rows += [(*leg.at(s, o), web_area) for o in curtains]
+    return np.asarray(rows, dtype=float).reshape(-1, 3)
 
 
 def web_ratios(spec: WallSection, units: UnitSystem) -> tuple[float, float]:

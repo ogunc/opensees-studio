@@ -18,6 +18,8 @@ force, shear and moment of each pier and spandrel in every storey.
   EQ X (an inverted triangle of 900 kN) as static cases; three modes in the
   plane of the wall with 55 t per floor and a design spectrum (SDS 1.0, SD1
   0.6, R = 5) combined by CQC.
+- Design → Concrete Walls: both piers as special walls (ACI 318-19 18.10) with
+  eight φ25 at each end, and the beams S1 with two groups of four φ25 diagonals.
 """
 
 from __future__ import annotations
@@ -45,6 +47,8 @@ from opensees_studio.core import (
     UnitSystem,
 )
 from opensees_studio.core.combinations import CombinationTerm, LoadCombination
+from opensees_studio.core.design.settings import ConcreteDesign, DesignSettings
+from opensees_studio.core.design.wall_model import BarLine, CouplingBeam, WallPier, WallSection
 from opensees_studio.services import load_project, save_project
 
 STOREYS = 5
@@ -62,6 +66,58 @@ DEAD_LINE, LIVE_LINE = 40.0e3, 12.0e3  # N/m on each floor
 BASE_SHEAR = 900.0e3  # N
 FLOOR_MASS = 55.0e3  # kg
 SDS, SD1, R = 1.0, 0.6, 5.0
+
+
+FC, FY = 28.0e6, 420.0e6  # Pa
+
+
+def _design() -> DesignSettings:
+    """Both piers and the beams over the doors, found by their labels."""
+
+    def pier(label: str, length: float) -> WallPier:
+        return WallPier(
+            name=label,
+            pier_label=label,
+            section=WallSection(
+                length=length,
+                thickness=THICKNESS,
+                cover=0.05,
+                boundary_bar="φ25",
+                boundary_lines=[BarLine(distance=d) for d in (0.05, 0.2, 0.35, 0.5)],
+                web_bar="φ12",
+                web_spacing=0.2,
+                horizontal_bar="φ12",
+                horizontal_spacing=0.2,
+                tie="φ12",
+                tie_spacing=0.08,
+                tie_legs_long=6,
+            ),
+            fc=FC,
+            fy=FY,
+        )
+
+    beam = CouplingBeam(
+        name="S1",
+        spandrel_label="S1",
+        height=HEIGHT - DOOR_HEIGHT,
+        width=THICKNESS,
+        clear_length=DOOR[1] - DOOR[0],
+        fc=FC,
+        fy=FY,
+        cover=0.04,
+        diagonal_bar="φ25",
+        diagonal_offset=0.15,
+        tie="φ12",
+        tie_spacing=0.1,
+        tie_legs_vertical=2,
+        tie_legs_horizontal=10,
+    )
+    return DesignSettings(
+        drift_amplification=5.0,
+        concrete=ConcreteDesign(
+            walls=[pier("P1", DOOR[0]), pier("P2", XS[-1] - DOOR[1])], coupling_beams=[beam]
+        ),
+    )
 
 
 def _label(x: float, dz: float) -> dict[str, str] | None:
@@ -110,9 +166,7 @@ def build() -> Project:
                     joint(left, z0 + high),
                 )
                 elements.append(
-                    ShellMITC4Element(
-                        id=len(elements) + 1, nodes=corners, section_id=1, **labels
-                    )
+                    ShellMITC4Element(id=len(elements) + 1, nodes=corners, section_id=1, **labels)
                 )
 
     def floor_line(storey: int, total: float, dof: int) -> list[NodalLoad]:
@@ -211,6 +265,7 @@ def build() -> Project:
             ),
         ],
         combinations=combinations,
+        design=_design(),
     )
 
 

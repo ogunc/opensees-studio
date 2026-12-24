@@ -1,7 +1,7 @@
-"""The Coupling Beams tab of Design → Concrete Walls (ACI 318-19 18.10.7).
+"""The Coupling Beams tab of Design → Concrete Walls (ACI 318-19 18.10.7 and 9.9).
 
 A list of the coupling beams on the left, the one selected on the right: its
-frame members (the selection when it was added), its section, its diagonal bars
+frame members (the selection when it was added) or its spandrel label, its section, its diagonal bars
 and how they are confined. Lengths and stresses are in the project's units.
 """
 
@@ -25,6 +25,7 @@ from PySide6.QtWidgets import (
 
 from opensees_studio.core.design.wall_model import CouplingBeam
 from opensees_studio.core.labels import label_of
+from opensees_studio.core.wall_segments import WallSegment
 from opensees_studio.views.dialogs.parametric_wizard import number_field
 from opensees_studio.views.float_field import FloatField
 from opensees_studio.views.i18n import tr
@@ -46,12 +47,14 @@ class CouplingBeamsTab(QWidget):
         defaults: dict[str, float],
         length: str,
         stress: str,
+        spandrels: Sequence[WallSegment] = (),
     ) -> None:
         super().__init__()
         self._project = project
         self._beams = list(beams)
         self._selected = list(selected)
         self._defaults = defaults
+        self._spandrels = list(spandrels)
         self._current = -1
         self._loading = False
         layout = QHBoxLayout(self)
@@ -65,9 +68,15 @@ class CouplingBeamsTab(QWidget):
             tr("Select the frame members of one coupling beam before opening this dialog.")
         )
         self.add_button.clicked.connect(self._on_add)
+        self.add_labels_button = QPushButton(tr("Add Beams From Spandrel Labels"))
+        self.add_labels_button.setToolTip(
+            tr("One coupling beam for each spandrel label of the shells that has none yet.")
+        )
+        self.add_labels_button.clicked.connect(self._on_add_labels)
         self.remove_button = QPushButton(tr("Remove Coupling Beam"))
         self.remove_button.clicked.connect(self._on_remove)
         left.addWidget(self.add_button)
+        left.addWidget(self.add_labels_button)
         left.addWidget(self.remove_button)
         layout.addLayout(left, 1)
 
@@ -81,6 +90,9 @@ class CouplingBeamsTab(QWidget):
         self.name = QLineEdit()
         self.members = QLabel()
         self.members.setWordWrap(True)
+        self.category = QComboBox()
+        self.category.addItem(tr("Special (18.10.7)"), "special")
+        self.category.addItem(tr("Ordinary (22.5 and 9.9)"), "ordinary")
         self.in_plane = QComboBox()
         self.in_plane.addItem(tr("M3 (shear V2)"), "M3")
         self.in_plane.addItem(tr("M2 (shear V3)"), "M2")
@@ -119,9 +131,16 @@ class CouplingBeamsTab(QWidget):
         self.stirrup_spacing = length_field()
         self.stirrup_legs = QSpinBox()
         self.stirrup_legs.setRange(1, 20)
+        self.longitudinal_bar = QLineEdit()
+        self.longitudinal_bar.setToolTip(
+            tr("Bars of the top and of the bottom face of a beam without diagonals.")
+        )
+        self.longitudinal_bars = QSpinBox()
+        self.longitudinal_bars.setRange(1, 40)
         rows: list[tuple[str, QWidget]] = [
             ("Name", self.name),
             ("Members", self.members),
+            ("Beam type", self.category),
             ("Moment in the wall's plane", self.in_plane),
             ("Depth h", self.h),
             ("Width bw", self.bw),
@@ -144,6 +163,8 @@ class CouplingBeamsTab(QWidget):
             ("Stirrup (no diagonals)", self.stirrup),
             ("Stirrup spacing", self.stirrup_spacing),
             ("Stirrup legs", self.stirrup_legs),
+            ("Longitudinal bar (no diagonals)", self.longitudinal_bar),
+            ("Longitudinal bars per face", self.longitudinal_bars),
         ]
         for text, widget in rows:
             form.addRow(tr(text), widget)
@@ -162,6 +183,36 @@ class CouplingBeamsTab(QWidget):
         has = bool(self._beams)
         self.editor.setEnabled(has)
         self.remove_button.setEnabled(has)
+        self.add_labels_button.setEnabled(bool(self._free_labels()))
+
+    def _free_labels(self) -> dict[str, WallSegment]:
+        """The spandrel labels no beam has yet, each with its lowest beam."""
+        used = {b.spandrel_label for b in self._beams}
+        out: dict[str, WallSegment] = {}
+        for segment in self._spandrels:
+            if segment.label not in used:
+                out.setdefault(segment.label, segment)
+        return out
+
+    def _on_add_labels(self) -> None:
+        self.store()
+        names = {b.name for b in self._beams}
+        d = self._defaults
+        for label, segment in self._free_labels().items():
+            beam = CouplingBeam(
+                name=label if label not in names else f"{label} (shells)",
+                spandrel_label=label,
+                height=segment.start.length,
+                width=segment.start.thickness or d["width"],
+                clear_length=segment.span,
+                fc=d["fc"],
+                fy=d["fy"],
+                cover=d["cover"],
+            )
+            self._beams.append(beam)
+            self.beam_list.addItem(beam.name)
+        self.beam_list.setCurrentRow(len(self._beams) - 1)
+        self._enable()
 
     def _on_add(self) -> None:
         self.store()
@@ -203,8 +254,14 @@ class CouplingBeamsTab(QWidget):
         self._loading = True
         self.name.setText(beam.name)
         self.members.setText(
-            ", ".join(label_of(self._project, "element", e) for e in beam.element_ids)
+            tr("Shells of the spandrel {label}").format(label=beam.spandrel_label)
+            if beam.spandrel_label
+            else ", ".join(label_of(self._project, "element", e) for e in beam.element_ids)
         )
+        for widget in (self.in_plane, self.h, self.bw, self.ln):
+            # A beam of shells takes these from its shells, storey by storey.
+            widget.setEnabled(not beam.spandrel_label)
+        self.category.setCurrentIndex(self.category.findData(beam.category))
         self.in_plane.setCurrentIndex(self.in_plane.findData(beam.in_plane))
         self.h.setValue(beam.height)
         self.bw.setValue(beam.width)
@@ -227,6 +284,8 @@ class CouplingBeamsTab(QWidget):
         self.stirrup.setText(beam.stirrup or "")
         self.stirrup_spacing.setValue(beam.stirrup_spacing or 0.0)
         self.stirrup_legs.setValue(beam.stirrup_legs)
+        self.longitudinal_bar.setText(beam.longitudinal_bar or "")
+        self.longitudinal_bars.setValue(beam.longitudinal_bars)
         self.error.setText("")
         self._loading = False
 
@@ -234,6 +293,7 @@ class CouplingBeamsTab(QWidget):
         data = beam.model_dump()
         data.update(
             name=self.name.text().strip() or beam.name,
+            category=self.category.currentData(),
             in_plane=self.in_plane.currentData(),
             height=self.h.value(),
             width=self.bw.value(),
@@ -256,6 +316,8 @@ class CouplingBeamsTab(QWidget):
             stirrup=self.stirrup.text().strip() or None,
             stirrup_spacing=_optional(self.stirrup_spacing),
             stirrup_legs=self.stirrup_legs.value(),
+            longitudinal_bar=self.longitudinal_bar.text().strip() or None,
+            longitudinal_bars=self.longitudinal_bars.value(),
         )
         return CouplingBeam.model_validate(data)
 

@@ -46,6 +46,7 @@ from opensees_studio.services.report_footings import footings_section
 from opensees_studio.services.report_pile_caps import pile_caps_section
 from opensees_studio.services.report_slabs import slabs_section
 from opensees_studio.services.report_storey_checks import storey_checks_section
+from opensees_studio.services.report_walls import walls_section
 from opensees_studio.services.result_tables import (
     ResultTable,
     buckling_tables,
@@ -863,6 +864,7 @@ def _report_body(
     by_case = {getattr(r, "case_id", k): r for k, r in enumerate(items)}
     parts.append(_design_section(project, by_case))
     parts.append(moment_connections_section(project, by_case, _table))
+    parts.append(walls_section(project, by_case, project.design, _table))
     parts.append(slabs_section(project, by_case, _table))
     return "".join(parts)
 

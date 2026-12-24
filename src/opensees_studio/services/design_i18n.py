@@ -15,6 +15,8 @@ from __future__ import annotations
 import re
 from collections.abc import Callable
 
+from opensees_studio.services.wall_i18n import wall_phrase
+
 #: Whole strings: limit states, calculation steps, statuses.
 SPANISH_DESIGN: dict[str, str] = {
     # limit states
@@ -515,6 +517,9 @@ def translate_design(text: str, language: str = "en") -> str:
         return text
     if text in SPANISH_DESIGN:
         return SPANISH_DESIGN[text]
+    wall = wall_phrase(text)
+    if wall is not None:
+        return wall
     for pattern, repl in _PATTERNS:
         if pattern.match(text):
             return pattern.sub(repl, text)

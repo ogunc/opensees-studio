@@ -309,11 +309,11 @@ class ConcreteDesign(BaseModel):
     )
     walls: list[WallPier] = Field(
         default_factory=list,
-        description="Special structural walls (ACI 318-19 18.10).",
+        description="Structural walls, special (ACI 318-19 18.10) or ordinary (Chapter 11).",
     )
     coupling_beams: list[CouplingBeam] = Field(
         default_factory=list,
-        description="Coupling beams of the special walls (ACI 318-19 18.10.7).",
+        description="Coupling beams of the walls (ACI 318-19 18.10.7, or 9.9 and 22.5).",
     )
     piles: list[PileDesign] = Field(
         default_factory=list,

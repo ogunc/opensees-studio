@@ -107,3 +107,53 @@ def test_a_coupling_beam_is_added_from_the_selection(qtbot) -> None:
     assert dialog.settings().concrete.coupling_beams == beams
     dialog.coupling.remove_button.click()
     assert dialog.settings().concrete is None
+
+
+SHELLS = Path(__file__).resolve().parents[2] / "examples" / "coupled_shell_wall.osmodel"
+
+
+def test_walls_and_beams_come_from_the_labels_of_the_shells(qtbot) -> None:
+    project = load_project(SHELLS)
+    saved = project.design
+    dialog = ConcreteWallsDialog(project, {})
+    qtbot.addWidget(dialog)
+    assert dialog.settings() == saved
+    assert not dialog.add_labels_button.isEnabled()
+    assert not dialog.lw.isEnabled() and not dialog.coupling.h.isEnabled()
+
+    project.design = None
+    dialog = ConcreteWallsDialog(project, {})
+    qtbot.addWidget(dialog)
+    assert dialog.add_labels_button.isEnabled()
+    dialog.add_labels_button.click()
+    dialog.coupling.add_labels_button.click()
+    assert not dialog.add_labels_button.isEnabled()
+    dialog.category.setCurrentIndex(dialog.category.findData("ordinary"))
+    walls = dialog.walls()
+    assert [(w.name, w.pier_label, w.element_ids, w.category) for w in walls] == [
+        ("P1", "P1", [], "special"),
+        ("P2", "P2", [], "ordinary"),
+    ]
+    assert walls[1].section.length == pytest.approx(3.5)
+    assert walls[1].section.thickness == pytest.approx(0.25)
+    beams = dialog.coupling.beams()
+    assert [(b.spandrel_label, b.height, b.clear_length) for b in beams] == [
+        ("S1", pytest.approx(1.0), pytest.approx(1.5))
+    ]
+
+
+def test_the_end_bars_of_the_flanges_are_asked_only_where_there_are_flanges(qtbot) -> None:  # type: ignore[no-untyped-def]
+    from opensees_studio.services.verification.design_walls import (
+        special_wall_project,
+        t_wall_project,
+    )
+
+    dialog = ConcreteWallsDialog(t_wall_project(), {})
+    qtbot.addWidget(dialog)
+    assert dialog.flange_ends.isEnabled() and not dialog.flange_ends.isChecked()
+    dialog.flange_ends.setChecked(True)
+    assert dialog.settings().concrete.walls[0].section.flange_end_bars
+
+    flat = ConcreteWallsDialog(special_wall_project(), {})
+    qtbot.addWidget(flat)
+    assert not flat.flange_ends.isEnabled()

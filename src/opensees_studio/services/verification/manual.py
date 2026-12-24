@@ -17,6 +17,7 @@ from opensees_studio.services.verification import (
     design_masonry,
     design_steel,
     design_steel_seismic,
+    design_walls,
     dynamic_linear,
     dynamic_nonlinear,
     reports,
@@ -88,8 +89,8 @@ SECTIONS: tuple[Section, ...] = (
         "D2",
         "Design",
         "Reinforced concrete",
-        "ACI 318 beam, column, special wall, coupling beams and flat plate",
-        tuple(design_concrete.CASES),
+        "ACI 318 beam, column, special and ordinary walls, coupling beams and flat plate",
+        (*design_concrete.CASES, *design_walls.CASES),
     ),
     Section(
         "D3",

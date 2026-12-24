@@ -1,18 +1,20 @@
-"""The special structural wall check (ACI 318-19 18.10): every wall pier over the load sets.
+"""The structural wall check (ACI 318-19): every wall pier over the load sets.
 
 A wall pier (:class:`core.design.wall_model.WallPier`) is a stack of frame
-members that model a wall as a wide column. Its demands are those of the
-concrete frame check (the diagrams of every case a load set needs, combined),
-read at both ends of each member in the wall's plane; its capacity comes from
-the wall's own section (:func:`core.design.aci318_walls.wall_section`), not from
-the members' section, which only gives the analysis its stiffness.
+members that model a wall as a wide column, or the shells of a pier label storey
+by storey (:mod:`services.wall_members` reads the forces of both). Its demands are
+those of the concrete frame check (the results of every case a load set needs,
+combined), in the wall's plane; its capacity comes from the wall's own section
+(:func:`core.design.aci318_walls.wall_section`), not from the members' section,
+which only gives the analysis its stiffness.
 
-The critical section is the base of the lowest member. Ωv and the neutral axis
-depth for the boundary elements are taken there, over the load sets that hold
-an earthquake (a case whose name says ``E``, or a response spectrum); ωv over
-the members of the stack. ``δu`` is the wall's own value or the largest
+A *special* wall follows 18.10. The critical section is its base. Ωv and the
+neutral axis depth for the boundary elements are taken there, over the load sets
+that hold an earthquake (a case whose name says ``E``, or a response spectrum); ωv
+over the storeys of the stack. ``δu`` is the wall's own value or the largest
 horizontal displacement of its top relative to its base in an earthquake case
-times the design settings' drift amplification (Cd / Ie).
+times the design settings' drift amplification (Cd / Ie). An *ordinary* wall
+follows Chapter 11 (:mod:`services.ordinary_walls`).
 """
 
 from __future__ import annotations
@@ -25,75 +27,34 @@ from typing import Any
 import numpy as np
 
 from opensees_studio.core.combinations import guess_load_role
+from opensees_studio.core.design import aci318_ordinary_walls as ow
 from opensees_studio.core.design import aci318_walls as walls
 from opensees_studio.core.design.aci318 import (
     Check,
-    RcSection,
-    design_moment_capacity,
     interaction_curve,
 )
 from opensees_studio.core.design.aci318_ch18 import nominal_moment, probable_section
 from opensees_studio.core.design.settings import ConcreteDesign, DesignSettings
-from opensees_studio.core.design.wall_model import WallPier, WallSection
-from opensees_studio.core.geometry.elements import FRAME_ELEMENT_CLASSES
-from opensees_studio.core.labels import element_label
+from opensees_studio.core.design.wall_model import WallPier
 from opensees_studio.core.sections.concrete import bar_size
 from opensees_studio.core.units import UnitSystem, length_scale, stress_scale
 from opensees_studio.services.concrete_design import load_set_demands
 from opensees_studio.services.coupling_beams import CouplingResult, coupling_beam_checks
+from opensees_studio.services.flange_shear import AcrossShear as _Across
+from opensees_studio.services.ordinary_walls import check_ordinary_wall
 from opensees_studio.services.results import ResponseSpectrumResults, StaticResults
 from opensees_studio.services.steel_demands import Alternative
+from opensees_studio.services.wall_members import Actions, ShellForces, WallMember, wall_members
+from opensees_studio.services.wall_results import WallMemberResult, WallResult
 
 #: Modulus of the bars when the wall gives none, MPa.
 ES_MPA = 200_000.0
 
-
-@dataclass
-class WallMemberResult:
-    """The governing demand and strength of one member of a wall."""
-
-    element_id: int
-    label: str
-    bottom: float
-    top: float
-    flexure: float = 0.0
-    """Largest Mu / φMn at Pu over its ends and the load sets."""
-    shear: float = 0.0
-    """Largest Ve / φVn."""
-    pu: float = 0.0
-    mu: float = 0.0
-    phi_mn: float = 0.0
-    vu: float = 0.0
-    ve: float = 0.0
-    phi_vn: float = 0.0
-    load_set: str = ""
-    rho_l: float = 0.0
-    rho_t: float = 0.0
-    boundary: str = ""
-    """What the boundary of this member needs (special element, ties or nothing)."""
-
-
-@dataclass
-class WallResult:
-    """One wall: its members, the checks of the whole wall, and its governing ratio."""
-
-    name: str
-    status: str = "not designed"
-    ratio: float = 0.0
-    governing: str = ""
-    members: list[WallMemberResult] = field(default_factory=list)
-    checks: list[Check] = field(default_factory=list)
-    hw: float = 0.0
-    lw: float = 0.0
-    omega_v: float = 1.0
-    omega_dyn: float = 1.0
-    delta_u: float = 0.0
-    c: float = 0.0
-    c_limit: float = 0.0
-    special_boundary: bool = False
-    boundary_length: float = 0.0
-    boundary_height: float = 0.0
-    notes: list[str] = field(default_factory=list)
+FLEXURE_DETAIL = {
+    False: "Mu / φMn at Pu",
+    True: "M2 and M3 together over the strength in their direction, at Pu",
+}
+"""How the flexure is compared, by whether the wall has flanges."""
 
 
 @dataclass
@@ -165,68 +126,10 @@ def elastic_top_drift(project: Any, results: Mapping[int, Any], base: int, top: 
     return worst
 
 
-@dataclass
-class _Member:
-    element: Any
-    bottom_node: int
-    top_node: int
-    bottom: float
-    top: float
-    bottom_station: int
-    """Index of the station at the bottom of the member (0 or the last)."""
-    spec: WallSection
-    section: RcSection
-    curve: list[Any]
-
-
-def _stack(project: Any, pier: WallPier, u: _Units, fy: float, es: float) -> list[_Member]:
-    elements = {e.id: e for e in project.elements}
-    coords = {n.id: n.coords for n in project.nodes}
-    vertical = 2  # Z is the elevation axis of every model.
-    out: list[_Member] = []
-    for eid in pier.element_ids:
-        element = elements.get(eid)
-        if element is None or not isinstance(element, FRAME_ELEMENT_CLASSES):
-            continue
-        i, j = element.nodes[:2]
-        zi, zj = coords[i][vertical], coords[j][vertical]
-        spec = pier.section_of(eid)
-        section = walls.wall_section(spec, fc=pier.fc, fy=fy, es=es, units=u.units, mpa=u.mpa)
-        bottom_i = zi <= zj
-        out.append(
-            _Member(
-                element=element,
-                bottom_node=i if bottom_i else j,
-                top_node=j if bottom_i else i,
-                bottom=min(zi, zj),
-                top=max(zi, zj),
-                bottom_station=0 if bottom_i else -1,
-                spec=spec,
-                section=section,
-                curve=interaction_curve(section, "y"),
-            )
-        )
-    out.sort(key=lambda m: m.bottom)
-    return out
-
-
-def _ends(
-    values: Mapping[str, np.ndarray], pier: WallPier, member: _Member
-) -> list[tuple[float, float, float, bool]]:
-    """``(Pu, Mu, Vu, at the bottom)`` at both ends of a member, in the wall's plane."""
-    moment, shear = ("M3", "V2") if pier.in_plane == "M3" else ("M2", "V3")
-    bottom = member.bottom_station
-    top = -1 if bottom == 0 else 0
-    return [
-        (float(values["N"][k]), float(values[moment][k]), float(values[shear][k]), k == bottom)
-        for k in (bottom, top)
-    ]
-
-
 def concrete_wall_check(
     project: Any, results: Mapping[int, Any], settings: DesignSettings | None = None
 ) -> WallReport:
-    """Check every wall pier of the design settings against ACI 318-19 18.10."""
+    """Check every wall pier and coupling beam of the design settings (ACI 318-19)."""
     settings = settings or DesignSettings()
     concrete = settings.concrete or ConcreteDesign()
     report = WallReport()
@@ -236,10 +139,11 @@ def concrete_wall_check(
     report.notes += demands.notes
     report.load_sets += demands.labels
     u = _units(project)
+    shells = ShellForces(project, results)
     for pier in concrete.walls:
-        result = _check_wall(project, results, settings, concrete, demands, pier, u)
+        result = _check_wall(project, results, settings, concrete, demands, pier, u, shells)
         report.walls.append(result)
-    report.coupling = coupling_beam_checks(project, concrete, demands, settings.ratio_limit)
+    report.coupling = coupling_beam_checks(project, concrete, demands, settings.ratio_limit, shells)
     return report
 
 
@@ -251,19 +155,25 @@ def _check_wall(
     demands: Any,
     pier: WallPier,
     u: _Units,
+    shells: ShellForces,
 ) -> WallResult:
-    result = WallResult(name=pier.name)
+    result = WallResult(name=pier.name, category=pier.category)
     fy = pier.fy
     fyt = pier.fyt or pier.fy
     es = pier.es or ES_MPA * u.mpa
     lam = concrete.lam
-    stack = _stack(project, pier, u, fy, es)
-    missing = len(pier.element_ids) - len(stack)
-    if missing:
-        result.notes.append(f"{missing} member(s) of the wall are not frame members of the model.")
+    stack, notes = wall_members(
+        project, pier, demands, shells, fy=fy, es=es, units=u.units, mpa=u.mpa
+    )
+    result.notes += notes
     if not stack:
-        result.notes.append("No member to check.")
+        result.notes.append(
+            f"No shell with forces has the pier label {pier.pier_label}."
+            if pier.pier_label
+            else "No member to check."
+        )
         return result
+    result.element_ids = tuple(eid for member in stack for eid in member.element_ids)
     if not demands.alternatives:
         result.notes.append("No load set with results.")
         return result
@@ -277,16 +187,20 @@ def _check_wall(
         (label, alt) for label, alt in demands.alternatives if _is_seismic(project, results, alt)
     ]
 
+    if pier.category == "ordinary":
+        check_ordinary_wall(
+            result, stack, demands.alternatives, pier, units=u.units, lam=lam, mpa=u.mpa
+        )
+        _set_governing(result, settings.ratio_limit)
+        return result
+
     # Ωv at the critical section (Table 18.10.3.1.2), over the earthquake load sets.
     probable_curve = interaction_curve(probable_section(base.section), "y")
     omega_v = 1.0
-    base_actions: list[tuple[str, float, float, float]] = []
-    for label, alt in seismic:
-        pu, mu, vu, _ = _ends(demands.values(alt, base.element.id), pier, base)[0]
-        base_actions.append((label, pu, mu, vu))
-        sign = math.copysign(1.0, mu) if mu else 1.0
-        mpr = nominal_moment(probable_curve, pu, sign)
-        omega_v = max(omega_v, walls.overstrength_factor(hwcs / lw, mpr, abs(mu)))
+    base_actions = [base.read(alt)[0] for _label, alt in seismic]
+    for at in base_actions:
+        mpr = nominal_moment(probable_curve, at.pu, at.side)
+        omega_v = max(omega_v, walls.overstrength_factor(hwcs / lw, mpr, abs(at.mu)))
     ns = walls.storeys_for_amplification(pier.storeys or len(stack), hwcs, u.units)
     omega_dyn = walls.dynamic_factor(hwcs / lw, ns)
     result.omega_v, result.omega_dyn = omega_v, omega_dyn
@@ -296,37 +210,46 @@ def _check_wall(
     max_vu = 0.0
     for member in stack:
         row = WallMemberResult(
-            element_id=member.element.id,
-            label=element_label(member.element),
+            element_id=member.key,
+            label=member.label,
             bottom=member.bottom,
             top=member.top,
+            spec=member.spec,
+            flanges=member.flanges,
         )
-        spec = member.spec
-        acv = spec.length * spec.thickness
-        row.rho_l, row.rho_t = walls.web_ratios(spec, u.units)
+        acv = member.acv
+        row.rho_l, row.rho_t = walls.web_ratios(member.spec, u.units)
+        across = _Across(member, row.rho_t, result.hw, pier.fc, fyt, lam, u.mpa)
         phi_vn_by_phi = walls.shear_strength(
             acv=acv, fc=pier.fc, rho_t=row.rho_t, fyt=fyt, hw_lw=hw_lw, lam=lam, mpa=u.mpa
         )
         for label, alt in demands.alternatives:
             amplified = label in seismic_labels
-            for pu, mu, vu, _at_bottom in _ends(
-                demands.values(alt, member.element.id), pier, member
-            ):
+            for at in member.read(alt):
+                vu = at.vu
                 max_vu = max(max_vu, abs(vu))
-                sign = math.copysign(1.0, mu) if mu else 1.0
-                phi_mn, _phi = design_moment_capacity(member.curve, pu, member.section, sign)
-                flexure = abs(mu) / phi_mn if phi_mn > 0.0 else math.inf
-                if pu > member.section.pn_max:
-                    flexure = max(flexure, pu / member.section.pn_max)
+                flexure, phi_mn = member.flexure(at)
                 ve = walls.design_shear(vu, omega_v, omega_dyn) if amplified else abs(vu)
-                phi = _shear_phi(hw_lw, phi_vn_by_phi, member, pu, mu, vu, sign)
+                phi = _shear_phi(hw_lw, phi_vn_by_phi, member, at)
                 shear = ve / (phi * phi_vn_by_phi) if phi_vn_by_phi > 0.0 else math.inf
                 if flexure > row.flexure:
-                    row.flexure, row.pu, row.mu, row.phi_mn = flexure, pu, mu, phi_mn
+                    row.flexure, row.pu, row.mu, row.phi_mn = flexure, at.pu, at.mu, phi_mn
                     row.load_set = label
                 if shear > row.shear:
                     row.shear, row.vu, row.ve, row.phi_vn = shear, vu, ve, phi * phi_vn_by_phi
+                across.add(at.v_across, omega_v, omega_dyn, amplified=amplified)
+        row.rho_t_required = ow.required_rho_t(
+            vu=row.ve,
+            phi=row.phi_vn / phi_vn_by_phi if phi_vn_by_phi > 0.0 else 0.75,
+            alpha=walls.alpha_c(hw_lw),
+            acv=acv,
+            fc=pier.fc,
+            fyt=fyt,
+            lam=lam,
+            mpa=u.mpa,
+        )
         result.members.append(row)
+        across.report(result, row.label, "18.10.3, 18.10.4")
 
     _distributed_checks(result, stack, pier, u, hw_lw, lam, max_vu)
     _boundary_checks(
@@ -334,40 +257,54 @@ def _check_wall(
     )
     _sliding_check(result, base, base_actions, pier, u, lam, omega_v, omega_dyn)
 
+    if any(m.spec.length <= 6.0 * m.spec.thickness for m in stack):
+        result.notes.append(
+            "lw/tw ≤ 6: check whether the segment is a wall pier or a column (Table R18.10.1, "
+            "18.10.8); its hoops are not checked here."
+        )
+    flanged = any(m.shape is not None for m in stack)
+    if flanged and result.special_boundary:
+        result.notes.append(
+            "Where a flange is in compression the special boundary element also takes the "
+            "effective flange and 300 mm of the web (18.10.6.4(d)); the hoops of the flange "
+            "are not checked."
+        )
     for row in result.members:
         result.checks.append(
             Check(
                 f"Flexure with axial force, {row.label}",
                 row.flexure,
                 "18.10.5, 22.4",
-                "Mu / φMn at Pu",
+                FLEXURE_DETAIL[flanged],
             )
         )
         result.checks.append(
             Check(f"Shear, {row.label}", row.shear, "18.10.3, 18.10.4", "Ve / φVn")
         )
-    governing = max(result.checks, key=lambda c: c.ratio, default=None)
-    if governing is not None:
-        result.ratio, result.governing = governing.ratio, governing.name
-        result.status = "NG" if result.ratio > settings.ratio_limit else "OK"
+    _set_governing(result, settings.ratio_limit)
     return result
 
 
-def _shear_phi(
-    hw_lw: float, vn: float, member: _Member, pu: float, mu: float, vu: float, sign: float
-) -> float:
+def _set_governing(result: WallResult, limit: float) -> None:
+    governing = max(result.checks, key=lambda c: c.ratio, default=None)
+    if governing is not None:
+        result.ratio, result.governing = governing.ratio, governing.name
+        result.status = "NG" if result.ratio > limit else "OK"
+
+
+def _shear_phi(hw_lw: float, vn: float, member: WallMember, at: Actions) -> float:
     """0.75, or 0.60 (21.2.4.1) where Vn is below the shear that develops Mn and the
     wall is not one 18.10.6.2 designs (18.10.4.6)."""
-    if hw_lw >= 2.0 or mu == 0.0:
+    if hw_lw >= 2.0 or at.mu == 0.0:
         return 0.75
-    mn = nominal_moment(interaction_curve(member.section, "y"), pu, sign)
-    v_at_mn = abs(vu) * mn / abs(mu)
+    mn = nominal_moment(interaction_curve(member.section, "y"), at.pu, at.side)
+    v_at_mn = abs(at.vu) * mn / abs(at.mu)
     return 0.75 if vn >= v_at_mn else 0.60
 
 
 def _distributed_checks(
     result: WallResult,
-    stack: list[_Member],
+    stack: list[WallMember],
     pier: WallPier,
     u: _Units,
     hw_lw: float,
@@ -376,8 +313,7 @@ def _distributed_checks(
 ) -> None:
     """18.10.2.1, 18.10.2.2, 18.10.4.3 and (at the base) 18.10.2.4."""
     for member, row in zip(stack, result.members, strict=True):
-        spec = member.spec
-        acv = spec.length * spec.thickness
+        spec, acv, thickest = member.spec, member.acv, member.thickest
         h_diameter, _area = bar_size(spec.horizontal_bar, u.units)
         small = h_diameter <= 16.0 * u.mm + 1e-9 and (pier.fyt or pier.fy) >= 420.0 * u.mpa
         rho_l_min, rho_t_min = walls.distributed_minimum(
@@ -387,13 +323,13 @@ def _distributed_checks(
         result.checks += [
             Check(
                 f"ρl ≥ {rho_l_min:g}, {row.label}",
-                rho_l_min / row.rho_l,
+                rho_l_min * thickest / row.rho_l,
                 "18.10.2.1",
                 "ρl,min / ρl",
             ),
             Check(
                 f"ρt ≥ {rho_t_min:g}, {row.label}",
-                rho_t_min / row.rho_t,
+                rho_t_min * thickest / row.rho_t,
                 "18.10.2.1",
                 "ρt,min / ρt",
             ),
@@ -433,8 +369,8 @@ def _boundary_checks(
     settings: DesignSettings,
     pier: WallPier,
     u: _Units,
-    stack: list[_Member],
-    base_actions: list[tuple[str, float, float, float]],
+    stack: list[WallMember],
+    base_actions: list[Actions],
     hwcs: float,
     omega_v: float,
     omega_dyn: float,
@@ -443,7 +379,7 @@ def _boundary_checks(
     base = stack[0]
     spec = base.spec
     lw, b = spec.length, spec.thickness
-    acv = lw * b
+    acv = base.acv
     if pier.delta_u is not None:
         delta_u = pier.delta_u
     else:
@@ -460,16 +396,16 @@ def _boundary_checks(
     if hwcs / lw >= 2.0 and delta_u > 0.0 and base_actions:
         c = 0.0
         governing = base_actions[0]
-        for action in base_actions:
-            _label, pu, mu, _vu = action
-            depth = walls.neutral_axis_depth(base.section, pu, math.copysign(1.0, mu or 1.0))
+        for at in base_actions:
+            depth = walls.neutral_axis_depth(base.section, at.pu, at.side)
             if math.isfinite(depth) and depth > c:
-                c, governing = depth, action
+                c, governing = depth, at
         need = walls.boundary_by_displacement(lw, c, delta_u, hwcs)
         result.c, result.c_limit = c, need.c_limit
         result.special_boundary = need.required
         if need.required:
-            _label, _pu, mu, vu = governing
+            mu, vu = governing.mu, governing.vu
+            b = base.compressed_width(governing.side, c)
             result.boundary_length = walls.boundary_length(c, lw)
             height = walls.boundary_height(lw, mu, vu)
             result.boundary_height = height
@@ -491,23 +427,22 @@ def _boundary_checks(
                 )
             for member in stack:
                 if member.bottom < base.bottom + height - 1e-9:
-                    required_here.add(member.element.id)
+                    required_here.add(member.key)
     else:
         for member, row in zip(stack, result.members, strict=True):
-            stress = walls.extreme_fibre_stress(row.pu, row.mu, member.spec)
+            governing_here = Actions(row.pu, row.mu, row.vu, 0.0)
+            stress = member.extreme_stress(governing_here)
             if stress > 0.2 * pier.fc:
-                required_here.add(member.element.id)
+                required_here.add(member.key)
                 result.special_boundary = True
                 if member is base:
-                    result.c = walls.neutral_axis_depth(
-                        base.section, row.pu, math.copysign(1.0, row.mu or 1.0)
-                    )
+                    result.c = walls.neutral_axis_depth(base.section, row.pu, governing_here.side)
                     result.boundary_length = walls.boundary_length(result.c, lw)
         if hwcs / lw >= 2.0 and delta_u <= 0.0:
             result.notes.append("Boundary elements checked by the stress of 18.10.6.3 (no δu).")
 
     for member, row in zip(stack, result.members, strict=True):
-        if member.element.id in required_here:
+        if member.key in required_here:
             row.boundary = "special boundary element"
             _special_element_checks(result, member, row.label, pier, u)
             continue
@@ -536,7 +471,7 @@ def _boundary_checks(
 
 
 def _special_element_checks(
-    result: WallResult, member: _Member, label: str, pier: WallPier, u: _Units
+    result: WallResult, member: WallMember, label: str, pier: WallPier, u: _Units
 ) -> None:
     """18.10.6.4(e)-(g): spacing and amount of the hoops of a special boundary element."""
     spec = member.spec
@@ -581,8 +516,8 @@ def _special_element_checks(
 
 def _sliding_check(
     result: WallResult,
-    base: _Member,
-    base_actions: list[tuple[str, float, float, float]],
+    base: WallMember,
+    base_actions: list[Actions],
     pier: WallPier,
     u: _Units,
     lam: float,
@@ -592,11 +527,9 @@ def _sliding_check(
     """22.9 at the base: every vertical bar crosses the joint; Nu the least compression."""
     if not base_actions:
         return
-    spec = base.spec
-    avf = float(walls.wall_bars(spec, u.units).all[:, 2].sum())
-    ac = spec.length * spec.thickness
+    avf, ac = base.section.steel_area, base.section.gross_area
     worst = 0.0
-    for _label, pu, _mu, vu in base_actions:
+    for pu, _mu, vu, *_ in base_actions:
         phi_vn = walls.shear_friction(
             avf=avf, fy=pier.fy, nu=pu, ac=ac, fc=pier.fc, lam=lam, mpa=u.mpa
         )

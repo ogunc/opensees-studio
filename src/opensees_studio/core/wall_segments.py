@@ -81,6 +81,9 @@ class WallCut:
     """Extent of the cut along the segment's in-plane axis (``lw``; ``h`` of a spandrel)."""
     thickness: float
     """Mean thickness: the area of the cut over the length of its trace."""
+    traces: tuple[tuple[float, float, float, float, float], ...] = ()
+    """The plan of the cut, one row per shell: both ends along axes 2 and 3 from
+    ``centre``, and the thickness (:mod:`core.design.wall_shape`)."""
 
 
 @dataclass(frozen=True)
@@ -231,6 +234,7 @@ def _cut(
     points: list[np.ndarray] = []
     joints: set[int] = set()
     moment, area, trace = np.zeros(3), 0.0, 0.0
+    edges: list[tuple[np.ndarray, np.ndarray, float]] = []
     for p in panels:
         on = joints_on(p)
         if not on:
@@ -247,6 +251,7 @@ def _cut(
                 moment += weight * 0.5 * (p.corners[i] + p.corners[j])
                 area += weight
                 trace += size
+                edges.append((p.corners[i], p.corners[j], p.thickness))
     beside = {p.element.id: p for joint in sorted(joints) for p in attached.get(joint, ())}
     for element_id, p in sorted(beside.items()):
         shared = tuple(i for i in joints_on(p) if p.element.nodes[i] in joints)
@@ -254,12 +259,23 @@ def _cut(
             members.append((element_id, shared))
     centre = moment / area if area > 0.0 else np.mean(points, axis=0)
     reach = np.array(points) @ across
+    out = np.cross(along, across)
     return WallCut(
         members=tuple(members),
         at=float(at - first),
         centre=(float(centre[0]), float(centre[1]), float(centre[2])),
         length=float(np.ptp(reach)),
         thickness=area / trace if trace > 0.0 and all(p.thickness for p in panels) else 0.0,
+        traces=tuple(
+            (
+                float((a - centre) @ across),
+                float((a - centre) @ out),
+                float((b - centre) @ across),
+                float((b - centre) @ out),
+                float(t),
+            )
+            for a, b, t in edges
+        ),
     )
 
 
