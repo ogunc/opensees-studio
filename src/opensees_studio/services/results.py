@@ -62,6 +62,9 @@ class StaticResults:
     section_cut_forces: dict[int, np.ndarray] = field(default_factory=dict)
     """section_cut_id → shape (n_steps, 6) global resultant (Fx, Fy, Fz, Mx, My, Mz)
     of the cut (:mod:`core.section_cuts`). Empty when the project defines none."""
+    wall_forces: dict[int, np.ndarray] = field(default_factory=dict)
+    """Only on a bound of a combination: pier and spandrel forces by segment key.
+    A case's own come from its ``element_forces`` (:mod:`services.wall_forces`)."""
     warnings: list[str] = field(default_factory=list)
     """What the run wants read: a Linear case solved by Newton because of one-sided
     support springs, and how many of those springs let go (lift-off)."""
@@ -260,6 +263,8 @@ class ResponseSpectrumResults:
     """element_id → peak combined ``localForce`` (a positive magnitude per component)."""
     element_stresses: dict[int, np.ndarray] = field(default_factory=dict)
     """element_id → peak combined shell stress resultants."""
+    wall_forces: dict[int, np.ndarray] = field(default_factory=dict)
+    """Pier or spandrel key (:mod:`core.wall_segments`) → the peak combined forces at its cuts."""
     damping_ratio: float | None = None
     """Damping the CQC correlation used (None for SRSS)."""
     warnings: list[str] = field(default_factory=list)

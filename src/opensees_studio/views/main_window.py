@@ -693,11 +693,13 @@ class MainWindow(QMainWindow):
         self._act_color_section = QAction("By &Section", self, checkable=True)
         self._act_color_material = QAction("By &Material", self, checkable=True)
         self._act_color_group = QAction("By &Group", self, checkable=True)
+        self._act_color_wall = QAction("By &Pier and Spandrel", self, checkable=True)
         self._color_by_actions = {
             "none": self._act_color_none,
             "section": self._act_color_section,
             "material": self._act_color_material,
             "group": self._act_color_group,
+            "wall": self._act_color_wall,
         }
         self._color_by_group = QActionGroup(self)
         self._color_by_group.setExclusive(True)
@@ -928,6 +930,7 @@ class MainWindow(QMainWindow):
         ]
         self._area_actions: list[QAction | None] = [
             self.action("assign.shell_formulation"),
+            self.action("assign.wall_labels"),
             None,
             self.action("assign.surface_load"),
             self.action("assign.floor_load"),
@@ -2547,6 +2550,7 @@ class MainWindow(QMainWindow):
                 "_act_assign_line_springs",
                 "_act_assign_pile",
                 "_act_shell_formulation",
+                "_act_wall_labels",
                 "_act_assign_surface_load",
                 "_act_assign_area_springs",
                 "_act_assign_edge_springs",

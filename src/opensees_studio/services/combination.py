@@ -35,6 +35,7 @@ from opensees_studio.services.results import (
     ResponseSpectrumResults,
     StaticResults,
 )
+from opensees_studio.services.wall_forces import wall_forces
 
 CombinableResults = StaticResults | ResponseSpectrumResults
 
@@ -81,6 +82,7 @@ def case_bounds(project: Project, results: CombinableResults) -> ResponseBounds:
         for name in RESULT_FIELDS:
             values = getattr(results, name)
             fields[name] = {k: np.atleast_2d(v)[-1].astype(float) for k, v in values.items()}
+        fields["wall_forces"] = wall_forces(project, results)
         fields["element_forces"] = _flip_end_j(fields["element_forces"], _two_node_ids(project))
         return ResponseBounds.single(fields)
     if isinstance(results, ResponseSpectrumResults):
@@ -93,6 +95,7 @@ def case_bounds(project: Project, results: CombinableResults) -> ResponseBounds:
                 ("node_reaction", results.node_reaction),
                 ("element_forces", results.element_forces),
                 ("element_stresses", results.element_stresses),
+                ("wall_forces", results.wall_forces),
             )
             if values
         }
@@ -129,6 +132,7 @@ def _static_bound(
         node_reaction=per_field.get("node_reaction", {}),
         element_forces=per_field.get("element_forces", {}),
         element_stresses=per_field.get("element_stresses", {}),
+        wall_forces=per_field.get("wall_forces", {}),
         storey_shear=per_field.get("storey_shear", {}),
         section_cut_forces=per_field.get("section_cut_forces", {}),
     )

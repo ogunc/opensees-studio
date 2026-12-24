@@ -73,6 +73,7 @@ from opensees_studio.services.steel_design import (
     storey_drift_check,
 )
 from opensees_studio.services.summary_tables import quantity_tables, totals_table
+from opensees_studio.services.wall_forces import wall_force_table
 
 if TYPE_CHECKING:  # the layout module is imported where it is used
     from opensees_studio.services.report_layout import ReportOptions, ReportSection, RunningText
@@ -774,7 +775,11 @@ def _results_section(results: Any, project: Project) -> str:
             tables.append(energy)
     else:
         out.append(f"<p>{_e(type(results).__name__)} is not part of the report.</p>")
-    for extra in (storey_table(results, project), section_cut_table(results, project)):
+    for extra in (
+        storey_table(results, project),
+        section_cut_table(results, project),
+        wall_force_table(results, project),
+    ):
         if extra is not None:
             tables.append(extra)
     out += [_result_table(t) for t in tables]

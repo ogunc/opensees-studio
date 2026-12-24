@@ -4460,5 +4460,12 @@
  "Certificate saved: {path}": "Constancia guardada: {path}",
  "Stiffness factor": "Factor de rigidez",
  "1 for periods. 0.8 is the AISC 360 C2.3 reduction, to compare with ETABS.": "1 para períodos. 0,8 es la reducción de AISC 360 C2.3, para comparar con ETABS.",
- "<i>The modes of the structure under these loads: a preload with P-Delta (1.2D + L, say) adds its geometric stiffness, as ETABS's P-Delta modal case does. Response spectrum cases on this modal case use the same stiffness for their forces.</i>": "<i>Los modos de la estructura bajo estas cargas: una precarga con P-Delta (por ejemplo 1,2D + L) suma su rigidez geométrica, como el caso modal con P-Delta de ETABS. Los casos de espectro de respuesta sobre este caso modal usan la misma rigidez para sus fuerzas.</i>"
+ "<i>The modes of the structure under these loads: a preload with P-Delta (1.2D + L, say) adds its geometric stiffness, as ETABS's P-Delta modal case does. Response spectrum cases on this modal case use the same stiffness for their forces.</i>": "<i>Los modos de la estructura bajo estas cargas: una precarga con P-Delta (por ejemplo 1,2D + L) suma su rigidez geométrica, como el caso modal con P-Delta de ETABS. Los casos de espectro de respuesta sobre este caso modal usan la misma rigidez para sus fuerzas.</i>",
+ "Pier and Spandrel Labels": "Etiquetas de pier y spandrel",
+ "Select one or more shells first.": "Seleccione primero una o más cáscaras.",
+ "Pier label": "Etiqueta de pier",
+ "Spandrel label": "Etiqueta de spandrel",
+ "Empty: takes the label off.": "Vacío: quita la etiqueta.",
+ "A pier is every shell with its label within a storey, so one label serves the whole height of a wall. A spandrel is the beam over an opening: every connected set of shells with its label. The results give the axial force, shear and moment of each one.": "Un pier son todas las cáscaras con su etiqueta dentro de un piso, así que una etiqueta sirve para toda la altura del muro. Un spandrel es la viga sobre una abertura: cada conjunto conectado de cáscaras con su etiqueta. Los resultados dan la fuerza axial, el cortante y el momento de cada uno.",
+ "By Pier and Spandrel": "Por pier y spandrel"
 }

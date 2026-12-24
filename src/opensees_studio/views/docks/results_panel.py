@@ -67,6 +67,7 @@ from opensees_studio.services.storey_checks import (
     storey_checks,
 )
 from opensees_studio.services.summary_tables import totals_for_result
+from opensees_studio.services.wall_forces import wall_force_table
 from opensees_studio.views.docks.storey_checks_view import StoreyChecksView
 from opensees_studio.views.i18n import tr
 from opensees_studio.views.theme import set_text_tone
@@ -284,6 +285,9 @@ class ResultsPanel(QWidget):
         cuts = section_cut_table(results, project)
         if cuts is not None:
             self._add_table_tab(cuts, "Section cuts")
+        walls = wall_force_table(results, project)
+        if walls is not None:
+            self._add_table_tab(walls, "Piers and spandrels")
         self._export.setEnabled(bool(self.tables()))
 
     def tables(self) -> list[ResultTable]:

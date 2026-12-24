@@ -11,7 +11,7 @@ pivot table compares them:
   **Element forces**: the final step of a static case, the peaks of a response
   spectrum case, the value or the maximum and minimum (and what governs them)
   of a combination, as the Results panel shows them;
-* **Storeys**, **Section cuts**, **Modal periods**, **Spectrum modes**,
+* **Storeys**, **Section cuts**, **Pier and spandrel forces**, **Modal periods**, **Spectrum modes**,
   **Pushover curves** when the model has them;
 * **Quantities**, **By material** and **Floor areas**
   (:mod:`services.material_quantities`), with or without results.
@@ -49,6 +49,7 @@ from opensees_studio.services.results import (
     TransientResults,
 )
 from opensees_studio.services.summary_tables import quantity_tables, totals_table
+from opensees_studio.services.wall_forces import wall_force_table
 from opensees_studio.services.workbook import Sheet
 
 NAME_COLUMN = "Case or combination"
@@ -60,6 +61,7 @@ SHEET_TITLES = {
     "force": ("Element forces", "Element forces"),
     "storey": ("Storeys", "Storey response"),
     "cut": ("Section cuts", "Section cut forces"),
+    "wall": ("Pier and spandrel forces", "Pier and spandrel forces"),
     "modal": ("Modal periods", "Modal periods and frequencies"),
     "modes": ("Spectrum modes", "Response spectrum modal contributions"),
     "curve": ("Pushover curves", "Pushover curves"),
@@ -138,8 +140,9 @@ def _tables_of(project: Any, results: Any, supports: set[int]) -> dict[str, Resu
     for key, extra in (
         ("storey", storey_table(results, project)),
         ("cut", section_cut_table(results, project)),
+        ("wall", wall_force_table(results, project)),
     ):
-        if extra is not None and not isinstance(results, CombinationResults):
+        if extra is not None and (key == "wall" or not isinstance(results, CombinationResults)):
             out[key] = extra
     return out
 

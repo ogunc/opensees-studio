@@ -383,7 +383,7 @@ class ShellMITC4Element(Entity):
     :class:`~opensees_studio.core.sections.ElasticMembranePlateSection`.
     """
 
-    serialize_without_defaults = omit_when_default("mesh_size")
+    serialize_without_defaults = omit_when_default("mesh_size", "pier", "spandrel")
 
     type: Literal["ShellMITC4"] = "ShellMITC4"
     nodes: tuple[PositiveInt, PositiveInt, PositiveInt, PositiveInt]
@@ -391,6 +391,16 @@ class ShellMITC4Element(Entity):
     mesh_size: PositiveFloat | None = Field(
         default=None,
         description="An area object: Run meshes it into shells no larger than this (core.area_mesh).",
+    )
+    pier: str | None = Field(
+        default=None,
+        max_length=64,
+        description="Pier label: the shells of one storey with it are one wall pier.",
+    )
+    spandrel: str | None = Field(
+        default=None,
+        max_length=64,
+        description="Spandrel label: the connected shells with it are one spandrel.",
     )
 
     @model_validator(mode="after")
@@ -435,9 +445,21 @@ class ShellDKGTElement(Entity):
     Requires ``ndm=3``.
     """
 
+    serialize_without_defaults = omit_when_default("pier", "spandrel")
+
     type: Literal["ShellDKGT"] = "ShellDKGT"
     nodes: tuple[PositiveInt, PositiveInt, PositiveInt]
     section_id: PositiveInt
+    pier: str | None = Field(
+        default=None,
+        max_length=64,
+        description="Pier label: the shells of one storey with it are one wall pier.",
+    )
+    spandrel: str | None = Field(
+        default=None,
+        max_length=64,
+        description="Spandrel label: the connected shells with it are one spandrel.",
+    )
 
     @model_validator(mode="after")
     def _distinct_nodes(self) -> ShellDKGTElement:

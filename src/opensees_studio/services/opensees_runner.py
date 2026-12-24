@@ -150,6 +150,7 @@ from opensees_studio.services.section_emitters import (
 )
 from opensees_studio.services.spectrum_preload import preloaded_modal_responses
 from opensees_studio.services.static_record import StaticRecorder
+from opensees_studio.services.wall_forces import modal_wall_forces
 
 _log = logging.getLogger(__name__)
 
@@ -2301,6 +2302,7 @@ class OpenSeesRunner:
             if preloaded
             else self._modal_static_responses(loads)
         )
+        per_mode["wall_forces"] = modal_wall_forces(self.project, per_mode["element_forces"])
         rule_damping = damping if damping is not None else spectrum.damping_ratio
         peak = {
             name: combine_modal_field(modes, by_mode, method=case.combination, damping=rule_damping)
@@ -2331,6 +2333,7 @@ class OpenSeesRunner:
             node_reaction=peak["node_reaction"],
             element_forces=peak["element_forces"],
             element_stresses=peak["element_stresses"],
+            wall_forces=peak["wall_forces"],
             modes=modes,
             solver=modal_results.solver,
             damping_ratio=damping,

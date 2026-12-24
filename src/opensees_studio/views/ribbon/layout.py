@@ -264,6 +264,7 @@ RIBBON_LAYOUT: tuple[tuple[str, str, tuple[tuple[str, tuple[str, ...]], ...]], .
                 "Area",
                 (
                     "_act_shell_formulation",
+                    "_act_wall_labels",
                     "_act_assign_area_springs",
                     "_act_assign_edge_springs",
                 ),

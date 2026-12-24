@@ -55,6 +55,20 @@ SPANISH: dict[str, str] = {
     "Storeys": "Pisos",
     "Groups": "Grupos",
     "Section cuts": "Cortes de sección",
+    "Pier and spandrel forces": "Fuerzas en piers y spandrels",
+    "Location": "Ubicación",
+    "Pier": "Pier",
+    "Spandrel": "Spandrel",
+    "Bottom": "Abajo",
+    "Top": "Arriba",
+    "Left": "Izquierda",
+    "Right": "Derecha",
+    "P positive in compression; V2 and M3 act in the plane of the wall, about the "
+    "centroid of the segment.": "P positivo en compresión; V2 y M3 actúan en el plano del "
+    "muro, respecto del baricentro del segmento.",
+    "Some labelled walls have no forces here: run the case again (they were labelled or "
+    "meshed after it ran).": "Algunos muros etiquetados no tienen fuerzas aquí: corra el caso "
+    "de nuevo (se etiquetaron o se mallaron después de correrlo).",
     "ID": "ID",
     "Name": "Nombre",
     "Type": "Tipo",

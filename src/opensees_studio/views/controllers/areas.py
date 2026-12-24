@@ -7,7 +7,11 @@ from typing import Any
 from PySide6.QtCore import QObject
 from PySide6.QtWidgets import QDialog, QInputDialog, QMessageBox
 
-from opensees_studio.commands import AddElementsCommand, ReplaceElementsCommand
+from opensees_studio.commands import (
+    AddElementsCommand,
+    AssignElementFieldsCommand,
+    ReplaceElementsCommand,
+)
 from opensees_studio.commands.support_springs import SetSupportSpringsCommand
 from opensees_studio.core import (
     SHELL_ELEMENT_CLASSES,
@@ -19,8 +23,11 @@ from opensees_studio.core import (
 from opensees_studio.core.geometry.ordering import QuadOrderError, order_quad_nodes
 from opensees_studio.core.sections import SHELL_SECTION_CLASSES
 from opensees_studio.core.support_springs import AreaSpring, EdgeSpring, LineSpring
+from opensees_studio.core.wall_segments import wall_labels
 from opensees_studio.views.controllers.shell import Shell
 from opensees_studio.views.dialogs.support_springs import SupportSpringDialog
+from opensees_studio.views.dialogs.wall_labels import WallLabelsDialog
+from opensees_studio.views.i18n import tr
 
 
 class AreasController(QObject):
@@ -28,7 +35,8 @@ class AreasController(QObject):
 
     Define → Create Shell builds a shell on three or four selected joints (it
     orders a quadrilateral itself), Assign → Shell Formulation swaps the element
-    formulation, and the three spring commands set the distributed support
+    formulation, Assign → Pier and Spandrel Labels says which wall member they are
+    part of, and the three spring commands set the distributed support
     springs under shells, along their edges and under frame members. It keeps
     no state.
     """
@@ -163,6 +171,40 @@ class AreasController(QObject):
             f"Shell formulation: {len(replaced)} shell(s) are now {choice.split(' — ')[0]}."
         )
         self._shell.canvas().render()
+
+    def wall_labels(self) -> None:
+        """Assign → Area → Pier and Spandrel Labels: which wall member the shells are part of."""
+        project = self._vm.project
+        if project is None:
+            return
+        selected = set(self._shell.canvas().selection.elements)
+        shells = [
+            e for e in project.elements if e.id in selected and isinstance(e, SHELL_ELEMENT_CLASSES)
+        ]
+        if not shells:
+            QMessageBox.information(
+                self._window, tr("Wall Labels"), tr("Select one or more shells first.")
+            )
+            return
+        dlg = WallLabelsDialog(
+            shells,
+            {"pier": wall_labels(project, "pier"), "spandrel": wall_labels(project, "spandrel")},
+            self._window,
+        )
+        try:
+            if dlg.exec() != QDialog.DialogCode.Accepted:
+                return
+            fields = dlg.fields()
+        finally:
+            dlg.deleteLater()
+        if not fields:
+            return
+        self._vm.apply_command(
+            AssignElementFieldsCommand(self._vm, {e.id for e in shells}, fields, text="Wall labels")
+        )
+        self._shell.canvas().render()
+        told = ", ".join(f"{kind} {label or '(none)'}" for kind, label in fields.items())
+        self._shell.log(f"Wall labels: {told} on {len(shells)} shell(s).")
 
     def assign_area_springs(self) -> None:
         """Assign → Area → Area Springs: a spring per area under the selected shells."""

@@ -23,7 +23,7 @@ from pydantic import BaseModel, ConfigDict, Field, PositiveInt, field_validator
 from opensees_studio.core._base import omit_when_default
 
 #: View → Color By: one colour, or a colour per section, material or group.
-ColorBy = Literal["none", "section", "material", "group"]
+ColorBy = Literal["none", "section", "material", "group", "wall"]
 
 _HEX_COLOUR = re.compile(r"^#[0-9a-fA-F]{6}$")
 
@@ -57,7 +57,7 @@ class ViewSettings(BaseModel):
     show_wall_labels: bool = True
     color_by: ColorBy = Field(
         default="none",
-        description="Paint frames and shells by section, material or group (core.color_by).",
+        description="Paint frames and shells by section, material, group or wall label (core.color_by).",
     )
 
     # ── loads (Display → Show Load Assigns) ─────────────────────────────

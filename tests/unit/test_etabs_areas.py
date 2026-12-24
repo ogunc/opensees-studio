@@ -16,6 +16,7 @@ import pytest
 from opensees_studio.core.analysis import ModalCase, ResponseSpectrumCase
 from opensees_studio.core.geometry.elements import ShellMITC4Element
 from opensees_studio.core.loads import PlainLoadPattern
+from opensees_studio.core.wall_segments import wall_segments
 from opensees_studio.services.etabs_floors import SLAB_PATTERN
 from opensees_studio.services.etabs_text import import_e2k, inside, parse_e2k
 
@@ -62,6 +63,11 @@ def test_each_storey_of_a_wall_is_a_shell_that_run_meshes(imported) -> None:  # 
     assert {coords[n][0] for s in shells for n in s.nodes} == {0.0}  # on grid line x = 0
     assert {coords[n][2] for n in shells[0].nodes} == {0.0, 168.0}
     assert all(s.mesh_size == pytest.approx(1 / 0.0254) for s in shells)  # 1 m in inches
+
+
+def test_the_walls_keep_their_pier_labels(imported) -> None:  # type: ignore[no-untyped-def]
+    piers = [(s.label, s.storey, s.kind) for s in wall_segments(imported.project)]
+    assert piers == [("P1", "Story1", "pier"), ("P1", "Story2", "pier")]
 
 
 def test_a_floor_over_two_bays_loads_both(imported) -> None:  # type: ignore[no-untyped-def]

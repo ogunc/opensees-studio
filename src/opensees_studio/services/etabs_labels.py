@@ -8,9 +8,10 @@ auto-mesh off (:func:`keep_frames_whole`). No Qt, no OpenSees.
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 from opensees_studio.core.duplicates import default_tolerance
+from opensees_studio.core.geometry.elements import ShellMITC4Element
 from opensees_studio.core.loads import PlainLoadPattern
 from opensees_studio.core.mesh import AUTO_MESH_TOLERANCE_FACTOR, split_bars_at_nodes
 from opensees_studio.services.sap2000_text import S2kRow, _ids
@@ -19,12 +20,23 @@ if TYPE_CHECKING:
     from opensees_studio.core.project import Project
 
 
-def keep_etabs_labels(project: Project, tables: dict[str, list[S2kRow]]) -> None:
+def keep_etabs_labels(project: Project, tables: dict[str, list[S2kRow]], e2k: Any = None) -> None:
     """Name each joint, frame and shell after its ETABS label and storey (``B12@Story1``).
 
     The translator numbers objects whose names are not integers; the label is
-    what an ETABS table lists, so it is kept as the object's name.
+    what an ETABS table lists, so it is kept as the object's name. The
+    ``AREAASSIGN`` records of ``e2k`` give their ``PIER`` and ``SPANDREL`` labels to
+    the wall shells.
     """
+    assigns = list(e2k.records("AREA ASSIGNS", "AREAASSIGN")) if e2k is not None else []
+    piers, spandrels = (
+        {
+            f"{a.names[0]}@{a.names[1]}": a.values[key]
+            for a in assigns
+            if len(a.names) >= 2 and a.values.get(key, "").upper() not in ("", "NONE")
+        }
+        for key in ("PIER", "SPANDREL")
+    )
     joints = [row.get("Joint", "") for row in tables.get("JOINT COORDINATES", [])]
     node_ids, _ = _ids(joints)
     nodes = {node.id: node for node in project.nodes}
@@ -46,6 +58,9 @@ def keep_etabs_labels(project: Project, tables: dict[str, list[S2kRow]]) -> None
         shell = by_corners.get(corners)
         if shell is not None:
             shell.name = row.get("Area", "")
+            if isinstance(shell, ShellMITC4Element):
+                shell.pier = piers.get(shell.name)
+                shell.spandrel = spandrels.get(shell.name)
 
 
 def keep_frames_whole(

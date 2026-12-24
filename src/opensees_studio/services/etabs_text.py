@@ -1466,7 +1466,7 @@ def e2k_to_project(e2k: E2kFile, *, units: UnitSystem | None = None) -> EtabsImp
         builder.dropped[key] += n
     joint_notes, joint_dropped = hold_free_joints(result.project)
     floor_notes += joint_notes + p_delta_notes
-    keep_etabs_labels(result.project, builder.tables)
+    keep_etabs_labels(result.project, builder.tables, e2k)
     if (support := vertical_support_note(result.project)) is not None:
         floor_notes.append(support)
     if tied := sum(1 for f in builder.floors if f.diaphragm == FLOOR_DIAPHRAGM):

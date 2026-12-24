@@ -192,6 +192,8 @@ def write_results(results: AnyResults, out_dir: str | Path) -> dict[str, Any]:
             _write_int_dict(f, "node_reaction", results.node_reaction)
             _write_int_dict(f, "element_forces", results.element_forces)
             _write_int_dict(f, "element_stresses", results.element_stresses)
+            if results.wall_forces:
+                _write_int_dict(f, "wall_forces", results.wall_forces)
             modes = f.create_group("modes")
             for i, mode in enumerate(results.modes):
                 _write_int_dict(modes, str(i), mode.modal_peak_disp)
@@ -334,6 +336,7 @@ def load_results(entry: dict[str, Any], out_dir: str | Path) -> AnyResults:
                 node_reaction=_read_int_dict(f, "node_reaction"),
                 element_forces=_read_int_dict(f, "element_forces"),
                 element_stresses=_read_int_dict(f, "element_stresses"),
+                wall_forces=_read_int_dict(f, "wall_forces"),
                 modes=modes,
                 solver=str(entry.get("solver", "")),
                 damping_ratio=(
