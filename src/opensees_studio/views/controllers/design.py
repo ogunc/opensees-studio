@@ -102,7 +102,9 @@ class DesignController(QObject):
         if not cases:
             return
         self._vm.apply_command(
-            ReplaceDirectAnalysisCasesCommand(self._vm, cases, dialog.settings())
+            ReplaceDirectAnalysisCasesCommand(
+                self._vm, cases, dialog.settings(), dialog.combinations()
+            )
         )
         self._shell.log(
             f"Direct Analysis Method: {len(cases)} case(s) generated; run them "

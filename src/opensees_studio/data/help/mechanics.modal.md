@@ -26,8 +26,11 @@ and a participation factor.
   1.2D + L), the modes are those of the structure under that load: its
   compression takes stiffness away and the sway periods grow, as in ETABS's
   modal case with P-Delta stiffness. A first-order preload changes nothing in a
-  linear model. A response spectrum case on this modal case solves its own
-  modes without the preloads or the stiffness factor.
+  linear model. A response spectrum case on this modal case takes both the
+  preloads and the stiffness factor: its modes, and the forces of each mode,
+  are those of the loaded structure, and the forces of the preload itself are
+  not part of the spectrum's results. So a steel frame's earthquake forces
+  carry the P-Delta of its gravity load.
 - **Mass** — comes from the nodal masses (Assign → Joint → Masses) and from any
   element mass (a section's density, `rho`). A model with no mass has no modes.
 

@@ -33,6 +33,13 @@ steps it is a load ramp, which is what a non-linear model needs.
   the preload case again in a combination. A preload cannot carry temperature
   loads (put them in the case itself), and the PyNite engine refuses a
   preloaded case.
+- **On the preloaded stiffness** — a case imported from ETABS with
+  `INITCOND "PRESET"` starts from ETABS's preset P-Delta load and reports its
+  own loads only (*Kept as they are*: "results of its own loads on the preloaded
+  stiffness"): the state the preload leaves is taken off every step. Its
+  results are the response of the structure under that gravity load, with its
+  P-Delta stiffness, to the case's loads, so such cases add up in a combination
+  as ETABS's linear cases do.
 
 # Mechanics
 The solver assembles the stiffness matrix **K** and the load vector **F** and

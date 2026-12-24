@@ -309,6 +309,8 @@ class StaticCaseForm(CaseFormBase):
             kept.append(f"notional loads {c.notional_ratio:g} Yi along {c.notional_direction}")
         if c.preload_case_ids:
             kept.append(f"preload cases {', '.join(str(i) for i in c.preload_case_ids)}")
+            if c.exclude_preload:
+                kept.append("results of its own loads on the preloaded stiffness")
         self._kept_note.setText(f"<i>Kept as they are: {'; '.join(kept)}.</i>" if kept else "")
         self._kept_note.setVisible(bool(kept))
         _select_pattern_ids(self._patterns_picker, c.pattern_ids)
@@ -336,6 +338,7 @@ class StaticCaseForm(CaseFormBase):
         return {
             "pattern_factors": [] if all(f == 1.0 for f in kept_factors) else kept_factors,
             "preload_case_ids": source.preload_case_ids,
+            "exclude_preload": source.exclude_preload,
             "p_delta": source.p_delta,
             "stiffness_factor": source.stiffness_factor,
             "notional_ratio": source.notional_ratio,
@@ -396,7 +399,7 @@ class ModalCaseForm(CaseFormBase):
                     "<i>The modes of the structure under these loads: a preload with "
                     "P-Delta (1.2D + L, say) adds its geometric stiffness, as ETABS's "
                     "P-Delta modal case does. Response spectrum cases on this modal "
-                    "case ignore the preloads.</i>"
+                    "case use the same stiffness for their forces.</i>"
                 )
             )
         )

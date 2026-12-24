@@ -199,7 +199,7 @@ class DirectAnalysisTag(BaseModel):
     """Marks a static case made by Design → Direct Analysis Method, and what it stands for."""
 
     model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
-    serialize_without_defaults = omit_when_default("order", "lateral", "overstrength")
+    serialize_without_defaults = omit_when_default("order", "lateral", "overstrength", "spectrum")
 
     combination: str = Field(..., description="The load combination, e.g. '1.2D+1.6L'.")
     order: Literal["second", "first"] = Field(
@@ -212,6 +212,13 @@ class DirectAnalysisTag(BaseModel):
     lateral: bool = Field(default=False, description="The combination has wind or earthquake.")
     overstrength: bool = Field(
         default=False, description="An ASCE 7 overstrength (Ω0) combination."
+    )
+    spectrum: bool = Field(
+        default=False,
+        description=(
+            "Part of a combination with a response spectrum (its gravity case, its "
+            "modal or spectrum case): designed through that combination, not alone."
+        ),
     )
 
 
@@ -250,6 +257,14 @@ class StaticCase(_SolverOptions):
             "Each applies its patterns and then locks the load with loadConst -time 0.0."
         ),
     )
+    exclude_preload: bool = Field(
+        default=False,
+        description=(
+            "Report this case's own loads only: the state the preloads leave is taken "
+            "off every step, so the case is the response of the preloaded structure "
+            "(with their P-Delta stiffness) and adds up with others in a combination."
+        ),
+    )
     p_delta: bool = Field(
         default=False,
         description="Run every frame with a Linear transformation as PDelta in this case.",
@@ -280,6 +295,7 @@ class StaticCase(_SolverOptions):
         "system_args",
         "algorithm_args",
         "preload_case_ids",
+        "exclude_preload",
         "pattern_factors",
         "p_delta",
         "stiffness_factor",
@@ -315,7 +331,8 @@ class ModalCase(Entity):
     static cases first, as a transient case does: a preload with ``p_delta``
     gives the modes of the structure under its gravity load, as ETABS's modal
     case with P-Delta stiffness does. A response spectrum case on this modal
-    case uses neither: it solves its modes on the model as it is.
+    case takes both: its modes, and the forces of each mode, are those of the
+    reduced and preloaded structure, and the preload's own forces are left out.
     """
 
     type: Literal["Modal"] = "Modal"
@@ -341,7 +358,11 @@ class ModalCase(Entity):
         ),
     )
 
-    serialize_without_defaults = omit_when_default("stiffness_factor", "preload_case_ids")
+    direct_analysis: DirectAnalysisTag | None = None
+
+    serialize_without_defaults = omit_when_default(
+        "stiffness_factor", "preload_case_ids", "direct_analysis"
+    )
 
     @field_validator("solver", mode="before")
     @classmethod
@@ -602,7 +623,9 @@ class ResponseSpectrumCase(Entity):
         ),
     )
 
-    serialize_without_defaults = omit_when_default("scale_factor")
+    direct_analysis: DirectAnalysisTag | None = None
+
+    serialize_without_defaults = omit_when_default("scale_factor", "direct_analysis")
 
     @field_validator("damping_ratio", mode="before")
     @classmethod

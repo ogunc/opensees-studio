@@ -14,31 +14,48 @@ if TYPE_CHECKING:
 class ReplaceDirectAnalysisCasesCommand(ProjectCommand):
     """Swap the Direct Analysis Method cases for a new set and store the design basis.
 
-    Every case carrying a ``direct_analysis`` tag goes; ``cases`` are appended; the
-    design settings become ``settings``. One undo step restores all three.
+    Every case and combination carrying a ``direct_analysis`` tag goes; ``cases``
+    and ``combinations`` are appended; the design settings become ``settings``.
+    One undo step restores all of it.
     """
 
-    def __init__(self, vm: ProjectViewModel, cases: list[Any], settings: DesignSettings) -> None:
+    def __init__(
+        self,
+        vm: ProjectViewModel,
+        cases: list[Any],
+        settings: DesignSettings,
+        combinations: list[Any] | None = None,
+    ) -> None:
         super().__init__(vm, f"Generate {len(cases)} direct analysis case(s)")
         self._cases = list(cases)
+        self._combinations = list(combinations or [])
         self._settings = settings
         self._old_cases: list[Any] = []
+        self._old_combinations: list[Any] = []
         self._old_settings: DesignSettings | None = None
 
     def redo(self) -> None:
         self._old_cases = list(self.project.analyses)
+        self._old_combinations = list(self.project.combinations)
         self._old_settings = self.project.design
         kept = [c for c in self.project.analyses if getattr(c, "direct_analysis", None) is None]
         existing = {c.id for c in kept}
         clash = [c.id for c in self._cases if c.id in existing]
         if clash:
             raise ValueError(f"Analysis case id {clash[0]} already exists.")
+        combinations = [c for c in self.project.combinations if c.direct_analysis is None]
+        taken = {c.id for c in combinations}
+        clash = [c.id for c in self._combinations if c.id in taken]
+        if clash:
+            raise ValueError(f"Combination id {clash[0]} already exists.")
         self.project.analyses[:] = [*kept, *self._cases]
+        self.project.combinations[:] = [*combinations, *self._combinations]
         self.project.design = self._settings
         self._notify()
 
     def undo(self) -> None:
         self.project.analyses[:] = self._old_cases
+        self.project.combinations[:] = self._old_combinations
         self.project.design = self._old_settings
         self._notify()
 

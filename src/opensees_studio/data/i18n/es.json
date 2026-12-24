@@ -4460,5 +4460,5 @@
  "Certificate saved: {path}": "Constancia guardada: {path}",
  "Stiffness factor": "Factor de rigidez",
  "1 for periods. 0.8 is the AISC 360 C2.3 reduction, to compare with ETABS.": "1 para períodos. 0,8 es la reducción de AISC 360 C2.3, para comparar con ETABS.",
- "<i>The modes of the structure under these loads: a preload with P-Delta (1.2D + L, say) adds its geometric stiffness, as ETABS's P-Delta modal case does. Response spectrum cases on this modal case ignore the preloads.</i>": "<i>Los modos de la estructura bajo estas cargas: una precarga con P-Delta (por ejemplo 1,2D + L) suma su rigidez geométrica, como el caso modal con P-Delta de ETABS. Los casos de espectro de respuesta sobre este caso modal no toman las precargas.</i>"
+ "<i>The modes of the structure under these loads: a preload with P-Delta (1.2D + L, say) adds its geometric stiffness, as ETABS's P-Delta modal case does. Response spectrum cases on this modal case use the same stiffness for their forces.</i>": "<i>Los modos de la estructura bajo estas cargas: una precarga con P-Delta (por ejemplo 1,2D + L) suma su rigidez geométrica, como el caso modal con P-Delta de ETABS. Los casos de espectro de respuesta sobre este caso modal usan la misma rigidez para sus fuerzas.</i>"
 }

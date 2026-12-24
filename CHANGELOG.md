@@ -125,11 +125,24 @@ refused instead of silently downgraded).
 
 ### Added
 
+- **Direct Analysis Method with a response spectrum.** Design → Direct Analysis
+  Method no longer leaves out the combinations with a response spectrum: their
+  gravity part is a second-order case, a modal case starts from it with the
+  stiffness x0.8, the spectrum runs again on that modal case, and a load
+  combination `DAM …` adds the two and is the load set of the Steel Frame Check.
+  The Steel Frame Check says when no load set carries second-order effects, and
+  the Warehouse Wizard ticks the direct analysis method by default (LRFD codes).
+
 - **Modal cases on a preloaded structure.** Analyze → Analysis Cases, Modal:
   preload static cases run first and stay on the structure; with P-Delta on the
   preload (1.2D + L, say) the periods are those of the loaded structure. The
   ETABS import turns ETABS's preset P-Delta into such a preload of its modal
-  cases, so their periods match ETABS's.
+  cases, so their periods match ETABS's. A response spectrum case on such a
+  modal case takes its preloads and stiffness factor too: its forces are the
+  earthquake's on the P-Delta stiffness of the gravity load, without the gravity
+  forces themselves. The linear static cases ETABS solves on its preset P-Delta
+  are imported the same way: each runs on the stiffness of the structure under
+  that load and reports its own loads only, so they still add up in combinations.
 
 - **Help → Verify Calculations.** Solves the cases of the Verification Manual on the
   user's computer with the installed solver, in a few seconds and without touching the

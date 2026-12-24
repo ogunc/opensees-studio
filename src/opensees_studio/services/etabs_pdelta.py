@@ -6,7 +6,9 @@ stiffness of the structure under them. For a modal case that is the period of
 the structure under its gravity load, which a slender steel frame feels. The
 import writes those loads as one static case with P-Delta, and each such modal
 case runs it first (``ModalCase.preload_case_ids``), so its modes are those of
-the loaded structure. Static cases are left first order. No Qt, no OpenSees.
+the loaded structure. Each such linear static case runs it first too, with
+``exclude_preload``: its results are its own loads on that stiffness, which add
+up in a combination as ETABS's do. No Qt, no OpenSees.
 """
 
 from __future__ import annotations
@@ -50,7 +52,15 @@ def preset_p_delta(project: Project, e2k: Any) -> list[str]:
         for k, case in enumerate(project.analyses)
         if isinstance(case, ModalCase) and case.name in preset
     ]
-    if not used or not modal:
+    static = [
+        k
+        for k, case in enumerate(project.analyses)
+        if isinstance(case, StaticCase)
+        and case.name in preset
+        and case.algorithm == "Linear"
+        and not case.preload_case_ids
+    ]
+    if not used or not (modal or static):
         return []
     case_id = max((case.id for case in project.analyses), default=0) + 1
     project.analyses.append(
@@ -64,11 +74,16 @@ def preset_p_delta(project: Project, e2k: Any) -> list[str]:
     )
     for k in modal:
         project.analyses[k] = project.analyses[k].model_copy(update={"preload_case_ids": [case_id]})
+    for k in static:
+        project.analyses[k] = project.analyses[k].model_copy(
+            update={"preload_case_ids": [case_id], "exclude_preload": True}
+        )
     combination = " + ".join(f"{factor:g} {name}" for name, factor in loads if name in patterns)
     notes = [
-        f"{len(modal)} modal case(s) start from the static case {PRESET_CASE!r} "
-        f"({combination}, with P-Delta), as ETABS's preset P-Delta does: their modes are "
-        "those of the structure under that load."
+        f"{len(modal)} modal and {len(static)} static case(s) start from the static case "
+        f"{PRESET_CASE!r} ({combination}, with P-Delta), as ETABS's preset P-Delta does: "
+        "they take the stiffness of the structure under that load, and the static "
+        "cases report their own loads only."
     ]
     if missing := [name for name, _ in loads if name not in patterns]:
         notes.append(

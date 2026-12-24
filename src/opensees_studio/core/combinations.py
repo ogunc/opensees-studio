@@ -40,6 +40,7 @@ import numpy as np
 from pydantic import BaseModel, ConfigDict, Field, PositiveInt, field_validator
 
 from opensees_studio.core._base import Entity, omit_when_default
+from opensees_studio.core.analysis import DirectAnalysisTag
 
 if TYPE_CHECKING:
     from opensees_studio.core.project import Project
@@ -104,6 +105,12 @@ class LoadCombination(Entity):
 
     combination_type: CombinationType = "LinearAdd"
     terms: list[CombinationTerm] = Field(default_factory=list)
+    direct_analysis: DirectAnalysisTag | None = None
+    """Made by Design → Direct Analysis Method: a combination with a response
+    spectrum, its gravity part solved to second order and the spectrum on that
+    stiffness (``core.design.direct_analysis``)."""
+
+    serialize_without_defaults = omit_when_default("direct_analysis")
 
 
 # ─────────────────────── references ───────────────────────

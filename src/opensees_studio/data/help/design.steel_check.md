@@ -234,6 +234,11 @@ checked with its whole unbraced length, not a quarter of it.
   Use it when the analysis includes P-Δ but not the member's own curvature
   (P-δ); leave it off for a full second-order analysis, which already captures
   both. The member note shows the two B1 values.
+- **Second-order effects**: B2 of Appendix 8 is not computed, so P-Δ has to come
+  from the analysis: a static case with P-Delta (Design → Direct Analysis
+  Method makes them), a static case on a P-Delta preload's stiffness, or a
+  response spectrum on a modal case with a P-Delta preload. When no load set
+  has any of these the report says so (AISC 360 C1).
 - **Seismic system** (AISC 341-22): `none` leaves the AISC 360 check alone. With
   SMF or IMF the webs of I-shapes and channels use case 11; with SCBF or OCBF
   they use case 13; braces use Table D1.1a (the walls of round HSS, cases 3,

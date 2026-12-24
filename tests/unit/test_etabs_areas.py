@@ -200,4 +200,7 @@ def test_a_preset_p_delta_becomes_the_preload_of_the_modal_case(tmp_path: Path) 
     assert loads == {"Dead": 1.2, "Live": 1.0, SLAB_PATTERN + " x 1.2": 1.0}
     (modal,) = [c for c in project.analyses if isinstance(c, ModalCase)]
     assert modal.preload_case_ids == [preset.id]
+    # Every linear static case on the preset reports its own loads on that stiffness.
+    statics = [c for c in project.analyses if isinstance(c, StaticCase) and c is not preset]
+    assert statics and all(c.preload_case_ids == [preset.id] and c.exclude_preload for c in statics)
     assert any(PRESET_CASE in note for note in imported.notes)

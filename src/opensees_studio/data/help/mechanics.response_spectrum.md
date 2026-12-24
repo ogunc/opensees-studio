@@ -28,6 +28,12 @@ structure's modes, and combines them into a design response.
   the basis so one mode carries all of the group's participation in the
   spectrum's direction: SRSS and CQC then give the same answer whatever basis
   the eigen solver returned, on every platform.
+- **Modal case with preloads or a stiffness factor** — the spectrum takes the
+  modal case's model: with a P-Delta preload (1.2D + L, say) the modes and the
+  static response to each mode's load use the tangent stiffness under that load,
+  and the result is only the earthquake's part, the preload's own forces left
+  out. This is how a steel frame's spectrum forces carry the P-Delta of its
+  gravity load (AISC 360 C2.1), as ETABS's spectrum on a P-Delta modal case does.
 
 # Mechanics
 The peak response of mode *i* is Sa(T_i)·Γ_i·φ_i (Γ is the modal participation

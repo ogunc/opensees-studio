@@ -40,10 +40,12 @@ import numpy as np
 
 from opensees_studio.core.analysis import (
     DirectAnalysisTag,
+    ModalCase,
     ResponseSpectrumCase,
     StaticCase,
 )
-from opensees_studio.core.combinations import asce7_16_lrfd
+from opensees_studio.core.combinations import LoadCombination, asce7_16_lrfd
+from opensees_studio.core.design.direct_spectrum import SpectrumCases, spectrum_direction
 from opensees_studio.core.design.stability import (
     ALPHA_LRFD,
     NOTIONAL_FRACTION,
@@ -335,18 +337,36 @@ def case_notional_loads(
 # ─────────────────────────── the cases of the method ───────────────────────────
 @dataclass
 class GeneratedCases:
-    """What :func:`direct_analysis_cases` made, and what the engineer should know."""
+    """What :func:`direct_analysis_cases` made, and what the engineer should know.
 
-    cases: list[StaticCase] = field(default_factory=list)
+    ``cases`` are static cases, plus the modal and spectrum cases of the
+    combinations with a response spectrum; ``combinations`` are those
+    combinations (:mod:`core.design.direct_spectrum`).
+    """
+
+    cases: list[Any] = field(default_factory=list)
+    combinations: list[LoadCombination] = field(default_factory=list)
     notes: list[str] = field(default_factory=list)
 
     @property
     def strength_cases(self) -> list[StaticCase]:
-        return [c for c in self.cases if c.direct_analysis and c.direct_analysis.order == "second"]
+        return [c for c in self.cases if is_strength_case(c)]
 
 
 def is_direct_analysis_case(case: Any) -> bool:
-    return isinstance(case, StaticCase) and case.direct_analysis is not None
+    """A case (static, modal or spectrum) or combination the method made."""
+    return getattr(case, "direct_analysis", None) is not None
+
+
+def is_strength_case(case: Any) -> bool:
+    """A second-order static case that is a whole combination: a design load set."""
+    tag = getattr(case, "direct_analysis", None)
+    return (
+        isinstance(case, StaticCase)
+        and tag is not None
+        and tag.order == "second"
+        and not tag.spectrum
+    )
 
 
 def _lateral_direction(forces: Mapping[int, np.ndarray], ndm: int) -> str | None:
@@ -369,6 +389,7 @@ def direct_analysis_cases(
     roles: Mapping[str, Iterable[int]],
     *,
     first_id: int,
+    first_combination_id: int = 1,
     notional_everywhere: bool = False,
 ) -> GeneratedCases:
     """The analysis cases of the direct analysis method for the ASCE 7-16 LRFD combinations.
@@ -406,8 +427,9 @@ def direct_analysis_cases(
         "tau_b = 1.0 with the additional notional load 0.001 alpha Yi (C2.3(c)) in every "
         "combination, K = 1 in the member check."
     )
-    skipped_spectrum = False
+    used_spectrum = skipped_spectrum = False
     used_nonlinear: set[str] = set()
+    modal_of = {c.id: c for c in project.analyses if isinstance(c, ModalCase)}
     next_id = first_id
 
     def add(case: StaticCase) -> None:
@@ -415,15 +437,21 @@ def direct_analysis_cases(
         out.cases.append(case)
         next_id += 1
 
+    spectra = SpectrumCases(next_case_id=0, next_combination_id=first_combination_id)
+    copied = 0
     for name, terms in combos:
         factors: dict[int, float] = {}
         lateral_part: dict[int, float] = {}
+        spectrum_terms: list[tuple[ResponseSpectrumCase, float]] = []
         skip = False
         for term in terms:
             case = cases_by_id.get(term.ref_id)
             if isinstance(case, ResponseSpectrumCase):
-                skip = skipped_spectrum = True
-                break
+                if getattr(case, "modal_case_id", None) not in modal_of:
+                    skip = skipped_spectrum = True
+                    break
+                spectrum_terms.append((case, term.factor))
+                continue
             if not isinstance(case, StaticCase):
                 skip = True
                 break
@@ -441,7 +469,7 @@ def direct_analysis_cases(
             continue
         pattern_factors = [round(factors[pid], 12) for pid in pattern_ids]
         overstrength = name.startswith("Ω0")
-        lateral = bool(lateral_part)
+        lateral = bool(lateral_part) or bool(spectrum_terms)
         base = dict(
             pattern_ids=pattern_ids,
             pattern_factors=pattern_factors,
@@ -468,6 +496,25 @@ def direct_analysis_cases(
                         **base,  # type: ignore[arg-type]
                     )
                 )
+            continue
+        if spectrum_terms:
+            used_spectrum = True
+            ratio = (TAU_B_NOTIONAL + (NOTIONAL_FRACTION if notional_everywhere else 0.0)) * alpha
+            spectra.next_case_id = next_id
+            spectra.add(
+                name,
+                dict(
+                    base,
+                    notional_ratio=ratio,
+                    notional_direction=spectrum_direction(spectrum_terms[0][0]),
+                ),
+                spectrum_terms,
+                modal_of,
+                DirectAnalysisTag(combination=name, lateral=True, overstrength=overstrength),
+            )
+            out.cases.extend(spectra.cases[copied:])
+            copied = len(spectra.cases)
+            next_id = spectra.next_case_id
             continue
         probe = StaticCase(
             id=1,
@@ -506,11 +553,18 @@ def direct_analysis_cases(
             )
         )
 
+    out.combinations = spectra.combinations
     if skipped_spectrum:
         out.notes.append(
-            "Combinations with a response spectrum case are left out: a spectrum is a "
-            "peak of linear modes and cannot enter a second-order analysis. Use an "
-            "equivalent lateral force case for the direct analysis method."
+            "Combinations with a response spectrum case whose modal case is missing are left out."
+        )
+    if used_spectrum:
+        out.notes.append(
+            "Combinations with a response spectrum: their gravity part is a second-order "
+            "case, and each spectrum runs again on a modal case preloaded by it with the "
+            "stiffness x0.8, so its forces carry the P-Delta of that gravity load; the "
+            "combination adds the two. Their notional loads act along the spectrum, one "
+            "sign, and they have no Δ2/Δ1 here."
         )
     if used_nonlinear:
         out.notes.append(

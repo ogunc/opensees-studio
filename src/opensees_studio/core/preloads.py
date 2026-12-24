@@ -14,7 +14,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from opensees_studio.core.analysis import StaticCase
+from opensees_studio.core.analysis import ModalCase, ResponseSpectrumCase, StaticCase
 
 
 def preload_history(analyses: list[Any], case: Any) -> list[StaticCase]:
@@ -62,3 +62,18 @@ def preload_history(analyses: list[Any], case: Any) -> list[StaticCase]:
 def preload_pattern_ids(analyses: list[Any], case: Any) -> list[int]:
     """The patterns ``case``'s whole preload history applies, in order."""
     return [pid for preload in preload_history(analyses, case) for pid in preload.pattern_ids]
+
+
+def modal_case_of(analyses: list[Any], case: Any) -> ModalCase | None:
+    """``case`` itself if modal, the modal case of a response spectrum case, else None.
+
+    A response spectrum case runs on its modal case's model and preloads.
+    """
+    if isinstance(case, ModalCase):
+        return case
+    if isinstance(case, ResponseSpectrumCase):
+        return next(
+            (c for c in analyses if isinstance(c, ModalCase) and c.id == case.modal_case_id),
+            None,
+        )
+    return None

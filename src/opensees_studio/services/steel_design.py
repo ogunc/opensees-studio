@@ -100,7 +100,7 @@ from opensees_studio.core.design.connections import (
     rbs_geometry,
     rbs_mpe,
 )
-from opensees_studio.core.design.direct_analysis import is_direct_analysis_case
+from opensees_studio.core.design.direct_analysis import is_strength_case
 from opensees_studio.core.design.double_angle import DoubleAngleShape, double_angle_shape
 from opensees_studio.core.design.double_angle_model import DoubleAngle
 from opensees_studio.core.design.gussets import gusset_checks
@@ -114,6 +114,7 @@ from opensees_studio.core.design.scbf_joints import (
     column_splice_demand,
     scbf_beam_column_moment,
 )
+from opensees_studio.core.design.second_order import missing_second_order_note
 from opensees_studio.core.design.settings import (
     CHECKED_SEISMIC_SYSTEMS,
     DesignLoadSet,
@@ -206,17 +207,21 @@ def default_load_sets(project: Any) -> list[DesignLoadSet]:
     """The direct analysis strength cases, else every combination, else every static case.
 
     A direct analysis case is a whole combination solved to second order, so when
-    they exist they are the demands; their first-order twins are left out. So is
+    they exist they are the demands, with the method's combinations that hold a
+    response spectrum; their first-order twins are left out. So is
     every case or combination a run leaves out (:mod:`core.combination_pruning`:
     no loads, or the same as another).
     """
+    pruning = prune(project) if isinstance(project, Project) else Pruning()
     direct = [
         DesignLoadSet(source="case", ref_id=c.id)
         for c in project.analyses
-        if is_direct_analysis_case(c) and c.direct_analysis.order == "second"
+        if is_strength_case(c) and c.id not in pruning.skipped_cases
+    ] + [
+        DesignLoadSet(source="combination", ref_id=c.id)
+        for c in project.combinations
+        if c.direct_analysis is not None and c.id not in pruning.skipped_combinations
     ]
-    pruning = prune(project) if isinstance(project, Project) else Pruning()
-    direct = [s for s in direct if s.ref_id not in pruning.skipped_cases]
     if direct:
         return direct
     if project.combinations:
@@ -1088,7 +1093,10 @@ def steel_frame_check(
     given = station_fields or {}
     fields: dict[int, Field] = {}
     alternatives: list[tuple[str, Alternative]] = []
-    for load_set in settings.load_sets or default_load_sets(project):
+    load_sets = settings.load_sets or default_load_sets(project)
+    if settings.code != ec3.EDITION and (note := missing_second_order_note(project, load_sets)):
+        report.notes.append(note)
+    for load_set in load_sets:
         label = load_set_label(project, load_set)
         try:
             options = expand(project, load_set.source, load_set.ref_id)
