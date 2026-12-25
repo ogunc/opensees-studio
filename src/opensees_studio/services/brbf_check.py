@@ -304,7 +304,16 @@ def _check_brace(
             ie=brbf.ie,
             min_drift=brbf.min_drift,
         )
-        if row.deformation is None or deformation.strain > row.deformation.strain:
+        before = row.deformation
+        # The least drift of F4.2 gives several cases one strain: the largest drift is told.
+        if (
+            before is None
+            or deformation.strain > before.strain * (1.0 + 1e-9)
+            or (
+                deformation.strain >= before.strain * (1.0 - 1e-9)
+                and deformation.drift_ratio > before.drift_ratio
+            )
+        ):
             row.deformation, row.drift_case = deformation, names.get(cid, str(cid))
     if row.deformation is None:
         row.notes.append("No design earthquake case with results: the strain is not checked.")

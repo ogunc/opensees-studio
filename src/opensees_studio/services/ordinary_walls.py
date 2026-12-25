@@ -123,7 +123,9 @@ def _reinforcement(
     spec = member.spec
     bars = walls.wall_bars(spec, units)
     largest = max(bar_size(b, units)[0] for b in (spec.web_bar, spec.horizontal_bar))
-    small = largest <= 16.0 * mm + 1e-9 and min(pier.fy, pier.fyt or pier.fy) >= 420.0 * mpa * (
+    small = largest <= 16.0 * mm * (1.0 + 1e-9) and min(
+        pier.fy, pier.fyt or pier.fy
+    ) >= 420.0 * mpa * (
         1.0 - 0.02  # Grade 60 is 414 MPa
     )
     rho_l_min, rho_t_min = ow.minimum_ratios(

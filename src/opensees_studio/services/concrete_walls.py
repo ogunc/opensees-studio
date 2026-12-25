@@ -358,7 +358,8 @@ def _distributed_checks(
     for member, row in zip(stack, result.members, strict=True):
         spec, acv, thickest = member.spec, member.acv, member.thickest
         h_diameter, _area = bar_size(spec.horizontal_bar, u.units)
-        small = h_diameter <= 16.0 * u.mm + 1e-9 and (pier.fyt or pier.fy) >= 420.0 * u.mpa
+        grade_60 = 420.0 * u.mpa * (1.0 - 0.02)  # it is 414 MPa
+        small = h_diameter <= 16.0 * u.mm * (1.0 + 1e-9) and (pier.fyt or pier.fy) >= grade_60
         rho_l_min, rho_t_min = walls.distributed_minimum(
             row.vu, acv, pier.fc, lam, u.mpa, small_bars=small
         )

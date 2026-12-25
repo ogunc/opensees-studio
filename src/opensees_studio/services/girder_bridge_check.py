@@ -123,19 +123,21 @@ def _uniform(row: np.ndarray, length: float, x: np.ndarray) -> tuple[np.ndarray,
 
 
 def _point(
-    forces: np.ndarray, length: float, x: float, at: np.ndarray
+    forces: np.ndarray, length: float, x: float, at: np.ndarray, *, load_before: bool = False
 ) -> tuple[np.ndarray, np.ndarray]:
     """Moment and shear at ``x`` of every row of an influence line run.
 
     ``at`` is where the unit load stands on this member (NaN when it is
     elsewhere). Between the ends the moment is linear but for a kink under the
-    load, whose size the end moments give.
+    load, whose size the end moments give. The shear jumps when the load stands on
+    ``x`` itself: ``load_before`` takes it just before the section, else just after.
     """
     mi, vi, mj = forces[:, 4], forces[:, 2], -forces[:, 10]
     inside = np.isfinite(at) & (at > 1e-12 * length) & (at < length * (1.0 - 1e-12))
     p = np.where(inside, at, 0.0)
     q = np.where(inside, (mj - mi - vi * length) / np.where(inside, length - p, 1.0), 0.0)
-    beyond = inside & (x > p)
+    edge = 1e-9 * length
+    beyond = inside & (x > p - edge if load_before else x > p + edge)
     moment = mi + vi * x + q * np.where(beyond, x - p, 0.0)
     shear = vi + np.where(beyond, q, 0.0)
     return moment, shear
@@ -368,7 +370,7 @@ def girder_bridge_check(project: Any, results: Mapping[int, Any]) -> GirderBridg
     scale = 1.0 / abs(il.load)
     on = np.asarray(il.element_ids, dtype=int)
     fractions = np.asarray(il.fractions, dtype=float)
-    m_lines, v_lines = [], []
+    m_lines, v_lines, v_before = [], [], []
     for st in stations:
         eid = st.element_id
         forces = il.element_forces.get(eid)
@@ -379,13 +381,17 @@ def girder_bridge_check(project: Any, results: Mapping[int, Any]) -> GirderBridg
         m, v = _point(f, lengths[st.member], st.local, at)
         m_lines.append(m * metres)
         v_lines.append(v)
+        v_before.append(_point(f, lengths[st.member], st.local, at, load_before=True)[1])
     distances = np.asarray(il.distances, dtype=float) * metres
     m_rows, v_rows = np.array(m_lines), np.array(v_lines)
     plain = Hl93Batch(distances)
     dual = Hl93Batch(distances, negative_moment=True)
     m_max, m_min_plain, *_ = plain.envelope(m_rows)
     _, m_min_dual, *_ = dual.envelope(m_rows)
-    v_max, v_min, *_ = plain.envelope(v_rows)
+    # An axle on the section itself counts on the side that gives more.
+    sides = [plain.envelope(rows) for rows in (v_rows, np.array(v_before))]
+    v_max = np.maximum(sides[0][0], sides[1][0])
+    v_min = np.minimum(sides[0][1], sides[1][1])
     newton_m_to_kip_in = 1.0 / KIP_IN
 
     # Negative-moment regions: DC1 hogging, nearest interior support.
