@@ -66,12 +66,7 @@ from opensees_studio.services.etabs_labels import (
     keep_frames_whole,
 )
 from opensees_studio.services.etabs_pdelta import preset_p_delta
-from opensees_studio.services.sap2000_text import (
-    S2kFile,
-    S2kRow,
-    Sap2000Import,
-    s2k_to_project,
-)
+from opensees_studio.services.sap2000_text import S2kFile, S2kRow, Sap2000Import, s2k_to_project
 from opensees_studio.services.sap2000_units import (
     LENGTH_UNITS,
     Sap2000TextError,
