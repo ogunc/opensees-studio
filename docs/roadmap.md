@@ -1390,6 +1390,13 @@ In order, one box each, each small enough for one session (I6 may take more).
   on the branch, what fails on Windows fixed, and all of it green; then merged with a merge
   commit; a release with `main`'s next version number; the fork's CHANGELOG entries
   placed under that version.
+  - 2026-12-25: the full run is green on `dd8cf5e0` (Linux on Python 3.12, 3.13 and 3.14,
+    Windows in shards and in one process, headless). Windows had one failure, in four
+    tests: with the fork's tabs a 900 px window needs the arrow Windows puts left of them.
+  - A pull request took 11 minutes with the fork's tests. Its coverage counts lines with
+    the interpreter's own monitoring (the full runs count branches too), a GUI job runs
+    three shards and the report no longer repeats the concrete check.
+  - Left: the owner's merge, then the release.
 
 After the merge, each new module is verified against independent calculations, one
 feature group per box, and its mark is removed when its verification is merged. The
