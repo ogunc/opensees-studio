@@ -738,7 +738,8 @@ script or Jupyter notebook — the GUI is one frontend, not the only one.
   and footing schedule (S-602), then base plate and shear tab details (S-5xx,
   AWS weld symbols), and when concrete bars were designed the beam elevations
   with their bars, stirrups and sections (S-3xx) and the column schedule
-  (S-4xx) with the development and splice lengths. A value
+  (S-4xx) with the development and splice lengths, and the bar bending schedule
+  with the steel to order (S-603 on; also Design → Bar Bending Schedule). A value
   the model does not give reads POR DEFINIR and is listed after the export.
 - **Meshing** — Edit → Mesh: split members into pieces no longer than a target
   size (their section, material and distributed loads follow them), subdivide

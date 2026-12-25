@@ -265,6 +265,10 @@ script o un notebook de Jupyter: la interfaz es una forma de usarlo, no la únic
   amplificadas con ASCE 7, NCh433, Eurocódigo 8, RNC-07 o NSCM Managua. El reporte y la memoria de
   cálculo imprimen los chequeos de miembros, juntas, conexiones, placas,
   empalmes y Capítulo J. Los ajustes se guardan con el proyecto.
+- **Planilla de doblado de barras** (Diseño → Planilla de doblado de barras):
+  marca, forma, largo de corte y masa de todas las barras de las vigas, columnas
+  y zapatas diseñadas, y las varillas a comprar; sale también en los planos
+  (S-603 en adelante), en el reporte y en el libro de resultados.
 - **Importar y exportar**: dibujos DXF, modelos de
   [PORTICO](https://github.com/jpreyes/portico-core) (`.s3d`, escalados a las
   unidades que elijas), archivos de texto de SAP2000 (`.s2k` / `.$2k`, en ambos

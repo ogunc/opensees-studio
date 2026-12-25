@@ -35,6 +35,7 @@ from opensees_studio.core.design.ratio_bands import ratio_text
 from opensees_studio.core.labels import label_of
 from opensees_studio.core.number_format import format_number
 from opensees_studio.core.units import UnitSystem, unit_system_label
+from opensees_studio.services.bar_schedule_tables import bar_tables
 from opensees_studio.services.design_cache import steel_frame_report
 from opensees_studio.services.member_steel import default_fu, default_fy
 from opensees_studio.services.memory_tables import Ids
@@ -143,6 +144,8 @@ def _result_table(table: ResultTable, max_rows: int = MAX_ROWS) -> str:
     return "".join(out)
 
 
+BARS_MAX_ROWS = 1000
+"""The bar bending schedule is printed whole up to this many marks."""
 TOTALS_MAX_ROWS = 400
 """The reaction totals are one row per case and combination: printed whole up to this."""
 
@@ -160,6 +163,16 @@ def _quantities_section(project: Project) -> str:
             table = tables[name]
             out.append(_result_table(ResultTable(table.title, table.columns, table.rows), 400))
     return "".join(out)
+
+
+def _bars_section(project: Project) -> str:
+    """The bar bending schedule of the designed concrete members and footings."""
+    tables = [table for _name, table in bar_tables(project)]
+    if not tables:
+        return ""
+    title = tables[0].title
+    tables[0].title = "Bending schedule"
+    return f"<h2>{_e(title)}</h2>" + "".join(_result_table(t, BARS_MAX_ROWS) for t in tables)
 
 
 def _totals_section(project: Project, items: Sequence[Any]) -> str:
@@ -874,6 +887,7 @@ def _report_body(
     parts.append(moment_connections_section(project, by_case, _table))
     parts.append(walls_section(project, by_case, project.design, _table))
     parts.append(slabs_section(project, by_case, _table))
+    parts.append(_bars_section(project))
     return "".join(parts)
 
 

@@ -20,6 +20,7 @@ from opensees_studio.core.design.rc_round import round_bars
 from opensees_studio.core.design.rc_shapes import CircGeometry, RectGeometry
 from opensees_studio.core.drawings.general_notes import title_block
 from opensees_studio.core.units import UnitSystem, length_scale
+from opensees_studio.services.bar_schedule import bar_schedule
 from opensees_studio.services.drawings import template as t
 from opensees_studio.services.drawings.concrete_common import (
     NOTES_WIDTH,
@@ -138,7 +139,7 @@ def describe(ctype: ColumnType, drawing: ConcreteDrawing) -> list[str]:
 def column_notes(drawing: ConcreteDrawing) -> list[str]:
     lines = [
         "SECCIONES VISTAS DESDE ARRIBA: b A LO ANCHO (EJE LOCAL z), h A LO ALTO (EJE LOCAL y).",
-        "AROS Y GRAPAS CON GANCHOS DE 135°; CADA BARRA DE ESQUINA Y ALTERNADA SOPORTADA "
+        "AROS CON GANCHOS DE 135° Y GRAPAS CON GANCHO DE 135° Y 90° ALTERNADOS; CADA BARRA DE ESQUINA Y ALTERNADA SOPORTADA "
         "LATERALMENTE (25.7.2.3).",
     ]
     if drawing.special:
@@ -161,6 +162,7 @@ def column_sheet(project: Any, drawing: ConcreteDrawing, sheet: str, size: str) 
     cell_w = room_w / COLUMNS
     rows = math.ceil(PER_SHEET / COLUMNS)
     cell_h = (y1 - y0 - 12.0) / rows
+    schedule = bar_schedule(project, drawing=drawing)
     largest = max(max(c.b, c.h) for c in types)
     for esc in SCALES:
         if largest / esc + 10.0 <= min(cell_w - 8.0, cell_h - TEXT_BAND - 14.0):
@@ -191,7 +193,8 @@ def column_sheet(project: Any, drawing: ConcreteDrawing, sheet: str, size: str) 
             alin=t.TA.MIDDLE_CENTER,
         )
         y = centre[1] - hgt / 2.0 - 5.0
-        for line in describe(ctype, drawing):
+        marks = ", ".join(r.mark for r in schedule.rows if r.member == ctype.mark)
+        for line in [*describe(ctype, drawing), f"PLANILLA DE DOBLADO: {marks}"]:
             for part in wrap(line, cell_w - 6.0, 2.5):
                 t.texto(
                     psp, part, (cx - cell_w / 2.0 + 3.0, y), h=2.5, capa="S-ANNO-NOTE", mayus=False

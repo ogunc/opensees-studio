@@ -14,7 +14,9 @@ pivot table compares them:
 * **Storeys**, **Section cuts**, **Pier and spandrel forces**, **Modal periods**, **Spectrum modes**,
   **Pushover curves** when the model has them;
 * **Quantities**, **By material** and **Floor areas**
-  (:mod:`services.material_quantities`), with or without results.
+  (:mod:`services.material_quantities`), with or without results;
+* **Bar bending schedule** and **Reinforcing steel** when concrete was designed
+  (:mod:`services.bar_schedule`).
 
 A transient case is left out (its histories are the HDF5 file of the run). The
 writer is :mod:`services.workbook`. No Qt.
@@ -28,6 +30,7 @@ from typing import Any
 
 from opensees_studio import __version__
 from opensees_studio.core.units import UnitSystem, unit_system_label
+from opensees_studio.services.bar_schedule_tables import bar_tables
 from opensees_studio.services.reaction_totals import reaction_totals, support_joints
 from opensees_studio.services.result_tables import (
     Cell,
@@ -257,4 +260,5 @@ def workbook_sheets(
             sheets.append(Sheet(sheet, stack(title, parts[key])))
     if quantities:
         sheets += [Sheet(name, table) for name, table in quantity_tables(project)]
+        sheets += [Sheet(name, table) for name, table in bar_tables(project)]
     return sheets

@@ -403,6 +403,7 @@ class DesignSettings(BaseModel):
         "gamma_m",
         "live_load_reduction",
         "pattern_live_load",
+        "bar_stock_length",
     )
 
     code: Literal["AISC 360-16", "AISC 360-22", "EN 1993-1-1:2022"] = Field(
@@ -433,6 +434,13 @@ class DesignSettings(BaseModel):
     )
     concrete: ConcreteDesign | None = Field(
         default=None, description="ACI 318-19 settings of the concrete frame check."
+    )
+    bar_stock_length: PositiveFloat | None = Field(
+        default=None,
+        description=(
+            "Length of the commercial reinforcing bars the bar bending schedule cuts and "
+            "laps to, project units; None = 12 m (40 ft in a US project)."
+        ),
     )
     method: Literal["LRFD", "ASD"] = "LRFD"
     fy: PositiveFloat | None = Field(

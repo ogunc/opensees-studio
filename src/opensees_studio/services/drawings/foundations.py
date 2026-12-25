@@ -26,6 +26,7 @@ from opensees_studio.core.drawings.foundations import (
 )
 from opensees_studio.core.drawings.framing import FramingView
 from opensees_studio.core.drawings.general_notes import PENDING, title_block
+from opensees_studio.services.bar_schedule import footing_bars
 from opensees_studio.services.drawings import template as t
 from opensees_studio.services.drawings.framing import (
     DrawingError,
@@ -247,7 +248,13 @@ def _detail(msp: Any, doc: Any, ftype: FootingType, units: Any, esc: float, ox: 
         capa="S-ANNO-TITL",
         alin=t.TA.MIDDLE_CENTER,
     )
-    lines = [*ftype.callouts(units), f"REC. {c:.0f}"]
+    marks = [row.mark for row in footing_bars(ftype, units)]
+    groups = [marks[:1], marks[1:2], marks[2:]]  # X, Y, and the top mat's together
+    lines = [
+        f"{text} ({', '.join(group)})" if group else text
+        for text, group in zip(ftype.callouts(units), groups, strict=False)
+    ]
+    lines.append(f"REC. {c:.0f}")
     if ftype.anchors is not None:
         lines.append(ftype.anchors.callout(units))
         lines.append(f"PROYECCIÓN DE ANCLAS: {PENDING}")

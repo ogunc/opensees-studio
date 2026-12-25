@@ -275,6 +275,7 @@ ACTION_TOPICS: dict[str, str] = {
     "_act_use_ribbon": "options.ribbon",
     "_act_concrete_check": "design.concrete_check",
     "_act_concrete_design": "design.concrete_design",
+    "_act_bar_schedule": "design.bar_schedule",
     "_act_footings": "design.footings",
     "_act_pile_caps": "design.pile_caps",
     "_act_mats": "design.mats",

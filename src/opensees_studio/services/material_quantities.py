@@ -13,9 +13,11 @@ in kg), the units a quantity takeoff is priced in:
   thickness) and mass.
 * **Reinforcement**: the longitudinal bars of an RC member, read from its fibre
   section (the bars of the layers and the steel fibres), or from the fibre
-  section a wizard's elastic twin ``<name> (elastic, …)`` stands for. Stirrups
-  and ties are not counted. A reinforcement design that keeps its bars
-  elsewhere adds its rows through :func:`register_reinforcement_source`.
+  section a wizard's elastic twin ``<name> (elastic, …)`` stands for, without
+  stirrups or ties. The beams and columns Design → Concrete Reinforcement Design
+  gave bars to count the bars of :mod:`services.bar_schedule` instead, whole:
+  laps, hooks, stirrups and ties. A design that keeps its bars elsewhere adds
+  its rows through :func:`register_reinforcement_source`.
 
 The kind of a material is the steel design's (:mod:`core.material_kinds`):
 steel, concrete, or masonry when a concrete-like material is named as one (CMU,
@@ -450,12 +452,24 @@ def _mm2(ctx: _Context, area: float) -> str:
     return f"{area * (ctx.metres * 1000.0) ** 2:.0f}"
 
 
+def _designed_bars(project: Any) -> list[QuantityRow]:
+    """The bars Design → Concrete Reinforcement Design saved, from the bending schedule."""
+    from opensees_studio.services.bar_schedule_tables import reinforcement_totals
+
+    return [
+        QuantityRow(REINFORCEMENT, bar, kind, "Bars", pieces, length, 0.0, volume, mass, "nominal")
+        for kind, bar, pieces, length, volume, mass in reinforcement_totals(project)
+    ]
+
+
 def material_quantities(project: Any) -> MaterialQuantities:
     """Every member, shell and plane element of ``project`` added up by material and section."""
     ctx = _Context(project)
     acc: dict[tuple[str, str, str, str], dict[str, Any]] = {}
     skipped: dict[str, int] = {}
     no_section: list[str] = []
+    bars = _designed_bars(project)
+    scheduled = {d.element_id for d in project.design.concrete.members} if bars else set()
 
     def add(
         part: _Part,
@@ -499,6 +513,8 @@ def material_quantities(project: Any) -> MaterialQuantities:
                 continue
             kind_of = "Truss" if isinstance(element, TRUSS_CLASSES) else "Frame"
             for part in parts:
+                if part.kind == REINFORCEMENT and element.id in scheduled:
+                    continue  # its designed bars come from the bending schedule
                 element_kind = "Bars" if part.kind == REINFORCEMENT else kind_of
                 volume = part.area * ctx.metres**2 * length
                 add(part, section, element_kind, volume, length=length)
@@ -543,6 +559,7 @@ def material_quantities(project: Any) -> MaterialQuantities:
                 ", ".join(sorted(entry["sources"] - {""})),
             )
         )
+    result.rows += bars
     for source in list(_REINFORCEMENT_SOURCES):
         result.rows += list(source(project))
     result.rows.sort(
@@ -561,12 +578,17 @@ def material_quantities(project: Any) -> MaterialQuantities:
         result.notes.append(
             "Without a section or material to measure: " + ", ".join(no_section[:20]) + "."
         )
-    if any(r.kind == REINFORCEMENT for r in result.rows):
+    if bars:
+        result.notes.append(
+            "Reinforcement of the designed beams and columns: every bar of the bending schedule, "
+            "with laps, hooks, stirrups and ties."
+        )
+    if any(r.kind == REINFORCEMENT and r not in bars for r in result.rows):
         result.notes.append(
             "Reinforcement: the longitudinal bars of the fibre sections, without laps, hooks, "
             "stirrups or ties."
         )
-    elif any(r.kind == CONCRETE for r in result.rows):
+    elif not bars and any(r.kind == CONCRETE for r in result.rows):
         result.notes.append(
             "The concrete has no bars in the model (no fibre sections): "
             "the reinforcement is not counted."

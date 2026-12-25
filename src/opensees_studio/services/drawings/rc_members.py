@@ -189,6 +189,8 @@ class ColumnType:
     levels: list[str] = field(default_factory=list)
     clear_height: float = 0.0
     """The smallest clear height of its columns, mm."""
+    elements: list[int] = field(default_factory=list)
+    """Every column of this type."""
 
     def legs(self, drawing: ConcreteDrawing) -> tuple[list[int], list[int]]:
         """Bars with a tie leg on a ±y face (along z) and on a ±z face (along y, corners in).
@@ -233,6 +235,7 @@ class ConcreteDrawing:
     special: bool
     developments: dict[str, Development]
     units: UnitSystem
+    frame: RcFrame
 
 
 def _concrete(project: Any) -> ConcreteDesign | None:
@@ -412,6 +415,7 @@ def _columns(project: Any, frame: RcFrame, details: dict[int, Any], mm: float) -
                 clear_height=math.inf,
             )
         ctype = types[key]
+        ctype.elements.append(eid)
         bottom, top = frame.column_ends(eid)
         x, y, _z = project.node(bottom).coords
         place = (_name(xs, x, window) + _name(ys, y, window)) or f"({x:g}, {y:g})"
@@ -466,7 +470,7 @@ def concrete_drawing(project: Any) -> ConcreteDrawing | None:
         name: development(name, bar(name, units).diameter / mm, fc_mpa, fy_mpa, special)
         for name in sorted(sizes, key=lambda n: bar(n, units).diameter)
     }
-    return ConcreteDrawing(beams, columns, fc_mpa, fy_mpa, special, developments, units)
+    return ConcreteDrawing(beams, columns, fc_mpa, fy_mpa, special, developments, units, frame)
 
 
 __all__ = [

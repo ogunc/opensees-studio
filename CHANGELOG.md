@@ -11,6 +11,13 @@ refused instead of silently downgraded).
 
 ### Added
 
+- **Bar bending schedule.** Design → Bar Bending Schedule lists every bar of the
+  designed beams, columns and footings with its mark, a sketch of its shape, the
+  out-to-out dimensions, the length to cut (bends and hooks of ACI 318 Tables 25.3.1
+  and 25.3.2), the count and the mass, and how many commercial bars to buy of each
+  size (12 m, or the length you set). Bars longer than that are lapped where the code
+  allows. It exports to XLSX or ODS and is in the report, the results workbook and the
+  drawings (sheets S-603 on), and the beam, column and footing sheets carry its marks.
 - **Special walls and coupling beams after ACI 318-25.** Design → Concrete Walls has an
   Edition box. With 318-25 only the earthquake's part of the shear is amplified, by the
   Ωv and ωv of Table 18.10.3.3.3; the shear limit of a wall with flanges rises up to
@@ -73,6 +80,15 @@ refused instead of silently downgraded).
 
 - **Results changed: concrete frame check.** Columns and the beams that meet them carry
   second-order moments by default. A frame with Q ≤ 0.05 and stocky columns does not change.
+
+### Changed
+
+- The beam sheets draw each bar as the piece to cut: the added bars over an inner
+  support are one bar instead of two halves, long bars show their laps, and in a
+  special moment frame the stirrups are closer along them (18.6.3.3).
+- Material Quantities counts the reinforcement of designed beams and columns from the
+  bending schedule, with stirrups, ties, hooks and laps, instead of the bars of the
+  section.
 
 ## [0.0.95] - 2026-12-24
 

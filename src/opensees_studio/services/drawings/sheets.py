@@ -17,6 +17,8 @@ title block are the skill's template (:mod:`services.drawings.template`).
 * **S-3xx concrete beams, S-4xx column schedule**: when Design → Concrete
   Reinforcement Design saved bars (:mod:`services.drawings.concrete_beams`,
   :mod:`services.drawings.concrete_columns`).
+* **S-603… bar bending schedule**, the steel to order on the last sheet, for the
+  bars of those beams, columns and footings (:mod:`services.drawings.bending`).
 
 No Qt. PyMuPDF only for the PDF.
 """
@@ -37,7 +39,13 @@ from opensees_studio.core.drawings.foundations import (
 )
 from opensees_studio.core.drawings.framing import framing_sheets
 from opensees_studio.core.drawings.general_notes import GeneralNotes, general_notes, title_block
+from opensees_studio.services.bar_schedule import bar_schedule, has_bar_schedule
 from opensees_studio.services.drawings import template as t
+from opensees_studio.services.drawings.bending import (
+    bending_sheet,
+    bending_sheet_ids,
+    bending_titles,
+)
 from opensees_studio.services.drawings.concrete_beams import PER_SHEET as BEAMS_PER_SHEET
 from opensees_studio.services.drawings.concrete_beams import beam_sheet, beam_sheet_ids
 from opensees_studio.services.drawings.concrete_columns import PER_SHEET as COLUMNS_PER_SHEET
@@ -212,6 +220,11 @@ def concrete_sheets(project: Any) -> list[tuple[str, str]]:
     return out
 
 
+def bending_sheets(project: Any) -> list[tuple[str, str]]:
+    """(sheet, title) of the bar bending schedule, when there are designed bars."""
+    return bending_titles(bar_schedule(project)) if has_bar_schedule(project) else []
+
+
 def available_sheets(project: Any) -> list[tuple[str, str]]:
     """(sheet, title) of every sheet ``project`` gives, S-001 first."""
     listed = [
@@ -219,6 +232,7 @@ def available_sheets(project: Any) -> list[tuple[str, str]]:
         *framing_sheets(project),
         *connection_sheet_list(project),
         *concrete_sheets(project),
+        *bending_sheets(project),
     ]
     return [("S-001", SHEETS["S-001"]), *sorted(listed, key=lambda item: item[0])]
 
@@ -253,6 +267,10 @@ def build_sheet(project: Any, sheet: str, size: str = "A1") -> Sheet:
     if sheet == "S-601" and any(s == "S-601" for s, _ in framing_sheets(project)):
         doc, undefined = schedule_sheet(project, size)
         return Sheet(sheet, size, doc, undefined)
+    if sheet.startswith("S-6") and has_bar_schedule(project):
+        schedule = bar_schedule(project)
+        if sheet in bending_sheet_ids(schedule):
+            return Sheet(sheet, size, bending_sheet(project, schedule, sheet, size))
     try:
         doc, notes = framing_sheet(project, sheet, size)
     except (KeyError, ValueError) as exc:
@@ -331,6 +349,7 @@ __all__ = [
     "ExportedDrawings",
     "Sheet",
     "available_sheets",
+    "bending_sheets",
     "build_sheet",
     "build_sheets",
     "concrete_sheets",

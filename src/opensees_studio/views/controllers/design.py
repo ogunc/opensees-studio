@@ -3,10 +3,11 @@
 from __future__ import annotations
 
 from collections.abc import Callable
+from pathlib import Path
 from typing import Any
 
 from PySide6.QtCore import QObject
-from PySide6.QtWidgets import QDialog, QMessageBox
+from PySide6.QtWidgets import QDialog, QFileDialog, QMessageBox
 
 from opensees_studio.commands import (
     AddNotionalLoadsCommand,
@@ -994,6 +995,42 @@ class DesignController(QObject):
             self._shell.log(f"Concrete reinforcement design (ACI 318-19): {report.summary()}")
             for note in report.notes:
                 self._shell.log(note)
+
+    def bar_schedule(self) -> None:
+        """Design → Bar Bending Schedule: the bars of the designed concrete to cut and bend."""
+        from opensees_studio.views.dialogs.bar_schedule import BarScheduleDialog
+
+        project = self._vm.project
+        if project is None:
+            return
+        dialog = BarScheduleDialog(project, self._export_bar_schedule, self._window)
+        if dialog.exec() != QDialog.DialogCode.Accepted:
+            return
+        settings = dialog.settings()
+        if settings != (project.design or DesignSettings()):
+            self._vm.apply_command(SetDesignSettingsCommand(self._vm, settings))
+
+    def _export_bar_schedule(self, tables: list[tuple[str, Any]]) -> None:
+        """Ask for a file and write the schedule's tables to it."""
+        from opensees_studio.services.workbook import Sheet, write_workbook
+
+        stem = self._vm.path.stem if self._vm.path is not None else "model"
+        path, chosen = QFileDialog.getSaveFileName(
+            self._window,
+            tr("Export bar bending schedule"),
+            f"{stem}-bars.xlsx",
+            f"{tr('Excel workbook')} (*.xlsx);;{tr('OpenDocument spreadsheet')} (*.ods)",
+        )
+        if not path:
+            return
+        if Path(path).suffix.lower() not in (".xlsx", ".ods"):
+            path += ".ods" if "*.ods" in chosen else ".xlsx"
+        try:
+            write_workbook([Sheet(name, table) for name, table in tables], path)
+        except OSError as exc:
+            QMessageBox.critical(self._window, tr("Export failed"), str(exc))
+            return
+        self._shell.log(f"Bar bending schedule written: {path}")
 
     def footings(self) -> None:
         """Design → Footings: an isolated footing under every support, ACI 318-19 and the soil."""

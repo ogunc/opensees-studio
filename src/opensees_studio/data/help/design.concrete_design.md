@@ -2,7 +2,7 @@
 title: Design → Concrete Reinforcement Design (ACI 318-19)
 group: Design
 summary: Bars and stirrups of every RC beam and column, from the results.
-see_also: design.live_load_reduction, design.concrete_check, define.concrete_section
+see_also: design.bar_schedule, design.live_load_reduction, design.concrete_check, define.concrete_section
 order: 481
 ---
 
