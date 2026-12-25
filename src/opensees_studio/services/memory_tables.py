@@ -22,6 +22,7 @@ from dataclasses import dataclass
 from typing import Any, Literal
 
 from opensees_studio.core.number_format import format_number
+from opensees_studio.core.units import labels_for
 
 #: How a heading part is written: a label of the language, text from the model
 #: (escaped by every format), or plain characters (separators, ids).
@@ -799,6 +800,35 @@ def _quantities(report: Any, ids: Ids) -> list[Table]:
     return [_section("quantities", "Quantities", columns, rows)]
 
 
+def _live_load_reduction(report: Any, ids: Ids) -> list[Table]:
+    """The live load factor of every beam span and column (Design → Live Load Reduction)."""
+    if ids.project is None:
+        return []
+    from opensees_studio.services.report_live_load import project_reductions, reduction_row
+
+    found = project_reductions(ids.project)
+    if found is None:
+        return []
+    units = labels_for(ids.project.meta.units)
+    columns = (
+        "members",
+        "live_case",
+        Raw(f"AT [{units.length}²]"),
+        Raw("KLL"),
+        "floors",
+        Raw(f"L0 [{units.stress}]"),
+        "factor",
+        "clause",
+    )
+    names = {eid: ids.element(eid) for m in found.members for eid in m.element_ids}
+    rows = []
+    for member in found.members:
+        row = reduction_row(member, names)
+        # The report prints the type of member; here the KLL column tells it.
+        rows.append([*row[:2], *row[3:-1], member.clause or "-"])
+    return [_section("live_load_reduction", "LiveLoadReduction", columns, rows)]
+
+
 MEMORY_SECTIONS: list[tuple[str, Callable[[Any, Ids], list[Table]]]] = [
     ("aisc341_joints", _joints),
     ("aisc358_rbs", _rbs_connections),
@@ -816,6 +846,7 @@ MEMORY_SECTIONS: list[tuple[str, Callable[[Any, Ids], list[Table]]]] = [
     ("dg11_floor_vibration", _floor_vibration),
     ("sji_joists", _joists),
     ("material_quantities", _quantities),
+    ("live_load_reduction", _live_load_reduction),
 ]
 
 

@@ -14,6 +14,7 @@ DESIGN_ACTIONS: tuple[ActionSpec, ...] = (
     _design("design_basis", "Design &Basis (AISC)…"),
     _design("direct_analysis", "Direct &Analysis Method…"),
     _design("notional_loads", "Generate &Notional Loads (DAM)…"),
+    _design("live_load_reduction", "Live Load Reduct&ion…"),
     # Members.
     _design("member_classification", "&Member Classification…"),
     _design("built_up", "B&uilt-Up Shapes…"),

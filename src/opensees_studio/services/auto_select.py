@@ -46,6 +46,7 @@ from opensees_studio.core.design.settings import DesignSettings
 from opensees_studio.core.number_format import format_number
 from opensees_studio.core.sections import ElasticSection
 from opensees_studio.services.deflection_check import deflection_check
+from opensees_studio.services.live_load_reduction import reduced_fields
 from opensees_studio.services.results import ResponseSpectrumResults, StaticResults
 from opensees_studio.services.steel_design import (
     spectrum_field,
@@ -82,7 +83,9 @@ def _group_ratio(report: Any, element_ids: list[int]) -> float | None:
     return worst
 
 
-def _station_fields(project: Any, results: Mapping[int, Any]) -> dict[int, Any]:
+def _station_fields(
+    project: Any, results: Mapping[int, Any], settings: DesignSettings
+) -> dict[int, Any]:
     """The check's station fields of every static and spectrum case, read once.
 
     Read from ``project`` as analysed: a candidate is tried with these forces,
@@ -94,7 +97,7 @@ def _station_fields(project: Any, results: Mapping[int, Any]) -> dict[int, Any]:
             fields[cid] = spectrum_field(project, found)
         elif isinstance(found, StaticResults):
             fields[cid] = static_field(project, found)
-    return fields
+    return reduced_fields(project, settings, fields)
 
 
 def propose(
@@ -129,7 +132,7 @@ def propose(
         return proposal
     sections = {s.id: s for s in project.sections}
     every = {element_id for ids in groups.values() for element_id in ids}
-    fields = _station_fields(project, results)
+    fields = _station_fields(project, results, settings)
     base = steel_frame_check(project, results, settings, only=every, station_fields=fields)
     proposal.notes.extend(base.notes)
     deflections = deflection_check(project, results, settings)

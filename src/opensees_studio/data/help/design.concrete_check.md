@@ -2,7 +2,7 @@
 title: Design → Concrete Frame Check (ACI 318-19)
 group: Design
 summary: Reinforced concrete members: axial force and bending, shear, torsion, minimum steel.
-see_also: define.concrete_section, design.concrete_design, design.steel_check
+see_also: design.live_load_reduction, define.concrete_section, design.concrete_design, design.steel_check
 order: 480
 ---
 

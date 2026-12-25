@@ -9,6 +9,24 @@ refused instead of silently downgraded).
 
 ## [Unreleased]
 
+### Added
+
+- **Pattern live load.** Define → Pattern Live Load places the live load on alternate
+  bays, on every two adjacent bays and as a checkerboard (ACI 318 6.4), each as a
+  load pattern and a static case, and puts their envelope with the full live load in
+  the live case's place in the combinations, so every design check takes the worst.
+  The bays come from the columns, walls and supports of each level. Repeating the
+  command makes them anew, and the checks say when they are out of date.
+- **Live load reduction.** Design → Live Load Reduction: each beam and column is
+  designed with the live load times its own factor, from the floor area it
+  supports, by ASCE 7-22 (4.7, 4.8), NSCM (7.1.6), RNC-07 (Arts. 10 and 12) or EN
+  1991-1-1. The tributary areas are followed from the floor panels or shells down
+  beams, girders and columns, and AT, KLL or the factor can be typed. The steel and
+  concrete frame checks, Auto Select, the reinforcement design and the strength of
+  composite beams use it; slabs, deflections, reactions and foundations keep the full
+  live load. The report and the calculation memory print the table. A project that
+  does not use it gives the same results as before.
+
 ## [0.0.95] - 2026-12-24
 
 **Check again the concrete special moment frames designed with 0.0.94 or earlier

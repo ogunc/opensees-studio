@@ -2,7 +2,7 @@
 title: Design → Composite Beams
 group: Design
 summary: Steel beams acting with a concrete slab through headed studs, by AISC 360-22 Chapter I.
-see_also: define.steel_deck, design.floor_vibration, design.steel_check, design.basis, design.drift_check
+see_also: design.live_load_reduction, define.steel_deck, design.floor_vibration, design.steel_check, design.basis, design.drift_check
 order: 511
 ---
 

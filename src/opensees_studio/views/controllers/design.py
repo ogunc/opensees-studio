@@ -182,6 +182,34 @@ class DesignController(QObject):
                 f"{chosen} element(s) with a role set by hand."
             )
 
+    def live_load_reduction(self) -> None:
+        """Design → Live Load Reduction: the live load factor of every beam and column."""
+        from opensees_studio.views.dialogs.live_load_reduction import LiveLoadReductionDialog
+
+        project = self._vm.project
+        if project is None:
+            return
+        dialog = LiveLoadReductionDialog(project, self._window)
+        if dialog.exec() != QDialog.DialogCode.Accepted:
+            return
+        settings = dialog.settings()
+        if settings == (project.design or DesignSettings()):
+            return
+        self._vm.apply_command(SetDesignSettingsCommand(self._vm, settings))
+        reduced = [m for m in dialog.report().members if m.factor < 1.0]
+        if settings.live_load_reduction is None:
+            self._shell.log("Live load reduction: off.")
+        else:
+            self._shell.log(
+                f"Live load reduction ({settings.live_load_reduction.code}): "
+                f"{len(reduced)} span(s) and column(s) reduced"
+                + (
+                    f", smallest factor {format_number(min(m.factor for m in reduced))}."
+                    if reduced
+                    else "."
+                )
+            )
+
     def double_angles(self) -> None:
         """Design → Double Angles: pairs of angles, and their analysis sections, one undo step."""
         from opensees_studio.views.dialogs.double_angles import DoubleAnglesDialog

@@ -129,6 +129,7 @@ from opensees_studio.core.material_kinds import (
     steel_with_fy,
 )
 from opensees_studio.core.number_format import format_number
+from opensees_studio.core.pattern_live_load import pattern_envelopes, stale_note
 from opensees_studio.core.plane import VERTICAL_AXIS
 from opensees_studio.core.project import Project
 from opensees_studio.core.sections import ElasticSection
@@ -224,11 +225,13 @@ def default_load_sets(project: Any) -> list[DesignLoadSet]:
     ]
     if direct:
         return direct
-    if project.combinations:
+    envelopes = pattern_envelopes(project)
+    if any(c.id not in envelopes for c in project.combinations):
+        skipped = pruning.skipped_combinations | envelopes
         return [
             DesignLoadSet(source="combination", ref_id=c.id)
             for c in project.combinations
-            if c.id not in pruning.skipped_combinations
+            if c.id not in skipped
         ]
     return [
         DesignLoadSet(source="case", ref_id=c.id)
@@ -1063,7 +1066,7 @@ def steel_frame_check(
     ``only`` restricts the check to those element ids and leaves the joints,
     connections, gussets and splices out (the auto select tries candidates so).
     ``station_fields`` are the fields already read from ``results`` (by case id), for
-    a caller that checks the same results many times. ``progress(done, total)``
+    a caller that checks the same results many times (its live load already reduced). ``progress(done, total)``
     is called after each member; it may raise :exc:`CheckCancelledError` to stop.
 
     ``results`` maps case id to the static or response spectrum results of the
@@ -1123,6 +1126,15 @@ def steel_frame_check(
                 )
         report.load_sets.append(label)
         alternatives += [(label, alt) for alt in options]
+    if note := stale_note(project):
+        report.notes.append(note)
+    if settings.live_load_reduction is not None:
+        from opensees_studio.services.live_load_reduction import reduced_fields, reduction_note
+
+        read = {cid: found for cid, found in fields.items() if cid not in given}
+        fields.update(reduced_fields(project, settings, read))
+        if note := reduction_note(settings):
+            report.notes.append(note)
 
     terms: AlternativeTerms | None = None
     capacity_fields: dict[int, Field] = {}

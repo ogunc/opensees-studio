@@ -71,6 +71,7 @@ from opensees_studio.viewmodels import AnalysisRunner, ProjectViewModel
 from opensees_studio.viewmodels.results_session import ResultsSession
 from opensees_studio.viewmodels.stability_checker import StabilityChecker
 from opensees_studio.views.actions import ALL_ACTIONS, CONCRETE_MENU, REPORT_MENU, ActionState
+from opensees_studio.views.actions.define import DEFINE_LOADS_MENU
 from opensees_studio.views.actions.design import STEEL_MENU
 from opensees_studio.views.actions.registry import ActionRegistry
 from opensees_studio.views.canvas3d import ModelCanvas, SnapMode
@@ -845,11 +846,7 @@ class MainWindow(QMainWindow):
         m_define.addAction(self.action("define.grid_wizard"))
         m_define.addAction(self.action("define.storeys"))
         m_define.addAction(self.action("define.groups"))
-        m_define.addAction(self.action("define.joint_patterns"))
-        m_define.addAction(self.action("define.section_cuts"))
-        m_define.addAction(self.action("define.mass_source"))
-        for key in ("seismic_loads", "wind_loads", "surface_wind", "crane_loads"):
-            m_define.addAction(self.action(f"define.{key}"))
+        m_define.addActions([self.action(name) for name in DEFINE_LOADS_MENU])
         m_define.addAction(self._act_add_node)
         m_define.addAction(self.action("define.create_shell"))
         wizards = ("frame", "truss", "warehouse", "building", "sign", "stair", "tower", "monopole")
@@ -1006,6 +1003,7 @@ class MainWindow(QMainWindow):
                 self.action("design.design_basis"),
                 self.action("design.direct_analysis"),
                 self.action("design.notional_loads"),
+                self.action("design.live_load_reduction"),
             ]
         )
         m_design.addSeparator()

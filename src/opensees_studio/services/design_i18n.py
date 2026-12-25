@@ -19,6 +19,23 @@ from opensees_studio.services.wall_i18n import wall_phrase
 
 #: Whole strings: limit states, calculation steps, statuses.
 SPANISH_DESIGN: dict[str, str] = {
+    "No combination adds these live cases, so nothing is designed with the arrangements yet: "
+    "generate the combinations and open this again.": (
+        "Ninguna combinación suma estos casos de carga viva, así que todavía nada se diseña con "
+        "la carga alternada: genere las combinaciones y vuelva a abrir esta ventana."
+    ),
+    "The model, the live load or the combinations changed after the live load was alternated: "
+    "open Define → Pattern Live Load and press OK.": (
+        "El modelo, la carga viva o las combinaciones cambiaron después de alternar la carga "
+        "viva: abra Definir → Carga viva alternada y pulse Aceptar."
+    ),
+    "A 2D model has no floor area: type the tributary area of its members.": (
+        "Un modelo 2D no tiene área de piso: ingrese el área tributaria de sus barras."
+    ),
+    "Loads typed on members and joints carry no area: only floor panels and shells do.": (
+        "Las cargas puestas en barras y nudos no tienen área: solo los paneles de piso y las "
+        "láminas la tienen."
+    ),
     # limit states
     "Compression": "Compresión",
     "Tension": "Tracción",
@@ -315,6 +332,41 @@ _FROM = re.compile(r"^(\S+) from ")
 _TO = re.compile(r"\b([A-Z]\d[\w.-]*) to ([A-Z]\d[\w.-]*)")
 
 _PATTERNS: list[tuple[re.Pattern[str], str | Callable[[re.Match[str]], str]]] = [
+    (
+        re.compile(
+            r"^(\d+) load\(s\) of '(.+)' reach over more than one bay and are placed "
+            r"whole by their middle: divide them at the supports\.$"
+        ),
+        r"\1 carga(s) de '\2' abarcan más de un vano y se colocan enteras según su centro: "
+        r"divídalas en los apoyos.",
+    ),
+    (
+        re.compile(r"^'(.+)' has a single loaded bay: there is nothing to alternate\.$"),
+        r"'\1' tiene un solo vano cargado: no hay nada que alternar.",
+    ),
+    (
+        re.compile(
+            r"^Case '(.+)' is not a live load alone: its pattern '(.*)' cannot be alternated\.$"
+        ),
+        r"El caso '\1' no es solo carga viva: su patrón '\2' no se puede alternar.",
+    ),
+    (
+        re.compile(
+            r"^Live load reduced member by member \((.+)\): Design → Live Load Reduction\.$"
+        ),
+        r"Carga viva reducida barra por barra (\1): Diseño → Reducción de carga viva.",
+    ),
+    (
+        re.compile(
+            r"^(\d+) case\(s\) analyse the live load together with other loads and keep it "
+            r"full: (.+)\.$"
+        ),
+        r"\1 caso(s) analizan la carga viva junto con otras cargas y la conservan completa: \2.",
+    ),
+    (
+        re.compile(r"^Live case (\d+) is not a static case: not reduced\.$"),
+        r"El caso de carga viva \1 no es estático: no se reduce.",
+    ),
     (
         re.compile(r"^Slender element\(s\): effective area (.+) Ag\.$"),
         r"Elemento(s) esbelto(s): área efectiva \1 Ag.",

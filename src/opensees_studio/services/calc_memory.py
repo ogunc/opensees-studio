@@ -34,6 +34,10 @@ _LABELS: dict[Language, dict[str, str]] = {
     "en": {
         "title": "Calculation Memory",
         "quantities": "Material quantities",
+        "live_load_reduction": "Live load reduction",
+        "live_case": "Live case",
+        "members": "Members",
+        "floors": "Floors",
         "material": "Material",
         "count": "Count",
         "length_m": "Length [m]",
@@ -196,6 +200,10 @@ _LABELS: dict[Language, dict[str, str]] = {
     "es": {
         "title": "Memoria de cálculo",
         "quantities": "Cantidades de materiales",
+        "live_load_reduction": "Reducción de carga viva",
+        "live_case": "Caso de carga viva",
+        "members": "Barras",
+        "floors": "Pisos",
         "material": "Material",
         "count": "Cantidad",
         "length_m": "Longitud [m]",

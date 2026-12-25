@@ -2,7 +2,7 @@
 title: Design → Steel Frame Check (AISC 360)
 group: Design
 summary: Demand/capacity ratios of steel members over the results of this session.
-see_also: design.double_angles, design.steel_ratios, design.drift_check, design.connections, design.gussets, design.column_splices, design.chapter_j, define.load_combinations
+see_also: design.live_load_reduction, design.double_angles, design.steel_ratios, design.drift_check, design.connections, design.gussets, design.column_splices, design.chapter_j, define.load_combinations
 order: 490
 ---
 

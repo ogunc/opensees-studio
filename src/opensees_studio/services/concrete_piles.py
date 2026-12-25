@@ -88,7 +88,9 @@ def concrete_pile_check(
     report = PileReport()
     if not concrete.piles:
         return report
-    demands = load_set_demands(project, results, settings)
+    # The foundations carry the full live load.
+    full = settings.model_copy(update={"live_load_reduction": None})
+    demands = load_set_demands(project, results, full)
     report.notes += demands.notes
     report.load_sets += demands.labels
     units = project.meta.units
