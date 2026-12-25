@@ -70,8 +70,23 @@ def wall_forces(
     return segment_forces(project, segments, last)
 
 
+def _tension_positive(field: WallField, opposite: WallField) -> WallField:
+    """``field`` with P tension positive: the largest tension is the least compression, so
+    a bound of P comes from the ``opposite`` one (the field itself when there is only one)."""
+    out: WallField = {}
+    for key, values in field.items():
+        row = np.array(values, dtype=float)
+        row[::6] = -np.asarray(opposite[key], dtype=float)[::6]
+        out[key] = row
+    return out
+
+
 def wall_force_table(results: Any, project: Any) -> ResultTable | None:
-    """P, V2, V3, T, M2 and M3 at both ends of every pier and spandrel; None without any."""
+    """P, V2, V3, T, M2 and M3 at both ends of every pier and spandrel; None without any.
+
+    P is shown tension positive, as every axial force; a :data:`WallField` holds it
+    compression positive, as the concrete checks take it.
+    """
     if project is None or not isinstance(
         results, (StaticResults, ResponseSpectrumResults, CombinationResults)
     ):
@@ -86,6 +101,11 @@ def wall_force_table(results: Any, project: Any) -> ResultTable | None:
             bounds.append(("Min", wall_forces(project, results.min, segments)))
     else:
         bounds = [("", wall_forces(project, results, segments))]
+    if not isinstance(results, ResponseSpectrumResults):  # its peaks have no sign
+        bounds = [
+            (name, _tension_positive(field, other))
+            for (name, field), (_, other) in zip(bounds, reversed(bounds), strict=True)
+        ]
     both = len(bounds) > 1
     layout = Layout.of(project)
     force, moment = layout.labels.force, layout.labels.moment
@@ -104,7 +124,7 @@ def wall_force_table(results: Any, project: Any) -> ResultTable | None:
             *(f"{c} [{u}]" for c, u in zip(WALL_COMPONENTS, units, strict=True)),
         ],
         notes=[
-            "P positive in compression; V2 and M3 act in the plane of the wall, "
+            "P positive in tension; V2 and M3 act in the plane of the wall, "
             "about the centroid of the segment."
         ],
     )

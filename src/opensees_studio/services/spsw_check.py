@@ -220,9 +220,19 @@ def _storey_of(project: Any, box: _Box) -> int | None:
 
 
 def _strip_shear(
-    project: Any, panel: SpswPanel, field_: Any, coords: Mapping[int, np.ndarray]
+    project: Any,
+    panel: SpswPanel,
+    field_: Any,
+    coords: Mapping[int, np.ndarray],
+    *,
+    peaks: bool = False,
 ) -> float:
-    """Sum of the horizontal components of the strip forces of one field."""
+    """Sum of the horizontal components of the strip forces of one field.
+
+    A strip in tension that rises along X and one in compression that falls along it
+    carry the same shear, so each force takes the sign of its strip's slope. ``peaks``:
+    the forces are the magnitudes of a response spectrum, which only add.
+    """
     elements = {e.id: e for e in project.elements}
     total = 0.0
     for eid in panel.strip_ids:
@@ -234,7 +244,9 @@ def _strip_shear(
         run = b - a
         length = float(np.linalg.norm(run))
         if length > 0.0:
-            total += float(np.mean(values)) * abs(float(run[0])) / length
+            falls = not peaks and float(run[0]) * float(run[VERTICAL_AXIS]) < 0.0
+            across = abs(float(run[0])) / length
+            total += float(np.mean(values)) * (-across if falls else across)
     return total
 
 
@@ -264,10 +276,9 @@ def _panel_shear(
                     if isinstance(found, ResponseSpectrumResults)
                     else static_field(project, cast(StaticResults, found))
                 )
-            part = _strip_shear(project, panel, fields[cid], coords)
-            total += (
-                abs(factor * part) if isinstance(found, ResponseSpectrumResults) else factor * part
-            )
+            peaks = isinstance(found, ResponseSpectrumResults)
+            part = _strip_shear(project, panel, fields[cid], coords, peaks=peaks)
+            total += abs(factor * part) if peaks else factor * part
             source = "strips"
         if abs(total) > best[0]:
             best = (abs(total), label, source)

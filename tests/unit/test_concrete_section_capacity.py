@@ -18,6 +18,7 @@ import pytest
 
 from opensees_studio.core import Project
 from opensees_studio.core.design.aci318 import (
+    check_station,
     design_moment_capacity,
     interaction_curve,
     point_at_axial_force,
@@ -189,3 +190,23 @@ def test_the_rectangles_tensile_strain_is_the_closed_form(units: UnitSystem) -> 
     assert 0.003 * (d - point.c) / point.c == pytest.approx(point.eps_t, rel=1e-9)
     _h, d_check = section_depths(rc, "y", 1.0)
     assert d_check == pytest.approx(d, rel=1e-9)
+
+
+def test_a_section_pulled_past_its_bars_fails_and_does_not_stop_the_check() -> None:
+    """With both moments and more tension than φ fy As the capacity is zero: NG, no error."""
+    _spec, section = _section("rect", UnitSystem.SI_MM_N)
+    curves = {axis: interaction_curve(section, axis) for axis in ("y", "z")}
+    outcome = check_station(
+        section,
+        curves,
+        pu=-1.1 * section.fy * section.steel_area,
+        m3=1e6,
+        m2=1e6,
+        v2=0.0,
+        v3=0.0,
+        t=0.0,
+        shear=None,
+    )
+    assert outcome.governing is not None and outcome.governing.ratio == math.inf
+    tension = next(c for c in outcome.checks if c.name == "Axial tension")
+    assert tension.ratio == pytest.approx(1.1 / 0.9)

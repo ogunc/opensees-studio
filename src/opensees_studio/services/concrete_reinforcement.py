@@ -420,7 +420,7 @@ def _round_row(context: _Context, member: _Member) -> RcDesignRow:
         np.asarray(sorted(points), dtype=float),
         (
             max(math.hypot(float(v["V2"][k]), float(v["V3"][k])) for v, k in ends),
-            max(0.0, min(-float(v["N"][k]) for v, k in ends)),
+            min(-float(v["N"][k]) for v, k in ends),
         ),
         fyt=context.fyt,
         mm=context.mm,
@@ -471,7 +471,7 @@ def _column_row(context: _Context, member: _Member) -> RcDesignRow:
     ] + [(-n, -m3, m2, 0.0) for n, m3, m2 in member.extra]
     v2 = max(abs(float(v["V2"][k])) for v in rows for k in (0, last))
     v3 = max(abs(float(v["V3"][k])) for v in rows for k in (0, last))
-    nu = max(0.0, min(-float(v["N"][k]) for v in rows for k in (0, last)))
+    nu = min(-float(v["N"][k]) for v in rows for k in (0, last))
     special: SpecialColumn | None = None
     notes: list[str] = []
     if context.frame is not None and member.element.id in context.frame.members:

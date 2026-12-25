@@ -179,7 +179,8 @@ def stirrup_spacing(
     ``torsion``: each leg also carries ``At/s``, under the limits of 22.7.7.1 and 9.7.6.3.3.
     """
     sqrt_fc = math.sqrt(fc / mpa) * mpa
-    vc = max(0.0, (0.17 * lam * sqrt_fc + nu_over_ag / 6.0) * b * d)
+    # As ``aci318.concrete_shear``: a tension takes from Vc, and 22.5.5.1.2 caps the term.
+    vc = max(0.0, (0.17 * lam * sqrt_fc + min(nu_over_ag / 6.0, 0.05 * fc)) * b * d)
     vc = 0.0 if no_vc else min(vc, 0.42 * lam * sqrt_fc * b * d)
     vs = max(0.0, abs(vu) / 0.75 - vc)
     if vs > 0.66 * sqrt_fc * b * d:
@@ -973,7 +974,7 @@ def design_column(
                     tie,
                     n,
                     lam=lam,
-                    nu_over_ag=max(0.0, nu) / ag,
+                    nu_over_ag=nu / ag,
                     s_cap=cap_,
                     no_vc=no_vc,
                     torsion=steel_t,

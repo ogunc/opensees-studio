@@ -14,7 +14,7 @@ from opensees_studio.services import load_project
 from opensees_studio.services.combination import combine_results
 from opensees_studio.services.opensees_runner import OpenSeesRunner
 from opensees_studio.services.result_store import load_results, write_results
-from opensees_studio.services.wall_forces import wall_forces
+from opensees_studio.services.wall_forces import wall_force_table, wall_forces
 
 EXAMPLE = Path(__file__).resolve().parents[2] / "examples" / "coupled_shell_wall.osmodel"
 LEVELS = [f"Story{k}" for k in range(1, 6)]
@@ -103,6 +103,42 @@ def test_the_spectrum_combines_the_forces_of_each_mode(run) -> None:  # type: ig
     # Peaks of the parts: at least the peak of the whole, one mode dominating.
     parts = sum(_rows(run, 5, label, "Story1")[0, 1] for label in ("P1", "P2"))
     assert parts == pytest.approx(got.wall_forces[base.key][1] / 1000.0, rel=0.02)
+
+
+def _table_p(project, results) -> dict[str, dict[str, float]]:  # type: ignore[no-untyped-def]
+    """Pier → bound → P at the base, in the units of the table."""
+    table = wall_force_table(results, project)
+    p = next(k for k, name in enumerate(table.columns) if name.startswith("P ["))
+    out: dict[str, dict[str, float]] = {}
+    for row in table.rows:
+        if row[0] == "Story1" and row[2] == "Pier" and row[3] == "Bottom":
+            out.setdefault(row[1], {})["" if p == 4 else row[4]] = row[p]
+    return out
+
+
+def test_the_table_shows_the_axial_force_tension_positive(run) -> None:  # type: ignore[no-untyped-def]
+    """The earthquake pulls one pier up and pushes the other down: P is what the supports
+    hold them with, downwards positive."""
+    project, results, segments = run
+    shown = _table_p(project, results[3])
+    held = {}
+    for label in ("P1", "P2"):
+        start = segments[(label, "Story1")].start
+        ids = {project.element(eid).nodes[i] for eid, at in start.members for i in at}
+        held[label] = -sum(float(results[3].node_reaction[n][-1][2]) for n in ids)
+    assert held["P1"] * held["P2"] < 0.0
+    scale = shown["P1"][""] / held["P1"]
+    assert scale > 0.0
+    assert shown["P2"][""] == pytest.approx(scale * held["P2"], rel=1e-6)
+    # The largest P of an envelope is the largest tension.
+    both = combine_results(project, 7, results)
+    key = segments[("P1", "Story1")].key
+    bounds = _table_p(project, both)["P1"]
+    assert bounds["Max"] >= bounds["Min"]
+    assert bounds["Max"] == pytest.approx(-scale * wall_forces(project, both.min)[key][0])
+    assert bounds["Min"] == pytest.approx(-scale * wall_forces(project, both.max)[key][0])
+    # A response spectrum has magnitudes only.
+    assert _table_p(project, results[5])["P1"][""] > 0.0
 
 
 def test_combinations_and_the_stored_results_keep_them(run, tmp_path) -> None:  # type: ignore[no-untyped-def]

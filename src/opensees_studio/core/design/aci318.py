@@ -1006,7 +1006,9 @@ def _flexure(
                 Check("Biaxial bending", ratio, "R22.4 (Bresler)", "Pu / φPni, reciprocal load")
             )
         else:
-            ratio = abs(m3) / capacities["M3"] + abs(m2) / capacities["M2"]
+            # Pulled past what its bars carry, the section has no moment left (both are 0).
+            carried = min(capacities.values()) > 0.0
+            ratio = abs(m3) / capacities["M3"] + abs(m2) / capacities["M2"] if carried else math.inf
             out.checks.append(
                 Check("Biaxial bending", ratio, "R22.4", "Mux/φMnx + Muy/φMny (load contour)")
             )

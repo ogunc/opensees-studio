@@ -137,7 +137,7 @@ def _ties(
             tie,
             2,
             lam=lam,
-            nu_over_ag=max(0.0, nu) / geometry.gross_area,
+            nu_over_ag=nu / geometry.gross_area,
             # The steps of stirrup_spacing are 25 mm: a spiral keeps its own pitch below.
             s_cap=None if spiral else cap,
             torsion=torsion,

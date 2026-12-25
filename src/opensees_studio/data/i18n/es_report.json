@@ -229,7 +229,7 @@
   "Top": "Arriba",
   "Left": "Izquierda",
   "Right": "Derecha",
-  "P positive in compression; V2 and M3 act in the plane of the wall, about the centroid of the segment.": "P positivo en compresión; V2 y M3 actúan en el plano del muro, respecto del baricentro del segmento.",
+  "P positive in tension; V2 and M3 act in the plane of the wall, about the centroid of the segment.": "P positivo en tracción; V2 y M3 actúan en el plano del muro, respecto del baricentro del segmento.",
   "Some labelled walls have no forces here: run the case again (they were labelled or meshed after it ran).": "Algunos muros etiquetados no tienen fuerzas aquí: corra el caso de nuevo (se etiquetaron o se mallaron después de correrlo).",
   "Accidental torsion": "Torsión accidental",
   "Torque": "Momento torsor",

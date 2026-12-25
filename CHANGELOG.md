@@ -18,6 +18,10 @@ refused instead of silently downgraded).
 - **Hiding every joint no longer raises an error.** View → Invert Visible with nothing hidden (or Hide Selected with everything selected) failed while drawing, and so did every redraw until something was shown again.
 - **Every table of every dialog copies all the digits** of the numbers it shows short. About 25 dialogs that came from the fork copied the rounded text.
 - **Double Angles and Storey Checks keep the values they open with.** A gap, a connector spacing or a gravity factor with more than six digits was rounded in the project when the dialog was accepted.
+- **Pier and spandrel forces show P tension positive**, in the table, its copy and exports, as every other axial force. It was compression positive.
+- **A concrete column in tension gets the ties it needs.** Design → Concrete Reinforcement did not take the tension off the concrete's shear strength (ACI 318 22.5.5.1), so the ties could be too far apart for Design → Concrete Frame Check; nor did it cap the gain from a high compression (22.5.5.1.2). Design again the columns in tension, or with Pu > 0.3 Ag f'c, whose ties the shear governs.
+- **SPSW panels with strips modelled in both directions** add the strips in tension and in compression; they cancelled out and the shear came out too low. Only a project without storey shears reads the strips.
+- **A concrete member pulled past what its bars carry, with bending about both axes, is reported as failing** instead of stopping the check with an error.
 
 Entries after this repository's own come from marcel1983's fork, its releases 0.0.86 to 0.0.95 and what followed (fork PRs #343–#524); the fork numbers its releases on its own.
 

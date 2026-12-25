@@ -1236,7 +1236,7 @@ Owner rulings (slices I2 to I4):
 - ⬜ The interface is English unless the user chooses a language; Spanish text only in
   data files.
 - ✅ The Masonry menu stands before Help.
-- ⬜ Axial force is tension positive in everything shown, exported and fed to design
+- ✅ Axial force is tension positive in everything shown, exported and fed to design
   checks.
 - ✅ Tables copy and store full precision.
 - ✅ ACI limits by the SI formulas in every unit system.
@@ -1293,7 +1293,7 @@ In order, one box each, each small enough for one session (I6 may take more).
     every table of the views.
   - ACI 350 and 369 are written in inch-pound units in the code itself; the fork
     evaluates them so in every unit system, which keeps the ruling's purpose.
-- ⬜ **I3. Axial sign**: every design check and report of the fork reads tension positive.
+- ✅ **I3. Axial sign**: every design check and report of the fork reads tension positive.
   A check that reads it as compression positive merges without a conflict and gives wrong
   results. Known on his `main`: concrete piles (`services/concrete_piles.py`), column
   reinforcement (`concrete_reinforcement.py`), special frames (`concrete_special.py`),
@@ -1301,6 +1301,15 @@ In order, one box each, each small enough for one session (I6 may take more).
   rest: every read of the `"N"` diagram and of `localForce`, among them `brbf_check`,
   `brbf_capacity`, `scbf_capacity` and `spsw_check`. Each is proven by a test with a
   member in tension and one in compression.
+  - `tests/integration/test_axial_sign_design.py` gives every check a pulled and a pushed
+    member, against hand calculations. Turning the sign of any of the 34 reads makes a
+    test fail; the sign of his five corrected checks is right.
+  - Wrong and fixed: the pier and spandrel table (P was compression positive), the ties
+    of a pulled concrete column (Vc did not drop), the strips of a plate shear wall
+    modelled both ways (pull and push cancelled out), and an error when a column is pulled
+    past its bars with both moments. `main` has this last one too, until I8.
+  - The concrete checks keep `Pu` compression positive, the convention of ACI 318, as the
+    base plates of `main` do.
 - ⬜ **I4. Model files and the English guard**: the fixtures
   `tests/fixtures/e2k/two_storey.e2k`, `tests/fixtures/s2k/frame_3d.s2k` and
   `portal_2d.s2k` removed and built at run time under `tmp_path`, and kept out of the
