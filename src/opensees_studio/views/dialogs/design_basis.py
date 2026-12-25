@@ -136,7 +136,8 @@ class DesignBasisDialog(FittedDialog):
         form.addRow("R, Ω0, Cd:", self._coefficients)
         self._sds = FloatField()
         self._sds.setRange(1e-6, 10.0)
-        self._sds.setValue(self._base.sds or 1.0)
+        self._sds_shown = self._base.sds or 1.0
+        self._sds.setValue(self._sds_shown)
         self._sds.setToolTip("SDS (g) of the 0.2 SDS D term of the overstrength combinations.")
         form.addRow("SDS:", self._sds)
         self._ry = FloatField()
@@ -226,7 +227,8 @@ class DesignBasisDialog(FittedDialog):
                 "seismic_system_y": self._system_y.currentData()
                 if self._project.ndm == 3
                 else None,
-                "sds": None if abs(sds - 1.0) <= 1e-12 else sds,
+                # Left as it was shown, it stays as it was stored: not given, or 1.0.
+                "sds": self._base.sds if sds == self._sds_shown else sds,
                 "ry": self._ry.value(),
                 "steel_grades": grades,
             }

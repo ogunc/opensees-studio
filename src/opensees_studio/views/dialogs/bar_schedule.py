@@ -131,6 +131,7 @@ class BarScheduleDialog(FittedDialog):
         self.stock = FloatField()
         self.stock.setRange(*((10.0, 100.0) if self._us else (3.0, 30.0)))
         self.stock.setValue(stock_length(project) / self._factor)
+        self._opened = self.stock.value()
         self.stock.setToolTip(tr("Longer bars are lapped, and the bars to buy are counted in it."))
         self.stock.valueChanged.connect(self._refresh)
         row.addWidget(self.stock)
@@ -200,6 +201,8 @@ class BarScheduleDialog(FittedDialog):
     def settings(self) -> DesignSettings:
         """The project's design settings with the commercial bar length."""
         settings = self._project.design or DesignSettings()
+        if self.stock.value() == self._opened:
+            return settings
         length = self.stock.value() * self._factor
         if abs(length - stock_length(self._project)) < 1e-6:
             return settings

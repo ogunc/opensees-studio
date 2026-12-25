@@ -40,6 +40,7 @@ from opensees_studio.services.diaphragm_check import DiaphragmReport, diaphragm_
 from opensees_studio.views.float_field import FloatField
 from opensees_studio.views.i18n import current_language, tr
 from opensees_studio.views.screen_fit import FittedDialog
+from opensees_studio.views.stored_values import edited
 from opensees_studio.views.table_copy import table_item
 
 _FAIL = QColor("#f8d7da")
@@ -177,7 +178,9 @@ class DeckDiaphragmsDialog(FittedDialog):
         r = self.table_in.rowCount()
         self.table_in.insertRow(r)
         t = self.table_in
-        t.setCellWidget(r, 0, QLineEdit(d.name))
+        name = QLineEdit(d.name)
+        name.setProperty("stored", d)  # the values the table has no column for
+        t.setCellWidget(r, 0, name)
         storeys = tuple((str(i), name) for i, name in self._storeys)
         t.setCellWidget(r, 1, _combo(storeys, str(d.storey_id), translate=False))
         t.setCellWidget(r, 2, _combo((("X", "X"), ("Y", "Y")), d.direction, translate=False))
@@ -219,7 +222,8 @@ class DeckDiaphragmsDialog(FittedDialog):
             if min(values[0], values[1], values[3]) <= 0.0:
                 continue
             out.append(
-                DeckDiaphragm(
+                edited(
+                    w(0).property("stored"),
                     name=w(0).text(),
                     storey_id=int(w(1).currentData()),
                     direction=w(2).currentData(),

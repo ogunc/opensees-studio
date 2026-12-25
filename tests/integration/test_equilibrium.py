@@ -114,6 +114,20 @@ _MIXED_GEOMETRY = (
 OUT_OF_BALANCE: dict[tuple[str, int], dict[int, str]] = {
     ("guyed_mast_30m", case): {step: _MIXED_GEOMETRY for step in range(10)} for case in range(2, 17)
 }
+#: What those steps may be off by: known does not mean any size.
+KNOWN_AT_MOST = 2e-3
+
+#: Examples with a case whose resultant passes through the origin, or cancels: the loads
+#: leave round-off only, and a residual is measured as :func:`_balance` says. Every other
+#: example keeps the strict measure, the largest resultant of the case.
+RESULTANT_CANCELS = {
+    "elevated_tank_200m3": "a tower about the origin: its weight has no moment",
+    "guyed_mast_30m": "a mast about the origin",
+    "monopole_30m": "a pole about the origin: only the drift gives its weight a moment",
+    "seaoc_v5_e1_lrb": "a bearing pushed by the floor above: the reactions cancel",
+    "sign_billboard": "a sign about the origin",
+    "tower_lattice_30m": "a tower about the origin",
+}
 
 
 def _inelastic(project: Any) -> bool:
@@ -475,7 +489,9 @@ def _solve(path: Path, cases: list[Any], out: Path) -> dict[int, Any]:
     return {int(e["case_id"]): load_results(e, out) for e in load_manifest(out)["cases"]}
 
 
-def _residuals(project: Any, case: Any, res: Any) -> tuple[list[float], float, float]:
+def _residuals(
+    project: Any, case: Any, res: Any, *, cancels: bool = False
+) -> tuple[list[float], float, float]:
     """Per stored step, the residual of ``case``; its tolerance; the scale of a transient."""
     factors = eq.SeriesFactors(project, ops)
     resultants = {
@@ -484,20 +500,20 @@ def _residuals(project: Any, case: Any, res: Any) -> tuple[list[float], float, f
     comps = eq.active_components(project)
     extent = float(np.ptp([n.coords for n in project.nodes], axis=0).max()) or 1.0
     reactions = getattr(res, "node_reaction", None)
-    floor = 0.0
-    if isinstance(reactions, dict):
+    floor, lever = 0.0, extent if cancels else 0.0
+    if cancels and isinstance(reactions, dict):
         for values in reactions.values():
             joint = np.abs(np.asarray(values, dtype=float)[..., : project.ndm])
             floor = max(floor, float(joint.max(initial=0.0)))
     scale = 0.0
     if isinstance(case, StaticCase):
         residuals = _balance(
-            _static_rows(project, case, res, factors, resultants), comps, extent, floor
+            _static_rows(project, case, res, factors, resultants), comps, lever, floor
         )
     elif isinstance(case, StagedCase):
-        residuals = _balance(_staged_rows(project, case, res, factors), comps, extent, floor)
+        residuals = _balance(_staged_rows(project, case, res, factors), comps, lever, floor)
     elif isinstance(case, InfluenceLineCase):
-        residuals = _balance(_influence_rows(project, case, res), comps, extent, floor)
+        residuals = _balance(_influence_rows(project, case, res), comps, lever, floor)
     elif isinstance(case, PushoverCase):
         residuals = _pushover(project, case, res, factors, resultants)
     else:
@@ -537,9 +553,15 @@ def test_the_reactions_balance_the_loads_in_every_case(
     failures = []
     for case in cases:
         res = stored[case.id]
-        residuals, tolerance, scale = _residuals(project, case, res)
+        residuals, tolerance, scale = _residuals(
+            project, case, res, cancels=example in RESULTANT_CANCELS
+        )
         known = OUT_OF_BALANCE.get((example, case.id), {})
-        off = [k for k, value in enumerate(residuals) if value > tolerance and k not in known]
+        off = [
+            k
+            for k, value in enumerate(residuals)
+            if value > (max(tolerance, KNOWN_AT_MOST) if k in known else tolerance)
+        ]
         if off and isinstance(case, TransientCase) and _inelastic(project):
             # Off by exactly what OpenSees accepted, or the application added something.
             accepted = _opensees_unbalance(project, case, tmp_path / f"in_process_{case.id}")

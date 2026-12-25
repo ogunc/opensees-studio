@@ -73,6 +73,7 @@ from opensees_studio.services.sap2000_units import (
     parse_units,
     unit_scale,
 )
+from opensees_studio.services.text_files import decimal_comma_problem, decode_text
 
 
 class EtabsTextError(RuntimeError):
@@ -242,10 +243,12 @@ def parse_e2k(text: str, path: Path | str = "model.e2k") -> E2kFile:
             continue
         match = _SECTION.match(line)
         if match:
-            current = sections.setdefault(match["name"].upper(), [])
+            current = sections.setdefault(" ".join(match["name"].upper().split()), [])
             continue
         if current is None or line.startswith(";"):
             continue
+        if (comma := decimal_comma_problem(line)) is not None:
+            raise EtabsTextError(f"{Path(path).name}, line {number}: {comma}")
         record = _record(line, number)
         if record is not None:
             current.append(record)
@@ -259,12 +262,7 @@ def read_e2k(path: str | Path) -> E2kFile:
     source = Path(path)
     if not source.is_file():
         raise EtabsTextError(f"No such file: {source}")
-    raw = source.read_bytes()
-    try:
-        text = raw.decode("utf-8-sig")
-    except UnicodeDecodeError:
-        text = raw.decode("latin-1")
-    return parse_e2k(text, source)
+    return parse_e2k(decode_text(source.read_bytes()), source)
 
 
 @dataclass
@@ -1493,5 +1491,12 @@ def e2k_to_project(e2k: E2kFile, *, units: UnitSystem | None = None) -> EtabsImp
 
 
 def import_e2k(path: str | Path, *, units: UnitSystem | None = None) -> EtabsImport:
-    """:func:`read_e2k` then :func:`e2k_to_project`."""
-    return e2k_to_project(read_e2k(path), units=units)
+    """:func:`read_e2k` then :func:`e2k_to_project`.
+
+    Raises:
+        EtabsTextError: the file is not an ETABS text, or a value in it cannot be read.
+    """
+    try:
+        return e2k_to_project(read_e2k(path), units=units)
+    except ValueError as exc:  # a word where a number goes
+        raise EtabsTextError(f"{Path(path).name}: {exc}") from exc

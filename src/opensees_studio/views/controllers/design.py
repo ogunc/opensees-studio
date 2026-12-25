@@ -588,10 +588,11 @@ class DesignController(QObject):
         if project is None:
             return
         dialog = StoreyChecksDialog(project, self._results(), self._apply_scales, self._window)
+        opened = dialog.settings().storey_checks
         dialog.run_check()
         if dialog.exec() != QDialog.DialogCode.Accepted:
             return
-        settings = _unedited_as_none(project.design, dialog.settings(), "storey_checks")
+        settings = _unedited_as_none(project.design, dialog.settings(), "storey_checks", opened)
         if settings != project.design:
             self._vm.apply_command(SetDesignSettingsCommand(self._vm, settings))
 
@@ -1137,15 +1138,16 @@ class DesignController(QObject):
 
 
 def _unedited_as_none(
-    current: DesignSettings | None, settings: DesignSettings, field: str
+    current: DesignSettings | None, settings: DesignSettings, field: str, opened: Any = None
 ) -> DesignSettings:
     """``settings`` with ``field`` put back to None when the dialog only showed its defaults.
 
     A dialog opened on a project without that part of the settings shows the default
     one (a default storey check or NSP); accepted unedited, it must leave the project
-    as it was and push no undo entry.
+    as it was and push no undo entry. ``opened`` is what the dialog opened on when that
+    is not the bare default (a code read from the project).
     """
     after = getattr(settings, field)
-    if getattr(current or DesignSettings(), field) is None and after == type(after)():
+    if getattr(current or DesignSettings(), field) is None and after in (type(after)(), opened):
         return settings.model_copy(update={field: None})
     return settings

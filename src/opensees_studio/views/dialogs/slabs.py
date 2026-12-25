@@ -54,6 +54,7 @@ from opensees_studio.services.slab_opening_checks import OPENING_HEADERS, openin
 from opensees_studio.views.float_field import FloatField, format_float
 from opensees_studio.views.i18n import tr
 from opensees_studio.views.screen_fit import FittedDialog
+from opensees_studio.views.stored_values import STORED, edited, keep_stored
 from opensees_studio.views.table_copy import table_item
 
 _FAIL = QColor("#f8d7da")
@@ -135,6 +136,7 @@ class SlabsDialog(FittedDialog):
         self._results = case_results
         self._design: DesignSettings = project.design or DesignSettings()
         slab = self._design.slabs[0] if self._design.slabs else default_slab(project)
+        self._slab = slab
         self._labels = labels_for(project.meta.units)
         self._report: SlabReport | None = None
 
@@ -251,7 +253,9 @@ class SlabsDialog(FittedDialog):
             if strip is not None
             else (0.0,) * 6
         )
-        self.strips.setItem(row, 0, _cell(name))
+        cell = _cell(name)
+        keep_stored(cell, strip)
+        self.strips.setItem(row, 0, cell)
         for column, value in enumerate(numbers, start=1):
             self.strips.setItem(row, column, _cell(format_float(value)))
 
@@ -335,16 +339,18 @@ class SlabsDialog(FittedDialog):
             end = (_float(self.strips, row, 3), _float(self.strips, row, 4))
             if start == end:
                 continue
+            name = name_item.text() if name_item is not None else ""
+            before = name_item.data(STORED) if name_item is not None else None
             strips.append(
                 SlabStripSpec(
-                    name=name_item.text() if name_item is not None else "",
+                    name=name,
                     start=start,
                     end=end,
                     width_left=abs(_float(self.strips, row, 5)),
                     width_right=abs(_float(self.strips, row, 6)),
-                    kind="middle"
-                    if name_item is not None and name_item.text().startswith("MS")
-                    else "column",
+                    kind=before.kind
+                    if before is not None and before.name == name
+                    else ("middle" if name.startswith("MS") else "column"),
                 )
             )
         columns = []
@@ -363,7 +369,8 @@ class SlabsDialog(FittedDialog):
             columns.append(
                 SlabColumnSpec(node_id=node_id, c_x=cx, c_y=cy, position=combo.currentData())
             )
-        return SlabDesign(
+        return edited(
+            self._slab,
             elevation=self.elevation.value(),
             thickness=self.thickness.value(),
             cover=self.cover.value(),

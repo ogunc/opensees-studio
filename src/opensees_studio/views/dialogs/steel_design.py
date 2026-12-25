@@ -405,11 +405,21 @@ class SteelDesignDialog(FittedDialog):
                 source, ref_id = item.data(Qt.ItemDataRole.UserRole)
                 chosen.append(DesignLoadSet(source=source, ref_id=ref_id))
         default = [(s.source, s.ref_id) for s in default_load_sets(self._project)]
-        same_as_default = [(s.source, s.ref_id) for s in chosen] == default
         fy = self._fy.value()
         fu = self._fu.value()
         units = self._project.meta.units
         base = self._project.design or DesignSettings()
+        ticked = [(s.source, s.ref_id) for s in chosen]
+        # A list stored on purpose stays one, though it is what would be taken by default.
+        given = ticked == [(s.source, s.ref_id) for s in base.load_sets]
+        same_as_default = ticked == default and not given
+
+        def strength(value: float, stored: float | None, default: float) -> float | None:
+            """A value left as it was keeps the way it was stored, given or by default."""
+            if stored is not None and value == stored:
+                return stored
+            return None if abs(value - default) <= 1e-9 * value else value
+
         members = [
             m
             for _, m in sorted(self._members.items())
@@ -420,8 +430,8 @@ class SteelDesignDialog(FittedDialog):
                 "method": self._method.currentText(),
                 "code": self._code.currentText(),
                 "gamma_m": tuple(field.value() for field in self._gamma),
-                "fy": None if abs(fy - default_fy(units)) <= 1e-9 * fy else fy,
-                "fu": None if abs(fu - default_fu(units)) <= 1e-9 * fu else fu,
+                "fy": strength(fy, base.fy, default_fy(units)),
+                "fu": strength(fu, base.fu, default_fu(units)),
                 "ratio_limit": self._limit.value(),
                 "p_delta": self._p_delta.isChecked(),
                 "seismic_system": self._seismic.currentText(),

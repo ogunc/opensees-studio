@@ -71,6 +71,8 @@ class FloorVibrationDialog(FittedDialog):
         self._decks = [d.name for d in composite.decks]
         self._bays: list[FloorBay] = list(composite.floor_bays)
         self._current = -1
+        self._loads_shown = (0.0, 0.0)
+        """The loads the form opened a bay with."""
         self._report: FloorVibrationReport | None = None
         units = project.meta.units
         source = UnitSystem.US_IN_KIP
@@ -301,6 +303,12 @@ class FloorVibrationDialog(FittedDialog):
         index = combo.findData(data)
         combo.setCurrentIndex(max(index, 0))
 
+    def _select_factor(self, combo: QComboBox, factor: float) -> None:
+        """Pick ``factor``; one that is not in the list (written by a script) joins it."""
+        if combo.findData(factor) < 0:
+            combo.addItem(f"× {format_number(factor)}", factor)
+        self._select(combo, factor)
+
     def _load(self, bay: FloorBay) -> None:
         self.name.setText(bay.name)
         self.deck.setCurrentIndex(max(self.deck.findText(bay.deck), 0))
@@ -324,17 +332,24 @@ class FloorVibrationDialog(FittedDialog):
         self.live.setValue(live)
         sdl = bay.superimposed if bay.superimposed is not None else SUPERIMPOSED_PSF * self._psf
         self.superimposed.setValue(sdl)
+        self._loads_shown = (live, sdl)
         self.damping.setValue(bay.damping)
         self.floor_width.setValue(bay.floor_width)
         self.floor_length.setValue(bay.floor_length)
         self.beam_edge.setChecked(bay.beam_edge)
         self.girder_edge.setChecked(bay.girder_edge)
-        self._select(self.beam_factor, bay.beam_factor)
-        self._select(self.girder_factor, bay.girder_factor)
+        self._select_factor(self.beam_factor, bay.beam_factor)
+        self._select_factor(self.girder_factor, bay.girder_factor)
         self.girder_midspan.setChecked(bay.girder_midspan_load)
 
     def _read(self, old: FloorBay) -> FloorBay:
         """The form as a bay; a field the model refuses keeps its old value."""
+        live, superimposed = self._loads_shown
+
+        def load(field: FloatField, stored: float | None, shown: float) -> float | None:
+            """A load left on the occupancy's own value stays not given."""
+            return stored if stored is None and field.value() == shown else field.value()
+
         values: dict[str, Any] = {
             "name": self.name.text().strip() or old.name,
             "deck": self.deck.currentText() or old.deck,
@@ -354,8 +369,8 @@ class FloorVibrationDialog(FittedDialog):
             "girder_on_seats": self.girder_on_seats.isChecked(),
             "seat_height": self.seat_height.value(),
             "occupancy": self.occupancy.currentData(),
-            "live": self.live.value(),
-            "superimposed": self.superimposed.value(),
+            "live": load(self.live, old.live, live),
+            "superimposed": load(self.superimposed, old.superimposed, superimposed),
             "damping": self.damping.value(),
             "floor_width": self.floor_width.value(),
             "floor_length": self.floor_length.value(),

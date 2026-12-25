@@ -56,6 +56,7 @@ NAME, ANGLE, LEGS, GAP, CONNECTORS, SPACING = range(6)
 _INPUTS = 6
 #: Item role of the name cell: the name is the proposed one and follows the angle.
 _PROPOSED = Qt.ItemDataRole.UserRole + 1
+_ANGLE_AS_STORED = Qt.ItemDataRole.UserRole + 2
 _OUTPUTS = ("A", "Ix", "Iy", "rx", "ry", "ri")
 
 
@@ -164,6 +165,7 @@ class DoubleAnglesDialog(FittedDialog):
     def _name_item(name: str, pair: DoubleAngle) -> QTableWidgetItem:
         """The name cell; it remembers whether the name is the proposed one, which follows."""
         item = QTableWidgetItem(name)
+        item.setData(_ANGLE_AS_STORED, pair.angle)
         item.setData(_PROPOSED, name == default_name(pair.angle, pair.gap, pair.legs))
         return item
 
@@ -185,9 +187,13 @@ class DoubleAnglesDialog(FittedDialog):
     def pair_at(self, r: int) -> DoubleAngle:
         item = self._table.item(r, NAME)
         spacing = self._number(r, SPACING)
+        angle = str(self._combo(r, ANGLE).currentData())
+        written = item.data(_ANGLE_AS_STORED) if item is not None else None
+        if written and angle_name(written) == angle:
+            angle = written  # L4X4X3/8 and L4X4X3_8 are the same angle
         return DoubleAngle(
             name=(item.text() if item is not None else "").strip(),
-            angle=str(self._combo(r, ANGLE).currentData()),
+            angle=angle,
             legs=self._combo(r, LEGS).currentData(),
             gap=self._number(r, GAP),
             connectors=self._combo(r, CONNECTORS).currentData(),

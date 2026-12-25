@@ -116,6 +116,7 @@ MAKES: dict[str, str] = {
     "define.surface_wind": "the wind patterns on the surfaces it proposes",
     "define.ribbed_slab": "the ribbed slab it proposes: its section and material",
     "define.slab_outline": "the shells of the slab it proposes",
+    "design.mats": "the mat it proposes at each level of shells on area springs",
     "design.slabs": "the slab it proposes at the lowest floor",
     "design.target_displacement": "the NSP inputs it shows (Ti among them), kept for the report",
     "define.wind_loads": "the storey wind load patterns it computes",

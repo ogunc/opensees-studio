@@ -45,7 +45,7 @@ from opensees_studio.services.concrete_walls import WallReport, concrete_wall_ch
 from opensees_studio.services.design_i18n import translate_design
 from opensees_studio.views.dialogs.coupling_beams_tab import CouplingBeamsTab
 from opensees_studio.views.dialogs.parametric_wizard import number_field
-from opensees_studio.views.float_field import FloatField
+from opensees_studio.views.float_field import FloatField, format_float
 from opensees_studio.views.i18n import current_language, tr
 from opensees_studio.views.screen_fit import FittedDialog
 from opensees_studio.views.table_copy import table_item
@@ -102,7 +102,7 @@ def parse_lines(text: str) -> list[BarLine]:
 
 
 def format_lines(lines: list[BarLine]) -> str:
-    return "; ".join(f"{line.distance:.12g}x{line.bars}" for line in lines)
+    return "; ".join(f"{format_float(line.distance)}x{line.bars}" for line in lines)
 
 
 def _optional(field: FloatField) -> float | None:
