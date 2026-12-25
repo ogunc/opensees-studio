@@ -103,6 +103,15 @@ refused instead of silently downgraded).
   designs stays on 318-19 and gives the same results; its file now names the edition. A
   project saved without any starts with 318-25.
 
+- **Hinges of concrete beams and columns at the target displacement (ACI
+  369.1-22).** Design → Target Displacement and the report list, for both ends of
+  every concrete beam and column, the plastic rotation at δt against the IO, LS and
+  CP limits of ASCE 41-23 Chapter 10, next to the steel table. The limits depend on
+  the axial load, the stirrups and the shear at yielding. The dialog asks what the
+  model does not say: splices, embedment, the hooks of the ties, and whether the
+  strengths are nominal. Joints, walls and slab-column connections are not assessed
+  yet.
+
 ## [0.0.95] - 2026-12-24
 
 **Check again the concrete special moment frames designed with 0.0.94 or earlier

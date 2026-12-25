@@ -128,6 +128,7 @@ TITLES = {
         "Losa plana en dos direcciones: diseño directo y punzonamiento"
     ),
     "Beams of the ACI handbook: flanges and torsion": "Vigas del manual del ACI: alas y torsión",
+    "Hinges of concrete columns: plastic rotations": "Rótulas de columnas de concreto: rotaciones plásticas",
     "Column, hook and footing to ACI 318-25": "Columna, gancho y zapata según ACI 318-25",
     "φ halfway from 0.1 f'c Ag to the balanced point": "φ a mitad entre 0.1 f'c Ag y el punto balanceado",
     "Hook of a #10 bar": "Gancho de una varilla #10",
@@ -603,6 +604,10 @@ QUANTITIES = {
     "Shear demand": "Corte solicitante",
     "Values printed as computed": "Valores impresos igual que calculados",
     "Steel mass": "Masa de acero",
+    "a, ties": "a, estribos",
+    "b, ties": "b, estribos",
+    "a, spiral": "a, espiral",
+    "b, spiral": "b, espiral",
     "values equal to the results": "valores iguales a los resultados",
     "Cells that agree, .xlsx and .ods": "Celdas que coinciden, .xlsx y .ods",
 }

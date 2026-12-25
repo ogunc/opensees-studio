@@ -1,7 +1,7 @@
 ---
 title: Design → Target Displacement (ASCE 41-23)
 group: Design
-summary: The target displacement of the Nonlinear Static Procedure on a pushover case, with the bilinear idealization of Figure 7-3.
+summary: The target displacement of the Nonlinear Static Procedure on a pushover case, and the IO, LS and CP levels of the steel and concrete hinges there.
 see_also: analyze.cases, display.pushover, mechanics.pushover, mechanics.spectra, design.record_suite
 order: 526
 ---
@@ -53,8 +53,49 @@ so: push further to read the members at the target displacement.
 OK keeps the choices in the project; the report repeats the calculation when
 the pushover case has results.
 
-# Hinges of steel beams and columns
-Under the plot, a table assesses every end of every beam and column whose
+# Concrete hinges
+The **Concrete hinges** tab assesses both ends of every concrete beam and
+column at the pushover step that reaches δt, as ASCE 41-23 Chapter 10 asks
+through ACI 369.1-22. The members, their bars and their stirrups are those of
+Design → Concrete Frame Check.
+
+- **θp** — the end's rotation relative to the chord, less its elastic part
+  `θy |M| / My`. `θy = My L / 6EI` with the effective stiffness of Table
+  3.1.2.2.4: 0.2 EcIg for a beam; for a column 0.2 EcIg up to a gravity load of
+  0.1 Ag f'c and 0.7 EcIg from 0.5 Ag f'c on. `My` is the flexural strength
+  without φ. This stiffness is not put in your model: give it to the elastic
+  members with Assign → Frame → Property Modifiers.
+- **IO, LS, CP** — `0.15a` (up to 0.005), `0.5b` and `0.7b`, with a and b of Table
+  4.2.2.2.2a (beams), 4.2.2.2.2b (columns) or 4.2.2.2.2c (circular columns with a
+  spiral).
+- **NUD** — the largest compression from the start of the push to δt. The first
+  step has to be the gravity load.
+- **VMCy/VO** — the shear when both ends yield over the shear strength (Eq.
+  4.2.3.1 for a column, ACI 318 22.5 with the stirrups reduced by 3.4.2 for a
+  beam). Above 1 the member fails in shear before it yields.
+- **ρt** — `Av / (b s)` of the end zone. Under 0.0005 the tables do not apply, and
+  the member is asked to stay elastic.
+
+What the model does not say is asked in the tab:
+
+- **Beams** — whether the bars are developed and embedded, or a splice in the span
+  or the embedment into the joint controls. It applies to every beam.
+- **Columns with inadequate development or splices** — every column takes the
+  second half of its table, where any plastic rotation is already past IO. The
+  splice has to be crossed by at least two groups of ties; if it is not, take a = 0.
+- **Ties anchored in the core** — off, ρt counts up to 0.0075 (0.0175 with hooks).
+- **Strengths are nominal** — multiplies f'c by 1.50 and the steel by 1.25 (Table
+  2.2.1.2). Leave it off when the model already has the expected strengths, which
+  is what the analysis should use.
+
+A 3D column is assessed about both axes and the row shows the more demanded one;
+the two are not combined. Model each beam and column as one element from joint to
+joint: a member cut in pieces is read piece by piece. Joints, walls, coupling
+beams (also any beam with a span under four depths) and slab-column connections
+have their own tables and are not assessed.
+
+# Steel hinges
+The **Steel hinges** tab assesses every end of every beam and column whose
 section is an AISC I-shape (W, M, S, HP or a built-up I) at the pushover step
 that reaches δt, as ASCE 41-23 Chapter 9 asks through AISC 342-22:
 
@@ -75,4 +116,4 @@ that reaches δt, as ASCE 41-23 Chapter 9 asks through AISC 342-22:
   ">CP".
 
 Braces, HSS, channels and other shapes are not assessed, nor is bending about
-the weak axis. The report repeats the table.
+the weak axis. The report repeats both tables.

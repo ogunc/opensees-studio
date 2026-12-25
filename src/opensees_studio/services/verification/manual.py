@@ -13,6 +13,7 @@ from opensees_studio.services.verification import (
     design_cold_formed,
     design_composite,
     design_concrete,
+    design_concrete_hinges,
     design_foundations,
     design_masonry,
     design_steel,
@@ -91,7 +92,7 @@ SECTIONS: tuple[Section, ...] = (
         "Reinforced concrete",
         "ACI 318 beam, column, torsion, slenderness, special and ordinary walls, coupling beams "
         "and flat plate",
-        (*design_concrete.CASES, *design_walls.CASES),
+        (*design_concrete.CASES, *design_concrete_hinges.CASES, *design_walls.CASES),
     ),
     Section(
         "D3",
