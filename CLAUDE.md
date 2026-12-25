@@ -545,7 +545,7 @@ CodeQL run on every push to `main` and weekly; Actions → Run workflow on anoth
 runs what a pull request does, and the rest too with its `full` box. macOS runs only when
 its box there is ticked: nothing requires it (the owner's ruling, 2026-12-22).
 
-A shard takes whole files (`PYTEST_SHARD=2/10`, `tests/sharding.py`), and slow tests one
+A shard takes whole files (`PYTEST_SHARD=2/12`, `tests/sharding.py`), and slow tests one
 by one unless they use a module fixture, balanced by `tests/shard_weights.json`;
 `tools/shard_weights.py` rewrites it from the JUnit files a run keeps. One test cannot be
 shared out, so keep each under about a minute: an audit over the examples takes its
