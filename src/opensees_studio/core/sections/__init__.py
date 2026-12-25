@@ -729,10 +729,19 @@ class NonprismaticSegment(BaseModel):
     variation: NonprismaticVariation = Field(
         default="linear",
         description=(
-            "Variation of the interpolated properties along this segment: linear, "
-            "parabolic (u^2) or cubic (u^3), with u measured from start to end."
+            "How EI varies along this segment: EI itself (linear), its square root "
+            "(parabolic) or its cube root (cubic) is linear between the two ends. The "
+            "area, shear areas, torsion constant, mass and weight are always linear. It "
+            "is the law of both Iy and Iz unless variation_iz gives Iz one of its own; a "
+            "2D model bends about z only."
         ),
     )
+    variation_iz: NonprismaticVariation | None = Field(
+        default=None,
+        description="Variation of E*Iz when it is not the one of E*Iy; None is the same.",
+    )
+
+    serialize_without_defaults = omit_when_default("variation_iz")
 
 
 class NonprismaticSection(Entity):

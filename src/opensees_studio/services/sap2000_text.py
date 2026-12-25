@@ -121,6 +121,7 @@ from opensees_studio.core.units import (
     system_of,
 )
 from opensees_studio.diagnostics.performance import perf
+from opensees_studio.services import sap2000_tapers as tapers
 from opensees_studio.services.nonprismatic import materialize_nonprismatic
 from opensees_studio.services.s3d_import import UnitScale
 from opensees_studio.services.text_files import decode_text
@@ -690,8 +691,10 @@ class _Translator:
         self.nonprismatic: dict[str, str] = {}
         self._nonprismatic_rows: dict[str, list[S2kRow]] = {}
         self._nonprismatic_templates: dict[tuple[Any, ...], tuple[int, float]] = {}
-        #: Nonprismatic sections with a segment between two different sections.
-        self.tapered: set[str] = set()
+        #: Nonprismatic sections whose absolute lengths alone do not fill a member.
+        self.stretched: set[str] = set()
+        #: Mass per length of each frame section, for the taper between two of them.
+        self.section_masses: dict[int, float] = {}
         self._zero_torsion: set[str] = set()
         self._shapes_reported: set[str] = set()
         self._release_rows = _by_frame(s2k.rows("FRAME RELEASE ASSIGNMENTS 1 - GENERAL"))
@@ -1007,13 +1010,10 @@ class _Translator:
         return self._section_row(start, (*seen, name))
 
     def _ordered_nonprismatic(self, name: str) -> list[S2kRow]:
-        """The nonprismatic rows in member order.
+        """The segments in member order, the I end first: the table's own order.
 
-        SAP2000 writes the segments from the frame's I end to its J end, in
-        table order.  Do not reorder them by section name or by following
-        ``EndSect -> StartSect``: an advanced nonprismatic definition may have
-        discontinuous steps, and the table order is the physical one.  Two
-        identical rows are two identical segments, so they are kept.
+        Not reordered by ``EndSect -> StartSect``: a definition may step between
+        segments, and two identical rows are two segments.
         """
         rows = self._nonprismatic_rows.get(name, [])
         if not rows:
@@ -1022,113 +1022,107 @@ class _Translator:
             )
         return list(rows)
 
+    def _taper_has_shear(self, name: str) -> bool:
+        """A segment section other than the first gives the member a shear area."""
+        rows = self._ordered_nonprismatic(name)
+        names = {row.get(key, "") for row in rows for key in ("StartSect", "EndSect")}
+        found = [self._section_values(n)[0] for n in sorted(names) if n in self.frame_sections]
+        return any(v["AS2"] > 0 and v["AS3"] > 0 for v in found)
+
     def _nonprismatic_template(
         self,
         name: str,
-        material: _Material,
+        material: _Material | None,
         orientation: _Orientation,
         shear: bool,
+        length: float,
     ) -> tuple[int, float]:
-        """The project ``NonprismaticSection`` for a SAP2000 section, and its mass/length."""
-        key = (name, material.name, orientation.two_on_y, shear)
+        """The project ``NonprismaticSection`` for a SAP2000 section, and its mass/length.
+
+        ``material`` overrides the one of every segment section; ``None`` keeps
+        each section's own. ``length`` is the member's, in project units.
+        """
+        where = f"Frame section {name} (FRAME SECTION PROPERTIES 05 - NONPRISMATIC)"
+        read = []
+        for index, row in enumerate(self._ordered_nonprismatic(name), 1):
+            try:
+                read.append(tapers.read_segment(row))
+            except ValueError as exc:
+                raise Sap2000TextError(f"{where}: segment {index} {exc}") from None
+        in_file = length / self.scale.length
+        per_member = tapers.depends_on_member_length(read)
+        key = (
+            name,
+            material and material.name,
+            orientation.two_on_y,
+            shear,
+            f"{length:.9g}" if per_member else None,
+        )
+        absolute = [s.length for s in read if s.length_type == "absolute"]
+        if len(absolute) == len(read) and sum(absolute) < in_file * (1 - 1e-6):
+            self.stretched.add(name)
         cached = self._nonprismatic_templates.get(key)
         if cached is not None:
             return cached
-        rows = self._ordered_nonprismatic(name)
+        fractions = tapers.segment_fractions(read, in_file) if per_member else [1.0] * len(read)
         section_ids: dict[str, int] = {}
         segments: list[NonprismaticSegment] = []
-        start_mass: float | None = None
-        variable = absolute = False
-        for index, row in enumerate(rows):
-            start = row.get("StartSect", "")
-            end = row.get("EndSect", "")
-            for section_name in (start, end):
+        for index, (part, fraction) in enumerate(zip(read, fractions, strict=True), 1):
+            for section_name in (part.start, part.end):
                 if section_name in section_ids:
                     continue
                 section_row = self.frame_sections.get(section_name)
                 if section_row is None:
                     raise Sap2000TextError(
-                        f"Frame section {name}: nonprismatic segment {index + 1} refers to "
-                        f"{section_name!r}, which is not in FRAME SECTION PROPERTIES 01 - GENERAL."
+                        f"{where}: segment {index} refers to {section_name!r}, which is not in "
+                        "FRAME SECTION PROPERTIES 01 - GENERAL."
                     )
                 if section_row.get("Shape", "").strip().lower() == "nonprismatic":
                     raise Sap2000TextError(
-                        f"Frame section {name}: nonprismatic segment {index + 1} refers to "
-                        f"another nonprismatic section {section_name!r}."
+                        f"{where}: segment {index} refers to another nonprismatic section "
+                        f"{section_name!r}."
                     )
-                values, row_values = self._section_values(section_name)
+                values = self._section_values(section_name)
+                own = material or self._material(
+                    values[1].get("Material", ""), f"Frame section {section_name}: "
+                )
                 section_id, mass = self._frame_section(
-                    section_name, (values, row_values), material, orientation, shear
+                    section_name, values, own, orientation, shear
                 )
+                self.section_masses[section_id] = mass
                 section_ids[section_name] = section_id
-                if index == 0 and section_name == start:
-                    start_mass = mass
-            length_type = row.get("LengthType", "Absolute").strip().lower()
-            if length_type not in ("absolute", "relative", "variable"):
-                raise Sap2000TextError(
-                    f"Frame section {name}: segment {index + 1} has LengthType "
-                    f"{row.get('LengthType')!r}; expected Absolute, Variable or Relative."
-                )
-            length_key = {
-                "absolute": "AbsLength",
-                "relative": "RelLength",
-                "variable": "VarLength",
-            }[length_type]
-            if length_type == "variable":
-                # SAP2000's variable lengths share, in proportion, the length the absolute
-                # segments leave; with no absolute segment that is the member, as here.
-                length_type = "relative"
-                variable = True
-            else:
-                absolute = absolute or length_type == "absolute"
-            if variable and absolute:
-                raise Sap2000TextError(
-                    f"Frame section {name} (FRAME SECTION PROPERTIES 05 - NONPRISMATIC): it "
-                    "mixes Absolute and Variable segment lengths, which share the length of "
-                    "each member differently; give every segment Variable lengths."
-                )
-            length = _number(
-                row,
-                length_key,
-                where=f"Frame section {name} (FRAME SECTION PROPERTIES 05 - NONPRISMATIC): ",
+            if fraction <= 0.0:  # the absolute segments leave this member nothing to share
+                continue
+            # Local z carries I33 when SAP2000's 2 lies on local y; a 2D model has only z.
+            about_y, about_z = (
+                (part.ei22, part.ei33) if orientation.two_on_y else (part.ei33, part.ei22)
             )
-            variation = row.get("EI33Var", "Linear").strip().lower()
-            if variation not in ("linear", "parabolic", "cubic"):
-                raise Sap2000TextError(
-                    f"Frame section {name}: segment {index + 1} has EI33Var "
-                    f"{row.get('EI33Var')!r}; expected Linear, Parabolic or Cubic."
+            if self.ndm == 2:
+                about_y = about_z
+            as_given = part.length_type == "absolute" and not per_member
+            segments.append(
+                NonprismaticSegment(
+                    start_section_id=section_ids[part.start],
+                    end_section_id=section_ids[part.end],
+                    length_type="absolute" if as_given else "relative",
+                    length=fraction
+                    if per_member
+                    else part.length * (self.scale.length if as_given else 1.0),
+                    variation=about_y,
+                    variation_iz=None if about_z == about_y else about_z,
                 )
-            if row.get("EI22Var", row.get("EI33Var", "")).strip().lower() != variation:
-                self.dropped["nonprismatic EI22 variation (EI33 variation used)"] += 1
-            if start != end:
-                self.tapered.add(name)
-            try:
-                segment = NonprismaticSegment(
-                    start_section_id=section_ids[start],
-                    end_section_id=section_ids[end],
-                    length_type=cast(Literal["absolute", "relative"], length_type),
-                    length=length,
-                    variation=cast(Literal["linear", "parabolic", "cubic"], variation),
-                )
-            except ValidationError as exc:
-                raise Sap2000TextError(
-                    f"Frame section {name}: segment {index + 1} is invalid: {_first_error(exc)}"
-                ) from exc
-            segments.append(segment)
-        if start_mass is None:
-            start_mass = 0.0
+            )
         try:
             template = NonprismaticSection(
                 id=len(self.sections) + 1,
-                name=f"{name} (nonprismatic)",
+                name=f"{name} (nonprismatic{f', L = {length:.6g}' if per_member else ''})",
                 segments=segments,
                 subdivisions=self.subdivisions,
             )
         except ValidationError as exc:
-            raise Sap2000TextError(
-                f"Frame section {name}: the nonprismatic definition is invalid: {_first_error(exc)}"
-            ) from exc
+            raise Sap2000TextError(f"{where}: {_first_error(exc)}") from exc
         self.sections.append(template)
+        start_mass = self.section_masses[segments[0].start_section_id]
         self._nonprismatic_templates[key] = (template.id, start_mass)
         return template.id, start_mass
 
@@ -1394,7 +1388,8 @@ class _Translator:
             )
             values, sec_row = self._section_values(section)
             mat_name = assignment.get("MatProp", "Default")
-            if not mat_name or mat_name.lower() == "default":
+            own_material = not mat_name or mat_name.lower() == "default"
+            if own_material:
                 mat_name = sec_row.get("Material", "")
             material = self._material(mat_name, where)
             self._frame_alpha[name] = material.alpha
@@ -1432,13 +1427,19 @@ class _Translator:
                 has_shear = (values["AS2"] if orientation.two_on_y else values["AS3"]) > 0
             else:
                 has_shear = values["AS2"] > 0 and values["AS3"] > 0
+            if is_nonprismatic and not has_shear:
+                has_shear = self._taper_has_shear(section)
             # The runner handles load compatibility for each case.
             shear = has_shear and not releases.any
             if has_shear and not shear:
                 self.dropped["shear deformation (frame with releases)"] += 1
             if is_nonprismatic:
                 section_id, mass = self._nonprismatic_template(
-                    section, material, orientation, shear
+                    section,
+                    None if own_material else material,
+                    orientation,
+                    shear,
+                    float(np.linalg.norm(np.subtract(p_j, p_i))),
                 )
             else:
                 section_id, mass = self._frame_section(
@@ -2605,7 +2606,9 @@ def s2k_to_project(
         )
         with perf.span("s2k.nonprismatic"):
             materialization = materialize_nonprismatic(
-                project, subdivisions=nonprismatic_subdivisions
+                project,
+                subdivisions=nonprismatic_subdivisions,
+                masses=translator.section_masses,
             )
         if materialization.members:
             pieces = sorted(set(materialization.subdivisions.values()))
@@ -2616,14 +2619,12 @@ def s2k_to_project(
                 "member). The subdivision count can be edited in Define > Section Library; "
                 "members already subdivided keep the number of pieces they were built with."
             )
-        if materialization.members and translator.tapered:
+        if translator.stretched:
             translator.notes.append(
-                f"Nonprismatic section(s) {', '.join(sorted(translator.tapered))} vary along a "
-                "segment by this application's law, not SAP2000's: SAP2000 varies EI, its square "
-                "root (parabolic) or its cube root (cubic) linearly and every other property, "
-                "the weight included, linearly; here the section properties follow u, u^2 or u^3 "
-                "(or the shape between the end shapes). Forces and self weight of these members "
-                "differ from SAP2000's."
+                f"Nonprismatic section(s) {', '.join(sorted(translator.stretched))} have absolute "
+                "segment lengths only, shorter together than a member they are assigned to. "
+                "SAP2000's documentation does not say what covers the rest; the segments were "
+                "stretched in proportion to fill the member. Check them."
             )
         with perf.span("s2k.validate"):
             project.validate_references()

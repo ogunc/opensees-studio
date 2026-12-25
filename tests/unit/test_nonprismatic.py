@@ -20,8 +20,10 @@ from opensees_studio.core import (
     TrapezoidalElementLoad,
     UniformElementLoad,
 )
+from opensees_studio.core.geometry.frame_options import FrameEndOffsets
 from opensees_studio.services.nonprismatic import (
     materialize_nonprismatic,
+    member_stations,
     refresh_nonprismatic,
     section_at,
 )
@@ -129,8 +131,10 @@ def test_fractions_normalise_relative_and_mix_absolute() -> None:
     assert mixed.fractions() == pytest.approx([0.5, 0.25, 0.25])
 
 
-def test_section_at_interpolates_the_drawn_shape() -> None:
+def test_a_linear_depth_is_a_cubic_iy_and_a_linear_iz() -> None:
     project, template = _project()
+    template.segments[0].variation = "cubic"
+    template.segments[0].variation_iz = "linear"
     middle = section_at(project, template, 0.5)
     # Depth 2 -> 4 at midspan, width 1: A = 3, Iz = 3/12, Iy = 27/12.
     assert pytest.approx(3.0) == middle.A
@@ -138,6 +142,60 @@ def test_section_at_interpolates_the_drawn_shape() -> None:
     assert middle.Iy == pytest.approx(27.0 / 12.0)
     assert isinstance(middle.shape, RectShape)
     assert middle.shape.d == pytest.approx(3.0)
+
+
+@pytest.mark.parametrize("variation, order", [("linear", 1), ("parabolic", 2), ("cubic", 3)])
+def test_only_the_bending_stiffness_follows_the_variation(variation: str, order: int) -> None:
+    start = _section(1, 2.0).model_copy(update={"unit_weight": 3.0, "As2": 1.0, "As3": 0.5})
+    end = _section(2, 4.0).model_copy(update={"unit_weight": 3.0, "As2": 2.0, "As3": 0.0})
+    project, template = _project(start=start, end=end)
+    template.segments[0].variation = variation  # type: ignore[assignment]
+    quarter = section_at(project, template, 0.25)
+    for name in ("Iz", "Iy"):
+        a, b = (getattr(s, name) ** (1 / order) for s in (start, end))
+        assert getattr(quarter, name) == pytest.approx((0.75 * a + 0.25 * b) ** order)
+    assert pytest.approx(2.5) == quarter.A
+    assert quarter.As2 == pytest.approx(1.25)
+    assert quarter.As3 == 0.0  # zero at one end is zero along the segment
+    assert quarter.unit_weight == pytest.approx(3.0)
+
+
+def test_a_segment_boundary_is_the_end_of_a_piece() -> None:
+    template = NonprismaticSection(
+        id=3,
+        segments=[
+            NonprismaticSegment(start_section_id=1, end_section_id=2, length=length)
+            for length in (0.11, 0.6, 0.29)
+        ],
+    )
+    stations = member_stations(template, 12)
+    assert len(stations) == 13
+    assert stations == sorted(stations)
+    assert min(abs(s - 0.11) for s in stations) < 1e-12
+    assert min(abs(s - 0.71) for s in stations) < 1e-12
+
+
+def test_the_properties_vary_along_the_clear_length_only() -> None:
+    project, template = _project()
+    project.elements[0].end_offsets = FrameEndOffsets(length_i=2.0, length_j=1.0)
+    materialize_nonprismatic(project)
+    sections = {s.id: s for s in project.sections}
+    first, last = project.elements[0], project.elements[-1]
+    x = {n.id: n.coords[0] for n in project.nodes}
+    assert x[first.nodes[1]] == pytest.approx(2.0 + 7.0 / 12)  # the offset and one piece
+    assert x[last.nodes[0]] == pytest.approx(9.0 - 7.0 / 12)
+    assert pytest.approx(2.0 + 2.0 / 24) == sections[first.section_id].A
+    assert (first.end_offsets.length_i, last.end_offsets.length_j) == (2.0, 1.0)
+    before = [e.section_id for e in project.elements]
+    refresh_nonprismatic(project, template)
+    assert [e.section_id for e in project.elements] == before
+
+
+def test_a_segment_without_an_iz_variation_saves_as_before() -> None:
+    segment = NonprismaticSegment(start_section_id=1, end_section_id=2, length=1.0)
+    assert "variation_iz" not in segment.model_dump()
+    segment.variation_iz = "cubic"
+    assert NonprismaticSegment(**segment.model_dump()) == segment
 
 
 def test_materialize_subdivides_and_splits_every_kind_of_load() -> None:
@@ -239,9 +297,11 @@ def test_a_2d_nonprismatic_section_does_not_need_iy() -> None:
         elements=[ElasticBeamColumn(id=1, nodes=(1, 2), section_id=3)],
     )
     project.validate_references()
+    template.segments[0].variation = "cubic"
     middle = section_at(project, template, 0.5)
     assert pytest.approx(3.0) == middle.A
-    assert middle.Iz == pytest.approx(27.0 / 12.0)  # b*d^3/12 in the 2D convention
+    # b*d^3/12 in the 2D convention, of the 4-digit inertias above.
+    assert middle.Iz == pytest.approx(27.0 / 12.0, rel=1e-4)
     assert middle.Iy is None
     report = materialize_nonprismatic(project)
     assert report.elements == 12

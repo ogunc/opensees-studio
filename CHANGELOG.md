@@ -9,6 +9,10 @@ refused instead of silently downgraded).
 
 ## [Unreleased]
 
+### Changed
+
+- **Every release bundle is scanned before it is uploaded and before it is published**: a SAP2000 file, the table that opens one, or a licence number anywhere in it, packed modules and nested archives included, stops the release.
+
 Entries after this repository's own come from marcel1983's fork, its releases 0.0.86 to 0.0.93 and what followed (fork PRs #343–#496); the fork numbers its releases on its own.
 
 ### Added
@@ -1035,16 +1039,19 @@ Entries after this repository's own come from marcel1983's fork, its releases 0.
   Its bootloader is now built from source for each release instead of the
   stock PyInstaller one, which a few antivirus engines flag in every program
   that uses it.
-- **Signed Windows builds are ready to switch on.** Release builds sign the
-  executable through SignPath once the repository has its token; until then
-  they stay unsigned as before.
+
+## [0.0.94] - 2026-12-22
+
+**Action needed.** SAP2000 text files (.s2k) with tapered sections, partial fixity, projected gravity loads, or areas written by SAP2000 26 were imported differently before (loads, springs or areas could be missing, and tapers were too heavy or too stiff): import those files again. Reaction tables listed joints held by a diaphragm, an equalDOF or a rigid link as supports; they now list real supports only, so read again any support count or table you copied. If you defined tapered sections in the application, open each one and check its variation: it now describes the bending stiffness, and a rectangle whose depth tapers is Cubic.
 
 ### Fixed
 
-- **S2K import of files written by SAP2000 itself** (checked against SAP2000 26.3.0): a partial fixity keeps its spring when the general release table has no `PartialFix` field (the member came in fully released); a load along projected gravity written as `Dir="Grav Proj"` comes across (it was dropped and reported); a non-prismatic section whose segments have `LengthType=Variable` imports, and one that mixes Absolute and Variable lengths stops naming its table. **Import again** any SAP2000 model with partial fixity, projected gravity loads or variable-length tapers.
+- **S2K import of files written by SAP2000 itself** (checked against SAP2000 26.3.0): a partial fixity keeps its spring when the general release table has no `PartialFix` field (the member came in fully released); a load along projected gravity written as `Dir="Grav Proj"` comes across (it was dropped and reported); a non-prismatic section whose segments have `LengthType=Variable` imports. **Import again** any SAP2000 model with partial fixity, projected gravity loads or variable-length tapers.
 - **S2K import: areas written by SAP2000 26 are no longer dropped.** SAP2000 26 writes an area's `Joint1` to `Joint4` without a `NumJoints` field, and every such area was dropped as "area with other than four joints". **Import again** any SAP2000 26 model with shells.
 - **S2K import names a material no frame or area uses** (SAP2000 writes its default materials and any rebar) under "Not imported"; it used to disappear without a word.
-- **S2K import says when a tapered nonprismatic section follows this application's variation law**, which is not SAP2000's (SAP2000 varies EI, its square root or its cube root linearly and the area and weight linearly); the forces and self weight of such members differ from SAP2000's.
+- **S2K import: tapered sections follow the file's variation law.** EI, its square root or its cube root varies linearly along a segment, for EI33 and EI22 each as the file says, and area, shear areas, torsion, mass and weight always linearly; each end section keeps its own material, and Absolute and Variable segment lengths can be mixed. The dead load reactions of a model written by SAP2000 differed by 0.6 % and now equal its own. **Results changed**: tapered (nonprismatic) sections made in the application follow the same law ([before and after](docs/results-changes.md)); a rectangle whose depth tapers, which "Linear" used to take from the drawn shape, is now "Cubic". Members already split keep their sections until the taper is edited or assigned again. **Import again** any SAP2000 model with tapers.
+- **Reaction tables list supports only.** A joint held by a rigid diaphragm, an equalDOF or a rigid link was listed and counted as a support, because OpenSees reports the constraint's forces there; the Reactions panel, the Results table and the report now list the joints with a restraint or a support spring. The sum still balances the loads.
+- **A layout saved from an oversized window no longer crashes the start** (17 starts in 20 crashed with such a layout).
 - **The window no longer grows past the screen once a case is on show.** At 125 % on a 1536 x 864 screen the Results and Force Diagram panels raised the window's minimum height above the screen, pushing the status bar under the taskbar and cutting the Scale field's text; both panels now scroll when they are short.
 - **Colour bars read at 125 %**: the title of a force diagram or shell contour bar no longer sits on its middle label, and the labels read "357" and "0" instead of "357." and "0.00".
 - **Tables no longer cut their text at 125 %**: the Concrete Frame Check's titles and values ("Governing check" read "verning che", "0.335" read "0.3..."), the Reactions panel's values after Run All ("14.466" read "14.4...") and the Project panel's ids and coordinates ("#9001" read "#90..."); a table wider than its panel scrolls sideways.

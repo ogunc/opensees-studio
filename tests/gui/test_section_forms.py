@@ -77,6 +77,7 @@ def test_nonprismatic_form_round_trips(qtbot) -> None:  # type: ignore[no-untype
                 length_type="relative",
                 length=1.0,
                 variation="parabolic",
+                variation_iz="cubic",
             )
         ],
         subdivisions=24,

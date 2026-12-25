@@ -1264,8 +1264,9 @@ pytest tests/gui           # Qt event-loop tests (pytest-qt)
 pytest tests/integration   # real OpenSeesPy runs on bundled examples
 ```
 
-CI runs lint + the non-`slow` subset on Linux / macOS / Windows
-× Python 3.12.
+`python tools/affected_tests.py` runs only the tests nearest to what a branch
+changed. CI runs every suite on Linux for a pull request, and on Windows and Python
+3.13 and 3.14 after the merge; macOS runs on demand and is not required.
 
 ## Profiling large models
 

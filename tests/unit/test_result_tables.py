@@ -46,7 +46,11 @@ def _project() -> Project:
         ndm=2,
         ndf=3,
         meta=ProjectMeta(units=UnitSystem.US_IN_KIP),
-        nodes=[Node(id=1, coords=(0, 0.0, 0)), Node(id=2, coords=(1, 0.0, 0))],
+        # Both are supports: only a support has a row in a reaction table.
+        nodes=[
+            Node(id=1, coords=(0, 0.0, 0), restraint=(True,) * 6),
+            Node(id=2, coords=(1, 0.0, 0), restraint=(False, False, True, False, False, False)),
+        ],
         materials=[ElasticUniaxial(id=1, E=29000.0)],
         sections=[ElasticSection(id=1, E=29000.0, A=1.0, Iz=1.0)],
         elements=[

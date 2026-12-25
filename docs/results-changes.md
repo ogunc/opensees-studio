@@ -320,3 +320,21 @@ CHANGELOG only.
 | seaoc_v1_e2_spectrum | 2 | disp_norm | 51.9896 | 41.0302 |
 | seaoc_v1_e2_spectrum | 2 | force_norm | 9021.72 | 9017.46 |
 | seaoc_v1_e2_spectrum | 2 | reaction_norm | 9021.09 | 9016.84 |
+## 2026-12-22: tapered (nonprismatic) sections follow the variation law of the file
+
+No example has a tapered member, so no pinned value moved. Members already split
+into pieces keep their sections until the taper is edited or assigned again. A
+6 m concrete cantilever (E = 30 GPa, 25 kN/m3) tapering from 0.3 x 0.6 m to
+0.3 x 0.3 m, with 12 pieces:
+
+| Variation | Quantity | Before | After |
+|---|---|---|---|
+| Linear | weight [kN] | 20.25 | 20.25 |
+| Linear | tip deflection under 100 kN [mm] | 72.9031 | 61.0295 |
+| Parabolic | weight [kN] | 22.5078 | 20.25 |
+| Parabolic | tip deflection under 100 kN [mm] | 54.2027 | 69.1947 |
+| Cubic | weight [kN] | 23.6367 | 20.25 |
+| Cubic | tip deflection under 100 kN [mm] | 49.046 | 72.9031 |
+
+A linear depth taper of a rectangle, which "Linear" used to take from the drawn
+shape, is now "Cubic".

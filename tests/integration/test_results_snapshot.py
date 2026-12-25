@@ -14,6 +14,7 @@ import pytest
 
 pytest.importorskip("openseespy")
 
+from opensees_studio.services import load_project
 from tools import results_snapshot as snap
 
 pytestmark = pytest.mark.slow
@@ -21,28 +22,23 @@ pytestmark = pytest.mark.slow
 PINNED = snap.load_pinned()
 
 
-@pytest.fixture(scope="module")
-def current() -> dict[str, dict[str, snap.Fingerprint]]:
-    return snap.run_all()
-
-
-def test_every_example_is_pinned(current: dict[str, dict[str, snap.Fingerprint]]) -> None:
-    assert sorted(current) == sorted(PINNED), "pin new examples with --write"
+def test_every_example_is_pinned() -> None:
+    examples = {
+        path.stem for path in snap.EXAMPLES.glob("*.osmodel") if load_project(path).analyses
+    }
+    assert examples == {name for name, cases in PINNED.items() if cases}, (
+        "pin new examples with --write"
+    )
+    assert {path.stem for path in snap.EXAMPLES.glob("*.osmodel")} == set(PINNED)
 
 
 @pytest.mark.parametrize("example", sorted(PINNED))
-def test_results_match_the_snapshot(
-    example: str, current: dict[str, dict[str, snap.Fingerprint]]
-) -> None:
-    changes = snap.compare({example: PINNED[example]}, {example: current.get(example, {})})
+def test_results_match_the_snapshot(example: str) -> None:
+    """One example per test, so that several processes share them."""
+    current = snap.run_project(snap.EXAMPLES / f"{example}.osmodel")
+    changes = snap.compare({example: PINNED[example]}, {example: current})
     assert not changes, "results changed:\n" + snap._report(changes)
-
-
-def test_no_case_errors(current: dict[str, dict[str, snap.Fingerprint]]) -> None:
     failed = [
-        f"{example} case {case}: {fp['message']}"
-        for example, cases in current.items()
-        for case, fp in cases.items()
-        if fp.get("kind") == "error"
+        f"case {c}: {fp['message']}" for c, fp in current.items() if fp.get("kind") == "error"
     ]
     assert not failed, failed

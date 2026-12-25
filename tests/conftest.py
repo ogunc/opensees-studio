@@ -6,18 +6,44 @@ instance. We add convenience fixtures here as the suite grows.
 
 from __future__ import annotations
 
+import os
 from collections.abc import Iterator
 
 import pytest
 
 from tests.examples_guard import changes, snapshot
+from tests.sharding import assign, load_weights, parse_shard
+
+
+@pytest.hookimpl(tryfirst=True)
+def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item]) -> None:
+    """Keep this CI shard's files (``PYTEST_SHARD``) and what must run in one process together."""
+    wanted = os.environ.get("PYTEST_SHARD")
+    if wanted:
+        number, total = parse_shard(wanted)
+        files = {item: item.nodeid.partition("::")[0] for item in items}
+        shards = assign(files.values(), total, load_weights())
+        config.hook.pytest_deselected(items=[i for i in items if shards[files[i]] != number])
+        items[:] = [i for i in items if shards[files[i]] == number]
+    if config.pluginmanager.hasplugin("xdist"):
+        for item in items:  # with --dist loadgroup, a module's shared fixture is built once
+            if shares_a_fixture(item):
+                item.add_marker(pytest.mark.xdist_group(item.nodeid.partition("::")[0]))
+
+
+def shares_a_fixture(item: pytest.Item) -> bool:
+    """The test uses a class or module fixture of its own file."""
+    info = getattr(item, "_fixtureinfo", None)
+    definitions = [d for defs in getattr(info, "name2fixturedefs", {}).values() for d in defs]
+    file = item.nodeid.partition("::")[0]
+    return any(
+        d.scope in ("class", "module") and d.baseid.partition("::")[0] == file for d in definitions
+    )
 
 
 @pytest.fixture(scope="session", autouse=True)
 def _app_data_dir_in_tmp(tmp_path_factory: pytest.TempPathFactory) -> None:
     """Keep pre-run snapshots of never-saved projects out of the user's data directory."""
-    import os
-
     os.environ["OPENSEES_STUDIO_DATA_DIR"] = str(tmp_path_factory.mktemp("app-data"))
 
 

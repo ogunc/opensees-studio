@@ -5,6 +5,8 @@ plus all the post-processing tooling we need for verification work.
 Phase 8 layers in the earthquake-engineering primitives that turn the
 GUI from "OpenSees frontend" into a usable research tool.
 
+The work in progress is the "Fork intake" section below: read it first.
+
 Status legend: ✅ done · 🟡 partial · ⬜ planned · ✂️ deferred / out-of-scope.
 
 ## Phase 0 — Scaffolding ✅
@@ -1137,29 +1139,27 @@ and text cut in the concrete check, the Reactions panel and the Project tree (fe
   deformation of a frame with releases (3), a combination term on a case not imported
   (2), a nonlinear static case, a Range Add combination, a zero spectrum period, an
   out-of-plane release of a 2D frame, the drawn shape of angle, channel, tee and circle
-  sections (properties kept) and an EI22 variation other than EI33's (1 each). Reading
+  sections (properties kept; 1 each). An EI22 variation of its own is read since slice 28. Reading
   the offsets and insertion points first is what would change results.
-- ⬜ The nonprismatic variation law is not SAP2000's. SAP2000 varies EI33 (and EI22)
-  linearly, by its square root (parabolic) or its cube root (cubic) along a segment, and
-  the area, torsion, shear areas, mass and weight always linearly; `section_at` here
-  interpolates every property with u, u^2 or u^3, or through the shape between the end
-  shapes. A SAP2000 taper from a 500 mm to a 300 mm I section (cubic) weighed 0.6 % more
-  and its dead load reactions differed by 5.9e-3. The import now says so (3a418cde). A
-  fix changes the results of the application's own tapers, so it needs the owner's
-  ruling and a results-changes entry.
-- ⬜ A start crashes (`0xC0000005` inside the first `show`) about one start in two when
-  the saved layout was written by a window that had grown past the screen: the saved
-  maximised geometry with the saved dock state crashes 3 starts in 4, either alone 0 in
-  8, fresh settings 0 in 8. Slice 27 stopped the growth that writes such a layout
-  (c08e56ad, d13b7b65), but a layout already saved that way still crashes. Needs a
-  native stack (procdump) and a guard in `window_layout.restore`; View > Reset Window
-  Layout is not reachable when the start crashes, so deleting the `window` keys of the
-  settings is the workaround.
-- ⬜ The Reactions panel lists a joint held by a rigid diaphragm as a restrained node:
-  OpenSees reports the constraint's forces at the constrained joints, so the RC
-  three-storey frame shows "19 restrained node(s)" for its 4 supports, the floor joints
-  with non-zero values. The rows should be the supports (and springs) only, and the
-  count with them.
+- ✅ The nonprismatic variation law was not SAP2000's. By the owner's ruling (slice 28,
+  517a5de1) EI33 and EI22 each vary linearly, by their square root (parabolic) or their
+  cube root (cubic) along a segment and every other property, mass and weight linearly.
+  The dead load reactions of the SAP2000-written taper differ by 2e-15 (5.9e-3 before) and
+  the other 16 models are unchanged. The application's own tapers changed with it
+  (`docs/results-changes.md`); no example has one. Still named by the import: absolute
+  segment lengths alone that do not fill a member, for which the documentation gives no
+  rule.
+- ✅ A start crashed (`0xC0000005` inside the first `show`) with a layout saved by a
+  maximised window that had grown past the screen: 17 starts in 20. Qt keeps a second copy
+  of the state restored into a hidden maximised window and applies it in the first layout
+  pass; the ribbon was placed after the restore, which freed the toolbar items the copy
+  points to. The layout is now settled first and restored last (slice 28, 27949999): 0 in
+  50 starts, and 0 in 8 each at 100 % and 150 %.
+- ✅ The Reactions panel, the Results table and the report listed a joint held by a rigid
+  diaphragm, an equalDOF or a rigid link as a support; they list the joints with a
+  restraint or a support spring (slice 28, 8c08c64e).
+
+These three fixes are released as 0.0.94 (2026-12-22).
 
 Defect boxes still open, each with why:
 
@@ -1183,12 +1183,251 @@ Defect boxes still open, each with why:
 - slice 26's boxes above: 1D Tcl models, Tcl arrays, `sp` in Tcl, IFC meshes and moment
   load arcs are new features; the IFC export of large models is a performance defect
   still to profile;
-- slice 27's boxes above: the S2K tables not read and the nonprismatic law are new
-  features (the law needs a ruling); the start crash from an overgrown saved layout needs
-  a native stack; the Reactions panel's diaphragm joints are a defect for the next slice.
+- slice 27's box above: the S2K tables not read are new features; the end length offsets
+  and insertion points are the first to add, because they change results.
+
+## Fork intake
+
+The source of truth for taking in the work of marcel1983's fork
+(`marcel1983/opensees-studio`): 17 feature groups, 965 files, +350,004 and -2,290
+lines against the common base `b90110e8` (his 0.0.85), measured on 2026-12-22 with
+his `main` at `8a7cbc68` and ours at `18ccdcf5`. Every session on it reads this
+section first and updates its boxes. Owner's rulings of 2026-12-22: all 17 groups
+are wanted, and they enter whole, in one merge, not by cutting the history.
+
+### Method
+
+1. One integration branch, `intake/fork`, on origin; all intake work happens there.
+2. `main` is frozen except for urgent fixes, and stays clean and releasable.
+3. At the start of every session `main` is merged into `intake/fork`.
+4. Every session ends pushed, with the full CI workflow run on the branch
+   (Actions → CI → Run workflow, branch `intake/fork`).
+5. One pull request to `main` at the end (slice I8), when every check and audit is green.
+
+### Notes to the contributor
+
+- 2026-12-22, [issue 85](https://github.com/ogunc/opensees-studio/issues/85): no
+  rebase or force-push of his `main`, no merge into ours by himself. Its plan of small
+  batches in commit order is replaced by the method above.
+- 2026-12-22, [second note](https://github.com/ogunc/opensees-studio/issues/85#issuecomment-7953031872):
+  the integration branch, the request to finish his own merge of `main`, and new work as
+  small pull requests here meanwhile. If his merged branch is not ready by **5 January
+  2027**, slice I1 starts from his `main` as it stands then.
+
+His merge branch is `claude/project-thread-zxrq3s`. On 2026-12-22 its head is `963abd47`
+(2026-12-19); it holds all of his `main` and ours up to pull request 78 (`737057f5`), so
+it is 24 commits behind (17 without merge commits) and lacks the 0.0.94 fixes. Merging
+today's `main` into it conflicts in 4 files (`CHANGELOG.md`, `docs/results-changes.md`,
+`services/report.py`, `tools/mypy-budget.txt`) instead of the 57 of his `main`. It has no
+CI run. It tracks no `.e2k` or `.s2k` file, its links, bundle id and CODEOWNERS follow
+`main`, and it turns the axial sign in the five checks of slice I3; each of these is
+still to be proven on `intake/fork`.
+
+### What must hold in the merged tree
+
+Owner rulings (slices I2 to I4):
+
+- ⬜ No link to a contributor's personal website.
+- ⬜ Repository links and Discussions point to `ogunc/opensees-studio`.
+- ⬜ The macOS bundle id is `io.github.ogunc.opensees-studio`.
+- ⬜ CODEOWNERS lists the owner only.
+- ⬜ The interface is English unless the user chooses a language; Spanish text only in
+  data files.
+- ⬜ The Masonry menu stands before Help.
+- ⬜ Axial force is tension positive in everything shown, exported and fed to design
+  checks.
+- ⬜ Tables copy and store full precision.
+- ⬜ ACI limits by the SI formulas in every unit system.
+- ⬜ No SAP2000 or ETABS model file is tracked (`.s2k`, `.$2k`, `.sdb`, `.e2k`); tests
+  build such input at run time.
+- ⬜ `main`'s version numbers and CHANGELOG convention. His 0.0.86 to 0.0.93 are other
+  releases than ours of the same numbers.
+- ⬜ No attribution lines in commits and pull request descriptions.
+
+Defect phase (slices I1, I5 and I6):
+
+- ⬜ Every defect-phase fix of December keeps its behaviour and its test. A test of
+  `main` is never deleted or loosened to make the merge pass.
+- ⬜ Every permanent audit listed under "Defect phase" passes and covers the fork's new
+  dialogs, commands, inputs, command forms and tables.
+
+### Slices
+
+In order, one box each, each small enough for one session (I6 may take more).
+
+- ⬜ **I1. Build `intake/fork`**: `main` plus the contributor's merged branch, or his
+  `main` head if his merge is not ready by the date above. Conflicts are resolved file by
+  file with the table below: `main`'s rulings and defect fixes kept, his features fitted
+  to them, and his own fixes kept where both sides fixed. Look also for what merges
+  without a conflict: a trial merge taking `main`'s side of each conflict dropped 29
+  imports. Done when the package imports, `ruff check` and `ruff format --check` pass,
+  the type check is within its budget, import-linter and the file-size budget pass, and
+  the test collection has no error.
+  - Resolutions (one line per file, written by I1): none yet.
+- ⬜ **I2. Owner rulings restored**: the first group of the checklist, each with a test
+  that fails without it (the axial sign is I3; model files and Spanish strings are I4).
+- ⬜ **I3. Axial sign**: every design check and report of the fork reads tension positive.
+  A check that reads it as compression positive merges without a conflict and gives wrong
+  results. Known on his `main`: concrete piles (`services/concrete_piles.py`), column
+  reinforcement (`concrete_reinforcement.py`), special frames (`concrete_special.py`),
+  concrete walls (`concrete_walls.py`) and SMF joints (`smf_joints.py`). Search for the
+  rest: every read of the `"N"` diagram and of `localForce`, among them `brbf_check`,
+  `brbf_capacity`, `scbf_capacity` and `spsw_check`. Each is proven by a test with a
+  member in tension and one in compression.
+- ⬜ **I4. Model files and the English guard**: the fixtures
+  `tests/fixtures/e2k/two_storey.e2k`, `tests/fixtures/s2k/frame_3d.s2k` and
+  `portal_2d.s2k` removed and built at run time under `tmp_path`, and kept out of the
+  tip and of every bundle; the English guard green (about 350 source strings and 31 help
+  lines on his `main`): Spanish strings moved to data files, code citations (RNC-07) kept
+  as citations.
+- ⬜ **I5. Suites**: unit, integration and GUI green on Linux, then on Windows, on the
+  branch's CI.
+- ⬜ **I6. Core audits** green and extended to the new items, before the merge:
+  - ⬜ Inputs
+  - ⬜ Command forms
+  - ⬜ Exported scripts
+  - ⬜ Equilibrium, with the steps out of balance
+  - ⬜ Round trips
+  - ⬜ Undo and redo
+  - ⬜ Dialogs
+  - ⬜ Save and load
+  - ⬜ Menu commands
+  - ⬜ Unit systems
+  - ⬜ Invalid models
+  - ⬜ Existing design checks
+  - ⬜ Report numbers
+  - ⬜ Canvas
+  - ⬜ Outside files
+- ⬜ **I7. "Not yet verified" mark**: a registry of the fork's new design modules; the
+  mark shown in each module's dialog, results and report section; a test that every
+  design module is either in the verified list or carries the mark. A new edition or
+  option inside a check that is already verified (AISC 360-22, ACI 318-25, EN 1993-1-1)
+  is registered like a module.
+- ⬜ **I8. Pull request to `main`** with the full CI workflow green, merged with a merge
+  commit; a release with `main`'s next version number; the fork's CHANGELOG entries
+  placed under that version.
+
+After the merge, each new module is verified against independent calculations, one
+feature group per box, and its mark is removed when its verification is merged. The
+groups that touch the existing building workflow come first, then the special
+structures; the owner may change the order.
+
+- ⬜ **V1. Group 12**: concrete design, composite beams, floor vibration, storey checks,
+  wind loads.
+- ⬜ **V2. Group 15**: BRBF, EBF, concrete walls, coupling beams, piles, buckling, energy
+  balance, IDA, isolation.
+- ⬜ **V3. Group 17**: ASCE 41, moment connections, area mesh, joists, slabs, SPSW,
+  masonry walls, deck diaphragms, solids, Eurocode 3.
+- ⬜ **V4. Group 16**: ETABS import, newer code editions, dampers.
+- ⬜ **V5. Group 3**: double angles.
+- ⬜ **V6. Group 5**: unequal angles, signs, stairs.
+- ⬜ **V7. Group 6**: telecom towers, monopoles, guyed masts.
+- ⬜ **V8. Group 7**: steel water tanks.
+- ⬜ **V9. Group 10**: concrete tanks.
+- ⬜ **V10. Group 11**: soil support, partitions and roof beams of concrete tanks.
+- ⬜ **V11. Group 8**: bridges and transmission towers.
+- ⬜ **V12. Group 9**: drawings, U-frames, wire sag.
+
+Groups 1, 2, 4, 13 and 14 have no box: they bring no design module of their own, and the
+audits of I6 cover them. The SEAOC examples of group 14 are the contributor's own
+validation, so they do not replace an independent calculation.
+
+### The 17 feature groups
+
+In the order of his commits, up to `8a7cbc68`: 144 commits and 76 merge commits.
+"Format" is the `.osmodel` file format, "pinned" a change of the pinned results
+of an example, "Up to" the group's last commit on his `main`.
+
+| # | What the user gets | Commits | Files | Touches | Up to |
+|---|---|---|---|---|---|
+| 1 | Member lengths back to automatic | 2 | 6 | none of these areas | `37e78b04` |
+| 2 | Audit fixes, more catalog materials, gravity, recovery copies | 10 | 114 | format, runner, design | `3bb5aa09` |
+| 3 | Double angles, Windows signing and version info | 4 | 44 | format, design, CI, packaging | `53439cc4` |
+| 4 | Chained preloads, exported script fixes | 3 | 11 | runner, results | `f5fddc0f` |
+| 5 | Workspaces, signs, stairs, unequal angles | 12 | 86 | format, design | `164e2e34` |
+| 6 | Telecom towers, monopoles, guyed masts | 9 | 77 | format, design, pinned | `7687307d` |
+| 7 | Steel water tanks | 4 | 43 | design | `84d98b66` |
+| 8 | Bridges and transmission towers | 14 | 106 | format, design | `707f9e2f` |
+| 9 | Drawings (DXF, PDF), U-frames, wire sag | 10 | 71 | format, design, pinned, adds `pymupdf` (AGPL) | `9e7c1cb7` |
+| 10 | Concrete tanks | 10 | 51 | design | `7ad112ae` |
+| 11 | More concrete tank work, a ribbon the user arranges | 11 | 77 | design | `369ee871` |
+| 12 | Concrete design, quantities workbook, composite beams, storey checks, wind loads | 14 | 152 | format, design, pinned | `2e6a9f44` |
+| 13 | His release 0.0.93 | 1 | 2 | version only | `2e6a9f44` |
+| 14 | SEAOC validation examples | 3 | 77 | examples | `58850ed5` |
+| 15 | BRBF, EBF, walls, piles, buckling, energy, IDA, isolation | 17 | 160 | format, stored results, runner, design, pinned | `04d49f30` |
+| 16 | ETABS import, newer code editions, dampers | 5 | 55 | format, design | `d1d63c53` |
+| 17 | ASCE 41, moment connections, area mesh, joists, slabs, SPSW, masonry walls, decks, solids, Eurocode 3 | 15 | 155 | format, runner, design | `8a7cbc68` |
+
+### The 57 conflicting files
+
+Our `main` against his `main`. "Ruling" and "fix" name what must survive the resolution;
+"both" means each side fixed something and neither side can be taken whole. Paths without
+a folder prefix of the repository are under `src/opensees_studio/`.
+
+| File | Holds a ruling or fix | On our `main` | On his `main` |
+|---|---|---|---|
+| `.github/workflows/desktop.yml` | main | ruling: bundle scan for SAP2000 files; release flow | Windows signing |
+| `CHANGELOG.md` | main | ruling: version numbers and convention | entries to place under the I8 version |
+| `docs/architecture.md` | neither | text | text |
+| `docs/results-changes.md` | both | record of results changed | record of results changed |
+| `packaging/build.py` | main | fix: console encoding; icon | signing, version resource |
+| `packaging/opensees-studio.spec` | main | ruling: bundle id, English by default; icon | version resource, his bundle id |
+| `__init__.py` | main | ruling: version | version |
+| `core/__init__.py` | neither | exports | exports |
+| `core/analysis/__init__.py` | both | fix: integrator, constraint and HHT forms | fix: NaN refused; buckling, IDA, energy |
+| `core/auto_select.py` | main | fix: inertias in project units | double angles |
+| `core/design/aci318.py` | main | ruling: SI formulas; fix: section capacity, Vs, beam rules | reinforcement design |
+| `core/design/aisc341.py` | both | fix: round HSS limits, Ca | fix: D1.1 limits, SCBF |
+| `core/design/aisc360.py` | both | fix: tau_b, F5 rt, G2 clauses, number format | fix: zero-capacity ratios; more shapes, 360-22 |
+| `core/design/combined_footing.py` | both | fix: shear section, punching at an edge | fix: NaN refused |
+| `core/design/footing.py` | both | fix: contact share, limits within round-off, shear section | fix: NaN refused; top bars, pedestals |
+| `core/frame_members.py` | neither | quadrilateral patches | large-model speed |
+| `core/section_outline.py` | neither | quadrilateral patches | new shapes |
+| `core/units.py` | both | fix: g of the kip systems, S2K force unit | the same g fixed another way; mass label |
+| `core/warehouse_stiffeners.py` | both | fix: truss held out of plane | the same truss fixed another way |
+| `data/help/design.footings.md` | main | ruling: SI formulas | new options |
+| `data/help/design.steel_check.md` | both | text of the check fixes | text of the check fixes |
+| `data/i18n/es.json` | main | ruling: Spanish only in data files | new entries |
+| `services/calc_memory.py` | main | ruling: Spanish text moved to data files | new sections with Spanish in source |
+| `services/concrete_design.py` | main | ruling: tension positive, SI formulas; fix: capacity | reinforcement design |
+| `services/deformation.py` | both | fix: one scale across video frames | fix: animation scale |
+| `services/design_i18n.py` | main | ruling: Spanish text moved to data files | new Spanish in source |
+| `services/influence.py` | main | ruling: tension positive | bridge vehicles |
+| `services/opensees_runner.py` | both | fix: steps out of balance, singular models, zero-length members | fix: chained preloads, case's own model; new cases |
+| `services/opensees_script.py` | both | fix: heated members, mechanisms | fix: case's own model and preloads |
+| `services/persistence.py` | both | fix: refusals with a message, schema in memory | fix: NaN and broken references, recovery copies |
+| `services/report.py` | both | ruling: SI formulas; fix: supports only, steps out of balance | fix: audit F2; new sections |
+| `services/report_i18n.py` | main | ruling: Spanish text moved to data files | new Spanish in source |
+| `services/result_tables.py` | main | ruling: tension positive; fix: supports only | new tables |
+| `services/results.py` | main | ruling: tension positive; fix: preload and pushover span forces | buckling, energy, IDA |
+| `services/steel_design.py` | both | ruling: tension positive; fix: member labels, bolt holes | fix: SMF, SCBF and OCBF checks |
+| `services/tcl_import.py` | both | fix: OpenSees examples, circular patch | fix: `expr` arithmetic |
+| `viewmodels/analysis_runner.py` | both | fix: speed of reading the child's output | fix: bounded stderr |
+| `viewmodels/stability_checker.py` | both | fix: speed of reading the child's output | fix: bounded stderr |
+| `views/controllers/design.py` | main | fix: no change when nothing is edited | new Design commands |
+| `views/controllers/display.py` | both | fix: old pushover results, video scale, cases selectable | fix: animation scale |
+| `views/controllers/imports.py` | both | fix: Check Model names missing references | fix: audit F2; ETABS import |
+| `views/dialogs/case_forms.py` | main | ruling: full precision; fix: command forms | new cases |
+| `views/dialogs/concrete_design.py` | main | ruling: full precision; fix: cut columns, no change when unedited | new columns |
+| `views/dialogs/project_info.py` | main | fix: no change when nothing is edited | design basis fields |
+| `views/docks/results_panel.py` | main | ruling: full precision; fix: window width, notes on steps | new kinds of result |
+| `views/main_window.py` | both | fix: saved layout crash, selection after undo, overlays | fix: recovery copies; workspaces |
+| `views/ribbon/widget.py` | both | fix: tabs at the left edge on macOS | fix: one right-click handler; ribbon the user arranges |
+| `tests/data/results_snapshots.json` | both | pinned results of the fixes | pinned results, new examples |
+| `tests/gui/test_concrete_design_gui.py` | main | tests of the fixes | tests of the features |
+| `tests/gui/test_results_precision_export.py` | main | tests of the ruling: full precision | tests of the features |
+| `tests/gui/test_ribbon.py` | both | tests of the fixes | tests of its fix and features |
+| `tests/unit/test_aisc341.py` | both | tests of the fixes | tests of the fixes |
+| `tests/unit/test_footing.py` | main | tests of the fixes | tests of the features |
+| `tests/unit/test_ifc_import.py` | main | tests of the fixes | tests of the features |
+| `tests/unit/test_unit_systems.py` | both | tests of the g fix | tests of its g fix |
+| `tools/file-size-budget.txt` | main | ratchet, measured again after the merge | ratchet |
+| `tools/mypy-budget.txt` | main | ratchet, 148 | ratchet |
 
 ## Maintenance / debt
-- ⬜ Canonical float serialization in `.osmodel` (platform last-digit noise
+- ✅ 2026-12-22: `main` is protected by the repository ruleset `main`: a pull request, the green required
+  check `test (ubuntu-latest, 3.12)` (it waits for `lint`, `checks` and every Linux shard) and the owner's review.
+- ✅ Canonical float serialization in `.osmodel` (closed 2026-09-28; platform last-digit noise
   seen on 18 non-GM examples, 2026-09-24): regenerating every example on
   the Linux container changed only the last digit of some floats in 18
   non-GM `.osmodel` files (and moved them from schema 1 to 2), so the
@@ -1312,8 +1551,9 @@ Defect boxes still open, each with why:
   keep their sources' 1e-12: it is reached in one to four iterations (to 1e-17
   and 4e-16), and `rc_frame_pushover` needs the fallback at the same three steps
   with 1e-8, 1e-10 or 1e-12, because its Newton cycles at 1e-3 there.
-- ⬜ mypy debt: 148 errors, 124 union-attr in `opensees_runner.py`; mypy runs
-  neither in CI nor in an installed pre-commit today
+- ⬜ mypy debt: 148 errors, the ceiling in `tools/mypy-budget.txt`, which may only go
+  down. CI enforces it since 2026-10-03 (`python tools/typecheck.py` in the `checks` job
+  of every pull request).
 
 ## Out-of-scope (for now)
 - ✂️ Code-checking (TBDY-2018, Eurocode 8). ASCE 41-23 is in scope since #436: the

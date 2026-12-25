@@ -724,21 +724,31 @@ def test_variable_segment_lengths_share_the_member(tmp_path: Path) -> None:
     template = next(s for s in imported.project.sections if isinstance(s, NonprismaticSection))
     assert [s.length_type for s in template.segments] == ["relative", "relative"]
     assert template.fractions() == pytest.approx([0.75, 0.25], rel=1e-12)
-    # A taper between two sections follows this application's law, which the import names.
-    (law,) = [note for note in imported.notes if "not SAP2000's" in note]
-    assert law.startswith("Nonprismatic section(s) VAR vary along a segment")
-    assert "square root (parabolic) or its cube root (cubic)" in law
+    assert not any("not SAP2000's" in note for note in imported.notes)
 
 
-def test_variable_and_absolute_lengths_in_one_section_stop_with_the_table(tmp_path: Path) -> None:
+def test_ei33_and_ei22_keep_a_variation_of_their_own(tmp_path: Path) -> None:
     path = _variable_taper(
         tmp_path,
-        "   SectionName=VAR   StartSect=BIG   EndSect=SMALL   LengthType=Absolute _\n"
-        "      AbsLength=1   EI33Var=Linear   EI22Var=Linear\n"
-        "   SectionName=VAR   StartSect=SMALL   EndSect=SMALL   LengthType=Variable _\n"
-        "      VarLength=1   EI33Var=Linear   EI22Var=Linear\n",
+        "   SectionName=VAR   StartSect=BIG   EndSect=SMALL   LengthType=Variable _\n"
+        "      VarLength=1   EI33Var=Cubic   EI22Var=Linear\n",
     )
-    with pytest.raises(Sap2000TextError, match="FRAME SECTION PROPERTIES 05 - NONPRISMATIC"):
+    imported = import_s2k(path)
+    (segment,) = next(
+        s for s in imported.project.sections if isinstance(s, NonprismaticSection)
+    ).segments
+    # A beam's I33 is its Iy here.
+    assert (segment.variation, segment.variation_iz) == ("cubic", "linear")
+    assert not any("EI22" in what for what in imported.dropped)
+
+
+def test_a_segment_with_an_unknown_variation_stops_with_the_table(tmp_path: Path) -> None:
+    path = _variable_taper(
+        tmp_path,
+        "   SectionName=VAR   StartSect=BIG   EndSect=SMALL   LengthType=Variable _\n"
+        "      VarLength=1   EI33Var=Quartic   EI22Var=Linear\n",
+    )
+    with pytest.raises(Sap2000TextError, match=r"NONPRISMATIC\): segment 1 has EI33Var 'Quartic'"):
         import_s2k(path)
 
 

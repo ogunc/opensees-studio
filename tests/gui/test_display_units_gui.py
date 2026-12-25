@@ -39,7 +39,10 @@ def _window(qtbot):  # type: ignore[no-untyped-def]
     mw._vm.apply_command(
         AddNodesCommand(
             mw._vm,
-            [Node(id=1, coords=(0.0, 0.0, 0.0)), Node(id=2, coords=(3.0, 0.0, 0.0))],
+            [
+                Node(id=1, coords=(0.0, 0.0, 0.0), restraint=(True,) * 6),
+                Node(id=2, coords=(3.0, 0.0, 0.0)),
+            ],
         )
     )
     mw._vm.apply_command(

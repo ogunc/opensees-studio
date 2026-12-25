@@ -65,5 +65,13 @@
 # Back to Model View is declared too (`shortcut="Ctrl+Shift+B"` matched no overload): Linux 162 -> 161.
 # Cases, Run and Run All Cases are declared too (`shortcut="F5"` matched no overload): Linux 161 -> 159.
 # The Model Explorer is a widget of its own (its untyped `_fill(items: list, label_fn)` went with it): Linux 159 -> 158.
-# Merging the upstream repository (2026-12-19): upstream's 151 plus one (12 errors of the fork's code, 11 of upstream's fixed by it).
-152
+# The old-pushover note takes an optional project, so its two callers need no guard: 158 -> 157.
+# The fibre section editor's circular patch has a variable of its own (the rectangle's
+# narrowed `p` made five errors): 157 -> 152.
+# The Run All runner reads its child through `QByteArray.data()` like the other readers
+# (`bytes(QByteArray)` matched no overload): 152 -> 151.
+# The Windows-only and POSIX-only calls of `services/opensees_io.py` sit behind
+# `sys.platform`, which mypy narrows on (`os.name` it does not), so Linux, Windows and
+# macOS now report the same count: 151 -> 148.
+# Merging marcel1983's fork (2026-12-25, mypy 2.4.0): the fork's code fixes more errors than it adds: 148 -> 145.
+145

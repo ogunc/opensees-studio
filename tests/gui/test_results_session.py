@@ -28,7 +28,9 @@ pytestmark = pytest.mark.gui
 def _project() -> Project:
     """One member, two static cases, a modal case and an envelope of the two."""
     project = Project(ndm=3, ndf=6)
-    project.nodes.extend([Node(id=1, coords=(0, 0, 0)), Node(id=2, coords=(4, 0, 0))])
+    project.nodes.extend(
+        [Node(id=1, coords=(0, 0, 0), restraint=(True,) * 6), Node(id=2, coords=(4, 0, 0))]
+    )
     project.elements.append(ElasticBeamColumn(id=10, nodes=(1, 2), section_id=1))
     project.time_series.append(LinearTimeSeries(id=1, name="Ramp"))
     project.load_patterns.extend(

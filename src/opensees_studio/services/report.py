@@ -34,6 +34,7 @@ from opensees_studio.core.combinations import term_label
 from opensees_studio.core.design.ratio_bands import ratio_text
 from opensees_studio.core.labels import label_of
 from opensees_studio.core.number_format import format_number
+from opensees_studio.core.reactions import support_node_ids
 from opensees_studio.core.units import UnitSystem, unit_system_label
 from opensees_studio.services.design_cache import steel_frame_report
 from opensees_studio.services.member_steel import default_fu, default_fy
@@ -261,7 +262,7 @@ def _curve_points(curve: ResultTable) -> ResultTable:
 
 
 def _supports_only(table: ResultTable, project: Project) -> ResultTable:
-    restrained = {n.id for n in project.nodes if any(n.restraint)}
+    restrained = support_node_ids(project)
     rows = [
         [label_of(project, "node", int(row[0])), *row[1:]]
         for row in table.rows
@@ -278,7 +279,7 @@ def _model_summary(project: Project) -> str:
     types = Counter(e.type for e in project.elements)
     rows: list[list[Any]] = [
         ["Joints", len(project.nodes)],
-        ["Supported joints", sum(1 for n in project.nodes if any(n.restraint))],
+        ["Supported joints", len(support_node_ids(project))],
         *([f"Elements: {t}", n] for t, n in sorted(types.items())),
         ["Materials", len(project.materials)],
         ["Sections", len(project.sections)],

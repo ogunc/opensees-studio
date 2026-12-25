@@ -1907,8 +1907,7 @@ class MainWindow(QMainWindow):
         """Restore last session's geometry, panel layout and default viewport."""
         # The layout as built, for View → Reset Window Layout.
         self._default_layout = self.saveState(self.LAYOUT_VERSION)
-        window_layout.restore(self, self._default_layout)
-        self._place_ribbon()
+        window_layout.restore(self, self._default_layout, self._place_ribbon)
         raw = QSettings().value("view/default")
         if isinstance(raw, str) and raw:
             with contextlib.suppress(Exception):  # a settings format change

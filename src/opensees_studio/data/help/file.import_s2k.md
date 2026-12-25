@@ -46,7 +46,12 @@ names both systems.
   their properties only. Rectangles, I-shapes, pipes and tubes keep their shape
   for the extruded view. A **nonprismatic** section reads its segment table (in
   SAP2000's order, from the I end to the J end) into a `NonprismaticSection`
-  template and subdivides each member into elastic pieces, 12 by default; the
+  template with the file's variation law: EI33 and EI22 each vary linearly, by
+  their square root or by their cube root as `EI33Var` and `EI22Var` say, and the
+  other properties, mass and weight linearly. Absolute segment lengths are kept and
+  variable ones share the rest of each member; absolute lengths alone that do not
+  fill the member are stretched to it, and the report says so. Each member is
+  subdivided into elastic pieces, 12 by default; the
   import asks for the piece count and the section can be edited later in Define >
   Section Library. A 2D model accepts a 0 in the inertia it does not bend about
   and in the torsion constant; a 3D section whose `J` is 0 gets a small one,

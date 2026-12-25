@@ -31,6 +31,11 @@ Spanish; write in either.
   requests against it. Changes from it reach `main` through selected,
   reviewed pull requests.
 
+`main` is protected: a change enters it only through a pull request whose required
+check `test (ubuntu-latest, 3.12)` is green and that the owner has approved. A new
+commit dismisses an earlier approval, and force pushes to `main` and deleting it are
+blocked. The owner merges.
+
 In a fork, with this repository added as the `upstream` remote:
 
 ```bash
@@ -70,11 +75,13 @@ Fast loop while working on one area: `pytest -m "not slow"` skips the
 tests that spawn extra interpreters (`tests/integration/test_cli_result_parity.py`).
 CI does not skip them.
 
-A pull request's CI runs only the required checks: `lint` and
-`test (ubuntu-latest, 3.12)`. The GUI suite, the headless unit run, Windows,
-macOS, Python 3.13/3.14 and CodeQL run after the merge on `main`, weekly and
-on demand (Actions → CI → Run workflow), so run `pytest tests/gui` yourself
-before opening a PR that touches the interface.
+A pull request's CI runs the lint, the type check, import-linter and every suite,
+the GUI one included, on Linux with Python 3.12, in parallel shards behind the
+required check `test (ubuntu-latest, 3.12)`. Windows, Python 3.13 and 3.14 and the
+headless unit run follow on every push to `main`, weekly, and on demand (Actions →
+CI → Run workflow). macOS runs only when its box is ticked there and blocks nothing;
+help from somebody who uses it is welcome. While working, `python tools/affected_tests.py` runs
+the tests nearest to what you changed.
 
 ### The mypy ratchet
 
@@ -113,7 +120,8 @@ Conventional Commits — `feat:`, `fix:`, `refactor:`, `docs:`, `test:`,
 
 A release is a tag `v<version>` on `main`, and pushing the tag is what
 publishes: `.github/workflows/desktop.yml` builds the Linux, Windows and macOS
-bundles, smoke-tests each one, writes `SHA256SUMS.txt` and publishes the
+bundles, smoke-tests each one, scans each for SAP2000 files and licence data
+(`tools/scan_bundles.py`), writes `SHA256SUMS.txt` and publishes the
 GitHub release with the version's `CHANGELOG.md` section as its body. Prepare
 it the same way either way: a pull request that sets `__version__` in
 `src/opensees_studio/__init__.py`, moves `Unreleased` under the new version
