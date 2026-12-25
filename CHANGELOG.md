@@ -9,6 +9,16 @@ refused instead of silently downgraded).
 
 ## [Unreleased]
 
+## [0.0.95] - 2026-12-24
+
+**Check again the concrete special moment frames designed with 0.0.94 or earlier
+before building from them.** Open the project, run the analysis and then Design →
+Concrete Frame Check. Those versions could ask for too few hoops and allow bars too
+far apart in columns with a high axial load (Pu > 0.3 Ag f'c), and could take too low
+a shear by capacity in T and L beams. In any frame, check again the shear of T and L
+beams, whose strength was too high, and the members with torsion, which was only
+flagged. The details are under Results changed.
+
 ### Added
 
 - **Pile caps.** Design → Pile Caps (ACI 318) stands a support on 2 to 12 piles
@@ -51,7 +61,6 @@ refused instead of silently downgraded).
   that turn a corner: Design → Concrete Walls checks it with its effective flanges
   (18.10.5.2), bending about both axes at once, and the shear of the webs and of the
   flanges. Verification case D-41.
-
 - **Wind on the roof and the cladding of any 3D model.** Define → Wind on Roof
   and Cladding loads the purlins, girts, rafters, columns or shells of a model
   that no wizard made, with RNC-07 or ASCE 7-16: the wind of the main system
@@ -59,21 +68,12 @@ refused instead of silently downgraded).
   zones and effective area (RNC-07 Arto. 58, ASCE 7-16 chapter 30;
   `WIND CC SUCTION`, `WIND CC PUSH`). It reads the envelope (flat,
   single-pitched or gable, ridge along X or Y) from the model.
-
 - **Crane loads on the runway beams of any 3D model.** Define → Crane Loads
   puts a bridge crane (two lines of runway beams) or a monorail (one line) on
   the selection, with RNC-07 Arto. 10 or ASCE 7-16 4.9: wheel loads from the
   weights or the data sheet, impact, transverse and longitudinal forces, with
   the crane over each support and in each span. The cases go in a `CRANE`
   envelope, which Define → Load Combinations takes as one live load.
-
-### Changed
-
-- **Load combinations take a wind of one direction with one sign.** Define →
-  Load Combinations no longer reverses `WIND +X`, `WIND -X A`,
-  `WIND CC SUCTION`…: the opposite wind is another case, and a reversed
-  suction is not a wind. `WIND X` and `WIND Y` still act both ways.
-
 - **Torsion, T, L and circular members in the concrete design** (ACI 318-19 and
   318-25). Design → Concrete Frame Check checks torsion over its threshold: the
   size of the section, the closed stirrups with the shear, the longitudinal steel
@@ -86,23 +86,30 @@ refused instead of silently downgraded).
 
 ### Changed
 
-- **Results changed: concrete frame check.** The shear of a T or L beam takes its
+- **Load combinations take a wind of one direction with one sign.** Define →
+  Load Combinations no longer reverses `WIND +X`, `WIND -X A`,
+  `WIND CC SUCTION`…: the opposite wind is another case, and a reversed
+  suction is not a wind. `WIND X` and `WIND Y` still act both ways.
+- The example `rnc07_ejemplo_iii_fundacion` has thicker corner footings (1.0 m):
+  the torsion of the corner columns asks for larger bars, and their hooks need the
+  depth. Its analysis results are the same.
+
+### Results changed
+
+- **Concrete frame check.** The shear of a T or L beam takes its
   web as bw; it was the gross area over the depth, which is wider and gave a shear
   strength that was too high. A circular member is checked for the resultant
   shear with bw = D and d = 0.8 D, and for the resultant moment. Torsion over the
   threshold is checked with the stirrups and bars instead of only flagged. The
   moment strength of a member with more steel in one face, or with a flange, could
-  come out too low (up to a half in a T beam with bars in one face only, and also
-  in walls with flanges): the interaction curve joined points of the two senses of
-  bending.
-- **Results changed: columns of special moment frames.** With Pu > 0.3 Ag f'c the
+  come out too low (up to a half in a T beam with bars in one face only): the
+  interaction curve joined points of the two senses of bending. In a special moment
+  frame that also lowered the shear by capacity, which was unsafe.
+- **Columns of special moment frames.** With Pu > 0.3 Ag f'c the
   hoops of the ends take kn = nl / (nl - 2) of Table 18.7.5.4, which was 1 and
   asked for too little steel, and the bars held by ties stand at most 200 mm apart
   (18.7.5.2(f)). The joints take the coefficients of ACI 318-19 Table 18.8.4.3
   (1.7, 1.3, 1.0, 0.7), by the direction of the shear.
-- The example `rnc07_ejemplo_iii_fundacion` has thicker corner footings (1.0 m):
-  the torsion of the corner columns asks for larger bars, and their hooks need the
-  depth. Its analysis results are the same.
 
 ### Fixed
 
