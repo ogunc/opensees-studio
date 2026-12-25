@@ -1248,7 +1248,7 @@ Owner rulings (slices I2 to I4):
 
 Defect phase (slices I1, I5 and I6):
 
-- ⬜ Every defect-phase fix of December keeps its behaviour and its test. A test of
+- ✅ Every defect-phase fix of December keeps its behaviour and its test. A test of
   `main` is never deleted or loosened to make the merge pass.
 - ✅ Every permanent audit listed under "Defect phase" passes and covers the fork's new
   dialogs, commands, inputs, command forms and tables.
@@ -1361,6 +1361,13 @@ In order, one box each, each small enough for one session (I6 may take more).
     mirrored or clockwise plane and solid elements solved with the wrong sign; three kinds of
     link and bearing were not drawn; UTF-16 and decimal commas in ETABS files. No pinned
     result changed. `main` has the angle's defect too, until I8.
+  - `main`'s own text of the 88 test files the fork changed was run on this tree and every
+    difference read (`test_menu_command_audit.py` did not finish in that form; its version
+    here passes). They are new code editions and defaults, moved functions, new menu items and
+    examples. One hid a defect: a skewed member with released ends between two fixed joints no
+    longer ran. It does again, and so does a beam between fixed joints, which `main` refuses.
+  - Defaults of the fork that differ from `main`'s, for the owner to know: AISC 360-22 and
+    ACI 318-25 in new projects, and the Warehouse Wizard's direct analysis ticked.
   - Equilibrium: six examples of the fork whose resultant cancels are measured against their
     forces instead, and the guyed mast is out of balance by up to 2e-3 of its load.
 - ⬜ **I7. "Not yet verified" mark**: a registry of the fork's new design modules; the

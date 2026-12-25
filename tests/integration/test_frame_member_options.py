@@ -176,10 +176,13 @@ def test_a_torsion_release_sends_the_torque_down_the_other_member(tmp_path: Path
     assert results.node_reaction[3][0][3] == pytest.approx(0.0, abs=1e-9)
 
 
-def test_a_skewed_pinned_member_matches_the_aligned_one(tmp_path: Path) -> None:
+@pytest.mark.parametrize("far_end", [FIXED_3D, (True, True, True, False, True, True)])
+def test_a_skewed_pinned_member_matches_the_aligned_one(
+    tmp_path: Path, far_end: tuple[bool, ...]
+) -> None:
     # Releasing M2 and M3 but keeping torsion on a member that is not along a
     # global axis is released in the element; it must match the same member along X.
-    # The joint keeps Rx free, so the solve has a DOF the member's torsion holds.
+    # With the far joint held too no DOF is left free, which must not stop the solve.
     def reaction(direction: np.ndarray, sub: str) -> float:
         end = L * direction
         element = ElasticBeamColumn(
@@ -192,7 +195,7 @@ def test_a_skewed_pinned_member_matches_the_aligned_one(tmp_path: Path) -> None:
             [element],
             [
                 Node(id=1, coords=(0.0, 0.0, 0.0), restraint=FIXED_3D),
-                Node(id=2, coords=tuple(end), restraint=(True, True, True, False, True, True)),
+                Node(id=2, coords=tuple(end), restraint=far_end),
             ],
             ndm=3,
             pattern=PlainLoadPattern(
@@ -206,6 +209,31 @@ def test_a_skewed_pinned_member_matches_the_aligned_one(tmp_path: Path) -> None:
     skewed = reaction(np.array([1.0, 1.0, 0.0]) / np.sqrt(2.0), "skewed")
     assert aligned == pytest.approx(3 * W * L / 8, rel=1e-6)
     assert skewed == pytest.approx(aligned, rel=1e-6)
+
+
+def test_a_beam_between_fixed_joints_runs_and_its_script_too(tmp_path: Path) -> None:
+    """No joint can move: wL²/12 at the ends."""
+    from opensees_studio.services import save_project
+    from tests.integration.test_exported_scripts import (
+        _every_case_script_gives_the_stored_results,
+    )
+
+    project = _project(
+        [ElasticBeamColumn(id=1, nodes=(1, 2), section_id=1)],
+        [
+            Node(id=1, coords=(0.0, 0.0, 0.0), restraint=FIXED_3D),
+            Node(id=2, coords=(L, 0.0, 0.0), restraint=FIXED_3D),
+        ],
+        ndm=3,
+        pattern=PlainLoadPattern(
+            id=1, time_series_id=1, element_loads=[UniformElementLoad(element_id=1, wz=-W)]
+        ),
+    )
+    reaction = _solve(project, tmp_path / "run").node_reaction[1][0]
+    assert reaction[2] == pytest.approx(W * L / 2, rel=1e-9)
+    assert abs(reaction[4]) == pytest.approx(W * L**2 / 12, rel=1e-9)
+    path = save_project(project, tmp_path / "fixed.osmodel")
+    _every_case_script_gives_the_stored_results(path, tmp_path)
 
 
 # ──────────────────────────── end offsets ────────────────────────────

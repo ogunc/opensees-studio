@@ -1305,8 +1305,19 @@ class OpenSeesRunner:
 
     def _constraints(self, case: Any) -> None:
         """``constraints``: the case's handler, Transformation instead of Plain when needed
-        (see :meth:`_constraints_handler`)."""
-        self._ops.constraints(self._constraints_handler(case))
+        (see :meth:`_constraints_handler`), and Penalty when every joint is held: the others
+        leave no equation, which the solvers refuse. With every DOF on the penalty the
+        system is diagonal in effect, so its size costs no accuracy."""
+        if self._nothing_is_free():
+            self._ops.constraints("Penalty", 1e20, 1e20)
+        else:
+            self._ops.constraints(self._constraints_handler(case))
+
+    def _nothing_is_free(self) -> bool:
+        """Whether the supports hold every DOF of every joint (a beam between fixed joints)."""
+        slots = dof_indices(self.project.ndm, self.project.ndf)
+        held = all(n.restraint[k] for n in self.project.nodes for k in slots)
+        return held and not self._frame_plan.nodes
 
     def _node_reactions(self, node_id: int, ndf: int) -> list[float]:
         """``nodeReaction`` of every DOF with its hidden nodes' (``support_reactions``)."""

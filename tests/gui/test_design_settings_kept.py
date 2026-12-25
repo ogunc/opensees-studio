@@ -279,7 +279,10 @@ def _shapes() -> Project:
                 "fy": 50.0,
                 "fu": 65.0,
                 "bar_stock_length": 12.0,
-                "deflection_limits": [instance(DeflectionLimit)],
+                # One names a combination that was deleted.
+                "deflection_limits": [
+                    instance(DeflectionLimit).model_copy(update={"ref_id": k}) for k in (1, 9999)
+                ],
             }
         )
     )

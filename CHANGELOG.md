@@ -32,6 +32,8 @@ refused instead of silently downgraded).
 - **SPSW panels with strips modelled in both directions** add the strips in tension and in compression; they cancelled out and the shear came out too low. Only a project without storey shears reads the strips.
 - **A design window accepted without an edit leaves the project as it was.** About a dozen (Design Basis, Steel Design Settings, BRB Braces, Concrete Walls, Composite Beams, Floor Vibration, Slabs, Deck Diaphragms, Joint Connections, Double Angles, Target Displacement and others) rounded, replaced or deleted stored values they do not show; Design Basis deleted SDS = 1.0 and Joint Connections the stored shear tabs.
 - **A quad, triangle or brick with its joints the wrong way round is refused** by Check Model and Run, which name the element. OpenSees solved it with a negative stiffness and gave every displacement the opposite sign without a message. Edit → Mirror made such elements; the mirror image goes round the right way now.
+- **A model whose joints are all fixed runs**: a beam between two fixed joints stopped with "Static analysis failed" because no equation was left.
+- **Auto Select Sections keeps a deflection limit whose combination was deleted** as it is, instead of moving it to the first combination of the list.
 - **Two-node links, zero-length sections and triple friction pendulum bearings are drawn** in the model view; they were not visible.
 - **ETABS text import** reads UTF-16 files and section names with tabs, and names the file and line of a decimal comma or of a value that is not a number.
 - **The wall tables of the report name the unit** of the bar and tie spacings.

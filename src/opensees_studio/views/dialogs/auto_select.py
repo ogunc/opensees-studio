@@ -388,7 +388,10 @@ class AutoSelectDialog(FittedDialog):
         self._deflection_table.insertRow(row)
         self._deflection_table.setItem(row, 0, QTableWidgetItem(label))
         combo = QComboBox()
-        for found in self._load_sets():
+        sets = self._load_sets()
+        if load_set is not None and load_set not in sets:
+            sets.append(load_set)  # its case is gone: the choice of another is the user's
+        for found in sets:
             combo.addItem(load_set_label(self._project, found), found)
         if load_set is not None:
             for k in range(combo.count()):
@@ -402,6 +405,7 @@ class AutoSelectDialog(FittedDialog):
         extra = FloatField()
         extra.setRange(0.0, 1e6)
         extra.setValue(extra_m * self._metre)
+        extra.setProperty("stored", (extra.value(), extra_m))
         self._deflection_table.setCellWidget(row, 3, extra)
 
     def _remove_limit_row(self) -> None:
@@ -423,6 +427,13 @@ class AutoSelectDialog(FittedDialog):
         self._preset.setCurrentIndex(max(self._preset.findData(label), 0))
         self._on_preset()
 
+    def _extra(self, field: QWidget | None) -> float:
+        """The added length in metres; as stored when it was not edited."""
+        if not isinstance(field, FloatField):
+            return 0.0
+        shown, stored = field.property("stored")
+        return float(stored if field.value() == shown else field.value() / self._metre)
+
     def _limits(self) -> list[DeflectionLimit]:
         limits = []
         for row in range(self._deflection_table.rowCount()):
@@ -439,7 +450,7 @@ class AutoSelectDialog(FittedDialog):
                     source=load_set.source,
                     ref_id=load_set.ref_id,
                     divisor=n.value() if isinstance(n, FloatField) else 240.0,
-                    extra=(extra.value() / self._metre) if isinstance(extra, FloatField) else 0.0,
+                    extra=self._extra(extra),
                 )
             )
         return limits
