@@ -401,6 +401,36 @@ _PATTERNS += [
 ]
 
 
+# Design → Slabs.
+_PATTERNS += [
+    (
+        re.compile(r"^(.+): the strip is (\d+)° away from the ribs it is designed with\.$"),
+        r"\1: la franja está a \2° de los nervios con los que se diseña.",
+    ),
+    (
+        re.compile(
+            r"^(.+): the ribs reach the column\. Two-way shear is checked as if it had a solid "
+            r"head: add one \(Define → Slab with Openings\)\.$"
+        ),
+        r"\1: los nervios llegan a la columna. El punzonamiento se verifica como si tuviera "
+        r"macizo: conviene agregarlo (Definir → Losa con huecos).",
+    ),
+    (
+        re.compile(
+            r"^Shear of the ribs not checked in (.+): only ShellMITC4 quadrilaterals give the "
+            r"shear of a cut\.$"
+        ),
+        r"Cortante de los nervios sin verificar en \1: solo los cuadriláteros ShellMITC4 dan el "
+        r"cortante de un corte.",
+    ),
+    (
+        re.compile(
+            r"^(.+): The openings leave nothing of the critical section around the column\.$"
+        ),
+        r"\1: los huecos no dejan nada de la sección crítica alrededor de la columna.",
+    ),
+]
+
 _WORDS = re.compile(r"\b(\d+) (joint|member|area|imposed)\b")
 _WORD_ES = {
     "joint": "nodal(es)",

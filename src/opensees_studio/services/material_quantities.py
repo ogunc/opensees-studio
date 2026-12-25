@@ -53,6 +53,7 @@ from opensees_studio.core.geometry.elements import (
 from opensees_studio.core.geometry.quadrature import face_tributary_areas
 from opensees_studio.core.labels import label_of
 from opensees_studio.core.material_kinds import is_steel
+from opensees_studio.core.ribbed_slab import concrete_volume, ribbed_of
 from opensees_studio.core.sections import (
     SHELL_SECTION_CLASSES,
     ElasticMembranePlateSection,
@@ -371,6 +372,10 @@ def _shell_parts(ctx: _Context, section: Any) -> list[_Part]:
     if isinstance(section, PlateFiberSection):
         material = ctx.materials.get(section.material_id)
         return [_Part(_plate_kind(ctx, material), material, section.h, section.unit_weight)]
+    ribs = ribbed_of(ctx.project, section.id)
+    if ribs is not None and isinstance(section, LayeredShellSection):
+        # The layers are equivalent: the concrete is that of the topping and the ribs.
+        return [_Part(CONCRETE, None, concrete_volume(ribs))]
     if isinstance(section, LayeredShellSection):
         layers: dict[int, float] = {}
         for layer in section.layers:

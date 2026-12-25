@@ -34,18 +34,22 @@ from opensees_studio.core.design.settings import DesignSettings
 from opensees_studio.core.design.settings_base import DesignLoadSet
 from opensees_studio.core.design.slab_model import SlabColumnSpec, SlabDesign, SlabStripSpec
 from opensees_studio.core.number_format import format_number
+from opensees_studio.core.ribbed_slab import ribbed_of
 from opensees_studio.core.units import UnitSystem, labels_for, length_scale, stress_scale
 from opensees_studio.services.slab_design import (
     DEFLECTION_HEADERS,
     PUNCHING_HEADERS,
+    RIB_SHEAR_HEADERS,
     STRIP_HEADERS,
     SlabReport,
     check_slab,
     deflection_rows,
     punching_rows,
+    rib_shear_rows,
     strip_rows,
 )
 from opensees_studio.services.slab_layout import auto_layout
+from opensees_studio.services.slab_opening_checks import OPENING_HEADERS, opening_table
 from opensees_studio.views.float_field import FloatField, format_float
 from opensees_studio.views.i18n import tr
 from opensees_studio.views.screen_fit import FittedDialog
@@ -95,7 +99,9 @@ def default_slab(project: Any) -> SlabDesign:
     sections = {s.id: s for s in project.sections}
     thickness = 0.2 * metre
     for shell in shells:
-        h = getattr(sections.get(getattr(shell, "section_id", -1)), "h", None)
+        section_id = getattr(shell, "section_id", -1)
+        ribs = ribbed_of(project, section_id)
+        h = ribs.depth if ribs is not None else getattr(sections.get(section_id), "h", None)
         if h:
             thickness = float(h)
             break
@@ -296,10 +302,14 @@ class SlabsDialog(FittedDialog):
         self.strip_table = QTableWidget(0, len(STRIP_HEADERS))
         self.punching_table = QTableWidget(0, len(PUNCHING_HEADERS))
         self.deflection_table = QTableWidget(0, len(DEFLECTION_HEADERS))
+        self.rib_table = QTableWidget(0, len(RIB_SHEAR_HEADERS))
+        self.opening_table = QTableWidget(0, len(OPENING_HEADERS))
         for table, headers, title in (
             (self.strip_table, STRIP_HEADERS, "Strip Reinforcement"),
             (self.punching_table, PUNCHING_HEADERS, "Two-Way Shear"),
             (self.deflection_table, DEFLECTION_HEADERS, "Deflection"),
+            (self.rib_table, RIB_SHEAR_HEADERS, "Shear of the Ribs"),
+            (self.opening_table, OPENING_HEADERS, "Openings"),
         ):
             table.setHorizontalHeaderLabels([tr(h) for h in headers])
             self.result_tabs.addTab(table, tr(title))
@@ -385,6 +395,7 @@ class SlabsDialog(FittedDialog):
             (self.strip_table, strip_rows(self._report, units)),
             (self.punching_table, punching_rows(self._report, units)),
             (self.deflection_table, deflection_rows(self._report, units)),
+            (self.rib_table, rib_shear_rows(self._report, units)),
         ):
             table.setRowCount(len(rows))
             ratio_column = table.columnCount() - (2 if table is not self.deflection_table else 1)
@@ -399,6 +410,12 @@ class SlabsDialog(FittedDialog):
                         if cell is not None:
                             cell.setBackground(_FAIL)
             table.resizeColumnsToContents()
+        openings = opening_table(self._report.openings)
+        self.opening_table.setRowCount(len(openings))
+        for r, values in enumerate(openings):
+            for c, text in enumerate(values):
+                self.opening_table.setItem(r, c, _cell(text))
+        self.opening_table.resizeColumnsToContents()
         worst = self._report.worst
         self.summary.setText(
             tr("Largest ratio: {ratio}").format(ratio=format_number(worst))

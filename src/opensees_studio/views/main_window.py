@@ -848,7 +848,7 @@ class MainWindow(QMainWindow):
         m_define.addAction(self.action("define.groups"))
         m_define.addActions([self.action(name) for name in DEFINE_LOADS_MENU])
         m_define.addAction(self._act_add_node)
-        m_define.addAction(self.action("define.create_shell"))
+        m_define.addActions([self.action(f"define.{k}") for k in ("create_shell", "slab_outline")])
         wizards = ("frame", "truss", "warehouse", "building", "sign", "stair", "tower", "monopole")
         more_wizards = ("transmission", "elevated_tank", "truss_bridge", "footbridge")
         for kind in (*wizards, "guyed", *more_wizards, "girder_bridge", "concrete_tank"):
@@ -865,6 +865,7 @@ class MainWindow(QMainWindow):
                 self.action("define.section_library"),
                 self.action("define.concrete_section"),
                 self.action("define.steel_deck"),
+                self.action("define.ribbed_slab"),
                 self.action("define.section_designer"),
             ]
         )

@@ -59,6 +59,7 @@ DEFINE_ACTIONS: tuple[ActionSpec, ...] = (
     _library("section_library", "&Section Library…", shortcut="Ctrl+Shift+E"),
     _library("concrete_section", "&Concrete Section Wizard…"),
     _library("steel_deck", "Steel Deck Sla&b Wizard…"),
+    _library("ribbed_slab", "&Ribbed Slab Wizard…"),
     _library("section_designer", "Section &Designer…"),
     # A time series can be defined with no project open: the command starts one.
     _pattern("linear_ts", "Add &Linear TimeSeries…"),
@@ -78,6 +79,16 @@ DEFINE_ACTIONS: tuple[ActionSpec, ...] = (
         "Create S&hell from 3 or 4 Nodes…",
         "areas.create_shell",
         needs=None,
+    ),
+    ActionSpec(
+        "define.slab_outline",
+        "Slab with &Openings…",
+        "areas.slab_outline",
+        needs=Needs.PROJECT,
+        tooltip=(
+            "A horizontal slab of any outline, with openings and thicker zones, meshed around "
+            "its columns, beams and walls. Select its shells to change a slab already meshed."
+        ),
     ),
     ActionSpec("define.groups", "&Groups…", "groups.define_groups", needs=Needs.PROJECT),
     ActionSpec(

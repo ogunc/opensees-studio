@@ -356,14 +356,33 @@ def build_deck_model(
     section_id: int,
     units: UnitSystem,
 ) -> DeckModel:
-    """The orthotropic materials and the ``LayeredShell`` of ``deck``.
+    """The orthotropic materials and the ``LayeredShell`` of ``deck``."""
+    return build_orthotropic_model(
+        deck_properties(deck),
+        deck.ribs_along,
+        name=name,
+        first_material_id=first_material_id,
+        section_id=section_id,
+        units=units,
+    )
+
+
+def build_orthotropic_model(
+    props: DeckProperties,
+    ribs_along: Literal["x", "y"],
+    *,
+    name: str,
+    first_material_id: int,
+    section_id: int,
+    units: UnitSystem,
+) -> DeckModel:
+    """The orthotropic materials and the ``LayeredShell`` that have ``props``.
 
     Face and core each get an ``ElasticOrthotropic`` and the ``PlateFiber`` that
     wraps it (four materials from ``first_material_id``); the section's three
     layers are face, core, face.
     """
-    props = deck_properties(deck)
-    layers = deck_layers(props, deck.ribs_along)
+    layers = deck_layers(props, ribs_along)
     materials: list[Any] = []
     plate_ids: list[int] = []
     next_id = first_material_id
@@ -442,6 +461,7 @@ __all__ = [
     "DeckProfile",
     "DeckProperties",
     "build_deck_model",
+    "build_orthotropic_model",
     "deck_layers",
     "deck_outline",
     "deck_properties",

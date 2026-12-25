@@ -76,6 +76,7 @@ RIBBON_LAYOUT: tuple[tuple[str, str, tuple[tuple[str, tuple[str, ...]], ...]], .
                     "*_act_section_library",
                     "_act_concrete_section",
                     "_act_steel_deck",
+                    "_act_ribbed_slab",
                     "_act_section_designer",
                 ),
             ),
@@ -128,6 +129,7 @@ RIBBON_LAYOUT: tuple[tuple[str, str, tuple[tuple[str, tuple[str, ...]], ...]], .
                 (
                     "_act_add_node",
                     "_act_create_shell",
+                    "_act_slab_outline",
                     "_act_frame_wizard",
                     "_act_truss_wizard",
                     "_act_warehouse_wizard",

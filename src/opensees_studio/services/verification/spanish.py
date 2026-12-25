@@ -129,6 +129,7 @@ TITLES = {
     "Beams of the ACI handbook: flanges and torsion": "Vigas del manual del ACI: alas y torsión",
     "Columns of the ACI handbook, special moment frame": "Columnas del manual del ACI, pórtico especial",
     "Beam with equilibrium torsion": "Viga con torsión de equilibrio",
+    "Joist slab and column beside an opening": "Losa de viguetas y columna junto a un hueco",
     "Gross properties of a cee and a zee": "Propiedades brutas de un perfil C y uno Z",
     "Direct Strength Method: buckling loads and a braced beam": (
         "Método de Resistencia Directa: cargas de pandeo y una viga arriostrada"
@@ -448,6 +449,13 @@ QUANTITIES = {
     "Interior negative, middle strip": "Negativo interior, franja central",
     "Steel for 49.25 kip·ft": "Acero para 49.25 kip·ft",
     "Interior column": "Columna interior",
+    "Rib": "Nervio",
+    "Slab": "Losa",
+    "Column with an opening": "Columna con un hueco",
+    "Ig of the T section": "Ig de la sección T",
+    "EI along the ribs": "EI a lo largo de los nervios",
+    "EI across the ribs": "EI transversal a los nervios",
+    "shift": "desplazamiento",
     "Edge column": "Columna de borde",
     "Corner column": "Columna de esquina",
     "Cw, square corners": "Cw, esquinas rectas",

@@ -14,7 +14,7 @@ Units are SI (m, N, kg, s) for the V cases and D-15; the R cases name theirs. Th
 keep the units of their publication, mostly kips and inches. Errors below 1e-6 are floating-point noise
 and are printed as `< 1e-6`.
 
-**94 of 94 cases pass.**
+**95 of 95 cases pass.**
 
 ## How to check a case yourself
 
@@ -23,11 +23,11 @@ their models in [examples/verification](../examples/verification): open the file
 of the case (File → Open), press Run and compare what *Where to read it* names with
 the table of the case. A joint is `N` and its number, a member `B` and its number.
 
-69 of the 94 cases cite a publication; the others are closed forms,
+70 of the 95 cases cite a publication; the others are closed forms,
 independent computations or statics that can be derived by hand. Each citation says how
 it was confirmed: read in the publication, or through another published verification
 that cites it. A citation that nobody has compared with the publication yet says
-so (⚠️): none.
+so (⚠️): D-44.
 
 ## Coverage
 
@@ -38,7 +38,7 @@ so (⚠️): none.
 | [A3](#section-a3) | Analysis | Linear dynamic | Modes, damping, harmonic and ground motion histories, response spectra | 9 | 23 | 3.6e-04 | ✅ pass |
 | [A4](#section-a4) | Analysis | Nonlinear dynamic | Yielding, friction and large displacements in time, energy balance | 4 | 12 | 7.3e-04 | ✅ pass |
 | [D1](#section-d1) | Design | Structural steel | AISC 360 members and connections, AISC 341 braced frames, end plates and plate shear walls | 17 | 74 | 5.2e-03 | ✅ pass |
-| [D2](#section-d2) | Design | Reinforced concrete | ACI 318 beam, column, torsion, special and ordinary walls, coupling beams and flat plate | 10 | 83 | 2.4e-02 | ✅ pass |
+| [D2](#section-d2) | Design | Reinforced concrete | ACI 318 beam, column, torsion, special and ordinary walls, coupling beams and flat plate | 11 | 92 | 2.4e-02 | ✅ pass |
 | [D3](#section-d3) | Design | Cold-formed steel | AISI S100 section properties and Direct Strength Method, AISI S310 deck diaphragms | 3 | 31 | 4.0e-02 | ✅ pass |
 | [D4](#section-d4) | Design | Masonry | TMS 402 reinforced walls, simplified method of RNC-07 | 4 | 15 | 1.3e-02 | ✅ pass |
 | [D5](#section-d5) | Design | Composite steel and concrete | AISC 360 Chapter I beams, AISC Design Guide 11 vibration, SJI joists | 5 | 38 | 8.4e-03 | ✅ pass |
@@ -1210,6 +1210,7 @@ so (⚠️): none.
 | [D-42](#d-42) | Beam with equilibrium torsion | Design, ACI 318 | 6.5e-03 | ✅ pass |
 | [D-48](#d-48) | Beams of the ACI handbook: flanges and torsion | Design, ACI 318-19 | 2.4e-02 | ✅ pass |
 | [D-49](#d-49) | Columns of the ACI handbook, special moment frame | Design, ACI 318-19 | 6.4e-03 | ✅ pass |
+| [D-44](#d-44) | Joist slab and column beside an opening | Design, ACI 318-19 | < 1e-06 | ✅ pass |
 | [D-39](#d-39) | Special wall of shells, by its pier label | Design, ACI 318-19 | 9.6e-03 | ✅ pass |
 | [D-40](#d-40) | Ordinary wall of shells | Design, ACI 318-19 | < 1e-06 | ✅ pass |
 | [D-41](#d-41) | T wall of shells | Design, ACI 318-19 | 3.1e-04 | ✅ pass |
@@ -1372,6 +1373,28 @@ so (⚠️): none.
 | Ash / (s bc) |  | 0.0079093 | 0.0079 | 1.2e-03 | 5e-03 | ✅ |
 | 1.2 ΣMnb / ΣMnc |  | 0.748926 | 0.749254 | 4.4e-04 | 5e-03 | ✅ |
 | Capacity shear 2 Mpr / ln | kip | 110.581 | 111 | 3.8e-03 | 5e-03 | ✅ |
+
+<a id="d-44"></a>
+
+### D-44 — Joist slab and column beside an opening
+
+**Model.** Ribs 120 mm wide every 600 mm, 250 mm deep under a 50 mm topping, 400 mm² at d = 260 mm; column 400 x 400 mm, d = 170 mm. f'c = 28 MPa, fy = 420 MPa.
+
+**Reference.** By hand: Ig of the T section by Steiner; φMn = 0.9 As fy (d - a/2) with the block in the topping; φVc = 0.75 x 1.1 x 0.66 λs ρw^(1/3) √f'c bw d; Icr of the cracked rectangle; b0, centroid and Jc of the three sides an opening leaves (22.6.4.3).
+
+**Source.** ACI 318-19, *Building Code Requirements for Structural Concrete*, Sections 8.8, 9.8, 22.2, 22.5.5.1, 22.6.4.3 and 24.2.3. ⚠️ *Not compared with the publication yet.*
+
+| Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
+|---|---|---|---|---|---|---|
+| Rib: Ig of the T section | mm4 | 5e+08 | 5e+08 | < 1e-06 | 1e-09 | ✅ |
+| Slab: EI along the ribs | N·mm | 2.08333e+10 | 2.08333e+10 | < 1e-06 | 1e-09 | ✅ |
+| Slab: EI across the ribs | N·mm | 2.60417e+08 | 2.60417e+08 | < 1e-06 | 1e-09 | ✅ |
+| Rib: φMn | kN·m | 38.4226 | 38.4226 | < 1e-06 | 1e-09 | ✅ |
+| Rib: φVc | kN | 20.8321 | 20.8321 | < 1e-06 | 1e-09 | ✅ |
+| Rib: Icr | mm4 | 1.66688e+08 | 1.66688e+08 | < 1e-06 | 1e-09 | ✅ |
+| Column with an opening: b0 | mm | 1710 | 1710 | < 1e-06 | 1e-09 | ✅ |
+| Column with an opening: Jc | mm4 | 1.0961e+10 | 1.0961e+10 | < 1e-06 | 1e-09 | ✅ |
+| Column with an opening: shift | mm | 95 | 95 | < 1e-06 | 1e-09 | ✅ |
 
 <a id="d-39"></a>
 

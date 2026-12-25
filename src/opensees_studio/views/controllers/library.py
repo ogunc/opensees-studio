@@ -171,6 +171,35 @@ class LibraryController(QObject):
         finally:
             stack.endMacro()
 
+    def ribbed_slab(self) -> None:
+        """Define → Ribbed Slab Wizard: an orthotropic shell and its ribs, one undo step."""
+        from opensees_studio.commands import SetDesignSettingsCommand
+        from opensees_studio.core.design.settings import DesignSettings
+        from opensees_studio.core.ribbed_slab import with_ribbed
+        from opensees_studio.views.dialogs.ribbed_slab import RibbedSlabDialog
+
+        if self._vm.project is None:
+            self._new_project()
+        project = self._vm.project
+        if project is None:
+            return
+        dialog = RibbedSlabDialog(project, self._window)
+        if dialog.exec() != QDialog.DialogCode.Accepted:
+            return
+        result = dialog.built()
+        if result is None:
+            return
+        design = project.design or DesignSettings()
+        ribs = with_ribbed(design.ribbed_slabs, dialog.ribs())
+        stack = self._vm.undo_stack
+        stack.beginMacro("Ribbed slab")
+        try:
+            self._add_materials_and_sections("Ribbed slab", result.materials, dialog.sections())
+            updated = design.model_copy(update={"ribbed_slabs": ribs})
+            self._vm.apply_command(SetDesignSettingsCommand(self._vm, updated))
+        finally:
+            stack.endMacro()
+
     def section_designer(self) -> None:
         """Define → Section Designer: a drawn or imported section, added in one undo step."""
         from opensees_studio.views.dialogs.section_designer import SectionDesignerDialog

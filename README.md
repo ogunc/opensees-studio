@@ -93,7 +93,8 @@ script or Jupyter notebook — the GUI is one frontend, not the only one.
   (`ShellMITC4`, `ShellDKGQ` with drilling stiffness, the geometrically
   nonlinear `ShellNLDKGQ`, and the triangles `ShellDKGT`/`ShellNLDKGT`; Define →
   Create Shell from 3 or 4 Nodes derives the winding from the coordinates,
-  Assign → Area → Shell Formulation switches them), zero-length elements (Assign → Joint → Zero-Length Element) and
+  Assign → Area → Shell Formulation switches them; Define → Slab with Openings
+  meshes a slab of any outline, with openings), zero-length elements (Assign → Joint → Zero-Length Element) and
   zero-length sections, restraints,
   equalDOF constraints, uniform, trapezoidal / partial-span and point loads on
   frames, imposed support motion.
@@ -356,6 +357,10 @@ script or Jupyter notebook — the GUI is one frontend, not the only one.
   EA and EI along the ribs and the topping's across them, with the real weight
   and mass. A new 3D project also starts with **Slab 20cm**, an elastic plate of
   the default 4000 psi concrete, so Draw Shell works at once.
+- **Ribbed Slab Wizard** — Define → Ribbed Slab Wizard: ribbed, waffle and
+  joist-and-block slabs as an orthotropic shell section with the stiffness, weight
+  and mass of their topping, ribs and fillers, and the limits of ACI 318-19 8.8 and
+  9.8. Design → Slabs then designs each rib as a T section.
 - **Section Designer** — Define → Section Designer: draw any cross-section with
   a command line (`rect`, `circle`, `poly`, `ishape`, `channel`, `tee`, `angle`,
   `tube`, `pipe`, `hole …`, `move`, `delete`, `center`) or import its closed

@@ -106,6 +106,8 @@ class StripSteel:
     max_spacing: float
     bars: int
     """Bars of the chosen area at the larger of strength, minimum and spacing."""
+    per_rib: int | None = None
+    """Bars in each rib of a ribbed slab; None for a solid one."""
 
     @property
     def area(self) -> float:

@@ -89,3 +89,20 @@ def test_generate_check_and_settings(qtbot, tmp_path) -> None:  # type: ignore[n
     (slab,) = dialog.settings().slabs
     assert len(slab.strips) == 10 and slab.service_set is not None
     assert {s.kind for s in slab.strips} == {"column", "middle"}
+
+
+@pytest.mark.gui
+def test_the_openings_of_the_slab_are_listed(qtbot, tmp_path) -> None:  # type: ignore[no-untyped-def]
+    project = _plate()
+    # One shell less beside the inner column, which stands at the joint of the middle.
+    gone = 2 * N * N + N + 1
+    project.elements = [e for e in project.elements if e.id != gone]
+    pattern = project.load_patterns[0]
+    pattern.surface_loads = [q for q in pattern.surface_loads if q.element_id != gone]
+    results = OpenSeesRunner(project).run(project.analyses[0], results_dir=tmp_path)
+    dialog = SlabsDialog(project, {1: results})
+    qtbot.addWidget(dialog)
+    dialog.generate()
+    dialog.check()
+    assert dialog.opening_table.rowCount() == 2
+    assert {dialog.opening_table.item(r, 0).text() for r in range(2)} == {"1"}

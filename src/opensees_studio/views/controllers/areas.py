@@ -12,6 +12,7 @@ from opensees_studio.commands import (
     AssignElementFieldsCommand,
     ReplaceElementsCommand,
 )
+from opensees_studio.commands.slab_outline import BuildSlabCommand
 from opensees_studio.commands.support_springs import SetSupportSpringsCommand
 from opensees_studio.core import (
     SHELL_ELEMENT_CLASSES,
@@ -22,7 +23,15 @@ from opensees_studio.core import (
 )
 from opensees_studio.core.geometry.ordering import QuadOrderError, order_quad_nodes
 from opensees_studio.core.sections import SHELL_SECTION_CLASSES
+from opensees_studio.core.slab_outline import (
+    SlabOutline,
+    SlabOutlineError,
+    outline_of_joints,
+    read_slab,
+    rectangle,
+)
 from opensees_studio.core.support_springs import AreaSpring, EdgeSpring, LineSpring
+from opensees_studio.core.units import UnitSystem, length_scale
 from opensees_studio.core.wall_segments import wall_labels
 from opensees_studio.views.controllers.shell import Shell
 from opensees_studio.views.dialogs.support_springs import SupportSpringDialog
@@ -125,6 +134,67 @@ class AreasController(QObject):
             f"Shell {element_id}: nodes {nodes}, plate section {section.id} "
             f"(winding ordered counter-clockwise)."
         )
+
+    def slab_outline(self) -> None:
+        """Define → Slab with Openings: a slab by its outline, or a meshed one planned again.
+
+        With shells selected, the dialog starts from their outline, openings and
+        sections, and the slab it gives replaces them. Otherwise it starts from the
+        selected joints, or from an empty square.
+        """
+        from opensees_studio.views.dialogs.slab_outline import SlabOutlineDialog
+
+        project = self._vm.project
+        if project is None:
+            return
+        title = "Slab with Openings"
+        if project.ndm != 3 or project.ndf != 6:
+            QMessageBox.information(
+                self._window, title, "Shells need a 3D model with 6 degrees of freedom per joint."
+            )
+            return
+        sections = [s for s in project.sections if isinstance(s, SHELL_SECTION_CLASSES)]
+        if not sections:
+            QMessageBox.information(
+                self._window,
+                title,
+                "A shell needs a plate section. Add one from Define → Section Library "
+                "(type 'Plate Section (shell)').",
+            )
+            return
+        selection = self._shell.canvas().selection
+        shells = [
+            e.id
+            for e in project.elements
+            if e.id in selection.elements and isinstance(e, SHELL_ELEMENT_CLASSES)
+        ]
+        metre = length_scale(UnitSystem.SI_M_N, project.meta.units)
+        try:
+            if shells:
+                start = read_slab(project, shells)
+            elif selection.nodes:
+                z, corners = outline_of_joints(project, selection.nodes)
+                start = SlabOutline(z, tuple(corners), sections[0].id, 0.5 * metre)
+            else:
+                side = 6.0 * metre
+                square = rectangle((side / 2.0, side / 2.0), side, side)
+                start = SlabOutline(0.0, tuple(square), sections[0].id, 0.5 * metre)
+        except SlabOutlineError as exc:
+            QMessageBox.information(self._window, title, str(exc))
+            return
+        dialog = SlabOutlineDialog(project, start, shells, self._window)
+        if dialog.exec() != QDialog.DialogCode.Accepted:
+            return
+        plan = dialog.plan()
+        if plan is None:
+            return
+        name = "" if shells else dialog.group_name.text().strip()
+        springs = {s.element_id for s in project.edge_springs} & set(shells)
+        self._vm.apply_command(BuildSlabCommand(self._vm, plan, group_name=name))
+        for note in plan.mesh.notes:
+            self._shell.log(note)
+        if springs:
+            self._shell.log("The replaced shells had edge springs: check them on the new mesh.")
 
     def shell_formulation(self) -> None:
         """Assign → Area → Shell Formulation: MITC4, DKGQ or NLDKGQ (quads), DKGT or NLDKGT."""
