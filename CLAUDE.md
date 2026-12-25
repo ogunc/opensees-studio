@@ -562,7 +562,9 @@ CI scope: a pull request runs `lint`, `checks` (the mypy ratchet, import-linter)
 and every suite, the GUI one included, on Linux with Python 3.12, split into shards
 that run side by side; `test (ubuntu-latest, 3.12)` is green only if all of them are,
 and combines their coverage. It answers within 5 minutes (the owner's ruling,
-2026-12-25), and never by skipping a test. Windows, Python 3.13 and 3.14, `headless` and
+2026-12-25), and never by skipping a test. It measures line coverage with Python 3.12's
+own monitoring (`.github/coverage-lines.ini`), because counting branches slows the design
+checks several times; the full runs count both. Windows, Python 3.13 and 3.14, `headless` and
 CodeQL run on every push to `main` and weekly; Actions → Run workflow on another branch
 runs what a pull request does, and the rest too with its `full` box. macOS runs only when
 its box there is ticked: nothing requires it (the owner's ruling, 2026-12-22).
