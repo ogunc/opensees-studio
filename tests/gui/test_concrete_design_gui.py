@@ -67,7 +67,11 @@ def test_the_torsion_is_stored_and_the_rest_of_the_settings_is_kept(qtbot) -> No
     qtbot.addWidget(dialog)
     assert dialog._torsion.currentData() == "equilibrium"
     dialog._torsion.setCurrentIndex(dialog._torsion.findData("compatibility"))
+    dialog._slenderness.setCurrentIndex(dialog._slenderness.findData("neglected"))
+    dialog._sustained.setValue(0.8)
     concrete = dialog.settings().concrete
+    assert concrete is not None
+    assert (concrete.slenderness, concrete.sustained_ratio) == ("neglected", 0.8)
     assert concrete is not None and concrete.torsion == "compatibility"
     assert concrete.coupling_beams == kept["coupling_beams"]
     assert concrete.piles == kept["piles"]

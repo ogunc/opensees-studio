@@ -42,9 +42,11 @@ from opensees_studio.core.geometry.elements import FRAME_ELEMENT_CLASSES
 from opensees_studio.core.units import UnitSystem, length_scale, stress_scale
 from opensees_studio.core.warehouse import portable
 from opensees_studio.services.concrete_design import (
+    column_slenderness,
     design_fibre_section,
     load_set_demands,
     rc_section,
+    slenderness_notes,
     stirrups_of,
 )
 from opensees_studio.services.rc_detail_sections import (
@@ -126,6 +128,10 @@ class _Member:
     geometry: Any
     rc: Any
     rows: list[dict[str, np.ndarray]]
+    extra: list[tuple[float, float, float]] = field(default_factory=list)
+    """Minimum moments of a slender column (N, M3, M2), without shear or torsion."""
+    failures: list[str] = field(default_factory=list)
+    """Slenderness limits the column passes whatever its bars."""
 
 
 @dataclass
@@ -160,6 +166,7 @@ def design_reinforcement(
     demands = load_set_demands(project, results, settings)
     report.notes += demands.notes
     report.load_sets += demands.labels
+    slender = column_slenderness(project, results, concrete, demands)
     beam_bars, column_bars, ties = bar_catalog(units)
     special = concrete.frame_system == "special"
     context = _Context(
@@ -205,8 +212,23 @@ def design_reinforcement(
                 RcDesignRow(element.id, name, kind or "—", None, "skipped", notes=[reason or ""])
             )
             continue
-        rows = [demands.values(alt, element.id) for _label, alt in demands.alternatives]
-        members.append(_Member(element, name, kind, geometry, rc, rows))
+        if slender is None or not slender.covers(element.id):
+            rows = [demands.values(alt, element.id) for _label, alt in demands.alternatives]
+            members.append(_Member(element, name, kind, geometry, rc, rows))
+            continue
+        # The bars are not known yet: (EI)eff takes the concrete alone.
+        own = [
+            slender.demand(demands, alt, element.id, rc, bars=False)
+            for _label, alt in demands.alternatives
+        ]
+        member = _Member(element, name, kind, geometry, rc, [o.values for o in own])
+        member.extra = sorted({row for o in own for row in o.extra})
+        failed = {(c.name, c.clause) for o in own for c in o.checks if c.ratio > 1.0}
+        member.failures = [
+            f"{check} over its limit ({clause}): the column is too slender"
+            for check, clause in sorted(failed)
+        ]
+        members.append(member)
     for member in members:
         if member.kind == "beam":
             report.rows.append(_beam_row(context, member))
@@ -214,6 +236,7 @@ def design_reinforcement(
         if member.kind == "column":
             report.rows.append(_column_row(context, member))
     report.rows.sort(key=lambda r: r.element_id)
+    report.notes += slenderness_notes(slender)
     fyt_mpa = context.fyt * stress_scale(units, UnitSystem.SI_MM_N)
     report.notes.append(
         f"Stirrup and tie yield fyt = {fyt_mpa:g} MPa; beam zones: the quarters at each end "
@@ -389,7 +412,7 @@ def _round_row(context: _Context, member: _Member) -> RcDesignRow:
         (float(v["N"][k]), -float(v["M3"][k]), float(v["M2"][k]), abs(float(v["T"][k])))
         for v in member.rows
         for k in (0, last // 2, last)
-    }
+    } | {(n, -m3, m2, 0.0) for n, m3, m2 in member.extra}
     ends = [(v, k) for v in member.rows for k in (0, last)]
     column = design_round_column(
         member.rc,
@@ -408,7 +431,8 @@ def _round_row(context: _Context, member: _Member) -> RcDesignRow:
         compatibility=context.compatibility,
     )
     detail = None
-    if column.bar is not None and column.ok:
+    ok = column.ok and not member.failures
+    if column.bar is not None and ok:
         detail = RcColumnDetail(
             element_id=member.element.id,
             bar=column.bar.name,
@@ -420,7 +444,7 @@ def _round_row(context: _Context, member: _Member) -> RcDesignRow:
             tie=column.ties.bar.name,
             spacing=portable(column.ties.spacing or 75.0 * context.mm),
         )
-    notes = list(column.notes)
+    notes = list(column.notes) + member.failures
     if context.concrete.frame_system == "special":
         notes.append("the Chapter 18 rules are not applied to a circular column")
     return RcDesignRow(
@@ -428,7 +452,7 @@ def _round_row(context: _Context, member: _Member) -> RcDesignRow:
         member.name,
         "column",
         detail,
-        "OK" if column.ok else "NG",
+        "OK" if ok else "NG",
         {"ratio": portable(column.ratio), "rho": portable(column.rho)},
         notes,
     )
@@ -444,7 +468,7 @@ def _column_row(context: _Context, member: _Member) -> RcDesignRow:
         (float(v["N"][k]), -float(v["M3"][k]), float(v["M2"][k]), abs(float(v["T"][k])))
         for v in rows
         for k in (0, last // 2, last)
-    ]
+    ] + [(n, -m3, m2, 0.0) for n, m3, m2 in member.extra]
     v2 = max(abs(float(v["V2"][k])) for v in rows for k in (0, last))
     v3 = max(abs(float(v["V3"][k])) for v in rows for k in (0, last))
     nu = max(0.0, min(float(v["N"][k]) for v in rows for k in (0, last)))
@@ -466,6 +490,8 @@ def _column_row(context: _Context, member: _Member) -> RcDesignRow:
         torsion=max(abs(float(v["T"][k])) for v in rows for k in (0, last)),
         compatibility=context.compatibility,
     )
+    notes += member.failures
+    ok = column.ok and not member.failures
     detail = (
         RcColumnDetail(
             element_id=member.element.id,
@@ -480,7 +506,7 @@ def _column_row(context: _Context, member: _Member) -> RcDesignRow:
             spacing_end=portable(column.end_spacing) if column.end_spacing else None,
             end_length=portable(column.end_length) if column.end_length else None,
         )
-        if column.bar is not None and column.ok
+        if column.bar is not None and ok
         else None
     )
     required = {"ratio": portable(column.ratio), "rho": portable(column.rho)}
@@ -491,7 +517,7 @@ def _column_row(context: _Context, member: _Member) -> RcDesignRow:
         member.name,
         "column",
         detail,
-        "OK" if column.ok else "NG",
+        "OK" if ok else "NG",
         required,
         column.notes + notes,
     )

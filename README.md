@@ -595,7 +595,8 @@ script or Jupyter notebook — the GUI is one frontend, not the only one.
   Concrete Section Wizard's or any other, also when the analysis uses its
   cracked elastic twin): P-M interaction by strain compatibility with φ by the
   net tensile strain, biaxial bending (Bresler), shear with the given stirrups,
-  torsion (stirrups, bars and section size), minimum steel and εt ≥ 0.004 in beams, with the ratios
+  torsion (stirrups, bars and section size), slender columns (moment
+  magnification), minimum steel and εt ≥ 0.004 in beams, with the ratios
   painted on the model (Verification Manual D-15). Design → Concrete
   Reinforcement Design designs the bars of every beam (rectangle, T or L; per face at
   each end and in the middle, in one or two layers, with its stirrups and torsion

@@ -34,7 +34,11 @@ from opensees_studio.services.concrete_reinforcement import (
     apply_design,
     design_reinforcement,
 )
-from opensees_studio.views.dialogs.concrete_design import frame_system_combo, torsion_combo
+from opensees_studio.views.dialogs.concrete_design import (
+    frame_system_combo,
+    slenderness_combo,
+    torsion_combo,
+)
 from opensees_studio.views.i18n import tr
 from opensees_studio.views.screen_fit import FittedDialog, MessageArea
 
@@ -93,6 +97,8 @@ class ConcreteReinforcementDialog(FittedDialog):
         system_row.addRow("Frame system:", self._system)
         self._torsion = torsion_combo(stored.torsion)
         system_row.addRow("Torsion:", self._torsion)
+        self._slenderness = slenderness_combo(stored.slenderness)
+        system_row.addRow("Slenderness:", self._slenderness)
         layout.addLayout(system_row)
         self._clear = QCheckBox("Remove the designed bars (check the section's own)")
         self._clear.setEnabled(bool(stored.members))
@@ -123,11 +129,12 @@ class ConcreteReinforcementDialog(FittedDialog):
         return self._report
 
     def _base(self) -> DesignSettings | None:
-        """The project's settings with the frame system and the torsion of the dialog."""
+        """The project's settings with the frame system, torsion and slenderness of the dialog."""
         base: DesignSettings | None = self._project.design
         chosen = {
             "frame_system": self._system.currentData(),
             "torsion": self._torsion.currentData(),
+            "slenderness": self._slenderness.currentData(),
         }
         stored = (base or DesignSettings()).concrete or ConcreteDesign()
         if all(getattr(stored, name) == value for name, value in chosen.items()):

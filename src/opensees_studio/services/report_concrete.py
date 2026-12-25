@@ -69,6 +69,25 @@ SPANISH_RC: dict[str, str] = {
         "En las barras inferiores, + 2 × n son las barras de torsión de las dos caras "
         "laterales, a lo largo de toda la viga."
     ),
+    "The slenderness of columns (6.6.4) is not in these results.": (
+        "La esbeltez de las columnas (6.6.4) no está en estos resultados."
+    ),
+    "Slender columns by moment magnification (6.6.4): k = 1 along the length, and δs = 1 / "
+    "(1 - Q) on the loads that sway a storey.": (
+        "Columnas esbeltas por magnificación de momentos (6.6.4): k = 1 a lo largo de la "
+        "columna, y δs = 1 / (1 - Q) en las cargas que desplazan el piso."
+    ),
+    "The sway of the storeys takes the stiffness of the analysis: it should be the cracked one "
+    "(6.6.3.1.1). Cases with P-Delta already carry it and are not magnified for sway.": (
+        "El desplazamiento de los pisos usa la rigidez del análisis: debe ser la fisurada "
+        "(6.6.3.1.1). Los casos con P-Delta ya lo incluyen y no se magnifican por él."
+    ),
+    "Storey sway X": "Desplazamiento lateral del piso X",
+    "Storey sway Y": "Desplazamiento lateral del piso Y",
+    "Slenderness M3: critical load": "Esbeltez M3: carga crítica",
+    "Slenderness M2: critical load": "Esbeltez M2: carga crítica",
+    "Slenderness M3: second-order moment": "Esbeltez M3: momento de segundo orden",
+    "Slenderness M2: second-order moment": "Esbeltez M2: momento de segundo orden",
     "Minimum flexural steel (+)": "Acero mínimo a flexión (+)",
     "Minimum flexural steel (-)": "Acero mínimo a flexión (-)",
     "Net tensile strain εt ≥ 0.004": "Deformación neta de tracción εt ≥ 0.004",

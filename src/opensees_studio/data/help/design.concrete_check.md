@@ -69,7 +69,28 @@ interior joint (18.8.2.3). The joints are listed in the calculation memory. In a
 circular column the confinement and the capacity shear of Chapter 18 are not
 checked, and the report says so; its joints are, with Aj = π D²/4.
 
-Not checked: slenderness (6.6.4: run P-Delta or a buckling analysis), crack
+# Slender columns
+With **Slenderness** set to *Magnify the column moments*, the default, columns carry
+their second-order moments by moment magnification (6.6.4):
+- **Sway of the storey.** The moments and shears of the loads that push a storey
+  sideways (a drift over lc/1500, and every response spectrum) grow by δs = 1/(1 − Q),
+  Q = ΣPu Δo/(Vus lc) (6.6.4.4.1). A storey with Q ≤ 0.05 is nonsway and does not
+  change. The beams that meet the columns get the same δs (6.6.4.6.3). *Storey sway*
+  is δs/1.5: over 1, run the cases with **P-Delta** (6.6.4.6.2). A case that already
+  has P-Delta is not magnified for sway.
+- **Bow of the column.** When lu/r > 34 + 12 M1/M2 ≤ 40, the moments grow by
+  δ = Cm/(1 − Pu/0.75 Pc) and M2 is at least Pu (15 mm + 0.03 h), about one axis at a
+  time. k = 1 (6.6.4.4.3), and (EI)eff is the larger of 0.4 Ec Ig and 0.2 Ec Ig + Es Ise
+  over 1 + βdns. *Critical load* is Pu/0.75 Pc, and *second-order moment* the limit of 1.4
+  times the first-order moment (6.2.5.3).
+
+ΣPu, Vus and Δo come from the analysis, so the model should have the cracked stiffness of
+6.6.3.1.1, as the wizard's elastic section does. When shell walls share the storey,
+define the storeys (Define → Storeys) so that their part is counted. A column drawn in
+pieces is one column when nothing else meets it at the joints between them.
+**Sustained load ratio βdns** is 0.6 unless you know a better value.
+
+Not checked: crack
 control, development and splices. **Show ratios on model** paints the members by their governing ratio;
 right-click a member there to preview, print or export its design calculation
 (see Display Steel Ratios on Model).

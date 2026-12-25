@@ -314,6 +314,17 @@ class ConcreteDesign(BaseModel):
         description="'compatibility': the members can shed torsion to the rest of the "
         "structure, so Tu drops to φTcr after cracking (ACI 318-19 22.7.3.2).",
     )
+    slenderness: Literal["magnified", "neglected"] = Field(
+        default="magnified",
+        description="'magnified': second-order moments of the columns by moment "
+        "magnification (ACI 318-19 6.6.4); 'neglected': the moments of the analysis as they are.",
+    )
+    sustained_ratio: float = Field(
+        default=0.6,
+        ge=0.0,
+        le=1.0,
+        description="βdns: sustained over total factored axial force (6.6.4.4.4; 0.6 by R6.6.4.4.4).",
+    )
     walls: list[WallPier] = Field(
         default_factory=list,
         description="Structural walls, special (ACI 318-19 18.10) or ordinary (Chapter 11).",
@@ -327,7 +338,15 @@ class ConcreteDesign(BaseModel):
         description="Cast-in-place concrete piles (ACI 318-19 18.13.5.7).",
     )
     serialize_without_defaults = omit_when_default(
-        "code", "members", "frame_system", "torsion", "walls", "coupling_beams", "piles"
+        "code",
+        "members",
+        "frame_system",
+        "torsion",
+        "slenderness",
+        "sustained_ratio",
+        "walls",
+        "coupling_beams",
+        "piles",
     )
 
     def detail_of(self, element_id: int) -> RcBeamDetail | RcColumnDetail | None:

@@ -14,7 +14,7 @@ Units are SI (m, N, kg, s) for the V cases and D-15; the R cases name theirs. Th
 keep the units of their publication, mostly kips and inches. Errors below 1e-6 are floating-point noise
 and are printed as `< 1e-6`.
 
-**97 of 97 cases pass.**
+**98 of 98 cases pass.**
 
 ## How to check a case yourself
 
@@ -23,7 +23,7 @@ their models in [examples/verification](../examples/verification): open the file
 of the case (File → Open), press Run and compare what *Where to read it* names with
 the table of the case. A joint is `N` and its number, a member `B` and its number.
 
-72 of the 97 cases cite a publication; the others are closed forms,
+73 of the 98 cases cite a publication; the others are closed forms,
 independent computations or statics that can be derived by hand. Each citation says how
 it was confirmed: read in the publication, or through another published verification
 that cites it. A citation that nobody has compared with the publication yet says
@@ -38,7 +38,7 @@ so (⚠️): D-44.
 | [A3](#section-a3) | Analysis | Linear dynamic | Modes, damping, harmonic and ground motion histories, response spectra | 9 | 23 | 3.6e-04 | ✅ pass |
 | [A4](#section-a4) | Analysis | Nonlinear dynamic | Yielding, friction and large displacements in time, energy balance | 4 | 12 | 7.3e-04 | ✅ pass |
 | [D1](#section-d1) | Design | Structural steel | AISC 360 members and connections, AISC 341 braced frames, end plates and plate shear walls | 17 | 74 | 5.2e-03 | ✅ pass |
-| [D2](#section-d2) | Design | Reinforced concrete | ACI 318 beam, column, torsion, special and ordinary walls, coupling beams and flat plate | 12 | 99 | 2.4e-02 | ✅ pass |
+| [D2](#section-d2) | Design | Reinforced concrete | ACI 318 beam, column, torsion, slenderness, special and ordinary walls, coupling beams and flat plate | 13 | 104 | 2.4e-02 | ✅ pass |
 | [D3](#section-d3) | Design | Cold-formed steel | AISI S100 section properties and Direct Strength Method, AISI S310 deck diaphragms | 3 | 31 | 4.0e-02 | ✅ pass |
 | [D4](#section-d4) | Design | Masonry | TMS 402 reinforced walls, simplified method of RNC-07 | 4 | 15 | 1.3e-02 | ✅ pass |
 | [D5](#section-d5) | Design | Composite steel and concrete | AISC 360 Chapter I beams, AISC Design Guide 11 vibration, SJI joists | 5 | 38 | 8.4e-03 | ✅ pass |
@@ -1211,6 +1211,7 @@ so (⚠️): D-44.
 | [D-48](#d-48) | Beams of the ACI handbook: flanges and torsion | Design, ACI 318-19 | 2.4e-02 | ✅ pass |
 | [D-49](#d-49) | Columns of the ACI handbook, special moment frame | Design, ACI 318-19 | 6.4e-03 | ✅ pass |
 | [D-44](#d-44) | Joist slab and column beside an opening | Design, ACI 318-19 | < 1e-06 | ✅ pass |
+| [D-43](#d-43) | Slender column in a sway frame | Design, ACI 318-19 | 8.1e-03 | ✅ pass |
 | [D-39](#d-39) | Special wall of shells, by its pier label | Design, ACI 318-19 | 9.6e-03 | ✅ pass |
 | [D-40](#d-40) | Ordinary wall of shells | Design, ACI 318-19 | < 1e-06 | ✅ pass |
 | [D-41](#d-41) | T wall of shells | Design, ACI 318-19 | 3.1e-04 | ✅ pass |
@@ -1396,6 +1397,24 @@ so (⚠️): D-44.
 | Column with an opening: b0 | mm | 1710 | 1710 | < 1e-06 | 1e-09 | ✅ |
 | Column with an opening: Jc | mm4 | 1.0961e+10 | 1.0961e+10 | < 1e-06 | 1e-09 | ✅ |
 | Column with an opening: shift | mm | 95 | 95 | < 1e-06 | 1e-09 | ✅ |
+
+<a id="d-43"></a>
+
+### D-43 — Slender column in a sway frame
+
+**Model.** 18 x 18 in. column with 8 #6, f'c = 4 ksi, lu = 15.5 ft in an 18 ft storey, ΣPu = 2293 kip, Δo = 0.16 in. under Vus = 20 kip.
+
+**Reference.** Stability index of the storey, critical loads with (EI)eff of 6.6.4.4.4(b) and the minimum moment. The example takes k from the alignment chart; the program uses k = 1.
+
+**Source.** StructurePoint, *Slender Concrete Column Design in Sway Frames, Moment Magnification Method (ACI 318-19)*. *Read in the publication.*
+
+| Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
+|---|---|---|---|---|---|---|
+| Stability index Q |  | 0.0849259 | 0.085 | 8.7e-04 | 1e-02 | ✅ |
+| Pc, sway, βds = 0 | kip | 1656.09 | 1655.6 | 2.9e-04 | 5e-03 | ✅ |
+| Pc, nonsway, βdns = 0.805 | kip | 3504.08 | 3504.4 | 9.1e-05 | 5e-03 | ✅ |
+| Pc, nonsway, βdns = 0.899 | kip | 3330.63 | 3331 | 1.1e-04 | 5e-03 | ✅ |
+| M2,min | kip·ft | 40.1723 | 40.5 | 8.1e-03 | 1e-02 | ✅ |
 
 <a id="d-39"></a>
 

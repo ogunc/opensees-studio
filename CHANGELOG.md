@@ -63,6 +63,16 @@ refused instead of silently downgraded).
   interrupts, those to add at its sides and the limit of 8.5.4.2; an opening within `4h` of a
   column reduces its critical section. Triangular shells count in the strips, and shells of
   another section inside a strip (a drop panel) are designed with their own thickness.
+- **Slender concrete columns** (ACI 318 6.6.4). Design → Concrete Frame Check and
+  Concrete Reinforcement Design magnify the column moments: the loads that sway a storey by
+  1/(1 − Q), which the beams get too, and each slender column along its length. Cases
+  with P-Delta are not magnified for sway. The dialogs can neglect it. Verification
+  Manual D-43.
+
+### Changed
+
+- **Results changed: concrete frame check.** Columns and the beams that meet them carry
+  second-order moments by default. A frame with Q ≤ 0.05 and stocky columns does not change.
 
 ## [0.0.95] - 2026-12-24
 

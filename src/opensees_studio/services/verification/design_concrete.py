@@ -14,6 +14,7 @@ from opensees_studio.services.verification.sources import (
     READ,
     SEAOC_V3,
     STRUCTUREPOINT_FLAT_PLATE,
+    STRUCTUREPOINT_SWAY,
     STRUCTUREPOINT_TORSION,
     Citation,
 )
@@ -564,6 +565,37 @@ def _ribs_and_openings() -> list[Check]:
     ]
 
 
+def _slender_column() -> list[Check]:
+    from opensees_studio.core.design import aci318_slenderness as slenderness
+
+    # kip and in., as the example.
+    ec, ig, es, ise, lu = 3605.0, 8748.0, 29_000.0, 111.5, 186.0
+    q = slenderness.stability_index(2293.0, 0.16, 20.0, 216.0)
+    sway, second, sixth = (
+        slenderness.critical_load(slenderness.stiffness_with_bars(ec, ig, es, ise, beta), k * lu)
+        for k, beta in ((1.282, 0.0), (0.656, 0.805), (0.656, 0.899))
+    )
+    least = slenderness.magnify_along_length(
+        pu=426.4,
+        ends=(0.0, 1.0),
+        middle=0.5,
+        h=18.0,
+        ig=ig,
+        area=324.0,
+        length=lu,
+        ei=slenderness.effective_stiffness(ec, ig, 0.805, es, ise),
+        mm=1.0 / 25.4,
+    ).m2_min
+    return [
+        Check("Stability index Q", "", q, 0.085, 1e-2),
+        Check("Pc, sway, βds = 0", "kip", sway, 1655.6, 5e-3),
+        Check("Pc, nonsway, βdns = 0.805", "kip", second, 3504.4, 5e-3),
+        Check("Pc, nonsway, βdns = 0.899", "kip", sixth, 3331.0, 5e-3),
+        # 15 mm is 0.591 in., not 0.6.
+        Check("M2,min", "kip·ft", least / 12.0, 40.5, 1.2e-2),
+    ]
+
+
 CASES: list[Case] = [
     Case(
         "D-15",
@@ -691,5 +723,16 @@ CASES: list[Case] = [
         source=(
             Citation(ACI_318_19, item="Sections 8.8, 9.8, 22.2, 22.5.5.1, 22.6.4.3 and 24.2.3"),
         ),
+    ),
+    Case(
+        "D-43",
+        "Slender column in a sway frame",
+        "Design, ACI 318-19",
+        "Stability index of the storey, critical loads with (EI)eff of 6.6.4.4.4(b) and the "
+        "minimum moment. The example takes k from the alignment chart; the program uses k = 1.",
+        "18 x 18 in. column with 8 #6, f'c = 4 ksi, lu = 15.5 ft in an 18 ft storey, "
+        "ΣPu = 2293 kip, Δo = 0.16 in. under Vus = 20 kip.",
+        _slender_column,
+        source=(Citation(STRUCTUREPOINT_SWAY, checked=READ),),
     ),
 ]

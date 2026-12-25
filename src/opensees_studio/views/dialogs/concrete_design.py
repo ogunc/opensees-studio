@@ -56,6 +56,19 @@ def torsion_combo(current: str) -> QComboBox:
     return combo
 
 
+def slenderness_combo(current: str) -> QComboBox:
+    """Whether the columns get their second-order moments."""
+    combo = QComboBox()
+    combo.addItem(tr("Magnify the column moments (6.6.4)"), "magnified")
+    combo.addItem(tr("Neglect"), "neglected")
+    combo.setCurrentIndex(max(0, combo.findData(current)))
+    combo.setToolTip(
+        "Magnified: the loads that sway a storey by 1 / (1 - Q), and each slender column along "
+        "its length. Cases with P-Delta already carry the sway."
+    )
+    return combo
+
+
 class ConcreteDesignDialog(FittedDialog):
     """Stirrups, λ and the transverse type; Check fills the table."""
 
@@ -80,7 +93,7 @@ class ConcreteDesignDialog(FittedDialog):
             "Every frame member whose section is a fibre section of concrete and bars (or the "
             "elastic twin the Concrete Section Wizard made) is checked at 25 stations over the "
             "load sets of Design → Steel Frame Check: axial force and bending by strain "
-            "compatibility, biaxial bending, shear, torsion, minimum steel and "
+            "compatibility, biaxial bending, shear, torsion, slenderness, minimum steel and "
             "the tension-controlled limit of beams."
         )
         intro.setWordWrap(True)
@@ -113,6 +126,15 @@ class ConcreteDesignDialog(FittedDialog):
         form.addRow("Frame system:", self._system)
         self._torsion = torsion_combo(stored.torsion)
         form.addRow("Torsion:", self._torsion)
+        self._slenderness = slenderness_combo(stored.slenderness)
+        form.addRow("Slenderness:", self._slenderness)
+        self._sustained = self._field(stored.sustained_ratio)
+        self._sustained.setRange(0.0, 1.0)
+        self._sustained.setToolTip(
+            "Sustained over total factored axial force: it lowers the stiffness of a slender "
+            "column. 0.6 is the value ACI 318 suggests (R6.6.4.4.4)."
+        )
+        form.addRow("Sustained load ratio βdns:", self._sustained)
         layout.addLayout(form)
         run = QPushButton("Check")
         run.clicked.connect(self.run)
@@ -157,6 +179,8 @@ class ConcreteDesignDialog(FittedDialog):
                 "transverse": self._transverse.currentData(),
                 "frame_system": self._system.currentData(),
                 "torsion": self._torsion.currentData(),
+                "slenderness": self._slenderness.currentData(),
+                "sustained_ratio": self._sustained.value(),
             }
         )
         return base.model_copy(update={"concrete": concrete})

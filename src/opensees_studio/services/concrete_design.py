@@ -15,7 +15,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from dataclasses import dataclass, field
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import numpy as np
 
@@ -51,6 +51,9 @@ from opensees_studio.services.steel_design import (
     spectrum_field,
     static_field,
 )
+
+if TYPE_CHECKING:
+    from opensees_studio.services.concrete_slenderness import ColumnSlenderness
 
 #: Concrete materials and the field holding their compressive strength.
 _CONCRETE_FIELDS = ("fpc", "fc", "fpcc", "fcc")
@@ -184,16 +187,33 @@ class LoadSetDemands:
     alternatives: list[tuple[str, Alternative]] = field(default_factory=list)
     labels: list[str] = field(default_factory=list)
     notes: list[str] = field(default_factory=list)
+    sway: Any = None
+    """The :class:`~services.concrete_slenderness.FrameSway` that magnifies the sway loads."""
+
+    def first_order(self, alternative: Alternative, element_id: int) -> dict[str, np.ndarray]:
+        """As :meth:`values`, as the analysis gave them."""
+        return self._combined(alternative, element_id, None)
 
     def values(self, alternative: Alternative, element_id: int) -> dict[str, np.ndarray]:
-        """N, V2, V3, T, M2 and M3 of ``element_id`` at the stations, combined."""
+        """N, V2, V3, T, M2 and M3 of ``element_id`` at the stations, combined.
+
+        With :attr:`sway` the moments and shears of the loads that sway the storey carry δs.
+        """
+        return self._combined(alternative, element_id, self.sway)
+
+    def _combined(
+        self, alternative: Alternative, element_id: int, sway: Any
+    ) -> dict[str, np.ndarray]:
         out: dict[str, np.ndarray] = {}
         for component in ("N", "V2", "V3", "T", "M2", "M3"):
             total = np.zeros(STATIONS)
             for cid, factor in alternative.items():
                 per_case = self.fields[cid].get(component, {}).get(element_id)
-                if per_case is not None:
-                    total = total + factor * per_case
+                if per_case is None:
+                    continue
+                if sway is not None:
+                    factor = factor * sway.factor(alternative, element_id, cid, component)
+                total = total + factor * per_case
             out[component] = total
         return out
 
@@ -238,6 +258,34 @@ def load_set_demands(
     return out
 
 
+def column_slenderness(
+    project: Any, results: Mapping[int, Any], concrete: ConcreteDesign, demands: LoadSetDemands
+) -> ColumnSlenderness | None:
+    """The slenderness of the columns, with ``demands`` magnified for sway; None when neglected."""
+    from opensees_studio.services.concrete_slenderness import ColumnSlenderness, FrameSway
+    from opensees_studio.services.rc_frame_geometry import rc_frame
+
+    if concrete.slenderness == "neglected" or not demands.alternatives:
+        return None
+    frame = rc_frame(project, concrete)
+    if not any(m.kind == "column" for m in frame.members.values()):
+        return None
+    demands.sway = FrameSway(project, results, frame)
+    return ColumnSlenderness(project, concrete, frame, demands.sway)
+
+
+def slenderness_notes(slender: ColumnSlenderness | None) -> list[str]:
+    """What the report says of the second-order moments of the columns."""
+    if slender is None:
+        return ["The slenderness of columns (6.6.4) is not in these results."]
+    return [
+        "Slender columns by moment magnification (6.6.4): k = 1 along the length, and "
+        "δs = 1 / (1 - Q) on the loads that sway a storey.",
+        "The sway of the storeys takes the stiffness of the analysis: it should be the cracked "
+        "one (6.6.3.1.1). Cases with P-Delta already carry it and are not magnified for sway.",
+    ]
+
+
 def concrete_frame_check(
     project: Any, results: Mapping[int, Any], settings: DesignSettings | None = None
 ) -> ConcreteReport:
@@ -255,6 +303,7 @@ def concrete_frame_check(
     report.notes += demands.notes
     report.load_sets += demands.labels
     alternatives = demands.alternatives
+    slender = column_slenderness(project, results, concrete, demands)
 
     sections = {s.id: s for s in project.sections}
     shear = default_shear = stirrups_of(project, concrete)
@@ -302,27 +351,43 @@ def concrete_frame_check(
         worst: tuple[float, Any, str, float] | None = None
         senses = [{1.0: 0.0, -1.0: 0.0} for _ in zones]  # largest Mu of each sense per zone
         for label, alt in alternatives:
-            values = demands.values(alt, element.id)
-            for k, station in enumerate(_GRID):
-                m2 = float(values["M2"][k])
-                index = zone_of(float(station)) if len(zones) == 3 else 0
+            own = None
+            if slender is not None and slender.covers(element.id):
+                own = slender.demand(demands, alt, element.id, zones[0][0])
+            values = own.values if own is not None else demands.values(alt, element.id)
+            stations = [
+                (float(s), {name: float(v[k]) for name, v in values.items()})
+                for k, s in enumerate(_GRID)
+            ]
+            if own is not None:
+                nothing = {"V2": 0.0, "V3": 0.0, "T": 0.0}
+                stations += [
+                    (0.5, {"N": n, "M3": m3, "M2": m2, **nothing}) for n, m3, m2 in own.extra
+                ]
+                for check in own.checks:
+                    result.ratios[check.name] = max(result.ratios.get(check.name, 0.0), check.ratio)
+                    if worst is None or check.ratio > worst[0]:
+                        worst = (check.ratio, check, label, 0.0)
+            for station, at in stations:
+                m2 = at["M2"]
+                index = zone_of(station) if len(zones) == 3 else 0
                 rc, curves = zones[index]
-                moment = -float(values["M3"][k])
+                moment = -at["M3"]
                 sense = 1.0 if moment >= 0.0 else -1.0
                 senses[index][sense] = max(senses[index][sense], abs(moment))
                 if detail is not None:
-                    shear = detail_shear(detail, float(station), length, fyt, project.meta.units)
+                    shear = detail_shear(detail, station, length, fyt, project.meta.units)
                 # M2 with both signs: the smaller capacity of the two senses counts.
                 outcomes = [
                     check_station(
                         rc,
                         curves,
-                        pu=float(values["N"][k]),
+                        pu=at["N"],
                         m3=moment,
                         m2=sign * abs(m2),
-                        v2=float(values["V2"][k]),
-                        v3=float(values["V3"][k]),
-                        t=float(values["T"][k]),
+                        v2=at["V2"],
+                        v3=at["V3"],
+                        t=at["T"],
                         shear=shear,
                         lam=concrete.lam,
                         geometry=geometry,
@@ -336,7 +401,7 @@ def concrete_frame_check(
                     result.ratios[check.name] = max(result.ratios.get(check.name, 0.0), check.ratio)
                 governing = outcome.governing
                 if governing is not None and (worst is None or governing.ratio > worst[0]):
-                    worst = (governing.ratio, governing, label, float(station))
+                    worst = (governing.ratio, governing, label, station)
                 for note in outcome.notes:
                     if note not in result.notes:
                         result.notes.append(note)
@@ -360,9 +425,9 @@ def concrete_frame_check(
         _special_frame(project, concrete, demands, report, default_shear, settings.ratio_limit)
     report.notes.append(
         f"Shear reinforcement: Av = {default_shear.av:g}, s = {default_shear.spacing:g}, "
-        f"fyt = {default_shear.fyt:g} (project units) for every member without designed bars; "
-        "slenderness (6.6.4) is not checked."
+        f"fyt = {default_shear.fyt:g} (project units) for every member without designed bars."
     )
+    report.notes += slenderness_notes(slender)
     if any(
         name.startswith(("Torsion:", "Shear and torsion"))
         for m in report.members
