@@ -14,6 +14,7 @@ from opensees_studio.core.masonry.simplified_report import SimplifiedReport, Tab
 from opensees_studio.core.masonry.tms402_check import Tms402Check
 from opensees_studio.core.number_format import format_number
 from opensees_studio.core.units import UnitSystem, labels_for
+from opensees_studio.core.unverified import MODULES, notice
 
 _TEXTS = resource("es_tms402_report")
 """Its words in Spanish, data (``data/i18n/es_tms402_report.json``)."""
@@ -113,6 +114,8 @@ def build_tms402_report(
         rows.insert(0, [t["project"], project_name])
     add(Table(["", ""], rows))
     add(Text("p", t["method"].format(f1=_f(s.live_factor))))
+    if mark := notice((m for m in MODULES if m.key == "tms402"), language):
+        add(Text("p", mark))
     add(Text("h2", t["data"]))
     add(
         Table(

@@ -29,10 +29,12 @@ from PySide6.QtWidgets import (
 
 from opensees_studio.core import UnitConverter
 from opensees_studio.core.number_format import format_number
+from opensees_studio.core.unverified import is_marked
 from opensees_studio.services.results import TransientResults
 from opensees_studio.views.i18n import tr
 from opensees_studio.views.plot_style import add_legend, axis_label, readable_plot
 from opensees_studio.views.theme import set_text_tone
+from opensees_studio.views.unverified_mark import short_mark
 
 #: Axis title and unit suffix per plotted quantity. Every one of them is a
 #: length per a power of time, so all three convert with the length factor.
@@ -237,6 +239,8 @@ class TimeHistoryView(QWidget):
         note = tr("Energy balance: largest error {error} % of the input.").format(error=error)
         if energy.damping_from_balance:
             note += " " + tr("Modal damping: the damping energy is what closes the balance.")
+        if is_marked("energy"):
+            note += f" ({short_mark()})"
         self._info.setText(note)
 
     def _quantity_axis_label(self, quantity: str) -> str:

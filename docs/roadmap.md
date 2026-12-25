@@ -1370,11 +1370,22 @@ In order, one box each, each small enough for one session (I6 may take more).
     ACI 318-25 in new projects, and the Warehouse Wizard's direct analysis ticked.
   - Equilibrium: six examples of the fork whose resultant cancels are measured against their
     forces instead, and the guyed mast is out of balance by up to 2e-3 of its load.
-- ⬜ **I7. "Not yet verified" mark**: a registry of the fork's new design modules; the
+- ✅ **I7. "Not yet verified" mark** (2026-12-25): a registry of the fork's new design modules; the
   mark shown in each module's dialog, results and report section; a test that every
   design module is either in the verified list or carries the mark. A new edition or
   option inside a check that is already verified (AISC 360-22, ACI 318-25, EN 1993-1-1)
   is registered like a module.
+  - The list is `core/unverified.py`: one entry per calculation, with its V box, files,
+    windows, report chapters, tables of the calculation memory and, for an edition or an
+    option, when a project uses it. Taking the mark away is deleting the entry and naming
+    its files in `VERIFIED` there.
+  - Shown at the top of each window (first and last page of a wizard), under the report
+    chapter's heading, in the calculation memory and the member sheet, in the caption of the
+    ratios and of a buckling or IDA case, in the title block of every drawing sheet, in the
+    masonry memory and in the log after an ETABS import. In Spanish too.
+  - `tests/unit/test_unverified.py` fails on a design file, a Design command, a window or a
+    memory table that is in no list. New projects use AISC 360-22 and ACI 318-25, so their
+    steel and concrete checks carry the mark until V4.
 - ⬜ **I8. Windows, then the pull request to `main`**: the CI workflow with its `full` box
   on the branch, what fails on Windows fixed, and all of it green; then merged with a merge
   commit; a release with `main`'s next version number; the fork's CHANGELOG entries

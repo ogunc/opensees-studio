@@ -246,5 +246,6 @@
  "date": "FECHA",
  "revisions": "REVISIONES",
  "client": "CLIENTE",
- "view_scale": "ESC. 1:{0:g}"
+ "view_scale": "ESC. 1:{0:g}",
+ "not_verified": "DISEÑO AÚN SIN VERIFICAR CON CÁLCULOS INDEPENDIENTES: REVISAR ANTES DE EMITIR"
 }

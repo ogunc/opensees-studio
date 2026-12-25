@@ -23,6 +23,7 @@ from PySide6.QtWidgets import (
 )
 
 from opensees_studio.views.table_copy import enable_full_copy_in
+from opensees_studio.views.unverified_mark import add_mark
 
 SCREEN_FRACTION = 0.9
 """Largest share of the available screen area a dialog takes when it opens."""
@@ -66,6 +67,7 @@ class FittedDialog(QDialog):
     def showEvent(self, event: QShowEvent) -> None:
         super().showEvent(event)
         if not event.spontaneous():
+            add_mark(self)
             fit_to_available_screen(self)
             enable_full_copy_in(self)
 

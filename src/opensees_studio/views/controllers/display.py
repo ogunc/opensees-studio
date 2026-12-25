@@ -21,6 +21,7 @@ from opensees_studio.core.design.settings import DesignSettings
 from opensees_studio.core.labels import label_of
 from opensees_studio.core.model_check import Finding
 from opensees_studio.core.number_format import format_number
+from opensees_studio.core.unverified import modules_of_case, modules_of_chapter
 from opensees_studio.services.deformation import (
     DeformationSource,
     linear_static_auto_scale,
@@ -70,6 +71,7 @@ from opensees_studio.views.docks import (
     TimeHistoryView,
 )
 from opensees_studio.views.i18n import current_language, tr
+from opensees_studio.views.unverified_mark import short_mark
 
 
 @dataclass
@@ -197,10 +199,18 @@ class DisplayController(QObject):
         """
         if text and case:
             text = tr("Case: {name}").format(name=text)
+            if self._runs_marked_case():
+                text = f"{text}  ·  {short_mark()}"
             if self.title:
                 text = f"{text}  ·  {self.title}"
         for canvas in self._canvases():
             canvas.set_result_label(text)
+
+    def _runs_marked_case(self) -> bool:
+        """The case on screen is of a type not yet verified (buckling, IDA)."""
+        project, case_id = self._vm.project, getattr(self._results.latest, "case_id", None)
+        cases = project.analyses if project is not None else ()
+        return any(c.id == case_id and modules_of_case(c.type) for c in cases)
 
     def _open_view(
         self,
@@ -970,12 +980,15 @@ class DisplayController(QObject):
 
         view.selectFailing.connect(_select_failing)
         view.closed.connect(self.back_to_model)
-        self.set_caption(
+        caption = (
             f"Concrete ratios · {report.code}"
             if concrete
-            else f"Steel ratios · {settings.code} {settings.method}",
-            case=False,
+            else f"Steel ratios · {settings.code} {settings.method}"
         )
+        chapter = "Concrete frame members" if concrete else "Steel frame check"
+        if modules_of_chapter(chapter, self._vm.project):
+            caption = f"{caption}  ·  {short_mark()}"
+        self.set_caption(caption, case=False)
         self._shell.canvas().render()
 
     def mechanism(self, finding: Finding) -> None:

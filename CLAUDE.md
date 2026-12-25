@@ -304,6 +304,13 @@ These are non-obvious things that are easy to break if you don't know:
   (`services/material_emitters.py`, `section_emitters.py`,
   `element_emitters.py`, registered by type or class); a new kind is an
   emitter there, never a branch in `OpenSeesRunner`.
+- A calculation without independent verification is an entry of `core/unverified.py`
+  (its files, windows, report chapters, memory tables, and when a project uses it), and
+  its mark "not yet verified" shows everywhere from there; `tests/unit/test_unverified.py`
+  fails on a new design module, Design command or window in no list. Remove the entry, and
+  name its files in `VERIFIED`, only with a published example or a hand calculation of our
+  own: the author's tests do not count. `FittedDialog` and `ParametricWizard` add the mark
+  when they open.
 - A design check's tables in the calculation memory are one function in
   `services/memory_tables.py` (`MEMORY_SECTIONS`), rendered by
   `calc_memory` as HTML, Markdown, LaTeX and ODT; never a table per format.

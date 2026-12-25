@@ -34,6 +34,7 @@ from opensees_studio.views.float_field import FloatField
 from opensees_studio.views.i18n import tr
 from opensees_studio.views.screen_fit import fit_to_available_screen
 from opensees_studio.views.table_copy import enable_full_copy_in
+from opensees_studio.views.unverified_mark import add_mark
 
 T = TypeVar("T")
 
@@ -115,6 +116,7 @@ class ParametricWizard(QWizard):
     def showEvent(self, event: QShowEvent) -> None:
         super().showEvent(event)
         if not event.spontaneous():
+            add_mark(self)
             enable_full_copy_in(self)
             fit_to_available_screen(self)
 

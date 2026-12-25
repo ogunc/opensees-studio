@@ -9,6 +9,10 @@ refused instead of silently downgraded).
 
 ## [Unreleased]
 
+### Added
+
+- **"Not yet verified" mark.** A calculation nobody has confirmed with an independent one yet says so where its results are: at the top of its window, in its chapter of the report, in the calculation memory, on the caption of the model view and on the drawing sheets. It names the module, the edition (AISC 360-22, ACI 318-25, EN 1993-1-1:2022) or the option it means.
+
 ### Changed
 
 - **The drawing sheets are English unless you pick Spanish.** File → Export → Drawings has a Language list, which opens in the language of the interface; the sheets were always in Spanish. The Spanish sheets are the same as before.

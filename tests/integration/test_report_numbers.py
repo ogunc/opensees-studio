@@ -50,6 +50,7 @@ from opensees_studio.core import UnitSystem
 from opensees_studio.core.design.settings import DesignLoadSet, DesignSettings
 from opensees_studio.core.labels import label_maps
 from opensees_studio.core.number_format import format_number
+from opensees_studio.core.unverified import NOTICE, modules_of_chapter, notice
 from opensees_studio.services.opensees_runner import OpenSeesRunner
 from opensees_studio.services.persistence import load_project
 from opensees_studio.services.results import PushoverResults, StaticResults, TransientResults
@@ -360,6 +361,9 @@ class ReportCheck:
             if pattern.search(text):
                 self.ledger.allow(b, -1, 0, text, reason)
                 return
+        if text.startswith(NOTICE):
+            self.text(b, notice(modules_of_chapter(block.h3 or block.h2, self.p)))
+            return
         if block.h2 in OWN_TESTS:
             self.ledger.allow(b, -1, 0, text, OWN_TESTS[block.h2])
             return

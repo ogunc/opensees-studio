@@ -68,6 +68,7 @@ from opensees_studio.core.modal import (
 from opensees_studio.views.float_field import FloatField, format_float
 from opensees_studio.views.i18n import tr
 from opensees_studio.views.table_copy import table_item
+from opensees_studio.views.unverified_mark import add_mark
 
 
 # ─────────────────────────── helpers ───────────────────────────
@@ -189,6 +190,7 @@ class CaseFormBase(QWidget):
         self._layout = QFormLayout(self)
         self._name_edit = QLineEdit()
         self._layout.addRow("Name:", self._name_edit)
+        add_mark(self)
 
     def populate(self, case: AnalysisCase) -> None:
         self._case_id = case.id

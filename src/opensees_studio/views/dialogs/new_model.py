@@ -25,9 +25,11 @@ from PySide6.QtWidgets import (
 from opensees_studio.core.soil_block import SoilBlockSpec
 from opensees_studio.core.templates import TEMPLATES
 from opensees_studio.core.units import UnitSystem, labels_for, unit_system_label
+from opensees_studio.core.unverified import MODULES
 from opensees_studio.views.float_field import FloatField
 from opensees_studio.views.i18n import tr
 from opensees_studio.views.screen_fit import FittedDialog
+from opensees_studio.views.unverified_mark import add_mark
 
 #: What each template does after the model is created.
 _HINTS = {
@@ -149,6 +151,7 @@ class NewModelDialog(FittedDialog):
         soil_form.addRow(self._soil_labels[2], self.soil_depth)
         soil_form.addRow("Brick:", self.soil_variant)
         soil_form.addRow("Sides:", self.soil_sides)
+        add_mark(soil, tuple(m for m in MODULES if m.key == "solids"))
         self.pages.addWidget(soil)
         root.addWidget(self.pages)
 

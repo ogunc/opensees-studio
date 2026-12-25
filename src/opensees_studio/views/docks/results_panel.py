@@ -79,6 +79,7 @@ from opensees_studio.views.docks.storey_checks_view import StoreyChecksView
 from opensees_studio.views.i18n import tr
 from opensees_studio.views.table_copy import COPY_ROLE, copy_selection, enable_full_copy
 from opensees_studio.views.theme import set_text_tone
+from opensees_studio.views.unverified_mark import add_mark
 
 DEFAULT_DECIMALS = DECIMALS
 MAX_DECIMALS = 15
@@ -423,6 +424,7 @@ class ResultsPanel(QWidget):
             self.apply_scales,
         )
         view.tabs.currentChanged.connect(lambda _i: self._export.setEnabled(bool(self.tables())))
+        add_mark(view)  # Design → Storey Seismic Checks has the mark on its own window
         self._tabs.addTab(view, tr("Seismic checks"))
 
     def _transient_summary(self, r: TransientResults) -> QWidget:

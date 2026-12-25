@@ -23,6 +23,7 @@ from opensees_studio.core.i18n import resource
 from opensees_studio.core.labels import label_of
 from opensees_studio.core.sections.cold_formed import ColdFormedShape
 from opensees_studio.core.units import labels_for
+from opensees_studio.core.unverified import modules_of_chapter, modules_of_memory, notice
 from opensees_studio.services.design_i18n import translate_design
 from opensees_studio.services.memory_tables import Column, Raw, Table, memory_tables
 from opensees_studio.services.memory_tables import fmt as _fmt
@@ -740,16 +741,22 @@ def _markdown(project: Any, report: Any, labels: dict[str, str]) -> str:
 
 
 def _edition(labels: dict[str, str] | None, project: Any) -> dict[str, str] | None:
-    """``labels`` with the subtitles naming the project's AISC 360 and ACI 318 editions."""
+    """``labels`` with the subtitles naming the project's AISC 360 and ACI 318 editions, and
+    what in them is not yet verified (:mod:`core.unverified`)."""
     design = getattr(project, "design", None)
     code = getattr(design, "code", "AISC 360-22")
     concrete = getattr(design, "concrete_code", "ACI 318-25")
-    if labels is None or (code, concrete) == ("AISC 360-22", "ACI 318-19"):
+    if labels is None:
         return labels
+    language = labels["language"]
+    marks = notice(modules_of_memory(project), language)
+    rc_marks = notice(modules_of_chapter("Concrete frame members", project), language)
+    subtitle = labels["subtitle"].replace("AISC 360-22", code)
+    rc_subtitle = labels["rc_subtitle"].replace("ACI 318-19", concrete)
     return {
         **labels,
-        "subtitle": labels["subtitle"].replace("AISC 360-22", code),
-        "rc_subtitle": labels["rc_subtitle"].replace("ACI 318-19", concrete),
+        "subtitle": f"{subtitle}. {marks}" if marks else subtitle,
+        "rc_subtitle": f"{rc_subtitle}. {rc_marks}" if rc_marks else rc_subtitle,
     }
 
 

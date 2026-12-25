@@ -83,6 +83,7 @@ from opensees_studio.services.steel_drift import storey_drift_check
 from opensees_studio.services.steel_joints_text import steel_joints_section
 from opensees_studio.services.step_balance import balance_notes
 from opensees_studio.services.summary_tables import quantity_tables, totals_table
+from opensees_studio.services.unverified_marks import mark_chapters
 from opensees_studio.services.wall_forces import wall_force_table
 
 if TYPE_CHECKING:  # the layout module is imported where it is used
@@ -1000,7 +1001,7 @@ def _report_body(
     parts.append(walls_section(project, by_case, project.design, _table))
     parts.append(slabs_section(project, by_case, _table))
     parts.append(_bars_section(project))
-    return "".join(parts)
+    return mark_chapters("".join(parts), project)
 
 
 def _sorted_results(results: Mapping[int, Any] | Sequence[Any]) -> list[Any]:

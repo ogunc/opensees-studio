@@ -24,6 +24,15 @@ be open.
   It is in the language of the interface. It carries no name of the user, of the
   computer or of a project.
 
+# The mark "Not yet verified"
+Some design windows open with a yellow line, *Not yet verified against independent
+calculations*, and the names of what it means: a whole module, an edition of a code or an
+option. The same words are in the chapter of the report, in the calculation memory, on the
+caption of the model view and on the drawing sheets. The module has the tests of its author,
+and may have cases in this list, but nobody else has compared it yet with a published
+example or a hand calculation. Check its results by other means before you use them. The mark
+goes away in the version that verifies the module.
+
 # If a case does not pass
 Look at the error first: a case that says it *could not be solved* points to the
 installation (Options → Solver). A quantity out of its tolerance means that this

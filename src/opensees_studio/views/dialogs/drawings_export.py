@@ -9,7 +9,6 @@ from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
     QCheckBox,
     QComboBox,
-    QDialog,
     QDialogButtonBox,
     QFileDialog,
     QFormLayout,
@@ -26,9 +25,10 @@ from PySide6.QtWidgets import (
 from opensees_studio.core.help import TOPIC_PROPERTY
 from opensees_studio.services.drawings.sheets import AUTO, SIZES, pdf_available
 from opensees_studio.views.i18n import current_language, tr
+from opensees_studio.views.screen_fit import FittedDialog
 
 
-class DrawingsExportDialog(QDialog):
+class DrawingsExportDialog(FittedDialog):
     """Chooses the sheets (NCS numbers), their language, the ISO size, PDF and the folder.
 
     ``sheets`` gives, for a language, the (number, title) pairs of the model

@@ -4931,5 +4931,6 @@
  "Some beam laps do not fit between the 2 h from both column faces (18.6.3.3): use couplers there.": "Algunos traslapes de viga no caben entre los 2 h de ambas caras de columna (18.6.3.3): usar ahí conectores mecánicos.",
  "Some bars are longer than the commercial length: they need a coil or a coupler.": "Algunas barras son más largas que la varilla comercial: necesitan rollo o conector mecánico.",
  "Column ties": "Aros de columna",
- "RNC-07 Table 16: zones {zones}; edge strip b/10 = {strip} m.": "RNC-07, Tabla 16: zonas {zones}; franja de borde b/10 = {strip} m."
+ "RNC-07 Table 16: zones {zones}; edge strip b/10 = {strip} m.": "RNC-07, Tabla 16: zonas {zones}; franja de borde b/10 = {strip} m.",
+ "not yet verified": "aún sin verificar"
 }

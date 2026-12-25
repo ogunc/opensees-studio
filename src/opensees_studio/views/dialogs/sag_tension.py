@@ -9,16 +9,17 @@ gives the tension in the hypothesis's weather and temperature. SI.
 
 from __future__ import annotations
 
-from PySide6.QtWidgets import QDialog, QDialogButtonBox, QFormLayout, QLabel, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QDialogButtonBox, QFormLayout, QLabel, QVBoxLayout, QWidget
 
 from opensees_studio.core.number_format import format_number
 from opensees_studio.core.towers import sag_tension as st
 from opensees_studio.core.towers.mop74 import Mop74Error
 from opensees_studio.views.dialogs.parametric_wizard import check_text, number_field
 from opensees_studio.views.i18n import tr
+from opensees_studio.views.screen_fit import FittedDialog
 
 
-class SagTensionDialog(QDialog):
+class SagTensionDialog(FittedDialog):
     """Ruling span, EA, α and a known state in; the tension H in this weather out."""
 
     TITLE = "Sag and Tension (Ruling Span)"

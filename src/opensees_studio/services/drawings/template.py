@@ -25,6 +25,7 @@ from ezdxf.filemanagement import new as _nuevo_dxf
 from ezdxf.fonts import fonts
 
 from opensees_studio.core.drawings.texts import TEXT as _TEXT
+from opensees_studio.core.unverified import is_marked
 
 FONT = "arial.ttf"
 
@@ -257,6 +258,16 @@ def lamina(
         capa="S-ANNO-TTLB",
         alin=TA.MIDDLE_CENTER,
     )
+    if is_marked("drawings"):  # the top of the title block (not in the skill)
+        for k, linea in enumerate(_partir(_TEXT["not_verified"], B - 4, 2.5)):
+            texto(
+                psp,
+                linea,
+                ((xt + x1) / 2, y1 - 3 - 4 * k),
+                h=2.5,
+                capa="S-ANNO-TTLB",
+                alin=TA.TOP_CENTER,
+            )
     return psp, (x0, y0, xt, y1)
 
 

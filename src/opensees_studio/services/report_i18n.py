@@ -75,10 +75,13 @@ def _phrase(text: str) -> str:
     from opensees_studio.services.report_slabs import SPANISH_SLABS
     from opensees_studio.services.report_storey_checks import SPANISH_STOREY, storey_phrase
     from opensees_studio.services.steel_joints_i18n import joint_phrase
+    from opensees_studio.services.unverified_marks import SPANISH_UNVERIFIED
     from opensees_studio.services.wall_i18n import wall_phrase
 
     if text in SPANISH:
         return SPANISH[text]
+    if text in SPANISH_UNVERIFIED:
+        return SPANISH_UNVERIFIED[text]
     if text in SPANISH_RC:
         return SPANISH_RC[text]
     if text in SPANISH_NSP:

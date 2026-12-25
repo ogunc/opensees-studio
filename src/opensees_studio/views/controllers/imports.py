@@ -12,6 +12,7 @@ from opensees_studio.commands import AddElementsCommand, AddNodesCommand, AddSec
 from opensees_studio.core import UnitSystem, make_default_section
 from opensees_studio.core.model_check import review_model
 from opensees_studio.core.units import unit_system_label
+from opensees_studio.core.unverified import MODULES, notice
 from opensees_studio.diagnostics.performance import perf
 from opensees_studio.views.controllers.shell import Shell
 from opensees_studio.views.dialogs import (
@@ -201,6 +202,7 @@ class ImportsController(QObject):
         )
         for note in imported.notes:
             self._shell.log(note)
+        self._shell.log(notice(m for m in MODULES if m.key == "etabs_import"))
 
     def ifc(self) -> None:
         """File → Import → IFC: the analytical or the physical model as a new, unsaved project.
