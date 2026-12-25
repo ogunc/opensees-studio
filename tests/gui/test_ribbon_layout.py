@@ -62,7 +62,7 @@ def test_the_tabs_start_at_the_left_edge_of_a_full_width_ribbon(probe, width) ->
     assert shot["window"] >= width  # the window the shot claims, whatever the screen
     x, y, w, _height = shot["bar"]
     assert (x, y, w) == (0, 0, shot["window"])
-    assert shot["first_tab"] <= shot["quick_end"] + 10  # right after the quick access buttons
+    assert shot["first_tab"] <= shot["tabs_start"] + 10
     assert shot["view_top"] >= shot["bar"][3]  # the View toolbar is on the next row
 
 

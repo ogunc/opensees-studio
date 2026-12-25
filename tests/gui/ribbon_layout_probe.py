@@ -9,7 +9,7 @@ import json
 import sys
 from typing import Any
 
-from PySide6.QtCore import QSettings
+from PySide6.QtCore import QPoint, QSettings
 from PySide6.QtWidgets import QApplication, QToolButton
 
 #: "Autosave Recovery Copy" in the font the layout was drawn with (Segoe UI 9 pt).
@@ -21,6 +21,20 @@ def _cut(button: QToolButton, box: Any) -> bool:
     lines = button.text().replace("&&", "&").split("\n")
     widest = max(button.fontMetrics().horizontalAdvance(line) for line in lines)
     return button.width() < widest or not box.rect().contains(button.geometry())
+
+
+def tabs_start(ribbon: Any) -> int:
+    """Where the first tab belongs, from the ribbon's left edge: right after the quick
+    access buttons, and after the arrow the Windows style puts on the left of a tab bar
+    whose tabs do not fit (other styles put both arrows on the right)."""
+    quick, bar = ribbon._quick, ribbon._tabbar
+    start = quick.mapTo(ribbon, quick.rect().topRight()).x() if quick.isVisible() else 0
+    tabs = sum(bar.tabRect(k).width() for k in range(bar.count()) if bar.isTabVisible(k))
+    if tabs > bar.width():
+        first = bar.tabRect(0).left()
+        arrows = [b.geometry() for b in bar.findChildren(QToolButton) if b.isVisible()]
+        start += sum(a.width() for a in arrows if a.right() <= first)
+    return max(0, start)
 
 
 def _page(ribbon: Any, tab: Any) -> dict[str, Any]:
@@ -70,14 +84,11 @@ def main() -> None:
         for _ in range(5):
             app.processEvents()
         origin = ribbon._tabbar.mapTo(window, ribbon._tabbar.tabRect(0).topLeft())
-        # The quick access buttons stand left of the tabs (Customize the Ribbon).
-        quick = ribbon._quick
-        quick_end = quick.mapTo(window, quick.rect().topRight()).x() if quick.isVisible() else 0
         shots[str(width)] = {
             "window": window.width(),
             "bar": window._ribbon_toolbar.geometry().getRect(),
             "first_tab": origin.x(),
-            "quick_end": max(0, quick_end),
+            "tabs_start": ribbon.mapTo(window, QPoint(0, 0)).x() + tabs_start(ribbon),
             "view_top": window._view_toolbar.y(),
             "pages": [_page(ribbon, tab) for tab in ribbon.tabs()],
         }
