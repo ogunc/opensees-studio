@@ -17,6 +17,7 @@ from opensees_studio.services.verification import (
     design_foundations,
     design_masonry,
     design_steel,
+    design_steel_joints,
     design_steel_seismic,
     design_walls,
     dynamic_linear,
@@ -83,8 +84,9 @@ SECTIONS: tuple[Section, ...] = (
         "D1",
         "Design",
         "Structural steel",
-        "AISC 360 members and connections, AISC 341 braced frames, end plates and plate shear walls",
-        (*design_steel.CASES, *design_steel_seismic.CASES),
+        "AISC 360 members and connections, AISC 341 braced frames, end plates and plate shear walls, "
+        "flange plates, gussets and HSS joints",
+        (*design_steel.CASES, *design_steel_seismic.CASES, *design_steel_joints.CASES),
     ),
     Section(
         "D2",

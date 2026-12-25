@@ -76,6 +76,15 @@ refused instead of silently downgraded).
   interrupts, those to add at its sides and the limit of 8.5.4.2; an opening within `4h` of a
   column reduces its critical section. Triangular shells count in the strips, and shells of
   another section inside a strip (a drop panel) are designed with their own thickness.
+- **Flange plates, gussets and HSS joints.** Design → Steel Connections → Flange
+  Plates, Gussets and HSS Joints checks, with AISC 360-22 Chapters J and K, moment
+  connections with bolted or welded plates on the beam flanges, gusset plates of
+  braces and truss diagonals without seismic requirements (uniform force method), and
+  welded K, T, Y and cross joints of HSS trusses. It suggests a first detail from the
+  members and takes the forces from the design load sets; the report and the
+  calculation memory print the checks, in English and Spanish. Connections by Joint
+  now suggests them. Compared with the AISC Design Examples v16 and Design Guides 24
+  and 29 (Verification Manual D-51 to D-55).
 - **Slender concrete columns** (ACI 318 6.6.4). Design → Concrete Frame Check and
   Concrete Reinforcement Design magnify the column moments: the loads that sway a storey by
   1/(1 − Q), which the beams get too, and each slender column along its length. Cases

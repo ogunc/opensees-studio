@@ -13,7 +13,7 @@ import html
 import io
 import zipfile
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any, Literal
 
 from opensees_studio import __version__
@@ -109,6 +109,7 @@ _LABELS: dict[Language, dict[str, str]] = {
         "spsw_panels": "Web plates of special plate shear walls (AISC 341-22 F5)",
         "spsw_panel": "Panel",
         "deck_diaphragms": "Steel deck diaphragms (ASCE 7-16 12.10, SDI DDM4)",
+        "steel_joints": "Flange plates, gussets and HSS joints (AISC 360-22 Chapters J and K)",
         "diaphragm": "Diaphragm",
         "chord": "Chord force",
         "link": "Link",
@@ -275,6 +276,7 @@ _LABELS: dict[Language, dict[str, str]] = {
         "spsw_panels": "Placas de alma de muros de corte de placa de acero (AISC 341-22 F5)",
         "spsw_panel": "Panel",
         "deck_diaphragms": "Diafragmas de steel deck (ASCE 7-16 12.10, SDI DDM4)",
+        "steel_joints": "Placas de ala, gussets y nudos HSS (AISC 360-22 capítulos J y K)",
         "diaphragm": "Diafragma",
         "chord": "Fuerza en la cuerda",
         "link": "Vínculo",
@@ -785,6 +787,16 @@ def _header(column: Column, labels: dict[str, str]) -> str:
     return column.text if isinstance(column, Raw) else labels[column]
 
 
+def _tables(report: Any, project: Any, labels: dict[str, str]) -> list[Table]:
+    """The design check tables, the ones with the checks' own words in the memory's language."""
+    return [
+        replace(t, rows=[[_tr(labels, cell) for cell in row] for row in t.rows])
+        if t.translated
+        else t
+        for t in memory_tables(report, project)
+    ]
+
+
 def _html_table(table: Table, labels: dict[str, str]) -> str:
     level = table.level
     return (
@@ -839,7 +851,7 @@ def _html(project: Any, report: Any, labels: dict[str, str]) -> str:
         f"<h2>{labels['index']}</h2><table><tr>"
         f"<th>{labels['element']}</th><th>{labels['shape']}</th>"
         f"<th>{labels['ratio']}</th><th>{labels['status']}</th></tr>{index}</table>"
-        + "".join(_html_table(table, labels) for table in memory_tables(report, project))
+        + "".join(_html_table(table, labels) for table in _tables(report, project, labels))
         + "".join(members)
         + f"<p class='note'>{_e(labels['disclaimer'])}</p></body></html>"
     )
@@ -884,7 +896,7 @@ def _markdown(project: Any, report: Any, labels: dict[str, str]) -> str:
         "|---|---|---|---|",
     ]
     lines += ["| " + " | ".join(row) + " |" for row in _index_rows(project, report, labels)]
-    for table in memory_tables(report, project):
+    for table in _tables(report, project, labels):
         lines += _markdown_table(table, labels)
     for member in sorted(report.members, key=lambda item: item.element_id):
         lines += _member_markdown(project, member, labels)
@@ -1074,7 +1086,7 @@ def _latex(project: Any, report: Any, labels: dict[str, str]) -> str:
         for row in _index_rows(project, report, labels)
     ]
     lines.append(r"\end{longtable}")
-    for table in memory_tables(report, project):
+    for table in _tables(report, project, labels):
         lines += _latex_table(table, labels)
     for member in sorted(report.members, key=lambda item: item.element_id):
         lines += _member_latex(project, member, labels)
@@ -1147,7 +1159,7 @@ def odt_bytes(project: Any, report: Any, *, language: Language = "en") -> bytes:
             + "</table:table-row>"
         )
     body.append("</table:table>")
-    for table in memory_tables(report, project):
+    for table in _tables(report, project, labels):
         body += _odt_table(table, labels)
     for member in sorted(report.members, key=lambda item: item.element_id):
         body += _member_odt(project, member, labels)

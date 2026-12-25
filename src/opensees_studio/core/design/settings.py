@@ -42,6 +42,7 @@ from opensees_studio.core.design.settings_base import DesignLoadSet as DesignLoa
 from opensees_studio.core.design.shear_tab_model import ShearTabDesign
 from opensees_studio.core.design.slab_model import RibbedSlab, SlabDesign
 from opensees_studio.core.design.spsw_model import SpswSettings
+from opensees_studio.core.design.steel_joint_model import SteelJoint
 from opensees_studio.core.design.storey_checks_model import StoreyCheckSettings
 from opensees_studio.core.design.wall_model import CouplingBeam, PileDesign, WallPier
 
@@ -432,6 +433,7 @@ class DesignSettings(BaseModel):
         "gamma_m",
         "live_load_reduction",
         "pattern_live_load",
+        "steel_joints",
         "bar_stock_length",
     )
 
@@ -530,6 +532,13 @@ class DesignSettings(BaseModel):
     shear_tabs: list[ShearTabDesign] = Field(
         default_factory=list,
         description="Shear tab of each simple beam end (Design → Steel Connections → Connections by Joint).",
+    )
+    steel_joints: list[SteelJoint] = Field(
+        default_factory=list,
+        description=(
+            "Flange plates, gussets and HSS joints (Design → Steel Connections → Flange "
+            "Plates, Gussets and HSS Joints)."
+        ),
     )
     built_up: list[BuiltUpShape] = Field(
         default_factory=list,

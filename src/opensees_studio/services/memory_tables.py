@@ -18,7 +18,7 @@ from __future__ import annotations
 
 import math
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any, Literal
 
 from opensees_studio.core.number_format import format_number
@@ -49,6 +49,8 @@ class Table:
     odt_name: str
     level: int = 2
     """2 for a section of the memory, 3 for the detail of one item of it."""
+    translated: bool = False
+    """The cells carry the checks' own words: the memory writes them in its language."""
 
 
 def fmt(value: float) -> str:
@@ -675,6 +677,42 @@ def _deck_diaphragms(report: Any, ids: Ids) -> list[Table]:
     return [_section("deck_diaphragms", "DeckDiaphragms", columns, rows)]
 
 
+def _steel_joints(report: Any, ids: Ids) -> list[Table]:
+    """Design → Flange Plates, Gussets and HSS Joints: the limit state that governs each."""
+    found = getattr(report, "steel_joints", None)
+    if found is None or not found.rows:
+        return []
+    rows = []
+    for row in found.rows:
+        worst = row.governing
+        rows.append(
+            [
+                row.label,
+                row.members,
+                worst.check.name if worst is not None else "",
+                worst.check.clause if worst is not None else "",
+                fmt(worst.check.demand) if worst is not None else "",
+                fmt(worst.check.capacity) if worst is not None else "",
+                fmt(row.ratio) if worst is not None else "",
+                worst.load_set if worst is not None else "",
+                row.status,
+            ]
+        )
+    columns: tuple[Column, ...] = (
+        "joint",
+        "members",
+        "governing",
+        "clause",
+        "demand",
+        "capacity",
+        "ratio",
+        "load_set",
+        "status",
+    )
+    table = _section("steel_joints", "SteelJoints", columns, rows)
+    return [replace(table, translated=True)]
+
+
 def _joists(report: Any, ids: Ids) -> list[Table]:
     """Design → Steel Joists (SJI 100-2020): a summary and each member's checks."""
     joists = getattr(report, "joists", None)
@@ -843,6 +881,7 @@ MEMORY_SECTIONS: list[tuple[str, Callable[[Any, Ids], list[Table]]]] = [
     ("aisc341_ebf_links", _ebf_links),
     ("aisc341_spsw_panels", _spsw_panels),
     ("deck_diaphragms", _deck_diaphragms),
+    ("steel_joints", _steel_joints),
     ("dg11_floor_vibration", _floor_vibration),
     ("sji_joists", _joists),
     ("material_quantities", _quantities),

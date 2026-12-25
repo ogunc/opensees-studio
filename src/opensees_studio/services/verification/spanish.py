@@ -10,6 +10,8 @@ name with English words left.
 
 from __future__ import annotations
 
+from opensees_studio.services.steel_joints_i18n import joint_phrase
+
 SECTIONS = {
     "Analysis": "Análisis",
     "Design": "Diseño",
@@ -112,6 +114,17 @@ TITLES = {
     "AISC 360-22: what changed from 360-16": "AISC 360-22: lo que cambió desde 360-16",
     "Four-bolt extended end plate": "Placa de extremo extendida de cuatro pernos",
     "Eight-bolt stiffened end plate": "Placa de extremo rigidizada de ocho pernos",
+    "AISC 360: bolted flange-plated moment connection": (
+        "AISC 360: conexión a momento con placas de ala empernadas"
+    ),
+    "AISC 360: welded flange-plated moment connection": (
+        "AISC 360: conexión a momento con placas de ala soldadas"
+    ),
+    "AISC 360: gusset of a brace at a beam and a column": (
+        "AISC 360: gusset de una riostra en la esquina de viga y columna"
+    ),
+    "AISC 360: slotted HSS brace on a gusset": "AISC 360: riostra HSS ranurada sobre un gusset",
+    "AISC 360 Chapter K: joints of HSS trusses": ("AISC 360 Capítulo K: nudos de cerchas de HSS"),
     "Special plate shear wall: tension field and beam forces": (
         "Muro especial de placa de acero: campo de tracción y fuerzas en la viga"
     ),
@@ -202,6 +215,13 @@ TITLES = {
 }
 
 QUANTITIES = {
+    "Force in the flange plate": "Fuerza en la placa de ala",
+    "Width of the Whitmore section": "Ancho de la sección de Whitmore",
+    "Vertical force on the column, Vc": "Fuerza vertical en la columna, Vc",
+    "Horizontal force on the column, Hc": "Fuerza horizontal en la columna, Hc",
+    "Vertical force on the beam, Vb": "Fuerza vertical en la viga, Vb",
+    "Horizontal force on the beam, Hb": "Fuerza horizontal en la viga, Hb",
+    "Fillet leg needed on the beam": "Cateto de filete necesario en la viga",
     "Tip deflection": "Flecha en la punta",
     "Tip rotation": "Giro en la punta",
     "Base shear": "Corte en la base",
@@ -619,6 +639,11 @@ def spanish(text: str) -> str:
     """``text`` in Spanish: known as a whole, or part by part."""
     if text in _ALL:
         return _ALL[text]
+    example, comma, joint = text.partition(", ")
+    if comma and example.startswith("8.") and joint_phrase(joint):  # Design Guide 24
+        return f"{example}, {joint_phrase(joint)}"
+    if joint := joint_phrase(text) or "":
+        return joint
     if text.endswith(")") and " (" in text:
         name, _, inside = text[:-1].partition(" (")
         return f"{spanish(name)} ({spanish(inside)})"

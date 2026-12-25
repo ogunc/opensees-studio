@@ -297,6 +297,7 @@ ACTION_TOPICS: dict[str, str] = {
     "_act_bolted": "design.bolted_connection",
     "_act_connections": "design.connections",
     "_act_moment_connections": "design.moment_connections",
+    "_act_steel_joints": "design.steel_joints",
     "_act_gussets": "design.gussets",
     "_act_column_splices": "design.column_splices",
     "_act_chapter_j": "design.chapter_j",

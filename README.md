@@ -633,7 +633,11 @@ script or Jupyter notebook — the GUI is one frontend, not the only one.
   Connections → Connections by Joint classifies every member end (beam to column
   flange or web, beam to girder, brace, splice, base), suggests the connection,
   and checks the shear tabs of simple beam ends (AISC Manual Part 10). Design →
-  Connection Calculators → Base Plate & Anchors and Bolted Connection (prying
+  Steel Connections → Flange Plates, Gussets and HSS Joints checks bolted or
+  welded flange-plated moment connections, gussets of braces and truss diagonals
+  (Whitmore section, uniform force method) and welded K, T, Y and cross joints of
+  HSS trusses (AISC 360-22 Chapters J and K), with a first detail suggested from
+  the members (Verification Manual D-51 to D-55). Design → Connection Calculators → Base Plate & Anchors and Bolted Connection (prying
   action, eccentric bolt groups) remain as calculators that can read the demands
   from a support's reaction. The Design menu follows the order of a steel
   design: basis and Direct Analysis, members, the check and its results, then

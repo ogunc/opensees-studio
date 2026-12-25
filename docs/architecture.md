@@ -216,7 +216,7 @@ and OpenDocument. The member sheets are its own; every other design check's
 tables (the AISC 341 joints, the AISC 358 RBS connections and their web
 connection, the SCBF protected zones, gussets, brace connections, joints and
 column splices, the Chapter J connection checks with their steps, the SCBF
-capacity design) are declared once in `services/memory_tables.py`: a function
+capacity design, the flange plates, gussets and HSS joints) are declared once in `services/memory_tables.py`: a function
 per check that returns its `Table` objects (heading, columns as label keys or
 `Raw` text, rows as text), registered in `MEMORY_SECTIONS` in print order.
 `services/calc_memory.py` has one renderer per format. A new check adds its

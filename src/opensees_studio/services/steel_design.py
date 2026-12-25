@@ -715,6 +715,7 @@ class DesignReport:
     """``services.ebf_check.EbfReport`` when the project has EBF links."""
     spsw: Any = None  # services.spsw_check.SpswReport when the project has SPSW panels
     diaphragms: Any = None  # services.diaphragm_check.DiaphragmReport
+    steel_joints: Any = None  # services.steel_joints_check.SteelJointsReport
     load_sets: list[str] = field(default_factory=list)
     notes: list[str] = field(default_factory=list)
 

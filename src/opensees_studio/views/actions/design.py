@@ -48,6 +48,7 @@ DESIGN_ACTIONS: tuple[ActionSpec, ...] = (
     _design("base_plates", "Base &Plates (Column Bases)…"),
     _design("connections", "&Connections (AISC 358-22)…"),
     _design("moment_connections", "&Moment Connections (End Plate, WUF-W)…"),
+    _design("steel_joints", "&Flange Plates, Gussets and HSS Joints (AISC 360)…"),
     _design("gussets", "&Gussets (AISC 341-22)…"),
     _design("column_splices", "&Column Splices (AISC 341-22)…"),
     _design("chapter_j", "Connection Checks (AISC 360 &J)…"),

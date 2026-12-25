@@ -78,6 +78,7 @@ from opensees_studio.services.steel_design import (
     load_set_label,
     storey_drift_check,
 )
+from opensees_studio.services.steel_joints_text import steel_joints_section
 from opensees_studio.services.summary_tables import quantity_tables, totals_table
 from opensees_studio.services.wall_forces import wall_force_table
 
@@ -885,6 +886,7 @@ def _report_body(
     parts.append(live_load_section(project, _table))
     parts.append(_design_section(project, by_case))
     parts.append(moment_connections_section(project, by_case, _table))
+    parts.append(steel_joints_section(project, by_case, _table))
     parts.append(walls_section(project, by_case, project.design, _table))
     parts.append(slabs_section(project, by_case, _table))
     parts.append(_bars_section(project))

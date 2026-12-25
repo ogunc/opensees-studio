@@ -1019,7 +1019,7 @@ class MainWindow(QMainWindow):
                 self.action("design.joint_connections"),
                 self.action("design.base_plates"),
                 *(self.action(f"design.{n}") for n in ("connections", "moment_connections")),
-                self.action("design.gussets"),
+                *(self.action(f"design.{n}") for n in ("steel_joints", "gussets")),
                 self.action("design.column_splices"),
                 self.action("design.chapter_j"),
             ]

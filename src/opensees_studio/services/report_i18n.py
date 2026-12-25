@@ -471,6 +471,7 @@ def _phrase(text: str) -> str:
     from opensees_studio.services.report_pile_caps import SPANISH_PILE_CAPS
     from opensees_studio.services.report_slabs import SPANISH_SLABS
     from opensees_studio.services.report_storey_checks import SPANISH_STOREY, storey_phrase
+    from opensees_studio.services.steel_joints_i18n import joint_phrase
     from opensees_studio.services.wall_i18n import wall_phrase
 
     if text in SPANISH:
@@ -486,6 +487,9 @@ def _phrase(text: str) -> str:
     wall = wall_phrase(text)
     if wall is not None:
         return wall
+    joint = joint_phrase(text)
+    if joint is not None:
+        return joint
     if text in SPANISH_PILE_CAPS:
         return SPANISH_PILE_CAPS[text]
     if text in SPANISH_MATS:
