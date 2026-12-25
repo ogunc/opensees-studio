@@ -1001,7 +1001,7 @@ class ModelRenderer:
     def _build_node_polydata(self, project: Project) -> None:
         visible = [n for n in project.nodes if n.id not in self._hidden_nodes]
         ids = [n.id for n in visible]
-        coords = np.array([n.coords for n in visible], dtype=float)
+        coords = np.array([n.coords for n in visible], dtype=float).reshape(-1, 3)
         self._node_ids_ordered = ids
         self._node_id_to_row = {nid: i for i, nid in enumerate(ids)}
         self._node_original_points = coords.copy()
@@ -1012,6 +1012,8 @@ class ModelRenderer:
         pd["_oss_state"] = np.zeros(len(ids), dtype=np.int8)
         self._node_pd = pd
         self._node_point_size = self._screen_node_point_size()
+        if not ids:  # every joint is hidden, and PyVista refuses an empty mesh
+            return
         # One point per joint, drawn as a screen-space sphere. Unlike a glyph
         # of a sphere template this costs no per-node geometry, and zooming only
         # changes one actor property: the joint stays the same size on screen.
