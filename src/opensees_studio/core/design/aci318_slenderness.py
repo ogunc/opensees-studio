@@ -93,15 +93,18 @@ def magnify_along_length(
     ``middle`` is the moment at mid-height: when it is off the straight line between
     the ends there are loads along the column, and ``Cm = 1`` (6.6.4.5.3b).
     """
+    least = max(0.0, pu) * (15.0 * mm + 0.03 * h)
     first, second = sorted(ends, key=abs)
+    if abs(second) <= 1e-9 * least:
+        # The round-off of an axis without moment has no curvature: its sign would decide.
+        first = second = middle = 0.0
     m1, m2 = abs(first), abs(second)
     # Positive in double curvature.
     quotient = -first / second if second else -1.0
     ratio = length / math.sqrt(ig / area)
     limit = min(40.0, 34.0 + 12.0 * quotient)
-    least = max(0.0, pu) * (15.0 * mm + 0.03 * h)
     pc = critical_load(ei, length)
-    bowed = abs(middle - sum(ends) / 2.0) > 1e-3 * max(m2, 1e-30)
+    bowed = abs(middle - (first + second) / 2.0) > 1e-3 * max(m2, 1e-30)
     cm = 1.0 if bowed or not second else 0.6 - 0.4 * quotient
     slender = pu > 0.0 and ratio > limit
     delta = 1.0

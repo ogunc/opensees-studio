@@ -1221,8 +1221,10 @@ def member_strengths(
     )
     minor = memoized(
         memo,
-        ("minor", cb),
-        lambda: shape.flexure_minor(steel, method, unbraced=length_ltb, cb=cb),
+        "minor",
+        # Cb is that of the major axis moment: in an angle, whose minor axis bending buckles
+        # laterally too (F10), it would be the shape of another diagram. F1 permits 1.0.
+        lambda: shape.flexure_minor(steel, method, unbraced=length_ltb, cb=1.0),
     )
     length = max(length_x, length_y)
     v_major = memoized(memo, "v_major", lambda: shape.shear_major(steel, method, length=length))

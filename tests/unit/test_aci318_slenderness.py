@@ -73,3 +73,13 @@ def test_loads_along_the_column_take_cm_one() -> None:
         length=6.0, ei=1e4, mm=1e-3,
     )  # fmt: skip
     assert m.cm == 1.0
+
+
+def test_the_round_off_of_an_axis_without_moment_does_not_decide_its_slenderness() -> None:
+    """600 kN on a 400 x 400 column of 3 m: klu/r = 26 is over 34 - 12 = 22 whatever the sign."""
+    common = dict(
+        pu=600e3, h=400.0, ig=400.0**4 / 12.0, area=400.0**2, length=3000.0, ei=3e13, mm=1.0
+    )
+    for ends in ((0.0, 0.0), (1e-9, 2e-9), (1e-9, -2e-9), (-3e-10, 0.0)):
+        found = slenderness.magnify_along_length(ends=ends, middle=5e-10, **common)  # type: ignore[arg-type]
+        assert found.slender and found.limit == 22.0 and found.cm == 1.0

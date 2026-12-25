@@ -215,6 +215,8 @@ DIMENSIONS: dict[str, Dimension] = {
             "E0",
             "fpc",
             "fpcu",
+            "plate_fy",
+            "plate_fu",
             "ft",
             "Ets",
             "initStress",
@@ -352,6 +354,8 @@ DIMENSIONS: dict[str, Dimension] = {
         ],
         ONE,
     ),
+    "ForceBeamColumn.tolerance": M,  # an energy
+    "StaticCase.tolerance": L,  # a displacement increment
     # a class whose field of that name means something else
     "Steel02.b": ONE,
     "FrameModifiers.area": ONE,
@@ -426,8 +430,6 @@ def converted(project: Project, units: UnitSystem) -> Project:
                 new[name] = tuple(f * k for f, k in zip(old, by, strict=False))
             elif cls == "ElasticUniaxial" and name == "E" and getattr(value, "id", 0) in springs:
                 new[name] = old * scale(F_L)  # the stiffness of a zero-length spring
-            elif cls == "StaticCase" and name == "tolerance":
-                new[name] = old
             else:
                 new[name] = convert(old, cls, name)
         return type(value).model_construct(**new)

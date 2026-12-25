@@ -145,8 +145,20 @@ def test_a_column_in_two_pieces_is_one_column() -> None:
     assert ratios[1] == pytest.approx(ratios[0], rel=0.02)
 
 
-def test_the_designed_columns_pass_the_check_and_neglecting_needs_less() -> None:
+def test_an_axis_without_moment_is_magnified_with_cm_1() -> None:
+    """6.6.4.5.4: the portal gives the columns no moment across its plane, only the least one,
+    whose Cm is 1. Under 1200 kN the second-order moment passes 1.4 times it (6.2.5.3)."""
     project, results = _portal(1200e3, 60e3)
+    check = concrete_frame_check(project, results, _settings("combination", 1))
+    column = next(m for m in check.members if m.element_id == 1)
+    pu = column.ratios["Slenderness M3: critical load"]
+    delta = 1.0 / (1.0 - pu)
+    assert column.ratios["Slenderness M3: second-order moment"] == pytest.approx(delta / 1.4)
+    assert delta > 1.4 and column.status == "NG"
+
+
+def test_the_designed_columns_pass_the_check_and_neglecting_needs_less() -> None:
+    project, results = _portal(900e3, 60e3)
     settings = _settings("combination", 1)
     report = design_reinforcement(project, results, settings)
     assert all(r.status == "OK" for r in report.rows), [r.notes for r in report.rows]
