@@ -17,6 +17,7 @@ import json
 import os
 import subprocess
 import sys
+import tempfile
 import textwrap
 from pathlib import Path
 
@@ -39,6 +40,7 @@ from opensees_studio.services import OpenSeesRunner, load_project, save_project
 from opensees_studio.services.opensees_io import (
     STAGING_PREFIX,
     RecorderOutputError,
+    is_ascii_path,
     staging_dir,
     staging_root,
 )
@@ -75,6 +77,19 @@ def _sdof_project() -> Project:
 def _saved_in_non_ascii_folder(tmp_path: Path) -> Path:
     folder = tmp_path / FOLDER
     return save_project(_sdof_project(), folder / "sdof.osmodel")
+
+
+@pytest.fixture(autouse=True)
+def _own_temp_folder(
+    tmp_path_factory: pytest.TempPathFactory, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The tests count the staging directories, so other tests' must not be among them."""
+    base = tmp_path_factory.mktemp("stages")
+    if not is_ascii_path(base):  # then every run stages in the shared fallback root
+        return
+    monkeypatch.setattr(tempfile, "tempdir", str(base))
+    for name in ("TMPDIR", "TEMP", "TMP"):  # for the analysis children
+        monkeypatch.setenv(name, str(base))
 
 
 def _stages() -> set[Path]:
