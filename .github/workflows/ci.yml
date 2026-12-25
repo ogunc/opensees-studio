@@ -41,6 +41,11 @@ concurrency:
   group: ci-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
   cancel-in-progress: true
 
+env:
+  # numpy opens a thread per core in every test process, and side by side they starve
+  # each other: one test of the cold-formed check took 39 s instead of 3.
+  OPENBLAS_NUM_THREADS: "1"
+
 jobs:
   lint:
     runs-on: ubuntu-latest
