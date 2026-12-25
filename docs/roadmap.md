@@ -1250,7 +1250,7 @@ Defect phase (slices I1, I5 and I6):
 
 - ⬜ Every defect-phase fix of December keeps its behaviour and its test. A test of
   `main` is never deleted or loosened to make the merge pass.
-- ⬜ Every permanent audit listed under "Defect phase" passes and covers the fork's new
+- ✅ Every permanent audit listed under "Defect phase" passes and covers the fork's new
   dialogs, commands, inputs, command forms and tables.
 
 ### Slices
@@ -1332,22 +1332,37 @@ In order, one box each, each small enough for one session (I6 may take more).
   - The exact section capacity of `main` made the fork's concrete design six times slower
     (14 s to 90 s on `rnc07_ejemplo_iii_fundacion`); it is back at 21 s with the same
     results to the last bit.
-- ⬜ **I6. Core audits** green and extended to the new items, before the merge:
-  - ⬜ Inputs
-  - ⬜ Command forms
-  - ⬜ Exported scripts
-  - ⬜ Equilibrium, with the steps out of balance
-  - ⬜ Round trips
-  - ⬜ Undo and redo
-  - ⬜ Dialogs
-  - ⬜ Save and load
-  - ⬜ Menu commands
-  - ⬜ Unit systems
-  - ⬜ Invalid models
-  - ⬜ Existing design checks
-  - ⬜ Report numbers
-  - ⬜ Canvas
-  - ⬜ Outside files
+- ✅ **I6. Core audits** (2026-12-25) green and extended to the new items, before the merge:
+  - ✅ Inputs
+  - ✅ Command forms
+  - ✅ Exported scripts
+  - ✅ Equilibrium, with the steps out of balance
+  - ✅ Round trips
+  - ✅ Undo and redo
+  - ✅ Dialogs
+  - ✅ Save and load
+  - ✅ Menu commands
+  - ✅ Unit systems
+  - ✅ Invalid models
+  - ✅ Existing design checks
+  - ✅ Report numbers
+  - ✅ Canvas
+  - ✅ Outside files
+  - Inputs, command forms, exported scripts, round trips, undo, save and load find new
+    classes, commands and examples by themselves, so they cover the fork's.
+  - New: `test_design_menu_audit.py` (every Design window on 13 solved models),
+    `test_design_settings_kept.py` (accepting a window unedited keeps the project's bytes),
+    `test_fork_design_units.py` (the checks of 22 structures in four unit systems),
+    `test_fork_report_chapters.py` (8 design chapters in two unit systems, two languages and
+    Word; the numbers are not traced to the check object, as `test_report_numbers.py` does
+    for its three models), and every element class in the canvas audit.
+  - Found and fixed: about 13 windows changed stored values; an angle's minor axis strength
+    and the slenderness of a column depended on round-off; the shear of a girder at an axle;
+    mirrored or clockwise plane and solid elements solved with the wrong sign; three kinds of
+    link and bearing were not drawn; UTF-16 and decimal commas in ETABS files. No pinned
+    result changed. `main` has the angle's defect too, until I8.
+  - Equilibrium: six examples of the fork whose resultant cancels are measured against their
+    forces instead, and the guyed mast is out of balance by up to 2e-3 of its load.
 - ⬜ **I7. "Not yet verified" mark**: a registry of the fork's new design modules; the
   mark shown in each module's dialog, results and report section; a test that every
   design module is either in the verified list or carries the mark. A new edition or

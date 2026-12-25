@@ -1491,11 +1491,7 @@ def e2k_to_project(e2k: E2kFile, *, units: UnitSystem | None = None) -> EtabsImp
 
 
 def import_e2k(path: str | Path, *, units: UnitSystem | None = None) -> EtabsImport:
-    """:func:`read_e2k` then :func:`e2k_to_project`.
-
-    Raises:
-        EtabsTextError: the file is not an ETABS text, or a value in it cannot be read.
-    """
+    """:func:`read_e2k` then :func:`e2k_to_project`; :class:`EtabsTextError` when it cannot."""
     try:
         return e2k_to_project(read_e2k(path), units=units)
     except ValueError as exc:  # a word where a number goes

@@ -57,6 +57,7 @@ from opensees_studio.core.diaphragms import (
     constrained_node_ids,
 )
 from opensees_studio.core.duplicates import ZERO_LENGTH_CLASSES, default_tolerance
+from opensees_studio.core.element_order import order_findings
 from opensees_studio.core.geometry.elements import (
     BeamWithHingesElement,
     BrickElement,
@@ -842,6 +843,7 @@ def review_model(project: Project, *, check_stability: bool = True) -> ModelChec
         return report
     extra = [
         *_reference_findings(project),
+        *order_findings(project),
         *_case_findings(project),
         *_coincident_findings(project, default_tolerance(project)),
     ]

@@ -14,6 +14,14 @@ refused instead of silently downgraded).
 - **The drawing sheets are English unless you pick Spanish.** File → Export → Drawings has a Language list, which opens in the language of the interface; the sheets were always in Spanish. The Spanish sheets are the same as before.
 - **Every release bundle is scanned before it is uploaded and before it is published**: a SAP2000 file, the table that opens one, or a licence number anywhere in it, packed modules and nested archives included, stops the release.
 
+### Results changed
+
+- **Single angles in bending: Cb of the major axis no longer raises or lowers the minor axis strength** (AISC 360 F10). It is 1.0 there, as F1 permits. Round-off in the other moment could change the ratio (0.28 or 0.33 for the same brace of `warehouse_gable` in different units). Box sections bent about the minor axis take the same rule.
+- **Slender concrete columns: an axis without moment takes Cm = 1 and the limit of 22** (ACI 318 6.2.5.1, 6.6.4.5). Round-off decided it, so a column could pass as not slender.
+- **Girder bridges: the shear at an axle takes both sides of it**; it was up to 1.5 % low.
+- **Concrete walls: Grade 60 bars entered in SI count as Grade 60** in the limits that name it.
+- **BRBF: when two load sets give the same strain, the larger drift is reported.**
+
 ### Fixed
 
 - **Hiding every joint no longer raises an error.** View → Invert Visible with nothing hidden (or Hide Selected with everything selected) failed while drawing, and so did every redraw until something was shown again.
@@ -22,6 +30,11 @@ refused instead of silently downgraded).
 - **Pier and spandrel forces show P tension positive**, in the table, its copy and exports, as every other axial force. It was compression positive.
 - **A concrete column in tension gets the ties it needs.** Design → Concrete Reinforcement did not take the tension off the concrete's shear strength (ACI 318 22.5.5.1), so the ties could be too far apart for Design → Concrete Frame Check; nor did it cap the gain from a high compression (22.5.5.1.2). Design again the columns in tension, or with Pu > 0.3 Ag f'c, whose ties the shear governs.
 - **SPSW panels with strips modelled in both directions** add the strips in tension and in compression; they cancelled out and the shear came out too low. Only a project without storey shears reads the strips.
+- **A design window accepted without an edit leaves the project as it was.** About a dozen (Design Basis, Steel Design Settings, BRB Braces, Concrete Walls, Composite Beams, Floor Vibration, Slabs, Deck Diaphragms, Joint Connections, Double Angles, Target Displacement and others) rounded, replaced or deleted stored values they do not show; Design Basis deleted SDS = 1.0 and Joint Connections the stored shear tabs.
+- **A quad, triangle or brick with its joints the wrong way round is refused** by Check Model and Run, which name the element. OpenSees solved it with a negative stiffness and gave every displacement the opposite sign without a message. Edit → Mirror made such elements; the mirror image goes round the right way now.
+- **Two-node links, zero-length sections and triple friction pendulum bearings are drawn** in the model view; they were not visible.
+- **ETABS text import** reads UTF-16 files and section names with tabs, and names the file and line of a decimal comma or of a value that is not a number.
+- **The wall tables of the report name the unit** of the bar and tie spacings.
 - **A concrete member pulled past what its bars carry, with bending about both axes, is reported as failing** instead of stopping the check with an error.
 
 Entries after this repository's own come from marcel1983's fork, its releases 0.0.86 to 0.0.95 and what followed (fork PRs #343–#524); the fork numbers its releases on its own.

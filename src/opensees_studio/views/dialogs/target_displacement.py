@@ -244,7 +244,7 @@ class TargetDisplacementDialog(FittedDialog):
             stories=self.stories.value() or None,
             system=self.system.currentData(),
             c0_kind=self.c0_kind.currentData(),
-            site_class=self.site_class.currentText(),  # type: ignore[arg-type]
+            site_class=self.site_class.currentText(),
             near_field=self.near_field.isChecked(),
             concrete_hinges=ConcreteHingeSettings(
                 nominal_strengths=self.rc_nominal.isChecked(),

@@ -39,9 +39,12 @@ from opensees_studio.core import (
     ShellMITC4Element,
     TrapezoidalElementLoad,
     Tri31Element,
+    TripleFrictionPendulumElement,
     TrussElement,
+    TwoNodeLinkElement,
     UniformElementLoad,
     ZeroLengthElement,
+    ZeroLengthSectionElement,
 )
 from opensees_studio.core.area_loads import (
     AreaLoadError,
@@ -142,6 +145,9 @@ _FRAME_CLASSES = (
     TrussElement,
     CorotTrussElement,
     ZeroLengthElement,
+    ZeroLengthSectionElement,
+    TwoNodeLinkElement,
+    TripleFrictionPendulumElement,
     MVLEMElement,
     *BEARING_CLASSES,
 )
@@ -1019,6 +1025,8 @@ class ModelRenderer:
         for element in project.elements:
             if not isinstance(element, _FRAME_CLASSES) or len(element.nodes) != 2:
                 continue
+            if isinstance(element, TwoNodeLinkElement):
+                continue  # its axes are its own (-orient), not a frame's
             node_i = nodes.get(element.nodes[0])
             node_j = nodes.get(element.nodes[1])
             if node_i is None or node_j is None:
