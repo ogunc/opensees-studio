@@ -243,10 +243,10 @@ def concrete_frame_check(
 ) -> ConcreteReport:
     """Check every RC frame member against ACI 318 over the chosen load sets.
 
-    The edition (``ConcreteDesign.code``) only changes what the report cites:
-    the provisions the check uses (9.6, 9.7.6, 10.6.1, Table 21.2.1, 21.2.2,
-    22.2, 22.4, 22.5, 22.7.4, 18.6 to 18.8) have the same values in 318-19
-    and 318-25. The joint φ = 0.85 is 21.2.4.3 in 318-19 and 21.2.4.4 in 318-25.
+    The edition (``ConcreteDesign.code``) only changes what the report cites: the
+    values are those of 318-19. What 318-25 changes here is not applied yet (φ of
+    21.2.2.3 and the beam width of 18.6.2.1); the least Vc of 22.5.5.1.1 is below
+    the one used. The joint φ = 0.85 is 21.2.4.3 in 318-19 and 21.2.4.4 in 318-25.
     """
     settings = settings or DesignSettings()
     concrete = settings.concrete or ConcreteDesign()

@@ -178,3 +178,42 @@ def test_the_report_lists_the_effective_flanges() -> None:
     assert "Alas efectivas [m]" in text
     assert "1.375 x 0.25 + 1.375 x 0.25" in text
     assert "Corte de las alas" in text
+
+
+def test_aci_318_25_spaces_the_hoops_of_coupling_beams_by_grade(coupled) -> None:  # type: ignore[no-untyped-def]
+    project, results = coupled
+    project = project.model_copy(deep=True)
+    beam = CouplingBeam(
+        name="S1",
+        spandrel_label="S1",
+        height=1.0,
+        width=0.25,
+        fc=28e6,
+        fy=550e6,
+        cover=0.04,
+        longitudinal_bar="φ20",
+        stirrup="φ12",
+        stirrup_spacing=0.12,
+    )
+    diagonal = beam.model_copy(
+        update={"stirrup": None, "diagonal_bar": "φ20", "tie": "φ12", "tie_spacing": 0.12}
+    )
+    ratios = {}
+    for code in ("ACI 318-19", "ACI 318-25"):
+        project.design.concrete.code = code
+        for kind, made in (("stirrups", beam), ("diagonals", diagonal)):
+            project.design.concrete.coupling_beams = [made]
+            found = concrete_wall_check(project, results, project.design).coupling[0]
+            ratios[code, kind] = {c.name: c.ratio for c in found.checks}
+    assert "Stirrup spacing" not in ratios["ACI 318-19", "stirrups"]
+    assert ratios["ACI 318-25", "stirrups"]["Stirrup spacing"] == pytest.approx(0.12 / 0.10)
+    assert ratios["ACI 318-19", "diagonals"]["Hoop spacing"] == pytest.approx(0.12 / 0.12)
+    assert ratios["ACI 318-25", "diagonals"]["Hoop spacing"] == pytest.approx(0.12 / 0.10)
+
+
+def test_the_report_names_the_edition(coupled) -> None:  # type: ignore[no-untyped-def]
+    project, results = coupled
+    project = project.model_copy(deep=True)
+    project.design.concrete.code = "ACI 318-25"
+    spanish = build_report(project, results, options=ReportOptions(language="es"))
+    assert "Muros estructurales — ACI 318-25" in spanish

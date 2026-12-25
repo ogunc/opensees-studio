@@ -15,14 +15,14 @@ combinations are those of Design → Steel Frame Check (25 stations, every
 combination or every static case).
 
 # Edition
-**Edition** picks ACI 318-19 or **ACI 318-25**. The choice is what the report,
-the calculation memory and the ratio view cite: every provision this check
-uses (9.6, 9.7.6, 10.6.1, Tables 21.2.1 and 21.2.2, 22.2, 22.4, 22.5, 22.7.4
-and, for special moment frames, 18.6 to 18.8) was compared with the 318-25 text
-and has the same values. Two 318-25 changes do not reach this check: the lower
-bound `λ √f'c bw d` on Vc (22.5.5.1.1), which only matters below Eq. (a) of
-Table 22.5.5.1 that the check uses, and the joint φ = 0.85 moving from
-21.2.4.3 to 21.2.4.4. A project saved before the choice existed stays on
+**Edition** picks ACI 318-19 or **ACI 318-25**, for all the concrete design of the
+project. What it changes in special walls and coupling beams is in Design → Concrete
+Walls. In this check it is only what the report, the calculation memory and the ratio
+view cite: the values are those of 318-19. Two changes of 318-25 that lower the strength
+are **not applied yet**: the φ of columns between `0.1 f'c Ag` and the balanced point
+(21.2.2.3), and the least width of a beam of a special moment frame, now the *larger* of
+`0.3 h` and 250 mm (18.6.2.1). Check those two by hand if you choose 318-25.
+A project saved before the choice existed stays on
 318-19, and its file is unchanged.
 
 # What it checks (ACI 318-19, SI expressions in consistent units)

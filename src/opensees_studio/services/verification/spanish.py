@@ -122,6 +122,7 @@ TITLES = {
     ),
     "Ordinary wall of shells": "Muro ordinario de cáscaras",
     "T wall of shells": "Muro T de cáscaras",
+    "Shear of special walls to ACI 318-25": "Corte de muros especiales según ACI 318-25",
     "Coupling beams with diagonal bars": "Vigas de acople con barras diagonales",
     "Two-way flat plate: direct design and punching": (
         "Losa plana en dos direcciones: diseño directo y punzonamiento"
@@ -428,6 +429,13 @@ QUANTITIES = {
     "Vu at the base": "Vu en la base",
     "φMn at the base": "φMn en la base",
     "ωv, eight storeys": "ωv, ocho pisos",
+    "Tall wall: Ωv": "Muro alto: Ωv",
+    "Tall wall: ωv": "Muro alto: ωv",
+    "Tall wall: Ve": "Muro alto: Ve",
+    "T wall: Ωv": "Muro T: Ωv",
+    "T wall: Vu": "Muro T: Vu",
+    "T wall: Ve": "Muro T: Ve",
+    "T wall: φVn at its limit": "Muro T: φVn en su límite",
     "Web steel ratio ρl": "Cuantía del alma ρl",
     "Area of the T": "Área de la T",
     "Mu along the web, about the centroid": "Mu a lo largo del alma, respecto al centroide",

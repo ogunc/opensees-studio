@@ -1,17 +1,21 @@
 ---
-title: Design → Concrete Walls (ACI 318-19)
+title: Design → Concrete Walls (ACI 318)
 group: Design
-summary: Special and ordinary structural walls, of shells with a pier label or modelled as wide columns, and their coupling beams: flexure with axial force, shear, distributed steel, boundary elements, end ties, sliding and diagonal coupling beams, per ACI 318-19 18.10 and Chapter 11.
+summary: Special and ordinary structural walls, of shells with a pier label or modelled as wide columns, and their coupling beams: flexure with axial force, shear, distributed steel, boundary elements, end ties, sliding and diagonal coupling beams, per ACI 318-19 or 318-25, 18.10 and Chapter 11.
 see_also: assign.wall_labels, design.concrete_check, design.concrete_design, define.load_combinations, design.storey_checks
 order: 482
 ---
 
-Checks the structural walls of the model against ACI 318-19: special walls
+Checks the structural walls of the model against ACI 318: special walls
 (§18.10) and ordinary walls (Chapter 11). A wall is either the shells that carry
 one pier label, storey by storey, or a stack of frame members that model it as a
 wide column, one or more per storey, with the wall's gross section. The check
 reads the forces of every load combination with results. Lengths and stresses are
 in the project's units.
+
+**Edition** picks ACI 318-19 or ACI 318-25. It is one setting for all the concrete
+design of the project. This page describes 318-19; what changes is under *What ACI
+318-25 changes*.
 
 # Defining a wall
 **Walls of shells:** label the shells first (Assign → Area → Pier and Spandrel
@@ -33,7 +37,7 @@ Then give, on the **Walls** tab:
 - **Design displacement δu** — the top displacement `Cd δe / Ie`. Left at 0, it
   is the largest in-plane displacement of the earthquake cases times the drift
   amplification of the design settings.
-- **Storeys ns** for ωv (0: the members of the wall).
+- **Storeys ns** for ωv of 318-19 (0: the members of the wall).
 - The section: length `lw`, thickness `tw`, cover to the bar centres, the end
   bars as lines across the thickness (`75x3; 300x2`: 3 bars at 75 from the end,
   2 bars at 300, the same at both ends), the web bars of one or two curtains,
@@ -83,6 +87,25 @@ direction (the one with the most area) are its webs and the others its flanges:
 - **Ends without special elements** (18.10.6.5) — ties of Table 18.10.6.5(b)
   where the end steel ratio passes `2.8 / fy` (MPa).
 - **Sliding** at the base — shear friction of 22.9 with μ = 1.0.
+
+# What ACI 318-25 changes
+- **Amplified shear** (18.10.3.3) — only the part of the shear that the earthquake cases
+  make is multiplied: `Ve = |Vu + (Ωv ωv − 1) VuEh|`. An earthquake case is a response
+  spectrum or a case whose name says so (EQ X, SX…). The limit of `3 Vu` is gone.
+- **Ωv** is 1.0 up to `hwcs/lw = 1`, 1.5 from 2, and linear between. The alternative
+  `Mpr / Mu` is not used.
+- **ωv** is 1.0 below `hwcs/lw = 2`, and `0.8 + 0.09 hn^(1/3) ≥ 1.0` above it. `hn` is the
+  height of the model above the base of the wall, in feet whatever the units.
+- **Limit of Vn** (18.10.4.4) — times `αsh = 0.7 (1 + (bw + bcf) tcf / Acv)²`, from 1.0
+  to 1.2, with the flange the load set compresses. f'c is not taken above 82.7 MPa.
+- **φ = 0.60** (21.2.4.1) does not apply where Ωv is 1.5.
+- **Coupling beams** (Table 18.10.7.4) — hoops at 6, 5 or 4 db for bars of Grade 60, 80
+  or 100, and not more than 150 mm, also in a beam without diagonals.
+
+Taking `Ωv ωv = Ωo` (18.10.3.3.4) is not offered. The lower φ of 21.2.2.3 for flexure
+with axial force between `0.1 f'c Ag` and the balanced point is **not applied yet**:
+flexure still has the φ of 318-19, which can be on the unsafe side, above all in a wall
+with a flange in compression.
 
 # What is checked in an ordinary wall
 - **Flexure with axial force** (11.5.2.1, 22.4), as for a special wall.

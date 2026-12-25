@@ -53,3 +53,20 @@ When the support also has a footing (Design → Footings), A2 of the bearing che
 is the top of its pedestal, or the footing plan without one, instead of the
 A2 / A1 typed here. When the rods carry both tension and shear (friction short
 of the shear) the interaction of ACI 318-19 17.8.3 is checked too.
+
+# Edition of ACI 318 for the rods
+**Edition** picks ACI 318-19 or 318-25, for the rods and for all the concrete design of
+the project. With 318-25:
+
+- **Breakout in tension**: φ ψa in place of 0.70. φ is 0.75 with **Redundant
+  connection** ticked and 0.65 without; ψa is 1.0 with **Supplementary reinforcement**
+  and 0.95 without. Tick the first only when the failure of one anchor does not make the
+  column lose its place.
+- **Tension with shear**: `(N/φN)² + (V/φV)² ≤ 1` for the steel (17.8.4) and the same
+  with the exponent 5/3 for the concrete (17.8.3). The ratio is the factor on both
+  forces that reaches 1. The concrete's strength in shear is not computed: the second
+  check takes the shear strength of the rods, and a note says so.
+- The gain where the plate's compression is close to the rods (ψcm,N, 17.6.2.7) is not
+  taken.
+
+The calculator Base Plate & Anchors stays on ACI 318-19.

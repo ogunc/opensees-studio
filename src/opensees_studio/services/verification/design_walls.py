@@ -12,6 +12,7 @@ from typing import Any
 from opensees_studio.services.verification.base import Case, Check, run_case
 from opensees_studio.services.verification.sources import (
     ACI_318_19,
+    ACI_318_25,
     READ,
     SEAOC_V3,
     Citation,
@@ -488,6 +489,57 @@ def _t_wall() -> list[Check]:
     ]
 
 
+def tall_wall_25_project() -> Any:
+    """The wall of :func:`special_wall_project` designed to ACI 318-25."""
+    project = special_wall_project()
+    project.design.concrete.code = "ACI 318-25"
+    return project
+
+
+def t_wall_25_project() -> Any:
+    """The T wall, special and to ACI 318-25: the same forces once as permanent load and
+    once as earthquake, so that only half of the shear is amplified."""
+    from opensees_studio.core import StaticCase
+
+    project = t_wall_project()
+    (pattern,) = project.load_patterns
+    project.load_patterns = [
+        pattern.model_copy(update={"id": k, "name": name}) for k, name in ((1, "DEAD"), (2, "EQ X"))
+    ]
+    project.analyses = [
+        StaticCase(id=k, name=name, pattern_ids=[k]) for k, name in ((1, "DEAD"), (2, "EQ X"))
+    ]
+    pier = project.design.concrete.walls[0]
+    section = pier.section.model_copy(update={"horizontal_bar": "φ16", "horizontal_spacing": 0.15})
+    pier = pier.model_copy(update={"category": "special", "section": section})
+    project = _designed(project, {"D + E": ((1, 1.0), (2, 1.0))}, pier)
+    project.design.concrete.code = "ACI 318-25"
+    return project
+
+
+def _shear_to_318_25() -> list[Check]:
+    tall = _checked(tall_wall_25_project())
+    flanged = _checked(t_wall_25_project())
+    # The tall wall: hwcs / lw = 3.1, 95.39 ft high; all its shear is the earthquake's.
+    dynamic = 0.8 + 0.09 * (17.9 + 7 * 11.07) ** (1.0 / 3.0)
+    # The T: hwcs / lw = 7 / 4.125; the flange in compression is effective in full.
+    length = T_WEB + T_THICKNESS / 2.0
+    acv = length * T_THICKNESS
+    overstrength = 1.0 + 0.5 * (7.0 / length - 1.0)
+    alpha_sh = min(0.7 * (1.0 + T_FLANGE * T_THICKNESS / acv) ** 2, 1.2)
+    limit = 0.75 * alpha_sh * 0.66 * math.sqrt(28.0) * 1e6 * acv
+    base = flanged.members[0]
+    return [
+        Check("Tall wall: Ωv", "-", tall.omega_v, 1.5, 1e-9),
+        Check("Tall wall: ωv", "-", tall.omega_dyn, dynamic, 1e-6),
+        Check("Tall wall: Ve", "kip", tall.members[0].ve, 1.5 * dynamic * 1420.0, 1e-3),
+        Check("T wall: Ωv", "-", flanged.omega_v, overstrength, 1e-6),
+        Check("T wall: Vu", "N", abs(base.vu), 2.0 * T_ALONG, 1e-6),
+        Check("T wall: Ve", "N", base.ve, (1.0 + overstrength) * T_ALONG, 1e-6),
+        Check("T wall: φVn at its limit", "N", base.phi_vn, limit, 1e-6),
+    ]
+
+
 CASES: list[Case] = [
     Case(
         "D-39",
@@ -538,5 +590,26 @@ CASES: list[Case] = [
             ),
         ),
         read="Design → Concrete Walls, tab Check: wall T1, member Story1",
+    ),
+    Case(
+        "D-50",
+        "Shear of special walls to ACI 318-25",
+        "Design, ACI 318-25",
+        "Table 18.10.3.3.3 and Eq. (18.10.4.4) by hand: Ωv = 1.5 and ωv = 0.8 + 0.09 hn^(1/3) "
+        "(hn in feet) for the tall wall; for the T, Ωv between 1.0 and 1.5 on the earthquake's "
+        "half of the shear, and the limit of Vn times αsh = 1.2.",
+        "The wall of D-39, and the T of D-41 as a special wall with φ16 at 0.15 m horizontally "
+        "and its forces twice, as permanent load and as earthquake.",
+        _shear_to_318_25,
+        source=(
+            Citation(
+                ACI_318_25,
+                item="Sections 18.10.3.3, 18.10.4 and 21.2.4.1",
+                page="352, 354 and 435",
+                checked=READ,
+            ),
+        ),
+        read="Design → Concrete Walls, tab Check: walls P1 and T1, member Story1",
+        models=("tall wall", "T wall"),
     ),
 ]

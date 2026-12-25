@@ -55,7 +55,7 @@ def _strength(
         for at in member.read(alt):
             pu, vu, out = at.pu, at.vu, at.out_of_plane
             flexure, phi_mn = member.flexure(at)
-            across.add(at.v_across)
+            across.add(at)
             if flexure > row.flexure:
                 row.flexure, row.pu, row.mu, row.phi_mn = flexure, pu, at.mu, phi_mn
                 row.load_set = label

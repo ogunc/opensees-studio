@@ -229,8 +229,13 @@ def default_design(base: ColumnBase, units: UnitSystem) -> BasePlateDesign:
     )
 
 
-def plate_for(base: ColumnBase, design: BasePlateDesign, units: UnitSystem) -> BasePlate:
-    """The DG1 plate of ``design`` on ``base``'s column, in the project's units."""
+def plate_for(
+    base: ColumnBase, design: BasePlateDesign, units: UnitSystem, code: str = "ACI 318-19"
+) -> BasePlate:
+    """The DG1 plate of ``design`` on ``base``'s column, in the project's units.
+
+    ``code``: the edition of ACI 318 for the rods.
+    """
     fy, _fu = grade_stresses(design.plate_grade, "W", units)
     futa = ROD_GRADES[design.rod_grade][1] * stress_scale(SOURCE_UNITS, units)
     return BasePlate(
@@ -254,6 +259,9 @@ def plate_for(base: ColumnBase, design: BasePlateDesign, units: UnitSystem) -> B
         mm=length_scale(UnitSystem.SI_MM_N, units),
         newton=force_scale(UnitSystem.SI_MM_N, units),
         kind=base.kind,
+        code=code,
+        redundant=design.redundant,
+        supplementary_reinforcement=design.supplementary_reinforcement,
     )
 
 
@@ -296,6 +304,7 @@ def check_bases(
     """
     settings = settings or DesignSettings()
     units = project.meta.units
+    code = settings.concrete.code if settings.concrete is not None else "ACI 318-19"
     bases = column_bases(project, settings)
     plates = {**_designs(project, settings, bases), **(designs or {})}
     footings: dict[int, FootingDesign | PileCapDesign] = {f.node_id: f for f in settings.footings}
@@ -327,7 +336,7 @@ def check_bases(
         if not alternatives:
             result.notes.append("No load set with static results: run the cases first.")
             continue
-        plate = plate_for(base, plates[base.node_id], units)
+        plate = plate_for(base, plates[base.node_id], units, code)
         footing = footings.get(base.node_id)
         if footing is not None:
             a1 = plate.n_length * plate.b_width

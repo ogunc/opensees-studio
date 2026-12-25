@@ -1,4 +1,4 @@
-"""The coupling beam check (ACI 318-19 18.10.7) over the load sets of the wall check.
+"""The coupling beam check (ACI 318 18.10.7) over the load sets of the wall check.
 
 A coupling beam (:class:`core.design.wall_model.CouplingBeam`) is one or more
 frame members spanning the clear length between two wall piers, or the shells of
@@ -18,6 +18,7 @@ from typing import Any
 from opensees_studio.core.design import aci318_coupling as cb
 from opensees_studio.core.design import aci318_ordinary_walls as ow
 from opensees_studio.core.design.aci318 import Check
+from opensees_studio.core.design.aci318_25_walls import coupling_tie_spacing
 from opensees_studio.core.design.aci318_walls import sqrt_fc
 from opensees_studio.core.design.settings import ConcreteDesign
 from opensees_studio.core.design.wall_model import CouplingBeam
@@ -92,7 +93,7 @@ def coupling_beam_checks(
             if not demands.alternatives:
                 result.notes.append("No load set with results.")
             else:
-                _check(result, beam, span, demands, concrete.lam, units, mpa, mm)
+                _check(result, beam, span, demands, concrete, units, mpa, mm)
                 governing = max(result.checks, key=lambda c: c.ratio, default=None)
                 if governing is not None:
                     result.ratio, result.governing = governing.ratio, governing.name
@@ -115,11 +116,12 @@ def _check(
     beam: CouplingBeam,
     span: BeamSpan,
     demands: Any,
-    lam: float,
+    concrete: ConcreteDesign,
     units: UnitSystem,
     mpa: float,
     mm: float,
 ) -> None:
+    lam, latest = concrete.lam, concrete.code == "ACI 318-25"
     h, bw, ln = span.height, span.width, span.ln
     acw = bw * h
     fyt = beam.fyt or beam.fy
@@ -138,6 +140,18 @@ def _check(
     if beam.diagonal_bar is None:
         if special:
             _beam_check(result, beam, ln, h, acw, fyt, units, mpa)
+            if latest and ln / h < 4.0 and beam.stirrup is not None and beam.stirrup_spacing:
+                bar = beam.longitudinal_bar
+                db = bar_size(bar, units)[0] if bar else math.inf
+                s_max = coupling_tie_spacing(beam.fy, db, mpa, mm)
+                result.checks.append(
+                    Check(
+                        "Stirrup spacing",
+                        beam.stirrup_spacing / s_max,
+                        "18.10.7.3(b)(iii), Table 18.10.7.4",
+                        "s / s max",
+                    )
+                )
         else:
             _ordinary_check(result, beam, fyt, lam, units, mpa, mm)
         _flexure_check(result, beam, units, mpa)
@@ -167,7 +181,8 @@ def _check(
     result.checks.append(
         Check("Bars per diagonal group", 4.0 / beam.diagonal_bars, "18.10.7.4(b)", "4 / bars")
     )
-    _confinement_checks(result, beam, bw, h, db, fyt, units, mpa, mm)
+    s_max = coupling_tie_spacing(beam.fy, db, mpa, mm) if latest else math.inf
+    _confinement_checks(result, beam, bw, h, db, fyt, units, mpa, mm, s_max)
 
 
 def _beam_check(
@@ -314,7 +329,9 @@ def _confinement_checks(
     units: UnitSystem,
     mpa: float,
     mm: float,
+    grade_spacing: float,
 ) -> None:
+    """``grade_spacing``: the limit of Table 18.10.7.4 of ACI 318-25."""
     if beam.tie is None or beam.tie_spacing is None:
         result.checks.append(
             Check("Confinement of the diagonals", math.inf, "18.10.7.4(c), (d)", "no ties given")
@@ -366,7 +383,7 @@ def _confinement_checks(
         result.checks.append(
             Check(f"Confinement Ash, {name}", need / (legs * tie_area), clause, "Ash req / Ash")
         )
-    result.checks.append(Check("Hoop spacing", s / s_max, clause, "s / s max"))
+    result.checks.append(Check("Hoop spacing", s / min(s_max, grade_spacing), clause, "s / s max"))
     widest = max(
         cb.leg_spacing(core_w, beam.tie_legs_vertical),
         cb.leg_spacing(core_h, beam.tie_legs_horizontal),

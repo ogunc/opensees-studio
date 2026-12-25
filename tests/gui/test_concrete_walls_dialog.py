@@ -157,3 +157,14 @@ def test_the_end_bars_of_the_flanges_are_asked_only_where_there_are_flanges(qtbo
     flat = ConcreteWallsDialog(special_wall_project(), {})
     qtbot.addWidget(flat)
     assert not flat.flange_ends.isEnabled()
+
+
+def test_the_edition_is_kept_in_the_settings_and_changes_the_check(qtbot) -> None:
+    project = load_project(EXAMPLE)
+    dialog = ConcreteWallsDialog(project, {})
+    qtbot.addWidget(dialog)
+    assert dialog.edition.currentText() == "ACI 318-19"
+    dialog.edition.setCurrentText("ACI 318-25")
+    dialog.check()
+    assert dialog.settings().concrete.code == "ACI 318-25"
+    assert dialog.report().code == "ACI 318-25"

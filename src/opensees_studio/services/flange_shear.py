@@ -11,7 +11,7 @@ from dataclasses import dataclass, field
 
 from opensees_studio.core.design import aci318_walls as walls
 from opensees_studio.core.design.aci318 import Check
-from opensees_studio.services.wall_members import WallMember
+from opensees_studio.services.wall_members import Actions, WallMember
 from opensees_studio.services.wall_results import WallResult
 
 #: φ of a wall governed by shear (21.2.4.1), and of an ordinary one.
@@ -51,13 +51,14 @@ class AcrossShear:
         # Without the moment strength about this axis alone, the lower φ where squat.
         return (_PHI_SQUAT if special and hw_lw < 2.0 else _PHI) * vn
 
-    def add(
-        self, shear: float, omega_v: float = 1.0, omega_dyn: float = 1.0, *, amplified: bool = False
-    ) -> None:
+    def add(self, at: Actions, amplification: walls.Amplification | None = None) -> None:
+        """Take the shear of ``at``; ``amplification`` in a load set with an earthquake."""
         if self.member.shape is None:
             return
-        ve = walls.design_shear(shear, omega_v, omega_dyn) if amplified else abs(shear)
-        strength = self._strength(special=amplified)
+        ve = abs(at.v_across)
+        if amplification is not None:
+            ve = amplification.design_shear(at.v_across, at.v_across_earthquake)
+        strength = self._strength(special=amplification is not None)
         self.worst = max(self.worst, ve / strength if strength > 0.0 else math.inf)
 
     def report(self, result: WallResult, label: str, clause: str) -> None:

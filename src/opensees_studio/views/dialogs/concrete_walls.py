@@ -1,4 +1,4 @@
-"""Design → Concrete Walls (ACI 318-19): special (18.10) and ordinary (Chapter 11) walls.
+"""Design → Concrete Walls (ACI 318): special (18.10) and ordinary (Chapter 11) walls.
 
 A wall is a stack of frame members modelled as a wide column (one or more per
 storey, their section the wall's gross section) or the shells of a pier label;
@@ -111,7 +111,7 @@ def _optional(field: FloatField) -> float | None:
 
 
 class ConcreteWallsDialog(FittedDialog):
-    """Defines the walls of the design settings and checks them against ACI 318-19 18.10."""
+    """Defines the walls of the design settings and checks them against ACI 318."""
 
     def __init__(
         self,
@@ -121,7 +121,7 @@ class ConcreteWallsDialog(FittedDialog):
         parent: QWidget | None = None,
     ) -> None:
         super().__init__(parent)
-        self.setWindowTitle(tr("Concrete Walls (ACI 318-19)"))
+        self.setWindowTitle(tr("Concrete Walls (ACI 318)"))
         self.resize(1100, 680)
         self._project = project
         self._results = case_results
@@ -152,6 +152,21 @@ class ConcreteWallsDialog(FittedDialog):
         )
         intro.setWordWrap(True)
         root.addWidget(intro)
+        self.edition = QComboBox()
+        self.edition.addItems(["ACI 318-19", "ACI 318-25"])
+        self.edition.setCurrentText(concrete.code)
+        self.edition.setToolTip(
+            tr(
+                "Edition of ACI 318 for all the concrete design of the project. 318-25 "
+                "amplifies the earthquake shear of a special wall in another way, raises the "
+                "shear limit of walls with flanges and spaces the hoops of coupling beams by "
+                "the grade of their bars."
+            )
+        )
+        self.edition.activated.connect(self.check)
+        edition_row = QFormLayout()
+        edition_row.addRow(tr("Edition:"), self.edition)
+        root.addLayout(edition_row)
         self.tabs = QTabWidget()
         root.addWidget(self.tabs, 1)
         self._build_walls()
@@ -246,7 +261,9 @@ class ConcreteWallsDialog(FittedDialog):
         )
         self.storeys = QSpinBox()
         self.storeys.setRange(0, 500)
-        self.storeys.setToolTip(tr("ns of 18.10.3.1.3; 0: the members of the wall."))
+        self.storeys.setToolTip(
+            tr("ns of ACI 318-19 18.10.3.1.3 (318-25 does not use it); 0: the members of the wall.")
+        )
         self.lw = number_field(0.0, minimum=0.0, maximum=big, step=1.0, suffix=length)
         self.tw = number_field(0.0, minimum=0.0, maximum=big, step=1.0, suffix=length)
         self.cover = number_field(0.0, minimum=0.0, maximum=big, step=1.0, suffix=length)
@@ -542,7 +559,11 @@ class ConcreteWallsDialog(FittedDialog):
         """The project's design settings with the walls of the dialog."""
         concrete = self._design.concrete or ConcreteDesign()
         concrete = concrete.model_copy(
-            update={"walls": self.walls(), "coupling_beams": self.coupling.beams()}
+            update={
+                "code": self.edition.currentText(),
+                "walls": self.walls(),
+                "coupling_beams": self.coupling.beams(),
+            }
         )
         empty = concrete == ConcreteDesign()
         return self._design.model_copy(update={"concrete": None if empty else concrete})
@@ -560,7 +581,7 @@ class ConcreteWallsDialog(FittedDialog):
         self.select_failing_requested = True
         self.accept()
 
-    def check(self) -> None:
+    def check(self, *_: object) -> None:
         """Run the check on the walls the dialog holds now."""
         self._report = concrete_wall_check(self._project, self._results, self.settings())
         report = self._report

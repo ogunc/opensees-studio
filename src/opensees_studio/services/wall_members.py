@@ -49,6 +49,9 @@ class Actions(NamedTuple):
     """The moment about the wall's length (M2 of a pier)."""
     v_across: float = 0.0
     """The shear across the wall (V3 of a pier)."""
+    vu_earthquake: float = 0.0
+    """The part of ``vu`` that the earthquake cases of the load set make."""
+    v_across_earthquake: float = 0.0
 
     @property
     def side(self) -> float:
@@ -79,6 +82,18 @@ class WallMember:
     shape: WallShape | None = None
     """The plan of a pier with flanges."""
     surface: BiaxialStrength | None = None
+
+    def read_with_earthquake(
+        self, alternative: Alternative, earthquake: Alternative
+    ) -> list[Actions]:
+        """The actions of a load set with the shear of its earthquake cases apart."""
+        total = self.read(alternative)
+        if not earthquake:
+            return total
+        return [
+            at._replace(vu_earthquake=part.vu, v_across_earthquake=part.v_across)
+            for at, part in zip(total, self.read(earthquake), strict=True)
+        ]
 
     @property
     def acv(self) -> float:

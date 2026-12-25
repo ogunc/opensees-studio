@@ -11,6 +11,17 @@ refused instead of silently downgraded).
 
 ### Added
 
+- **Special walls and coupling beams after ACI 318-25.** Design → Concrete Walls has an
+  Edition box. With 318-25 only the earthquake's part of the shear is amplified, by the
+  Ωv and ωv of Table 18.10.3.3.3; the shear limit of a wall with flanges rises up to
+  20 % (αsh); and the hoops of coupling beams are spaced by the grade of their bars.
+  Projects keep the edition they have. The lower φ of 318-25 for flexure with axial force
+  (21.2.2.3) is not applied yet, and the help no longer says that both editions
+  have the same values.
+- **Anchor rods after ACI 318-25.** Design → Base Plates has the same Edition box. With
+  318-25 the concrete breakout takes the new φ and ψa, with ticks for a redundant
+  connection and for supplementary reinforcement, and tension with shear is checked
+  apart for the steel and for the concrete.
 - **Mat foundations.** Design → Mat Foundations (ACI 318) checks and reinforces a
   mat of shells on area springs: soil pressure, contact and settlement with the
   service loads; the bottom and top bars of every strip, one-way shear and punching

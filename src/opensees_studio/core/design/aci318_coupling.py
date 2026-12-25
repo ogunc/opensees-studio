@@ -18,6 +18,9 @@ Every function works in the project's units, with ``mpa`` (one MPa) and ``mm``
 - Without diagonals (18.10.7.3 or ln/h ≥ 2 at low shear): shear as a beam of
   18.6.5 with Vc = 0, Vn = Av fyt d / s ≤ 0.83√f'c Acw (18.10.4.4), φ = 0.75.
 
+ACI 318-25 limits the spacing by the grade of the bars (Table 18.10.7.4), also in the
+beams without diagonals: :func:`core.design.aci318_25_walls.coupling_tie_spacing`.
+
 No Qt, no OpenSees.
 """
 

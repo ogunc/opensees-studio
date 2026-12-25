@@ -89,6 +89,7 @@ AISC_360_16 = "ANSI/AISC 360-16, *Specification for Structural Steel Buildings*"
 AISC_360_22 = "ANSI/AISC 360-22, *Specification for Structural Steel Buildings*"
 AISC_341_22 = "ANSI/AISC 341-22, *Seismic Provisions for Structural Steel Buildings*"
 ACI_318_19 = "ACI 318-19, *Building Code Requirements for Structural Concrete*"
+ACI_318_25 = "ACI CODE-318-25, *Building Code for Structural Concrete*"
 ACI_MNL_17_V1 = "ACI MNL-17(21), *ACI Reinforced Concrete Design Handbook*, Volume 1, 2021"
 ACI_MNL_17 = "ACI MNL-17(21), *ACI Reinforced Concrete Design Handbook*, Volume 2, 2021"
 AISC_DG1 = (

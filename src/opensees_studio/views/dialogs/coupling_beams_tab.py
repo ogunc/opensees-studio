@@ -1,4 +1,4 @@
-"""The Coupling Beams tab of Design → Concrete Walls (ACI 318-19 18.10.7 and 9.9).
+"""The Coupling Beams tab of Design → Concrete Walls (ACI 318 18.10.7 and 9.9).
 
 A list of the coupling beams on the left, the one selected on the right: its
 frame members (the selection when it was added) or its spandrel label, its section, its diagonal bars

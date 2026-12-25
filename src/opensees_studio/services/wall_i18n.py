@@ -12,6 +12,7 @@ import re
 SPANISH_WALLS: dict[str, str] = {
     # headings of the report's chapter
     "Structural walls — ACI 318-19": "Muros estructurales — ACI 318-19",
+    "Structural walls — ACI 318-25": "Muros estructurales — ACI 318-25",
     "Reinforcement of the walls": "Armadura de los muros",
     "Flexure, axial force and shear of the walls": "Flexión, carga axial y corte de los muros",
     "Largest ratio of each check": "Mayor relación de cada verificación",

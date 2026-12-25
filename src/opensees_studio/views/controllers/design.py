@@ -659,7 +659,7 @@ class DesignController(QObject):
             self._shell.canvas().selection.set_selection(set(), dialog.failing_elements())
 
     def concrete_walls(self) -> None:
-        """Design → Concrete Walls: define structural walls and check them (ACI 318-19)."""
+        """Design → Concrete Walls: define structural walls and check them (ACI 318)."""
         from opensees_studio.views.dialogs.concrete_walls import ConcreteWallsDialog
 
         project = self._vm.project
@@ -679,7 +679,7 @@ class DesignController(QObject):
         if report is not None and report.walls:
             failing = sum(1 for w in report.walls if w.status == "NG")
             self._shell.log(
-                f"Concrete walls (ACI 318-19): {len(report.walls)} checked, {failing} fail"
+                f"Concrete walls ({report.code}): {len(report.walls)} checked, {failing} fail"
             )
         if dialog.select_failing_requested:
             self._shell.canvas().selection.set_selection(set(), dialog.failing_elements())

@@ -96,7 +96,7 @@ def walls_section(
     layout = Layout.of(project)
     units, factor = layout.labels, layout.converter.factor
     force, moment, length = factor("force"), factor("moment"), factor("length")
-    out = ["<h2>Structural walls — ACI 318-19</h2>"]
+    out = [f"<h2>Structural walls — {report.code}</h2>"]
     out += [f"<p class='note'>{note}</p>" for note in report.notes]
     if report.walls:
         out.append("<h3>Reinforcement of the walls</h3>")

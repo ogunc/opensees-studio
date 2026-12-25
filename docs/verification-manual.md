@@ -14,7 +14,7 @@ Units are SI (m, N, kg, s) for the V cases and D-15; the R cases name theirs. Th
 keep the units of their publication, mostly kips and inches. Errors below 1e-6 are floating-point noise
 and are printed as `< 1e-6`.
 
-**96 of 96 cases pass.**
+**97 of 97 cases pass.**
 
 ## How to check a case yourself
 
@@ -23,7 +23,7 @@ their models in [examples/verification](../examples/verification): open the file
 of the case (File → Open), press Run and compare what *Where to read it* names with
 the table of the case. A joint is `N` and its number, a member `B` and its number.
 
-71 of the 96 cases cite a publication; the others are closed forms,
+72 of the 97 cases cite a publication; the others are closed forms,
 independent computations or statics that can be derived by hand. Each citation says how
 it was confirmed: read in the publication, or through another published verification
 that cites it. A citation that nobody has compared with the publication yet says
@@ -38,7 +38,7 @@ so (⚠️): D-44.
 | [A3](#section-a3) | Analysis | Linear dynamic | Modes, damping, harmonic and ground motion histories, response spectra | 9 | 23 | 3.6e-04 | ✅ pass |
 | [A4](#section-a4) | Analysis | Nonlinear dynamic | Yielding, friction and large displacements in time, energy balance | 4 | 12 | 7.3e-04 | ✅ pass |
 | [D1](#section-d1) | Design | Structural steel | AISC 360 members and connections, AISC 341 braced frames, end plates and plate shear walls | 17 | 74 | 5.2e-03 | ✅ pass |
-| [D2](#section-d2) | Design | Reinforced concrete | ACI 318 beam, column, torsion, special and ordinary walls, coupling beams and flat plate | 11 | 92 | 2.4e-02 | ✅ pass |
+| [D2](#section-d2) | Design | Reinforced concrete | ACI 318 beam, column, torsion, special and ordinary walls, coupling beams and flat plate | 12 | 99 | 2.4e-02 | ✅ pass |
 | [D3](#section-d3) | Design | Cold-formed steel | AISI S100 section properties and Direct Strength Method, AISI S310 deck diaphragms | 3 | 31 | 4.0e-02 | ✅ pass |
 | [D4](#section-d4) | Design | Masonry | TMS 402 reinforced walls, simplified method of RNC-07 | 4 | 15 | 1.3e-02 | ✅ pass |
 | [D5](#section-d5) | Design | Composite steel and concrete | AISC 360 Chapter I beams, AISC Design Guide 11 vibration, SJI joists | 5 | 38 | 8.4e-03 | ✅ pass |
@@ -1214,6 +1214,7 @@ so (⚠️): D-44.
 | [D-39](#d-39) | Special wall of shells, by its pier label | Design, ACI 318-19 | 9.6e-03 | ✅ pass |
 | [D-40](#d-40) | Ordinary wall of shells | Design, ACI 318-19 | < 1e-06 | ✅ pass |
 | [D-41](#d-41) | T wall of shells | Design, ACI 318-19 | 3.1e-04 | ✅ pass |
+| [D-50](#d-50) | Shear of special walls to ACI 318-25 | Design, ACI 318-25 | < 1e-06 | ✅ pass |
 
 <a id="d-15"></a>
 
@@ -1465,6 +1466,30 @@ so (⚠️): D-44.
 | Mu across the web | N·m | 420000 | 420000 | < 1e-06 | 1e-06 | ✅ |
 | φMn, flange in compression | N·m | 7.03588e+06 | 7.03653e+06 | 9.3e-05 | 1e-02 | ✅ |
 | φMn, flange in tension | N·m | 1.17353e+07 | 1.1739e+07 | 3.1e-04 | 1e-02 | ✅ |
+
+<a id="d-50"></a>
+
+### D-50 — Shear of special walls to ACI 318-25
+
+**Model.** The wall of D-39, and the T of D-41 as a special wall with φ16 at 0.15 m horizontally and its forces twice, as permanent load and as earthquake.
+
+**Reference.** Table 18.10.3.3.3 and Eq. (18.10.4.4) by hand: Ωv = 1.5 and ωv = 0.8 + 0.09 hn^(1/3) (hn in feet) for the tall wall; for the T, Ωv between 1.0 and 1.5 on the earthquake's half of the shear, and the limit of Vn times αsh = 1.2.
+
+**Source.** ACI CODE-318-25, *Building Code for Structural Concrete*, Sections 18.10.3.3, 18.10.4 and 21.2.4.1, p. 352, 354 and 435. *Read in the publication.*
+
+**Open it.** [D-50a_tall-wall.osmodel](../examples/verification/D-50a_tall-wall.osmodel) (tall wall), [D-50b_t-wall.osmodel](../examples/verification/D-50b_t-wall.osmodel) (T wall).
+
+**Where to read it.** Design → Concrete Walls, tab Check: walls P1 and T1, member Story1.
+
+| Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
+|---|---|---|---|---|---|---|
+| Tall wall: Ωv | - | 1.5 | 1.5 | < 1e-06 | 1e-09 | ✅ |
+| Tall wall: ωv | - | 1.21122 | 1.21122 | < 1e-06 | 1e-06 | ✅ |
+| Tall wall: Ve | kip | 2579.9 | 2579.9 | < 1e-06 | 1e-03 | ✅ |
+| T wall: Ωv | - | 1.34848 | 1.34848 | < 1e-06 | 1e-06 | ✅ |
+| T wall: Vu | N | 600000 | 600000 | < 1e-06 | 1e-06 | ✅ |
+| T wall: Ve | N | 704545 | 704545 | < 1e-06 | 1e-06 | ✅ |
+| T wall: φVn at its limit | N | 3.24138e+06 | 3.24138e+06 | < 1e-06 | 1e-06 | ✅ |
 
 <a id="section-d3"></a>
 
