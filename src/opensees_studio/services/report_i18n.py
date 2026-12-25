@@ -457,6 +457,7 @@ def _phrase(text: str) -> str:
     from opensees_studio.services.report_concrete import SPANISH_RC
     from opensees_studio.services.report_footings import SPANISH_FOOTING
     from opensees_studio.services.report_live_load import SPANISH_LIVE_LOAD
+    from opensees_studio.services.report_mats import SPANISH_MATS
     from opensees_studio.services.report_pile_caps import SPANISH_PILE_CAPS
     from opensees_studio.services.report_slabs import SPANISH_SLABS
     from opensees_studio.services.report_storey_checks import SPANISH_STOREY, storey_phrase
@@ -477,6 +478,8 @@ def _phrase(text: str) -> str:
         return wall
     if text in SPANISH_PILE_CAPS:
         return SPANISH_PILE_CAPS[text]
+    if text in SPANISH_MATS:
+        return SPANISH_MATS[text]
     if text in SPANISH_FOOTING:
         return SPANISH_FOOTING[text]
     if text in SPANISH_LIVE_LOAD:
@@ -496,6 +499,8 @@ def _phrase(text: str) -> str:
         return f"{SPANISH[unit.group(1)]} {unit.group(2)}"
     if unit and unit.group(1) in SPANISH_STOREY:
         return f"{SPANISH_STOREY[unit.group(1)]} {unit.group(2)}"
+    if unit and unit.group(1) in SPANISH_MATS:
+        return f"{SPANISH_MATS[unit.group(1)]} {unit.group(2)}"
     if unit and unit.group(1) in SPANISH_LIVE_LOAD:
         return f"{SPANISH_LIVE_LOAD[unit.group(1)]} {unit.group(2)}"
     paren = _PAREN.match(text)

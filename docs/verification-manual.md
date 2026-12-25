@@ -14,7 +14,7 @@ Units are SI (m, N, kg, s) for the V cases and D-15; the R cases name theirs. Th
 keep the units of their publication, mostly kips and inches. Errors below 1e-6 are floating-point noise
 and are printed as `< 1e-6`.
 
-**95 of 95 cases pass.**
+**96 of 96 cases pass.**
 
 ## How to check a case yourself
 
@@ -23,7 +23,7 @@ their models in [examples/verification](../examples/verification): open the file
 of the case (File → Open), press Run and compare what *Where to read it* names with
 the table of the case. A joint is `N` and its number, a member `B` and its number.
 
-70 of the 95 cases cite a publication; the others are closed forms,
+71 of the 96 cases cite a publication; the others are closed forms,
 independent computations or statics that can be derived by hand. Each citation says how
 it was confirmed: read in the publication, or through another published verification
 that cites it. A citation that nobody has compared with the publication yet says
@@ -42,7 +42,7 @@ so (⚠️): D-44.
 | [D3](#section-d3) | Design | Cold-formed steel | AISI S100 section properties and Direct Strength Method, AISI S310 deck diaphragms | 3 | 31 | 4.0e-02 | ✅ pass |
 | [D4](#section-d4) | Design | Masonry | TMS 402 reinforced walls, simplified method of RNC-07 | 4 | 15 | 1.3e-02 | ✅ pass |
 | [D5](#section-d5) | Design | Composite steel and concrete | AISC 360 Chapter I beams, AISC Design Guide 11 vibration, SJI joists | 5 | 38 | 8.4e-03 | ✅ pass |
-| [D6](#section-d6) | Design | Foundations and base plates | AISC Design Guide 1 base plates, ACI 318 footing and pile | 6 | 33 | 5.2e-02 | ✅ pass |
+| [D6](#section-d6) | Design | Foundations and base plates | AISC Design Guide 1 base plates, ACI 318 footing and pile | 7 | 39 | 5.2e-02 | ✅ pass |
 | [R1](#section-r1) | Reports | Model and results report | Static, modal, spectrum, storey and design results, units, Word and Spanish | 6 | 61 | 1.3e-03 | ✅ pass |
 | [R2](#section-r2) | Reports | Calculation memory | Limit states and steps, four formats, two languages | 3 | 19 | 2.1e-03 | ✅ pass |
 | [R3](#section-r3) | Reports | Results workbook | Every displacement, reaction and force in .xlsx and .ods, combinations, quantities | 2 | 9 | < 1e-06 | ✅ pass |
@@ -1754,6 +1754,7 @@ so (⚠️): D-44.
 | [D-37](#d-37) | Cast-in-place concrete pile | Design, ACI 318-19 | 9.7e-03 | ✅ pass |
 | [D-45](#d-45) | Pile cap on five piles, with strut-and-tie | Design, ACI 318-19 | 7.7e-03 | ✅ pass |
 | [D-46](#d-46) | Pile cap on eight piles | Design, ACI 318-14 13.4.2 | 5.2e-02 | ✅ pass |
+| [D-47](#d-47) | Mat foundation on soil springs, with a moment | Design, ACI 318-19 | 4.8e-03 | ✅ pass |
 
 <a id="d-34"></a>
 
@@ -1865,6 +1866,25 @@ so (⚠️): D-44.
 | One-way shear, short direction | kip | 14.2187 | 15 | 5.2e-02 | 6e-02 | ✅ |
 | Mu, long direction | kip·ft | 540.312 | 541.5 | 2.2e-03 | 5e-03 | ✅ |
 | Mu, short direction | kip·ft | 582.968 | 584.3 | 2.3e-03 | 5e-03 | ✅ |
+
+<a id="d-47"></a>
+
+### D-47 — Mat foundation on soil springs, with a moment
+
+**Model.** Mat of 6 x 6 m and 800 mm on springs of 20 MN/m³, 24 x 24 ShellMITC4 a thousand times as stiff as concrete, central column of 500 mm with P = 2000 kN and M = 400 kN·m.
+
+**Reference.** By hand from the plane of pressures P/A + M x / I: the soil, the moment at the face of the column, the one-way shear at d, and the two-way shear with the moment and the soil inside the section.
+
+**Source.** ACI 318-19, *Building Code Requirements for Structural Concrete*, Tables 22.5.5.1 and 22.6.5.2, p. 419 and 430. *Read in the publication.*
+
+| Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
+|---|---|---|---|---|---|---|
+| Largest soil pressure | kPa | 66.6254 | 66.6667 | 6.2e-04 | 1e-03 | ✅ |
+| Smallest soil pressure | kPa | 44.4735 | 44.4444 | 6.5e-04 | 1e-03 | ✅ |
+| Mu at the face of the column | kN·m | 1440.75 | 1435.47 | 3.7e-03 | 1e-02 | ✅ |
+| One-way shear at d | kN | 775.225 | 771.533 | 4.8e-03 | 1e-02 | ✅ |
+| Two-way shear force | kN | 1952.77 | 1952.79 | 6.8e-06 | 1e-03 | ✅ |
+| Two-way shear stress | MPa | 0.68265 | 0.682654 | 5.7e-06 | 1e-03 | ✅ |
 
 <a id="section-r1"></a>
 

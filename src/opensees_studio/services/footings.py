@@ -353,9 +353,10 @@ def footing_load_sets(
     return service, strength, notes
 
 
-def _alternatives(
+def load_alternatives(
     project: Any, results: Mapping[int, Any], sets: list[DesignLoadSet]
 ) -> tuple[list[tuple[str, dict[int, float]]], list[str]]:
+    """``(alternatives, skipped)``: ``(label, {case id: factor})`` of every signed alternative."""
     out: list[tuple[str, dict[int, float]]] = []
     skipped: list[str] = []
     for load_set in sets:
@@ -414,7 +415,7 @@ def footing_loads(
     service_sets, strength_sets, notes = footing_load_sets(project, settings)
     loads: list[list[FootingLoad]] = []
     for sets in (service_sets, strength_sets):
-        alternatives, skipped = _alternatives(project, results, sets)
+        alternatives, skipped = load_alternatives(project, results, sets)
         if skipped:
             notes.append(
                 f"Not checked (no static results or no signed demands): {', '.join(skipped)}."
@@ -690,7 +691,7 @@ def combined_loads(
     service_sets, strength_sets, notes = footing_load_sets(project, settings)
     out: list[list[CombinedLoad]] = []
     for sets in (service_sets, strength_sets):
-        alternatives, skipped = _alternatives(project, results, sets)
+        alternatives, skipped = load_alternatives(project, results, sets)
         if skipped:
             notes.append(
                 f"Not checked (no static results or no signed demands): {', '.join(skipped)}."
@@ -831,6 +832,7 @@ __all__ = [
     "footing_loads",
     "footing_supports",
     "is_service_name",
+    "load_alternatives",
     "pressure_grid",
     "size_combined_design",
     "size_design",

@@ -44,6 +44,7 @@ from opensees_studio.services.reaction_totals import reaction_totals, support_jo
 from opensees_studio.services.report_concrete import concrete_section
 from opensees_studio.services.report_footings import footings_section
 from opensees_studio.services.report_live_load import live_load_section
+from opensees_studio.services.report_mats import mats_section
 from opensees_studio.services.report_pile_caps import pile_caps_section
 from opensees_studio.services.report_slabs import slabs_section
 from opensees_studio.services.report_storey_checks import storey_checks_section
@@ -744,6 +745,7 @@ def _design_section(project: Project, results: Mapping[int, Any]) -> str:
     out.append(concrete_section(project, results, settings, _table))
     out.append(footings_section(project, results, settings, _table))
     out.append(pile_caps_section(project, results, settings, _table))
+    out.append(mats_section(project, results, settings, _table))
     out.append(nsp_section(project, results, _table))
     return "".join(out)
 

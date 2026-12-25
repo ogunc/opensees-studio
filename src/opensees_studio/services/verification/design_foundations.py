@@ -256,6 +256,107 @@ def _eight_pile_cap() -> list[Check]:
     ]  # fmt: skip
 
 
+def _stiff_mat() -> list[Check]:
+    from opensees_studio.core import (
+        AreaSpring,
+        ElasticMembranePlateSection,
+        LinearTimeSeries,
+        NodalLoad,
+        Node,
+        PlainLoadPattern,
+        Project,
+        ShellMITC4Element,
+        StaticCase,
+    )
+    from opensees_studio.core.design.mat_model import MatColumnSpec
+    from opensees_studio.core.design.settings import DesignLoadSet, DesignSettings
+    from opensees_studio.core.design.slab_model import SlabStripSpec
+    from opensees_studio.services import mat_design
+    from opensees_studio.services.opensees_runner import OpenSeesRunner
+
+    n, side, h, c, p, m = 24, 6.0, 0.8, 0.5, 2.0e6, 4.0e5
+    ids = {(i, j): 1 + i + j * (n + 1) for j in range(n + 1) for i in range(n + 1)}
+    size = side / n
+    shells = [
+        ShellMITC4Element(
+            id=1000 + i + j * n,
+            nodes=(ids[i, j], ids[i + 1, j], ids[i + 1, j + 1], ids[i, j + 1]),
+            section_id=1,
+        )
+        for j in range(n)
+        for i in range(n)
+    ]
+    centre = ids[n // 2, n // 2]
+    project = Project(
+        nodes=[
+            Node(
+                id=nid,
+                coords=(i * size, j * size, 0.0),
+                restraint=(True, True, False, False, False, True),
+            )
+            for (i, j), nid in ids.items()
+        ],
+        # A thousand times as stiff as concrete: the soil pressure is then a plane.
+        sections=[ElasticMembranePlateSection(id=1, E=2.5e13, nu=0.2, h=h)],
+        elements=[*shells],
+        area_springs=[AreaSpring(element_id=e.id, stiffness=2e7, direction="Z") for e in shells],
+        time_series=[LinearTimeSeries(id=1)],
+        load_patterns=[
+            PlainLoadPattern(
+                id=1,
+                name="P",
+                time_series_id=1,
+                nodal_loads=[NodalLoad(node_id=centre, forces=(0.0, 0.0, -p, 0.0, m, 0.0))],
+            )
+        ],
+        analyses=[StaticCase(id=1, name="P", pattern_ids=[1])],
+    )
+    results = {1: OpenSeesRunner(project).run(project.analyses[0])}
+    sets = [DesignLoadSet(source="case", ref_id=1)]
+    settings = DesignSettings(footing_service_sets=sets, footing_strength_sets=sets)
+    half = side / 2.0
+    mat = mat_design.default_mat(project).model_copy(
+        update={
+            "strips": [
+                SlabStripSpec(
+                    name="X", start=(0.0, half), end=(side, half), width_left=half,
+                    width_right=half,
+                )
+            ],
+            "columns": [MatColumnSpec(node_id=centre, c_x=c, c_y=c)],
+        }
+    )  # fmt: skip
+    report = mat_design.check_mat(project, results, settings, mat)
+    # By hand: q(x) = P/A + M x / I, x from the centre, and statics on each piece.
+    area, slope = side**2, m / (side**4 / 12.0)
+    even = p / area
+    d = h - mat.cover_bottom - mat.bar_bottom
+
+    def beyond(x: float) -> tuple[float, float]:
+        """Shear and moment at ``x`` of the soil between it and the edge."""
+        q0, q1, arm = even + slope * x, even + slope * half, half - x
+        return side * arm * (q0 + q1) / 2.0, side * arm**2 * (q0 + 2.0 * q1) / 6.0
+
+    b = c + d
+    net = even - 1.2 * 24.0e3 * h
+    vu = p - net * b**2
+    polar = d * b**3 / 6.0 + b * d**3 / 6.0 + d * b**3 / 2.0
+    stress = vu / (4.0 * b * d) + 0.4 * m * (b / 2.0) / polar
+    mm = 1e6
+    return [
+        Check("Largest soil pressure", "kPa", 1e3 * report.soil[0].q_max,
+              (even + slope * half) / 1e3, 1e-3),
+        Check("Smallest soil pressure", "kPa", 1e3 * report.soil[0].q_min,
+              (even - slope * half) / 1e3, 1e-3),
+        Check("Mu at the face of the column", "kN·m", report.strips[0].mu / mm,
+              beyond(c / 2.0)[1] / 1e3, 1e-2),
+        Check("One-way shear at d", "kN", report.shear[0].vu / 1e3, beyond(c / 2.0 + d)[0] / 1e3,
+              1e-2),
+        Check("Two-way shear force", "kN", report.punching[0].check.vu / 1e3, vu / 1e3, 1e-3),
+        Check("Two-way shear stress", "MPa", report.punching[0].check.stress, stress / 1e6, 1e-3),
+    ]  # fmt: skip
+
+
 CASES: list[Case] = [
     Case(
         "D-34",
@@ -330,5 +431,21 @@ CASES: list[Case] = [
         "column of 22 in., f'c = 4 ksi, Pu = 910 kip.",
         _eight_pile_cap,
         source=(Citation(STRUCTUREPOINT_PILE_CAP, checked=READ),),
+    ),
+    Case(
+        "D-47",
+        "Mat foundation on soil springs, with a moment",
+        "Design, ACI 318-19",
+        "By hand from the plane of pressures P/A + M x / I: the soil, the moment at the face of "
+        "the column, the one-way shear at d, and the two-way shear with the moment and the soil "
+        "inside the section.",
+        "Mat of 6 x 6 m and 800 mm on springs of 20 MN/m³, 24 x 24 ShellMITC4 a thousand times as "
+        "stiff as concrete, central column of 500 mm with P = 2000 kN and M = 400 kN·m.",
+        _stiff_mat,
+        source=(
+            Citation(
+                ACI_318_19, item="Tables 22.5.5.1 and 22.6.5.2", page="419 and 430", checked=READ
+            ),
+        ),
     ),
 ]

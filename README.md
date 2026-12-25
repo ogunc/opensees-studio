@@ -618,6 +618,11 @@ script or Jupyter notebook — the GUI is one frontend, not the only one.
   strut-and-tie model with the strength ones, after ACI 318-19 or 318-25. It
   arranges 2 to 12 piles, or takes any group, and sizes the piles, the
   thickness and the bars (Verification Manual D-45 and D-46).
+- **Mat foundations** — Design → Mat Foundations (ACI 318) designs a mat of
+  shells on area springs: soil pressure, contact and settlement, reinforcement of
+  each strip on both faces, one-way shear, and punching at interior, edge and
+  corner columns with the soil inside the section taken off (Verification Manual
+  D-47).
 - **Base plates and bolted connections** — Design → Steel Connections → Base
   Plates checks the plate and anchor rods of every column base over the design
   load sets (AISC Design Guide 1, ACI 318-19 Chapter 17): pinned bases

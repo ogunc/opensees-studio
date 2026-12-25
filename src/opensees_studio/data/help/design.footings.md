@@ -2,7 +2,7 @@
 title: Design → Footings (ACI 318-19, Soil)
 group: Design
 summary: An isolated spread footing under every support: the soil and the concrete.
-see_also: design.footing_pressures, design.pile_caps, design.base_plates, design.concrete_check
+see_also: design.footing_pressures, design.pile_caps, design.mats, design.base_plates, design.concrete_check
 order: 430
 ---
 
@@ -79,8 +79,9 @@ developed in tension with a 90° hook (25.4.3.1). The soil carries only the
 balance 0.9 W − T while 0.9 × the weight of the slab and the fill presses on
 the slab, so the slab hangs from the column: **Flexure (top bars)** checks the
 hogging moment at the column face, each direction, against the top bars
-(13.2.7.1; NG without them), with their spacing (7.7.2.3). Strip footings and mats are not covered; a
-support on piles goes to Design → Pile Caps and gets no footing here.
+(13.2.7.1; NG without them), with their spacing (7.7.2.3). Strip footings are not covered. A mat is
+Design → Mat Foundations; a support on piles goes to Design → Pile Caps and gets
+no footing here.
 
 # Combined footings
 Select two or more supports and press **Combine the selected supports**: one

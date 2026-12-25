@@ -11,6 +11,12 @@ refused instead of silently downgraded).
 
 ### Added
 
+- **Mat foundations.** Design → Mat Foundations (ACI 318) checks and reinforces a
+  mat of shells on area springs: soil pressure, contact and settlement with the
+  service loads; the bottom and top bars of every strip, one-way shear and punching
+  at every column, at an edge or a corner too, with the strength loads. Generate
+  lays the strips out from edge to edge, and Needed Thickness finds the thinnest
+  mat that passes. The report has its chapter in English and Spanish.
 - **Pattern live load.** Define → Pattern Live Load places the live load on alternate
   bays, on every two adjacent bays and as a checkerboard (ACI 318 6.4), each as a
   load pattern and a static case, and puts their envelope with the full live load in

@@ -170,6 +170,9 @@ TITLES = {
         "Cabezal sobre cinco pilotes, con puntal y tensor"
     ),
     "Pile cap on eight piles": "Cabezal sobre ocho pilotes",
+    "Mat foundation on soil springs, with a moment": (
+        "Losa de fundación sobre resortes de suelo, con momento"
+    ),
     "Static results in the report": "Resultados estáticos en el reporte",
     "The same report in every unit system": "El mismo reporte en cada sistema de unidades",
     "Modal and response spectrum results in the report": (
@@ -520,6 +523,11 @@ QUANTITIES = {
     "smallest pile force": "menor fuerza de pilote",
     "Mu at the face of the column": "Mu en la cara de la columna",
     "φvc of the punching section": "φvc de la sección de punzonamiento",
+    "Largest soil pressure": "Mayor presión del suelo",
+    "Smallest soil pressure": "Menor presión del suelo",
+    "One-way shear at d": "Corte en una dirección a d",
+    "Two-way shear force": "Fuerza de punzonamiento",
+    "Two-way shear stress": "Esfuerzo de punzonamiento",
     "Strut angle": "Ángulo del puntal",
     "Strut force": "Fuerza del puntal",
     "Strut strength at the pile, φFns": "Resistencia del puntal en el pilote, φFns",

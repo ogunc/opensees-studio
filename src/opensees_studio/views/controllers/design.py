@@ -1036,6 +1036,26 @@ class DesignController(QObject):
             + (f", over the limit: {', '.join(failing)}." if failing else ".")
         )
 
+    def mats(self) -> None:
+        """Design → Mat Foundations: mats of shells on area springs, ACI 318 and the soil."""
+        from opensees_studio.views.dialogs.mats import MatsDialog
+
+        project = self._vm.project
+        if project is None:
+            return
+        dialog = MatsDialog(project, self._results(), self._window)
+        if dialog.exec() != QDialog.DialogCode.Accepted:
+            return
+        settings = dialog.settings()
+        if settings != (project.design or DesignSettings()):
+            self._vm.apply_command(SetDesignSettingsCommand(self._vm, settings))
+        report = dialog.report()
+        if report is not None:
+            self._shell.log(
+                f"Mat foundations: {len(settings.mats)} mat(s), "
+                f"largest ratio {format_number(report.worst)}."
+            )
+
     def footing_pressures(self) -> None:
         """Design → Footing Pressure Plan: the soil pressure under every footing, in plan."""
         from opensees_studio.services.footings import all_footing_reports

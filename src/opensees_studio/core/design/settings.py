@@ -30,6 +30,7 @@ from opensees_studio.core.design.girder_bridge_model import GirderBridgeDesign
 from opensees_studio.core.design.isolation_model import IsolationDesign
 from opensees_studio.core.design.joist_model import JoistSettings
 from opensees_studio.core.design.live_load_model import LiveLoadReduction, PatternLiveLoad
+from opensees_studio.core.design.mat_model import MatDesign
 from opensees_studio.core.design.nsp_model import NspSettings
 from opensees_studio.core.design.pile_cap_model import PileCapDesign
 from opensees_studio.core.design.rc_detail_model import (
@@ -361,6 +362,7 @@ class DesignSettings(BaseModel):
         "footings",
         "combined_footings",
         "pile_caps",
+        "mats",
         "footing_service_sets",
         "footing_strength_sets",
         "auto_select_lists",
@@ -490,6 +492,9 @@ class DesignSettings(BaseModel):
     combined_footings: list[CombinedFootingDesign] = Field(
         default_factory=list,
         description="Combined footings, each under two or more supports (Design → Footings).",
+    )
+    mats: list[MatDesign] = Field(
+        default_factory=list, description="Mat foundations of shells on area springs (ACI 318)."
     )
     pile_caps: list[PileCapDesign] = Field(
         default_factory=list,
