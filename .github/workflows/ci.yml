@@ -153,15 +153,13 @@ jobs:
       # No `-m "not slow"` here: the `slow` marker is a developer convenience
       # for the inner loop, and CI skipping tests is how coverage quietly
       # disappears. Everything runs, on every platform.
-      # `auto` is a process per physical core (2 of the runner's 4 threads): with 4 the
-      # same tests took twice as long each and the shards longer.
       - name: Run unit, integration and tools tests
         shell: bash
         env:
           COVERAGE_FILE: coverage-data.${{ strategy.job-index }}
         run: >-
           pytest tests/unit tests/integration tests/tools
-          -n auto --dist loadgroup --no-loadscope-reorder --junitxml=junit.xml
+          -n logical --dist loadgroup --no-loadscope-reorder --junitxml=junit.xml
           ${{ matrix.os == 'ubuntu-latest' && matrix.python-version == '3.12' && '--cov --cov-report=' || '' }}
       - name: Keep the test times
         if: always()
