@@ -28,6 +28,7 @@ from opensees_studio.core.design.aisc360 import (
     Steel,
     SteelShape,
     StrengthMemo,
+    TorsionalBracing,
     member_strengths,
     squash_load,
 )
@@ -121,10 +122,17 @@ def aisc_ratios(
     k_y: float = 1.0,
     net_area: float | None = None,
     shear_lag: float = 1.0,
+    torsion: TorsionalBracing | None = None,
     p_delta: bool = False,
     memo: StrengthMemo | None = None,
 ) -> Ratios | None:
-    """:func:`~opensees_studio.core.design.aisc360.check_member`'s ratios for every demand."""
+    """:func:`~opensees_studio.core.design.aisc360.check_member`'s ratios for every demand.
+
+    None for a shape checked about its principal axes (an unequal-leg angle):
+    the scalar check handles it.
+    """
+    if hasattr(shape, "principal_moments"):
+        return None
     tension = axial >= 0.0
     keys, inverse = _groups(tension, cb, None)
     capacities = np.empty((len(keys), 5))
@@ -142,6 +150,7 @@ def aisc_ratios(
             k_y=k_y,
             net_area=net_area,
             shear_lag=shear_lag,
+            torsion=torsion,
             memo=memo,
         )
         capacities[row] = [strength.available for strength in found]

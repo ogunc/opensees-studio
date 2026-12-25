@@ -141,9 +141,14 @@ Status legend: ✅ done · 🟡 partial · ⬜ planned · ✂️ deferred / out-
     `tests/tools/test_node_selection.py`.
   - ⬜ Incremental rebuild: an edit still tears down and rebuilds every category,
     not just the one that changed.
-  - ⬜ Reaching 10k / 20k at 30 fps needs, after those, GPU-side trimming
-    (fewer/lighter primitives) and a real-frame measurement, which the CPU-side
-    benchmark cannot give.
+  - ✅ Target-size model in the benchmark (10 164 nodes / 29 084 frames):
+    geometry 120 ms in 6 actors; `--gl` times a drawn frame. FXAA instead of
+    SSAA above 5 000 elements: 85 → about 40 ms a frame on software rendering
+    (about 25 fps without a GPU). Preparing the run of a 4 000-node model went
+    from 4.4 to 1.3 s (joint coordinates read once per member layout, a
+    plain cross product instead of `np.cross`).
+  - ⬜ 30 fps on a real GPU at the target size is still to be confirmed on a
+    desktop machine.
 
 ## Phase 8 — Earthquake Engineering 🟡
 - ✅ `HystereticMaterial`, `BeamWithHinges`, `FiberSection` → all
@@ -1252,7 +1257,7 @@ Defect phase (slices I1, I5 and I6):
 
 In order, one box each, each small enough for one session (I6 may take more).
 
-- ⬜ **I1. Build `intake/fork`**: `main` plus the contributor's merged branch, or his
+- ✅ **I1. Build `intake/fork`** (2026-12-25): `main` plus the contributor's merged branch, or his
   `main` head if his merge is not ready by the date above. Conflicts are resolved file by
   file with the table below: `main`'s rulings and defect fixes kept, his features fitted
   to them, and his own fixes kept where both sides fixed. Look also for what merges
@@ -1260,7 +1265,23 @@ In order, one box each, each small enough for one session (I6 may take more).
   imports. Done when the package imports, `ruff check` and `ruff format --check` pass,
   the type check is within its budget, import-linter and the file-size budget pass, and
   the test collection has no error.
-  - Resolutions (one line per file, written by I1): none yet.
+  - Built from `main` at `f8d5dfaf` and the contributor's merge branch pinned at
+    `64c02e14`, which holds his `main` up to pull request 524 and ours up to 86. Not in
+    it: his pull requests 526 and 527 and whatever follows; they come in later as a
+    second merge or as his own pull requests.
+  - Resolutions: `CHANGELOG.md` was the only conflict; both sides' entries stay under
+    Unreleased, ours first. The other files he resolved himself on his branch.
+  - No test of `main` was lost without a replacement: 12 are gone by name (unequal angles
+    are designed now, catalog materials run, spectra take several directions and preloads,
+    two AISC examples follow the v15.1 numbers, footing uplift fails instead of asking for
+    a verification) and 53 changed.
+  - Changes of `main`'s tests to judge in the later slices: a chain of preloads freezes
+    each one before the next (`test_span_forces_preload`, results changed); new projects
+    default to AISC 360-22 and ACI 318-25; AISC 341-22 values of Table D1.1 (cases 2, 3
+    and 6); the stiffening truss's verticals release M3 where `main` keeps them framed;
+    `gravity()` of the kip systems is compared to 1e-7 where `main` asked for equality,
+    and the ft-kip check is gone; an old file's fingerprint is matched by
+    `fingerprint_matches`, no longer by equality; code spectra run on to 4 TL.
 - ⬜ **I2. Owner rulings restored**: the first group of the checklist, each with a test
   that fails without it (the axial sign is I3; model files and Spanish strings are I4).
 - ⬜ **I3. Axial sign**: every design check and report of the fork reads tension positive.
@@ -1553,8 +1574,14 @@ a folder prefix of the repository are under `src/opensees_studio/`.
   of every pull request).
 
 ## Out-of-scope (for now)
-- ✂️ Code-checking (TBDY-2018, ASCE 41, Eurocode 8)
-- ✂️ Soil-structure interaction GUI
+- ✂️ Code-checking (TBDY-2018, Eurocode 8). ASCE 41-23 is in scope since #436: the
+  NSP target displacement (Design → Target Displacement) and the
+  IO/LS/CP acceptance of steel (AISC 342-22) and concrete (ACI 369.1-22) beams and
+  columns are in; joints, walls and slab-column connections are not.
+- ✂️ Soil-structure interaction GUI beyond the solids of #450 (File → New
+  Model → Soil Block: stdBrick, bbarBrick, SSPbrick and tri31 elements, the
+  multi-yield soils in their elastic stage). Staged plasticity
+  (updateMaterialStage) and u-p elements (QuadUP) are not in yet.
 - ✂️ Cloud / collaborative editing
 - ✂️ Native shell-element rendering / pre-processing (quads exist as a
   primitive, but a proper shell workflow is its own phase)

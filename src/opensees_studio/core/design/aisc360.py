@@ -1,7 +1,8 @@
-"""AISC 360-16 available strengths of steel members.
+"""AISC 360-22 and 360-16 available strengths of steel members.
 
 The equations of *Specification for Structural Steel Buildings* (ANSI/AISC
-360-16) a frame check needs. This module holds the doubly symmetric I-shapes
+360) a frame check needs. ``Steel.edition`` says which edition: the default is
+360-22, and 360-16 keeps what a project checked with it had. This module holds the doubly symmetric I-shapes
 (W, M, S and HP families), the common pieces (factors, buckling stress,
 effective width, interaction) and :func:`check_member`, which works on any
 shape following :class:`SteelShape`; channels, tees, angles and HSS are in
@@ -10,8 +11,8 @@ shape following :class:`SteelShape`; channels, tees, angles and HSS are in
 * **D2** tension, yielding of the gross section and, when the caller supplies
   a net area and shear-lag factor, rupture of the effective net section;
 * **E3 / E4 / E7** compression: flexural buckling about both axes, torsional
-  buckling (E4, doubly symmetric), with the effective area of slender
-  elements (E7);
+  buckling (E4, doubly symmetric; about an offset bracing point, E4-10 of
+  360-22), with the effective area of slender elements (E7);
 * **F2 / F3** major-axis flexure of a compact web: yielding,
   lateral-torsional buckling with ``Cb``, and flange local buckling;
 * **F4 / F5** major-axis flexure of a noncompact or slender web: the four
@@ -36,20 +37,32 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Any, Literal, Protocol
 
+from opensees_studio.core.design import aisc360_torsion
 from opensees_studio.core.design.calc import CalcStep, LimitStateCheck
 from opensees_studio.core.design.stability import b1, pe1, tau_b
 from opensees_studio.core.number_format import format_number
 
 Method = Literal["LRFD", "ASD"]
 
+EDITION_16 = "AISC 360-16"
+EDITION_22 = "AISC 360-22"
+Edition = Literal["AISC 360-16", "AISC 360-22"]
+
+
+def aisc_edition(code: str) -> Edition:
+    """The AISC 360 edition of a design code setting; 360-22 for any other code."""
+    return "AISC 360-16" if code == EDITION_16 else "AISC 360-22"
+
+
 #: Families checked with the doubly symmetric I-shape provisions.
 I_SHAPE_FAMILIES = frozenset({"W", "M", "S", "HP"})
 
 #: What the shear check of every shape family leaves out: a line model's demand
-#: carries no torque, so the ratios never include torsion.
+#: carries no torque, so the ratios never include torsion (360-22 checks an HSS's
+#: torsion, H3).
 TORSION_NOTE = "Torsion (H3) is not checked."
 
-#: Resistance factor φ and safety factor Ω per limit state (AISC 360-16).
+#: Resistance factor φ and safety factor Ω per limit state (the same in 360-16 and 360-22).
 FACTORS: dict[str, tuple[float, float]] = {
     "tension": (0.90, 1.67),
     "tension_rupture": (0.75, 2.00),
@@ -122,9 +135,17 @@ class IShape:
         length_y: float,
         k_x: float = 1.0,
         k_y: float = 1.0,
+        torsion: TorsionalBracing | None = None,
     ) -> Strength:
         return compression(
-            self, steel, method, length_x=length_x, length_y=length_y, k_x=k_x, k_y=k_y
+            self,
+            steel,
+            method,
+            length_x=length_x,
+            length_y=length_y,
+            k_x=k_x,
+            k_y=k_y,
+            torsion=torsion,
         )
 
     def flexure_major(
@@ -172,12 +193,25 @@ class BuiltUpIShape(IShape):
 
 @dataclass(frozen=True)
 class Steel:
-    """Material of the check: yield stress, ultimate stress, Young's and shear moduli."""
+    """Material of the check (yield and ultimate stress, Young's and shear moduli) and
+    the edition of AISC 360 its strengths follow."""
 
     Fy: float
     E: float
     G: float
     Fu: float | None = None
+    edition: Edition = "AISC 360-22"
+
+
+@dataclass(frozen=True)
+class TorsionalBracing:
+    """How an I-shaped column is held against twist, when not by its minor-axis braces."""
+
+    length: float
+    """Lcz: effective length between the points braced against twist."""
+    offset: float = 0.0
+    """ya: distance from the shear centre to the minor-axis lateral braces, along the web
+    (E4(d) of 360-22; not read under 360-16)."""
 
 
 @dataclass(frozen=True)
@@ -352,21 +386,31 @@ def compression(
     k_x: float = 1.0,
     k_y: float = 1.0,
     k_z: float = 1.0,
+    torsion: TorsionalBracing | None = None,
 ) -> Strength:
     """E3 flexural and E4 torsional buckling, with the E7 effective area if slender.
 
     ``length_x`` / ``length_y`` are the unbraced lengths for buckling about the
     major and minor axes, ``length_z`` the torsional one (the minor-axis length
-    when not given).
+    when not given). ``torsion`` gives the torsional length instead; with an offset,
+    the column twists about its lateral braces (E4-10) in place of its shear centre
+    (E4-2).
     """
     e, fy = steel.E, steel.Fy
     lcx, lcy = k_x * length_x, k_y * length_y
-    lcz = k_z * (length_y if length_z is None else length_z)
+    lcz = k_z * (length_y if length_z is None else length_z) if torsion is None else torsion.length
+    offset = torsion.offset if torsion is not None and steel.edition == EDITION_22 else 0.0
     candidates: list[tuple[float, str]] = []
     for lc, r, label in ((lcx, shape.rx, "x"), (lcy, shape.ry, "y")):
         if lc > 0:
             candidates.append((math.pi**2 * e / (lc / r) ** 2, f"E3-4 about {label}"))
-    if lcz > 0:
+    if lcz > 0 and offset != 0.0:
+        ro2 = (shape.Ix + shape.Iy) / shape.A + offset**2  # E4-11
+        warping = math.pi**2 * e * shape.Iy / lcz**2 * (shape.ho**2 / 4.0 + offset**2)
+        candidates.append(
+            ((warping + steel.G * shape.J) / (shape.A * ro2), "E4-10 torsional, offset bracing")
+        )
+    elif lcz > 0:
         fe_z = (math.pi**2 * e * shape.Cw / lcz**2 + steel.G * shape.J) / (shape.Ix + shape.Iy)
         candidates.append((fe_z, "E4-2 torsional"))
     if not candidates:
@@ -693,6 +737,11 @@ def flexure_major(
     )
 
 
+def minor_flange_factor(steel: Steel) -> float:
+    """The coefficient of F6-4, ``Fcr = 0.70 E / (b/tf)^2``: 0.69 in 360-16."""
+    return 0.69 if steel.edition == EDITION_16 else 0.70
+
+
 def flexure_minor(shape: IShape, steel: Steel, method: Method) -> Strength:
     """F6: yielding and flange local buckling about the minor axis.
 
@@ -719,12 +768,13 @@ def flexure_minor(shape: IShape, steel: Steel, method: Method) -> Strength:
             _step("F6-2", "Mn by flange slenderness interpolation", f"{format_number(mn)}", mn),
         )
     elif flange > flange_noncompact:
-        fcr = 0.69 * e / flange**2
+        factor = minor_flange_factor(steel)
+        fcr = factor * e / flange**2
         candidates.append((fcr * shape.Sy, "F6-3 flange local buckling"))
         steps["F6-3 flange local buckling"] = (
             _step(
                 "F6-3",
-                "Mn = 0.69 E Sy / (b/t)^2",
+                f"Mn = {factor:.2f} E Sy / (b/t)^2",
                 f"{format_number(fcr * shape.Sy)}",
                 fcr * shape.Sy,
             ),
@@ -840,14 +890,34 @@ def shear_minor(shape: IShape, steel: Steel, method: Method) -> Strength:
 
 # ──────────────────────────── interaction ────────────────────────────
 def interaction(
-    pr: float, pc: float, mrx: float, mcx: float, mry: float, mcy: float
+    pr: float,
+    pc: float,
+    mrx: float,
+    mcx: float,
+    mry: float,
+    mcy: float,
+    *,
+    stress_sum: bool = False,
 ) -> tuple[float, str]:
-    """H1-1a / H1-1b: the combined ratio of axial force and biaxial flexure."""
-    p = abs(pr) / pc if pc > 0 else math.inf
-    m = (abs(mrx) / mcx if mcx > 0 else 0.0) + (abs(mry) / mcy if mcy > 0 else 0.0)
+    """H1-1a / H1-1b: the combined ratio of axial force and biaxial flexure.
+
+    With ``stress_sum`` it is H2-1 instead, the plain sum of the three ratios
+    (an unsymmetric shape, its moments about the principal axes).
+    """
+    p = _share(pr, pc)
+    m = _share(mrx, mcx) + _share(mry, mcy)
+    if stress_sum:
+        return p + m, "H2-1"
     if p >= 0.2:
         return p + 8.0 / 9.0 * m, "H1-1a"
     return p / 2.0 + m, "H1-1b"
+
+
+def _share(demand: float, capacity: float) -> float:
+    """``|demand| / capacity``: 0 without demand, infinite for a demand nothing resists."""
+    if demand == 0.0:
+        return 0.0
+    return abs(demand) / capacity if capacity > 0.0 else math.inf
 
 
 def cb_from_moments(m_max: float, m_a: float, m_b: float, m_c: float) -> float:
@@ -926,6 +996,8 @@ class Demand:
     shear_major: float
     shear_minor: float
     cb: float = 1.0
+    torsion: float = 0.0
+    """Required torsional strength ``Tr``; read only by the AISC 360-22 HSS check (H3)."""
 
 
 @dataclass
@@ -1101,6 +1173,7 @@ def member_strengths(
     k_y: float = 1.0,
     net_area: float | None = None,
     shear_lag: float = 1.0,
+    torsion: TorsionalBracing | None = None,
     memo: StrengthMemo | None = None,
 ) -> tuple[Strength, Strength, Strength, Strength, Strength]:
     """Axial (tension or compression), major and minor flexure, major and minor shear.
@@ -1108,8 +1181,25 @@ def member_strengths(
     What :func:`check_member` divides the demands by; ``memo`` as there.
     """
     memo = bind_memo(
-        memo, (shape, steel, method, length_x, length_y, length_ltb, k_x, k_y, net_area, shear_lag)
+        memo,
+        (
+            shape,
+            steel,
+            method,
+            length_x,
+            length_y,
+            length_ltb,
+            k_x,
+            k_y,
+            net_area,
+            shear_lag,
+            torsion,
+        ),
     )
+    # Only an I-shape reads it; the other families keep their own torsional length.
+    twist: dict[str, Any] = {}
+    if torsion is not None and isinstance(shape, IShape):
+        twist["torsion"] = torsion
     if tension:
         axial = memoized(
             memo,
@@ -1121,7 +1211,7 @@ def member_strengths(
             memo,
             "compression",
             lambda: shape.compression(
-                steel, method, length_x=length_x, length_y=length_y, k_x=k_x, k_y=k_y
+                steel, method, length_x=length_x, length_y=length_y, k_x=k_x, k_y=k_y, **twist
             ),
         )
     major = memoized(
@@ -1153,14 +1243,20 @@ def check_member(
     k_y: float = 1.0,
     net_area: float | None = None,
     shear_lag: float = 1.0,
+    torsion: TorsionalBracing | None = None,
     p_delta: bool = False,
     memo: StrengthMemo | None = None,
     records: bool = True,
 ) -> MemberCheck:
     """Ratios of axial, flexure, shear and H1 interaction for one demand.
 
+    With ``steel.edition`` AISC 360-22, a round or rectangular HSS also gets the
+    torsion of H3.1 and, when ``Tr > 0.2 Tc``, the H3-6 interaction
+    (:mod:`core.design.aisc360_torsion`). ``torsion`` is how an I-shape is held
+    against twist (:class:`TorsionalBracing`).
+
     With ``p_delta``, a member in compression gets its moments amplified by
-    ``B1`` of AISC 360-16 C2.1b (A-8-3 in the 2022 edition): the analysis is
+    ``B1`` of Appendix 8 (A-8-3): the analysis is
     assumed to capture P-Delta but not the member's own curvature (P-delta).
     ``Pe1`` uses ``EI* = 0.8 tau_b EI`` (C2.3, ``tau_b`` on ``Pns``, the
     :func:`squash_load`), so the amplifier follows the direct analysis method;
@@ -1189,6 +1285,7 @@ def check_member(
         k_y=k_y,
         net_area=net_area,
         shear_lag=shear_lag,
+        torsion=torsion,
         memo=memo,
     )
     if p_delta and demand.axial < 0.0:
@@ -1203,16 +1300,20 @@ def check_member(
             check.notes.append(
                 f"P-delta (C2.1b): B1 = {b_major:.3f} major, {b_minor:.3f} minor, Pe1 on 0.8 tau_b EI."
             )
+    principal = getattr(shape, "principal_moments", None)
+    if principal is not None:
+        # An unsymmetric shape bends about its principal axes (F10) and H2 sums the ratios.
+        mrx, mry = principal(mrx, mry)
     label = "Tension" if demand.axial >= 0.0 else "Compression"
-    check.ratios[label] = abs(demand.axial) / axial.available
+    check.ratios[label] = _share(demand.axial, axial.available)
     check.equations[label] = axial.equation
-    check.ratios["Major flexure"] = abs(mrx) / major.available
+    check.ratios["Major flexure"] = _share(mrx, major.available)
     check.equations["Major flexure"] = major.equation
-    check.ratios["Minor flexure"] = abs(mry) / minor.available
+    check.ratios["Minor flexure"] = _share(mry, minor.available)
     check.equations["Minor flexure"] = minor.equation
-    check.ratios["Major shear"] = abs(demand.shear_major) / v_major.available
+    check.ratios["Major shear"] = _share(demand.shear_major, v_major.available)
     check.equations["Major shear"] = v_major.equation
-    check.ratios["Minor shear"] = abs(demand.shear_minor) / v_minor.available
+    check.ratios["Minor shear"] = _share(demand.shear_minor, v_minor.available)
     check.equations["Minor shear"] = v_minor.equation
     ratio, equation = interaction(
         demand.axial,
@@ -1221,15 +1322,17 @@ def check_member(
         major.available,
         mry,
         minor.available,
+        stress_sum=principal is not None,
     )
     check.ratios["P-M interaction"] = ratio
     check.equations["P-M interaction"] = equation
+    if steel.edition == EDITION_22 and aisc360_torsion.is_hss(shape):
+        _torsion(check, shape, steel, method, demand, length_x, memo, records)
+        _h3_interaction(check, demand, mrx, mry, (axial, major, minor, v_major, v_minor), records)
     if not records:
         return check
-    p = abs(demand.axial) / axial.available if axial.available > 0 else math.inf
-    m = (abs(mrx) / major.available if major.available > 0 else 0.0) + (
-        abs(mry) / minor.available if minor.available > 0 else 0.0
-    )
+    p = _share(demand.axial, axial.available)
+    m = _share(mrx, major.available) + _share(mry, minor.available)
     check.checks.append(
         LimitStateCheck(
             "P-M interaction",
@@ -1239,7 +1342,12 @@ def check_member(
             ratio,
             (
                 _step("Axial ratio", "p = Pr / Pc", f"{format_number(p)}", p),
-                _step("Moment ratio", "m = Mrx/Mcx + Mry/Mcy", f"{format_number(m)}", m),
+                _step(
+                    "Moment ratio",
+                    "m = Mrw/Mcw + Mrz/Mcz" if principal is not None else "m = Mrx/Mcx + Mry/Mcy",
+                    f"{format_number(m)}",
+                    m,
+                ),
                 _step("Interaction", equation, f"{format_number(ratio)}", ratio),
             ),
         )
@@ -1255,3 +1363,81 @@ def check_member(
     for strength in (axial, major, minor, v_major, v_minor):
         check.notes.extend(strength.notes)
     return check
+
+
+def _torsion(
+    check: MemberCheck,
+    shape: SteelShape,
+    steel: Steel,
+    method: Method,
+    demand: Demand,
+    length: float,
+    memo: StrengthMemo | None,
+    records: bool,
+) -> None:
+    """H3.1: the torsional strength of an HSS and the ratio ``Tr / Tc``."""
+
+    def compute() -> Strength:
+        nominal, available, equation, fcr = aisc360_torsion.torsional_strength(
+            shape, steel.Fy, steel.E, length, method
+        )
+        steps = (
+            _step("Critical stress", "Fcr (H3.1)", format_number(fcr), fcr),
+            _step(
+                "Torsional constant",
+                "C (User Note H3.1)",
+                format_number(aisc360_torsion.torsional_constant(shape)),
+                aisc360_torsion.torsional_constant(shape),
+            ),
+            _step("Nominal strength", "Tn = Fcr C", format_number(nominal), nominal),
+        )
+        return Strength(nominal, available, equation, steps=steps)
+
+    strength = memoized(memo, ("torsion", length), compute)
+    check.ratios["Torsion"] = _share(demand.torsion, strength.available)
+    check.equations["Torsion"] = strength.equation
+    if records:
+        _record(check, "Torsion", strength, demand.torsion, memo)
+
+
+def _h3_interaction(
+    check: MemberCheck,
+    demand: Demand,
+    mrx: float,
+    mry: float,
+    strengths: tuple[Strength, Strength, Strength, Strength, Strength],
+    records: bool,
+) -> None:
+    """H3.2: H3-6 when ``Tr`` exceeds 20 % of ``Tc``; below it H1 stands alone."""
+    t = check.ratios["Torsion"]
+    if t <= 0.2:
+        return
+    axial, major, minor, v_major, v_minor = strengths
+    ratio, equation = aisc360_torsion.combined_ratio(
+        _share(demand.axial, axial.available),
+        _share(mrx, major.available),
+        _share(mry, minor.available),
+        _share(demand.shear_major, v_major.available),
+        _share(demand.shear_minor, v_minor.available),
+        t,
+    )
+    check.ratios["P-M-V-T interaction"] = ratio
+    check.equations["P-M-V-T interaction"] = equation
+    if records:
+        check.checks.append(
+            LimitStateCheck(
+                "P-M-V-T interaction",
+                equation,
+                ratio,
+                1.0,
+                ratio,
+                (
+                    _step(
+                        "Interaction",
+                        "Pr/Pc + Mrx/Mcx + Mry/Mcy + (Vr/Vc + Tr/Tc)^2",
+                        format_number(ratio),
+                        ratio,
+                    ),
+                ),
+            )
+        )

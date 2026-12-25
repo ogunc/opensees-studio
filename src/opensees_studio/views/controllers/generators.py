@@ -30,6 +30,7 @@ from opensees_studio.core.building import (
 from opensees_studio.core.generated import GeneratedModel
 from opensees_studio.core.materials.library import is_uniaxial
 from opensees_studio.core.sections import ElasticSection
+from opensees_studio.core.units import unit_system_label
 from opensees_studio.views.controllers.shell import Shell
 from opensees_studio.views.dialogs import FrameWizard
 from opensees_studio.views.dialogs.building_wizard import BuildingWizard
@@ -154,8 +155,11 @@ class GeneratorsController(QObject):
         )
 
         ndm, ndf = TEMPLATE_NDF[key]
+        if key == "soil":
+            self._soil_block(units, dlg.soil_spec())
+            return
         self._vm.new_project(ndm, ndf, dead_case=True, units=units, default_materials=True)
-        self._shell.log(f"New model: {TEMPLATES[key]} ({units.value}).")
+        self._shell.log(f"New model: {TEMPLATES[key]} ({unit_system_label(units)}).")
         if key == "grid":
             self._grid_wizard()
         elif key == "truss2d":
@@ -198,6 +202,37 @@ class GeneratorsController(QObject):
             if key == "beam":
                 self._front_view()
             self._shell.canvas().reframe()
+
+    def _soil_block(self, units: UnitSystem, spec: Any) -> None:
+        """File → New Model → Soil Block: bricks (or plane-strain quads) on a fixed base."""
+        from opensees_studio.core.soil_block import plan_soil_block
+
+        ndm = 2 if spec.ny == 0 else 3
+        self._vm.new_project(ndm, ndm, dead_case=True, units=units, default_materials=False)
+        project = self._vm.project
+        assert project is not None
+        try:
+            plan = plan_soil_block(
+                spec,
+                units,
+                first_node=project.next_node_id(),
+                first_element=project.next_element_id(),
+                material_id=project.next_material_id(),
+            )
+            insert_generated(
+                self._vm,
+                GeneratedModel(
+                    materials=[plan.material] if plan.material is not None else [],
+                    nodes=plan.nodes,
+                    elements=plan.elements,
+                ),
+                text="New model: Soil Block",
+            )
+        except Exception as exc:
+            QMessageBox.critical(self._window, "Cannot create the model", str(exc))
+            return
+        self._shell.log(f"Soil block: {plan.summary()} (ndm = {ndm}, ndf = {ndm}).")
+        self._shell.canvas().reframe()
 
     def new_2d_frame(self) -> None:
         """Planar frame model — (ndm=2, ndf=3): Ux, Uz, Ry per joint, then the wizard.
@@ -421,6 +456,528 @@ class GeneratorsController(QObject):
         if plan.combinations:
             self._shell.log(f"{len(plan.combinations)} load combination(s) generated.")
         for note in plan.notes:
+            self._shell.log(note)
+        self._shell.canvas().reframe()
+
+    def create_sign(self) -> None:
+        """Define → Create Sign: a sign or billboard on one or two posts, one undo step.
+
+        The plan is ``core.signs.plan_sign`` and goes in through
+        ``commands.generated.insert_generated``; this only asks and reports.
+        """
+        from opensees_studio.core.signs import plan_sign
+        from opensees_studio.core.signs.plan import SIGN_GROUPS
+        from opensees_studio.views.dialogs.sign_wizard import SignWizard
+
+        project = self._vm.project
+        if project is None:
+            QMessageBox.information(self._window, "Sign", "Open or create a project first.")
+            return
+        if (project.ndm, project.ndf) != (3, 6):
+            QMessageBox.information(
+                self._window,
+                "Sign",
+                tr(
+                    "A sign needs a 3D frame model (ndm = 3, ndf = 6); this project "
+                    "is ndm = {ndm}, ndf = {ndf}."
+                ).format(ndm=project.ndm, ndf=project.ndf),
+            )
+            return
+        group_names = {key: tr(name) for key, name in SIGN_GROUPS.items()}
+        wizard = SignWizard(
+            self._frame_sections(),
+            units=project.meta.units,
+            define_sections=self._define_sections,
+            planner=lambda spec, sections, loads: plan_sign(
+                project, spec, sections=sections, loads=loads, group_names=group_names
+            ),
+            parent=self._window,
+        )
+        if wizard.exec() != QDialog.DialogCode.Accepted:
+            return
+        try:
+            plan = plan_sign(
+                project,
+                wizard.spec(),
+                sections=wizard.section_choice(),
+                loads=wizard.loads(),
+                group_names=group_names,
+            )
+            insert_generated(self._vm, plan.model, text="Create sign")
+        except Exception as exc:
+            QMessageBox.critical(self._window, "Cannot create the sign", str(exc))
+            return
+        model = plan.model
+        self._shell.log(
+            f"Sign: {len(model.nodes)} joints, {len(model.elements)} members, "
+            f"{len(model.cases)} new load case(s), {len(model.combinations)} combination(s)."
+        )
+        if model.sections:
+            self._shell.log("Sections created: " + ", ".join(s.name for s in model.sections) + ".")
+        for note in model.notes:
+            self._shell.log(note)
+        self._shell.canvas().reframe()
+
+    def create_stair(self) -> None:
+        """Define → Create Stair: a steel stair, straight or with a landing, one undo step.
+
+        The plan is ``core.stairs.plan_stair`` and goes in through
+        ``commands.generated.insert_generated``; this only asks and reports.
+        """
+        from opensees_studio.core.stairs import plan_stair
+        from opensees_studio.core.stairs.plan import STAIR_GROUPS
+        from opensees_studio.views.dialogs.stair_wizard import StairWizard
+
+        project = self._vm.project
+        if project is None:
+            QMessageBox.information(self._window, "Stair", "Open or create a project first.")
+            return
+        if (project.ndm, project.ndf) != (3, 6):
+            QMessageBox.information(
+                self._window,
+                "Stair",
+                tr(
+                    "A stair needs a 3D frame model (ndm = 3, ndf = 6); this project "
+                    "is ndm = {ndm}, ndf = {ndf}."
+                ).format(ndm=project.ndm, ndf=project.ndf),
+            )
+            return
+        group_names = {key: tr(name) for key, name in STAIR_GROUPS.items()}
+        wizard = StairWizard(
+            self._frame_sections(),
+            units=project.meta.units,
+            define_sections=self._define_sections,
+            planner=lambda spec, sections, loads: plan_stair(
+                project, spec, sections=sections, loads=loads, group_names=group_names
+            ),
+            parent=self._window,
+        )
+        if wizard.exec() != QDialog.DialogCode.Accepted:
+            return
+        try:
+            plan = plan_stair(
+                project,
+                wizard.spec(),
+                sections=wizard.section_choice(),
+                loads=wizard.loads(),
+                group_names=group_names,
+            )
+            insert_generated(self._vm, plan.model, text="Create stair")
+        except Exception as exc:
+            QMessageBox.critical(self._window, "Cannot create the stair", str(exc))
+            return
+        model = plan.model
+        self._shell.log(
+            f"Stair: {len(model.nodes)} joints, {len(model.elements)} members, "
+            f"{len(model.cases)} new load case(s), {len(model.combinations)} combination(s)."
+        )
+        if model.sections:
+            self._shell.log("Sections created: " + ", ".join(s.name for s in model.sections) + ".")
+        for note in model.notes:
+            self._shell.log(note)
+        self._shell.canvas().reframe()
+
+    def create_tower(self) -> None:
+        """Define → Create Telecom Tower: a self-supporting lattice tower, one undo step.
+
+        The plan is ``core.towers.plan_tower`` and goes in through
+        ``commands.generated.insert_generated``; this only asks and reports.
+        """
+        from opensees_studio.core.lattice_tower import GROUPS
+        from opensees_studio.core.towers import plan_tower
+        from opensees_studio.views.dialogs.tower_wizard import TowerWizard
+
+        project = self._vm.project
+        if project is None:
+            QMessageBox.information(self._window, "Tower", "Open or create a project first.")
+            return
+        if (project.ndm, project.ndf) != (3, 6):
+            QMessageBox.information(
+                self._window,
+                "Tower",
+                tr(
+                    "A tower needs a 3D frame model (ndm = 3, ndf = 6); this project "
+                    "is ndm = {ndm}, ndf = {ndf}."
+                ).format(ndm=project.ndm, ndf=project.ndf),
+            )
+            return
+        group_names = {key: tr(name) for key, name in GROUPS.items()}
+        wizard = TowerWizard(
+            self._frame_sections(),
+            units=project.meta.units,
+            define_sections=self._define_sections,
+            planner=lambda spec, sections, loads: plan_tower(
+                project, spec, sections=sections, loads=loads, group_names=group_names
+            ),
+            parent=self._window,
+        )
+        if wizard.exec() != QDialog.DialogCode.Accepted:
+            return
+        try:
+            plan = plan_tower(
+                project,
+                wizard.spec(),
+                sections=wizard.section_choice(),
+                loads=wizard.loads(),
+                group_names=group_names,
+            )
+            insert_generated(self._vm, plan.model, text="Create tower")
+        except Exception as exc:
+            QMessageBox.critical(self._window, "Cannot create the tower", str(exc))
+            return
+        model = plan.model
+        self._shell.log(
+            f"Tower: {len(model.nodes)} joints, {len(model.elements)} members, "
+            f"{len(model.cases)} new load case(s), {len(model.combinations)} combination(s)."
+        )
+        if model.sections:
+            self._shell.log("Sections created: " + ", ".join(s.name for s in model.sections) + ".")
+        for note in model.notes:
+            self._shell.log(note)
+        self._shell.canvas().reframe()
+
+    def create_monopole(self) -> None:
+        """Define → Create Monopole: a tapered steel pole with TIA-222-H wind, one undo step."""
+        from opensees_studio.core.towers.monopole import plan_monopole
+        from opensees_studio.views.dialogs.monopole_wizard import MonopoleWizard
+
+        project = self._vm.project
+        if project is None:
+            QMessageBox.information(self._window, "Monopole", "Open or create a project first.")
+            return
+        if (project.ndm, project.ndf) != (3, 6):
+            QMessageBox.information(
+                self._window,
+                "Monopole",
+                tr(
+                    "A tower needs a 3D frame model (ndm = 3, ndf = 6); this project "
+                    "is ndm = {ndm}, ndf = {ndf}."
+                ).format(ndm=project.ndm, ndf=project.ndf),
+            )
+            return
+        group = tr("Pole")
+        wizard = MonopoleWizard(
+            units=project.meta.units,
+            planner=lambda spec, loads: plan_monopole(project, spec, loads=loads, group_name=group),
+            parent=self._window,
+        )
+        if wizard.exec() != QDialog.DialogCode.Accepted:
+            return
+        try:
+            plan = plan_monopole(project, wizard.spec(), loads=wizard.loads(), group_name=group)
+            insert_generated(self._vm, plan.model, text="Create monopole")
+        except Exception as exc:
+            QMessageBox.critical(self._window, "Cannot create the monopole", str(exc))
+            return
+        model = plan.model
+        self._shell.log(
+            f"Monopole: {len(model.nodes)} joints, {len(model.elements)} members, "
+            f"{len(model.cases)} new load case(s), {len(model.combinations)} combination(s)."
+        )
+        for note in model.notes:
+            self._shell.log(note)
+        self._shell.canvas().reframe()
+
+    def create_guyed(self) -> None:
+        """Define → Create Guyed Mast: a lattice mast on tension-only guys, one undo step."""
+        from opensees_studio.core.lattice_tower import GROUPS
+        from opensees_studio.core.towers.guyed import plan_guyed
+        from opensees_studio.views.dialogs.guyed_wizard import GuyedWizard
+
+        project = self._vm.project
+        if project is None or (project.ndm, project.ndf) != (3, 6):
+            QMessageBox.information(
+                self._window,
+                "Guyed Mast",
+                tr("A guyed mast needs a 3D frame model (ndm = 3, ndf = 6)."),
+            )
+            return
+        names = {key: tr(name) for key, name in GROUPS.items()} | {"guys": tr("Guys")}
+        wizard: GuyedWizard | None = None
+
+        def planner(spec: Any, sections: Any, loads: Any) -> Any:
+            assert wizard is not None
+            return plan_guyed(
+                project, spec, wizard.guys(), sections=sections, loads=loads, group_names=names
+            )
+
+        wizard = GuyedWizard(
+            self._frame_sections(),
+            units=project.meta.units,
+            define_sections=self._define_sections,
+            planner=planner,
+            parent=self._window,
+        )
+        if wizard.exec() != QDialog.DialogCode.Accepted:
+            return
+        try:
+            plan = planner(wizard.spec(), wizard.section_choice(), wizard.loads())
+            insert_generated(self._vm, plan.model, text="Create guyed mast")
+        except Exception as exc:
+            QMessageBox.critical(self._window, "Cannot create the guyed mast", str(exc))
+            return
+        model = plan.model
+        self._shell.log(
+            f"Guyed mast: {len(model.nodes)} joints, {len(model.elements)} members, "
+            f"{len(model.cases)} new load case(s), {len(model.combinations)} combination(s)."
+        )
+        for note in model.notes:
+            self._shell.log(note)
+        self._shell.canvas().reframe()
+
+    def create_transmission(self) -> None:
+        """Define → Create Transmission Tower: body, cross-arms and load trees, one undo step."""
+        from opensees_studio.core.lattice_tower import GROUPS
+        from opensees_studio.core.towers.transmission import ARM_GROUPS, plan_transmission_tower
+        from opensees_studio.views.dialogs.transmission_wizard import TransmissionTowerWizard
+
+        project = self._vm.project
+        if project is None or (project.ndm, project.ndf) != (3, 6):
+            QMessageBox.information(
+                self._window,
+                "Transmission Tower",
+                tr("A transmission tower needs a 3D frame model (ndm = 3, ndf = 6)."),
+            )
+            return
+        names = {key: tr(name) for key, name in {**GROUPS, **ARM_GROUPS}.items()}
+
+        def planner(spec: Any, arms: Any, sections: Any, loads: Any) -> Any:
+            return plan_transmission_tower(
+                project, spec, arms, sections=sections, loads=loads, group_names=names
+            )
+
+        wizard = TransmissionTowerWizard(
+            self._frame_sections(),
+            units=project.meta.units,
+            define_sections=self._define_sections,
+            planner=planner,
+            parent=self._window,
+        )
+        if wizard.exec() != QDialog.DialogCode.Accepted:
+            return
+        try:
+            plan = planner(wizard.spec(), wizard.arms(), wizard.section_choice(), wizard.loads())
+            insert_generated(self._vm, plan.model, text="Create transmission tower")
+        except Exception as exc:
+            QMessageBox.critical(self._window, "Cannot create the tower", str(exc))
+            return
+        model = plan.model
+        self._shell.log(
+            f"Transmission tower: {len(model.nodes)} joints, {len(model.elements)} members, "
+            f"{len(model.cases)} new load case(s), {len(model.combinations)} combination(s)."
+        )
+        for note in model.notes:
+            self._shell.log(note)
+        self._shell.canvas().reframe()
+
+    def create_elevated_tank(self) -> None:
+        """Define → Create Elevated Tank: a cross-braced AWWA D100 water tank, one undo step."""
+        from opensees_studio.core.tanks.elevated import TANK_GROUPS, plan_elevated_tank
+        from opensees_studio.views.dialogs.tank_wizard import ElevatedTankWizard
+
+        project = self._vm.project
+        if project is None or (project.ndm, project.ndf) != (3, 6):
+            QMessageBox.information(
+                self._window,
+                "Elevated Tank",
+                tr("An elevated tank needs a 3D frame model (ndm = 3, ndf = 6)."),
+            )
+            return
+        names = {key: tr(name) for key, name in TANK_GROUPS.items()}
+
+        def planner(spec: Any, sections: Any, rod: float, loads: Any) -> Any:
+            return plan_elevated_tank(
+                project, spec, sections=sections, rod_diameter=rod, loads=loads, group_names=names
+            )
+
+        wizard = ElevatedTankWizard(
+            self._frame_sections(),
+            units=project.meta.units,
+            define_sections=self._define_sections,
+            planner=planner,
+            parent=self._window,
+        )
+        if wizard.exec() != QDialog.DialogCode.Accepted:
+            return
+        try:
+            plan = planner(
+                wizard.spec(), wizard.section_choice(), wizard.rod_diameter(), wizard.loads()
+            )
+            insert_generated(self._vm, plan.model, text="Create elevated tank")
+        except Exception as exc:
+            QMessageBox.critical(self._window, "Cannot create the elevated tank", str(exc))
+            return
+        model = plan.model
+        self._shell.log(
+            f"Elevated tank: {len(model.nodes)} joints, {len(model.elements)} members, "
+            f"{len(model.cases)} new load case(s), {len(model.combinations)} combination(s)."
+        )
+        for note in model.notes:
+            self._shell.log(note)
+        self._shell.canvas().reframe()
+
+    def create_concrete_tank(self) -> None:
+        """Define → Create Concrete Tank: a rectangular concrete tank of shells, one undo step."""
+        from opensees_studio.core.tanks.concrete import CONCRETE_TANK_GROUPS, plan_concrete_tank
+        from opensees_studio.views.dialogs.concrete_tank_wizard import ConcreteTankWizard
+
+        project = self._vm.project
+        if project is None or (project.ndm, project.ndf) != (3, 6):
+            QMessageBox.information(
+                self._window,
+                "Concrete Tank",
+                tr("A concrete tank needs a 3D model with shells (ndm = 3, ndf = 6)."),
+            )
+            return
+        names = {key: tr(name) for key, name in CONCRETE_TANK_GROUPS.items()}
+
+        def planner(spec: Any, loads: Any) -> Any:
+            return plan_concrete_tank(project, spec, loads=loads, group_names=names)
+
+        wizard = ConcreteTankWizard(units=project.meta.units, planner=planner, parent=self._window)
+        if wizard.exec() != QDialog.DialogCode.Accepted:
+            return
+        try:
+            plan = planner(wizard.spec(), wizard.loads())
+            insert_generated(self._vm, plan.model, text="Create concrete tank")
+        except Exception as exc:
+            QMessageBox.critical(self._window, "Cannot create the concrete tank", str(exc))
+            return
+        model = plan.model
+        self._shell.log(
+            f"Concrete tank: {len(model.nodes)} joints, {len(model.elements)} shells, "
+            f"{len(model.cases)} new load case(s), {len(model.combinations)} combination(s)."
+        )
+        for note in model.notes:
+            self._shell.log(note)
+        self._shell.canvas().reframe()
+
+    def create_truss_bridge(self) -> None:
+        """Define → Create Truss Bridge: a steel through-truss road bridge, one undo step."""
+        from opensees_studio.core.bridges.truss import BRIDGE_GROUPS, plan_truss_bridge
+        from opensees_studio.views.dialogs.bridge_wizard import TrussBridgeWizard
+
+        project = self._vm.project
+        if project is None or (project.ndm, project.ndf) != (3, 6):
+            QMessageBox.information(
+                self._window,
+                "Truss Bridge",
+                tr("A bridge needs a 3D frame model (ndm = 3, ndf = 6)."),
+            )
+            return
+        names = {key: tr(name) for key, name in BRIDGE_GROUPS.items()}
+
+        def planner(spec: Any, sections: Any, loads: Any) -> Any:
+            return plan_truss_bridge(
+                project, spec, sections=sections, loads=loads, group_names=names
+            )
+
+        wizard = TrussBridgeWizard(
+            self._frame_sections(),
+            units=project.meta.units,
+            define_sections=self._define_sections,
+            planner=planner,
+            parent=self._window,
+        )
+        if wizard.exec() != QDialog.DialogCode.Accepted:
+            return
+        try:
+            plan = planner(wizard.spec(), wizard.section_choice(), wizard.loads())
+            insert_generated(self._vm, plan.model, text="Create truss bridge")
+        except Exception as exc:
+            QMessageBox.critical(self._window, "Cannot create the truss bridge", str(exc))
+            return
+        model = plan.model
+        self._shell.log(
+            f"Truss bridge: {len(model.nodes)} joints, {len(model.elements)} members, "
+            f"{len(model.cases)} new case(s), {len(model.combinations)} combination(s)."
+        )
+        for note in model.notes:
+            self._shell.log(note)
+        self._shell.canvas().reframe()
+
+    def create_footbridge(self) -> None:
+        """Define → Create Pedestrian Bridge: a steel half-through truss, one undo step."""
+        from opensees_studio.core.bridges.footbridge import plan_footbridge
+        from opensees_studio.core.bridges.truss import BRIDGE_GROUPS
+        from opensees_studio.views.dialogs.footbridge_wizard import FootbridgeWizard
+
+        project = self._vm.project
+        if project is None or (project.ndm, project.ndf) != (3, 6):
+            QMessageBox.information(
+                self._window,
+                "Pedestrian Bridge",
+                tr("A bridge needs a 3D frame model (ndm = 3, ndf = 6)."),
+            )
+            return
+        names = {key: tr(name) for key, name in BRIDGE_GROUPS.items()}
+
+        def planner(spec: Any, sections: Any, loads: Any) -> Any:
+            return plan_footbridge(project, spec, sections=sections, loads=loads, group_names=names)
+
+        wizard = FootbridgeWizard(
+            self._frame_sections(),
+            units=project.meta.units,
+            define_sections=self._define_sections,
+            planner=planner,
+            parent=self._window,
+        )
+        if wizard.exec() != QDialog.DialogCode.Accepted:
+            return
+        try:
+            plan = planner(wizard.spec(), wizard.section_choice(), wizard.loads())
+            insert_generated(self._vm, plan.model, text="Create pedestrian bridge")
+        except Exception as exc:
+            QMessageBox.critical(self._window, "Cannot create the pedestrian bridge", str(exc))
+            return
+        model = plan.model
+        self._shell.log(
+            f"Pedestrian bridge: {len(model.nodes)} joints, {len(model.elements)} members, "
+            f"{len(model.cases)} new case(s), {len(model.combinations)} combination(s)."
+        )
+        for note in model.notes:
+            self._shell.log(note)
+        self._shell.canvas().reframe()
+
+    def create_girder_bridge(self) -> None:
+        """Define → Create Girder Bridge: steel I-girders under a composite deck, one undo step."""
+        from opensees_studio.core.bridges.girder import GIRDER_GROUPS, plan_girder_bridge
+        from opensees_studio.views.dialogs.girder_bridge_wizard import GirderBridgeWizard
+
+        project = self._vm.project
+        if project is None or (project.ndm, project.ndf) != (3, 6):
+            QMessageBox.information(
+                self._window,
+                "Girder Bridge",
+                tr("A bridge needs a 3D frame model (ndm = 3, ndf = 6)."),
+            )
+            return
+        names = {key: tr(name) for key, name in GIRDER_GROUPS.items()}
+
+        def planner(spec: Any, section: Any, loads: Any) -> Any:
+            return plan_girder_bridge(project, spec, loads, section=section, group_names=names)
+
+        wizard = GirderBridgeWizard(
+            self._frame_sections(),
+            units=project.meta.units,
+            define_sections=self._define_sections,
+            planner=planner,
+            parent=self._window,
+        )
+        if wizard.exec() != QDialog.DialogCode.Accepted:
+            return
+        try:
+            plan = planner(wizard.spec(), wizard.section_choice(), wizard.loads())
+            insert_generated(self._vm, plan.model, text="Create girder bridge")
+        except Exception as exc:
+            QMessageBox.critical(self._window, "Cannot create the girder bridge", str(exc))
+            return
+        model = plan.model
+        self._shell.log(
+            f"Girder bridge: {len(model.nodes)} joints, {len(model.elements)} members, "
+            f"{len(model.cases)} new case(s), {len(model.combinations)} combination(s)."
+        )
+        for note in model.notes:
             self._shell.log(note)
         self._shell.canvas().reframe()
 

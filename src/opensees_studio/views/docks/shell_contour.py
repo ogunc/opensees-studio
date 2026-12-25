@@ -29,7 +29,7 @@ from opensees_studio.services.shell_fields import SHELL_FIELDS, field_by_key
 from opensees_studio.views.float_field import FloatField
 
 #: Group order in the picker, and the separator between groups.
-_GROUP_ORDER = ("Deformation", "Membrane", "Bending", "Shear")
+_GROUP_ORDER = ("Deformation", "Membrane", "Bending", "Shear", "Design")
 
 
 class ShellContourView(QWidget):

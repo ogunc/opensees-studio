@@ -11,16 +11,40 @@ project invalid.
 
 from __future__ import annotations
 
-from typing import Literal
+from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, PositiveFloat, PositiveInt
 
 from opensees_studio.core._base import omit_when_default
 from opensees_studio.core.design.base_plate import BasePlateDesign
+from opensees_studio.core.design.brbf_model import BrbfSettings
 from opensees_studio.core.design.built_up_model import BuiltUpShape
 from opensees_studio.core.design.combined_footing import CombinedFootingDesign
+from opensees_studio.core.design.composite_model import CompositeSettings
+from opensees_studio.core.design.damper_model import DampedStructure
+from opensees_studio.core.design.diaphragm_model import DiaphragmSettings
+from opensees_studio.core.design.double_angle_model import DoubleAngle
+from opensees_studio.core.design.ebf_model import EbfSettings
 from opensees_studio.core.design.footing import FootingDesign
+from opensees_studio.core.design.girder_bridge_model import GirderBridgeDesign
+from opensees_studio.core.design.isolation_model import IsolationDesign
+from opensees_studio.core.design.joist_model import JoistSettings
+from opensees_studio.core.design.live_load_model import LiveLoadReduction, PatternLiveLoad
+from opensees_studio.core.design.mat_model import MatDesign
+from opensees_studio.core.design.nsp_model import NspSettings
+from opensees_studio.core.design.pile_cap_model import PileCapDesign
+from opensees_studio.core.design.rc_detail_model import (
+    RcBeamDetail,
+    RcColumnDetail,
+    RcMemberDetail,
+)
+from opensees_studio.core.design.settings_base import DesignLoadSet as DesignLoadSet
 from opensees_studio.core.design.shear_tab_model import ShearTabDesign
+from opensees_studio.core.design.slab_model import RibbedSlab, SlabDesign
+from opensees_studio.core.design.spsw_model import SpswSettings
+from opensees_studio.core.design.steel_joint_model import SteelJoint
+from opensees_studio.core.design.storey_checks_model import StoreyCheckSettings
+from opensees_studio.core.design.wall_model import CouplingBeam, PileDesign, WallPier
 
 #: ASCE 7-22 Table 12.12-1 and other common allowable storey drift ratios.
 DRIFT_PRESETS: dict[str, tuple[float, float]] = {
@@ -100,7 +124,7 @@ STABILITY_METHOD_LABELS: dict[str, str] = {
 class SteelMemberDesign(BaseModel):
     """Design overrides of one frame element; every field defaults to "as modelled"."""
 
-    model_config = ConfigDict(extra="forbid", validate_assignment=True)
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False, validate_assignment=True)
     serialize_without_defaults = omit_when_default(
         "shape",
         "k_major",
@@ -108,6 +132,8 @@ class SteelMemberDesign(BaseModel):
         "length_major",
         "length_minor",
         "length_ltb",
+        "length_torsion",
+        "bracing_offset",
         "cb",
         "net_area",
         "shear_lag",
@@ -150,6 +176,21 @@ class SteelMemberDesign(BaseModel):
             "bracing points."
         ),
     )
+    length_torsion: PositiveFloat | None = Field(
+        default=None,
+        description=(
+            "I-shapes: length Lcz between the points braced against twist (AISC 360 E4); "
+            "None = the minor-axis length, or the whole member with a bracing offset."
+        ),
+    )
+    bracing_offset: PositiveFloat | None = Field(
+        default=None,
+        description=(
+            "I-shapes, AISC 360-22 E4(d): distance ya along the web from the shear centre "
+            "to minor-axis braces that do not hold the twist (girts or purlins on one "
+            "flange); None = braces that hold the section at its centre."
+        ),
+    )
     cb: PositiveFloat | None = Field(
         default=None, description="Moment gradient factor; None = from the moment diagram (F1-1)."
     )
@@ -184,7 +225,7 @@ class SteelMemberDesign(BaseModel):
 class AutoSelectList(BaseModel):
     """A named list of AISC shapes a member's section may be chosen from (Design → Auto Select)."""
 
-    model_config = ConfigDict(extra="forbid", validate_assignment=True)
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False, validate_assignment=True)
 
     name: str = Field(min_length=1)
     shapes: list[str] = Field(
@@ -223,7 +264,7 @@ DEFLECTION_PRESETS: dict[str, tuple[tuple[str, float, float], ...]] = {
 class DeflectionLimit(BaseModel):
     """One serviceability limit: a member under ``load set`` deflects at most span / divisor + extra."""
 
-    model_config = ConfigDict(extra="forbid", validate_assignment=True)
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False, validate_assignment=True)
     serialize_without_defaults = omit_when_default("label", "extra")
 
     label: str = ""
@@ -235,19 +276,43 @@ class DeflectionLimit(BaseModel):
     )
 
 
-class DesignLoadSet(BaseModel):
-    """One analysis case or load combination the check envelopes."""
+NEW_CONCRETE_CODE: Literal["ACI 318-25"] = "ACI 318-25"
+"""The edition of ACI 318 of a new project."""
 
-    model_config = ConfigDict(extra="forbid", validate_assignment=True)
+LEGACY_CONCRETE_CODE = "ACI 318-19"
+"""The edition of a saved design that does not name one: it was written before the choice
+existed, or while 318-19 was the default and was left out of the file."""
 
-    source: Literal["case", "combination"]
-    ref_id: PositiveInt
+_CONCRETE_USERS = ("footings", "combined_footings", "pile_caps", "base_plates")
+"""The designs outside :class:`ConcreteDesign` that follow its edition."""
+
+
+def name_concrete_edition(design: Any, code: str) -> None:
+    """Write ``code`` in a design payload whose concrete does not name its edition.
+
+    A save names the edition in use, so a file without one is known to be older.
+    """
+    if not isinstance(design, dict):
+        return
+    concrete = design.get("concrete")
+    if isinstance(concrete, dict):
+        concrete.setdefault("code", code)
+    elif any(design.get(name) for name in _CONCRETE_USERS):
+        design["concrete"] = {"code": code}
 
 
 class ConcreteDesign(BaseModel):
-    """ACI 318-19 settings of Design → Concrete Frame Check (project units)."""
+    """ACI 318 settings of Design → Concrete Frame Check (project units)."""
 
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
+
+    code: Literal["ACI 318-19", "ACI 318-25"] = Field(
+        default=NEW_CONCRETE_CODE,
+        description=(
+            "Edition of ACI 318 for the beams, columns, walls, coupling beams, piles, pile "
+            "caps, footings and anchor rods."
+        ),
+    )
 
     stirrup_area: PositiveFloat | None = Field(
         default=None, description="Av of one stirrup set; None = two 10 mm legs (157 mm²)."
@@ -260,12 +325,68 @@ class ConcreteDesign(BaseModel):
     )
     lam: float = Field(default=1.0, gt=0.0, le=1.0, description="Lightweight factor λ.")
     transverse: Literal["tied", "spiral"] = "tied"
+    members: list[RcMemberDetail] = Field(
+        default_factory=list,
+        description="Reinforcement designed per member (Design → Concrete Reinforcement); "
+        "the check reads it instead of the section's bars.",
+    )
+    frame_system: Literal["ordinary", "special"] = Field(
+        default="ordinary",
+        description="'special': the special moment frame rules of ACI 318-19 Chapter 18 "
+        "are designed and checked too.",
+    )
+    torsion: Literal["equilibrium", "compatibility"] = Field(
+        default="equilibrium",
+        description="'compatibility': the members can shed torsion to the rest of the "
+        "structure, so Tu drops to φTcr after cracking (ACI 318-19 22.7.3.2).",
+    )
+    slenderness: Literal["magnified", "neglected"] = Field(
+        default="magnified",
+        description="'magnified': second-order moments of the columns by moment "
+        "magnification (ACI 318-19 6.6.4); 'neglected': the moments of the analysis as they are.",
+    )
+    sustained_ratio: float = Field(
+        default=0.6,
+        ge=0.0,
+        le=1.0,
+        description="βdns: sustained over total factored axial force (6.6.4.4.4; 0.6 by R6.6.4.4.4).",
+    )
+    walls: list[WallPier] = Field(
+        default_factory=list,
+        description="Structural walls, special (ACI 318-19 18.10) or ordinary (Chapter 11).",
+    )
+    coupling_beams: list[CouplingBeam] = Field(
+        default_factory=list,
+        description="Coupling beams of the walls (ACI 318-19 18.10.7, or 9.9 and 22.5).",
+    )
+    piles: list[PileDesign] = Field(
+        default_factory=list,
+        description="Cast-in-place concrete piles (ACI 318-19 18.13.5.7).",
+    )
+    serialize_without_defaults = omit_when_default(
+        "members",
+        "frame_system",
+        "torsion",
+        "slenderness",
+        "sustained_ratio",
+        "walls",
+        "coupling_beams",
+        "piles",
+    )
+
+    @property
+    def latest_edition(self) -> bool:
+        """Whether the checks follow ACI 318-25."""
+        return self.code == "ACI 318-25"
+
+    def detail_of(self, element_id: int) -> RcBeamDetail | RcColumnDetail | None:
+        return next((m for m in self.members if m.element_id == element_id), None)
 
 
 class DesignSettings(BaseModel):
     """Steel frame check and storey drift check settings of a project."""
 
-    model_config = ConfigDict(extra="forbid", validate_assignment=True)
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False, validate_assignment=True)
     serialize_without_defaults = omit_when_default(
         "method",
         "fy",
@@ -286,16 +407,53 @@ class DesignSettings(BaseModel):
         "base_plates",
         "shear_tabs",
         "built_up",
+        "double_angles",
         "footings",
         "combined_footings",
+        "pile_caps",
+        "mats",
         "footing_service_sets",
         "footing_strength_sets",
         "auto_select_lists",
         "deflection_preset",
         "deflection_limits",
+        "girder_bridge",
+        "storey_checks",
+        "composite",
+        "joists",
+        "brbf",
+        "ebf",
+        "isolation",
+        "nsp",
+        "damped",
+        "slabs",
+        "ribbed_slabs",
+        "spsw",
+        "diaphragms",
+        "gamma_m",
+        "live_load_reduction",
+        "pattern_live_load",
+        "steel_joints",
+        "bar_stock_length",
     )
 
-    code: Literal["AISC 360-16"] = "AISC 360-16"
+    @property
+    def concrete_code(self) -> str:
+        """The edition of ACI 318 of every concrete check of the project."""
+        return (self.concrete or ConcreteDesign()).code
+
+    code: Literal["AISC 360-16", "AISC 360-22", "EN 1993-1-1:2022"] = Field(
+        default="AISC 360-22",
+        description=(
+            "Code of the steel frame check. AISC 360-22 is the edition of new projects; "
+            "360-16 keeps the equations of a project checked with it; EN 1993-1-1:2022 (Eurocode 3) checks I shapes and "
+            "hollow sections with the partial factors below (core.design.ec3)."
+        ),
+    )
+    gamma_m: tuple[PositiveFloat, PositiveFloat, PositiveFloat] = Field(
+        default=(1.0, 1.0, 1.25),
+        description="EN 1993-1-1 partial factors gamma_M0, gamma_M1, gamma_M2 (8.1).",
+    )
     stability_method: StabilityMethod = Field(
         default="unset",
         description=(
@@ -313,6 +471,13 @@ class DesignSettings(BaseModel):
     concrete: ConcreteDesign | None = Field(
         default=None, description="ACI 318-19 settings of the concrete frame check."
     )
+    bar_stock_length: PositiveFloat | None = Field(
+        default=None,
+        description=(
+            "Length of the commercial reinforcing bars the bar bending schedule cuts and "
+            "laps to, project units; None = 12 m (40 ft in a US project)."
+        ),
+    )
     method: Literal["LRFD", "ASD"] = "LRFD"
     fy: PositiveFloat | None = Field(
         default=None,
@@ -328,8 +493,8 @@ class DesignSettings(BaseModel):
     p_delta: bool = Field(
         default=False,
         description=(
-            "Amplify the moments of members in compression by B1 (AISC 360-16 "
-            "C2.1b) when the analysis captures P-Delta but not member curvature."
+            "Amplify the moments of members in compression by B1 (AISC 360 "
+            "Appendix 8, A-8-3) when the analysis captures P-Delta but not member curvature."
         ),
     )
     seismic_system: SeismicSystem = Field(
@@ -368,11 +533,25 @@ class DesignSettings(BaseModel):
         default_factory=list,
         description="Shear tab of each simple beam end (Design → Steel Connections → Connections by Joint).",
     )
+    steel_joints: list[SteelJoint] = Field(
+        default_factory=list,
+        description=(
+            "Flange plates, gussets and HSS joints (Design → Steel Connections → Flange "
+            "Plates, Gussets and HSS Joints)."
+        ),
+    )
     built_up: list[BuiltUpShape] = Field(
         default_factory=list,
         description=(
             "Welded I-shapes defined from their plates (Design → Built-Up Shapes); a "
             "section or member override naming one is checked with its properties."
+        ),
+    )
+    double_angles: list[DoubleAngle] = Field(
+        default_factory=list,
+        description=(
+            "Pairs of angles back to back (Design → Double Angles); a section or member "
+            "override naming one is checked as a double angle (E4, E6, F9)."
         ),
     )
 
@@ -383,6 +562,13 @@ class DesignSettings(BaseModel):
     combined_footings: list[CombinedFootingDesign] = Field(
         default_factory=list,
         description="Combined footings, each under two or more supports (Design → Footings).",
+    )
+    mats: list[MatDesign] = Field(
+        default_factory=list, description="Mat foundations of shells on area springs (ACI 318)."
+    )
+    pile_caps: list[PileCapDesign] = Field(
+        default_factory=list,
+        description="Pile caps, one per support that stands on piles (Design → Pile Caps).",
     )
     footing_service_sets: list[DesignLoadSet] = Field(
         default_factory=list,
@@ -404,6 +590,14 @@ class DesignSettings(BaseModel):
         description=(
             "Lists of candidate shapes (Design → Auto Select Lists); a member names one in "
             "SteelMemberDesign.auto_select."
+        ),
+    )
+
+    storey_checks: StoreyCheckSettings | None = Field(
+        default=None,
+        description=(
+            "Per-storey seismic checks (Design → Storey Seismic Checks): spectrum scaling, "
+            "irregularities, θ, Ax, ρ; None = the defaults, cases found by name."
         ),
     )
 
@@ -429,6 +623,72 @@ class DesignSettings(BaseModel):
     def built_up_by_name(self) -> dict[str, BuiltUpShape]:
         """Built-up shapes by upper-case name (names are matched case-blind)."""
         return {shape.name.strip().upper(): shape for shape in self.built_up}
+
+    def double_angles_by_name(self) -> dict[str, DoubleAngle]:
+        """Double angles by upper-case name (names are matched case-blind)."""
+        return {pair.name.strip().upper(): pair for pair in self.double_angles}
+
+    composite: CompositeSettings | None = Field(
+        default=None,
+        description="Slabs and composite beams of Design → Composite Beams (AISC 360-22 I).",
+    )
+    joists: JoistSettings | None = Field(
+        default=None,
+        description="SJI joist catalog and members of Design → Steel Joists (SJI 100-2020).",
+    )
+
+    brbf: BrbfSettings | None = Field(
+        default=None,
+        description="Buckling-restrained braces of Design → BRB Braces (AISC 341-22 F4).",
+    )
+    ebf: EbfSettings | None = Field(
+        default=None,
+        description="Links of eccentrically braced frames of Design → EBF Links (AISC 341-22 F3).",
+    )
+    nsp: NspSettings | None = Field(
+        default=None,
+        description="Design → Target Displacement: ASCE 41-23 7.4.3 on a pushover case.",
+    )
+    slabs: list[SlabDesign] = Field(
+        default_factory=list,
+        description="Design → Slabs: strips, columns and materials of two-way slabs (ACI 318-19).",
+    )
+    ribbed_slabs: list[RibbedSlab] = Field(
+        default_factory=list,
+        description="The ribs of the shell sections made by Define → Ribbed Slab Wizard.",
+    )
+
+    isolation: IsolationDesign | None = Field(
+        default=None,
+        description="Isolation system of Design → Isolation System (ASCE 7-16 17.5).",
+    )
+
+    damped: DampedStructure | None = Field(
+        default=None,
+        description="Structure with dampers of Design → Damped Structure (ASCE 7-16 18.7.2).",
+    )
+    spsw: SpswSettings | None = Field(
+        default=None,
+        description="Web plates of special plate shear walls of Design → SPSW Panels (AISC 341-22 F5).",
+    )
+    diaphragms: DiaphragmSettings | None = Field(
+        default=None,
+        description="Steel deck floor diaphragms of Design → Deck Diaphragms (ASCE 7 12.10, SDI).",
+    )
+
+    live_load_reduction: LiveLoadReduction | None = Field(
+        default=None,
+        description="Live load reduction of the members' design (Design → Live Load Reduction).",
+    )
+    pattern_live_load: PatternLiveLoad | None = Field(
+        default=None,
+        description="The live load arrangements made by Define → Pattern Live Load.",
+    )
+
+    girder_bridge: GirderBridgeDesign | None = Field(
+        default=None,
+        description="The girder bridge Define → Create Girder Bridge made (AASHTO LRFD check).",
+    )
 
     drift_limit: PositiveFloat = Field(
         default=0.020, description="Allowable storey drift ratio (drift / storey height)."

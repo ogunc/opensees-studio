@@ -59,6 +59,7 @@ from opensees_studio.core.diaphragms import (
 from opensees_studio.core.duplicates import ZERO_LENGTH_CLASSES, default_tolerance
 from opensees_studio.core.geometry.elements import (
     BeamWithHingesElement,
+    BrickElement,
     CorotTrussElement,
     DispBeamColumn,
     ElasticBeamColumn,
@@ -66,6 +67,7 @@ from opensees_studio.core.geometry.elements import (
     QuadElement,
     ShellDKGTElement,
     ShellMITC4Element,
+    Tri31Element,
     TrussElement,
     ZeroLengthElement,
 )
@@ -422,7 +424,9 @@ def _element_rows(
         return [row]
     if isinstance(element, FRAME_CLASSES):
         return _frame_rows((ids[0], ids[1]), points[ids[0]], points[ids[1]], ndm, ndf)
-    if isinstance(element, (QuadElement, ShellMITC4Element, ShellDKGTElement)):
+    if isinstance(
+        element, (QuadElement, Tri31Element, BrickElement, ShellMITC4Element, ShellDKGTElement)
+    ):
         pts = np.array([points[n] for n in ids])
         complement = _complement_rows(_rigid_body_matrix(pts, ndm, ndf))
         rows = []
@@ -575,7 +579,18 @@ def check_model(
             )
             rejected.append(el)
             continue
-        if isinstance(el, QuadElement) and (ndm, ndf) != (2, 2):
+        if isinstance(el, BrickElement) and (ndm, ndf) != (3, 3):
+            findings.append(
+                Finding(
+                    Severity.ERROR,
+                    "dof_mismatch",
+                    f"{label} is a 3D solid and needs ndm=3, ndf=3 (the model has ndm={ndm}, ndf={ndf}).",
+                    element_ids=(el.id,),
+                )
+            )
+            rejected.append(el)
+            continue
+        if isinstance(el, (QuadElement, Tri31Element)) and (ndm, ndf) != (2, 2):
             findings.append(
                 Finding(
                     Severity.ERROR,
@@ -664,8 +679,12 @@ def check_model(
             _Connection(link.retained_node, link.constrained_node, tuple(range(1, ndf + 1)))
         )
 
+    held: set[int] = set()  # floating retained nodes of semirigid floors, fixed whole
     for diaphragm in project.diaphragms:
         label = f"diaphragm {diaphragm.id}"
+        if diaphragm.kind == "semirigid":
+            held.add(diaphragm.retained_node)
+            continue
         if diaphragm.retained_node not in nodes:
             findings.append(
                 Finding(
@@ -707,6 +726,7 @@ def check_model(
     # loose, the element is what is wrong, and that has its own finding.
     for el in rejected:
         touched.update(n for n in el.nodes if n in nodes)
+    touched |= held & set(nodes)
 
     for node in project.nodes:
         if node.id in touched:
@@ -734,7 +754,7 @@ def check_model(
             )
 
     # ── connectivity ────────────────────────────────────────────────
-    live = [n for n in nodes if n in touched]
+    live = [n for n in nodes if n in touched and n not in held]
     groups = _UnionFind(live)
     for el in usable:
         first, *rest = el.nodes
@@ -859,6 +879,11 @@ def _carries_nothing(pattern: Any) -> bool:
     )
 
 
+def has_body_forces(project: Any) -> bool:
+    """Some quad or brick carries a body force (``b1``..``b3``), which acts in every case."""
+    return any(getattr(el, name, 0.0) for el in project.elements for name in ("b1", "b2", "b3"))
+
+
 def _case_findings(project: Project) -> list[Finding]:
     """A case that names a missing pattern or preload, or applies no load at all."""
     findings: list[Finding] = []
@@ -871,7 +896,7 @@ def _case_findings(project: Project) -> list[Finding]:
         findings.extend(_dynamic_case_findings(project, case, label))
         if not isinstance(case, StaticCase) or case.preload_case_ids:
             continue
-        if case.notional_ratio > 0.0:
+        if case.notional_ratio > 0.0 or has_body_forces(project):
             continue
         applied = [patterns[i] for i in case.pattern_ids if i in patterns]
         if applied and all(_carries_nothing(p) for p in applied):

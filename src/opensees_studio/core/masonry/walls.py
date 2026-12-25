@@ -39,7 +39,7 @@ OpeningKind = Literal["door", "window"]
 class Opening(BaseModel):
     """A door or a window: a rectangle in the wall's own coordinates."""
 
-    model_config = ConfigDict(extra="forbid", validate_assignment=True)
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False, validate_assignment=True)
 
     kind: OpeningKind = "window"
     x: float = Field(

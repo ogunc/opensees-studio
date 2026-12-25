@@ -28,6 +28,7 @@ from PySide6.QtWidgets import (
 )
 
 from opensees_studio.core import UnitConverter
+from opensees_studio.core.number_format import format_number
 from opensees_studio.services.results import TransientResults
 from opensees_studio.views.i18n import tr
 from opensees_studio.views.plot_style import add_legend, axis_label, readable_plot
@@ -131,6 +132,13 @@ class TimeHistoryView(QWidget):
         self._clear_btn = QPushButton("Clear")
         self._clear_btn.clicked.connect(self._clear_traces)
         controls.addWidget(self._clear_btn)
+
+        self._energy_btn = QPushButton("Energy balance")
+        self._energy_btn.setToolTip(
+            tr("Plot the input, kinetic, deformation and damping energy of the run")
+        )
+        self._energy_btn.clicked.connect(self.show_energy)
+        controls.addWidget(self._energy_btn)
         controls.addStretch(1)
 
         self._hide_btn = QPushButton("Hide")
@@ -198,6 +206,39 @@ class TimeHistoryView(QWidget):
             self._traces[index] = (nid, dof, quantity, item)
         self._plot.setLabel("left", self._quantity_axis_label(quantity))
 
+    def show_energy(self) -> None:
+        """Replace the traces with the energy balance of the run, when it was recorded."""
+        if self._results is None:
+            return
+        energy = self._results.energy()
+        if energy is None:
+            self._info.setText(
+                tr(
+                    "This run has no energy balance: tick Energy balance in the case and run it again."
+                )
+            )
+            return
+        self._clear_traces()
+        factor = self._converter.factor("moment")
+        terms = (
+            ("Input", energy.input),
+            ("Kinetic", energy.kinetic),
+            ("Deformation", energy.deformation),
+            ("Damping", energy.damping),
+            ("Error", energy.error),
+        )
+        for k, (name, values) in enumerate(terms):
+            pen = pg.mkPen(color=_COLORS[k % len(_COLORS)], width=2)
+            item = self._plot.plot(energy.time, values * factor, pen=pen, name=tr(name))
+            self._traces.append((0, 0, "energy", item))
+            self._trace_list.addItem(QListWidgetItem(tr(name)))
+        self._plot.setLabel("left", axis_label(tr("Energy"), self._converter.labels.moment))
+        error = format_number(100.0 * energy.relative_error())
+        note = tr("Energy balance: largest error {error} % of the input.").format(error=error)
+        if energy.damping_from_balance:
+            note += " " + tr("Modal damping: the damping energy is what closes the balance.")
+        self._info.setText(note)
+
     def _quantity_axis_label(self, quantity: str) -> str:
         title, per_time = _QUANTITY_LABEL[quantity]
         return axis_label(title, f"{self._converter.labels.length}{per_time}")
@@ -206,6 +247,9 @@ class TimeHistoryView(QWidget):
         """Redraw every trace with the current display units (keeps the selection)."""
         traces = list(self._traces)
         self._clear_traces()
+        if any(quantity == "energy" for _nid, _dof, quantity, _item in traces):
+            self.show_energy()
+            return
         for nid, dof, quantity, _item in traces:
             self._add_trace(nid, dof, quantity)
         if traces:

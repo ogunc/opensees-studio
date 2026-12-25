@@ -122,6 +122,12 @@ ASSIGN_ACTIONS: tuple[ActionSpec, ...] = (
         "areas.shell_formulation",
         needs=_ELEMENTS,
     ),
+    ActionSpec(
+        "assign.wall_labels",
+        "&Pier and Spandrel Labels…",
+        "areas.wall_labels",
+        needs=_ELEMENTS,
+    ),
     _springs("area", "&Area Springs…"),
     _springs("edge", "&Edge Springs…"),
     _springs("line", "&Line Springs…"),

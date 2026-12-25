@@ -137,6 +137,28 @@ Tester service.
 The summary counts were recomputed from the tables; the original figures did
 not match the rows.
 
+### Catalog bridge status (2026-12-05)
+
+Every one of the 34 catalog *materials* is now wired or refused with a reason
+(`services/catalog_emitters.py`, `core/catalog_conversion.py`):
+
+- 24 convert to the Studio material they are (Steel01/02, the concretes,
+  ElasticPP and its gap, Hysteretic, ReinforcingSteel, Viscous and the damper,
+  Py/Qz/TzSimple1, MinMax, Parallel, Series, the initial strain and stress
+  wrappers, ElasticIsotropic, ElasticOrthotropic, J2Plasticity) and are emitted
+  by the Library emitter; the Material Tester gives the same curve to the bit.
+- `Elastic` keeps its positional emitter; `Hyperbolic_Gap`, `BondSP01` (kip-in
+  only: OpenSees reads ksi and inches), `PressureIndependMultiYield`,
+  `PressureDependMultiYield`, `PressureDependMultiYield02` (elastic stage only)
+  and `Contact` (`ContactMaterial2D/3D`) have their own signature, checked
+  against the solver (a plane-strain quad of the soil matches the equivalent
+  ElasticIsotropic to 1e-9).
+- `Ramberg-Osgood steel` (removed from compiled OpenSees), `Damage2p` (not in
+  the OpenSeesPy 3.8 wheel) and `User_Material` (a user-compiled library) are
+  refused with that reason.
+
+The notes below are the 2026-10-04 state, kept for the measurements.
+
 ### Catalog bridge status (2026-10-04)
 
 `CatalogMaterial` + `services/catalog_emitters.py` connect the generated

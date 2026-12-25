@@ -3,10 +3,11 @@
 from __future__ import annotations
 
 from collections.abc import Callable
+from pathlib import Path
 from typing import Any
 
 from PySide6.QtCore import QObject
-from PySide6.QtWidgets import QDialog, QMessageBox
+from PySide6.QtWidgets import QDialog, QFileDialog, QMessageBox
 
 from opensees_studio.commands import (
     AddNotionalLoadsCommand,
@@ -16,8 +17,10 @@ from opensees_studio.commands import (
     SetConnectionsCommand,
     SetDesignSettingsCommand,
     SetGussetsCommand,
+    SetSpectrumScaleFactorsCommand,
 )
 from opensees_studio.core import LinearTimeSeries
+from opensees_studio.core.analysis import ScaleKey
 from opensees_studio.core.design.settings import DesignSettings
 from opensees_studio.core.design.stability import notional_pattern
 from opensees_studio.core.labels import label_of
@@ -50,6 +53,7 @@ class DesignController(QObject):
         results: Callable[[], dict[int, Any]],
         show_ratios: Callable[..., None],
         run_all: Callable[[], None] | None = None,
+        all_results: Callable[[], list[Any]] | None = None,
     ) -> None:
         super().__init__(shell.window)
         self._shell = shell
@@ -58,6 +62,8 @@ class DesignController(QObject):
         self._results = results
         self._show_ratios = show_ratios
         self._run_all = run_all
+        #: Every current result, influence lines included (the report's list).
+        self._all_results = all_results
 
     # ── basis and stability ───────────────────────────────────────────
     def design_basis(self) -> None:
@@ -98,7 +104,9 @@ class DesignController(QObject):
         if not cases:
             return
         self._vm.apply_command(
-            ReplaceDirectAnalysisCasesCommand(self._vm, cases, dialog.settings())
+            ReplaceDirectAnalysisCasesCommand(
+                self._vm, cases, dialog.settings(), dialog.combinations()
+            )
         )
         self._shell.log(
             f"Direct Analysis Method: {len(cases)} case(s) generated; run them "
@@ -175,6 +183,206 @@ class DesignController(QObject):
                 f"{chosen} element(s) with a role set by hand."
             )
 
+    def live_load_reduction(self) -> None:
+        """Design → Live Load Reduction: the live load factor of every beam and column."""
+        from opensees_studio.views.dialogs.live_load_reduction import LiveLoadReductionDialog
+
+        project = self._vm.project
+        if project is None:
+            return
+        dialog = LiveLoadReductionDialog(project, self._window)
+        if dialog.exec() != QDialog.DialogCode.Accepted:
+            return
+        settings = dialog.settings()
+        if settings == (project.design or DesignSettings()):
+            return
+        self._vm.apply_command(SetDesignSettingsCommand(self._vm, settings))
+        reduced = [m for m in dialog.report().members if m.factor < 1.0]
+        if settings.live_load_reduction is None:
+            self._shell.log("Live load reduction: off.")
+        else:
+            self._shell.log(
+                f"Live load reduction ({settings.live_load_reduction.code}): "
+                f"{len(reduced)} span(s) and column(s) reduced"
+                + (
+                    f", smallest factor {format_number(min(m.factor for m in reduced))}."
+                    if reduced
+                    else "."
+                )
+            )
+
+    def double_angles(self) -> None:
+        """Design → Double Angles: pairs of angles, and their analysis sections, one undo step."""
+        from opensees_studio.views.dialogs.double_angles import DoubleAnglesDialog
+
+        project = self._vm.project
+        if project is None:
+            return
+        dialog = DoubleAnglesDialog(project, self._window)
+        if dialog.exec() != QDialog.DialogCode.Accepted:
+            return
+        settings = dialog.settings()
+        sections = dialog.new_sections()
+        if settings == (project.design or DesignSettings()) and not sections:
+            return
+        stack = self._vm.undo_stack
+        stack.beginMacro("Double angles")
+        try:
+            if settings != (project.design or DesignSettings()):
+                self._vm.apply_command(SetDesignSettingsCommand(self._vm, settings))
+            if sections:
+                self._vm.apply_command(AddSectionsCommand(self._vm, sections))
+        finally:
+            stack.endMacro()
+        self._shell.log(
+            f"Double angles: {len(settings.double_angles)} defined"
+            + (f", {len(sections)} analysis section(s) added." if sections else ".")
+        )
+
+    def composite_beams(self) -> None:
+        """Design → Composite Beams: slabs, beams and the AISC 360-22 Chapter I check."""
+        from opensees_studio.views.dialogs.composite_beams import CompositeBeamsDialog
+
+        project = self._vm.project
+        if project is None:
+            return
+        dialog = CompositeBeamsDialog(
+            project,
+            self._results(),
+            frozenset(self._shell.canvas().selection.elements),
+            self._window,
+        )
+        accepted = dialog.exec() == QDialog.DialogCode.Accepted
+        if accepted:
+            settings = dialog.settings()
+            if settings != (project.design or DesignSettings()):
+                self._vm.apply_command(SetDesignSettingsCommand(self._vm, settings))
+        report = dialog.report()
+        if report is not None and report.rows:
+            self._shell.log(f"Composite beams (AISC 360-22 Chapter I): {report.summary()}")
+        if dialog.select_failing_requested:
+            self._shell.canvas().selection.set_selection(set(), dialog.failing_elements())
+
+    def steel_joists(self) -> None:
+        """Design → Steel Joists: SJI catalog, joists and joist girders, and their check."""
+        from opensees_studio.views.dialogs.steel_joists import SteelJoistsDialog
+
+        project = self._vm.project
+        if project is None:
+            return
+        dialog = SteelJoistsDialog(
+            project,
+            self._results(),
+            frozenset(self._shell.canvas().selection.elements),
+            self._window,
+        )
+        if dialog.exec() == QDialog.DialogCode.Accepted:
+            settings = dialog.settings()
+            if settings != (project.design or DesignSettings()):
+                self._vm.apply_command(SetDesignSettingsCommand(self._vm, settings))
+        report = dialog.report()
+        if report is not None and report.rows:
+            self._shell.log(f"Steel joists (SJI 100-2020): {report.summary()}")
+
+    def floor_vibration(self) -> None:
+        """Design → Floor Vibration: floor bays and the AISC DG11 Chapter 4 walking check."""
+        from opensees_studio.views.dialogs.floor_vibration import FloorVibrationDialog
+
+        project = self._vm.project
+        if project is None:
+            return
+        dialog = FloorVibrationDialog(project, self._window)
+        if dialog.exec() == QDialog.DialogCode.Accepted:
+            settings = dialog.settings()
+            if settings != (project.design or DesignSettings()):
+                self._vm.apply_command(SetDesignSettingsCommand(self._vm, settings))
+        report = dialog.report()
+        if report is not None and report.rows:
+            self._shell.log(f"Floor vibration (AISC DG11): {report.summary()}")
+
+    def brb_braces(self) -> None:
+        """Design → BRB Braces: buckling-restrained braces and their AISC 341-22 F4 check."""
+        from opensees_studio.views.dialogs.brb_braces import BrbBracesDialog
+
+        project = self._vm.project
+        if project is None:
+            return
+        dialog = BrbBracesDialog(
+            project,
+            self._results(),
+            frozenset(self._shell.canvas().selection.elements),
+            self._window,
+        )
+        if dialog.exec() == QDialog.DialogCode.Accepted:
+            settings = dialog.settings()
+            if settings != (project.design or DesignSettings()):
+                self._vm.apply_command(SetDesignSettingsCommand(self._vm, settings))
+        report = dialog.report()
+        if report is not None and report.rows:
+            self._shell.log(f"BRB braces (AISC 341-22 F4): {report.summary()}")
+        if dialog.select_failing_requested:
+            self._shell.canvas().selection.set_selection(set(), dialog.failing_elements())
+
+    def ebf_links(self) -> None:
+        """Design → EBF Links: links of eccentrically braced frames, AISC 341-22 F3."""
+        from opensees_studio.views.dialogs.ebf_links import EbfLinksDialog
+
+        project = self._vm.project
+        if project is None:
+            return
+        dialog = EbfLinksDialog(
+            project,
+            self._results(),
+            frozenset(self._shell.canvas().selection.elements),
+            self._window,
+        )
+        if dialog.exec() == QDialog.DialogCode.Accepted:
+            settings = dialog.settings()
+            if settings != (project.design or DesignSettings()):
+                self._vm.apply_command(SetDesignSettingsCommand(self._vm, settings))
+        report = dialog.report()
+        if report is not None and report.rows:
+            self._shell.log(f"EBF links (AISC 341-22 F3): {report.summary()}")
+        if dialog.select_failing_requested:
+            self._shell.canvas().selection.set_selection(set(), dialog.failing_elements())
+
+    def spsw_panels(self) -> None:
+        """Design → SPSW Panels: web plates of special plate shear walls, AISC 341-22 F5."""
+        from opensees_studio.views.dialogs.spsw_panels import SpswPanelsDialog
+
+        project = self._vm.project
+        if project is None:
+            return
+        dialog = SpswPanelsDialog(
+            project,
+            self._results(),
+            frozenset(self._shell.canvas().selection.elements),
+            self._window,
+        )
+        if dialog.exec() == QDialog.DialogCode.Accepted:
+            settings = dialog.settings()
+            if settings != (project.design or DesignSettings()):
+                self._vm.apply_command(SetDesignSettingsCommand(self._vm, settings))
+        report = dialog.report()
+        if report is not None and report.rows:
+            self._shell.log(f"SPSW panels (AISC 341-22 F5): {report.summary()}")
+
+    def deck_diaphragms(self) -> None:
+        """Design → Deck Diaphragms: Fpx, chords, collectors and the SDI deck shear."""
+        from opensees_studio.views.dialogs.deck_diaphragms import DeckDiaphragmsDialog
+
+        project = self._vm.project
+        if project is None:
+            return
+        dialog = DeckDiaphragmsDialog(project, self._results(), self._window)
+        if dialog.exec() == QDialog.DialogCode.Accepted:
+            settings = dialog.settings()
+            if settings != (project.design or DesignSettings()):
+                self._vm.apply_command(SetDesignSettingsCommand(self._vm, settings))
+        report = dialog.report()
+        if report is not None and report.rows:
+            self._shell.log(f"Deck diaphragms (ASCE 7 12.10, SDI): {report.summary()}")
+
     def built_up(self) -> None:
         """Design → Built-Up Shapes: welded I-shapes, and their analysis sections, one undo step."""
         from opensees_studio.views.dialogs.built_up_shapes import BuiltUpShapesDialog
@@ -205,7 +413,7 @@ class DesignController(QObject):
 
     # ── steel frame ───────────────────────────────────────────────────
     def steel_check(self) -> None:
-        """Design → Steel Frame Check: AISC 360-16 ratios over this session's results.
+        """Design → Steel Frame Check: AISC 360 ratios over this session's results.
 
         The dialog reads the case results cache and runs nothing itself; its
         settings are stored on OK with one undoable command.
@@ -227,7 +435,7 @@ class DesignController(QObject):
         report = dialog.report()
         if report is not None:
             self._shell.log(
-                f"Steel frame check (AISC 360-16, {settings.method}): "
+                f"Steel frame check ({settings.code}, {settings.method}): "
                 f"{report.summary(lambda eid: label_of(project, 'element', eid))}"
             )
             for note in report.notes:
@@ -249,7 +457,7 @@ class DesignController(QObject):
         forces of the new sections.
         """
         from opensees_studio.commands import AssignSectionCommand
-        from opensees_studio.core.auto_select import apply_changes
+        from opensees_studio.core.auto_select import apply_changes, with_pairs
         from opensees_studio.views.dialogs.auto_select import AutoSelectDialog
 
         project = self._vm.project
@@ -263,6 +471,8 @@ class DesignController(QObject):
         if settings == (project.design or DesignSettings()) and not changes:
             return
         changed = apply_changes(project, changes) if changes else project
+        if changed.design is not None:  # the double angles the changes made
+            settings = with_pairs(settings, changed.design.double_angles)
         known = {s.id for s in project.sections}
         sections = [s for s in changed.sections if s.id not in known]
         before = {e.id: getattr(e, "section_id", None) for e in project.elements}
@@ -294,7 +504,7 @@ class DesignController(QObject):
     def steel_ratios(self) -> None:
         """Design → Display Steel Ratios: paint the members by the stored check's ratios.
 
-        Runs the AISC 360-16 check with the project's design settings (the
+        Runs the AISC 360 check with the project's design settings (the
         defaults when none were stored) over this session's results, as the
         Steel Frame Check dialog would, and shows the overlay with its legend.
         """
@@ -315,7 +525,7 @@ class DesignController(QObject):
             QMessageBox.information(self._window, "Display Steel Ratios", reason)
             return
         self._shell.log(
-            f"Steel frame check (AISC 360-16, {settings.method}): "
+            f"Steel frame check ({settings.code}, {settings.method}): "
             f"{report.summary(lambda eid: label_of(project, 'element', eid))}"
         )
         self._show_ratios(report, settings)
@@ -331,6 +541,282 @@ class DesignController(QObject):
         settings = dialog.settings()
         if settings != project.design:
             self._vm.apply_command(SetDesignSettingsCommand(self._vm, settings))
+
+    def isolation_system(self) -> None:
+        """Design → Isolation System: ASCE 7-16 Section 17.5 for both bounds."""
+        from opensees_studio.views.dialogs.isolation_system import IsolationSystemDialog
+
+        project = self._vm.project
+        if project is None:
+            return
+        dialog = IsolationSystemDialog(project, self._window)
+        if dialog.exec() == QDialog.DialogCode.Accepted:
+            settings = dialog.settings()
+            if settings != (project.design or DesignSettings()):
+                self._vm.apply_command(SetDesignSettingsCommand(self._vm, settings))
+        report = dialog.report()
+        if report is not None:
+            self._shell.log(
+                f"Isolation system (ASCE 7-16 17.5): DM {format_number(report.governing('dm'))}, "
+                f"Vb {format_number(report.governing('vb'))}"
+            )
+
+    def damped_structure(self) -> None:
+        """Design → Damped Structure: ASCE 7-16 Section 18.7.2 for one direction."""
+        from opensees_studio.views.dialogs.damped_structure import DampedStructureDialog
+
+        project = self._vm.project
+        if project is None:
+            return
+        dialog = DampedStructureDialog(project, self._window)
+        if dialog.exec() == QDialog.DialogCode.Accepted:
+            settings = dialog.settings()
+            if settings != (project.design or DesignSettings()):
+                self._vm.apply_command(SetDesignSettingsCommand(self._vm, settings))
+        report = dialog.report()
+        if report is not None:
+            self._shell.log(
+                f"Damped structure (ASCE 7-16 18.7.2): V {format_number(report.v_design)}, "
+                f"D1D {format_number(report.d1d)}"
+            )
+
+    def storey_checks(self) -> None:
+        """Design → Storey Seismic Checks: spectrum scaling, irregularities, θ, Ax and ρ."""
+        from opensees_studio.views.dialogs.storey_checks import StoreyChecksDialog
+
+        project = self._vm.project
+        if project is None:
+            return
+        dialog = StoreyChecksDialog(project, self._results(), self._apply_scales, self._window)
+        dialog.run_check()
+        if dialog.exec() != QDialog.DialogCode.Accepted:
+            return
+        settings = _unedited_as_none(project.design, dialog.settings(), "storey_checks")
+        if settings != project.design:
+            self._vm.apply_command(SetDesignSettingsCommand(self._vm, settings))
+
+    def record_suite(self) -> None:
+        """Design → Record Suite: the storey drift of a suite of time histories (ASCE 7-16 16.4)."""
+        from opensees_studio.views.dialogs.record_suite import RecordSuiteDialog
+
+        project = self._vm.project
+        if project is None:
+            return
+        dialog = RecordSuiteDialog(project, self._results(), self._window)
+        dialog.run_check()
+        dialog.exec()
+
+    def target_displacement(self) -> None:
+        """Design → Target Displacement: ASCE 41-23 7.4.3 on a pushover case of this session."""
+        from opensees_studio.views.dialogs.target_displacement import TargetDisplacementDialog
+
+        project = self._vm.project
+        if project is None:
+            return
+        dialog = TargetDisplacementDialog(project, self._results(), self._window)
+        dialog.compute()
+        if dialog.exec() != QDialog.DialogCode.Accepted:
+            return
+        settings = _unedited_as_none(
+            project.design,
+            (project.design or DesignSettings()).model_copy(update={"nsp": dialog.settings()}),
+            "nsp",
+        )
+        if settings != (project.design or DesignSettings()):
+            self._vm.apply_command(SetDesignSettingsCommand(self._vm, settings))
+        if dialog.outcome is not None:
+            self._shell.log(
+                f"Target displacement (ASCE 41-23 Eq. 7-29): {format_number(dialog.outcome.delta_t)}"
+            )
+
+    def _apply_scales(self, factors: dict[ScaleKey, float]) -> None:
+        if self._vm.project is not None and factors:
+            self._vm.apply_command(SetSpectrumScaleFactorsCommand(self._vm, factors))
+            self._shell.log("Scale factors set on the response spectrum cases; run them again.")
+
+    def tower_check(self) -> None:
+        """Design → Tower Members: TIA-222-H chapter 4 over this session's results."""
+        from opensees_studio.views.dialogs.tower_check import TowerCheckDialog
+
+        project = self._vm.project
+        if project is None:
+            return
+        dialog = TowerCheckDialog(project, self._results(), self._window)
+        dialog.exec()
+        report = dialog.report()
+        if report is not None:
+            self._shell.log(f"Tower member check (TIA-222-H): {report.summary()}")
+        if dialog.select_failing_requested:
+            failing = dialog.failing_elements()
+            self._shell.canvas().selection.set_selection(set(), failing)
+
+    def tank_check(self) -> None:
+        """Design → Tank Members: AWWA D100-21 over this session's results."""
+        from opensees_studio.views.dialogs.tank_check import TankCheckDialog
+
+        project = self._vm.project
+        if project is None:
+            return
+        dialog = TankCheckDialog(project, self._results(), self._window)
+        dialog.exec()
+        self._shell.log(f"Tank member check (AWWA D100-21): {dialog.report().summary()}")
+        if dialog.select_failing_requested:
+            self._shell.canvas().selection.set_selection(set(), dialog.failing_elements())
+
+    def concrete_walls(self) -> None:
+        """Design → Concrete Walls: define structural walls and check them (ACI 318)."""
+        from opensees_studio.views.dialogs.concrete_walls import ConcreteWallsDialog
+
+        project = self._vm.project
+        if project is None:
+            return
+        dialog = ConcreteWallsDialog(
+            project,
+            self._results(),
+            frozenset(self._shell.canvas().selection.elements),
+            self._window,
+        )
+        if dialog.exec() == QDialog.DialogCode.Accepted:
+            settings = dialog.settings()
+            if settings != (project.design or DesignSettings()):
+                self._vm.apply_command(SetDesignSettingsCommand(self._vm, settings))
+        report = dialog.report()
+        if report is not None and report.walls:
+            failing = sum(1 for w in report.walls if w.status == "NG")
+            self._shell.log(
+                f"Concrete walls ({report.code}): {len(report.walls)} checked, {failing} fail"
+            )
+        if dialog.select_failing_requested:
+            self._shell.canvas().selection.set_selection(set(), dialog.failing_elements())
+
+    def slabs(self) -> None:
+        """Design → Slabs: strips, two-way shear and deflection of a shell slab (ACI 318-19)."""
+        from opensees_studio.views.dialogs.slabs import SlabsDialog
+
+        project = self._vm.project
+        if project is None:
+            return
+        dialog = SlabsDialog(project, self._results(), self._window)
+        if dialog.exec() == QDialog.DialogCode.Accepted:
+            settings = dialog.settings()
+            if settings != (project.design or DesignSettings()):
+                self._vm.apply_command(SetDesignSettingsCommand(self._vm, settings))
+        report = dialog.report()
+        if report is not None:
+            self._shell.log(
+                f"Slab (ACI 318-19): {len(report.strips)} strip sections, "
+                f"{len(report.punching)} columns, largest ratio {format_number(report.worst)}"
+            )
+
+    def concrete_piles(self) -> None:
+        """Design → Concrete Piles: define cast-in-place piles and check them (ACI 318-19)."""
+        from opensees_studio.views.dialogs.concrete_piles import ConcretePilesDialog
+
+        project = self._vm.project
+        if project is None:
+            return
+        dialog = ConcretePilesDialog(
+            project,
+            self._results(),
+            frozenset(self._shell.canvas().selection.elements),
+            self._window,
+        )
+        if dialog.exec() == QDialog.DialogCode.Accepted:
+            settings = dialog.settings()
+            if settings != (project.design or DesignSettings()):
+                self._vm.apply_command(SetDesignSettingsCommand(self._vm, settings))
+        report = dialog.report()
+        if report is not None and report.piles:
+            failing = sum(1 for p in report.piles if p.status == "NG")
+            self._shell.log(
+                f"Concrete piles (ACI 318 18.13.5): {len(report.piles)} checked, {failing} fail"
+            )
+        if dialog.select_failing_requested:
+            self._shell.canvas().selection.set_selection(set(), dialog.failing_elements())
+
+    def concrete_tank(self) -> None:
+        """Design → Concrete Tank Reinforcement: ACI 350-20 over this session's results."""
+        from opensees_studio.views.dialogs.concrete_tank_design import ConcreteTankDesignDialog
+
+        project = self._vm.project
+        if project is None:
+            return
+        dialog = ConcreteTankDesignDialog(project, self._results(), self._window)
+        dialog.exec()
+        self._shell.log(f"Concrete tank reinforcement (ACI 350-20): {dialog.report().summary()}")
+        if dialog.select_failing_requested:
+            self._shell.canvas().selection.set_selection(set(), dialog.failing_elements())
+
+    def bridge_live_load(self) -> None:
+        """Design → Bridge Live Load: HL-93 lanes on the stringer lines' influence lines."""
+        from opensees_studio.views.dialogs.bridge_live_load import BridgeLiveLoadDialog
+
+        project = self._vm.project
+        if project is None:
+            return
+        results = dict(self._results())
+        if self._all_results is not None:
+            for item in self._all_results():
+                case_id = getattr(item, "case_id", None)
+                if case_id is not None:
+                    results.setdefault(case_id, item)
+        dialog = BridgeLiveLoadDialog(project, results, self._window)
+        dialog.exec()
+        report = dialog.report()
+        if report is not None:
+            self._shell.log(
+                f"Bridge live load (AASHTO LRFD): {len(report.members)} member(s), "
+                f"{report.lanes} design lane(s)."
+            )
+
+    def bridge_check(self) -> None:
+        """Design → Bridge Members: AASHTO LRFD 6.8 and 6.9 over this session's results."""
+        from opensees_studio.views.dialogs.bridge_check import BridgeCheckDialog
+
+        project = self._vm.project
+        if project is None:
+            return
+        dialog = BridgeCheckDialog(project, self._results(), self._window)
+        dialog.exec()
+        self._shell.log(f"Bridge member check (AASHTO LRFD): {dialog.summary_text()}.")
+        if dialog.select_failing_requested:
+            self._shell.canvas().selection.set_selection(set(), dialog.failing_elements())
+
+    def girder_check(self) -> None:
+        """Design → Girder Bridge: AASHTO LRFD 6.10 of a girder bridge's girder line."""
+        from opensees_studio.views.dialogs.girder_bridge_check import GirderBridgeCheckDialog
+
+        project = self._vm.project
+        if project is None:
+            return
+        results = dict(self._results())
+        if self._all_results is not None:
+            for item in self._all_results():
+                case_id = getattr(item, "case_id", None)
+                if case_id is not None:
+                    results.setdefault(case_id, item)
+        dialog = GirderBridgeCheckDialog(project, results, self._window)
+        dialog.exec()
+        self._shell.log(f"Girder bridge check (AASHTO LRFD): {dialog.summary_text()}.")
+        if dialog.select_failing_requested:
+            self._shell.canvas().selection.set_selection(set(), dialog.failing_elements())
+
+    def u_frames(self) -> None:
+        """Design → U-Frames: Art. 7.1 of the pedestrian bridge Guide over this session's results."""
+        from opensees_studio.views.dialogs.u_frames import UFramesDialog
+
+        project = self._vm.project
+        if project is None:
+            return
+        dialog = UFramesDialog(project, self._results(), self._window)
+        dialog.exec()
+        self._shell.log(f"U-frames (pedestrian bridge Guide 7.1): {dialog.summary_text()}")
+
+    def ground_tank(self) -> None:
+        """Design → Ground Tank: the AWWA D100-21 calculator of a flat-bottom tank."""
+        from opensees_studio.views.dialogs.ground_tank import GroundTankDialog
+
+        GroundTankDialog(self._window).exec()
 
     # ── connections ───────────────────────────────────────────────────
     def joint_connections(self) -> None:
@@ -385,6 +871,52 @@ class DesignController(QObject):
         if connections != project.connections:
             self._vm.apply_command(SetConnectionsCommand(self._vm, connections))
         self._shell.log(f"{len(connections)} RBS connection(s).")
+
+    def moment_connections(self) -> None:
+        """Design → Moment Connections: AISC 358-22 end plates and WUF-W."""
+        from opensees_studio.commands.connections import SetMomentConnectionsCommand
+        from opensees_studio.views.dialogs.moment_connections import MomentConnectionsDialog
+
+        project = self._vm.project
+        if project is None:
+            return
+        dialog = MomentConnectionsDialog(project, self._results(), self._window)
+        if dialog.exec() != QDialog.DialogCode.Accepted:
+            return
+        connections = dialog.connections()
+        if connections != project.moment_connections:
+            self._vm.apply_command(SetMomentConnectionsCommand(self._vm, connections))
+        failing = [r.label for r in dialog.check() if r.status == "NG"]
+        self._shell.log(
+            f"{len(connections)} moment connection(s)"
+            + (f", over the limit: {', '.join(failing)}." if failing else ".")
+        )
+
+    def steel_joints(self) -> None:
+        """Design → Flange Plates, Gussets and HSS Joints: AISC 360-22 Chapters J and K."""
+        from opensees_studio.views.dialogs.steel_joints import SteelJointsDialog
+
+        project = self._vm.project
+        if project is None:
+            return
+        selection = self._shell.canvas().selection
+        dialog = SteelJointsDialog(
+            project,
+            self._results(),
+            elements=frozenset(selection.elements),
+            nodes=frozenset(selection.nodes),
+            parent=self._window,
+        )
+        if dialog.exec() != QDialog.DialogCode.Accepted:
+            return
+        settings = dialog.settings()
+        if settings.steel_joints != (project.design or DesignSettings()).steel_joints:
+            self._vm.apply_command(SetDesignSettingsCommand(self._vm, settings))
+        failing = [r.label for r in dialog.check().rows if r.status == "NG"]
+        self._shell.log(
+            f"{len(settings.steel_joints)} flange plate, gusset and HSS joint(s)"
+            + (f", over the limit: {', '.join(failing)}." if failing else ".")
+        )
 
     def gussets(self) -> None:
         """Design → Gussets: edit the AISC 341 SCBF gusset plates."""
@@ -467,11 +999,68 @@ class DesignController(QObject):
             self._vm.apply_command(SetDesignSettingsCommand(self._vm, settings))
         report = dialog.report()
         if report is not None:
-            self._shell.log(f"Concrete frame check (ACI 318-19): {report.summary()}")
+            self._shell.log(f"Concrete frame check ({report.code}): {report.summary()}")
             for note in report.notes:
                 self._shell.log(note)
             if dialog.show_ratios_requested:
                 self._show_ratios(report, settings, concrete=True)
+
+    def concrete_design(self) -> None:
+        """Design → Concrete Reinforcement Design: bars and stirrups of every RC member."""
+        from opensees_studio.views.dialogs.concrete_reinforcement import (
+            ConcreteReinforcementDialog,
+        )
+
+        project = self._vm.project
+        if project is None:
+            return
+        dialog = ConcreteReinforcementDialog(project, self._results(), self._window)
+        if dialog.exec() != QDialog.DialogCode.Accepted:
+            return
+        settings = dialog.settings()
+        if settings is not None and settings != project.design:
+            self._vm.apply_command(SetDesignSettingsCommand(self._vm, settings))
+        report = dialog.report()
+        if report is not None:
+            self._shell.log(f"Concrete reinforcement design (ACI 318): {report.summary()}")
+            for note in report.notes:
+                self._shell.log(note)
+
+    def bar_schedule(self) -> None:
+        """Design → Bar Bending Schedule: the bars of the designed concrete to cut and bend."""
+        from opensees_studio.views.dialogs.bar_schedule import BarScheduleDialog
+
+        project = self._vm.project
+        if project is None:
+            return
+        dialog = BarScheduleDialog(project, self._export_bar_schedule, self._window)
+        if dialog.exec() != QDialog.DialogCode.Accepted:
+            return
+        settings = dialog.settings()
+        if settings != (project.design or DesignSettings()):
+            self._vm.apply_command(SetDesignSettingsCommand(self._vm, settings))
+
+    def _export_bar_schedule(self, tables: list[tuple[str, Any]]) -> None:
+        """Ask for a file and write the schedule's tables to it."""
+        from opensees_studio.services.workbook import Sheet, write_workbook
+
+        stem = self._vm.path.stem if self._vm.path is not None else "model"
+        path, chosen = QFileDialog.getSaveFileName(
+            self._window,
+            tr("Export bar bending schedule"),
+            f"{stem}-bars.xlsx",
+            f"{tr('Excel workbook')} (*.xlsx);;{tr('OpenDocument spreadsheet')} (*.ods)",
+        )
+        if not path:
+            return
+        if Path(path).suffix.lower() not in (".xlsx", ".ods"):
+            path += ".ods" if "*.ods" in chosen else ".xlsx"
+        try:
+            write_workbook([Sheet(name, table) for name, table in tables], path)
+        except OSError as exc:
+            QMessageBox.critical(self._window, tr("Export failed"), str(exc))
+            return
+        self._shell.log(f"Bar bending schedule written: {path}")
 
     def footings(self) -> None:
         """Design → Footings: an isolated footing under every support, ACI 318-19 and the soil."""
@@ -495,6 +1084,45 @@ class DesignController(QObject):
             + (f", over the limit: {', '.join(failing)}." if failing else ".")
         )
 
+    def pile_caps(self) -> None:
+        """Design → Pile Caps: the piles and the cap under each support, ACI 318."""
+        from opensees_studio.views.dialogs.pile_caps import PileCapsDialog
+
+        project = self._vm.project
+        if project is None:
+            return
+        dialog = PileCapsDialog(project, self._results(), self._window)
+        if dialog.exec() != QDialog.DialogCode.Accepted:
+            return
+        settings = dialog.settings()
+        if settings != (project.design or DesignSettings()):
+            self._vm.apply_command(SetDesignSettingsCommand(self._vm, settings))
+        failing = [r.label for r in dialog.reports() if r.status == "NG"]
+        self._shell.log(
+            f"Pile caps: {len(settings.pile_caps)} cap(s)"
+            + (f", over the limit: {', '.join(failing)}." if failing else ".")
+        )
+
+    def mats(self) -> None:
+        """Design → Mat Foundations: mats of shells on area springs, ACI 318 and the soil."""
+        from opensees_studio.views.dialogs.mats import MatsDialog
+
+        project = self._vm.project
+        if project is None:
+            return
+        dialog = MatsDialog(project, self._results(), self._window)
+        if dialog.exec() != QDialog.DialogCode.Accepted:
+            return
+        settings = dialog.settings()
+        if settings != (project.design or DesignSettings()):
+            self._vm.apply_command(SetDesignSettingsCommand(self._vm, settings))
+        report = dialog.report()
+        if report is not None:
+            self._shell.log(
+                f"Mat foundations: {len(settings.mats)} mat(s), "
+                f"largest ratio {format_number(report.worst)}."
+            )
+
     def footing_pressures(self) -> None:
         """Design → Footing Pressure Plan: the soil pressure under every footing, in plan."""
         from opensees_studio.services.footings import all_footing_reports
@@ -506,3 +1134,18 @@ class DesignController(QObject):
         results = self._results()
         reports = all_footing_reports(project, results, project.design)
         FootingPressuresDialog(project, reports, self._window).exec()
+
+
+def _unedited_as_none(
+    current: DesignSettings | None, settings: DesignSettings, field: str
+) -> DesignSettings:
+    """``settings`` with ``field`` put back to None when the dialog only showed its defaults.
+
+    A dialog opened on a project without that part of the settings shows the default
+    one (a default storey check or NSP); accepted unedited, it must leave the project
+    as it was and push no undo entry.
+    """
+    after = getattr(settings, field)
+    if getattr(current or DesignSettings(), field) is None and after == type(after)():
+        return settings.model_copy(update={field: None})
+    return settings

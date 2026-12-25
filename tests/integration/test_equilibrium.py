@@ -106,7 +106,14 @@ COMMITTED_STIFFNESS_DAMPING: dict[tuple[str, int], float] = {
 #: The element types whose state is linear in the displacements.
 ELASTIC = {"ElasticBeamColumn", "Truss", "CorotTruss", "ShellMITC4", "Quad"}
 #: (example, case id) -> {step: why}: steps known to be out of balance.
-OUT_OF_BALANCE: dict[tuple[str, int], dict[int, str]] = {}
+_MIXED_GEOMETRY = (
+    "the mast is linear frames (in balance where they were drawn) held by corotational "
+    "guys (in balance where they moved): no one geometry balances both, off by the guy "
+    "tension times the drift of the mast (about 5e-4 of the wind's moment)"
+)
+OUT_OF_BALANCE: dict[tuple[str, int], dict[int, str]] = {
+    ("guyed_mast_30m", case): {step: _MIXED_GEOMETRY for step in range(10)} for case in range(2, 17)
+}
 
 
 def _inelastic(project: Any) -> bool:
@@ -128,9 +135,15 @@ def _turning_consistent_mass(project: Any) -> bool:
     )
 
 
+#: Elements that balance in their deformed position: a corotational bar, and the
+#: sliding bearings, which carry the P-Delta moment of the vertical load on their
+#: displaced slider (OpenSees ``singleFPBearing``, ``flatSliderBearing``, TFP).
+DEFORMED_BALANCE = {"CorotTruss", "SingleFPBearing", "FlatSliderBearing", "TripleFrictionPendulum"}
+
+
 def _geometric(project: Any, case: Any) -> bool:
     return bool(getattr(case, "p_delta", False)) or any(
-        getattr(e, "geom_transf", None) in ("PDelta", "Corotational") or e.type == "CorotTruss"
+        getattr(e, "geom_transf", None) in ("PDelta", "Corotational") or e.type in DEFORMED_BALANCE
         for e in project.elements
     )
 
@@ -146,9 +159,22 @@ def _preload_factors(project: Any, case: Any, factors: eq.SeriesFactors) -> list
     ]
 
 
-def _balance(rows: list[tuple[np.ndarray, np.ndarray]], comps: list[int]) -> list[float]:
+def _balance(
+    rows: list[tuple[np.ndarray, np.ndarray]],
+    comps: list[int],
+    extent: float = 0.0,
+    floor: float = 0.0,
+) -> list[float]:
     """Per step, the worst residual of ``R + P`` over the active components, relative to
-    the largest force (or moment) of the case."""
+    the largest force (or moment) of the case.
+
+    A force is measured against at least ``floor``, the largest reaction of one
+    joint, and a moment against at least the largest force times the model's
+    ``extent``: a case whose loads pass through the origin, or whose reactions
+    cancel (a bearing pushed by an imposed displacement of the floor above), has
+    resultants of round-off only (1e-12), and a residual of the same round-off is
+    not out of balance.
+    """
     forces = [c for c in comps if c < 3]
     moments = [c for c in comps if c >= 3]
     scales = {}
@@ -158,6 +184,8 @@ def _balance(rows: list[tuple[np.ndarray, np.ndarray]], comps: list[int]) -> lis
              for r, p in rows),
             default=0.0,
         )  # fmt: skip
+    scales["f"] = max(scales["f"], floor)
+    scales["m"] = max(scales["m"], scales["f"] * extent)
     out = []
     for r, p in rows:
         residual = r + p
@@ -455,13 +483,21 @@ def _residuals(project: Any, case: Any, res: Any) -> tuple[list[float], float, f
     }
     comps = eq.active_components(project)
     extent = float(np.ptp([n.coords for n in project.nodes], axis=0).max()) or 1.0
+    reactions = getattr(res, "node_reaction", None)
+    floor = 0.0
+    if isinstance(reactions, dict):
+        for values in reactions.values():
+            joint = np.abs(np.asarray(values, dtype=float)[..., : project.ndm])
+            floor = max(floor, float(joint.max(initial=0.0)))
     scale = 0.0
     if isinstance(case, StaticCase):
-        residuals = _balance(_static_rows(project, case, res, factors, resultants), comps)
+        residuals = _balance(
+            _static_rows(project, case, res, factors, resultants), comps, extent, floor
+        )
     elif isinstance(case, StagedCase):
-        residuals = _balance(_staged_rows(project, case, res, factors), comps)
+        residuals = _balance(_staged_rows(project, case, res, factors), comps, extent, floor)
     elif isinstance(case, InfluenceLineCase):
-        residuals = _balance(_influence_rows(project, case, res), comps)
+        residuals = _balance(_influence_rows(project, case, res), comps, extent, floor)
     elif isinstance(case, PushoverCase):
         residuals = _pushover(project, case, res, factors, resultants)
     else:

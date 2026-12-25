@@ -49,7 +49,9 @@ def _default_values(cls: type) -> dict[str, Any]:
 
 
 class _Options(BaseModel):
-    model_config = ConfigDict(extra="forbid", validate_assignment=True, frozen=True)
+    model_config = ConfigDict(
+        extra="forbid", allow_inf_nan=False, validate_assignment=True, frozen=True
+    )
 
     def is_default(self) -> bool:
         """Every field holds its default: the member behaves as if it was never assigned."""
@@ -64,7 +66,9 @@ class EndRelease(BaseModel):
     (force × length per radian), the SAP2000 "partial fixity" value.
     """
 
-    model_config = ConfigDict(extra="forbid", validate_assignment=True, frozen=True)
+    model_config = ConfigDict(
+        extra="forbid", allow_inf_nan=False, validate_assignment=True, frozen=True
+    )
 
     released: tuple[ReleaseDof, ...] = Field(
         default=(), description="Released actions at this end (T, M2, M3)."

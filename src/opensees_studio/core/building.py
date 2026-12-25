@@ -740,6 +740,7 @@ class BuildingPlan:
         if self.mass_source is not None:
             project.mass_source = self.mass_source
         project.combinations.extend(self.combinations)
+        project.meta.workspace = "building"
 
 
 def _unique(name: str, taken: set[str]) -> str:

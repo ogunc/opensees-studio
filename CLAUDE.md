@@ -29,8 +29,10 @@ architecture document.
 - **Analysis execution** runs in a child process. `AnalysisRunner`
   (viewmodels) first writes the pre-run snapshot
   `<stem>.run-snapshot.osmodel` next to the project file (for a never-saved
-  project `untitled.run-snapshot.osmodel` in the app data directory,
-  override with `OPENSEES_STUDIO_DATA_DIR`), then starts
+  project `untitled-<pid>.run-snapshot.osmodel` in the app data directory,
+  one per instance, override with `OPENSEES_STUDIO_DATA_DIR`; the start page
+  offers only `orphaned_untitled_snapshots`, those whose process is gone, and
+  Recover takes the copy over with `adopt_untitled_snapshot`), then starts
   `python -u -m opensees_studio.run --project <snapshot> --cases <id> --out <dir>`
   with `QProcess` (`sys.executable`, unbuffered so the stderr of a hard exit
   is not lost). The CLI (`opensees_studio/run.py`) prints
@@ -163,9 +165,13 @@ These are non-obvious things that are easy to break if you don't know:
   takes the change back when the user refuses to unlock. So a model change must
   go through the undo stack, and what the fingerprint leaves out
   (`FINGERPRINT_EXCLUDED_FIELDS` in `core.combinations`: combinations, design
-  settings and checks, the saved viewport; plus display units and case names)
+  settings and checks, the saved viewport, groups and grid lines; plus display
+  units and case names)
   is never asked about. A new project field that no result depends on goes in
-  that set, or saving or editing it makes every result stale. `tests/gui/conftest.py` answers the
+  that set, or saving or editing it makes every result stale; a fingerprint
+  already on disk (`batch.json`) is compared with `fingerprint_matches`, which
+  also accepts the one written before a field joined the set
+  (`LEGACY_FINGERPRINT_FIELDS`). `tests/gui/conftest.py` answers the
   unlock box with Yes for every test; `test_model_lock.py` sets its own answers.
 - Draw tools work on an empty grid. Arming one never moves the camera, and a
   click lands on a grid intersection when one is near and otherwise where the
@@ -232,7 +238,7 @@ These are non-obvious things that are easy to break if you don't know:
   (materials, friction models, records, sections) owns the Material Tester and
   Ground Motions windows it keeps open. `ImportsController`
   (File → Import) gets `confirm_discard` and `apply_view_settings`, and
-  `ExportsController` (File → Export) `results` and `report_results`; the window
+  `ExportsController` (File → Export, Drawings included) `results` and `report_results`; the window
   passes a hook as a lambda, so a test that replaces the window's method still
   reaches it. `SelectController` (the Select menu) adds its own "By …" submenus
   to the menu the window lays out, and gets `action` (the window's
@@ -247,6 +253,8 @@ These are non-obvious things that are easy to break if you don't know:
   buttons stay an exclusive group of the window, which it ticks through
   `check_select` and `check_measure`. `GridsController` (coordinate
   systems, Grid Wizard, Show Grids) gets `new_project` and `sync_actions`.
+  `VerificationController` (Help → Verify Calculations) needs no
+  project and imports its dialog, with the whole catalogue of cases, when it opens.
   `DisplayController` (the post-processing views of the Display menu, the
   design ratios, the mechanisms of Check Model) owns the dock of the open view
   (`display.dock`), what the canvas shows (`display.mode`), the viewports'
@@ -271,7 +279,7 @@ These are non-obvious things that are easy to break if you don't know:
   `store_view`/`restore_view` for the viewport a project carries; only Quit
   stays in the window (`closeEvent`). `GeneratorsController` (File → New Model
   and New 2D Frame; Define → Create Portal Frame, Create Truss, Create
-  Warehouse, Create Building) gets `confirm_discard`, `grid_wizard` and
+  Warehouse, Create Building, Create Sign, Create Stair, Create Telecom Tower, Create Monopole, Create Guyed Mast, Create Transmission Tower, Create Elevated Tank, Create Truss Bridge, Create Pedestrian Bridge, Create Girder Bridge, Create Concrete Tank) gets `confirm_discard`, `grid_wizard` and
   `front_view`.
   `VisibilityController` (View → Visibility, Color By, Colors; Display →
   Display Options, Show Load Assigns; the viewport a project carries) does not
@@ -344,7 +352,7 @@ These are non-obvious things that are easy to break if you don't know:
 - Parametric generators plan, then insert. A wizard computes what the project
   gains without touching it and hands it over as a `core.generated.GeneratedModel`
   (materials, sections, nodes, elements, groups, storeys, diaphragms, grid,
-  cases, loads, combinations, mass source, design settings); `commands.generated.insert_generated` checks
+  joint patterns, area springs, cases, loads, combinations, mass source, design settings); `commands.generated.insert_generated` checks
   it against the project first (`model_problems`: ids taken, references to
   something that is not there) and only then pushes one macro, which it takes
   back whole if a command still refuses (an error inside `redo` is lost by
@@ -464,7 +472,8 @@ These are non-obvious things that are easy to break if you don't know:
 - **No SAP2000 file is ever committed**: no `.s2k`, `.$2k`, `.sdb` or `.e2k` of any
   origin, and no file holding the program control table SAP2000 writes
   (`tests/unit/test_no_sap2000_files.py`).
-  A test builds its SAP2000 text at run time under `tmp_path` (`tests/s2k_text.py`:
+  A test builds its SAP2000 or ETABS text at run time under `tmp_path` (`tests/s2k_text.py`,
+  `tests/e2k_text.py`:
   the units table from the application's exporter, made-up values for the rest). A
   real export is used locally only, outside the working tree, and is never copied
   in: the clean-room provenance of `services/sap2000_text.py` depends on it.
@@ -492,7 +501,8 @@ These are non-obvious things that are easy to break if you don't know:
   never detect it by importing it. See `docs/adr/ADR-0003-solver-engines.md`.
   Scripts and web backends that solve install `.[opensees]`.
 - **GUI extra** (`pip install -e ".[gui]"`): adds PySide6, pyvista, pyvistaqt,
-  vtk, pyqtgraph, imageio, ifcopenshell, and `PyNiteFEA` — the bundled second
+  vtk, pyqtgraph, imageio, ifcopenshell, `pymupdf` (the PDF of File → Export →
+  Drawings; `services/drawings` imports it only to write one), and `PyNiteFEA` — the bundled second
   engine (MIT; `services/pynite_runner.py`, linear static and P-Delta of elastic
   frames and trusses, results in OpenSees' layout and tested against it in
   `tests/integration/test_pynite_parity.py`). Required to launch the desktop app.
@@ -581,6 +591,26 @@ further from some GUI tests than that, and the pull request catches those.
   model → solve → results pipelines on the bundled examples, including the
   analysis CLI as a subprocess (`test_analysis_cli.py`) and the
   direct-versus-CLI result parity (`test_cli_result_parity.py`).
+
+## Verification manual
+
+`services/verification/` is the quality control a user can read: one module per
+section (`static_linear`, `static_nonlinear`, `dynamic_linear`,
+`dynamic_nonlinear`, `design_<material>`, `reports`), each with its `CASES`, and
+`manual.SECTIONS` as the coverage table (a section without cases stays listed).
+A reference is a closed form, a published value or `references.py` (algorithms
+that share nothing with our solver), never a number our own code produced.
+Regenerate `docs/verification-manual.md` with `python tools/verification_manual.py
+--write`; never widen a tolerance to make a case pass. Each case has its
+`source` (`sources.Citation`: leave `checked` empty unless somebody compared it
+with the publication, never fill in a page from memory) and, for an analysis,
+`read` (where the application shows the quantities) and `models` (a label per
+model, when it solves several). The same `--write` saves those models in
+`examples/verification/`, outside the globs of `examples/*.osmodel`.
+Help → Verify Calculations runs the same cases in the child (`run.py --verify`) and
+saves the certificate (`services/verification/record.py`); a new case or quantity
+needs its Spanish name in `services/verification/spanish.py`
+(`tests/integration/test_verification_record.py` fails otherwise).
 
 ## Results snapshots
 

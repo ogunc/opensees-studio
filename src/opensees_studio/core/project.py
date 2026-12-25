@@ -30,6 +30,7 @@ from opensees_studio.core.design.chapter_j_model import ChapterJCheck
 from opensees_studio.core.design.column_splice_model import ColumnSplice
 from opensees_studio.core.design.connections import RbsConnection
 from opensees_studio.core.design.gusset_model import Gusset
+from opensees_studio.core.design.moment_connections import MomentConnection
 from opensees_studio.core.design.settings import DesignSettings
 from opensees_studio.core.diaphragms import constraint_chain_problems, diaphragm_problems
 from opensees_studio.core.friction import FrictionModel
@@ -66,7 +67,7 @@ from opensees_studio.core.view_settings import ViewSettings
 class Revision(BaseModel):
     """One row of the calculation report's revision table."""
 
-    model_config = ConfigDict(extra="forbid", validate_assignment=True)
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False, validate_assignment=True)
     serialize_without_defaults = omit_when_default("date", "by", "description")
 
     code: str = Field(min_length=1, description="Revision code, e.g. A or 01.")
@@ -75,12 +76,51 @@ class Revision(BaseModel):
     description: str = ""
 
 
+class DesignBasis(BaseModel):
+    """The design basis the general notes of the drawings state (sheet S-001).
+
+    Free text, as the engineer wants it printed: an empty field reads
+    ``POR DEFINIR`` on the sheet and in the list the export shows.
+    """
+
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False, validate_assignment=True)
+    serialize_without_defaults = omit_when_default(
+        "seismic_code",
+        "wind_code",
+        "combinations",
+        "live_load",
+        "seismic_parameters",
+        "wind_parameters",
+    )
+
+    seismic_code: str = ""
+    """The seismic code, e.g. ``RNC-07 (Título II)``."""
+    wind_code: str = ""
+    combinations: str = ""
+    """The code of the load combinations."""
+    live_load: str = ""
+    """The design live loads, e.g. ``entrepisos 200 kg/m², azotea 200 kg/m²``."""
+    seismic_parameters: str = ""
+    wind_parameters: str = ""
+    """Design wind speed and exposure."""
+
+
 class ProjectMeta(BaseModel):
     """Project-level metadata."""
 
-    model_config = ConfigDict(extra="forbid", validate_assignment=True)
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False, validate_assignment=True)
     # A project that never changed its display system dumps exactly as before.
-    serialize_without_defaults = omit_when_default("display_units", "company", "date", "revisions")
+    serialize_without_defaults = omit_when_default(
+        "display_units",
+        "company",
+        "date",
+        "revisions",
+        "workspace",
+        "client",
+        "location",
+        "checked_by",
+        "design_basis",
+    )
 
     name: str = "Untitled"
     description: str = ""
@@ -89,6 +129,13 @@ class ProjectMeta(BaseModel):
     date: str = ""
     """Free-text date of the calculation report's cover, e.g. 2026-11-05."""
     revisions: list[Revision] = Field(default_factory=list)
+    client: str = ""
+    """Title block of the drawings (File → Export → Drawings)."""
+    location: str = ""
+    checked_by: str = ""
+    """Who checks the drawings: the title block's "checked" field."""
+    design_basis: DesignBasis = Field(default_factory=DesignBasis)
+    """Codes and loads the general notes of the drawings state (sheet S-001)."""
     units: UnitSystem = UnitSystem.SI_M_N
     """The unit system the model is built in — the units of every value the
     engineer typed. Never rewritten by a display change."""
@@ -102,11 +149,16 @@ class ProjectMeta(BaseModel):
     for display only; the model and its inputs are untouched.
     """
 
+    workspace: str = "general"
+    """The contextual ribbon tab the project shows (``core.workspaces``):
+    ``general`` (none), ``warehouse``, ``building``… Display only, like
+    :attr:`display_units`."""
+
 
 class Project(BaseModel):
     """The root aggregate. Serializable to/from JSON via ``model_dump_json``."""
 
-    model_config = ConfigDict(extra="forbid", validate_assignment=True)
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False, validate_assignment=True)
     # The building fields and the load combinations are additive: a project
     # without storeys, diaphragms, rigid links, a mass source or combinations
     # saves byte-identical to before they existed.
@@ -117,6 +169,7 @@ class Project(BaseModel):
         "mass_source",
         "combinations",
         "connections",
+        "moment_connections",
         "gussets",
         "column_splices",
         "chapter_j_checks",
@@ -252,6 +305,10 @@ class Project(BaseModel):
     connections: list[RbsConnection] = Field(
         default_factory=list,
         description="AISC 358-22 RBS connections between frame elements (additive).",
+    )
+    moment_connections: list[MomentConnection] = Field(
+        default_factory=list,
+        description="AISC 358-22 end-plate and WUF-W moment connections (additive).",
     )
     gussets: list[Gusset] = Field(
         default_factory=list,
@@ -394,6 +451,9 @@ class Project(BaseModel):
     def next_connection_id(self) -> int:
         return self._next_id(self.connections)
 
+    def next_moment_connection_id(self) -> int:
+        return self._next_id(self.moment_connections)
+
     def next_gusset_id(self) -> int:
         return self._next_id(self.gussets)
 
@@ -492,6 +552,15 @@ class Project(BaseModel):
                     errors.append(f"{prefix}: preload case {cid} must be Static.")
                 else:
                     visit(preload, (*chain, current.id))
+            transient_id = getattr(current, "transient_case_id", None)
+            if transient_id is not None:
+                transient = cases.get(transient_id)
+                if transient is None:
+                    errors.append(f"{prefix}: missing transient case {transient_id}.")
+                elif transient.type != "Transient":
+                    errors.append(f"{prefix}: case {transient_id} must be a Transient case.")
+                else:
+                    visit(transient, (*chain, current.id))
 
         visit(case, ())
         if getattr(case, "type", "") == "Staged":
@@ -531,7 +600,10 @@ class Project(BaseModel):
         connection_ids = {c.id for c in self.connections}
         if len(connection_ids) != len(self.connections):
             problems.append("Duplicate connection ids.")
-        for connection in self.connections:
+        moment_ids = {c.id for c in self.moment_connections}
+        if len(moment_ids) != len(self.moment_connections):
+            problems.append("Duplicate moment connection ids.")
+        for connection in [*self.connections, *self.moment_connections]:
             if connection.beam_element_id not in element_ids:
                 problems.append(
                     f"Connection {connection.id}: beam element "

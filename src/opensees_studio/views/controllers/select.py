@@ -20,6 +20,10 @@ from opensees_studio.core.connectivity import (
 from opensees_studio.core.duplicates import default_tolerance
 from opensees_studio.core.groups import group_members
 from opensees_studio.views.controllers.shell import Shell
+from opensees_studio.views.ribbon.icons import icon_for, menu_icon_name
+
+#: The property of a "By …" submenu that names the icon of its entries.
+ENTRY_ICON = "_entry_icon"
 
 #: What a query returns: the joints and the elements to add.
 Found = tuple[set[int], set[int]]
@@ -63,6 +67,8 @@ class SelectController(QObject):
             (self.by_group_menu, self.fill_by_group),
         )
         for submenu, fill in filled:
+            # Every entry shows the picture of its list (the ribbon's drop-down).
+            submenu.setProperty(ENTRY_ICON, menu_icon_name(submenu.title()))
             submenu.aboutToShow.connect(lambda submenu=submenu, fill=fill: fill(submenu))
         self._by_menus = tuple(submenu for submenu, _fill in filled)
         menu.aboutToShow.connect(self.refresh_menu)
@@ -80,12 +86,15 @@ class SelectController(QObject):
 
     def _fill(self, submenu: Any, entries: list[tuple[str, Callable[[], None]]]) -> None:
         submenu.clear()
+        icon = icon_for(str(submenu.property(ENTRY_ICON) or "more"))
         if not entries:
-            submenu.addAction("(none in the model)").setEnabled(False)
+            submenu.addAction(icon, "(none in the model)").setEnabled(False)
             return
         for label, callback in entries:
             # ``triggered`` passes ``checked``; keep it away from the callback.
-            submenu.addAction(label).triggered.connect(lambda _checked=False, cb=callback: cb())
+            submenu.addAction(icon, label).triggered.connect(
+                lambda _checked=False, cb=callback: cb()
+            )
 
     def fill_by_type(self, submenu: Any) -> None:
         project = self._vm.project

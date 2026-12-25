@@ -272,10 +272,15 @@ class AutoSelectDialog(FittedDialog):
             if isinstance(element, FRAME_ELEMENT_CLASSES) and section_id is not None:
                 members.setdefault(int(section_id), []).append(element.id)
         overrides = {m.element_id: m for m in self._base.members}
+        pairs = self._base.double_angles_by_name()
         rows = [
             s
             for s in self._project.sections
-            if s.id in members and aisc_name(getattr(s, "name", "") or "") is not None
+            if s.id in members
+            and (
+                aisc_name(name := getattr(s, "name", "") or "") is not None
+                or name.strip().upper() in pairs
+            )
         ]
         self._section_members = {s.id: members[s.id] for s in rows}
         self._section_table = QTableWidget(len(rows), 3)

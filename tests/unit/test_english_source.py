@@ -34,6 +34,16 @@ NOT_SHOWN = {
     # The names of the meshes of the walls.
     ("views/canvas3d/masonry_layer.py", "castillos"),
     ("views/canvas3d/masonry_layer.py", "dalas"),
+    # Names a user gives a group, a section or a load pattern, read to tell what it is.
+    ("core/tanks/check.py", "Columnas"),
+    ("services/material_quantities.py", "acero"),
+    ("services/material_quantities.py", "rígid"),
+    ("services/storey_checks.py", "PESO PROPIO"),
+    ("services/u_frames.py", "Vigas de piso"),
+    # The fields of the drawings' title block and the name of a drawing layer.
+    ("core/drawings/general_notes.py", "proyecto"),
+    ("services/drawings/template.py", "proyecto"),
+    ("services/drawings/template.py", "eje"),
 }
 
 

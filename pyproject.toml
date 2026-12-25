@@ -64,6 +64,10 @@ gui = [
     "PyNiteFEA==3.2.0",
     # scipy is what the PyNite engine solves with.
     "scipy>=1.11",
+    # File → Export → Drawings writes the PDF of each sheet through ezdxf's
+    # drawing add-on (services/drawings); imported only when a PDF is written.
+    # AGPL, as this project.
+    "pymupdf>=1.24",
 ]
 dev = [
     # The test suites solve models: development always has the solver. The GUI

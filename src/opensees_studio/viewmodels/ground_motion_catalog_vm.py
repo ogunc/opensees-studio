@@ -26,6 +26,7 @@ from pydantic import ValidationError
 
 from opensees_studio.core import (
     DEFAULT_DAMPING,
+    RANGE_PRESETS,
     TBDY_RANGE_PRESET,
     ElasticSpectrum,
     GroundMotionAccelUnits,
@@ -572,6 +573,7 @@ class GroundMotionCatalogViewModel:
         individual: bool = False,
         pair_consecutive: bool = False,
         damping: float = DEFAULT_DAMPING,
+        standard: str = "tbdy",
     ) -> ScalingPreview:
         """Factors for ``record_ids`` by ``method``; nothing is applied.
 
@@ -622,6 +624,8 @@ class GroundMotionCatalogViewModel:
                     individual=individual,
                     pairs=pairs,
                     damping=damping,
+                    combine=RANGE_PRESETS[standard][1],
+                    standard=RANGE_PRESETS[standard][0].label.split(" (")[0],
                 )
                 preview.factors = dict(result.factors)
                 preview.periods = result.periods

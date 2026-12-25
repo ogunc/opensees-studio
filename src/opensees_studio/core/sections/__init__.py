@@ -29,7 +29,7 @@ from pydantic import (
     model_validator,
 )
 
-from opensees_studio.core._base import Entity, omit_when_default
+from opensees_studio.core._base import Entity, nearly_incompressible, omit_when_default
 from opensees_studio.core.sections.cold_formed import ColdFormedShape
 from opensees_studio.core.sections.quad import quad_problem
 
@@ -46,7 +46,7 @@ from opensees_studio.core.sections.quad import quad_problem
 class PipeShape(BaseModel):
     """Hollow circular tube (outer diameter ``od``, wall thickness ``t``)."""
 
-    model_config = ConfigDict(extra="forbid", validate_assignment=True)
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False, validate_assignment=True)
     kind: Literal["pipe"] = "pipe"
     od: PositiveFloat = Field(..., description="Outer diameter.")
     t: PositiveFloat = Field(..., description="Wall thickness (< od/2 for a hollow tube).")
@@ -55,7 +55,7 @@ class PipeShape(BaseModel):
 class AngleShape(BaseModel):
     """L angle — legs ``d`` (along local z) and ``b`` (along local y), thickness ``t``."""
 
-    model_config = ConfigDict(extra="forbid", validate_assignment=True)
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False, validate_assignment=True)
     kind: Literal["angle"] = "angle"
     d: PositiveFloat = Field(..., description="Leg length along local z (depth).")
     b: PositiveFloat = Field(..., description="Leg length along local y (width).")
@@ -65,7 +65,7 @@ class AngleShape(BaseModel):
 class RectShape(BaseModel):
     """Solid rectangle — depth ``d`` (along local z) × width ``b`` (along local y)."""
 
-    model_config = ConfigDict(extra="forbid", validate_assignment=True)
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False, validate_assignment=True)
     kind: Literal["rect"] = "rect"
     d: PositiveFloat = Field(..., description="Depth along local z (height).")
     b: PositiveFloat = Field(..., description="Width along local y.")
@@ -78,7 +78,7 @@ class WideFlangeShape(BaseModel):
     has it along local y.
     """
 
-    model_config = ConfigDict(extra="forbid", validate_assignment=True)
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False, validate_assignment=True)
     kind: Literal["ishape"] = "ishape"
     d: PositiveFloat = Field(..., description="Overall depth.")
     bf: PositiveFloat = Field(..., description="Flange width.")
@@ -89,7 +89,7 @@ class WideFlangeShape(BaseModel):
 class ChannelShape(BaseModel):
     """Channel (C, MC): web along the depth, both flanges on the +width side."""
 
-    model_config = ConfigDict(extra="forbid", validate_assignment=True)
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False, validate_assignment=True)
     kind: Literal["channel"] = "channel"
     d: PositiveFloat = Field(..., description="Overall depth.")
     bf: PositiveFloat = Field(..., description="Flange width.")
@@ -100,7 +100,7 @@ class ChannelShape(BaseModel):
 class TeeShape(BaseModel):
     """Tee (WT, MT, ST): the flange at the top of the depth, the stem below it."""
 
-    model_config = ConfigDict(extra="forbid", validate_assignment=True)
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False, validate_assignment=True)
     kind: Literal["tee"] = "tee"
     d: PositiveFloat = Field(..., description="Overall depth (flange + stem).")
     bf: PositiveFloat = Field(..., description="Flange width.")
@@ -111,15 +111,35 @@ class TeeShape(BaseModel):
 class TubeShape(BaseModel):
     """Rectangular hollow section (HSS): depth ``d``, width ``b``, wall ``t``."""
 
-    model_config = ConfigDict(extra="forbid", validate_assignment=True)
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False, validate_assignment=True)
     kind: Literal["tube"] = "tube"
     d: PositiveFloat = Field(..., description="Outer depth.")
     b: PositiveFloat = Field(..., description="Outer width.")
     t: PositiveFloat = Field(..., description="Wall thickness.")
 
 
+class PolygonShape(BaseModel):
+    """Hollow regular polygon (a monopole's shaft): ``sides`` flat faces ``d`` apart, wall ``t``.
+
+    A flat faces local +y; ``d`` is measured between the outer faces of two
+    opposite flats.
+    """
+
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False, validate_assignment=True)
+    kind: Literal["polygon"] = "polygon"
+    sides: int = Field(..., ge=6, le=32, description="Number of flat faces.")
+    d: PositiveFloat = Field(..., description="Outer width across the flats.")
+    t: PositiveFloat = Field(..., description="Wall thickness (< d/2).")
+
+    @property
+    def circumradius(self) -> float:
+        """Distance from the centre to an outer corner."""
+        return self.d / 2.0 / math.cos(math.pi / self.sides)
+
+
 SectionShape = Annotated[
     PipeShape
+    | PolygonShape
     | AngleShape
     | RectShape
     | WideFlangeShape
@@ -196,7 +216,7 @@ class ElasticSection(Entity):
 class Fibre(BaseModel):
     """A single fibre inside a ``FiberSection``."""
 
-    model_config = ConfigDict(extra="forbid", validate_assignment=True)
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False, validate_assignment=True)
 
     y: float = Field(..., description="Local y-coordinate of the fibre centroid.")
     z: float = Field(..., description="Local z-coordinate of the fibre centroid.")
@@ -211,7 +231,7 @@ class RectangularPatch(BaseModel):
     into ``n_fib_y × n_fib_z`` equal fibres, all assigned ``material_id``.
     """
 
-    model_config = ConfigDict(extra="forbid", validate_assignment=True)
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False, validate_assignment=True)
     kind: Literal["rect"] = "rect"
 
     material_id: PositiveInt
@@ -231,7 +251,7 @@ class CircularPatch(BaseModel):
     ``n_fib_rad`` subdivisions.
     """
 
-    model_config = ConfigDict(extra="forbid", validate_assignment=True)
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False, validate_assignment=True)
     kind: Literal["circ"] = "circ"
 
     material_id: PositiveInt
@@ -310,7 +330,7 @@ class StraightLayer(BaseModel):
     bars of area ``bar_area`` each, all using ``material_id``.
     """
 
-    model_config = ConfigDict(extra="forbid", validate_assignment=True)
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False, validate_assignment=True)
     kind: Literal["straight"] = "straight"
 
     material_id: PositiveInt
@@ -594,7 +614,13 @@ class ElasticMembranePlateSection(Entity):
 
     type: Literal["ElasticMembranePlateSection"] = "ElasticMembranePlateSection"
     E: PositiveFloat = Field(..., description="Plate elastic modulus.")
-    nu: float = Field(..., ge=-1.0, le=0.5, description="Poisson's ratio.")
+    nu: float = Field(..., ge=-1.0, lt=0.5, description="Poisson's ratio, below 0.5.")
+
+    @model_validator(mode="before")
+    @classmethod
+    def _nu_below_half(cls, data: object) -> object:
+        return nearly_incompressible(data, "Section")
+
     h: PositiveFloat = Field(..., description="Plate thickness.")
     rho: float = Field(default=0.0, ge=0.0, description="Mass density per unit volume.")
     unit_weight: float = Field(
@@ -612,7 +638,7 @@ class ElasticMembranePlateSection(Entity):
 class ShellLayer(BaseModel):
     """One layer of a ``LayeredShell``: a plate nD material and its thickness."""
 
-    model_config = ConfigDict(extra="forbid", validate_assignment=True)
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False, validate_assignment=True)
 
     material_id: PositiveInt = Field(
         ..., description="Plate nD material (PlateFiber, PlateRebar …)."
@@ -656,7 +682,7 @@ SHELL_SECTION_CLASSES = (ElasticMembranePlateSection, LayeredShellSection, Plate
 class AggregatorDOF(BaseModel):
     """One DOF → uniaxialMaterial pairing inside a ``SectionAggregator``."""
 
-    model_config = ConfigDict(extra="forbid", validate_assignment=True)
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False, validate_assignment=True)
 
     material_id: PositiveInt
     dof: Literal["P", "Mz", "My", "Vy", "Vz", "T"] = Field(
@@ -694,7 +720,7 @@ class NonprismaticSegment(BaseModel):
     member length (``"absolute"``) or a fraction of the member (``"relative"``).
     """
 
-    model_config = ConfigDict(extra="forbid", validate_assignment=True)
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False, validate_assignment=True)
 
     start_section_id: PositiveInt
     end_section_id: PositiveInt

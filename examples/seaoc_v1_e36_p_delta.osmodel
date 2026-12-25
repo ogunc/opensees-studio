@@ -1,0 +1,1545 @@
+{
+  "schema_version": 3,
+  "meta": {
+    "name": "SEAOC 2012 IBC SSDM Vol. 1, Example 36: P-delta effects",
+    "description": "Fifteen-storey steel SMF as a shear-type stick whose first storey is the example's (SEAOC Vol. 1 Design Example 36, pp. 103-107).",
+    "author": "",
+    "units": "US (in, kip, kip·s²/in, s, ksi)"
+  },
+  "ndm": 2,
+  "ndf": 3,
+  "coord_systems": [
+    {
+      "name": "Global",
+      "coord": {
+        "origin": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "grid": {
+        "x_grid_lines": [],
+        "y_grid_lines": [],
+        "z_grid_lines": [],
+        "visible": true,
+        "is_general": false,
+        "hide_all": false,
+        "glue_to_grid": false,
+        "bubble_size": 20
+      }
+    }
+  ],
+  "storeys": [
+    {
+      "id": 1,
+      "name": "Level 1",
+      "elevation": 240.0
+    },
+    {
+      "id": 2,
+      "name": "Level 2",
+      "elevation": 396.0
+    },
+    {
+      "id": 3,
+      "name": "Level 3",
+      "elevation": 552.0
+    },
+    {
+      "id": 4,
+      "name": "Level 4",
+      "elevation": 708.0
+    },
+    {
+      "id": 5,
+      "name": "Level 5",
+      "elevation": 864.0
+    },
+    {
+      "id": 6,
+      "name": "Level 6",
+      "elevation": 1020.0
+    },
+    {
+      "id": 7,
+      "name": "Level 7",
+      "elevation": 1176.0
+    },
+    {
+      "id": 8,
+      "name": "Level 8",
+      "elevation": 1332.0
+    },
+    {
+      "id": 9,
+      "name": "Level 9",
+      "elevation": 1488.0
+    },
+    {
+      "id": 10,
+      "name": "Level 10",
+      "elevation": 1644.0
+    },
+    {
+      "id": 11,
+      "name": "Level 11",
+      "elevation": 1800.0
+    },
+    {
+      "id": 12,
+      "name": "Level 12",
+      "elevation": 1956.0
+    },
+    {
+      "id": 13,
+      "name": "Level 13",
+      "elevation": 2112.0
+    },
+    {
+      "id": 14,
+      "name": "Level 14",
+      "elevation": 2268.0
+    },
+    {
+      "id": 15,
+      "name": "Level 15",
+      "elevation": 2424.0
+    }
+  ],
+  "nodes": [
+    {
+      "id": 1,
+      "name": "Base",
+      "coords": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "id": 2,
+      "name": "L1",
+      "coords": [
+        0.0,
+        0.0,
+        240.0
+      ],
+      "mass": [
+        1.49240362407,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        true,
+        false
+      ]
+    },
+    {
+      "id": 3,
+      "name": "L2",
+      "coords": [
+        0.0,
+        0.0,
+        396.0
+      ],
+      "mass": [
+        1.49240362407,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        true,
+        false
+      ]
+    },
+    {
+      "id": 4,
+      "name": "L3",
+      "coords": [
+        0.0,
+        0.0,
+        552.0
+      ],
+      "mass": [
+        1.49240362407,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        true,
+        false
+      ]
+    },
+    {
+      "id": 5,
+      "name": "L4",
+      "coords": [
+        0.0,
+        0.0,
+        708.0
+      ],
+      "mass": [
+        1.49240362407,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        true,
+        false
+      ]
+    },
+    {
+      "id": 6,
+      "name": "L5",
+      "coords": [
+        0.0,
+        0.0,
+        864.0
+      ],
+      "mass": [
+        1.49240362407,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        true,
+        false
+      ]
+    },
+    {
+      "id": 7,
+      "name": "L6",
+      "coords": [
+        0.0,
+        0.0,
+        1020.0
+      ],
+      "mass": [
+        1.49240362407,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        true,
+        false
+      ]
+    },
+    {
+      "id": 8,
+      "name": "L7",
+      "coords": [
+        0.0,
+        0.0,
+        1176.0
+      ],
+      "mass": [
+        1.49240362407,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        true,
+        false
+      ]
+    },
+    {
+      "id": 9,
+      "name": "L8",
+      "coords": [
+        0.0,
+        0.0,
+        1332.0
+      ],
+      "mass": [
+        1.49240362407,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        true,
+        false
+      ]
+    },
+    {
+      "id": 10,
+      "name": "L9",
+      "coords": [
+        0.0,
+        0.0,
+        1488.0
+      ],
+      "mass": [
+        1.49240362407,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        true,
+        false
+      ]
+    },
+    {
+      "id": 11,
+      "name": "L10",
+      "coords": [
+        0.0,
+        0.0,
+        1644.0
+      ],
+      "mass": [
+        1.49240362407,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        true,
+        false
+      ]
+    },
+    {
+      "id": 12,
+      "name": "L11",
+      "coords": [
+        0.0,
+        0.0,
+        1800.0
+      ],
+      "mass": [
+        1.49240362407,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        true,
+        false
+      ]
+    },
+    {
+      "id": 13,
+      "name": "L12",
+      "coords": [
+        0.0,
+        0.0,
+        1956.0
+      ],
+      "mass": [
+        1.49240362407,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        true,
+        false
+      ]
+    },
+    {
+      "id": 14,
+      "name": "L13",
+      "coords": [
+        0.0,
+        0.0,
+        2112.0
+      ],
+      "mass": [
+        1.49240362407,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        true,
+        false
+      ]
+    },
+    {
+      "id": 15,
+      "name": "L14",
+      "coords": [
+        0.0,
+        0.0,
+        2268.0
+      ],
+      "mass": [
+        1.49240362407,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        true,
+        false
+      ]
+    },
+    {
+      "id": 16,
+      "name": "L15",
+      "coords": [
+        0.0,
+        0.0,
+        2424.0
+      ],
+      "mass": [
+        1.49240362407,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        true,
+        false
+      ]
+    }
+  ],
+  "materials": [],
+  "sections": [
+    {
+      "id": 1,
+      "name": "Storey 1",
+      "type": "ElasticSection",
+      "E": 29000.0,
+      "A": 10000.0,
+      "Iz": 20027.9172414,
+      "Iy": null,
+      "G": null,
+      "J": null,
+      "shape": null
+    },
+    {
+      "id": 2,
+      "name": "Storey 2",
+      "type": "ElasticSection",
+      "E": 29000.0,
+      "A": 10000.0,
+      "Iz": 8437.77750732,
+      "Iy": null,
+      "G": null,
+      "J": null,
+      "shape": null
+    },
+    {
+      "id": 3,
+      "name": "Storey 3",
+      "type": "ElasticSection",
+      "E": 29000.0,
+      "A": 10000.0,
+      "Iz": 8380.08423233,
+      "Iy": null,
+      "G": null,
+      "J": null,
+      "shape": null
+    },
+    {
+      "id": 4,
+      "name": "Storey 4",
+      "type": "ElasticSection",
+      "E": 29000.0,
+      "A": 10000.0,
+      "Iz": 8276.91457139,
+      "Iy": null,
+      "G": null,
+      "J": null,
+      "shape": null
+    },
+    {
+      "id": 5,
+      "name": "Storey 5",
+      "type": "ElasticSection",
+      "E": 29000.0,
+      "A": 10000.0,
+      "Iz": 8117.43068206,
+      "Iy": null,
+      "G": null,
+      "J": null,
+      "shape": null
+    },
+    {
+      "id": 6,
+      "name": "Storey 6",
+      "type": "ElasticSection",
+      "E": 29000.0,
+      "A": 10000.0,
+      "Iz": 7891.45710174,
+      "Iy": null,
+      "G": null,
+      "J": null,
+      "shape": null
+    },
+    {
+      "id": 7,
+      "name": "Storey 7",
+      "type": "ElasticSection",
+      "E": 29000.0,
+      "A": 10000.0,
+      "Iz": 7589.31661963,
+      "Iy": null,
+      "G": null,
+      "J": null,
+      "shape": null
+    },
+    {
+      "id": 8,
+      "name": "Storey 8",
+      "type": "ElasticSection",
+      "E": 29000.0,
+      "A": 10000.0,
+      "Iz": 7201.72763097,
+      "Iy": null,
+      "G": null,
+      "J": null,
+      "shape": null
+    },
+    {
+      "id": 9,
+      "name": "Storey 9",
+      "type": "ElasticSection",
+      "E": 29000.0,
+      "A": 10000.0,
+      "Iz": 6719.73432052,
+      "Iy": null,
+      "G": null,
+      "J": null,
+      "shape": null
+    },
+    {
+      "id": 10,
+      "name": "Storey 10",
+      "type": "ElasticSection",
+      "E": 29000.0,
+      "A": 10000.0,
+      "Iz": 6134.65634916,
+      "Iy": null,
+      "G": null,
+      "J": null,
+      "shape": null
+    },
+    {
+      "id": 11,
+      "name": "Storey 11",
+      "type": "ElasticSection",
+      "E": 29000.0,
+      "A": 10000.0,
+      "Iz": 5438.0510235,
+      "Iy": null,
+      "G": null,
+      "J": null,
+      "shape": null
+    },
+    {
+      "id": 12,
+      "name": "Storey 12",
+      "type": "ElasticSection",
+      "E": 29000.0,
+      "A": 10000.0,
+      "Iz": 4621.68391018,
+      "Iy": null,
+      "G": null,
+      "J": null,
+      "shape": null
+    },
+    {
+      "id": 13,
+      "name": "Storey 13",
+      "type": "ElasticSection",
+      "E": 29000.0,
+      "A": 10000.0,
+      "Iz": 3677.50541293,
+      "Iy": null,
+      "G": null,
+      "J": null,
+      "shape": null
+    },
+    {
+      "id": 14,
+      "name": "Storey 14",
+      "type": "ElasticSection",
+      "E": 29000.0,
+      "A": 10000.0,
+      "Iz": 2597.6317071,
+      "Iy": null,
+      "G": null,
+      "J": null,
+      "shape": null
+    },
+    {
+      "id": 15,
+      "name": "Storey 15",
+      "type": "ElasticSection",
+      "E": 29000.0,
+      "A": 10000.0,
+      "Iz": 1374.32894829,
+      "Iy": null,
+      "G": null,
+      "J": null,
+      "shape": null
+    }
+  ],
+  "friction_models": [],
+  "elements": [
+    {
+      "id": 1,
+      "name": "S1",
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        1,
+        2
+      ],
+      "section_id": 1,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 2,
+      "name": "S2",
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        2,
+        3
+      ],
+      "section_id": 2,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 3,
+      "name": "S3",
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        3,
+        4
+      ],
+      "section_id": 3,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 4,
+      "name": "S4",
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        4,
+        5
+      ],
+      "section_id": 4,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 5,
+      "name": "S5",
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        5,
+        6
+      ],
+      "section_id": 5,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 6,
+      "name": "S6",
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        6,
+        7
+      ],
+      "section_id": 6,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 7,
+      "name": "S7",
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        7,
+        8
+      ],
+      "section_id": 7,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 8,
+      "name": "S8",
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        8,
+        9
+      ],
+      "section_id": 8,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 9,
+      "name": "S9",
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        9,
+        10
+      ],
+      "section_id": 9,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 10,
+      "name": "S10",
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        10,
+        11
+      ],
+      "section_id": 10,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 11,
+      "name": "S11",
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        11,
+        12
+      ],
+      "section_id": 11,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 12,
+      "name": "S12",
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        12,
+        13
+      ],
+      "section_id": 12,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 13,
+      "name": "S13",
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        13,
+        14
+      ],
+      "section_id": 13,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 14,
+      "name": "S14",
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        14,
+        15
+      ],
+      "section_id": 14,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 15,
+      "name": "S15",
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        15,
+        16
+      ],
+      "section_id": 15,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    }
+  ],
+  "mp_constraints": [],
+  "time_series": [
+    {
+      "id": 1,
+      "name": "Ramp",
+      "type": "Linear",
+      "factor": 1.0
+    }
+  ],
+  "load_patterns": [
+    {
+      "id": 1,
+      "name": "DEAD",
+      "type": "Plain",
+      "time_series_id": 1,
+      "nodal_loads": [
+        {
+          "node_id": 2,
+          "forces": [
+            0.0,
+            0.0,
+            -576.2,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 3,
+          "forces": [
+            0.0,
+            0.0,
+            -576.2,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 4,
+          "forces": [
+            0.0,
+            0.0,
+            -576.2,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 5,
+          "forces": [
+            0.0,
+            0.0,
+            -576.2,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 6,
+          "forces": [
+            0.0,
+            0.0,
+            -576.2,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 7,
+          "forces": [
+            0.0,
+            0.0,
+            -576.2,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 8,
+          "forces": [
+            0.0,
+            0.0,
+            -576.2,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 9,
+          "forces": [
+            0.0,
+            0.0,
+            -576.2,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 10,
+          "forces": [
+            0.0,
+            0.0,
+            -576.2,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 11,
+          "forces": [
+            0.0,
+            0.0,
+            -576.2,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 12,
+          "forces": [
+            0.0,
+            0.0,
+            -576.2,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 13,
+          "forces": [
+            0.0,
+            0.0,
+            -576.2,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 14,
+          "forces": [
+            0.0,
+            0.0,
+            -576.2,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 15,
+          "forces": [
+            0.0,
+            0.0,
+            -576.2,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 16,
+          "forces": [
+            0.0,
+            0.0,
+            -576.2,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "element_loads": []
+    },
+    {
+      "id": 2,
+      "name": "LIVE",
+      "type": "Plain",
+      "time_series_id": 1,
+      "nodal_loads": [
+        {
+          "node_id": 2,
+          "forces": [
+            0.0,
+            0.0,
+            -256.666666667,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 3,
+          "forces": [
+            0.0,
+            0.0,
+            -256.666666667,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 4,
+          "forces": [
+            0.0,
+            0.0,
+            -256.666666667,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 5,
+          "forces": [
+            0.0,
+            0.0,
+            -256.666666667,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 6,
+          "forces": [
+            0.0,
+            0.0,
+            -256.666666667,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 7,
+          "forces": [
+            0.0,
+            0.0,
+            -256.666666667,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 8,
+          "forces": [
+            0.0,
+            0.0,
+            -256.666666667,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 9,
+          "forces": [
+            0.0,
+            0.0,
+            -256.666666667,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 10,
+          "forces": [
+            0.0,
+            0.0,
+            -256.666666667,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 11,
+          "forces": [
+            0.0,
+            0.0,
+            -256.666666667,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 12,
+          "forces": [
+            0.0,
+            0.0,
+            -256.666666667,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 13,
+          "forces": [
+            0.0,
+            0.0,
+            -256.666666667,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 14,
+          "forces": [
+            0.0,
+            0.0,
+            -256.666666667,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 15,
+          "forces": [
+            0.0,
+            0.0,
+            -256.666666667,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 16,
+          "forces": [
+            0.0,
+            0.0,
+            -256.666666667,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "element_loads": []
+    },
+    {
+      "id": 3,
+      "name": "EQ X",
+      "type": "Plain",
+      "time_series_id": 1,
+      "nodal_loads": [
+        {
+          "node_id": 2,
+          "forces": [
+            1.03033770309,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 3,
+          "forces": [
+            2.47500735919,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 4,
+          "forces": [
+            4.42591740757,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 5,
+          "forces": [
+            6.84176448284,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 6,
+          "forces": [
+            9.69413288349,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 7,
+          "forces": [
+            12.9616479013,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 8,
+          "forces": [
+            16.627338271,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 9,
+          "forces": [
+            20.677227815,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 10,
+          "forces": [
+            25.0994987713,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 11,
+          "forces": [
+            29.8839562781,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 12,
+          "forces": [
+            35.0216661046,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 13,
+          "forces": [
+            40.504698846,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 14,
+          "forces": [
+            46.3259430015,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 15,
+          "forces": [
+            52.4789645052,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 16,
+          "forces": [
+            58.9578986695,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "element_loads": []
+    }
+  ],
+  "spectra": [],
+  "ground_motions": [],
+  "target_spectra": [],
+  "analyses": [
+    {
+      "id": 1,
+      "name": "DEAD",
+      "type": "Static",
+      "pattern_ids": [
+        1
+      ],
+      "n_steps": 1,
+      "load_factor_increment": 1.0,
+      "system": "BandGeneral",
+      "constraints": "Plain",
+      "integrator": "LoadControl",
+      "algorithm": "Linear",
+      "test": "NormDispIncr",
+      "tolerance": 1e-08,
+      "max_iter": 25
+    },
+    {
+      "id": 2,
+      "name": "LIVE",
+      "type": "Static",
+      "pattern_ids": [
+        2
+      ],
+      "n_steps": 1,
+      "load_factor_increment": 1.0,
+      "system": "BandGeneral",
+      "constraints": "Plain",
+      "integrator": "LoadControl",
+      "algorithm": "Linear",
+      "test": "NormDispIncr",
+      "tolerance": 1e-08,
+      "max_iter": 25
+    },
+    {
+      "id": 3,
+      "name": "EQ X",
+      "type": "Static",
+      "pattern_ids": [
+        3
+      ],
+      "n_steps": 1,
+      "load_factor_increment": 1.0,
+      "system": "BandGeneral",
+      "constraints": "Plain",
+      "integrator": "LoadControl",
+      "algorithm": "Linear",
+      "test": "NormDispIncr",
+      "tolerance": 1e-08,
+      "max_iter": 25
+    },
+    {
+      "id": 4,
+      "name": "Gravity for P-delta",
+      "type": "Static",
+      "pattern_ids": [
+        1,
+        2
+      ],
+      "n_steps": 1,
+      "load_factor_increment": 1.0,
+      "system": "BandGeneral",
+      "constraints": "Plain",
+      "integrator": "LoadControl",
+      "algorithm": "Linear",
+      "test": "NormDispIncr",
+      "tolerance": 1e-08,
+      "max_iter": 25
+    },
+    {
+      "id": 5,
+      "name": "EQ X P-Delta",
+      "type": "Static",
+      "pattern_ids": [
+        3
+      ],
+      "n_steps": 1,
+      "load_factor_increment": 1.0,
+      "system": "BandGeneral",
+      "constraints": "Plain",
+      "integrator": "LoadControl",
+      "algorithm": "Linear",
+      "test": "NormDispIncr",
+      "tolerance": 1e-08,
+      "max_iter": 25,
+      "preload_case_ids": [
+        4
+      ],
+      "p_delta": true
+    }
+  ],
+  "design": {
+    "code": "AISC 360-22",
+    "storey_checks": {
+      "code": "asce7_16",
+      "beta": 0.8,
+      "elf_x": "EQ X",
+      "gravity": [
+        {
+          "case": "DEAD",
+          "factor": 1.0
+        },
+        {
+          "case": "LIVE",
+          "factor": 1.0
+        }
+      ]
+    },
+    "drift_amplification": 5.5
+  }
+}

@@ -58,7 +58,7 @@ from opensees_studio.core.geometry import (
     next_grid_id,
     next_grid_ordinate,
 )
-from opensees_studio.views.float_field import format_float
+from opensees_studio.views.float_field import format_float, parse_float
 from opensees_studio.views.i18n import tr
 from opensees_studio.views.screen_fit import FittedDialog
 from opensees_studio.views.theme import set_text_tone
@@ -166,9 +166,9 @@ class _AxisGridTable(QWidget):
         for row in range(self._table.rowCount()):
             item = self._table.item(row, 1)
             try:
-                raw.append(float(item.text()) if item is not None else 0.0)
+                raw.append(parse_float(item.text()) if item is not None else 0.0)
             except ValueError:
-                raw.append(0.0)
+                raw.append(0.0)  # invalid_cells() keeps OK from accepting it
         if not self._show_spacing:
             return raw
         # Spacing mode: accumulate
@@ -181,6 +181,19 @@ class _AxisGridTable(QWidget):
                 acc += v
             ords.append(acc)
         return ords
+
+    def invalid_cells(self) -> list[tuple[int, str]]:
+        """``(row, text)`` of every Ordinate/Spacing cell that is not a number (rows from 1)."""
+        bad: list[tuple[int, str]] = []
+        for row in range(self._table.rowCount()):
+            item = self._table.item(row, 1)
+            if item is None:
+                continue
+            try:
+                parse_float(item.text())
+            except ValueError:
+                bad.append((row + 1, item.text()))
+        return bad
 
     def collect_lines(self) -> list[GridLine]:
         """Read the table into a list of GridLine records."""
@@ -569,6 +582,17 @@ class DefineGridSystemDataDialog(FittedDialog):
         name = self._name_edit.text().strip()
         if not name:
             QMessageBox.warning(self, "Invalid name", "Name cannot be empty.")
+            return
+        # A cell that is not a number used to become 0 without a word.
+        bad = [
+            tr("{axis} grid, row {row}: '{text}' is not a number.").format(
+                axis=tab.axis, row=row, text=text
+            )
+            for tab in (self._tab_x, self._tab_y, self._tab_z)
+            for row, text in tab.invalid_cells()
+        ]
+        if bad:
+            QMessageBox.warning(self, tr("Invalid ordinate"), "\n".join(bad))
             return
         # If we're in spacing mode, collect into ordinates before saving
         # (each tab handles that internally via collect_lines).

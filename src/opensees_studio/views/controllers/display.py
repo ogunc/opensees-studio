@@ -37,6 +37,7 @@ from opensees_studio.services.element_diagrams import (
 from opensees_studio.services.element_forces import ForceComponent, stale_pushover_note
 from opensees_studio.services.element_forces import auto_scale as force_diagram_auto_scale
 from opensees_studio.services.results import (
+    BucklingResults,
     CombinationResults,
     InfluenceLineResults,
     ModalResults,
@@ -368,18 +369,29 @@ class DisplayController(QObject):
         )
 
     def show_mode_shape(self) -> None:
-        """Display → Animate Mode Shape: the modal result on screen, one mode at a time."""
-        if not isinstance(self._results.latest, ModalResults) or self._vm.project is None:
+        """Display → Animate Mode Shape: the modal or buckling result on screen, one mode at a time."""
+        latest = self._results.latest
+        if not isinstance(latest, ModalResults | BucklingResults) or self._vm.project is None:
             QMessageBox.information(
                 self._window,
                 "Mode Shape",
-                "Run a Modal analysis first.",
+                "Run a Modal or Buckling analysis first.",
             )
             return
         self.tear_down()
-        n_modes = len(self._results.latest.eigenvalues)
-        freqs = list(self._results.latest.frequencies)
-        animator = ModeShapeAnimator(n_modes, freqs)
+        if isinstance(latest, BucklingResults):
+            factors = [float(f) for f in latest.load_factors]
+            labels = [
+                tr("Mode {n}  —  λ = {factor}").format(n=i + 1, factor=format_number(f))
+                for i, f in enumerate(factors)
+            ]
+            animator = ModeShapeAnimator(
+                len(factors), [], labels=labels, title=tr("Buckled Shape Animator")
+            )
+        else:
+            n_modes = len(latest.eigenvalues)
+            freqs = list(latest.frequencies)
+            animator = ModeShapeAnimator(n_modes, freqs)
         dock = QDockWidget("Mode Shape Animator", self._window)
         dock.setWidget(animator)
         self._window.addDockWidget(Qt.DockWidgetArea.RightDockWidgetArea, dock)
@@ -387,7 +399,7 @@ class DisplayController(QObject):
         self.mode = "mode"
 
         def _apply(mode: int, scale: float, phase: float) -> None:
-            if not isinstance(self._results.latest, ModalResults):
+            if not isinstance(self._results.latest, ModalResults | BucklingResults):
                 return
             self.set_title(f"Mode Shape {mode + 1}")
             src = modal_to_deformation(
@@ -871,7 +883,8 @@ class DisplayController(QObject):
             return
         self.tear_down()
         view = ResponseSpectrumView()
-        view.set_results(self._results.latest, self._spectrum_on_screen())
+        spectra = self._spectra_on_screen()
+        view.set_results(self._results.latest, spectra[0], spectra[1:])
         dock = QDockWidget("Response Spectrum", self._window)
         dock.setWidget(view)
         self._window.addDockWidget(Qt.DockWidgetArea.RightDockWidgetArea, dock)
@@ -886,19 +899,34 @@ class DisplayController(QObject):
             shows="response spectrum cases",
             supports=lambda results: isinstance(results, ResponseSpectrumResults),
             refresh=lambda: view.set_results(
-                cast(ResponseSpectrumResults, self._results.latest), self._spectrum_on_screen()
+                cast(ResponseSpectrumResults, self._results.latest),
+                *self._spectra_split(),
             ),
         )
 
-    def _spectrum_on_screen(self) -> ResponseSpectrum | None:
-        """The spectrum the case on screen refers to, for the plot."""
+    def _spectra_on_screen(self) -> list[ResponseSpectrum | None]:
+        """The spectra the case on screen refers to, one per direction, for the plot: the
+        curve the modes were read from, scale factor included."""
         project, results = self._vm.project, self._results.latest
         if project is None or not isinstance(results, ResponseSpectrumResults):
-            return None
+            return [None]
         case = next((c for c in project.analyses if c.id == results.case_id), None)
         if not isinstance(case, ResponseSpectrumCase):
-            return None
-        return next((s for s in project.spectra if s.id == case.spectrum_id), None)
+            return [None]
+        by_id = {s.id: s for s in project.spectra}
+        spectra: list[ResponseSpectrum | None] = []
+        for item in case.all_directions():
+            spectrum = by_id.get(item.spectrum_id)
+            if spectrum is not None and item.scale_factor != 1.0:
+                scaled = [a * item.scale_factor for a in spectrum.accelerations]
+                spectrum = spectrum.model_copy(update={"accelerations": scaled})
+            spectra.append(spectrum)
+        return spectra or [None]
+
+    def _spectra_split(self) -> tuple[ResponseSpectrum | None, list[ResponseSpectrum | None]]:
+        """:meth:`_spectra_on_screen` as the first direction and the others."""
+        spectra = self._spectra_on_screen()
+        return spectra[0], spectra[1:]
 
     def influence_line(self) -> None:
         """Display → Influence Line: one response of the influence-line case on screen."""
@@ -923,9 +951,11 @@ class DisplayController(QObject):
         self._ratios.render(self._vm.project, report.members, limit=settings.ratio_limit)
         view = DesignRatioView()
         if concrete:
-            view.set_report(report, method="", limit=settings.ratio_limit, code="ACI 318-19")
+            view.set_report(report, method="", limit=settings.ratio_limit, code=report.code)
         else:
-            view.set_report(report, method=settings.method, limit=settings.ratio_limit)
+            view.set_report(
+                report, method=settings.method, limit=settings.ratio_limit, code=settings.code
+            )
         dock = QDockWidget("Concrete Ratios" if concrete else "Steel Ratios", self._window)
         dock.setWidget(view)
         self._window.addDockWidget(Qt.DockWidgetArea.RightDockWidgetArea, dock)
@@ -941,9 +971,9 @@ class DisplayController(QObject):
         view.selectFailing.connect(_select_failing)
         view.closed.connect(self.back_to_model)
         self.set_caption(
-            "Concrete ratios · ACI 318-19"
+            f"Concrete ratios · {report.code}"
             if concrete
-            else f"Steel ratios · AISC 360-16 {settings.method}",
+            else f"Steel ratios · {settings.code} {settings.method}",
             case=False,
         )
         self._shell.canvas().render()
@@ -1211,7 +1241,7 @@ class DisplayController(QObject):
         project = self._vm.project
         results = self._results.latest
         view = self.dock.widget() if self.dock is not None else None
-        if project is None or not isinstance(results, ModalResults):
+        if project is None or not isinstance(results, ModalResults | BucklingResults):
             return None
         if not isinstance(view, ModeShapeAnimator):
             return None
@@ -1219,10 +1249,12 @@ class DisplayController(QObject):
         rows = node_mode_shape(project, results, node_id, mode)
         if rows is None:
             return None
-        periods = results.periods
         subtitle = tr("Mode {n}").format(n=mode)
-        if mode - 1 < len(periods):
-            subtitle += f" · T = {format_number(float(periods[mode - 1]))} s"
+        if isinstance(results, BucklingResults):
+            if mode - 1 < len(results.load_factors):
+                subtitle += f" · λ = {format_number(float(results.load_factors[mode - 1]))}"
+        elif mode - 1 < len(results.periods):
+            subtitle += f" · T = {format_number(float(results.periods[mode - 1]))} s"
         return self._node_box(
             self._joint_title(node_id),
             subtitle,

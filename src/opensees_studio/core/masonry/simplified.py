@@ -59,6 +59,7 @@ from opensees_studio.core.masonry.joint_reinforcement import (
     joint_layout,
     vsr_stress_mpa,
 )
+from opensees_studio.core.masonry.tms402_model import Tms402Settings
 from opensees_studio.core.masonry.walls import MasonryWall
 from opensees_studio.core.number_format import fill, format_number, shown_number
 from opensees_studio.core.seismic_codes import ElfError, ElfParameters, seismic_code
@@ -100,7 +101,7 @@ CLAUSES = {
 class SimplifiedCheckSettings(BaseModel):
     """What the engineer gives the quick check (``Project.masonry_check``), in SI."""
 
-    model_config = ConfigDict(extra="forbid", validate_assignment=True)
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False, validate_assignment=True)
 
     vm_mpa: PositiveFloat = DEFAULT_VM_MPA
     """v'm on the gross area, MPa (Tabla 12.2.3.2.2: 0.2 for the usual pieces)."""
@@ -148,6 +149,8 @@ class SimplifiedCheckSettings(BaseModel):
     """Height of one course, piece plus joint, mm."""
     joint_mm: PositiveFloat = 10.0
     """Thickness of the mortar joint hj, mm."""
+    tms402: Tms402Settings | None = None
+    """Masonry → Reinforced Walls: the TMS 402 design of the reinforced walls."""
 
     serialize_without_defaults = omit_when_default(
         "vm_mpa",
@@ -176,6 +179,7 @@ class SimplifiedCheckSettings(BaseModel):
         "bar_diameter_mm",
         "course_mm",
         "joint_mm",
+        "tms402",
     )
 
     def elf_parameters(self) -> ElfParameters:

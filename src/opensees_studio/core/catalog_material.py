@@ -85,6 +85,19 @@ class CatalogMaterial(Entity):
             )
         return value
 
+    def choice(self, field: str, default: str) -> str:
+        """A discriminator's value: from ``options``, or a 0/1 flag read as a number.
+
+        A flag such as ``activate_gap_length`` is the text "0" or "1" in the
+        Spec, which reads as a number and so may sit in ``parameters``.
+        """
+        if field in self.options:
+            return self.options[field]
+        value = self.parameters.get(field)
+        if value is None:
+            return default
+        return str(int(value)) if float(value).is_integer() else repr(value)
+
     @classmethod
     def from_schema_defaults(cls, gid_name: str, id: int, name: str = "") -> CatalogMaterial:
         """Build one from the Spec's own defaults, reading the numbers out of them.

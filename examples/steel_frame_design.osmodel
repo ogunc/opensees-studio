@@ -711,7 +711,7 @@
     }
   ],
   "design": {
-    "code": "AISC 360-16",
+    "code": "AISC 360-22",
     "fy": 345000000.0,
     "members": [
       {

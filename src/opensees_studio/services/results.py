@@ -15,8 +15,13 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import TYPE_CHECKING, Any
 
 import numpy as np
+
+if TYPE_CHECKING:
+    from opensees_studio.core.accidental_torsion import FloorTorque
+    from opensees_studio.services.energy import EnergyBalance
 
 
 @dataclass
@@ -58,6 +63,9 @@ class StaticResults:
     section_cut_forces: dict[int, np.ndarray] = field(default_factory=dict)
     """section_cut_id → shape (n_steps, 6) global resultant (Fx, Fy, Fz, Mx, My, Mz)
     of the cut (:mod:`core.section_cuts`). Empty when the project defines none."""
+    wall_forces: dict[int, np.ndarray] = field(default_factory=dict)
+    """Only on a bound of a combination: pier and spandrel forces by segment key.
+    A case's own come from its ``element_forces`` (:mod:`services.wall_forces`)."""
     warnings: list[str] = field(default_factory=list)
     """What the run wants read: a Linear case solved by Newton because of one-sided
     support springs, and how many of those springs let go (lift-off)."""
@@ -98,6 +106,30 @@ class PushoverResults:
     warnings: list[str] = field(default_factory=list)
     """What the run wants read: the steps a fallback algorithm saved, and where the
     push stopped when nothing converged."""
+
+
+@dataclass
+class BucklingResults:
+    """Outputs of a linear buckling analysis (:class:`~opensees_studio.core.BucklingCase`).
+
+    Mode ``k`` buckles at ``load_factors[k - 1]`` times the reference load.
+    ``mode_shapes`` has the layout of :attr:`ModalResults.mode_shapes`
+    (1-indexed, node id to an ndf-vector in OpenSees' DOF order with the global
+    sign), scaled so that the largest component is 1.
+    """
+
+    case_id: int
+    case_name: str
+    load_factors: np.ndarray
+    """Shape (n_modes,), ascending, every one positive."""
+    mode_shapes: dict[int, dict[int, np.ndarray]] = field(default_factory=dict)
+    axial_forces: dict[int, float] = field(default_factory=dict)
+    """element_id → axial force under the reference load (tension positive), for
+    each frame and truss: the critical axial force of mode k is ``λk`` times it."""
+    solver: str = ""
+    """``dense`` (LAPACK) or ``sparse`` (ARPACK, shift-invert)."""
+    n_equations: int = 0
+    warnings: list[str] = field(default_factory=list)
 
 
 @dataclass
@@ -228,6 +260,17 @@ class TransientResults:
         with h5py.File(self.h5_path, "r") as f:
             return f[f"elements/{element_id}/forces"][:]
 
+    def energy(self) -> EnergyBalance | None:
+        """The energy balance of the run, or None when the case did not record it."""
+        import h5py
+
+        from opensees_studio.services.energy import read_energy
+
+        if not self.h5_path.exists():
+            return None
+        with h5py.File(self.h5_path, "r") as f:
+            return read_energy(f)
+
     def element_forces_at(self, step: int = -1) -> dict[int, np.ndarray]:
         """Element id → force vector at one recorded step (``-1`` is the last one)."""
         import h5py
@@ -240,6 +283,21 @@ class TransientResults:
                 int(eid): np.asarray(group["forces"][row], dtype=float)
                 for eid, group in f["elements"].items()
             }
+
+
+@dataclass
+class SpectrumDirectionResult:
+    """What one direction of a response spectrum case gave, before they are combined."""
+
+    direction: int
+    modes: list[Any] = field(default_factory=list)
+    """List of ModeContribution for this direction."""
+    torsion_disp: dict[int, np.ndarray] = field(default_factory=dict)
+    """node_id → 3-vector: displacement under the accidental torques (signed, static)."""
+    torques: list[FloorTorque] = field(default_factory=list)
+    """The accidental torque of each floor; empty without accidental eccentricity."""
+    damping_ratio: float | None = None
+    """Damping the CQC correlation used (None for SRSS)."""
 
 
 @dataclass
@@ -270,10 +328,38 @@ class ResponseSpectrumResults:
     """element_id → peak combined ``localForce`` (a positive magnitude per component)."""
     element_stresses: dict[int, np.ndarray] = field(default_factory=dict)
     """element_id → peak combined shell stress resultants."""
+    wall_forces: dict[int, np.ndarray] = field(default_factory=dict)
+    """Pier or spandrel key (:mod:`core.wall_segments`) → the peak combined forces at its cuts."""
     damping_ratio: float | None = None
     """Damping the CQC correlation used (None for SRSS)."""
     warnings: list[str] = field(default_factory=list)
     """Closely spaced modes under SRSS, damping substitutions."""
+    directions: list[SpectrumDirectionResult] = field(default_factory=list)
+    """Each direction of the case, the first being ``direction`` with ``modes``.
+    Empty for a case with one direction and no accidental torsion: use :meth:`parts`."""
+    directional_combination: str = "SRSS"
+    """How the directions were joined: "SRSS" or "ABS"."""
+    orthogonal_factor: float = 0.3
+    """ABS only: the share of the other directions."""
+
+    def parts(self) -> list[SpectrumDirectionResult]:
+        """Every direction of the case (one, from ``direction`` and ``modes``, for a plain one)."""
+        return self.directions or [
+            SpectrumDirectionResult(self.direction, self.modes, damping_ratio=self.damping_ratio)
+        ]
+
+    def direction_label(self) -> str:
+        """``DOF 1``, or ``DOF 1 and 2 (SRSS)`` / ``DOF 1 and 2 (100 % + 30 %)``."""
+        parts = self.parts()
+        listed = " and ".join(str(p.direction) for p in parts)
+        if len(parts) == 1:
+            return f"DOF {listed}"
+        rule = (
+            f"100 % + {100 * self.orthogonal_factor:g} %"
+            if self.directional_combination.upper() == "ABS"
+            else "SRSS"
+        )
+        return f"DOF {listed} ({rule})"
 
 
 @dataclass
@@ -368,3 +454,36 @@ def eigen_solver_note(results: object) -> str | None:
     if isinstance(results, ResponseSpectrumResults) and results.solver:
         return f"Eigen solver: {results.solver}."
     return None
+
+
+@dataclass
+class IdaResults:
+    """Outputs of an incremental dynamic analysis: one IM-EDP point per level run.
+
+    The points are in the order they ran (the levels, then the bisections
+    between the last level that stood and the first that collapsed);
+    :meth:`curve` sorts them by intensity.
+    """
+
+    case_id: int
+    case_name: str
+    transient_case_id: int
+    im_label: str
+    scale_factors: np.ndarray
+    im: np.ndarray
+    edp: np.ndarray
+    """Largest peak storey drift ratio of each level (``inf`` when it did not converge)."""
+    collapsed: np.ndarray
+    """True where the run stopped early or the EDP passed ``collapse_drift``."""
+    collapse_drift: float
+    warnings: list[str] = field(default_factory=list)
+
+    def curve(self) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+        """(IM, EDP, collapsed) sorted by IM."""
+        order = np.argsort(self.im, kind="stable")
+        return self.im[order], self.edp[order], self.collapsed[order]
+
+    def collapse_im(self) -> float | None:
+        """The smallest IM that collapsed, or None when every level stood."""
+        failed = self.im[self.collapsed]
+        return float(failed.min()) if failed.size else None

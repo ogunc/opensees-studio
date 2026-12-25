@@ -33,7 +33,11 @@ class UnitSystem(str, Enum):  # noqa: UP042 - serialized into .osmodel files; st
     """Length: mm, Force: N, Mass: t, Time: s, Stress: MPa."""
 
     US_FT_KIP = "US (ft, kip, slug, s, ksf)"
-    """Length: ft, Force: kip, Mass: slug, Time: s, Stress: ksf."""
+    """Length: ft, Force: kip, Mass: kip·s²/ft (1000 slug), Time: s, Stress: ksf.
+
+    The stored text says "slug" and cannot change (it is the value saved in
+    every ``.osmodel``); show :func:`unit_system_label` to the user instead.
+    """
 
     US_IN_KIP = "US (in, kip, kip·s²/in, s, ksi)"
     """Length: in, Force: kip, Mass: kip·s²/in, Time: s, Stress: ksi."""
@@ -127,6 +131,23 @@ _IN_M = 0.0254
 _FT_M = 0.3048
 #: One pound-force in newtons (exact by definition: 0.45359237 kg × g).
 _LBF_N = 0.45359237 * _G_M_S2
+
+
+#: What the user reads for a system whose stored text names the wrong mass unit.
+#: The coherent mass of ft-kip is kip·s²/ft, a thousand slugs: a mass typed in
+#: slugs would be a thousand times too large.
+_SYSTEM_LABELS: dict[UnitSystem, str] = {
+    UnitSystem.US_FT_KIP: "US (ft, kip, kip·s²/ft, s, ksf)",
+}
+
+
+def unit_system_label(units: UnitSystem) -> str:
+    """The name of ``units`` to show the user (lists, logs, reports).
+
+    The same as ``units.value`` except where the stored text is misleading; code
+    that saves or parses a system keeps using ``value``.
+    """
+    return _SYSTEM_LABELS.get(units, units.value)
 
 
 def labels_for(units: UnitSystem) -> UnitLabels:

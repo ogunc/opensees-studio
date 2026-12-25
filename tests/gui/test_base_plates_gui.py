@@ -60,3 +60,24 @@ def test_the_menu_stores_the_plates_in_one_undo_step(qtbot, monkeypatch) -> None
     assert "Base plates: 2 column base(s)." in mw._console.toPlainText()
     mw._vm.undo_stack.undo()
     assert mw._vm.project.design is None
+
+
+@pytest.mark.gui
+def test_the_edition_and_the_options_of_318_25_are_saved(qtbot) -> None:  # type: ignore[no-untyped-def]
+    project, settings, results = _solved()
+    project.design = settings
+    dialog = BasePlatesDialog(project, results)
+    qtbot.addWidget(dialog)
+    assert dialog._edition.currentText() == "ACI 318-25"
+    assert dialog.settings().concrete is None  # what a new project starts with
+    dialog._edition.setCurrentText("ACI 318-19")
+    assert not dialog._redundant.isEnabled()
+    assert dialog.settings().concrete.code == "ACI 318-19"
+    dialog._edition.setCurrentText("ACI 318-25")
+    assert dialog._redundant.isEnabled()
+    dialog._table.selectAll()
+    dialog._redundant.setChecked(True)
+    dialog.apply_to_selected()
+    saved = dialog.settings()
+    assert saved.concrete_code == "ACI 318-25"
+    assert all(plate.redundant for plate in saved.base_plates)

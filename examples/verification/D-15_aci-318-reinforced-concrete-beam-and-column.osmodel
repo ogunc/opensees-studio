@@ -1,0 +1,268 @@
+{
+  "schema_version": 3,
+  "meta": {
+    "name": "D-15 ACI 318: reinforced concrete beam and column",
+    "description": "Verification Manual, case D-15.\nModel: 300 x 500 mm, f'c = 28 MPa, fy = 420 MPa; beam with 3 φ20 at d = 440 mm, simply supported over 6 m under 60 kN/m, solved and checked by Design → Concrete Frame Check; column with 4 φ20 at 60 mm from the faces.\nReference: Beam: φMn = 0.9 As fy (d - a/2), a = As fy / (0.85 f'c b); Vc = 0.17 √f'c bw d, Vs = Av fyt d / s. Column: P0 = 0.85 f'c (Ag - Ast) + fy Ast and the balanced point of strain compatibility, by hand.\nSource: ACI 318-19, Building Code Requirements for Structural Concrete, Sections 21.2, 22.2, 22.4 and 22.5, p. 405 to 406, 412 to 415, 419 and 424 of the Spanish edition.\nWhere to read it: case 1.2D+1.6L, then Design → Concrete Frame Check: ratios of member B1 (the column has no model).",
+    "author": "",
+    "units": "SI (m, N, kg, s, Pa)"
+  },
+  "ndm": 2,
+  "ndf": 3,
+  "coord_systems": [
+    {
+      "name": "Global",
+      "coord": {
+        "origin": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "grid": {
+        "x_grid_lines": [],
+        "y_grid_lines": [],
+        "z_grid_lines": [],
+        "visible": true,
+        "is_general": false,
+        "hide_all": false,
+        "glue_to_grid": false,
+        "bubble_size": 20
+      }
+    }
+  ],
+  "nodes": [
+    {
+      "id": 1,
+      "name": "",
+      "coords": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        true,
+        false,
+        true,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 2,
+      "name": "",
+      "coords": [
+        3.0,
+        0.0,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 3,
+      "name": "",
+      "coords": [
+        6.0,
+        0.0,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        true,
+        false,
+        false,
+        false
+      ]
+    }
+  ],
+  "materials": [
+    {
+      "id": 1,
+      "name": "",
+      "type": "Concrete02",
+      "fpc": -28000000.0,
+      "epsc0": -0.002,
+      "fpcu": 0.0,
+      "epsU": -0.005,
+      "lambda": 0.1,
+      "ft": 2000000.0,
+      "Ets": 1000000000.0
+    },
+    {
+      "id": 2,
+      "name": "",
+      "type": "Steel02",
+      "Fy": 420000000.0,
+      "E0": 200000000000.0,
+      "b": 0.01,
+      "R0": 18.0,
+      "cR1": 0.925,
+      "cR2": 0.15
+    }
+  ],
+  "sections": [
+    {
+      "id": 1,
+      "name": "Beam 300x500",
+      "type": "FiberSection",
+      "GJ": 100000000.0,
+      "patches": [
+        {
+          "kind": "rect",
+          "material_id": 1,
+          "n_fib_y": 100,
+          "n_fib_z": 10,
+          "y_i": -0.25,
+          "z_i": -0.15,
+          "y_j": 0.25,
+          "z_j": 0.15
+        }
+      ],
+      "layers": [
+        {
+          "kind": "straight",
+          "material_id": 2,
+          "n_bars": 3,
+          "bar_area": 0.0003141592653589793,
+          "y_start": -0.19,
+          "z_start": -0.1,
+          "y_end": -0.19,
+          "z_end": 0.1
+        }
+      ],
+      "fibres": []
+    },
+    {
+      "id": 2,
+      "name": "Beam 300x500 (elastic, 0.35 Ig)",
+      "type": "ElasticSection",
+      "E": 25000000000.0,
+      "A": 0.15,
+      "Iz": 0.0010937499999999999,
+      "Iy": 0.001125,
+      "G": 10000000000.0,
+      "J": 0.001,
+      "shape": null
+    }
+  ],
+  "friction_models": [],
+  "elements": [
+    {
+      "id": 1,
+      "name": "",
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        1,
+        2
+      ],
+      "section_id": 2,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 2,
+      "name": "",
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        2,
+        3
+      ],
+      "section_id": 2,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    }
+  ],
+  "mp_constraints": [],
+  "time_series": [
+    {
+      "id": 1,
+      "name": "",
+      "type": "Linear",
+      "factor": 1.0
+    }
+  ],
+  "load_patterns": [
+    {
+      "id": 1,
+      "name": "",
+      "type": "Plain",
+      "time_series_id": 1,
+      "nodal_loads": [],
+      "element_loads": [
+        {
+          "element_id": 1,
+          "wy": -60000.0,
+          "wz": 0.0,
+          "wx": 0.0
+        },
+        {
+          "element_id": 2,
+          "wy": -60000.0,
+          "wz": 0.0,
+          "wx": 0.0
+        }
+      ]
+    }
+  ],
+  "spectra": [],
+  "ground_motions": [],
+  "target_spectra": [],
+  "analyses": [
+    {
+      "id": 1,
+      "name": "1.2D+1.6L",
+      "type": "Static",
+      "pattern_ids": [
+        1
+      ],
+      "n_steps": 1,
+      "load_factor_increment": 1.0,
+      "system": "BandGeneral",
+      "constraints": "Plain",
+      "integrator": "LoadControl",
+      "algorithm": "Linear",
+      "test": "NormDispIncr",
+      "tolerance": 1e-08,
+      "max_iter": 25
+    }
+  ]
+}

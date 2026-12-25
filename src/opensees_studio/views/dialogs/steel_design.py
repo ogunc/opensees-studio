@@ -1,4 +1,4 @@
-"""Design → Steel Frame Check (AISC 360-16) and Design → Storey Drift Check.
+"""Design → Steel Frame Check (AISC 360) and Design → Storey Drift Check.
 
 Both dialogs read the results of the cases run in this session (the window's
 case results cache) and never run an analysis themselves: a load set whose
@@ -43,15 +43,14 @@ from opensees_studio.core.design.settings import (
 from opensees_studio.core.help import TOPIC_PROPERTY
 from opensees_studio.core.units import labels_for
 from opensees_studio.services.design_cache import steel_frame_report
+from opensees_studio.services.member_steel import default_fu, default_fy
 from opensees_studio.services.steel_design import (
     CheckCancelledError,
     DesignReport,
-    default_fu,
-    default_fy,
     default_load_sets,
     load_set_label,
-    storey_drift_check,
 )
+from opensees_studio.services.steel_drift import storey_drift_check
 from opensees_studio.views.design_progress import DesignProgress
 from opensees_studio.views.float_field import FloatField
 from opensees_studio.views.i18n import tr
@@ -84,7 +83,7 @@ _ON_TINT = QColor("#1f2937")
 
 
 class SteelDesignDialog(FittedDialog):
-    """Settings, member overrides and the result table of the AISC 360-16 check."""
+    """Settings, member overrides and the result table of the steel frame check."""
 
     def __init__(
         self,
@@ -102,7 +101,7 @@ class SteelDesignDialog(FittedDialog):
         self._members = {m.element_id: m for m in settings.members}
         self._settings = settings
         self._report: DesignReport | None = None
-        self.setWindowTitle("Steel Frame Check — AISC 360-16")
+        self.setWindowTitle(tr("Steel Frame Check — {code}").format(code=settings.code))
         self.setProperty(TOPIC_PROPERTY, "design.steel_check")
         self._build_ui()
         self._load_settings(settings)
@@ -113,9 +112,10 @@ class SteelDesignDialog(FittedDialog):
         layout.addWidget(
             QLabel(
                 "Frame members whose section is an AISC <b>W, M, S, HP, channel, tee, "
-                "equal-leg angle, HSS or pipe</b> shape (by name, "
-                "or named below) are checked for tension, compression, flexure, shear and "
-                "the H1 interaction, over the results of the load sets ticked here."
+                "equal-leg angle, HSS or pipe</b> shape, a built-up shape or a <b>double "
+                "angle</b> (by name, or named below) are checked for tension, compression, "
+                "flexure, shear and the H1 interaction, over the results of the load sets "
+                "ticked here."
             )
         )
         layout.addWidget(
@@ -125,11 +125,35 @@ class SteelDesignDialog(FittedDialog):
                 "are those of the section's material."
             )
         )
+        layout.addWidget(
+            QLabel(
+                "Only <b>steel</b> members are checked: one whose section's material is "
+                "concrete or masonry is left out. Fy and Fu are the grade of the shape's "
+                "family, else those of the section's steel material, else the values below."
+            )
+        )
         top = QHBoxLayout()
         form = QFormLayout()
         self._method = QComboBox()
         self._method.addItems(["LRFD", "ASD"])
         form.addRow("Method:", self._method)
+        self._code = QComboBox()
+        self._code.addItems(["AISC 360-22", "AISC 360-16", "EN 1993-1-1:2022"])
+        self._code.setToolTip(
+            "Code of the member check. AISC 360-22 is the edition of new projects; 360-16 "
+            "keeps the equations of a project checked with it. EN 1993-1-1:2022 (Eurocode 3) checks I and H "
+            "shapes and hollow sections with the partial factors γM; the method, Ry, "
+            "P-δ and the AISC 341 seismic system do not apply to it."
+        )
+        form.addRow("Edition:", self._code)
+        self._gamma = [FloatField() for _ in range(3)]
+        gammas = QHBoxLayout()
+        for field, name in zip(self._gamma, ("γM0", "γM1", "γM2"), strict=True):
+            field.setRange(0.5, 3.0)
+            field.setToolTip(tr("EN 1993-1-1 partial factor {name} (8.1).").format(name=name))
+            gammas.addWidget(QLabel(name))
+            gammas.addWidget(field)
+        form.addRow("Partial factors:", gammas)
         stress = labels_for(self._project.meta.units).stress
         self._fy = FloatField()
         self._fy.setRange(1e-9, 1e15)
@@ -142,7 +166,7 @@ class SteelDesignDialog(FittedDialog):
         form.addRow("Ratio limit:", self._limit)
         self._p_delta = QCheckBox("Amplify P-δ (B1)")
         self._p_delta.setToolTip(
-            "AISC 360-16 C2.1b: amplify the moments of members in compression by B1 "
+            "AISC 360 Appendix 8 (A-8-3): amplify the moments of members in compression by B1 "
             "when the analysis includes P-Δ but not the member's own curvature. "
             "Pe1 is taken on 0.8 τb EI."
         )
@@ -203,6 +227,21 @@ class SteelDesignDialog(FittedDialog):
             "Unbraced length of the compression flange; 0 = between the bracing points."
         )
         over.addRow(f"Lb (LTB) [{length}]:", self._lb)
+        self._lz = FloatField()
+        self._lz.setRange(0.0, 1e9)
+        self._lz.setToolTip(
+            "I-shapes: length between the points braced against twist (AISC 360 E4); 0 = Ly, "
+            "or the whole member when a bracing offset is given."
+        )
+        over.addRow(f"Lz, torsion [{length}]:", self._lz)
+        self._offset = FloatField()
+        self._offset.setRange(0.0, 1e9)
+        self._offset.setToolTip(
+            "I-shapes, AISC 360-22 E4(d): distance along the web from the centre of the "
+            "section to minor-axis braces that do not hold the twist, such as girts on one "
+            "flange. 0 = no offset."
+        )
+        over.addRow(f"Bracing offset ya [{length}]:", self._offset)
         self._shown_lengths: dict[str, float] = {}
         self._cb = FloatField()
         self._cb.setRange(0.0, 3.0)
@@ -270,6 +309,9 @@ class SteelDesignDialog(FittedDialog):
 
     def _load_settings(self, settings: DesignSettings) -> None:
         self._method.setCurrentText(settings.method)
+        self._code.setCurrentText(settings.code)
+        for field, value in zip(self._gamma, settings.gamma_m, strict=True):
+            field.setValue(value)
         units = self._project.meta.units
         self._fy.setValue(settings.fy if settings.fy is not None else default_fy(units))
         self._fu.setValue(settings.fu if settings.fu is not None else default_fu(units))
@@ -318,7 +360,13 @@ class SteelDesignDialog(FittedDialog):
             self._shown_lengths[name] = shown
 
     def _length_fields(self) -> dict[str, FloatField]:
-        return {"length_major": self._lx, "length_minor": self._ly, "length_ltb": self._lb}
+        return {
+            "length_major": self._lx,
+            "length_minor": self._ly,
+            "length_ltb": self._lb,
+            "length_torsion": self._lz,
+            "bracing_offset": self._offset,
+        }
 
     def _apply_overrides(self) -> None:
         shape = self._shape.text().strip() or None
@@ -370,6 +418,8 @@ class SteelDesignDialog(FittedDialog):
         return base.model_copy(
             update={
                 "method": self._method.currentText(),
+                "code": self._code.currentText(),
+                "gamma_m": tuple(field.value() for field in self._gamma),
                 "fy": None if abs(fy - default_fy(units)) <= 1e-9 * fy else fy,
                 "fu": None if abs(fu - default_fu(units)) <= 1e-9 * fu else fu,
                 "ratio_limit": self._limit.value(),

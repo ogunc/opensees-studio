@@ -50,6 +50,7 @@ from opensees_studio.core import (
 )
 from opensees_studio.core.materials.library import is_uniaxial
 from opensees_studio.core.number_format import format_number
+from opensees_studio.core.units import unit_system_label
 from opensees_studio.views.float_field import FloatField
 from opensees_studio.views.i18n import tr
 from opensees_studio.views.screen_fit import FittedDialog, MessageArea, scroll_area
@@ -305,7 +306,7 @@ class AssignElastomericBearingDialog(FittedDialog):
             units = self._project.meta.units
             self._k_r_label.setText(f"{format_number(pendulum_restoring_stiffness(w, r))}")
             self._period_label.setText(
-                f"{format_number(pendulum_period(r, gravity(units)))} s (g = {format_number(gravity(units))}, {units.value})"
+                f"{format_number(pendulum_period(r, gravity(units)))} s (g = {format_number(gravity(units))}, {unit_system_label(units)})"
             )
         except ValueError as exc:
             self._k_r_label.setText(str(exc))

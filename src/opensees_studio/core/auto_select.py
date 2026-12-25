@@ -7,6 +7,11 @@ assigned per member (``SteelMemberDesign.auto_select``), and the members that
 share a section and a list change together (one *group*), so the model keeps as
 few sections as it had.
 
+A member whose section is a double angle (Design → Double Angles) takes the
+angles (``L``) of its list as pairs with its own gap, legs and connectors:
+:func:`pair_with` names each one, and :func:`apply_changes` adds the pairs it
+uses to the project's design settings with their sections.
+
 This module holds what needs no solver and no check: the candidates of a list
 from the lightest up (:func:`candidates`), the groups (:func:`selection_groups`),
 and :func:`apply_changes`, which gives the project with the proposed sections.
@@ -29,6 +34,8 @@ from opensees_studio.core.aisc import (
     load_shapes,
     shape_to_elastic_section,
 )
+from opensees_studio.core.design.double_angle import analysis_section, angle_row, default_name
+from opensees_studio.core.design.double_angle_model import DoubleAngle
 from opensees_studio.core.design.settings import DesignSettings
 from opensees_studio.core.geometry.elements import FRAME_ELEMENT_CLASSES
 from opensees_studio.core.sections import ElasticSection
@@ -52,6 +59,26 @@ def aisc_name(name: str) -> str | None:
 def shape_weight(shape: AISCShape) -> float:
     """Nominal weight of ``shape`` in lb/ft (from its area when the table has none)."""
     return shape.weight if shape.weight else shape.area * _LB_PER_FT_PER_IN2
+
+
+def pair_weight(pair: DoubleAngle) -> float:
+    """Nominal weight of a double angle in lb/ft: twice its angle's."""
+    return 2.0 * shape_weight(angle_row(pair.angle))
+
+
+def pair_with(pair: DoubleAngle, angle: AISCShape) -> DoubleAngle:
+    """``pair`` made of ``angle``: same gap, legs and connectors, the proposed name."""
+    name = default_name(angle.name, pair.gap, pair.legs)
+    return pair.model_copy(update={"name": name, "angle": angle.name})
+
+
+def with_pairs(settings: DesignSettings, pairs: Iterable[DoubleAngle]) -> DesignSettings:
+    """``settings`` with the double angles of ``pairs`` whose names it does not have yet."""
+    known = settings.double_angles_by_name()
+    new = [p for p in pairs if p.name.strip().upper() not in known]
+    if not new:
+        return settings
+    return settings.model_copy(update={"double_angles": [*settings.double_angles, *new]})
 
 
 def candidates(names: Iterable[str]) -> list[AISCShape]:
@@ -119,6 +146,8 @@ class SectionChange:
     current_ratio: float
     proposed: str | None = None
     """The lightest shape of the list that passes; None when none does."""
+    proposed_pair: DoubleAngle | None = None
+    """The double angle ``proposed`` names, when the group's section is a double angle."""
     proposed_ratio: float = 0.0
     current_deflection: float = 0.0
     """Worst deflection over its allowable (0 without deflection limits)."""
@@ -132,7 +161,14 @@ class SectionChange:
     @property
     def changes(self) -> bool:
         """The group takes another section."""
-        return self.proposed is not None and aisc_name(self.proposed) != aisc_name(self.current)
+        if self.proposed is None:
+            return False
+        return _same_key(self.proposed) != _same_key(self.current)
+
+
+def _same_key(name: str) -> str:
+    """What two names of one shape have in common: its AISC name, else the name case-blind."""
+    return aisc_name(name) or name.strip().upper()
 
 
 def _bent_about_minor(section: ElasticSection, ndm: int, units: Any) -> bool:
@@ -184,6 +220,7 @@ def apply_changes(project: Any, changes: Iterable[SectionChange]) -> Any:
     sections = list(project.sections)
     by_id = {s.id: s for s in sections}
     assign: dict[int, int] = {}
+    pairs: list[DoubleAngle] = []
     next_id = max((s.id for s in sections), default=0) + 1
     for change in changes:
         if not change.changes or change.proposed is None:
@@ -191,7 +228,12 @@ def apply_changes(project: Any, changes: Iterable[SectionChange]) -> Any:
         old = by_id.get(change.section_id)
         if not isinstance(old, ElasticSection):
             continue
-        new = section_for(project, old, load_shapes()[aisc_name(change.proposed) or ""], next_id)
+        if change.proposed_pair is not None:
+            new = pair_section(project, old, change.proposed_pair, next_id)
+            pairs.append(change.proposed_pair)
+        else:
+            shape = load_shapes()[aisc_name(change.proposed) or ""]
+            new = section_for(project, old, shape, next_id)
         same = _matching(sections, new)
         if same is None:
             sections.append(new)
@@ -206,7 +248,25 @@ def apply_changes(project: Any, changes: Iterable[SectionChange]) -> Any:
         e.model_copy(update={"section_id": assign[e.id]}) if e.id in assign else e
         for e in project.elements
     ]
-    return project.model_copy(deep=True, update={"sections": sections, "elements": elements})
+    update: dict[str, Any] = {"sections": sections, "elements": elements}
+    if pairs:
+        update["design"] = with_pairs(project.design or DesignSettings(), pairs)
+    return project.model_copy(deep=True, update=update)
+
+
+def pair_section(project: Any, old: ElasticSection, pair: DoubleAngle, section_id: int) -> Any:
+    """``pair`` as a section like ``old``: its material, moduli and weight."""
+    section = analysis_section(
+        pair,
+        project.meta.units,
+        section_id=section_id,
+        elastic_modulus=old.E,
+        shear_modulus=old.G or old.E / 2.6,
+        ndm=project.ndm,
+    )
+    return section.model_copy(
+        update={"material_id": old.material_id, "unit_weight": old.unit_weight}
+    )
 
 
 def _matching(sections: list[Any], new: ElasticSection) -> ElasticSection | None:
@@ -227,13 +287,20 @@ def floors_after(
     offers it a lighter shape than the one it was given, so it cannot oscillate.
     """
     sections = {s.id: s for s in project.sections}
+    pairs = (project.design or DesignSettings()).double_angles_by_name()
     listed = {element_id for element_ids in groups.values() for element_id in element_ids}
     raised = dict(floors)
     for element in project.elements:
         if element.id not in listed:
             continue
-        name = aisc_name(getattr(sections.get(element.section_id), "name", "") or "")
-        if name is not None:
+        section_name = getattr(sections.get(element.section_id), "name", "") or ""
+        name = aisc_name(section_name)
+        pair = pairs.get(section_name.strip().upper())
+        if pair is not None:
+            weight = pair_weight(pair)
+        elif name is not None:
             weight = shape_weight(load_shapes()[name])
-            raised[element.id] = max(raised.get(element.id, 0.0), weight)
+        else:
+            continue
+        raised[element.id] = max(raised.get(element.id, 0.0), weight)
     return raised

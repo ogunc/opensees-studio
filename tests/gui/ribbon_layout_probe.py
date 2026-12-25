@@ -70,10 +70,14 @@ def main() -> None:
         for _ in range(5):
             app.processEvents()
         origin = ribbon._tabbar.mapTo(window, ribbon._tabbar.tabRect(0).topLeft())
+        # The quick access buttons stand left of the tabs (Customize the Ribbon).
+        quick = ribbon._quick
+        quick_end = quick.mapTo(window, quick.rect().topRight()).x() if quick.isVisible() else 0
         shots[str(width)] = {
             "window": window.width(),
             "bar": window._ribbon_toolbar.geometry().getRect(),
             "first_tab": origin.x(),
+            "quick_end": max(0, quick_end),
             "view_top": window._view_toolbar.y(),
             "pages": [_page(ribbon, tab) for tab in ribbon.tabs()],
         }

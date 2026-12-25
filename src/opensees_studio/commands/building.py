@@ -40,6 +40,7 @@ def generated_model(plan: BuildingPlan) -> GeneratedModel:
         combinations=plan.combinations,
         mass_source=plan.mass_source,
         notes=plan.notes,
+        workspace="building",
     )
 
 

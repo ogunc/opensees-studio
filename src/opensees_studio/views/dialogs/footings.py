@@ -25,6 +25,7 @@ from PySide6.QtCore import Qt
 from PySide6.QtGui import QBrush, QColor
 from PySide6.QtWidgets import (
     QAbstractItemView,
+    QCheckBox,
     QFormLayout,
     QGroupBox,
     QHBoxLayout,
@@ -89,11 +90,14 @@ _LENGTHS = (
     ("column_y", "Pedestal / column / plate, Y"),
     ("pedestal_height", "Pedestal height (0 = none)"),
     ("soil_cover", "Fill above the footing"),
+    ("depth", "Depth Df to the underside, kept when sizing (0 = free)"),
     ("cover", "Clear cover"),
     ("bar_x_diameter", "X bars: diameter"),
     ("bar_x_spacing", "X bars: spacing"),
     ("bar_y_diameter", "Y bars: diameter"),
     ("bar_y_spacing", "Y bars: spacing"),
+    ("top_bar_diameter", "Top bars (both ways): diameter, 0 = none"),
+    ("top_bar_spacing", "Top bars: spacing"),
 )
 _COMBINED_LENGTHS = (
     ("center_x", "Centre X"),
@@ -122,7 +126,7 @@ _FACTORS = (
     ("fs_sliding", "FS against sliding"),
 )
 _SIGNED = {"offset_x", "offset_y", "center_x", "center_y"}
-_ZERO_OK = {"pedestal_height", "soil_cover", "top_bar_diameter"}
+_ZERO_OK = {"pedestal_height", "soil_cover", "top_bar_diameter", "depth"}
 
 
 def _float_field(key: str) -> FloatField:
@@ -170,10 +174,14 @@ class FootingsDialog(FittedDialog):
         self._project = project
         self._results = results
         self._base_settings = project.design or DesignSettings()
-        self.setWindowTitle("Footings (ACI 318-19, soil)")
+        self.setWindowTitle("Footings (ACI 318, soil)")
         self.setProperty(TOPIC_PROPERTY, "design.footings")
         units = project.meta.units
-        self._supports: list[FootingSupport] = footing_supports(project, self._base_settings)
+        # A support on a pile cap (Design → Pile Caps) has no spread footing.
+        on_piles = {c.node_id for c in self._base_settings.pile_caps}
+        self._supports: list[FootingSupport] = [
+            s for s in footing_supports(project, self._base_settings) if s.node_id not in on_piles
+        ]
         saved = {d.node_id: d for d in self._base_settings.footings}
         self._designs: dict[int, FootingDesign] = {
             s.node_id: saved.get(s.node_id) or default_footing(s, units, self._base_settings)
@@ -191,7 +199,7 @@ class FootingsDialog(FittedDialog):
         intro = QLabel(
             "An isolated footing under each support restrained in Uz, or a combined footing "
             "under two or more. The soil is checked with the service (ASD) load sets, the "
-            "concrete with the strength (LRFD) ones, after ACI 318-19. A steel column's base "
+            "concrete with the strength (LRFD) ones, after ACI 318. A steel column's base "
             "plate stays in Design → Base Plates; with a footing its A2 comes from here."
         )
         intro.setWordWrap(True)
@@ -210,7 +218,7 @@ class FootingsDialog(FittedDialog):
         iso_layout.addWidget(self._table, 1)
         self._fields: dict[str, FloatField] = {}
         iso_layout.addWidget(
-            _scrolled(_form(_LENGTHS, lab, self._fields), "Footing of the selected supports"), 2
+            _scrolled(self._isolated_form(lab), "Footing of the selected supports"), 2
         )
         iso_buttons = QHBoxLayout()
         self._apply = QPushButton("Apply to the selected supports")
@@ -460,6 +468,14 @@ class FootingsDialog(FittedDialog):
             self._enabled.discard(node)
         self.run_check()
 
+    def _isolated_form(self, lab: Any) -> QFormLayout:
+        form = _form(_LENGTHS, lab, self._fields)
+        self._tied = QCheckBox("Joined by tie beams (sliding checked on all tied footings)")
+        form.addRow(self._tied)
+        self._at_base = QCheckBox("Support at the underside (the pedestal is in the model)")
+        form.addRow(self._at_base)
+        return form
+
     def _selected_nodes(self) -> list[int]:
         rows = sorted({index.row() for index in self._table.selectedIndexes()})
         return [self._supports[r].node_id for r in rows]
@@ -471,10 +487,14 @@ class FootingsDialog(FittedDialog):
         design = self._designs[nodes[0]]
         for key, widget in self._fields.items():
             widget.setValue(float(getattr(design, key)))
+        self._tied.setChecked(design.tied)
+        self._at_base.setChecked(design.support_at_base)
         self._show_details()
 
     def apply_to_selected(self) -> None:
-        values = {key: w.value() for key, w in self._fields.items()}
+        values: dict[str, object] = {key: w.value() for key, w in self._fields.items()}
+        values["tied"] = self._tied.isChecked()
+        values["support_at_base"] = self._at_base.isChecked()
         busy = self._combined_nodes()
         for node in self._selected_nodes():
             if node in busy:

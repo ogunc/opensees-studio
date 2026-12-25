@@ -36,6 +36,7 @@ query never scans the file end to end.
 
 from __future__ import annotations
 
+import logging
 import sqlite3
 from contextlib import closing
 from datetime import UTC, datetime
@@ -48,12 +49,15 @@ import numpy as np
 from opensees_studio.services.persistence import app_data_dir
 from opensees_studio.services.results import (
     CombinationResults,
+    IdaResults,
     ModalResults,
     PushoverResults,
     ResponseSpectrumResults,
     StaticResults,
     TransientResults,
 )
+
+_log = logging.getLogger(__name__)
 
 #: Suffix of the results database, next to the project file.
 DB_SUFFIX = "_results.sqlite"
@@ -118,6 +122,10 @@ CREATE TABLE IF NOT EXISTS mode_shapes (
 CREATE TABLE IF NOT EXISTS modal (
     run_id INTEGER NOT NULL, mode INTEGER NOT NULL,
     eigenvalue REAL, period REAL, frequency REAL
+);
+CREATE TABLE IF NOT EXISTS ida_curve (
+    run_id INTEGER NOT NULL, point INTEGER NOT NULL,
+    scale_factor REAL, im REAL, edp REAL, collapsed INTEGER
 );
 CREATE INDEX IF NOT EXISTS idx_node_disp       ON node_disp(run_id, node_id);
 CREATE INDEX IF NOT EXISTS idx_node_reaction   ON node_reaction(run_id, node_id);
@@ -187,6 +195,8 @@ def record_results(
             return _record_spectrum(con, results, project_path)
         if isinstance(results, TransientResults):
             return _record_transient(con, results, project_path, project)
+        if isinstance(results, IdaResults):
+            return _record_ida(con, results, project_path)
     return None
 
 
@@ -322,6 +332,7 @@ _RESULT_TABLES = (
     "section_cut_forces",
     "mode_shapes",
     "modal",
+    "ida_curve",
 )
 
 _DOF_COLUMNS = ["ux", "uy", "uz", "rx", "ry", "rz"]
@@ -422,6 +433,37 @@ def _record_pushover(
     return run_id
 
 
+def _record_ida(
+    con: sqlite3.Connection,
+    results: IdaResults,
+    project_path: str | Path | None,
+) -> int:
+    run_id = _insert_run(
+        con,
+        kind="ida",
+        case_id=results.case_id,
+        case_name=results.case_name,
+        case_type="IDA",
+        project_path=project_path,
+        n_steps=len(results.im),
+        notes=f"transient case {results.transient_case_id}, IM {results.im_label}",
+        dedupe_key=f"case:{results.case_id}",
+    )
+    rows = [
+        (
+            run_id,
+            point,
+            float(results.scale_factors[point]),
+            float(results.im[point]),
+            float(results.edp[point]) if np.isfinite(results.edp[point]) else None,
+            int(results.collapsed[point]),
+        )
+        for point in range(len(results.im))
+    ]
+    con.executemany("INSERT INTO ida_curve VALUES (?, ?, ?, ?, ?, ?)", rows)
+    return run_id
+
+
 def _record_modal(
     con: sqlite3.Connection,
     results: ModalResults,
@@ -479,7 +521,7 @@ def _record_spectrum(
         project_path=project_path,
         n_steps=1,
         notes=(
-            f"direction {results.direction}, {results.combination}, "
+            f"direction {results.direction_label().removeprefix('DOF ')}, {results.combination}, "
             f"{len(results.modes)} mode(s), solver {results.solver}"
         ),
         dedupe_key=f"case:{results.case_id}",
@@ -520,10 +562,12 @@ def _record_transient(
     # copy (velocity, acceleration, element state) stays in the HDF5 file.
     if project is not None:
         rows: list[tuple[Any, ...]] = []
+        skipped: list[int] = []
         for node in getattr(project, "nodes", []):
             try:
                 history = results.node_disp_history(int(node.id))
             except Exception:  # a node with no recorded history
+                skipped.append(int(node.id))
                 continue
             for step in range(len(history)):
                 rows.append((run_id, int(node.id), step, *_padded(history[step], _NDF)))
@@ -532,6 +576,13 @@ def _record_transient(
             "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
             rows,
         )
+        if skipped:
+            _log.debug(
+                "case %s: %d node(s) have no displacement history and are not in the database: %s",
+                getattr(results, "case_id", "?"),
+                len(skipped),
+                ", ".join(map(str, skipped[:20])) + (" …" if len(skipped) > 20 else ""),
+            )
     return run_id
 
 

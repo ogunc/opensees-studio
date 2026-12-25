@@ -67,9 +67,11 @@ from opensees_studio.core import (
     ElasticBeamColumn,
     LinearTimeSeries,
     LoadCombination,
+    ModalCase,
     NodalLoad,
     Node,
     PlainLoadPattern,
+    ResponseSpectrumCase,
     StaticCase,
     Steel01,
     TrussElement,
@@ -79,6 +81,7 @@ from opensees_studio.core.design.chapter_j_model import ChapterJCheck
 from opensees_studio.core.design.column_splice_model import ColumnSplice
 from opensees_studio.core.design.connections import RbsConnection
 from opensees_studio.core.design.gusset_model import Gusset
+from opensees_studio.core.design.moment_connections import WufWConnection
 from opensees_studio.core.design.settings import DesignSettings
 from opensees_studio.core.friction import CoulombFriction
 from opensees_studio.core.geometry.grid import CoordinateGridSystem
@@ -146,6 +149,10 @@ def populated_project() -> Any:
     project.spectra.append(
         ResponseSpectrum(id=1, name="S", periods=[0.1, 1.0], accelerations=[5.0, 2.0])
     )
+    project.analyses += [
+        ModalCase(id=80, name="Modes", n_modes=3),
+        ResponseSpectrumCase(id=81, name="RS X", modal_case_id=80, spectrum_id=1, direction=1),
+    ]
     project.nodes += [
         Node(id=1001, coords=(20.0, 0.0, 0.0), restraint=(True,) * 6),
         Node(id=1002, coords=(23.0, 0.0, 0.0)),
@@ -232,6 +239,13 @@ CASES: dict[str, Factory] = {
     "SetConnectionsCommand": lambda vm, p: connections.SetConnectionsCommand(
         vm, [RbsConnection(id=1, beam_element_id=20, column_element_id=1, a=0.1, b=0.4, c=0.05)]
     ),
+    "SetMomentConnectionsCommand": lambda vm, p: connections.SetMomentConnectionsCommand(
+        vm, [WufWConnection(id=1, beam_element_id=20, column_element_id=1)]
+    ),
+    "SetSpectrumScaleFactorsCommand": lambda vm, p: an.SetSpectrumScaleFactorsCommand(
+        vm, {81: 1.5}
+    ),
+    "SetWorkspaceCommand": lambda vm, p: project_info.SetWorkspaceCommand(vm, "warehouse"),
     "SetGussetsCommand": lambda vm, p: gussets.SetGussetsCommand(
         vm, [Gusset(id=1, brace_element_id=20, t=0.01, b=0.3, lw=0.2, free_length=0.1)]
     ),

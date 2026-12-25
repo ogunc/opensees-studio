@@ -35,6 +35,7 @@ from opensees_studio.core import (
     Steel01,
     Steel02,
 )
+from opensees_studio.core._base import NU_MAX
 from opensees_studio.views.float_field import FloatField
 
 
@@ -323,7 +324,7 @@ class ElasticIsotropicForm(MaterialFormBase):
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
         self._e = _spin(200e9, step=1.0, minimum=1e-9)
-        self._nu = _spin(0.3, minimum=-1.0, maximum=0.5, step=0.01)
+        self._nu = _spin(0.3, minimum=-1.0, maximum=NU_MAX, step=0.01)
         self._rho = _spin(7850.0, minimum=0.0, step=100.0)
         self._layout.addRow("E:", self._e)
         self._layout.addRow("ν (Poisson):", self._nu)

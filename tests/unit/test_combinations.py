@@ -26,6 +26,7 @@ from opensees_studio.core.combinations import (
     combination_problems,
     combinations_using_case,
     combine,
+    fingerprint_matches,
     guess_load_role,
     model_fingerprint,
     required_case_ids,
@@ -605,4 +606,6 @@ def test_fingerprint_of_a_plain_model_is_unchanged_by_the_exclusions() -> None:
     for case in data["analyses"]:
         case.pop("name", None)
     legacy = hashlib.sha256(json.dumps(data, sort_keys=True).encode("utf-8")).hexdigest()
-    assert model_fingerprint(project) == legacy
+    # The grid lines (always in the dump) left the fingerprint in 0.0.87; a
+    # fingerprint stored before still matches through fingerprint_matches.
+    assert fingerprint_matches(project, legacy)

@@ -24,15 +24,15 @@ def test_sections_of_a_designed_frame_can_be_left_out() -> None:
     chapters = [s.key for s in sections if s.level == 2]
     # Views is listed for choosing even when no view is chosen (no chapter then).
     assert chapters[:4] == ["model", "views", "materials", "sections"]
-    assert "steel-frame-check-aisc-360-16" in keys
+    assert "steel-frame-check-aisc-360-22" in keys
     peaks = next(k for k in keys if k.endswith("/peak-displacements-final-step"))
 
     page = build_report(project, results)
-    assert "Steel frame check — AISC 360-16" in page and "Contents</h2>" in page
+    assert "Steel frame check — AISC 360-22" in page and "Contents</h2>" in page
     left_out = build_report(
         project,
         results,
-        options=ReportOptions(excluded=frozenset({"steel-frame-check-aisc-360-16", peaks})),
+        options=ReportOptions(excluded=frozenset({"steel-frame-check-aisc-360-22", peaks})),
     )
     assert "Steel frame check" not in left_out
     assert left_out.count("Peak displacements (final step)") < page.count(

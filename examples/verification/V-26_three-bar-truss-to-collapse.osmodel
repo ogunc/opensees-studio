@@ -1,0 +1,250 @@
+{
+  "schema_version": 3,
+  "meta": {
+    "name": "V-26 Three-bar truss to collapse",
+    "description": "Verification Manual, case V-26.\nModel: Three bars of 10 cm², θ = 45°, elastic-perfectly plastic (fy = 250 MPa), pushed to 4 times the displacement at first yield.\nReference: Plastic analysis of the classic three-bar truss: the middle bar yields at P = fy A (1 + 2 cos³θ), the truss collapses at P = fy A (1 + 2 cos θ).\nSource: S. H. Crandall and N. C. Dahl, An Introduction to the Mechanics of Solids, McGraw-Hill, 1959, problem 5.31, p. 234.\nWhere to read it: case Push: axial forces of bars B1, B2 and B3 against the displacement Uz of joint N1; the load is N2 + 2 N1 cos 45°.",
+    "author": "",
+    "units": "SI (m, N, kg, s, Pa)"
+  },
+  "ndm": 2,
+  "ndf": 2,
+  "coord_systems": [
+    {
+      "name": "Global",
+      "coord": {
+        "origin": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "grid": {
+        "x_grid_lines": [],
+        "y_grid_lines": [],
+        "z_grid_lines": [],
+        "visible": true,
+        "is_general": false,
+        "hide_all": false,
+        "glue_to_grid": false,
+        "bubble_size": 20
+      }
+    }
+  ],
+  "nodes": [
+    {
+      "id": 1,
+      "name": "",
+      "coords": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 2,
+      "name": "",
+      "coords": [
+        -2.0,
+        0.0,
+        2.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        true,
+        false,
+        true,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 3,
+      "name": "",
+      "coords": [
+        0.0,
+        0.0,
+        2.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        true,
+        false,
+        true,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 4,
+      "name": "",
+      "coords": [
+        2.0,
+        0.0,
+        2.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        true,
+        false,
+        true,
+        false,
+        false,
+        false
+      ]
+    }
+  ],
+  "materials": [
+    {
+      "id": 1,
+      "name": "S",
+      "type": "Steel01",
+      "Fy": 250000000.0,
+      "E0": 200000000000.0,
+      "b": 1e-09,
+      "a1": null,
+      "a2": null,
+      "a3": null,
+      "a4": null
+    }
+  ],
+  "sections": [],
+  "friction_models": [],
+  "elements": [
+    {
+      "id": 1,
+      "name": "",
+      "type": "Truss",
+      "nodes": [
+        2,
+        1
+      ],
+      "area": 0.001,
+      "material_id": 1,
+      "rho": 0.0
+    },
+    {
+      "id": 2,
+      "name": "",
+      "type": "Truss",
+      "nodes": [
+        3,
+        1
+      ],
+      "area": 0.001,
+      "material_id": 1,
+      "rho": 0.0
+    },
+    {
+      "id": 3,
+      "name": "",
+      "type": "Truss",
+      "nodes": [
+        4,
+        1
+      ],
+      "area": 0.001,
+      "material_id": 1,
+      "rho": 0.0
+    }
+  ],
+  "mp_constraints": [],
+  "time_series": [
+    {
+      "id": 1,
+      "name": "Ramp",
+      "type": "Linear",
+      "factor": 1.0
+    }
+  ],
+  "load_patterns": [
+    {
+      "id": 1,
+      "name": "P",
+      "type": "Plain",
+      "time_series_id": 1,
+      "nodal_loads": [
+        {
+          "node_id": 1,
+          "forces": [
+            0.0,
+            0.0,
+            -1.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "element_loads": []
+    }
+  ],
+  "spectra": [],
+  "ground_motions": [],
+  "target_spectra": [],
+  "analyses": [
+    {
+      "id": 1,
+      "name": "Push",
+      "type": "Pushover",
+      "pattern_ids": [
+        1
+      ],
+      "control_node": 1,
+      "control_dof": 2,
+      "target_disp": -0.01,
+      "step_size": 0.00025,
+      "base_nodes": [],
+      "system": "BandGeneral",
+      "constraints": "Plain",
+      "algorithm": "Newton",
+      "test": "NormDispIncr",
+      "tolerance": 1e-09,
+      "max_iter": 100,
+      "preload_case_ids": []
+    }
+  ]
+}

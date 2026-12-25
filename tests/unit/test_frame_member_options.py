@@ -242,9 +242,21 @@ def test_a_spring_is_a_zero_length_element() -> None:
     assert spring.material_tags == (1,)
 
 
-def test_a_skewed_kept_torsion_gets_a_penalty_spring() -> None:
+def test_a_skewed_pinned_end_is_released_inside_the_element() -> None:
     releases = FrameReleases(j=EndRelease(released=("M2", "M3")))
     plan = plan_frame_members(_project(_beam(releases=releases), ndm=3, end=(3.0, 3.0, 0.0)))
+    assert not plan.nodes and not plan.springs and not plan.equal_dofs
+    assert plan.members[1].nodes == (1, 2)
+    assert plan.members[1].element_releases == {"-releasez": 2, "-releasey": 2}
+
+
+def test_a_skewed_kept_torsion_gets_a_penalty_spring() -> None:
+    # A member with shear deformation cannot release in the element: the hidden node route.
+    releases = FrameReleases(j=EndRelease(released=("M2", "M3")))
+    section = ElasticSection(id=1, E=E, A=A, Iz=IZ, Iy=IZ, G=8e7, J=3e-4, As2=A / 2.0, As3=A / 2.0)
+    plan = plan_frame_members(
+        _project(_beam(releases=releases), ndm=3, end=(3.0, 3.0, 0.0), sections=[section])
+    )
     assert plan.equal_dofs == [(2, 3, (1, 2, 3))]
     (spring,) = plan.springs
     assert spring.dirs == (4,)

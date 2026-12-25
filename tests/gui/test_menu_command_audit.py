@@ -111,6 +111,20 @@ MAKES: dict[str, str] = {
     "design.direct_analysis": "the direct analysis cases",
     "design.notional_loads": "the notional load patterns",
     "design.footings": "a footing under every support",
+    "design.slabs": "the slab it proposes at the lowest floor",
+    "design.target_displacement": "the NSP inputs it shows (Ti among them), kept for the report",
+    "define.wind_loads": "the storey wind load patterns it computes",
+    "define.sign_wizard": "the sign it proposes",
+    "define.stair_wizard": "the stair it proposes",
+    "define.tower_wizard": "the telecom tower it proposes",
+    "define.monopole_wizard": "the monopole it proposes",
+    "define.guyed_wizard": "the guyed mast it proposes",
+    "define.transmission_wizard": "the transmission tower it proposes",
+    "define.elevated_tank_wizard": "the elevated tank it proposes",
+    "define.truss_bridge_wizard": "the truss bridge it proposes",
+    "define.footbridge_wizard": "the pedestrian bridge it proposes",
+    "define.girder_bridge_wizard": "the girder bridge it proposes",
+    "define.concrete_tank_wizard": "the concrete tank it proposes",
 }
 
 #: Commands that change the model as soon as they are triggered, with no dialog:

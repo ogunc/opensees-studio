@@ -23,7 +23,7 @@ from PySide6.QtWidgets import (
 )
 
 from opensees_studio.core.help import TOPIC_PROPERTY
-from opensees_studio.core.units import UnitSystem
+from opensees_studio.core.units import UnitSystem, unit_system_label
 from opensees_studio.services.ifc_import import IfcImportOptions, IfcInventory
 from opensees_studio.views.screen_fit import FittedDialog, MessageArea
 
@@ -71,7 +71,7 @@ class IfcImportDialog(FittedDialog):
         form = QFormLayout()
         self._units = QComboBox()
         for system in UnitSystem:
-            self._units.addItem(system.value, system)
+            self._units.addItem(unit_system_label(system), system)
         self._units.setCurrentIndex(list(UnitSystem).index(inv.suggested_units))
         self._units.setToolTip(
             "Every value is converted from the file's units to this system. The default is the "

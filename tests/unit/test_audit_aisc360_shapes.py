@@ -175,7 +175,7 @@ def _scale(dims: tuple[int, int], units: UnitSystem) -> float:
 def _run(case: Case, units: UnitSystem, method: str = "LRFD") -> Any:
     shape = shape_in_units(case.shape, units)
     ss = stress_scale(SOURCE, units)
-    steel = Steel(Fy=case.fy * ss, E=E * ss, G=G * ss)
+    steel = Steel(Fy=case.fy * ss, E=E * ss, G=G * ss, edition="AISC 360-16")
     ls = length_scale(SOURCE, units)
     kwargs = {k: (v if k == "cb" else v * ls) for k, v in case.args.items()}
     return getattr(shape, case.action)(steel, method, **kwargs)
@@ -851,7 +851,7 @@ def test_member_ratios_and_h1_interaction(name: str, units: UnitSystem) -> None:
     ss = stress_scale(SOURCE, units)
     check = check_member(
         shape_in_units(name, units),
-        Steel(Fy=x["fy"] * ss, E=E * ss, G=G * ss),
+        Steel(Fy=x["fy"] * ss, E=E * ss, G=G * ss, edition="AISC 360-16"),
         "LRFD",
         Demand(
             axial=-pu * fs,
@@ -883,19 +883,16 @@ def test_member_ratios_and_h1_interaction(name: str, units: UnitSystem) -> None:
         assert TEE_MINOR_NOTE in check.notes
 
 
-def test_unequal_leg_angles_are_not_checked_and_say_why() -> None:
-    """An unequal-leg angle is refused with the reason, never given a ratio."""
-    for units in FAMILIES:
-        with pytest.raises(ValueError, match=r"unequal legs: its flexure about the principal axes"):
-            shape_in_units("L6X4X1/2", units)
-
-
 def test_only_the_slender_hss_web_note_is_left_for_f7_7() -> None:
     """No HSS of the table reaches h/t > 5.70 sqrt(E/Fy) at Fy = 50 ksi (F7.3 User Note)."""
     hss = shape_in_units("HSS12X4X3/16", UnitSystem.US_IN_KIP)
-    strength = hss.flexure_major(Steel(Fy=50.0, E=E, G=G), "LRFD", unbraced=0.0)
+    strength = hss.flexure_major(
+        Steel(Fy=50.0, E=E, G=G, edition="AISC 360-16"), "LRFD", unbraced=0.0
+    )
     assert not any("F7-7" in note for note in strength.notes)
-    steep = hss.flexure_major(Steel(Fy=250.0, E=E, G=G), "LRFD", unbraced=0.0)  # artificial Fy
+    steep = hss.flexure_major(
+        Steel(Fy=250.0, E=E, G=G, edition="AISC 360-16"), "LRFD", unbraced=0.0
+    )  # artificial Fy
     h_over_t = (12.0 - 3 * 0.93 * 0.1875) / (0.93 * 0.1875)
     assert h_over_t > 5.70 * math.sqrt(E / 250.0)
     assert any("F7-7 and F7-8 not covered" in note for note in steep.notes)

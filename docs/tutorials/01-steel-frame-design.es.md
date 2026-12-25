@@ -1,9 +1,9 @@
-# Tutorial 1 — Diseño de un marco de acero (AISC 360-16)
+# Tutorial 1 — Diseño de un marco de acero (AISC 360-22)
 
 [English](01-steel-frame-design.md) · **Español**
 
 Vas a abrir un marco de acero de dos vanos y dos pisos, correr sus casos de carga,
-verificar cada miembro según AISC 360-16 y las derivas de piso según ASCE 7, y ver
+verificar cada miembro según AISC 360-22 y las derivas de piso según ASCE 7, y ver
 cómo el arriostramiento lateral de las vigas decide si las vigas de techo cumplen.
 
 **Necesitas:** OpenSees Studio con un solver (Options → Solver) y el ejemplo
@@ -44,7 +44,7 @@ por sí mismas.
 
 ## 3. Verificar los miembros
 
-**Design → Steel Frame Check (AISC 360-16)…**
+**Design → Steel Frame Check (AISC 360)…**
 
 ![La verificación de acero después de Check](img/steel-check.png)
 
@@ -115,7 +115,7 @@ resultado de análisis, así que editarlos nunca te pide volver a correr.
 
 ## Lo que la verificación cubre, y lo que no
 
-AISC 360-16 para perfiles **W, M, S y HP**: fluencia en tracción (la rotura
+AISC 360-22 para perfiles **W, M, S y HP**: fluencia en tracción (la rotura
 necesita el área neta), compresión (E3, E4, E7), flexión (F2, F3, F6), corte
 (G2.1, G6) y H1. Canales (F2, E4), tees (F9), ángulos de alas iguales (F10), HSS
 rectangulares (F7, G4) y HSS circulares y tubos (F8, G5) se verifican en el mismo

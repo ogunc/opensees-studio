@@ -7,12 +7,12 @@ configuration**: one vertical row of ``n`` bolts at spacing ``s``, the bolt line
 
 Every limit state the Manual lists for it, each from :mod:`core.design.chapter_j`:
 
-* **Bolt shear** (J3.1) on the most loaded bolt of the group under the end
+* **Bolt shear** (J3.7) on the most loaded bolt of the group under the end
   shear at an eccentricity ``a`` (elastic method,
   :func:`core.design.bolt_groups.eccentric_bolt_group`). The Manual allows a
   smaller eccentricity for the conventional configuration; taking the full
   ``a`` is conservative.
-* **Bolt bearing and tearout** (J3.6) on the plate and on the beam web, each
+* **Bolt bearing and tearout** (J3.11, J3.10 of 360-16) on the plate and on the beam web, each
   bolt with its own clear distance: ``Lev - dh/2`` for the end bolts (on the
   beam web too, which is conservative) and ``s - dh`` for the others, against
   that bolt's resultant from the same elastic method as the bolt shear.
@@ -102,7 +102,7 @@ def check_shear_tab(
         TabCheck(
             "Bolt shear (most loaded bolt, e = a)",
             group.max_force / one_bolt.available if one_bolt.available > 0.0 else float("inf"),
-            "J3.1, Manual Part 7 elastic method",
+            "J3-1, Manual Part 7 elastic method",
         )
     )
     # Bearing and tearout of each bolt under its own resultant: the end bolts

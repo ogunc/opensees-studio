@@ -73,3 +73,31 @@ def test_an_entered_length_is_shown_and_marked(qtbot) -> None:  # type: ignore[n
     qtbot.addWidget(dialog)
     assert dialog._table.item(2, 5).text() == "1.5 *"
     assert dialog._table.item(2, 4).text() == auto._table.item(2, 4).text()
+
+
+@pytest.mark.gui
+def test_lengths_go_back_to_automatic(qtbot) -> None:  # type: ignore[no-untyped-def]
+    """The button drops the entered lengths of the selected members, nothing else."""
+    from opensees_studio.core.design.settings import DesignSettings, SteelMemberDesign
+
+    project = _portal()
+    auto = MemberClassificationDialog(project)
+    qtbot.addWidget(auto)
+    project.design = DesignSettings(
+        members=[
+            SteelMemberDesign(element_id=3, length_minor=1.5, length_ltb=1.5, k_major=2.0),
+            SteelMemberDesign(element_id=1, length_major=9.0),
+        ]
+    )
+    dialog = MemberClassificationDialog(project)
+    qtbot.addWidget(dialog)
+    assert not dialog._automatic.isEnabled()
+    dialog._table.selectRow(2)
+    assert dialog._automatic.isEnabled()
+    dialog._automatic.click()
+    assert dialog._table.item(2, 5).text() == auto._table.item(2, 5).text()
+    members = {m.element_id: m for m in dialog.settings().members}
+    assert members[3] == SteelMemberDesign(element_id=3, k_major=2.0)
+    assert members[1].length_major == 9.0  # not selected
+    dialog.reset_lengths([1])
+    assert 1 not in {m.element_id for m in dialog.settings().members}

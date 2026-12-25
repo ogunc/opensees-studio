@@ -19,7 +19,7 @@ from opensees_studio.services.frame_curves import (
     frame_curves_from_dofs,
     static_frame_curves,
 )
-from opensees_studio.services.results import ModalResults, StaticResults
+from opensees_studio.services.results import BucklingResults, ModalResults, StaticResults
 
 #: The last unit-phase curves of an animated shape, so an animation frame only
 #: rescales them: ``(key, objects, curves)``. Keys hold ``id()`` values; the
@@ -101,7 +101,7 @@ def static_to_deformation(
 
 def modal_to_deformation(
     project: Project,
-    results: ModalResults,
+    results: ModalResults | BucklingResults,
     *,
     mode: int = 0,
     scale: float = 1.0,

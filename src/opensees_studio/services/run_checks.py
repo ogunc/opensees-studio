@@ -21,7 +21,7 @@ from typing import Any
 import numpy as np
 
 from opensees_studio.core.mass_source import has_mass
-from opensees_studio.core.model_check import FRAME_CLASSES, TRUSS_CLASSES
+from opensees_studio.core.model_check import FRAME_CLASSES, TRUSS_CLASSES, has_body_forces
 
 #: A static solution moving a joint by more than this many times the model's
 #: size comes from a singular stiffness matrix: a pivot at round-off level.
@@ -74,6 +74,8 @@ def carries_nothing(pattern: Any) -> bool:
 
 def _empty_static_case(project: Any, case: Any) -> list[str]:
     if getattr(case, "type", "") != "Static" or case.preload_case_ids or case.notional_ratio:
+        return []
+    if has_body_forces(project):
         return []
     applied = [p for p in project.load_patterns if p.id in set(case.pattern_ids)]
     if applied and all(carries_nothing(p) for p in applied):

@@ -64,6 +64,9 @@ out = {}
 for name, (kind, args) in probes.items():
     if kind == "nodeDisp":
         out[name] = _numbers(ops.nodeDisp(*args))
+    elif kind == "nodeReaction":
+        ops.reactions()
+        out[name] = _numbers(ops.nodeReaction(*args))
     elif kind == "eigen":
         out[name] = captured["eigen"]
     elif kind == "time":

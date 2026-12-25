@@ -56,7 +56,9 @@ the cases and combinations that use it keep working. Everything is one undo step
 - **Where the force goes**: to a horizontal diaphragm's retained node when that is
   where the floor's mass is (with the eccentricity as a torque F e about Z), else
   to the floor's joints in proportion to their mass (tilted so that the resultant
-  acts e off the centre of mass).
+  acts e off the centre of mass). A floor with several diaphragms (two blocks on
+  one level) shares the force between them by the mass each carries, each with
+  its own torque; joints that no diaphragm ties keep their share.
 
 Run the `EQ X` / `EQ Y` cases like any other static case, and combine them with
 Define → Load Combinations (the code generators take them as Earthquake loads).

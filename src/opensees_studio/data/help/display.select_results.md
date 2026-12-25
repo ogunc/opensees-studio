@@ -17,3 +17,8 @@ combination, and switches to the one you pick without running anything.
 - A combination with a maximum and a minimum draws both force diagrams at once,
   offers a Max/Min choice in the deformed shape, and lists both in the tables;
   Export CSV writes the table shown.
+- The **Totals** tab of the results panel gives ΣF and ΣM of the supports about
+  the origin. For an envelope it is the largest and smallest total of its
+  terms, with the combination that gives each. File → Export → Results
+  Workbook writes every table of every case and combination to one XLSX or ODS
+  file.

@@ -10,6 +10,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import h5py
 import pytest
 
 pytest.importorskip("openseespy")
@@ -22,6 +23,7 @@ from opensees_studio.core import (
     PointElementLoad,
     Project,
     StaticCase,
+    TransientCase,
     UniformElementLoad,
     ensure_dead_load_case,
 )
@@ -145,3 +147,102 @@ def test_pynite_refuses_a_preloaded_static_case() -> None:
     project = _bar()
     with pytest.raises(PyNiteUnsupportedError, match="preload cases"):
         PyNiteRunner(project).run(project.analyses[0])
+
+
+def _chain() -> Project:
+    """Case 1 (+1) preloaded by case 2 (+100), itself preloaded by case 3 (+20)."""
+    project = _bar(main=1.0, pre=100.0)
+    project.load_patterns.append(
+        PlainLoadPattern(
+            id=3,
+            time_series_id=project.load_patterns[0].time_series_id,
+            nodal_loads=[NodalLoad(node_id=2, forces=(20.0, 0.0, 0.0, 0.0, 0.0, 0.0))],
+        )
+    )
+    project.analyses.append(StaticCase(id=3, name="INI", pattern_ids=[3]))
+    project.analyses[1] = project.analyses[1].model_copy(update={"preload_case_ids": [3]})
+    return project
+
+
+def test_a_chain_of_preloads_keeps_the_oldest_one(tmp_path: Path) -> None:
+    """Validation report 0.0.88, case A: the case ran -101 instead of -121."""
+    project = _chain()
+    middle = OpenSeesRunner(project).run(project.analyses[1], results_dir=tmp_path / "2")
+    assert middle.node_reaction[1][-1][0] == pytest.approx(-120.0)
+
+    results = OpenSeesRunner(project).run(project.analyses[0], results_dir=tmp_path / "1")
+    assert results.node_reaction[1][-1][0] == pytest.approx(-121.0)
+    assert results.node_disp[2][-1][0] == pytest.approx(121.0 / EA)
+    assert abs(results.element_forces[1][-1][0]) == pytest.approx(121.0, rel=1e-9)
+    assert any("Preloaded by INI, PRE" in note for note in results.warnings)
+
+
+def test_two_preloads_of_a_case_are_each_applied_once(tmp_path: Path) -> None:
+    """A Linear pattern of the first preload is not ramped again by the second."""
+    project = _chain()
+    project.analyses[1] = project.analyses[1].model_copy(update={"preload_case_ids": []})
+    project.analyses[0] = project.analyses[0].model_copy(update={"preload_case_ids": [3, 2]})
+    results = OpenSeesRunner(project).run(project.analyses[0], results_dir=tmp_path)
+    assert results.node_reaction[1][-1][0] == pytest.approx(-121.0)
+
+
+def test_a_preload_shared_by_two_branches_runs_once(tmp_path: Path) -> None:
+    """1 <- (2, 4), 2 <- 3 and 4 <- 3: 3 is applied once, 20 + 100 + 50 + 1."""
+    project = _chain()
+    series = project.load_patterns[0].time_series_id
+    project.load_patterns.append(
+        PlainLoadPattern(
+            id=4,
+            time_series_id=series,
+            nodal_loads=[NodalLoad(node_id=2, forces=(50.0, 0.0, 0.0, 0.0, 0.0, 0.0))],
+        )
+    )
+    project.analyses.append(StaticCase(id=4, name="SIDE", pattern_ids=[4], preload_case_ids=[3]))
+    project.analyses[0] = project.analyses[0].model_copy(update={"preload_case_ids": [2, 4]})
+    results = OpenSeesRunner(project).run(project.analyses[0], results_dir=tmp_path)
+    assert results.node_reaction[1][-1][0] == pytest.approx(-171.0)
+
+
+def test_a_point_load_in_the_oldest_preload_drops_the_shear_areas(tmp_path: Path) -> None:
+    project = _shear_cantilever(ndm=2, as2=0.008, as3=None, iz=I_SEC, iy=I_SEC, load=())
+    project.load_patterns[0] = PlainLoadPattern(
+        id=1, time_series_id=1, element_loads=[UniformElementLoad(element_id=1, wy=-W)]
+    )
+    project.load_patterns += [
+        PlainLoadPattern(
+            id=2, time_series_id=1, element_loads=[UniformElementLoad(element_id=1, wy=-W)]
+        ),
+        PlainLoadPattern(
+            id=3, time_series_id=1, point_loads=[PointElementLoad(element_id=1, x=0.5, py=-W)]
+        ),
+    ]
+    project.analyses += [
+        StaticCase(id=2, name="PRE", pattern_ids=[2], n_steps=1, preload_case_ids=[3]),
+        StaticCase(id=3, name="INI", pattern_ids=[3], n_steps=1),
+    ]
+    project.analyses[0] = project.analyses[0].model_copy(update={"preload_case_ids": [2]})
+    results = OpenSeesRunner(project).run(project.analyses[0], results_dir=tmp_path)
+    assert any("As2 = As3 = 0" in note for note in results.warnings)
+
+
+def test_a_heated_oldest_preload_is_refused(tmp_path: Path) -> None:
+    project = _chain()
+    project.load_patterns[2] = project.load_patterns[2].model_copy(
+        update={"temperature_loads": [TemperatureLoad(element_id=1, uniform=20.0, alpha=1.2e-5)]}
+    )
+    with pytest.raises(ValueError, match="temperature loads"):
+        OpenSeesRunner(project).run(project.analyses[0], results_dir=tmp_path)
+
+
+def test_a_transient_case_starts_from_the_whole_preload_chain(tmp_path: Path) -> None:
+    """Sustained preload chain (20 then 100), no excitation: the bar stays at 0.12."""
+    project = _chain()
+    project.nodes[1] = project.nodes[1].model_copy(update={"mass": (1.0, 0.0, 0.0, 0.0, 0.0, 0.0)})
+    case = TransientCase(
+        id=5, name="HOLD", dt=0.01, n_steps=3, pattern_ids=[], preload_case_ids=[2]
+    )
+    project.analyses.append(case)
+    results = OpenSeesRunner(project).run(case, results_dir=tmp_path)
+    with h5py.File(results.h5_path, "r") as f:
+        disp = f["nodes/2/disp"][:, 0]
+    assert list(disp) == pytest.approx([120.0 / EA] * 3, rel=1e-9)

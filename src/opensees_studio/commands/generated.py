@@ -22,14 +22,17 @@ from opensees_studio.commands.combinations import AddCombinationsCommand
 from opensees_studio.commands.elements import AddElementsCommand
 from opensees_studio.commands.grid import SetCoordSystemsCommand
 from opensees_studio.commands.groups import SetGroupsCommand
+from opensees_studio.commands.joint_patterns import SetJointPatternsCommand
 from opensees_studio.commands.loads import AddPatternLoadsCommand
 from opensees_studio.commands.materials import AddMaterialsCommand
 from opensees_studio.commands.nodes import AddNodesCommand
+from opensees_studio.commands.project_info import SetWorkspaceCommand
 from opensees_studio.commands.sections import AddSectionsCommand
 from opensees_studio.commands.series_and_patterns import (
     AddLoadPatternCommand,
     AddTimeSeriesCommand,
 )
+from opensees_studio.commands.support_springs import SetSupportSpringsCommand
 from opensees_studio.core.loads import PlainLoadPattern
 
 if TYPE_CHECKING:
@@ -58,6 +61,7 @@ def model_problems(project: Project, model: GeneratedModel) -> list[str]:
     clash("Group", model.groups, project.groups)
     clash("Storey", model.storeys, project.storeys)
     clash("Diaphragm", model.diaphragms, project.diaphragms)
+    clash("Joint pattern", model.joint_patterns, project.joint_patterns)
     clash("Time series", model.time_series, project.time_series)
     clash("Load pattern", model.patterns, project.load_patterns)
     clash("Analysis case", model.cases, project.analyses)
@@ -100,6 +104,22 @@ def model_problems(project: Project, model: GeneratedModel) -> list[str]:
         "storey",
         {d.storey_id for d in model.diaphragms if d.storey_id is not None},
         {s.id for s in (*project.storeys, *model.storeys)},
+    )
+    missing(
+        "element",
+        {spring.element_id for spring in model.area_springs},
+        {e.id for e in (*project.elements, *model.elements)},
+    )
+    missing(
+        "joint pattern",
+        {
+            load.joint_pattern_id
+            for _pattern_id, list_name, loads in model.pattern_loads
+            if list_name == "surface_loads"
+            for load in loads
+            if load.joint_pattern_id is not None
+        },
+        {p.id for p in (*project.joint_patterns, *model.joint_patterns)},
     )
     if model.mass_source is not None:
         missing(
@@ -168,6 +188,19 @@ def insert_generated(vm: ProjectViewModel, model: GeneratedModel, *, text: str) 
             vm.apply_command(SetStoreysCommand(vm, [*project.storeys, *model.storeys]))
         for diaphragm in model.diaphragms:
             vm.apply_command(AddDiaphragmCommand(vm, diaphragm))
+        if model.area_springs:
+            vm.apply_command(
+                SetSupportSpringsCommand(
+                    vm,
+                    [*project.area_springs, *model.area_springs],
+                    list(project.line_springs),
+                    list(project.edge_springs),
+                )
+            )
+        if model.joint_patterns:
+            vm.apply_command(
+                SetJointPatternsCommand(vm, [*project.joint_patterns, *model.joint_patterns])
+            )
         if model.grid is not None:
             kept = [] if model.replace_grids else project.coord_systems
             vm.apply_command(SetCoordSystemsCommand(vm, [*kept, model.grid]))
@@ -185,6 +218,8 @@ def insert_generated(vm: ProjectViewModel, model: GeneratedModel, *, text: str) 
             vm.apply_command(SetMassSourceCommand(vm, model.mass_source))
         if model.design is not None:
             vm.apply_command(SetDesignSettingsCommand(vm, model.design))
+        if model.workspace is not None and model.workspace != project.meta.workspace:
+            vm.apply_command(SetWorkspaceCommand(vm, model.workspace))
     except Exception:
         stack.endMacro()
         _take_back(stack, index)

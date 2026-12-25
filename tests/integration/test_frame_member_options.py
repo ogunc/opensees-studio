@@ -178,7 +178,8 @@ def test_a_torsion_release_sends_the_torque_down_the_other_member(tmp_path: Path
 
 def test_a_skewed_pinned_member_matches_the_aligned_one(tmp_path: Path) -> None:
     # Releasing M2 and M3 but keeping torsion on a member that is not along a
-    # global axis takes the penalty spring; it must match the same member along X.
+    # global axis is released in the element; it must match the same member along X.
+    # The joint keeps Rx free, so the solve has a DOF the member's torsion holds.
     def reaction(direction: np.ndarray, sub: str) -> float:
         end = L * direction
         element = ElasticBeamColumn(
@@ -191,7 +192,7 @@ def test_a_skewed_pinned_member_matches_the_aligned_one(tmp_path: Path) -> None:
             [element],
             [
                 Node(id=1, coords=(0.0, 0.0, 0.0), restraint=FIXED_3D),
-                Node(id=2, coords=tuple(end), restraint=FIXED_3D),
+                Node(id=2, coords=tuple(end), restraint=(True, True, True, False, True, True)),
             ],
             ndm=3,
             pattern=PlainLoadPattern(
