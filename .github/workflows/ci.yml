@@ -6,7 +6,7 @@ name: CI
 # for them, puts their coverage together and is green only if all of them are.
 # It should answer within 5 minutes (the owner's ruling, 2026-12-25): when it does
 # not, refresh the weights (tools/shard_weights.py), then split the slowest test,
-# then add a shard. No test is skipped to get there. A pull request takes 15 of the
+# then add a shard. No test is skipped to get there. A pull request takes 16 of the
 # 20 jobs GitHub runs at once for a free account.
 # The rest of the matrix (Windows, Python 3.13/3.14) and `headless` run on every
 # push to main and on the weekly schedule. Run workflow (Actions -> CI) runs what a
@@ -89,22 +89,26 @@ jobs:
         # not tied to one interpreter: the full run checks the newer Pythons
         # there.
         include: ${{ fromJSON((github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && !inputs.full && github.ref != 'refs/heads/main'))
-          && '[{"os":"ubuntu-latest","python-version":"3.12","shard":"1/8"},
-          {"os":"ubuntu-latest","python-version":"3.12","shard":"2/8"},
-          {"os":"ubuntu-latest","python-version":"3.12","shard":"3/8"},
-          {"os":"ubuntu-latest","python-version":"3.12","shard":"4/8"},
-          {"os":"ubuntu-latest","python-version":"3.12","shard":"5/8"},
-          {"os":"ubuntu-latest","python-version":"3.12","shard":"6/8"},
-          {"os":"ubuntu-latest","python-version":"3.12","shard":"7/8"},
-          {"os":"ubuntu-latest","python-version":"3.12","shard":"8/8"}]'
-          || '[{"os":"ubuntu-latest","python-version":"3.12","shard":"1/8"},
-          {"os":"ubuntu-latest","python-version":"3.12","shard":"2/8"},
-          {"os":"ubuntu-latest","python-version":"3.12","shard":"3/8"},
-          {"os":"ubuntu-latest","python-version":"3.12","shard":"4/8"},
-          {"os":"ubuntu-latest","python-version":"3.12","shard":"5/8"},
-          {"os":"ubuntu-latest","python-version":"3.12","shard":"6/8"},
-          {"os":"ubuntu-latest","python-version":"3.12","shard":"7/8"},
-          {"os":"ubuntu-latest","python-version":"3.12","shard":"8/8"},
+          && '[{"os":"ubuntu-latest","python-version":"3.12","shard":"1/10"},
+          {"os":"ubuntu-latest","python-version":"3.12","shard":"2/10"},
+          {"os":"ubuntu-latest","python-version":"3.12","shard":"3/10"},
+          {"os":"ubuntu-latest","python-version":"3.12","shard":"4/10"},
+          {"os":"ubuntu-latest","python-version":"3.12","shard":"5/10"},
+          {"os":"ubuntu-latest","python-version":"3.12","shard":"6/10"},
+          {"os":"ubuntu-latest","python-version":"3.12","shard":"7/10"},
+          {"os":"ubuntu-latest","python-version":"3.12","shard":"8/10"},
+          {"os":"ubuntu-latest","python-version":"3.12","shard":"9/10"},
+          {"os":"ubuntu-latest","python-version":"3.12","shard":"10/10"}]'
+          || '[{"os":"ubuntu-latest","python-version":"3.12","shard":"1/10"},
+          {"os":"ubuntu-latest","python-version":"3.12","shard":"2/10"},
+          {"os":"ubuntu-latest","python-version":"3.12","shard":"3/10"},
+          {"os":"ubuntu-latest","python-version":"3.12","shard":"4/10"},
+          {"os":"ubuntu-latest","python-version":"3.12","shard":"5/10"},
+          {"os":"ubuntu-latest","python-version":"3.12","shard":"6/10"},
+          {"os":"ubuntu-latest","python-version":"3.12","shard":"7/10"},
+          {"os":"ubuntu-latest","python-version":"3.12","shard":"8/10"},
+          {"os":"ubuntu-latest","python-version":"3.12","shard":"9/10"},
+          {"os":"ubuntu-latest","python-version":"3.12","shard":"10/10"},
           {"os":"windows-latest","python-version":"3.12","shard":"1/3"},
           {"os":"windows-latest","python-version":"3.12","shard":"2/3"},
           {"os":"windows-latest","python-version":"3.12","shard":"3/3"},
@@ -144,13 +148,15 @@ jobs:
       # No `-m "not slow"` here: the `slow` marker is a developer convenience
       # for the inner loop, and CI skipping tests is how coverage quietly
       # disappears. Everything runs, on every platform.
+      # `auto` is a process per physical core (2 of the runner's 4 threads): with 4 the
+      # same tests took twice as long each and the shards longer.
       - name: Run unit, integration and tools tests
         shell: bash
         env:
           COVERAGE_FILE: coverage-data.${{ strategy.job-index }}
         run: >-
           pytest tests/unit tests/integration tests/tools
-          -n logical --dist loadgroup --no-loadscope-reorder --junitxml=junit.xml
+          -n auto --dist loadgroup --no-loadscope-reorder --junitxml=junit.xml
           ${{ matrix.os == 'ubuntu-latest' && matrix.python-version == '3.12' && '--cov --cov-report=' || '' }}
       - name: Keep the test times
         if: always()
@@ -198,16 +204,14 @@ jobs:
       fail-fast: false
       matrix:
         include: ${{ fromJSON((github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && !inputs.full && github.ref != 'refs/heads/main'))
-          && '[{"os":"ubuntu-latest","shard":"1/10","second":"2/10"},
-          {"os":"ubuntu-latest","shard":"3/10","second":"4/10"},
-          {"os":"ubuntu-latest","shard":"5/10","second":"6/10"},
-          {"os":"ubuntu-latest","shard":"7/10","second":"8/10"},
-          {"os":"ubuntu-latest","shard":"9/10","second":"10/10"}]'
-          || '[{"os":"ubuntu-latest","shard":"1/10","second":"2/10"},
-          {"os":"ubuntu-latest","shard":"3/10","second":"4/10"},
-          {"os":"ubuntu-latest","shard":"5/10","second":"6/10"},
-          {"os":"ubuntu-latest","shard":"7/10","second":"8/10"},
-          {"os":"ubuntu-latest","shard":"9/10","second":"10/10"},
+          && '[{"os":"ubuntu-latest","shard":"1/8","second":"2/8"},
+          {"os":"ubuntu-latest","shard":"3/8","second":"4/8"},
+          {"os":"ubuntu-latest","shard":"5/8","second":"6/8"},
+          {"os":"ubuntu-latest","shard":"7/8","second":"8/8"}]'
+          || '[{"os":"ubuntu-latest","shard":"1/8","second":"2/8"},
+          {"os":"ubuntu-latest","shard":"3/8","second":"4/8"},
+          {"os":"ubuntu-latest","shard":"5/8","second":"6/8"},
+          {"os":"ubuntu-latest","shard":"7/8","second":"8/8"},
           {"os":"windows-latest","shard":"1/3"},
           {"os":"windows-latest","shard":"2/3"},
           {"os":"windows-latest","shard":"3/3"}]') }}
