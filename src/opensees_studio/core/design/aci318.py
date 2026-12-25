@@ -15,9 +15,11 @@ Designer draws is checked the same way.
   ``0.1 f'c Ag``, the linear load contour below.
 * **Shear** (22.5): ``Vc = (0.17 λ √f'c + Nu / (6 Ag)) bw d`` (22.5.5.1, with
   Av ≥ Av,min), ``Vs = Av fyt d / s``, ``Vs ≤ 0.66 √f'c bw d`` (22.5.1.2),
-  ``φ = 0.75``.
-* **Torsion threshold** (22.7.4.1): ``φ 0.083 λ √f'c Acp² / pcp``; above it the
-  member needs torsion design, which is reported, not done.
+  ``φ = 0.75``. ``bw`` is the web of a T or an L; a circle takes ``bw = D`` and
+  ``d = 0.8 D`` (22.5.2.2) under the resultant of both shears.
+* **Torsion** (22.7) above the threshold ``φ 0.083 λ √f'c Acp² / pcp``: the size of
+  the section, the closed stirrups with the shear and the longitudinal steel with
+  the bending (:mod:`core.design.aci318_torsion`), when the outline is known.
 * **Beams** (Pu < 0.1 f'c Ag): ``As,min = max(0.25 √f'c / fy, 1.4 / fy) bw d``
   (9.6.1.2) and ``εt ≥ 0.004`` (9.3.3.1).
 
@@ -29,10 +31,14 @@ from __future__ import annotations
 
 import itertools
 import math
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 from typing import Literal
 
 import numpy as np
+
+from opensees_studio.core.design import aci318_torsion as torsion
+from opensees_studio.core.design.rc_shapes import CircGeometry, RcGeometry, RectGeometry
 
 EPS_CU = 0.003
 
@@ -142,24 +148,37 @@ def interaction_curve(
     return out
 
 
-#: Design curves already sorted, by (id of the curve, sign, φPn,max). Each entry
-#: holds its curve, so the id cannot be reused while the entry is there.
-_DESIGN_CURVES: dict[
-    tuple[int, float, float], tuple[list[CurvePoint], list[tuple[float, float, float]]]
-] = {}
+def curve_paths(curve: Sequence[CurvePoint]) -> tuple[list[CurvePoint], list[CurvePoint]]:
+    """The two senses of curvature of :func:`interaction_curve`, each from pure tension.
+
+    To interpolate, walk a path and never sort the curve: with more steel in one face, or
+    a flange, both senses give moments of the same sign at the same axial force, and sorting
+    would join a point of one sense to a point of the other, well inside the curve.
+    """
+    half = (len(curve) - 1) // 2
+    return [curve[-1], *curve[:half]], [curve[-1], *curve[half:-1]]
 
 
-def _design_curve(
-    curve: list[CurvePoint], section: RcSection, sign: float
-) -> list[tuple[float, float, float]]:
-    """``(φPn, φMn, φ)`` of the points of ``sign``, sorted by φPn; computed once per curve."""
+#: Design curves as segments, by (id of the curve, φPn,max). Each entry holds its
+#: curve, so the id cannot be reused while the entry is there.
+_DESIGN_CURVES: dict[tuple[int, float], tuple[list[CurvePoint], np.ndarray]] = {}
+
+
+def _design_curve(curve: list[CurvePoint], section: RcSection) -> np.ndarray:
+    """The segments ``(φPn, φMn, next φPn, next φMn, φ)`` of :func:`curve_paths`."""
     cap = section.pn_max
-    key = (id(curve), sign, cap)
+    key = (id(curve), cap)
     found = _DESIGN_CURVES.get(key)
     if found is not None and found[0] is curve:
         return found[1]
-    points = sorted((p for p in curve if p.mn * sign >= 0.0), key=lambda p: p.phi * p.pn)
-    design = [(p.phi * min(p.pn, cap / p.phi), p.phi * abs(p.mn), p.phi) for p in points]
+    segments = []
+    for path in curve_paths(curve):
+        phi = np.array([p.phi for p in path])
+        axial = np.minimum(phi * np.array([p.pn for p in path]), cap)
+        moment = phi * np.array([p.mn for p in path])
+        segments.append(np.column_stack((axial[:-1], moment[:-1], axial[1:], moment[1:], phi[:-1])))
+    design: np.ndarray = np.vstack(segments)
+    design = np.compress(design[:, 0] != design[:, 2], design, axis=0)
     if len(_DESIGN_CURVES) >= 512:
         _DESIGN_CURVES.clear()
     _DESIGN_CURVES[key] = (curve, design)
@@ -171,15 +190,16 @@ def design_moment_capacity(
 ) -> tuple[float, float]:
     """``(φMn, φ)`` at the factored axial force ``pu`` (compression positive), for
     moments of ``sign``. ``(0, φ)`` when ``pu`` is outside the curve."""
-    best: tuple[float, float] = (0.0, section.phi_compression)
-    design = _design_curve(curve, section, sign)
-    for (p1, m1, f1), (p2, m2, _f2) in itertools.pairwise(design):
-        if (p1 - pu) * (p2 - pu) <= 0.0 and p1 != p2:
-            t = (pu - p1) / (p2 - p1)
-            moment = m1 + t * (m2 - m1)
-            if moment > best[0]:
-                best = (moment, f1)
-    return best
+    p1, m1, p2, m2, phi = _design_curve(curve, section).T
+    crossed = (p1 - pu) * (p2 - pu) <= 0.0
+    if not crossed.any():
+        return 0.0, section.phi_compression
+    p1, m1 = p1[crossed], m1[crossed]
+    moments = sign * (m1 + (pu - p1) / (p2[crossed] - p1) * (m2[crossed] - m1))
+    best = int(np.argmax(moments))
+    if moments[best] <= 0.0:
+        return 0.0, section.phi_compression
+    return float(moments[best]), float(phi[crossed][best])
 
 
 def axial_capacity_at(curve: list[CurvePoint], eccentricity: float, section: RcSection) -> float:
@@ -226,6 +246,21 @@ class ShearReinforcement:
     """Area of the legs of one stirrup set crossing the shear plane."""
     spacing: float
     fyt: float
+    legs: int = 2
+    """Legs that ``av`` counts."""
+    av_z: float | None = None
+    """Area crossing the shear along local z, when it is not ``av``."""
+
+    @property
+    def leg_area(self) -> float:
+        return self.av / self.legs
+
+    @property
+    def tie_diameter(self) -> float:
+        return math.sqrt(4.0 * self.leg_area / math.pi)
+
+    def area(self, axis: Literal["y", "z"]) -> float:
+        return self.av if axis == "y" or self.av_z is None else self.av_z
 
 
 def section_depths(section: RcSection, axis: Literal["y", "z"], sign: float) -> tuple[float, float]:
@@ -236,6 +271,114 @@ def section_depths(section: RcSection, axis: Literal["y", "z"], sign: float) -> 
     depth_c = top - sign * conc[:, column]
     depth_s = top - sign * section.bars[:, column]
     return float(depth_c.max()), float(depth_s.max()) if depth_s.size else float(depth_c.max())
+
+
+@dataclass(frozen=True)
+class ShearPlane:
+    """One direction of shear: the force, its web and what concrete and stirrups give."""
+
+    name: str
+    vu: float
+    bw: float
+    d: float
+    vc: float
+    vs: float
+    legs: int
+
+    @property
+    def ratio(self) -> float:
+        phi_vn = 0.75 * (self.vc + self.vs)
+        return abs(self.vu) / phi_vn if phi_vn > 0.0 else math.inf
+
+
+def _depth(section: RcSection, geometry: RectGeometry, axis: Literal["y", "z"]) -> float:
+    """``d``: to the extreme bar from the farther of the two faces."""
+    column, centre, size = (
+        (0, geometry.yc, geometry.h) if axis == "y" else (1, geometry.zc, geometry.b)
+    )
+    if not section.bars.size:
+        return size - geometry.cover
+    return size / 2.0 + float(np.abs(section.bars[:, column] - centre).max())
+
+
+def shear_planes(
+    section: RcSection,
+    v2: float,
+    v3: float,
+    pu: float,
+    shear: ShearReinforcement | None,
+    lam: float,
+    geometry: RcGeometry | None,
+) -> list[ShearPlane]:
+    """Shear along local y and along local z, or their resultant in a circle."""
+    ag = section.gross_area
+    sqrt_fc = math.sqrt(section.fc / section.mpa) * section.mpa
+    planes: list[tuple[str, float, float, float, Literal["y", "z"]]] = []
+    if isinstance(geometry, CircGeometry):
+        diameter = geometry.diameter
+        planes.append(("Shear (resultant)", math.hypot(v2, v3), diameter, 0.8 * diameter, "y"))
+    else:
+        both: tuple[tuple[str, float, Literal["y", "z"]], ...] = (
+            ("Shear V2", v2, "y"),
+            ("Shear V3", v3, "z"),
+        )
+        for name, v, axis in both:
+            if geometry is None:
+                h, d = section_depths(section, axis, 1.0)
+                bw = ag / h
+            else:
+                d = _depth(section, geometry, axis)
+                bw = geometry.b if axis == "y" else geometry.h
+            planes.append((name, v, bw, d, axis))
+    out = []
+    for name, v, bw, d, axis in planes:
+        vc = max(0.0, (0.17 * lam * sqrt_fc + pu / (6.0 * ag)) * bw * d)
+        vc = min(vc, 0.42 * lam * sqrt_fc * bw * d)
+        vs, legs = 0.0, 2
+        if shear is not None and shear.spacing > 0.0:
+            av = shear.area(axis)
+            vs = min(av * shear.fyt * d / shear.spacing, 0.66 * sqrt_fc * bw * d)
+            legs = max(1, round(av / shear.leg_area))
+        out.append(ShearPlane(name, abs(v), bw, d, vc, vs, legs))
+    return out
+
+
+def tension_half(section: RcSection, sign: float) -> float:
+    """Bar area in the half of the depth that a moment of ``sign`` stretches."""
+    y = section.concrete[:, 0]
+    centre = (float(y.max()) + float(y.min())) / 2.0
+    tolerance = 1e-6 * float(y.max() - y.min())
+    side = -sign * (section.bars[:, 0] - centre)
+    share = np.where(side > tolerance, 1.0, np.where(side < -tolerance, 0.0, 0.5))
+    return float((section.bars[:, 2] * share).sum())
+
+
+def torsion_longitudinal_ratio(
+    section: RcSection,
+    steel: torsion.TorsionSteel,
+    *,
+    flexure: float,
+    m3: float,
+    d: float,
+    beam: bool,
+) -> float:
+    """The longitudinal steel with ``Al`` on top of what bending uses (9.5.4.3).
+
+    A beam: each half of the depth takes ``Al / 2`` (R22.7.6.1); the tension half
+    adds it to the share ``flexure`` that bending uses, the compression half may
+    subtract ``Mu / (0.9 d fy)`` down to the minimum (9.5.4.5). A column: ``Al``
+    over all its bars, on top of ``flexure``.
+    """
+    if not beam:
+        return flexure + steel.al / section.steel_area if section.steel_area else math.inf
+    sign = -1.0 if m3 < 0.0 else 1.0
+    tension, compression = tension_half(section, sign), tension_half(section, -sign)
+    relief = abs(m3) / (0.9 * d * min(section.fy, 420.0 * section.mpa))
+    other = max(steel.al / 2.0 - relief, steel.al_min / 2.0)
+    return max(
+        flexure + steel.al / 2.0 / tension if tension > 0.0 else math.inf,
+        other / compression if compression > 0.0 else math.inf,
+    )
 
 
 def check_station(
@@ -250,10 +393,17 @@ def check_station(
     t: float,
     shear: ShearReinforcement | None,
     lam: float = 1.0,
+    geometry: RcGeometry | None = None,
+    compatibility: bool = False,
+    mm: float | None = None,
 ) -> RcMemberCheck:
     """ACI 318-19 checks of one station; forces factored, compression ``pu`` positive.
 
     ``m3`` bends about local z (curve ``"y"``), ``m2`` about local y (curve ``"z"``).
+    ``geometry`` is the outline of the section: with it (and ``mm``, one millimetre)
+    the web of a T, a circle and torsion are designed for; without it ``bw`` is the
+    area over the depth and torsion is only compared with its threshold.
+    ``compatibility`` allows the torsion to drop to ``φ Tcr`` (22.7.3.2).
     """
     out = RcMemberCheck()
     ag = section.gross_area
@@ -265,6 +415,121 @@ def check_station(
     elif pu < 0.0:
         tension = 0.9 * section.fy * section.steel_area
         out.checks.append(Check("Axial tension", -pu / tension, "22.4.3", "Tu / φ fy Ast"))
+    if isinstance(geometry, CircGeometry):
+        _circle_flexure(out, section, curves, pu, math.hypot(m3, m2))
+    else:
+        _flexure(out, section, curves, pu, m3, m2)
+    flexure = max((c.ratio for c in out.checks), default=0.0)
+    planes = shear_planes(section, v2, v3, pu, shear, lam, geometry)
+    out.checks += [
+        Check(plane.name, plane.ratio, "22.5", "Vu / φVn") for plane in planes if plane.vu > 0.0
+    ]
+    if abs(t) <= 0.0:
+        return out
+    if geometry is None or mm is None:
+        h_y, _ = section_depths(section, "y", 1.0)
+        h_z, _ = section_depths(section, "z", 1.0)
+        acp, pcp = ag, 2.0 * (h_y + h_z)
+        threshold = 0.75 * 0.083 * lam * sqrt_fc * acp**2 / pcp
+        ratio = abs(t) / threshold
+        out.checks.append(Check("Torsion threshold", ratio, "22.7.4.1", "Tu / φTth"))
+        if ratio > 1.0:
+            out.notes.append(
+                "Torsion above the threshold, not designed: the section is not a rectangle, "
+                "a T, an L or a circle."
+            )
+        return out
+    tu = torsion.design_torsion(
+        t, geometry, section.fc, section.mpa, lam=lam, nu=pu, compatibility=compatibility
+    )
+    if tu > 0.0:
+        beam = isinstance(geometry, RectGeometry) and pu < 0.1 * section.fc * ag
+        _torsion(out, section, geometry, tu, planes, shear, flexure, m3, beam, mm)
+    return out
+
+
+def _torsion(
+    out: RcMemberCheck,
+    section: RcSection,
+    geometry: RcGeometry,
+    tu: float,
+    planes: list[ShearPlane],
+    shear: ShearReinforcement | None,
+    flexure: float,
+    m3: float,
+    beam: bool,
+    mm: float,
+) -> None:
+    """The four checks of a station whose torsion is over the threshold."""
+    if shear is None or shear.spacing <= 0.0:
+        out.checks.append(Check("Torsion: closed stirrups", math.inf, "9.6.4.1", "none given"))
+        return
+    steel = torsion.torsion_steel(
+        tu,
+        geometry,
+        tie=shear.tie_diameter,
+        fc=section.fc,
+        fy=section.fy,
+        fyt=shear.fyt,
+        mpa=section.mpa,
+        mm=mm,
+    )
+    size = max(
+        torsion.section_ratio(p.vu, p.vc, p.bw, p.d, steel, section.fc, section.mpa) for p in planes
+    )
+    legs = max(
+        torsion.stirrup_ratio(
+            p.vu, p.vc, p.d, shear.fyt, p.legs, steel, shear.leg_area / shear.spacing
+        )
+        for p in planes
+    )
+    bars = torsion_longitudinal_ratio(
+        section, steel, flexure=flexure, m3=m3, d=planes[0].d, beam=beam
+    )
+    out.checks += [
+        Check("Shear and torsion: section size", size, "22.7.7.1", "stress / φ(Vc/bwd + 0.66√f'c)"),
+        Check("Shear and torsion: stirrups", legs, "22.7.6.1", "(Av/n + At) / s over one leg / s"),
+        Check("Torsion: longitudinal steel", bars, "9.5.4.3", "bending share + Al / As"),
+        Check(
+            "Torsion: stirrup spacing",
+            shear.spacing / steel.spacing_limit,
+            "9.7.6.3.3",
+            "s / min(ph/8, 300 mm)",
+        ),
+    ]
+
+
+def _circle_flexure(
+    out: RcMemberCheck,
+    section: RcSection,
+    curves: dict[str, list[CurvePoint]],
+    pu: float,
+    moment: float,
+) -> None:
+    """A circle bends about the axis of the resultant moment: one check, no biaxial rule."""
+    if moment <= 0.0:
+        return
+    capacity = min(
+        design_moment_capacity(curves[key], pu, section, sign)[0]
+        for key in ("y", "z")
+        for sign in (1.0, -1.0)
+    )
+    ratio = moment / capacity if capacity > 0.0 else math.inf
+    out.checks.append(
+        Check("Flexure (resultant) with axial force", ratio, "22.4, 21.2", "Mu / φMn at Pu")
+    )
+
+
+def _flexure(
+    out: RcMemberCheck,
+    section: RcSection,
+    curves: dict[str, list[CurvePoint]],
+    pu: float,
+    m3: float,
+    m2: float,
+) -> None:
+    """Bending about each axis with the axial force, and both together."""
+    ag = section.gross_area
     capacities: dict[str, float] = {}
     for name, moment, key in (("M3", m3, "y"), ("M2", m2, "z")):
         if abs(moment) <= 0.0:
@@ -293,34 +558,6 @@ def check_station(
             out.checks.append(
                 Check("Biaxial bending", ratio, "R22.4", "Mux/φMnx + Muy/φMny (load contour)")
             )
-    for name, v, axis in (("V2", v2, "y"), ("V3", v3, "z")):
-        if abs(v) <= 0.0:
-            continue
-        h, d = section_depths(section, axis, 1.0)  # type: ignore[arg-type]
-        bw = ag / h
-        nu_term = pu / (6.0 * ag)
-        vc = max(0.0, (0.17 * lam * sqrt_fc + nu_term) * bw * d)
-        vc = min(vc, 0.42 * lam * sqrt_fc * bw * d)
-        vs = 0.0
-        if shear is not None and shear.spacing > 0.0:
-            vs = min(shear.av * shear.fyt * d / shear.spacing, 0.66 * sqrt_fc * bw * d)
-        phi_vn = 0.75 * (vc + vs)
-        out.checks.append(
-            Check(f"Shear {name}", abs(v) / phi_vn if phi_vn > 0 else math.inf, "22.5", "Vu / φVn")
-        )
-    if abs(t) > 0.0:
-        h_y, _ = section_depths(section, "y", 1.0)
-        h_z, _ = section_depths(section, "z", 1.0)
-        acp, pcp = ag, 2.0 * (h_y + h_z)
-        threshold = 0.75 * 0.083 * lam * sqrt_fc * acp**2 / pcp
-        ratio = abs(t) / threshold
-        out.checks.append(Check("Torsion threshold", ratio, "22.7.4.1", "Tu / φTth"))
-        if ratio > 1.0:
-            out.notes.append(
-                "Torsion above the threshold: design the closed stirrups and longitudinal "
-                "torsion steel (22.7), which this check does not do."
-            )
-    return out
 
 
 def beam_checks(
@@ -328,12 +565,13 @@ def beam_checks(
     axis: Literal["y", "z"],
     curve: list[CurvePoint],
     demands: dict[float, float] | None = None,
+    geometry: RcGeometry | None = None,
 ) -> list[Check]:
     """Minimum flexural steel (9.6.1.2) and the tension-controlled limit (9.3.3.1).
 
     With ``demands`` (the largest moment of each sense, by its sign) the minimum
     applies only to a face the beam puts in tension, and not where φMn is at
-    least 4/3 of that moment (9.6.1.3).
+    least 4/3 of that moment (9.6.1.3). ``bw`` is the web's with a ``geometry``.
     """
     out: list[Check] = []
     sqrt_fc_mpa = math.sqrt(section.fc / section.mpa)
@@ -345,6 +583,8 @@ def beam_checks(
                 continue
         h, d = section_depths(section, axis, sign)
         bw = section.gross_area / h
+        if isinstance(geometry, RectGeometry):
+            bw = geometry.b if axis == "y" else geometry.h
         column = 0 if axis == "y" else 1
         top = section.concrete[:, column].max() if sign > 0 else -section.concrete[:, column].min()
         depth_s = top - sign * section.bars[:, column]

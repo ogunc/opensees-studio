@@ -51,3 +51,23 @@ def test_the_edition_is_stored_cited_and_the_walls_are_kept(qtbot) -> None:  # t
     settings = dialog.settings()
     assert settings.concrete is not None and settings.concrete.code == "ACI 318-25"
     assert settings.concrete.walls == [pier]
+
+
+@pytest.mark.gui
+def test_the_torsion_is_stored_and_the_rest_of_the_settings_is_kept(qtbot) -> None:  # type: ignore[no-untyped-def]
+    from opensees_studio.core.design.settings import ConcreteDesign, DesignSettings
+    from opensees_studio.views.dialogs.concrete_design import ConcreteDesignDialog
+
+    project = aci_beam_project()
+    kept = {"coupling_beams": [object()], "piles": [object()]}  # carried as they are
+    project.design = (project.design or DesignSettings()).model_copy(
+        update={"concrete": ConcreteDesign.model_construct(**kept)}
+    )
+    dialog = ConcreteDesignDialog(project, {})
+    qtbot.addWidget(dialog)
+    assert dialog._torsion.currentData() == "equilibrium"
+    dialog._torsion.setCurrentIndex(dialog._torsion.findData("compatibility"))
+    concrete = dialog.settings().concrete
+    assert concrete is not None and concrete.torsion == "compatibility"
+    assert concrete.coupling_beams == kept["coupling_beams"]
+    assert concrete.piles == kept["piles"]

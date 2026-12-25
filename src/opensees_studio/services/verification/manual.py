@@ -89,7 +89,7 @@ SECTIONS: tuple[Section, ...] = (
         "D2",
         "Design",
         "Reinforced concrete",
-        "ACI 318 beam, column, special and ordinary walls, coupling beams and flat plate",
+        "ACI 318 beam, column, torsion, special and ordinary walls, coupling beams and flat plate",
         (*design_concrete.CASES, *design_walls.CASES),
     ),
     Section(

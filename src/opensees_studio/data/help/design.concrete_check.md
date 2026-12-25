@@ -37,9 +37,19 @@ Table 22.5.5.1 that the check uses, and the joint φ = 0.85 moving from
   linear load contour below.
 - **Shear** — Vc = (0.17 λ √f'c + Nu/(6 Ag)) bw d, Vs = Av fyt d / s with the
   stirrups given here (the same for every member), Vs ≤ 0.66 √f'c bw d, φ = 0.75.
-  bw is the gross area over the depth: exact for rectangles, conservative for T.
-- **Torsion threshold** — φ 0.083 λ √f'c Acp²/pcp (22.7.4.1); above it the
-  member is flagged for torsion design, which is not done here.
+  bw is the web of a T or an L. A circular member takes the resultant of V2 and
+  V3 with bw = D and d = 0.8 D (22.5.2.2), and the resultant moment.
+- **Torsion** — below φ 0.083 λ √f'c Acp²/pcp (22.7.4.1) it is neglected. Above it
+  the member needs closed stirrups with 135° hooks, taken as given here, and four
+  ratios appear: the size of the section (22.7.7.1), the outer leg of the
+  stirrups with its share of the shear plus At (22.7.6.1, θ = 45°), the
+  longitudinal steel with Al besides what bending uses (9.5.4.3, Al,min of
+  9.6.4.3), and the stirrup spacing, ph/8 and 300 mm (9.7.6.3.3). The outline of a
+  T or an L counts the overhangs of 9.2.4.4; the stirrup is the one of the web.
+  **Torsion** in the dialog says which kind it is. *Equilibrium*, the default,
+  designs for all of it. *Compatibility* reduces it to φTcr (22.7.3.2): for a
+  member that only twists because the floor it holds turns, and can shed that
+  torsion to the rest of the structure once cracked.
 - **Beams** — As,min (9.6.1.2) and εt ≥ 0.004 (9.3.3.1).
 
 A member whose bars were designed by Design → Concrete Reinforcement Design is
@@ -55,7 +65,9 @@ ratios, the moment rules of 18.6.3.2, hoop spacing, confinement Ash, capacity
 shear of beams and columns), and every beam-column joint gets the strong
 column ratio 1.2 ΣMnb/ΣMnc (18.7.3.2), the joint shear Vj/φVn with φ = 0.85
 and γ of Table 18.8.4.3 (18.8.4), and 20 db ≤ hc for beam bars through an
-interior joint (18.8.2.3). The joints are listed in the calculation memory.
+interior joint (18.8.2.3). The joints are listed in the calculation memory. In a
+circular column the confinement and the capacity shear of Chapter 18 are not
+checked, and the report says so; its joints are, with Aj = π D²/4.
 
 Not checked: slenderness (6.6.4: run P-Delta or a buckling analysis), crack
 control, development and splices. **Show ratios on model** paints the members by their governing ratio;

@@ -14,7 +14,7 @@ Units are SI (m, N, kg, s) for the V cases and D-15; the R cases name theirs. Th
 keep the units of their publication, mostly kips and inches. Errors below 1e-6 are floating-point noise
 and are printed as `< 1e-6`.
 
-**91 of 91 cases pass.**
+**94 of 94 cases pass.**
 
 ## How to check a case yourself
 
@@ -23,7 +23,7 @@ their models in [examples/verification](../examples/verification): open the file
 of the case (File → Open), press Run and compare what *Where to read it* names with
 the table of the case. A joint is `N` and its number, a member `B` and its number.
 
-66 of the 91 cases cite a publication; the others are closed forms,
+69 of the 94 cases cite a publication; the others are closed forms,
 independent computations or statics that can be derived by hand. Each citation says how
 it was confirmed: read in the publication, or through another published verification
 that cites it. A citation that nobody has compared with the publication yet says
@@ -38,7 +38,7 @@ so (⚠️): none.
 | [A3](#section-a3) | Analysis | Linear dynamic | Modes, damping, harmonic and ground motion histories, response spectra | 9 | 23 | 3.6e-04 | ✅ pass |
 | [A4](#section-a4) | Analysis | Nonlinear dynamic | Yielding, friction and large displacements in time, energy balance | 4 | 12 | 7.3e-04 | ✅ pass |
 | [D1](#section-d1) | Design | Structural steel | AISC 360 members and connections, AISC 341 braced frames, end plates and plate shear walls | 17 | 74 | 5.2e-03 | ✅ pass |
-| [D2](#section-d2) | Design | Reinforced concrete | ACI 318 beam, column, special and ordinary walls, coupling beams and flat plate | 7 | 52 | 9.6e-03 | ✅ pass |
+| [D2](#section-d2) | Design | Reinforced concrete | ACI 318 beam, column, torsion, special and ordinary walls, coupling beams and flat plate | 10 | 83 | 2.4e-02 | ✅ pass |
 | [D3](#section-d3) | Design | Cold-formed steel | AISI S100 section properties and Direct Strength Method, AISI S310 deck diaphragms | 3 | 31 | 4.0e-02 | ✅ pass |
 | [D4](#section-d4) | Design | Masonry | TMS 402 reinforced walls, simplified method of RNC-07 | 4 | 15 | 1.3e-02 | ✅ pass |
 | [D5](#section-d5) | Design | Composite steel and concrete | AISC 360 Chapter I beams, AISC Design Guide 11 vibration, SJI joists | 5 | 38 | 8.4e-03 | ✅ pass |
@@ -1203,10 +1203,13 @@ so (⚠️): none.
 
 | Case | Title | Group | Max. error | Verdict |
 |---|---|---|---|---|
-| [D-15](#d-15) | ACI 318: reinforced concrete beam and column | Design, ACI 318-19 | 1.9e-03 | ✅ pass |
+| [D-15](#d-15) | ACI 318: reinforced concrete beam and column | Design, ACI 318-19 | 9.2e-05 | ✅ pass |
 | [D-19](#d-19) | Special structural wall | Design, ACI 318-19 | 9.4e-03 | ✅ pass |
 | [D-20](#d-20) | Coupling beams with diagonal bars | Design, ACI 318-19 | 1.7e-03 | ✅ pass |
 | [D-21](#d-21) | Two-way flat plate: direct design and punching | Design, ACI 318 | 6.5e-03 | ✅ pass |
+| [D-42](#d-42) | Beam with equilibrium torsion | Design, ACI 318 | 6.5e-03 | ✅ pass |
+| [D-48](#d-48) | Beams of the ACI handbook: flanges and torsion | Design, ACI 318-19 | 2.4e-02 | ✅ pass |
+| [D-49](#d-49) | Columns of the ACI handbook, special moment frame | Design, ACI 318-19 | 6.4e-03 | ✅ pass |
 | [D-39](#d-39) | Special wall of shells, by its pier label | Design, ACI 318-19 | 9.6e-03 | ✅ pass |
 | [D-40](#d-40) | Ordinary wall of shells | Design, ACI 318-19 | < 1e-06 | ✅ pass |
 | [D-41](#d-41) | T wall of shells | Design, ACI 318-19 | 3.1e-04 | ✅ pass |
@@ -1228,7 +1231,7 @@ so (⚠️): none.
 | Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
 |---|---|---|---|---|---|---|
 | Beam flexure ratio Mu / φMn | - | 1.83844 | 1.83827 | 9.2e-05 | 1e-02 | ✅ |
-| Beam shear ratio Vu / φVn | - | 0.770257 | 0.768823 | 1.9e-03 | 2e-02 | ✅ |
+| Beam shear ratio Vu / φVn | - | 0.768823 | 0.768823 | < 1e-06 | 2e-02 | ✅ |
 | Column P0 | N | 4.06788e+06 | 4.06788e+06 | < 1e-06 | 1e-09 | ✅ |
 | Column balanced Pb | N | 1.55585e+06 | 1.55585e+06 | < 1e-06 | 1e-03 | ✅ |
 
@@ -1299,6 +1302,76 @@ so (⚠️): none.
 | Corner column: Jc | in4 | 8354.43 | 8354 | 5.2e-05 | 1e-03 | ✅ |
 | Corner column: vu | psi | 108.36 | 108.37 | 9.2e-05 | 1e-03 | ✅ |
 | φvc | psi | 188.515 | 189.74 | 6.5e-03 | 1e-02 | ✅ |
+
+<a id="d-42"></a>
+
+### D-42 — Beam with equilibrium torsion
+
+**Model.** 14 x 24 in. beam, 1.5 in. clear cover, #4 stirrups, f'c = 4 ksi, fy = 60 ksi, Vu = 57.14 kip and Tu = 28 kip·ft at d from the face.
+
+**Reference.** Closed stirrups At/s = Tu / (φ 2 Ao fyt cot θ), longitudinal steel Al and the stress of shear with torsion. The example is to ACI 318-14; ACI 318-19 gives the same here.
+
+**Source.** StructurePoint, *Design of Reinforced Concrete Beam with Equilibrium Torsion (ACI 318-14)*. *Read in the publication.*
+
+| Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
+|---|---|---|---|---|---|---|
+| φTcr | kip·ft | 23.3362 | 23.49 | 6.5e-03 | 1e-02 | ✅ |
+| Aoh | in2 | 215.25 | 215.25 | < 1e-06 | 1e-03 | ✅ |
+| ph | in | 62 | 62 | < 1e-06 | 1e-03 | ✅ |
+| At/s, one leg | in2/in | 0.0204049 | 0.0204 | 2.4e-04 | 5e-03 | ✅ |
+| (Av + 2 At)/s | in2/in | 0.0703576 | 0.0704 | 6.0e-04 | 5e-03 | ✅ |
+| Al | in2 | 1.2651 | 1.265 | 8.3e-05 | 5e-03 | ✅ |
+| Shear and torsion stress over its limit |  | 0.689903 | 0.686485 | 5.0e-03 | 1e-02 | ✅ |
+| Maximum stirrup spacing ph/8 | in | 7.75 | 7.75 | < 1e-06 | 1e-03 | ✅ |
+
+<a id="d-48"></a>
+
+### D-48 — Beams of the ACI handbook: flanges and torsion
+
+**Model.** 18 x 30 in. floor beams with a 7 in. slab (T and L) and a 16 x 24 in. beam under 61 kip and 53 kip·ft; f'c = 5 ksi, fy = 60 ksi.
+
+**Reference.** Strength of the steel the examples ask for, shear of a web with a flange, and torsion in equilibrium or reduced to cracking.
+
+**Source.** ACI MNL-17(21), *ACI Reinforced Concrete Design Handbook*, Volume 1, 2021, Chapter 7, Beam Examples 1, 3, 4, 8 and 9, p. 151 to 290. *Read in the publication.*
+
+| Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
+|---|---|---|---|---|---|---|
+| φMn, T of 120 in., As = 2.49 in2 | kip·ft | 306.484 | 306 | 1.6e-03 | 1e-02 | ✅ |
+| φMn, T of 120 in., As = 2.17 in2 | kip·ft | 267.244 | 267 | 9.1e-04 | 1e-02 | ✅ |
+| φMn, L of 52 in., As = 1.81 in2 | kip·ft | 222.794 | 223 | 9.2e-04 | 1e-02 | ✅ |
+| φMn, L of 52 in., As = 1.57 in2 | kip·ft | 193.472 | 195 | 7.8e-03 | 1e-02 | ✅ |
+| Vc, T beam | kip | 71.6605 | 70 | 2.4e-02 | 3e-02 | ✅ |
+| Vc, L beam | kip | 71.921 | 70.3 | 2.3e-02 | 3e-02 | ✅ |
+| φTth, T girder | kip·ft | 17.3547 | 17.5 | 8.3e-03 | 1e-02 | ✅ |
+| φTth, L beam | kip·ft | 15.1952 | 15.3 | 6.8e-03 | 1e-02 | ✅ |
+| At/s, one leg | in2/in | 0.0324438 | 0.0324 | 1.4e-03 | 5e-03 | ✅ |
+| (Av + 2 At)/s | in2/in | 0.0902235 | 0.0901 | 1.4e-03 | 5e-03 | ✅ |
+| Al | in2 | 2.14129 | 2.14 | 6.0e-04 | 5e-03 | ✅ |
+| Shear and torsion stress over its limit |  | 0.787993 | 0.784906 | 3.9e-03 | 1e-02 | ✅ |
+| Tu, reduced to φTcr | kip·ft | 32.3737 | 32.6 | 6.9e-03 | 1e-02 | ✅ |
+| Al with the reduced Tu | in2 | 1.30795 | 1.32 | 9.1e-03 | 1e-02 | ✅ |
+
+<a id="d-49"></a>
+
+### D-49 — Columns of the ACI handbook, special moment frame
+
+**Model.** 24 x 24 in. column with 8 #8 and with 12 #7, #4 hoops of 4 legs, f'c = 5 ksi, fy = 60 ksi, 15.5 ft clear.
+
+**Reference.** Nominal and probable strength, hoops of the ends under Pu > 0.3 Ag f'c, strong column and capacity shear. The strengths the handbook reads at 456 and 432 kip are 3 to 6 % over the exact ones and are left out.
+
+**Source.** ACI MNL-17(21), *ACI Reinforced Concrete Design Handbook*, Volume 1, 2021, Chapter 9, Columns Examples 2, 3 and 4, p. 403 to 426. *Read in the publication.*
+
+| Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
+|---|---|---|---|---|---|---|
+| Mn, 8 #8, Pn = 2530 kip | kip·in | 2659.21 | 2664 | 1.8e-03 | 1e-02 | ✅ |
+| Mn, 8 #8, Pn = 848 kip | kip·in | 9346.2 | 9373 | 2.9e-03 | 1e-02 | ✅ |
+| Mn, 12 #7, Pn = 872 kip | kip·in | 9670.87 | 9720 | 5.1e-03 | 1e-02 | ✅ |
+| Mpr, 12 #7, Pn = 872 kip | kip·in | 10217.9 | 10284 | 6.4e-03 | 1e-02 | ✅ |
+| lo | in | 31 | 31 | < 1e-06 | 5e-03 | ✅ |
+| so | in | 5.25 | 5.25 | < 1e-06 | 5e-03 | ✅ |
+| Ash / (s bc) |  | 0.0079093 | 0.0079 | 1.2e-03 | 5e-03 | ✅ |
+| 1.2 ΣMnb / ΣMnc |  | 0.748926 | 0.749254 | 4.4e-04 | 5e-03 | ✅ |
+| Capacity shear 2 Mpr / ln | kip | 110.581 | 111 | 3.8e-03 | 5e-03 | ✅ |
 
 <a id="d-39"></a>
 

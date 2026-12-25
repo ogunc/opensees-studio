@@ -10,9 +10,11 @@ import numpy as np
 from opensees_studio.services.verification.base import Case, Check, run_case
 from opensees_studio.services.verification.sources import (
     ACI_318_19,
+    ACI_MNL_17_V1,
     READ,
     SEAOC_V3,
     STRUCTUREPOINT_FLAT_PLATE,
+    STRUCTUREPOINT_TORSION,
     Citation,
 )
 
@@ -285,6 +287,209 @@ def _flat_plate() -> list[Check]:
     return checks
 
 
+def _handbook_beams() -> list[Check]:
+    """Beam Examples 1, 3, 4, 8 and 9 of the handbook: psi, in., lb."""
+    from opensees_studio.core.design import aci318_torsion as torsion
+    from opensees_studio.core.design.aci318 import (
+        RcSection,
+        ShearReinforcement,
+        check_station,
+        design_moment_capacity,
+        interaction_curve,
+    )
+    from opensees_studio.core.design.rc_shapes import RectGeometry
+
+    mpa, mm, fc, fy, ft_kip = 145.0377, 1.0 / 25.4, 5000.0, 60_000.0, 12_000.0
+
+    def floor_beam(d: float, area: float, minus: float, plus: float) -> tuple[Any, Any]:
+        """The 18 x 30 in. web with a 7 in. slab reaching ``minus`` and ``plus`` beyond it."""
+        n, width = 300, 18.0 + minus + plus
+        dy = 30.0 / n
+        y = 15.0 - (np.arange(n) + 0.5) * dy
+        wide = y > 8.0
+        middle = np.where(wide, (plus - minus) / 2.0, 0.0)
+        across = np.where(wide, width, 18.0)
+        concrete = np.vstack(
+            [np.column_stack((y, middle + k * across / 4.0, across * dy / 2.0)) for k in (-1, 1)]
+        )
+        bars = np.array([[15.0 - d, z, area / 2.0] for z in (-6.0, 6.0)])
+        section = RcSection(concrete, bars, fc=fc, fy=fy, es=29e6, mpa=mpa)
+        geometry = RectGeometry(30.0, 18.0, 0.0, 0.0, 2.0, hf=7.0, overhangs=(minus, plus))
+        return section, geometry
+
+    def moment(d: float, area: float, minus: float, plus: float) -> float:
+        section, _ = floor_beam(d, area, minus, plus)
+        curve = interaction_curve(section, "y")
+        return design_moment_capacity(curve, 0.0, section, 1.0)[0] / ft_kip
+
+    def concrete_shear(d: float, area: float, plus: float, av: float) -> float:
+        section, geometry = floor_beam(d, area, plus if plus == 51.0 else 0.0, plus)
+        curves = {axis: interaction_curve(section, axis) for axis in ("y", "z")}
+        found = check_station(
+            section,
+            curves,
+            pu=0.0,
+            m3=1.0,
+            m2=0.0,
+            v2=1000.0,
+            v3=0.0,
+            t=0.0,
+            shear=ShearReinforcement(av=av, spacing=12.0, fyt=fy),
+            geometry=geometry,
+        )
+        ratio = next(c.ratio for c in found.checks if c.name == "Shear V2")
+        return (1000.0 / ratio / 0.75 - av * fy * d / 12.0) / 1000.0
+
+    girder, edge = floor_beam(27.7, 3.0, 51.0, 51.0)[1], floor_beam(27.6, 1.81, 0.0, 34.0)[1]
+    ledge = RectGeometry(24.0, 16.0, 0.0, 0.0, 2.0)
+    vu, vc, d = 61_000.0, 48_650.0, 21.5
+
+    def steel(tu: float) -> torsion.TorsionSteel:
+        return torsion.torsion_steel(tu, ledge, tie=0.5, fc=fc, fy=fy, fyt=fy, mpa=mpa, mm=mm)
+
+    def threshold(shape: RectGeometry) -> float:
+        return torsion.PHI * torsion.cracking_torsion(shape, fc, mpa) / 4.0 / ft_kip
+
+    full = steel(torsion.design_torsion(53.0 * ft_kip, ledge, fc, mpa))
+    reduced = torsion.design_torsion(53.0 * ft_kip, ledge, fc, mpa, compatibility=True)
+    less = steel(reduced)
+    # The steel areas are the ones the examples ask for, so φMn has to give back Mu.
+    return [
+        Check(
+            "φMn, T of 120 in., As = 2.49 in2", "kip·ft", moment(27.5, 2.49, 51, 51), 306.0, 1e-2
+        ),
+        Check(
+            "φMn, T of 120 in., As = 2.17 in2", "kip·ft", moment(27.5, 2.17, 51, 51), 267.0, 1e-2
+        ),
+        Check("φMn, L of 52 in., As = 1.81 in2", "kip·ft", moment(27.6, 1.81, 0, 34), 223.0, 1e-2),
+        Check("φMn, L of 52 in., As = 1.57 in2", "kip·ft", moment(27.6, 1.57, 0, 34), 195.0, 1e-2),
+        # 0.17 √f'c in MPa is 2.05 √f'c in psi, not 2.
+        Check("Vc, T beam", "kip", concrete_shear(27.5, 3.0, 51.0, 0.22), 70.0, 3e-2),
+        Check("Vc, L beam", "kip", concrete_shear(27.6, 1.76, 34.0, 0.4), 70.3, 3e-2),
+        Check("φTth, T girder", "kip·ft", threshold(girder), 17.5, 1e-2),
+        Check("φTth, L beam", "kip·ft", threshold(edge), 15.3, 1e-2),
+        Check("At/s, one leg", "in2/in", full.at_s, 0.0324, 5e-3),
+        Check(
+            "(Av + 2 At)/s",
+            "in2/in",
+            2.0 * torsion.stirrup_ratio(vu, vc, d, fy, 2, full, 1.0),
+            0.0253 + 2.0 * 0.0324,
+            5e-3,
+        ),
+        Check("Al", "in2", full.al, 2.14, 5e-3),
+        Check(
+            "Shear and torsion stress over its limit",
+            "",
+            torsion.section_ratio(vu, vc, ledge.b, d, full, fc, mpa),
+            0.416 / 0.53,
+            1e-2,
+        ),
+        Check("Tu, reduced to φTcr", "kip·ft", reduced / ft_kip, 32.6, 1e-2),
+        Check("Al with the reduced Tu", "in2", less.al, 1.32, 1.5e-2),
+    ]
+
+
+def _handbook_columns() -> list[Check]:
+    """Column Examples 2, 3 and 4 of the handbook: psi, in., lb."""
+    from opensees_studio.core.design import aci318_ch18 as ch18
+    from opensees_studio.core.design.aci318 import RcSection, interaction_curve
+
+    mpa, mm, fc, fy, side = 145.0377, 1.0 / 25.4, 5000.0, 60_000.0, 24.0
+
+    def column(per_face: int, area: float, to_centre: float) -> RcSection:
+        n = 400
+        y = (np.arange(n) + 0.5) * side / n - side / 2.0
+        half = np.full(n, side * side / n / 2.0)
+        concrete = np.vstack([np.column_stack((y, 0.0 * y + z, half)) for z in (-6.0, 6.0)])
+        at = np.linspace(-side / 2.0 + to_centre, side / 2.0 - to_centre, per_face)
+        edges = (at[0], at[-1])
+        bars = np.array([(v, z, area) for v in at for z in at if v in edges or z in edges])
+        return RcSection(concrete, bars, fc=fc, fy=fy, es=29e6, mpa=mpa)
+
+    def moment(section: RcSection, kips: float) -> float:
+        return ch18.nominal_moment(interaction_curve(section, "y"), kips * 1000.0, 1.0) / 1000.0
+
+    eight, twelve = column(3, 0.79, 2.5), column(4, 0.60, 2.4375)
+    hoops = ch18.confinement(
+        b=side,
+        h=side,
+        cover=2.0,
+        tie=0.5,
+        bar=0.875,
+        hx=6.375,
+        clear_height=186.0,
+        fc=fc,
+        fyt=fy,
+        pu=872_000.0,
+        supported=12,
+        mpa=mpa,
+        mm=mm,
+    )
+    return [
+        Check("Mn, 8 #8, Pn = 2530 kip", "kip·in", moment(eight, 2530.0), 222.0 * 12.0, 1e-2),
+        Check("Mn, 8 #8, Pn = 848 kip", "kip·in", moment(eight, 848.0), 9373.0, 1e-2),
+        Check("Mn, 12 #7, Pn = 872 kip", "kip·in", moment(twelve, 872.0), 9720.0, 1e-2),
+        Check(
+            "Mpr, 12 #7, Pn = 872 kip",
+            "kip·in",
+            moment(ch18.probable_section(twelve), 872.0),
+            10284.0,
+            1e-2,
+        ),
+        Check("lo", "in", hoops.length, 31.0, 5e-3),
+        Check("so", "in", hoops.spacing_limit, 5.25, 5e-3),
+        Check("Ash / (s bc)", "", hoops.ash_per_s[0] / 21.0, 0.0079, 5e-3),
+        Check(
+            "1.2 ΣMnb / ΣMnc",
+            "",
+            ch18.strong_column_ratio(2.0 * 8380.0, 6520.0 + 3940.0),
+            12550.0 / 16750.0,
+            5e-3,
+        ),
+        Check(
+            "Capacity shear 2 Mpr / ln",
+            "kip",
+            ch18.column_capacity_shear(10284.0, 186.0),
+            111.0,
+            5e-3,
+        ),
+    ]
+
+
+def _torsion_beam() -> list[Check]:
+    from opensees_studio.core.design import aci318_torsion as torsion
+    from opensees_studio.core.design.rc_shapes import RectGeometry
+
+    inch, kip = 25.4, 4448.2216152605
+    ksi, ftkip = kip / inch**2, kip * 12.0 * inch
+    fc, fy = 4.0 * ksi, 60.0 * ksi
+    # The cover of the outline goes to the bars: 1.5 in. and the #4 stirrup.
+    beam = RectGeometry(h=24.0 * inch, b=14.0 * inch, yc=0.0, zc=0.0, cover=2.0 * inch)
+    vu, vc, d = 57.14 * kip, 38.07 * kip, 21.5 * inch
+    tcr = torsion.cracking_torsion(beam, fc, 1.0)
+    tu = torsion.design_torsion(28.0 * ftkip, beam, fc, 1.0)
+    steel = torsion.torsion_steel(tu, beam, tie=0.5 * inch, fc=fc, fy=fy, fyt=fy, mpa=1.0, mm=1.0)
+    # Both legs with the shear, as the example adds them: (Av + 2 At) / s.
+    needed = 2.0 * torsion.stirrup_ratio(vu, vc, d, fy, 2, steel, 1.0)
+    # 0.33 and 0.42 √f'c in MPa are 3.97 and 5.06 √f'c in psi, not 4 and 5.
+    return [
+        Check("φTcr", "kip·ft", torsion.PHI * tcr / ftkip, 23.49, 1e-2),
+        Check("Aoh", "in2", steel.aoh / inch**2, 215.25, 1e-3),
+        Check("ph", "in", steel.ph / inch, 62.0, 1e-3),
+        Check("At/s, one leg", "in2/in", steel.at_s / inch, 0.0204, 5e-3),
+        Check("(Av + 2 At)/s", "in2/in", needed / inch, 0.0704, 5e-3),
+        Check("Al", "in2", steel.al / inch**2, 1.265, 5e-3),
+        Check(
+            "Shear and torsion stress over its limit",
+            "",
+            torsion.section_ratio(vu, vc, beam.b, d, steel, fc, 1.0),
+            325.6 / 474.3,
+            1e-2,
+        ),
+        Check("Maximum stirrup spacing ph/8", "in", steel.spacing_limit / inch, 7.75, 1e-3),
+    ]
+
+
 CASES: list[Case] = [
     Case(
         "D-15",
@@ -347,6 +552,54 @@ CASES: list[Case] = [
             Citation(
                 STRUCTUREPOINT_FLAT_PLATE,
                 page="9, 11 and 37 to 42",
+                checked=READ,
+            ),
+        ),
+    ),
+    Case(
+        "D-42",
+        "Beam with equilibrium torsion",
+        "Design, ACI 318",
+        "Closed stirrups At/s = Tu / (φ 2 Ao fyt cot θ), longitudinal steel Al and the stress of "
+        "shear with torsion. The example is to ACI 318-14; ACI 318-19 gives the same here.",
+        "14 x 24 in. beam, 1.5 in. clear cover, #4 stirrups, f'c = 4 ksi, fy = 60 ksi, "
+        "Vu = 57.14 kip and Tu = 28 kip·ft at d from the face.",
+        _torsion_beam,
+        source=(Citation(STRUCTUREPOINT_TORSION, checked=READ),),
+    ),
+    Case(
+        "D-48",
+        "Beams of the ACI handbook: flanges and torsion",
+        "Design, ACI 318-19",
+        "Strength of the steel the examples ask for, shear of a web with a flange, and torsion "
+        "in equilibrium or reduced to cracking.",
+        "18 x 30 in. floor beams with a 7 in. slab (T and L) and a 16 x 24 in. beam under "
+        "61 kip and 53 kip·ft; f'c = 5 ksi, fy = 60 ksi.",
+        _handbook_beams,
+        source=(
+            Citation(
+                ACI_MNL_17_V1,
+                item="Chapter 7, Beam Examples 1, 3, 4, 8 and 9",
+                page="151 to 290",
+                checked=READ,
+            ),
+        ),
+    ),
+    Case(
+        "D-49",
+        "Columns of the ACI handbook, special moment frame",
+        "Design, ACI 318-19",
+        "Nominal and probable strength, hoops of the ends under Pu > 0.3 Ag f'c, strong column "
+        "and capacity shear. The strengths the handbook reads at 456 and 432 kip are 3 to 6 % "
+        "over the exact ones and are left out.",
+        "24 x 24 in. column with 8 #8 and with 12 #7, #4 hoops of 4 legs, f'c = 5 ksi, "
+        "fy = 60 ksi, 15.5 ft clear.",
+        _handbook_columns,
+        source=(
+            Citation(
+                ACI_MNL_17_V1,
+                item="Chapter 9, Columns Examples 2, 3 and 4",
+                page="403 to 426",
                 checked=READ,
             ),
         ),

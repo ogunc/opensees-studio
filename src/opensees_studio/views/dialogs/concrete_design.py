@@ -42,6 +42,20 @@ def frame_system_combo(current: str) -> QComboBox:
     return combo
 
 
+def torsion_combo(current: str) -> QComboBox:
+    """Whether the torsion of the analysis is designed whole or may drop to φTcr."""
+    combo = QComboBox()
+    combo.addItem(tr("Equilibrium: the whole Tu (22.7.3.1)"), "equilibrium")
+    combo.addItem(tr("Compatibility: Tu up to φTcr (22.7.3.2)"), "compatibility")
+    combo.setCurrentIndex(max(0, combo.findData(current)))
+    combo.setToolTip(
+        "Compatibility torsion comes from the member twisting with the floor it holds: after "
+        "cracking it sheds to the rest of the structure. Torsion the structure needs to stand "
+        "(a canopy hanging from one beam) is equilibrium torsion."
+    )
+    return combo
+
+
 class ConcreteDesignDialog(FittedDialog):
     """Stirrups, λ and the transverse type; Check fills the table."""
 
@@ -66,7 +80,7 @@ class ConcreteDesignDialog(FittedDialog):
             "Every frame member whose section is a fibre section of concrete and bars (or the "
             "elastic twin the Concrete Section Wizard made) is checked at 25 stations over the "
             "load sets of Design → Steel Frame Check: axial force and bending by strain "
-            "compatibility, biaxial bending, shear, the torsion threshold, minimum steel and "
+            "compatibility, biaxial bending, shear, torsion, minimum steel and "
             "the tension-controlled limit of beams."
         )
         intro.setWordWrap(True)
@@ -96,6 +110,8 @@ class ConcreteDesignDialog(FittedDialog):
         form.addRow("Transverse reinforcement:", self._transverse)
         self._system = frame_system_combo(stored.frame_system)
         form.addRow("Frame system:", self._system)
+        self._torsion = torsion_combo(stored.torsion)
+        form.addRow("Torsion:", self._torsion)
         layout.addLayout(form)
         run = QPushButton("Check")
         run.clicked.connect(self.run)
@@ -129,16 +145,18 @@ class ConcreteDesignDialog(FittedDialog):
 
     def settings(self) -> DesignSettings:
         base = self._project.design or DesignSettings()
-        concrete = ConcreteDesign(
-            code="ACI 318-25" if self._code.currentText() == "ACI 318-25" else "ACI 318-19",
-            stirrup_area=self._av.value(),
-            stirrup_spacing=self._s.value(),
-            fyt=self._fyt.value(),
-            lam=self._lam.value(),
-            transverse=self._transverse.currentData(),
-            members=base.concrete.members if base.concrete else [],
-            frame_system=self._system.currentData(),
-            walls=base.concrete.walls if base.concrete else [],
+        # What other windows keep here (bars, walls, coupling beams, piles) stays.
+        concrete = (base.concrete or ConcreteDesign()).model_copy(
+            update={
+                "code": "ACI 318-25" if self._code.currentText() == "ACI 318-25" else "ACI 318-19",
+                "stirrup_area": self._av.value(),
+                "stirrup_spacing": self._s.value(),
+                "fyt": self._fyt.value(),
+                "lam": self._lam.value(),
+                "transverse": self._transverse.currentData(),
+                "frame_system": self._system.currentData(),
+                "torsion": self._torsion.currentData(),
+            }
         )
         return base.model_copy(update={"concrete": concrete})
 

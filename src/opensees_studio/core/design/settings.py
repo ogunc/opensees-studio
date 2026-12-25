@@ -307,6 +307,11 @@ class ConcreteDesign(BaseModel):
         description="'special': the special moment frame rules of ACI 318-19 Chapter 18 "
         "are designed and checked too.",
     )
+    torsion: Literal["equilibrium", "compatibility"] = Field(
+        default="equilibrium",
+        description="'compatibility': the members can shed torsion to the rest of the "
+        "structure, so Tu drops to φTcr after cracking (ACI 318-19 22.7.3.2).",
+    )
     walls: list[WallPier] = Field(
         default_factory=list,
         description="Structural walls, special (ACI 318-19 18.10) or ordinary (Chapter 11).",
@@ -320,7 +325,7 @@ class ConcreteDesign(BaseModel):
         description="Cast-in-place concrete piles (ACI 318-19 18.13.5.7).",
     )
     serialize_without_defaults = omit_when_default(
-        "code", "members", "frame_system", "walls", "coupling_beams", "piles"
+        "code", "members", "frame_system", "torsion", "walls", "coupling_beams", "piles"
     )
 
     def detail_of(self, element_id: int) -> RcBeamDetail | RcColumnDetail | None:

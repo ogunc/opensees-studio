@@ -74,8 +74,40 @@ refused instead of silently downgraded).
   `WIND CC SUCTION`…: the opposite wind is another case, and a reversed
   suction is not a wind. `WIND X` and `WIND Y` still act both ways.
 
+- **Torsion, T, L and circular members in the concrete design** (ACI 318-19 and
+  318-25). Design → Concrete Frame Check checks torsion over its threshold: the
+  size of the section, the closed stirrups with the shear, the longitudinal steel
+  with the bending and the stirrup spacing (22.7, 9.5.4.3, 9.7.6.3.3), as
+  equilibrium torsion or reduced to φTcr as compatibility torsion (22.7.3.2).
+  Design → Concrete Reinforcement Design now designs T and L beams, circular columns
+  with ties or a spiral, and the steel of torsion with bars on the side faces. The
+  calculation memory and the drawings show the new bars and shapes. Verification
+  Manual D-42, D-48 and D-49.
+
+### Changed
+
+- **Results changed: concrete frame check.** The shear of a T or L beam takes its
+  web as bw; it was the gross area over the depth, which is wider and gave a shear
+  strength that was too high. A circular member is checked for the resultant
+  shear with bw = D and d = 0.8 D, and for the resultant moment. Torsion over the
+  threshold is checked with the stirrups and bars instead of only flagged. The
+  moment strength of a member with more steel in one face, or with a flange, could
+  come out too low (up to a half in a T beam with bars in one face only, and also
+  in walls with flanges): the interaction curve joined points of the two senses of
+  bending.
+- **Results changed: columns of special moment frames.** With Pu > 0.3 Ag f'c the
+  hoops of the ends take kn = nl / (nl - 2) of Table 18.7.5.4, which was 1 and
+  asked for too little steel, and the bars held by ties stand at most 200 mm apart
+  (18.7.5.2(f)). The joints take the coefficients of ACI 318-19 Table 18.8.4.3
+  (1.7, 1.3, 1.0, 0.7), by the direction of the shear.
+- The example `rnc07_ejemplo_iii_fundacion` has thicker corner footings (1.0 m):
+  the torsion of the corner columns asks for larger bars, and their hooks need the
+  depth. Its analysis results are the same.
+
 ### Fixed
 
+- Pressing OK in Design → Concrete Frame Check no longer drops the coupling beams and
+  the piles saved with the project.
 - The SAP2000 export wrote a response spectrum case without its scale factor.
 - Display → Response Spectrum drew the spectrum without the case's scale factor,
   so the mode markers did not fall on the curve.

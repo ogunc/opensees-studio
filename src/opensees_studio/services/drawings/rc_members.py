@@ -28,6 +28,7 @@ from typing import Any
 import numpy as np
 
 from opensees_studio.core.design.rc_detail_model import RcBeamDetail, RcColumnDetail
+from opensees_studio.core.design.rc_shapes import RectGeometry
 from opensees_studio.core.design.settings import ConcreteDesign
 from opensees_studio.core.drawings.framing import plan_levels, plan_system
 from opensees_studio.core.grid_view import default_window
@@ -103,6 +104,8 @@ class Span:
     spacing_end: float
     spacing_middle: float
     end_length: float
+    side: tuple[int, str] | None = None
+    """Torsion bars on each side face."""
 
     def signature(self) -> tuple[Any, ...]:
         return (
@@ -116,6 +119,7 @@ class Span:
             round(self.spacing_end),
             round(self.spacing_middle),
             round(self.end_length),
+            self.side,
         )
 
 
@@ -135,12 +139,19 @@ class BeamRun:
     """The grid line at each joint ('' where none)."""
     mark: str = ""
     places: list[str] = field(default_factory=list)
+    hf: float = 0.0
+    """Flange thickness of a T or an L, mm (0: a rectangle)."""
+    overhangs: tuple[float, float] = (0.0, 0.0)
+    flange_on_top: bool = True
 
     def signature(self) -> tuple[Any, ...]:
         return (
             round(self.b),
             round(self.h),
             round(self.cover),
+            round(self.hf),
+            tuple(round(o) for o in self.overhangs),
+            self.flange_on_top,
             tuple(s.signature() for s in self.spans),
         )
 
@@ -185,6 +196,8 @@ class ColumnType:
         The design's legs, raised where 25.7.2.3 needs more support.
         """
         detail = self.detail
+        if detail.n_round is not None:
+            return [0, 1], [0, 1]  # a circular tie crosses any diameter twice
         d = drawing.developments[detail.bar].diameter
         inner_b = self.b - 2.0 * self.cover - d
         inner_h = self.h - 2.0 * self.cover - d
@@ -340,6 +353,7 @@ def _run(
                 detail.spacing_end / mm,
                 detail.spacing_middle / mm,
                 detail.end_length / mm,
+                (detail.side.n, detail.side.bar) if detail.side is not None else None,
             )
         )
         lines = xs if direction == "X" else ys
@@ -350,16 +364,25 @@ def _run(
     line = _name(ys if direction == "X" else xs, coords[1 if direction == "X" else 0], window)
     level = _level(levels, coords[2], window)
     detail0: RcBeamDetail = details[chain[0]]
+    geometry = first.geometry
+    flange: dict[str, Any] = {}
+    if isinstance(geometry, RectGeometry) and geometry.flanged:
+        flange = {
+            "hf": geometry.hf / mm,
+            "overhangs": (geometry.overhangs[0] / mm, geometry.overhangs[1] / mm),
+            "flange_on_top": (geometry.flange_side > 0) == detail0.top_is_positive_y,
+        }
     return BeamRun(
         direction,
         line,
         level,
-        first.geometry.b / mm,
-        first.geometry.h / mm,
+        geometry.b / mm,
+        geometry.h / mm,
         detail0.cover / mm,
         first.name.split(" (")[0],
         spans,
         axes,
+        **flange,
     )
 
 
@@ -435,6 +458,8 @@ def concrete_drawing(project: Any) -> ConcreteDrawing | None:
     for run in beams:
         for span in run.spans:
             sizes |= {b for _n, b in (*span.top, *span.bottom) if _n}
+            if span.side is not None:
+                sizes.add(span.side[1])
     for ctype in columns:
         sizes.add(ctype.detail.bar)
     developments = {

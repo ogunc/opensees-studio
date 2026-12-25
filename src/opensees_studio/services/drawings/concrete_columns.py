@@ -15,7 +15,9 @@ from typing import Any
 
 import numpy as np
 
-from opensees_studio.core.design.rc_design import Bar, RectGeometry, column_bars
+from opensees_studio.core.design.rc_design import Bar, column_bars
+from opensees_studio.core.design.rc_round import round_bars
+from opensees_studio.core.design.rc_shapes import CircGeometry, RectGeometry
 from opensees_studio.core.drawings.general_notes import title_block
 from opensees_studio.core.units import UnitSystem, length_scale
 from opensees_studio.services.drawings import template as t
@@ -52,6 +54,13 @@ def _section(msp: Any, ctype: ColumnType, drawing: ConcreteDrawing, ox: float, o
     dev = drawing.developments
     d = dev[detail.bar].diameter
     tie = _tie_diameter(detail.tie, drawing)
+    if detail.n_round is not None:
+        circle = CircGeometry(b, 0.0, 0.0, cover)
+        for radius, layer in ((b / 2, "S-COLS"), (b / 2 - cover + tie / 2, LAYER_BAR)):
+            msp.add_circle((ox, oy), radius, dxfattribs={"layer": layer})
+        for y, z, _area in round_bars(circle, Bar(detail.bar, d, bar_area(d)), detail.n_round):
+            dot(msp, (ox + z, oy + y), d, LAYER_BAR)
+        return
     rect(msp, ox - b / 2, oy - h / 2, ox + b / 2, oy + h / 2, "S-COLS")
     inset = cover - tie / 2.0
     rect(
@@ -108,6 +117,10 @@ def describe(ctype: ColumnType, drawing: ConcreteDrawing) -> list[str]:
         f"{detail.bar_count} {detail.bar}",
         f"AROS {detail.tie} ({len(along_z)} x {len(along_y)} RAMAS)",
     ]
+    if detail.n_round is not None:
+        lines[0] = f"{ctype.section}: D = {mm_text(ctype.b)}"
+        kind = "ESPIRAL" if detail.spiral else "AROS CIRCULARES"
+        lines[2] = f"{kind} {detail.tie}"
     if detail.spacing_end is not None and detail.end_length is not None:
         lo = detail.end_length / mm
         lines.append(

@@ -26,14 +26,16 @@ from opensees_studio.core.design.aci318 import (
     check_station,
     interaction_curve,
 )
+from opensees_studio.core.design.rc_shapes import CircGeometry, RcGeometry
 from opensees_studio.core.design.settings import ConcreteDesign, DesignSettings
 from opensees_studio.core.geometry.elements import FRAME_ELEMENT_CLASSES
 from opensees_studio.core.sections import ElasticSection, FiberSection
-from opensees_studio.core.units import UnitSystem, stress_scale
+from opensees_studio.core.units import UnitSystem, length_scale, stress_scale
 from opensees_studio.services.rc_detail_sections import (
+    detail_fits,
     detail_sections,
     detail_shear,
-    rect_geometry,
+    section_geometry,
     zone_of,
 )
 from opensees_studio.services.results import ResponseSpectrumResults
@@ -164,8 +166,6 @@ def rc_section(project: Any, fibre: FiberSection, settings: ConcreteDesign) -> R
 
 def stirrups_of(project: Any, settings: ConcreteDesign) -> ShearReinforcement:
     mpa = stress_scale(UnitSystem.SI_MM_N, project.meta.units)
-    from opensees_studio.core.units import length_scale
-
     mm = length_scale(UnitSystem.SI_MM_N, project.meta.units)
     return ShearReinforcement(
         av=settings.stirrup_area if settings.stirrup_area is not None else 157.0 * mm * mm,
@@ -252,6 +252,9 @@ def concrete_frame_check(
     shear = default_shear = stirrups_of(project, concrete)
     fyt = shear.fyt
     curves_cache: dict[int, tuple[RcSection, dict[str, Any]]] = {}
+    geometries: dict[int, RcGeometry | None] = {}
+    mm = length_scale(UnitSystem.SI_MM_N, project.meta.units)
+    compatibility = concrete.torsion == "compatibility"
     for element in project.elements:
         if not isinstance(element, FRAME_ELEMENT_CLASSES):
             continue
@@ -269,18 +272,19 @@ def concrete_frame_check(
                 rc,
                 {"y": interaction_curve(rc, "y"), "z": interaction_curve(rc, "z")},
             )
+            geometries[fibre.id] = section_geometry(fibre)
         rc, curves = curves_cache[fibre.id]
+        geometry = geometries[fibre.id]
         zones = [(rc, curves)]
         detail = concrete.detail_of(element.id)
-        geometry = rect_geometry(fibre) if detail is not None else None
-        if detail is not None and geometry is not None:
+        if detail is not None and geometry is not None and detail_fits(detail, geometry):
             zones = [
                 (z, {"y": interaction_curve(z, "y"), "z": interaction_curve(z, "z")})
                 for z in detail_sections(rc, geometry, detail, project.meta.units)
             ]
         elif detail is not None:
             detail = None
-            result.notes.append("Designed bars ignored: the section is not a rectangle.")
+            result.notes.append("Designed bars ignored: they are not of this section.")
         length = _length(project, element)
         report.members.append(result)
         result.section = fibre.name or f"#{fibre.id}"
@@ -300,38 +304,26 @@ def concrete_frame_check(
                 senses[index][sense] = max(senses[index][sense], abs(moment))
                 if detail is not None:
                     shear = detail_shear(detail, float(station), length, fyt, project.meta.units)
-                outcome = check_station(
-                    rc,
-                    curves,
-                    pu=float(values["N"][k]),
-                    m3=-float(values["M3"][k]),
-                    m2=0.0,
-                    v2=float(values["V2"][k]),
-                    v3=float(values["V3"][k]),
-                    t=float(values["T"][k]),
-                    shear=shear,
-                    lam=concrete.lam,
-                )
-                if m2 != 0.0:
-                    both = [
-                        check_station(
-                            rc,
-                            curves,
-                            pu=float(values["N"][k]),
-                            m3=-float(values["M3"][k]),
-                            m2=sign * abs(m2),
-                            v2=0.0,
-                            v3=0.0,
-                            t=0.0,
-                            shear=None,
-                            lam=concrete.lam,
-                        )
-                        for sign in (1.0, -1.0)
-                    ]
-                    worse = max(both, key=lambda o: o.governing.ratio if o.governing else 0.0)
-                    outcome.checks = [
-                        c for c in outcome.checks if not c.name.startswith(("Flexure", "Biaxial"))
-                    ] + [c for c in worse.checks if c.name.startswith(("Flexure", "Biaxial"))]
+                # M2 with both signs: the smaller capacity of the two senses counts.
+                outcomes = [
+                    check_station(
+                        rc,
+                        curves,
+                        pu=float(values["N"][k]),
+                        m3=moment,
+                        m2=sign * abs(m2),
+                        v2=float(values["V2"][k]),
+                        v3=float(values["V3"][k]),
+                        t=float(values["T"][k]),
+                        shear=shear,
+                        lam=concrete.lam,
+                        geometry=geometry,
+                        compatibility=compatibility,
+                        mm=mm,
+                    )
+                    for sign in ((1.0, -1.0) if m2 != 0.0 else (1.0,))
+                ]
+                outcome = max(outcomes, key=lambda o: o.governing.ratio if o.governing else 0.0)
                 for check in outcome.checks:
                     result.ratios[check.name] = max(result.ratios.get(check.name, 0.0), check.ratio)
                 governing = outcome.governing
@@ -341,7 +333,7 @@ def concrete_frame_check(
                     if note not in result.notes:
                         result.notes.append(note)
         for (rc, curves), demand in zip(zones, senses, strict=True):
-            for check in beam_checks(rc, "y", curves["y"], demand):
+            for check in beam_checks(rc, "y", curves["y"], demand, geometry):
                 result.ratios[check.name] = max(result.ratios.get(check.name, 0.0), check.ratio)
                 if worst is None or check.ratio > worst[0]:
                     worst = (check.ratio, check, "detailing", 0.0)
@@ -363,6 +355,19 @@ def concrete_frame_check(
         f"fyt = {default_shear.fyt:g} (project units) for every member without designed bars; "
         "slenderness (6.6.4) is not checked."
     )
+    if any(
+        name.startswith(("Torsion:", "Shear and torsion"))
+        for m in report.members
+        for name in m.ratios
+    ):
+        report.notes.append(
+            "Torsion over the threshold (22.7) needs closed stirrups with 135° hooks (25.7.1.6); "
+            + (
+                "it was reduced to φTcr where larger, as compatibility torsion (22.7.3.2)."
+                if compatibility
+                else "it was taken whole, as equilibrium torsion (22.7.3.1)."
+            )
+        )
     return report
 
 
@@ -378,7 +383,10 @@ def _special_frame(
     from opensees_studio.services.concrete_special import SpecialFrameChecks
 
     checks = SpecialFrameChecks(project, concrete, demands, demands.alternatives)
+    round_members = 0
     for result in report.members:
+        member = checks.frame.members.get(result.element_id)
+        round_members += member is not None and isinstance(member.geometry, CircGeometry)
         if result.status == "not designed":
             continue
         for check in checks.member_checks(result.element_id, shear.fyt, shear.av, shear.spacing):
@@ -396,3 +404,7 @@ def _special_frame(
         f"Special moment frame ({report.code} Chapter 18): capacity shear, end hoops and "
         "confinement, 18.6.3.2, strong column (not at the roof) and joint shear."
     )
+    if round_members:
+        report.notes.append(
+            "The confinement and capacity shear of Chapter 18 are not checked in circular columns."
+        )

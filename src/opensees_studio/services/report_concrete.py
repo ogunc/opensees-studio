@@ -43,6 +43,32 @@ SPANISH_RC: dict[str, str] = {
     "Shear V2": "Cortante V2",
     "Shear V3": "Cortante V3",
     "Torsion threshold": "Umbral de torsión",
+    "Shear (resultant)": "Cortante (resultante)",
+    "Flexure (resultant) with axial force": "Flexión (resultante) con carga axial",
+    "Shear and torsion: section size": "Cortante y torsión: tamaño de la sección",
+    "Shear and torsion: stirrups": "Cortante y torsión: estribos",
+    "Torsion: longitudinal steel": "Torsión: acero longitudinal",
+    "Torsion: stirrup spacing": "Torsión: separación de estribos",
+    "Torsion: closed stirrups": "Torsión: estribos cerrados",
+    "Torsion over the threshold (22.7) needs closed stirrups with 135° hooks (25.7.1.6); it "
+    "was taken whole, as equilibrium torsion (22.7.3.1).": (
+        "La torsión sobre el umbral (22.7) necesita estribos cerrados con ganchos de 135° "
+        "(25.7.1.6); se tomó completa, como torsión de equilibrio (22.7.3.1)."
+    ),
+    "Torsion over the threshold (22.7) needs closed stirrups with 135° hooks (25.7.1.6); it "
+    "was reduced to φTcr where larger, as compatibility torsion (22.7.3.2).": (
+        "La torsión sobre el umbral (22.7) necesita estribos cerrados con ganchos de 135° "
+        "(25.7.1.6); se redujo a φTcr donde era mayor, como torsión de compatibilidad (22.7.3.2)."
+    ),
+    "The confinement and capacity shear of Chapter 18 are not checked in circular columns.": (
+        "En las columnas circulares no se verifican el confinamiento ni el cortante por "
+        "capacidad del capítulo 18."
+    ),
+    "In the bottom bars, + 2 × n are the torsion bars on the two side faces, along the whole "
+    "beam.": (
+        "En las barras inferiores, + 2 × n son las barras de torsión de las dos caras "
+        "laterales, a lo largo de toda la viga."
+    ),
     "Minimum flexural steel (+)": "Acero mínimo a flexión (+)",
     "Minimum flexural steel (-)": "Acero mínimo a flexión (-)",
     "Net tensile strain εt ≥ 0.004": "Deformación neta de tracción εt ≥ 0.004",
@@ -73,7 +99,7 @@ SPANISH_RC: dict[str, str] = {
     "SMF column: capacity shear Ve": "Columna PEM: cortante por capacidad Ve",
     "SMF column: confinement Ash": "Columna PEM: confinamiento Ash",
     "SMF column: hoop spacing so": "Columna PEM: separación de aros so",
-    "SMF column: hx ≤ 350 mm": "Columna PEM: hx ≤ 350 mm",
+    "SMF column: hx": "Columna PEM: hx",
     "SMF column: least dimension ≥ 300 mm": "Columna PEM: dimensión menor ≥ 300 mm",
     "SMF column: ρ ≤ 0.06": "Columna PEM: ρ ≤ 0.06",
     "SMF column: ρ ≥ 0.01": "Columna PEM: ρ ≥ 0.01",
@@ -95,6 +121,8 @@ def _bars(
     if isinstance(detail, RcColumnDetail):
         bars = f"{detail.bar_count} {detail.bar}"
         ties = f"{detail.legs} {detail.tie} @ {format_number(detail.spacing / mm)}"
+        if detail.spiral:
+            ties = f"{detail.tie} @ {format_number(detail.spacing / mm)} (spiral)"
         return "Column", bars, "", ties, "Designed"
     if isinstance(detail, RcBeamDetail):
         ties = (
@@ -103,6 +131,8 @@ def _bars(
         )
         top = " / ".join(g.label() for g in detail.top)
         bottom = " / ".join(g.label() for g in detail.bottom)
+        if detail.side is not None:
+            bottom += f" + 2 × {detail.side.label()}"
         return "Beam", top, bottom, ties, "Designed"
     return "", "", "", "", "Bars of the section"
 
@@ -125,6 +155,11 @@ def concrete_section(
         kind, top, bottom, ties, source = _bars(concrete.detail_of(m.element_id), mm)
         section = m.section.removesuffix(" (designed bars)")
         rows.append([ids.element(m.element_id), section, kind, top, bottom, ties, source])
+    if any(isinstance(d, RcBeamDetail) and d.side is not None for d in concrete.members):
+        out.append(
+            "<p class='note'>In the bottom bars, + 2 × n are the torsion bars on the two side "
+            "faces, along the whole beam.</p>"
+        )
     out.append("<h3>Reinforcement</h3>")
     out.append(
         table(

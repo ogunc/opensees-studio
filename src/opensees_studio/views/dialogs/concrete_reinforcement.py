@@ -34,7 +34,7 @@ from opensees_studio.services.concrete_reinforcement import (
     apply_design,
     design_reinforcement,
 )
-from opensees_studio.views.dialogs.concrete_design import frame_system_combo
+from opensees_studio.views.dialogs.concrete_design import frame_system_combo, torsion_combo
 from opensees_studio.views.i18n import tr
 from opensees_studio.views.screen_fit import FittedDialog, MessageArea
 
@@ -47,12 +47,17 @@ def detail_cells(
     """Top, bottom and transverse bars of a member as the table and the memory show them."""
     if detail is None:
         return "—", "—", "—"
+    if isinstance(detail, RcColumnDetail) and detail.n_round is not None:
+        tie = f"{detail.tie} @ {format_number(detail.spacing * length_factor)}"
+        return f"{detail.n_round} {detail.bar}", "", tie
     if isinstance(detail, RcColumnDetail):
         bars = f"{detail.bar_count} {detail.bar} ({detail.n_top} × {detail.n_side + 2})"
         ties = f"{detail.tie} @ {format_number(detail.spacing * length_factor)}"
         return bars, "", ties
     top = " / ".join(g.label() for g in detail.top)
     bottom = " / ".join(g.label() for g in detail.bottom)
+    if detail.side is not None:
+        bottom += " + 2 × " + detail.side.label()
     ties = (
         f"{detail.legs} {detail.stirrup} @ {format_number(detail.spacing_end * length_factor)} / "
         f"{format_number(detail.spacing_middle * length_factor)}"
@@ -75,9 +80,10 @@ class ConcreteReinforcementDialog(FittedDialog):
         stored = (project.design or DesignSettings()).concrete or ConcreteDesign()
         layout = QVBoxLayout(self)
         intro = QLabel(
-            "Designs the bars and stirrups of every rectangular reinforced concrete frame "
-            "member over the load sets of Design → Concrete Frame Check: beams per face at "
-            "each end and in the middle, columns for axial force with biaxial bending. "
+            "Designs the bars and stirrups of every reinforced concrete beam (rectangle, T or "
+            "L) and column (rectangle or circle) over the load sets of Design → Concrete Frame "
+            "Check: beams per face at each end and in the middle, columns for axial force with "
+            "biaxial bending, and torsion in both. "
             "OK keeps the bars; the frame check then reads them instead of the section's."
         )
         intro.setWordWrap(True)
@@ -85,6 +91,8 @@ class ConcreteReinforcementDialog(FittedDialog):
         system_row = QFormLayout()
         self._system = frame_system_combo(stored.frame_system)
         system_row.addRow("Frame system:", self._system)
+        self._torsion = torsion_combo(stored.torsion)
+        system_row.addRow("Torsion:", self._torsion)
         layout.addLayout(system_row)
         self._clear = QCheckBox("Remove the designed bars (check the section's own)")
         self._clear.setEnabled(bool(stored.members))
@@ -115,13 +123,16 @@ class ConcreteReinforcementDialog(FittedDialog):
         return self._report
 
     def _base(self) -> DesignSettings | None:
-        """The project's settings with the frame system of the dialog."""
+        """The project's settings with the frame system and the torsion of the dialog."""
         base: DesignSettings | None = self._project.design
-        system = self._system.currentData()
+        chosen = {
+            "frame_system": self._system.currentData(),
+            "torsion": self._torsion.currentData(),
+        }
         stored = (base or DesignSettings()).concrete or ConcreteDesign()
-        if stored.frame_system == system:
+        if all(getattr(stored, name) == value for name, value in chosen.items()):
             return base
-        concrete = stored.model_copy(update={"frame_system": system})
+        concrete = stored.model_copy(update=chosen)
         return (base or DesignSettings()).model_copy(update={"concrete": concrete})
 
     def settings(self) -> DesignSettings | None:

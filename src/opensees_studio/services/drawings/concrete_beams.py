@@ -25,7 +25,8 @@ from typing import Any
 
 from ezdxf import bbox
 
-from opensees_studio.core.design.rc_design import Bar, RectGeometry, beam_bars
+from opensees_studio.core.design.rc_design import Bar, beam_bars
+from opensees_studio.core.design.rc_shapes import RectGeometry
 from opensees_studio.core.drawings.general_notes import title_block
 from opensees_studio.services.drawings import template as t
 from opensees_studio.services.drawings.concrete_common import (
@@ -153,6 +154,13 @@ class _Elevation:
                 label = f"+{extra} {bar_name} L={mm_text(length)}"
                 offset = 8.0 * esc if sign > 0 else -8.0 * esc
                 self.text(label, (where, (h if sign > 0 else 0.0) + offset))
+        if span.side is not None:
+            n, name = span.side
+            for k in range(1, n + 1):
+                y = cover + k * (h - 2.0 * cover) / (n + 1)
+                self.line((x_l, y), (x_r, y))
+            if span.side != self.run.spans[0].side:  # the sections show the first span's
+                self.text(f"2 x {n} {name} LATERALES", ((f_l + f_r) / 2.0, -16.0 * esc))
         self.stirrups(span, f_l, f_r)
 
     def stirrups(self, span: Span, f_l: float, f_r: float) -> None:
@@ -206,6 +214,20 @@ class _Elevation:
                 )
 
 
+def _outline(msp: Any, run: BeamRun, ox: float, k: float) -> None:
+    """The concrete of the section, with the flange of a T or an L."""
+    b, h, hf = run.b * k, run.h * k, run.hf * k
+    if hf <= 0.0:
+        rect(msp, ox, 0.0, ox + b, h, "S-BEAM")
+        return
+    left, right = ox - run.overhangs[0] * k, ox + b + run.overhangs[1] * k
+    points = [(ox, 0.0), (ox + b, 0.0), (ox + b, h - hf), (right, h - hf)]
+    points += [(right, h), (left, h), (left, h - hf), (ox, h - hf)]
+    if not run.flange_on_top:
+        points = [(x, h - y) for x, y in points]
+    msp.add_lwpolyline(points, close=True, dxfattribs={"layer": "S-BEAM"})
+
+
 def _section(
     msp: Any,
     run: BeamRun,
@@ -219,7 +241,9 @@ def _section(
     k = SECTION_FACTOR
     span = run.spans[0]
     b, h, cover = run.b, run.h, run.cover
-    rect(msp, ox, 0.0, ox + b * k, h * k, "S-BEAM")
+    if run.hf > 0.0:
+        ox += run.overhangs[0] * k
+    _outline(msp, run, ox, k)
     dev = drawing.developments
     ds = dev[span.stirrup].diameter if span.stirrup in dev else 10.0
     inset = (cover - ds / 2.0) * k
@@ -232,7 +256,8 @@ def _section(
         d = dev[name].diameter if name in dev else 16.0
         return Bar(name, d, bar_area(d)), n
 
-    bars = beam_bars(geometry, as_bar(top), as_bar(bottom), 1.0)
+    side = None if span.side is None else as_bar(span.side)
+    bars = beam_bars(geometry, as_bar(top), as_bar(bottom), 1.0, side)
     for y, z, area in bars:
         d = math.sqrt(4.0 * area / math.pi)
         dot(msp, (ox + (z + b / 2.0) * k, (y + h / 2.0) * k), d * k, LAYER_BAR)
@@ -251,8 +276,12 @@ def _section(
         t.texto(msp, text, at, h=2.0, esc=esc, capa="S-ANNO-NOTE", alin=align, mayus=False)
 
     small(title, (ox + b * k / 2.0, h * k + 8.0 * esc), t.TA.MIDDLE_CENTER)
-    small(f"{top[0]} {top[1]}", (ox + b * k + 3.0 * esc, h * k - inset), t.TA.MIDDLE_LEFT)
-    small(f"{bottom[0]} {bottom[1]}", (ox + b * k + 3.0 * esc, inset), t.TA.MIDDLE_LEFT)
+    right, flange = ox + b * k + 3.0 * esc, run.overhangs[1] * k if run.hf > 0.0 else 0.0
+    x_top, x_bottom = (right + flange, right) if run.flange_on_top else (right, right + flange)
+    small(f"{top[0]} {top[1]}", (x_top, h * k - inset), t.TA.MIDDLE_LEFT)
+    small(f"{bottom[0]} {bottom[1]}", (x_bottom, inset), t.TA.MIDDLE_LEFT)
+    if span.side is not None:
+        small(f"2 x {span.side[0]} {span.side[1]} LAT.", (right, h * k / 2.0), t.TA.MIDDLE_LEFT)
     small(f"{mm_text(b)} x {mm_text(h)}", (ox + b * k / 2.0, -5.0 * esc), t.TA.MIDDLE_CENTER)
 
 
@@ -262,7 +291,8 @@ def _draw_type(msp: Any, doc: Any, run: BeamRun, drawing: ConcreteDrawing, esc: 
     end = run.length + run.spans[-1].right_column / 2.0
     ox = end + 25.0 * esc
     _section(msp, run, drawing, 0, ox, esc, "A-A")
-    _section(msp, run, drawing, 1, ox + run.b * SECTION_FACTOR + 25.0 * esc, esc, "B-B")
+    width = (run.b + sum(run.overhangs)) * SECTION_FACTOR
+    _section(msp, run, drawing, 1, ox + width + 25.0 * esc, esc, "B-B")
     return list(msp)[start:]
 
 
@@ -327,6 +357,11 @@ def beam_notes(drawing: ConcreteDrawing) -> list[str]:
         "EN APOYOS EXTREMOS LAS BARRAS TERMINAN CON GANCHO DE 90° DENTRO DEL NÚCLEO DE LA COLUMNA.",
         "ESTRIBOS: EL PRIMERO A 50 mm DE LA CARA DE LA COLUMNA; ZONA DE EXTREMO LA INDICADA (2h O L/4) DESDE LA CARA.",
     ]
+    if any(span.side is not None for run in drawing.beams for span in run.spans):
+        lines.append(
+            "VIGAS CON TORSIÓN: ESTRIBOS CERRADOS CON GANCHOS DE 135° (25.7.1.6) Y BARRAS "
+            "LATERALES CONTINUAS, ANCLADAS EN LOS APOYOS (9.7.5.3, 9.7.5.4)."
+        )
     if drawing.special:
         lines.append(
             "SIN TRASLAPES DENTRO DE LOS NUDOS NI A MENOS DE 2h DE LA CARA DE LA COLUMNA; "
