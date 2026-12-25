@@ -8,7 +8,7 @@ import pytest
 from tools.shard_weights import file_of, weights_of
 
 from tests.conftest import shares_a_fixture
-from tests.sharding import assign, load_weights, parse_shard
+from tests.sharding import assign, load_weights, parse_shard, unit_of, unit_weights
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -32,6 +32,16 @@ def test_the_slow_files_are_spread() -> None:
     assert assign(["a", "b", "new"], 2, {"a": 10.0, "b": 2.0})["new"] == 2
 
 
+def test_a_slow_test_goes_to_a_shard_on_its_own() -> None:
+    weights = {"t/test_a.py": 3.0, "t/test_a.py::test_slow[x]": 60.0}
+    assert unit_of("t/test_a.py::test_slow[x]", weights) == "t/test_a.py::test_slow[x]"
+    assert unit_of("t/test_a.py::test_quick", weights) == "t/test_a.py"
+    # A fixture of its file is built once: the test stays with it, however slow.
+    assert unit_of("t/test_a.py::test_slow[x]", weights, shares_a_fixture=True) == "t/test_a.py"
+    stays = unit_weights({"t/test_a.py::test_slow[x]": "t/test_a.py"}, weights)
+    assert stays["t/test_a.py"] == 63.0
+
+
 @pytest.mark.parametrize("text", ["0/3", "4/3", "2", "x/3"])
 def test_a_shard_that_does_not_exist_is_refused(text: str) -> None:
     with pytest.raises(ValueError):
@@ -46,6 +56,16 @@ def test_the_weights_come_from_junit_files(tmp_path: Path) -> None:
     )
     assert file_of("tests.gui.test_x") == "tests/gui/test_x.py"
     assert weights_of(tmp_path) == {"tests/unit/test_a.py": 3.2}
+    (tmp_path / "b.xml").write_text(
+        '<testsuite><testcase classname="tests.gui.test_b.TestB" name="test_x[1-ok]" time="20"/>'
+        '<testcase classname="tests.gui.test_b" name="test_y" time="1"/></testsuite>',
+        encoding="utf-8",
+    )
+    assert weights_of(tmp_path) == {
+        "tests/gui/test_b.py": 1.0,
+        "tests/gui/test_b.py::TestB::test_x[1-ok]": 20.0,
+        "tests/unit/test_a.py": 3.2,
+    }
 
 
 @pytest.fixture(scope="module")

@@ -1,11 +1,13 @@
 """Split the suite over CI jobs: ``PYTEST_SHARD=2/5`` runs the second fifth.
 
-Whole files go to a shard, so a module's fixtures are built once. The files are
-shared out by the seconds they took on Linux (``shard_weights.json``, written by
-``tools/shard_weights.py`` from the JUnit files CI keeps); a file that is not
-there yet counts as an average one. Every file runs in exactly one shard, which
-``tests/unit/test_sharding.py`` checks, so a stale weight costs time and never a
-test.
+What goes to a shard is a unit: a whole file, so a module's fixtures are built once,
+or a single slow test that ``shard_weights.json`` lists by its own id
+(``file::test[case]``) and that shares no fixture with its file. Without the second
+kind one file of slow tests decides how long CI takes. The units are shared out by the
+seconds they took on Linux (written by ``tools/shard_weights.py`` from the JUnit files
+CI keeps); a file that is not there yet counts as an average one. Every unit runs in
+exactly one shard, which ``tests/unit/test_sharding.py`` checks, so a stale weight
+costs time and never a test.
 """
 
 from __future__ import annotations
@@ -32,10 +34,27 @@ def load_weights() -> dict[str, float]:
     return weights
 
 
+def unit_of(test: str, weights: dict[str, float], shares_a_fixture: bool = False) -> str:
+    """What ``test`` (a pytest node id) goes to a shard with: itself, or its file."""
+    return test if test in weights and not shares_a_fixture else test.partition("::")[0]
+
+
+def unit_weights(units: dict[str, str], weights: dict[str, float]) -> dict[str, float]:
+    """``weights`` with the slow tests that stay with their file added to it.
+
+    ``units`` is each collected test's unit (:func:`unit_of`).
+    """
+    total = dict(weights)
+    for test, unit in units.items():
+        if test != unit and test in weights:
+            total[unit] = total.get(unit, 0.0) + weights[test]
+    return total
+
+
 def assign(files: Iterable[str], total: int, weights: dict[str, float]) -> dict[str, int]:
-    """Each file's shard, 1 to ``total``: the slowest first, always to the emptiest shard."""
+    """Each unit's shard, 1 to ``total``: the slowest first, always to the emptiest shard."""
     names = sorted(set(files))
-    known = [weights[f] for f in names if f in weights]
+    known = [weights[f] for f in names if f in weights and "::" not in f]
     average = sum(known) / len(known) if known else 1.0
     load = [0.0] * total
     shards: dict[str, int] = {}

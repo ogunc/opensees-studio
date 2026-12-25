@@ -74,6 +74,7 @@ from opensees_studio.services import load_project
 from opensees_studio.services.opensees_runner import OpenSeesRunner
 from opensees_studio.services.result_store import load_manifest, load_results
 from tests.integration import _equilibrium as eq
+from tests.integration._case_params import example_params
 
 pytestmark = pytest.mark.slow
 
@@ -481,12 +482,18 @@ def _residuals(project: Any, case: Any, res: Any) -> tuple[list[float], float, f
     return residuals, tolerance, scale
 
 
-@pytest.mark.parametrize("example", sorted(p.stem for p in EXAMPLES.glob("*.osmodel")))
-def test_the_reactions_balance_the_loads_in_every_case(example: str, tmp_path: Path) -> None:
+@pytest.mark.parametrize(
+    ("example", "only"), example_params(p.stem for p in EXAMPLES.glob("*.osmodel"))
+)
+def test_the_reactions_balance_the_loads_in_every_case(
+    example: str, only: int | None, tmp_path: Path
+) -> None:
     path = EXAMPLES / f"{example}.osmodel"
     project = load_project(path)
     cases = [
-        c for c in _checked_cases(project) if (example, c.id) not in COMMITTED_STIFFNESS_DAMPING
+        c
+        for c in _checked_cases(project)
+        if (example, c.id) not in COMMITTED_STIFFNESS_DAMPING and only in (None, c.id)
     ]
     if not cases:
         pytest.skip("no case with a balance to check")

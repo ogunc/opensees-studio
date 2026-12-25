@@ -539,15 +539,20 @@ pytest tests/integration -v    # real openseespy runs (slow)
 CI scope: a pull request runs `lint`, `checks` (the mypy ratchet, import-linter)
 and every suite, the GUI one included, on Linux with Python 3.12, split into shards
 that run side by side; `test (ubuntu-latest, 3.12)` is green only if all of them are,
-and combines their coverage. Windows, Python 3.13 and 3.14, `headless` and CodeQL run
-on every push to `main`, weekly, and from Actions → Run workflow. macOS runs only when
+and combines their coverage. It answers within 5 minutes (the owner's ruling,
+2026-12-25), and never by skipping a test. Windows, Python 3.13 and 3.14, `headless` and
+CodeQL run on every push to `main` and weekly; Actions → Run workflow on another branch
+runs what a pull request does, and the rest too with its `full` box. macOS runs only when
 its box there is ticked: nothing requires it (the owner's ruling, 2026-12-22).
 
-A shard takes whole files (`PYTEST_SHARD=2/5`, `tests/sharding.py`), balanced by
-`tests/shard_weights.json`; `tools/shard_weights.py` rewrites it from the JUnit files a
-run keeps. `tests/unit`, `tests/integration` and `tests/tools` also run on several
+A shard takes whole files (`PYTEST_SHARD=2/12`, `tests/sharding.py`), and slow tests one
+by one unless they use a module fixture, balanced by `tests/shard_weights.json`;
+`tools/shard_weights.py` rewrites it from the JUnit files a run keeps. One test cannot be
+shared out, so keep each under about a minute: an audit over the examples takes its
+parameters from `tests/integration/_case_params.py`, which gives a long example a case
+at a time. `tests/unit`, `tests/integration` and `tests/tools` also run on several
 processes (`-n`), so a test there writes only under `tmp_path`. The GUI tests share the
-clipboard and the focus: one process per shard, never `-n`.
+clipboard and the focus: one process per X display, never `-n`.
 
 While working, run `python tools/affected_tests.py`: the tests within two imports of
 what the branch changed (`--list`, `--depth`). A change to something many views show is

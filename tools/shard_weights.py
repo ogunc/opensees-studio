@@ -5,7 +5,9 @@
 
 Every ``suite`` and ``gui`` job of CI keeps its JUnit file as an artifact. The
 weights only balance the shards (``tests/sharding.py``): refresh them when one
-shard takes much longer than the others.
+shard takes much longer than the others. A test of ``SLOW_TEST`` seconds or more gets
+a line of its own and may run in another shard than the rest of its file, whose line
+then holds what is left.
 """
 
 from __future__ import annotations
@@ -20,6 +22,10 @@ ROOT = Path(__file__).resolve().parents[1]
 WEIGHTS_FILE = ROOT / "tests" / "shard_weights.json"
 
 
+#: Seconds from which a test is weighed, and may be placed, on its own.
+SLOW_TEST = 8.0
+
+
 def file_of(classname: str) -> str:
     """``tests.unit.test_a.TestB`` as ``tests/unit/test_a.py``."""
     parts = classname.split(".")
@@ -27,12 +33,22 @@ def file_of(classname: str) -> str:
     return "/".join(parts[: last + 1]) + ".py"
 
 
+def _test_id(file: str, case: ElementTree.Element) -> str:
+    """The pytest node id of a JUnit test case."""
+    module = file.removesuffix(".py").replace("/", ".")
+    inside = case.get("classname", "").removeprefix(module).strip(".")
+    return "::".join([file, *filter(None, inside.split(".")), case.get("name", "")])
+
+
 def weights_of(folder: Path) -> dict[str, float]:
-    """Seconds per test file over every JUnit file under ``folder``."""
+    """Seconds per test file, and per slow test, over every JUnit file under ``folder``."""
     seconds: Counter[str] = Counter()
     for path in sorted(folder.rglob("*.xml")):
         for case in ElementTree.parse(path).iter("testcase"):
-            seconds[file_of(case.get("classname", ""))] += float(case.get("time", 0.0))
+            file = file_of(case.get("classname", ""))
+            taken = float(case.get("time", 0.0))
+            seconds[file] += 0.0
+            seconds[_test_id(file, case) if taken >= SLOW_TEST else file] += taken
     return {name: round(value, 1) for name, value in sorted(seconds.items())}
 
 
@@ -45,7 +61,9 @@ def main(argv: list[str]) -> int:
         print(f"No test case in a JUnit file under {argv[0]}.")
         return 1
     WEIGHTS_FILE.write_text(json.dumps(weights, indent=0) + "\n", encoding="utf-8")
-    print(f"{len(weights)} files, {sum(weights.values()) / 60:.1f} minutes: {WEIGHTS_FILE}")
+    print(
+        f"{len(weights)} files and slow tests, {sum(weights.values()) / 60:.1f} minutes: {WEIGHTS_FILE}"
+    )
     return 0
 
 
