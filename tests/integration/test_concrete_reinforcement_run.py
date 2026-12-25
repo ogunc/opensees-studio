@@ -79,10 +79,10 @@ def test_the_report_prints_the_designed_bars_in_both_languages() -> None:
     results = {1: OpenSeesRunner(project).run(project.analyses[0])}
     designed = apply_design(DesignSettings(), design_reinforcement(project, results))
     page = build_report(project.model_copy(update={"design": designed}), results)
-    assert "Concrete frame members — ACI 318-19" in page
+    assert "Concrete frame members — ACI 318-25" in page
     assert "Designed" in page and "(designed bars)" not in page
     spanish = translate_html(page, "es")
-    assert "Elementos de pórtico de concreto — ACI 318-19" in spanish
+    assert "Elementos de pórtico de concreto — ACI 318-25" in spanish
     assert "Flexión M3 con carga axial" in spanish or "Cortante V2" in spanish
 
 

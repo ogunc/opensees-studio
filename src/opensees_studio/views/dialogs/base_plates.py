@@ -99,8 +99,7 @@ class BasePlatesDialog(FittedDialog):
         form = QFormLayout()
         self._edition = QComboBox()
         self._edition.addItems(["ACI 318-19", "ACI 318-25"])
-        if self._base_settings.concrete is not None:
-            self._edition.setCurrentText(self._base_settings.concrete.code)
+        self._edition.setCurrentText(self._base_settings.concrete_code)
         self._edition.setToolTip(
             "Edition of ACI 318 for the anchor rods and for all the concrete design of the project."
         )

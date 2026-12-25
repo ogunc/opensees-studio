@@ -102,10 +102,11 @@ direction (the one with the most area) are its webs and the others its flanges:
 - **Coupling beams** (Table 18.10.7.4) — hoops at 6, 5 or 4 db for bars of Grade 60, 80
   or 100, and not more than 150 mm, also in a beam without diagonals.
 
-Taking `Ωv ωv = Ωo` (18.10.3.3.4) is not offered. The lower φ of 21.2.2.3 for flexure
-with axial force between `0.1 f'c Ag` and the balanced point is **not applied yet**:
-flexure still has the φ of 318-19, which can be on the unsafe side, above all in a wall
-with a flange in compression.
+- **φ of flexure with axial force** (21.2.2.3) — between `0.1 f'c Ag` and the balanced
+  point, at most the line from 0.90 to 0.65. It lowers above all the strength of a wall
+  with a flange in compression. Ordinary walls have the same limit.
+
+Taking `Ωv ωv = Ωo` (18.10.3.3.4) is not offered.
 
 # What is checked in an ordinary wall
 - **Flexure with axial force** (11.5.2.1, 22.4), as for a special wall.

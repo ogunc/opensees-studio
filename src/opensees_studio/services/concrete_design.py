@@ -1,4 +1,4 @@
-"""Design → Concrete Frame Check (ACI 318-19): every RC member over the load sets.
+"""Design → Concrete Frame Check (ACI 318): every RC member over the load sets.
 
 A member is reinforced concrete when its section is a fibre section of concrete
 and bars (the Concrete Section Wizard's, or any other), or an elastic section the
@@ -166,6 +166,7 @@ def rc_section(project: Any, fibre: FiberSection, settings: ConcreteDesign) -> R
         es=float(steel_values[0][1]),
         mpa=mpa,
         transverse=settings.transverse,
+        limit_phi=settings.latest_edition,
     )
 
 
@@ -291,10 +292,9 @@ def concrete_frame_check(
 ) -> ConcreteReport:
     """Check every RC frame member against ACI 318 over the chosen load sets.
 
-    The edition (``ConcreteDesign.code``) only changes what the report cites: the
-    values are those of 318-19. What 318-25 changes here is not applied yet (φ of
-    21.2.2.3 and the beam width of 18.6.2.1); the least Vc of 22.5.5.1.1 is below
-    the one used. The joint φ = 0.85 is 21.2.4.3 in 318-19 and 21.2.4.4 in 318-25.
+    With 318-25 (``ConcreteDesign.code``) φ is also held to 21.2.2.3 and the beams of a
+    special frame need the width of its 18.6.2.1; the least Vc of its 22.5.5.1.1 is
+    below the one used. The joint φ = 0.85 is 21.2.4.3 in 318-19 and 21.2.4.4 in 318-25.
     """
     settings = settings or DesignSettings()
     concrete = settings.concrete or ConcreteDesign()

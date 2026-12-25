@@ -165,6 +165,7 @@ class SpecialFrameChecks:
             hoop_spacing_end=s,
             hoop_limit=beam_hoop_spacing(d, smallest, mm),
             mm=mm,
+            latest=self.concrete.latest_edition,
         )
         gravity = max(
             (abs(float(v["V2"][0]) - float(v["V2"][-1])) / 2.0 for v in self._values(eid)),

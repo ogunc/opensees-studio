@@ -60,7 +60,8 @@ pile. **Confinement βc** counts the concrete around the pile head (Table
 23.4.3(b)); untick it to be conservative.
 
 With **ACI 318-25** chosen in the concrete design, the strut uses 0.75 or 0.4 as
-23.4.3 says, and piles at 4 diameters or less have no size effect (13.4.6.8).
+23.4.3 says, and piles at 4 diameters or less have no size effect (13.4.6.8). Hooked bars take
+the length of its 25.4.3.1.
 
 # Sizing
 **Size piles and cap** keeps the spacing, the pile and the materials, and finds

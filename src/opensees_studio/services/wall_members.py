@@ -268,12 +268,17 @@ def wall_members(
     es: float,
     units: UnitSystem,
     mpa: float,
+    limit_phi: bool = False,
 ) -> tuple[list[WallMember], list[str]]:
-    """The pieces of ``pier`` from its base up, and what could not be read."""
+    """The pieces of ``pier`` from its base up, and what could not be read.
+
+    ``limit_phi``: φ also held to ACI 318-25 21.2.2.3."""
     notes: list[str] = []
 
     def section_of(spec: WallSection) -> tuple[RcSection, list[Any]]:
-        section = walls.wall_section(spec, fc=pier.fc, fy=fy, es=es, units=units, mpa=mpa)
+        section = walls.wall_section(
+            spec, fc=pier.fc, fy=fy, es=es, units=units, mpa=mpa, limit_phi=limit_phi
+        )
         return section, interaction_curve(section, "y")
 
     out: list[WallMember] = []
@@ -305,7 +310,14 @@ def wall_members(
             else:
                 section, y, z = _about_centroid(
                     walls.flanged_section(
-                        spec, shape, fc=pier.fc, fy=fy, es=es, units=units, mpa=mpa
+                        spec,
+                        shape,
+                        fc=pier.fc,
+                        fy=fy,
+                        es=es,
+                        units=units,
+                        mpa=mpa,
+                        limit_phi=limit_phi,
                     )
                 )
                 curve = interaction_curve(section, "y")

@@ -50,7 +50,9 @@ def _project(piles: list[PileDesign]) -> Project:
             ElasticBeamColumn(id=1, nodes=(1, 2), section_id=1),
             ElasticBeamColumn(id=2, nodes=(2, 3), section_id=1),
         ],
-        design=DesignSettings(concrete=ConcreteDesign(piles=piles)) if piles else None,
+        design=DesignSettings(concrete=ConcreteDesign(code="ACI 318-19", piles=piles))
+        if piles
+        else None,
     )
 
 

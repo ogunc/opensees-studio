@@ -110,7 +110,7 @@ def test_a_dialog_opened_in_spanish_is_translated(qtbot, monkeypatch) -> None:  
         dialog = ConcreteDesignDialog(Project(ndm=2, ndf=3), {})
         qtbot.addWidget(dialog)
         dialog.show()
-        assert dialog.windowTitle() == "Verificación de pórticos de hormigón (ACI 318-19)"
+        assert dialog.windowTitle() == "Verificación de pórticos de hormigón (ACI 318-25)"
         from PySide6.QtWidgets import QLabel
 
         labels = [label.text() for label in dialog.findChildren(QLabel)]

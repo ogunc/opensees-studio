@@ -194,7 +194,7 @@ def test_wall_section_refuses_bars_outside() -> None:
 def test_settings_without_walls_save_as_before() -> None:
     assert "walls" not in ConcreteDesign().model_dump()
     pier = WallPier(name="W", element_ids=[1], section=WALL, fc=5.0, fy=60.0)
-    dumped = DesignSettings(concrete=ConcreteDesign(walls=[pier])).model_dump()
+    dumped = DesignSettings(concrete=ConcreteDesign(code="ACI 318-19", walls=[pier])).model_dump()
     wall = dumped["concrete"]["walls"][0]
     assert "sections" not in wall and "delta_u" not in wall
     assert DesignSettings.model_validate(dumped).concrete.walls[0] == pier

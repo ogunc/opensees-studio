@@ -725,7 +725,7 @@ class DesignController(QObject):
         if report is not None and report.piles:
             failing = sum(1 for p in report.piles if p.status == "NG")
             self._shell.log(
-                f"Concrete piles (ACI 318-19 18.13.5): {len(report.piles)} checked, {failing} fail"
+                f"Concrete piles (ACI 318 18.13.5): {len(report.piles)} checked, {failing} fail"
             )
         if dialog.select_failing_requested:
             self._shell.canvas().selection.set_selection(set(), dialog.failing_elements())
@@ -969,7 +969,7 @@ class DesignController(QObject):
             self._vm.apply_command(SetDesignSettingsCommand(self._vm, settings))
         report = dialog.report()
         if report is not None:
-            self._shell.log(f"Concrete frame check (ACI 318-19): {report.summary()}")
+            self._shell.log(f"Concrete frame check ({report.code}): {report.summary()}")
             for note in report.notes:
                 self._shell.log(note)
             if dialog.show_ratios_requested:
@@ -992,7 +992,7 @@ class DesignController(QObject):
             self._vm.apply_command(SetDesignSettingsCommand(self._vm, settings))
         report = dialog.report()
         if report is not None:
-            self._shell.log(f"Concrete reinforcement design (ACI 318-19): {report.summary()}")
+            self._shell.log(f"Concrete reinforcement design (ACI 318): {report.summary()}")
             for note in report.notes:
                 self._shell.log(note)
 

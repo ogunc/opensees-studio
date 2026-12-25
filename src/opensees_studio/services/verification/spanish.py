@@ -128,6 +128,10 @@ TITLES = {
         "Losa plana en dos direcciones: diseño directo y punzonamiento"
     ),
     "Beams of the ACI handbook: flanges and torsion": "Vigas del manual del ACI: alas y torsión",
+    "Column, hook and footing to ACI 318-25": "Columna, gancho y zapata según ACI 318-25",
+    "φ halfway from 0.1 f'c Ag to the balanced point": "φ a mitad entre 0.1 f'c Ag y el punto balanceado",
+    "Hook of a #10 bar": "Gancho de una varilla #10",
+    "One-way shear of a rigid footing, Vu / φVc": "Corte en una dirección de una zapata rígida, Vu / φVc",
     "Columns of the ACI handbook, special moment frame": "Columnas del manual del ACI, pórtico especial",
     "Slender column in a sway frame": "Columna esbelta en un pórtico con desplazamiento lateral",
     "Beam with equilibrium torsion": "Viga con torsión de equilibrio",

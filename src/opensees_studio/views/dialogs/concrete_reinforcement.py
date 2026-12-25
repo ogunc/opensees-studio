@@ -1,4 +1,4 @@
-"""Design → Concrete Reinforcement Design (ACI 318-19): bars and stirrups per member.
+"""Design → Concrete Reinforcement Design (ACI 318): bars and stirrups per member.
 
 The window reads the case results the session has and runs nothing itself; the
 design is :func:`services.concrete_reinforcement.design_reinforcement`. OK
@@ -76,7 +76,7 @@ class ConcreteReinforcementDialog(FittedDialog):
         self, project: Any, results: dict[int, Any], parent: QWidget | None = None
     ) -> None:
         super().__init__(parent)
-        self.setWindowTitle("Concrete Reinforcement Design (ACI 318-19)")
+        self.setWindowTitle("Concrete Reinforcement Design (ACI 318)")
         self.setProperty(TOPIC_PROPERTY, "design.concrete_design")
         self._project = project
         self._results = results

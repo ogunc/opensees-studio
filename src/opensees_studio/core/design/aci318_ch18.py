@@ -7,7 +7,7 @@ Concrete Frame Check checks. Every function works in the project's units, with
 
 Beams (18.6):
 
-- 18.6.2.1: ln ≥ 4 d, bw ≥ min(0.3 h, 250 mm);
+- 18.6.2.1: ln ≥ 4 d, bw ≥ min(0.3 h, 250 mm), the larger of the two in 318-25;
 - 18.6.3.1: ρ ≤ 0.025 on each face, two bars continuous on each face;
 - 18.6.3.2: at a joint face Mn+ ≥ Mn- / 2, and anywhere Mn of both senses ≥
   1/4 of the largest Mn at either face;
@@ -41,7 +41,7 @@ from __future__ import annotations
 import itertools
 import math
 from collections.abc import Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from opensees_studio.core.design.aci318 import (
     Check,
@@ -54,15 +54,7 @@ from opensees_studio.core.design.aci318 import (
 
 def probable_section(section: RcSection) -> RcSection:
     """The section with its bars at 1.25 fy (18.6.5.1, probable strength)."""
-    return RcSection(
-        concrete=section.concrete,
-        bars=section.bars,
-        fc=section.fc,
-        fy=1.25 * section.fy,
-        es=section.es,
-        mpa=section.mpa,
-        transverse=section.transverse,
-    )
+    return replace(section, fy=1.25 * section.fy)
 
 
 def nominal_moment(curve: Sequence[CurvePoint], pn: float, sign: float) -> float:
@@ -136,18 +128,21 @@ def beam_checks_ch18(
     hoop_spacing_end: float,
     hoop_limit: float,
     mm: float,
+    latest: bool = False,
 ) -> list[Check]:
     """Dimensions, steel ratio, the moment rules of 18.6.3.2 and the end hoop spacing.
 
-    ``face_strengths`` is ``(Mn+, Mn-)`` at end i, the middle and end j.
+    ``face_strengths`` is ``(Mn+, Mn-)`` at end i, the middle and end j. ``latest``: the
+    width of ACI 318-25, the larger of the two limits and not the smaller.
     """
+    least = (max if latest else min)(0.3 * h, 250.0 * mm)
     out = [
         Check("SMF beam: clear span ≥ 4 d", 4.0 * d / clear_span, "18.6.2.1(a)", "4 d / ln"),
         Check(
             "SMF beam: width",
-            min(0.3 * h, 250.0 * mm) / b,
+            least / b,
             "18.6.2.1(b)",
-            "min(0.3 h, 250 mm) / bw",
+            f"{'max' if latest else 'min'}(0.3 h, 250 mm) / bw",
         ),
         Check("SMF beam: ρ ≤ 0.025", max(rho_faces) / 0.025, "18.6.3.1", "ρ / 0.025"),
     ]

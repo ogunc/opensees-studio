@@ -243,6 +243,14 @@
   ],
   "design": {
     "code": "AISC 360-22",
+    "concrete": {
+      "code": "ACI 318-19",
+      "stirrup_area": null,
+      "stirrup_spacing": null,
+      "fyt": null,
+      "lam": 1.0,
+      "transverse": "tied"
+    },
     "fy": 50.0,
     "fu": 65.0,
     "load_sets": [

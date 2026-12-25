@@ -1,4 +1,4 @@
-"""Design → Concrete Piles (ACI 318-19 18.13.5.7): cast-in-place drilled piles.
+"""Design → Concrete Piles (ACI 318 18.13.5.7): cast-in-place drilled piles.
 
 The Piles tab defines each pile from the selected frame members (a chain hanging
 from the bottom of its cap, usually on Assign → Pile Soil Springs) and edits its
@@ -79,7 +79,7 @@ class ConcretePilesDialog(FittedDialog):
         parent: QWidget | None = None,
     ) -> None:
         super().__init__(parent)
-        self.setWindowTitle(tr("Concrete Piles (ACI 318-19 18.13.5)"))
+        self.setWindowTitle(tr("Concrete Piles (ACI 318 18.13.5)"))
         self.resize(1000, 640)
         self._project = project
         self._results = case_results

@@ -120,6 +120,7 @@ def wall_section(
     es: float,
     units: UnitSystem,
     mpa: float,
+    limit_phi: bool = False,
 ) -> RcSection:
     """The fibres of the wall: strips along the length (local ``y``) and its bars."""
     edges = np.linspace(-spec.length / 2.0, spec.length / 2.0, STRIPS + 1)
@@ -127,7 +128,9 @@ def wall_section(
     area = np.diff(edges) * spec.thickness
     concrete = np.column_stack([centres, np.zeros_like(centres), area])
     bars = wall_bars(spec, units).all
-    return RcSection(concrete=concrete, bars=bars, fc=fc, fy=fy, es=es, mpa=mpa)
+    return RcSection(
+        concrete=concrete, bars=bars, fc=fc, fy=fy, es=es, mpa=mpa, limit_phi=limit_phi
+    )
 
 
 def flanged_section(
@@ -139,6 +142,7 @@ def flanged_section(
     es: float,
     units: UnitSystem,
     mpa: float,
+    limit_phi: bool = False,
 ) -> RcSection:
     """The fibres of a wall with flanges and its bars: the webs whole, as ``spec`` says
     (its length and thickness those of each web), and the effective flanges."""
@@ -153,7 +157,13 @@ def flanged_section(
         concrete.append(leg_fibres(part.leg, max(8, round(STRIPS / 4)), LAYERS))
         bars.append(_flange_bars(spec, part, units))
     return RcSection(
-        concrete=np.vstack(concrete), bars=np.vstack(bars), fc=fc, fy=fy, es=es, mpa=mpa
+        concrete=np.vstack(concrete),
+        bars=np.vstack(bars),
+        fc=fc,
+        fy=fy,
+        es=es,
+        mpa=mpa,
+        limit_phi=limit_phi,
     )
 
 

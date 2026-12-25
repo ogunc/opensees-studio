@@ -896,7 +896,7 @@ def _edition(labels: dict[str, str] | None, project: Any) -> dict[str, str] | No
     """``labels`` with the subtitles naming the project's AISC 360 and ACI 318 editions."""
     design = getattr(project, "design", None)
     code = getattr(design, "code", "AISC 360-22")
-    concrete = getattr(getattr(design, "concrete", None), "code", "ACI 318-19")
+    concrete = getattr(design, "concrete_code", "ACI 318-25")
     if labels is None or (code, concrete) == ("AISC 360-22", "ACI 318-19"):
         return labels
     return {

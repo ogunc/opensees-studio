@@ -102,7 +102,7 @@ def cap_in_si(project: Any, settings: DesignSettings, design: PileCapDesign) -> 
     bar, tension = column_bars(project, settings, design.node_id)
     return design.in_units(
         *_scales(project.meta.units),
-        code=settings.concrete.code if settings.concrete is not None else "ACI 318-19",
+        code=settings.concrete_code,
         column_bar=bar,
         column_bar_tension=tension,
     )

@@ -1,4 +1,4 @@
-"""Design → Concrete Frame Check (ACI 318-19): settings, a run, and the member table.
+"""Design → Concrete Frame Check (ACI 318): settings, a run, and the member table.
 
 The window reads the case results the session has and runs nothing itself; the
 check is :func:`services.concrete_design.concrete_frame_check`. OK stores the
@@ -103,9 +103,9 @@ class ConcreteDesignDialog(FittedDialog):
         self._code.addItems(["ACI 318-19", "ACI 318-25"])
         self._code.setCurrentText(stored.code)
         self._code.setToolTip(
-            "Edition of ACI 318 for all the concrete design of the project. This check cites "
-            "it with the values of 318-19: the lower φ of 318-25 21.2.2.3 for columns is not "
-            "applied yet."
+            "Edition of ACI 318 for all the concrete design of the project. 318-25 lowers φ of "
+            "members with axial force below the balanced point, and asks for wider beams in a "
+            "special moment frame."
         )
         form.addRow("Edition:", self._code)
         self._av = self._field(stored.stirrup_area or 157.0 * mm * mm)

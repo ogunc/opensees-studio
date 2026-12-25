@@ -178,7 +178,15 @@ def _check_wall(
     es = pier.es or ES_MPA * u.mpa
     lam = concrete.lam
     stack, notes = wall_members(
-        project, pier, demands, shells, fy=fy, es=es, units=u.units, mpa=u.mpa
+        project,
+        pier,
+        demands,
+        shells,
+        fy=fy,
+        es=es,
+        units=u.units,
+        mpa=u.mpa,
+        limit_phi=concrete.latest_edition,
     )
     result.notes += notes
     if not stack:
@@ -212,7 +220,7 @@ def _check_wall(
     base_actions = [
         base.read_with_earthquake(alt, quake)[0] for _l, alt, quake in load_sets if quake
     ]
-    latest = concrete.code == "ACI 318-25"
+    latest = concrete.latest_edition
     hn = _structural_height(project, base.bottom)
     if latest:
         shear = walls_25.amplification(hwcs / lw, hn, u.units)

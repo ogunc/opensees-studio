@@ -209,11 +209,12 @@ def footing_in_si(
     units: UnitSystem,
     column_bar: float = 0.0,
     column_bar_tension: bool = False,
+    code: str = "ACI 318-19",
 ) -> Footing:
     """The core :class:`Footing` (N, mm, MPa) of a saved design.
 
     ``column_bar`` (project length) is the diameter of the column bars that end
-    in the footing (:func:`column_bars`).
+    in the footing (:func:`column_bars`); ``code`` the edition of ACI 318.
     """
     s = _scales(units)
     ln, st = s.length, s.stress
@@ -253,6 +254,7 @@ def footing_in_si(
         top_bar_diameter=design.top_bar_diameter * ln,
         top_bar_spacing=design.top_bar_spacing * ln,
         tied=design.tied,
+        code=code,
         support_at_base=design.support_at_base,
     )
 
@@ -482,7 +484,7 @@ def check_footings(
             report.notes.append("No load set with static results: run the cases first.")
             continue
         bar, tension = column_bars(project, settings, support.node_id)
-        footing = footing_in_si(design, units, bar, tension)
+        footing = footing_in_si(design, units, bar, tension, settings.concrete_code)
         result = check_footing(footing, service, strength)
         checked.append((report, result, footing, service))
     tied_sliding([(f, loads, r) for _rep, r, f, loads in checked if f.tied])
@@ -545,7 +547,8 @@ def size_design(
     service, strength, _notes = footing_loads(project, results, settings, design.node_id)
     if not service and not strength:
         return None
-    footing = footing_in_si(design, units, *column_bars(project, settings, design.node_id))
+    bar, tension = column_bars(project, settings, design.node_id)
+    footing = footing_in_si(design, units, bar, tension, settings.concrete_code)
     sized = size_footing(footing, service, strength, limit=settings.ratio_limit)
     if sized is None:
         return None
@@ -631,7 +634,9 @@ def default_combined(
     )
 
 
-def combined_in_si(project: Any, design: CombinedFootingDesign) -> CombinedFooting:
+def combined_in_si(
+    project: Any, design: CombinedFootingDesign, code: str = "ACI 318-19"
+) -> CombinedFooting:
     """The core :class:`CombinedFooting` (N, mm, MPa) of a saved design."""
     s = _scales(project.meta.units)
     ln, st = s.length, s.stress
@@ -671,6 +676,7 @@ def combined_in_si(project: Any, design: CombinedFootingDesign) -> CombinedFooti
         bar_y_spacing=design.bar_y_spacing * ln,
         top_bar_diameter=design.top_bar_diameter * ln,
         top_bar_spacing=design.top_bar_spacing * ln,
+        code=code,
         concrete_weight=design.concrete_weight * s.weight,
         soil_weight=design.soil_weight * s.weight,
         bearing_allowable=design.bearing_allowable * st,
@@ -746,7 +752,9 @@ def check_combined_footings(
         if not service and not strength:
             report.notes.append("No load set with static results: run the cases first.")
             continue
-        result = check_combined_footing(combined_in_si(project, design), service, strength)
+        result = check_combined_footing(
+            combined_in_si(project, design, settings.concrete_code), service, strength
+        )
         finish_report(report, result, settings, units)
     return out
 
@@ -762,7 +770,10 @@ def size_combined_design(
     if not service and not strength:
         return None
     sized = size_combined_footing(
-        combined_in_si(project, design), service, strength, limit=settings.ratio_limit
+        combined_in_si(project, design, settings.concrete_code),
+        service,
+        strength,
+        limit=settings.ratio_limit,
     )
     if sized is None:
         return None

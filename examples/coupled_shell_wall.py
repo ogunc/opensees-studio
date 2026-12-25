@@ -115,7 +115,9 @@ def _design() -> DesignSettings:
     return DesignSettings(
         drift_amplification=5.0,
         concrete=ConcreteDesign(
-            walls=[pier("P1", DOOR[0]), pier("P2", XS[-1] - DOOR[1])], coupling_beams=[beam]
+            code="ACI 318-19",
+            walls=[pier("P1", DOOR[0]), pier("P2", XS[-1] - DOOR[1])],
+            coupling_beams=[beam],
         ),
     )
 

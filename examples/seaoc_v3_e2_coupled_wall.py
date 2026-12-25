@@ -250,7 +250,7 @@ def build() -> Project:
         time_series=[LinearTimeSeries(id=1, name="Linear")],
         load_patterns=[pattern],
         analyses=[StaticCase(id=1, name="EQ X", pattern_ids=[1])],
-        design=DesignSettings(concrete=ConcreteDesign(coupling_beams=beams)),
+        design=DesignSettings(concrete=ConcreteDesign(code="ACI 318-19", coupling_beams=beams)),
     )
 
 

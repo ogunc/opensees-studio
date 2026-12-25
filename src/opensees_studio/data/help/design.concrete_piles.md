@@ -1,5 +1,5 @@
 ---
-title: Design → Concrete Piles (ACI 318-19 18.13.5)
+title: Design → Concrete Piles (ACI 318 18.13.5)
 group: Design
 summary: Uncased cast-in-place drilled piles: flexure with axial force and shear along the pile, minimum longitudinal steel, reinforced length and confinement of ACI 318-19 Table 18.13.5.7.1.
 see_also: design.pile_caps, assign.pile_springs, design.concrete_walls, design.concrete_check, define.load_combinations

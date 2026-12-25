@@ -104,5 +104,5 @@ def test_minimum_reinforced_length_is_half_the_pile() -> None:
 def test_piles_save_only_what_is_given() -> None:
     dumped = PILE.model_dump()
     assert "sdc" not in dumped and "pitch_below" not in dumped
-    settings = DesignSettings(concrete=ConcreteDesign(piles=[PILE]))
+    settings = DesignSettings(concrete=ConcreteDesign(code="ACI 318-19", piles=[PILE]))
     assert DesignSettings.model_validate(settings.model_dump()) == settings

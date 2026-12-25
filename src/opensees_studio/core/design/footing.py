@@ -52,6 +52,10 @@ its own pressure).
   over the bottom mat, in compression (16.3.5, 25.4.9.2) or, in a special
   moment frame, in tension with a 90° hook (18.13.2.2, 25.4.3.1 with ψr 1.6).
 
+:attr:`Footing.code` ``"ACI 318-25"`` changes three things: ``Vc = 0.17 λ √f'c b d`` and
+``λs = 1`` in punching for a footing on soil taken as rigid, as here (13.2.6.2), and the
+hook of 25.4.3.1 (:func:`hooked_development_length`).
+
 With a depth Df the sizing keeps the underside at Df: the pedestal and the
 fill above the footing are ``Df - h`` whatever thickness it tries.
 
@@ -151,6 +155,8 @@ class Footing:
     column_bar_tension: bool = False
     """Those bars are developed in tension with a 90° hook (ACI 318-19 18.13.2.2,
     special moment frames), else in compression (16.3.5)."""
+    code: str = "ACI 318-19"
+    """The edition of ACI 318, ``ACI 318-19`` or ``ACI 318-25``."""
     support_at_base: bool = False
     """The support is at the underside of the footing (the analysis models the
     pedestal down to it): the reaction is not moved down to the underside."""
@@ -512,8 +518,23 @@ def development_length(db: float, fc: float, fy: float, lam: float = 1.0) -> flo
     return max(fy * psi_g / (k * lam * _sqrt_fc(fc)) * db, 300.0)
 
 
-def hooked_development_length(db: float, fc: float, fy: float, lam: float = 1.0) -> float:
-    """Standard hook in tension, ACI 318-19 25.4.3.1 (ψe = ψo = 1, ψr = 1.6), mm."""
+def hook_size_factor(db: float) -> float:
+    """``ψs`` of ACI 318-25 Table 25.4.3.2 by the bar's diameter in mm (No. 9, 11, 14, 18)."""
+    return 1.0 if db <= 29.0 else 1.15 if db <= 36.0 else 1.3 if db <= 43.5 else 1.5
+
+
+def hooked_development_length(
+    db: float, fc: float, fy: float, lam: float = 1.0, code: str = "ACI 318-19"
+) -> float:
+    """Standard hook in tension, 25.4.3.1, mm.
+
+    ACI 318-19 with ``ψe = ψo = 1`` and ``ψr = 1.6``; 318-25 with ``ψe = ψcc = ψr = 1``.
+    The latter is ``fy ψs / (50 λ √f'c) db`` in psi, so ``4.15`` in MPa: the ``21`` that
+    the SI edition prints is a misprint (it gives a fifth of the length).
+    """
+    if code == "ACI 318-25":
+        ldh = fy * hook_size_factor(db) / (4.15 * lam * _sqrt_fc(fc)) * db
+        return max(ldh, 8.0 * db, 150.0)
     psi_c = min(1.0, fc / 105.0 + 0.6)  # Table 25.4.3.2, f'c < 42 MPa
     ldh = float(fy * psi_c * 1.6 / (23.0 * lam * _sqrt_fc(fc)) * db**1.5)
     return max(ldh, 8.0 * db, 150.0)
@@ -545,7 +566,14 @@ def check_footing(
         out._note("No service load: the soil was not checked.")
     if not strength:
         out._note("No strength load: the concrete was not checked.")
+    cite_edition(footing.code, out)
     return out
+
+
+def cite_edition(code: str, out: FootingResult) -> None:
+    """The checks written with the clauses of 318-19 cite ``code``."""
+    for check in out.checks:
+        check.reference = check.reference.replace("ACI 318-19", code)
 
 
 def _static_checks(f: Footing, out: FootingResult) -> None:
@@ -595,10 +623,10 @@ def _column_bar_check(f: Footing, out: FootingResult, pulled: bool = False) -> N
         return
     available = f.thickness - f.cover - f.bar_x_diameter - f.bar_y_diameter
     if f.column_bar_tension:
-        length = hooked_development_length(db, f.fc, f.fy, f.lam)
+        length = hooked_development_length(db, f.fc, f.fy, f.lam, f.code)
         reference, kind = "ACI 318-19 18.13.2.2, 25.4.3.1", "ldh (90° hook, tension)"
     elif pulled:
-        length = hooked_development_length(db, f.fc, f.fy, f.lam)
+        length = hooked_development_length(db, f.fc, f.fy, f.lam, f.code)
         reference, kind = "ACI 318-19 25.4.3.1", "ldh (90° hook, column in tension)"
     else:
         length = compression_development_length(db, f.fc, f.fy, f.lam)
@@ -790,6 +818,22 @@ def _top_checks(f: Footing, out: FootingResult, act: BaseActions, held: float, l
         )  # fmt: skip
 
 
+def one_way_vc(f: Any, rho: float, d: float) -> float:
+    """``Vc / (√f'c b d)`` of a footing: 22.5.5.1 (c), or 13.2.6.2 (a) of ACI 318-25."""
+    if f.code == "ACI 318-25":
+        return float(0.17 * f.lam)
+    return float(min(0.66 * size_effect(d) * f.lam * rho ** (1.0 / 3.0), 0.42 * f.lam))
+
+
+def one_way_clause(f: Any) -> str:
+    return "ACI 318-19 13.2.6.2" if f.code == "ACI 318-25" else "ACI 318-19 22.5.5.1"
+
+
+def punching_size_effect(f: Any) -> float | None:
+    """``λs`` of the punching of a footing: 1 with ACI 318-25 (13.2.6.2 (b)), None = by its d."""
+    return 1.0 if f.code == "ACI 318-25" else None
+
+
 def _strength_checks(f: Footing, out: FootingResult, load: FootingLoad) -> None:
     act = base_actions(f, load, with_weight=False)
     if act.n <= 0.0:
@@ -841,9 +885,7 @@ def _strength_checks(f: Footing, out: FootingResult, load: FootingLoad) -> None:
         else:
             d, width, c, flex, o, half = f.d_y, f.length_x, f.cy, f.flex_cy or f.cy, oy, hy
         As = f.steel_area(direction)
-        lam_s = size_effect(d)
-        rho = As / (width * d)
-        vc = min(0.66 * lam_s * f.lam * rho ** (1.0 / 3.0), 0.42 * f.lam) * sqrt_fc * width * d
+        vc = one_way_vc(f, As / (width * d), d) * sqrt_fc * width * d
         worst_v, worst_m = 0.0, 0.0
         for sign in (1.0, -1.0):
             section_v = o + sign * (c / 2.0 + d)
@@ -864,7 +906,7 @@ def _strength_checks(f: Footing, out: FootingResult, load: FootingLoad) -> None:
         out._keep(
             FootingCheck(
                 f"One-way shear ({label} direction)", worst_v / (PHI_SHEAR * vc),
-                "ACI 318-19 22.5.5.1",
+                one_way_clause(f),
                 f"Vu = {format_number(worst_v / 1e3)} kN, φVc = {format_number(PHI_SHEAR * vc / 1e3)} kN", load.label,
             )
         )  # fmt: skip
@@ -903,7 +945,7 @@ def _strength_checks(f: Footing, out: FootingResult, load: FootingLoad) -> None:
     if sum(sides) >= 2 and b0 > 0.0:
         alpha_s = {4: 40.0, 3: 30.0, 2: 20.0}[sum(sides)]
         beta = max(f.cx, f.cy) / min(f.cx, f.cy)
-        vc = two_way_shear.punching_vc(f.fc, d, b0, beta, alpha_s, f.lam)
+        vc = two_way_shear.punching_vc(f.fc, d, b0, beta, alpha_s, f.lam, punching_size_effect(f))
         # With the weight: column + pedestal - (soil - weight of the slab) inside.
         inside = pressure.force(x0, x1, y0, y1) - deduct * (x1 - x0) * (y1 - y0)
         vu_force = act.n + weight - deduct * f.area - inside

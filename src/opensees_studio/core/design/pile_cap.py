@@ -538,7 +538,7 @@ def _static_checks(cap: PileCap, out: PileCapResult) -> None:
     if cap.column_bar > 0.0:
         room = cap.thickness - cap.cover - cap.bar_x_diameter - cap.bar_y_diameter
         if cap.column_bar_tension:
-            length = hooked_development_length(cap.column_bar, cap.fc, cap.fy, cap.lam)
+            length = hooked_development_length(cap.column_bar, cap.fc, cap.fy, cap.lam, cap.code)
             kind, reference = "ldh (90° hook, tension)", "ACI 318-19 18.13.2.2, 25.4.3.1"
         else:
             length = compression_development_length(cap.column_bar, cap.fc, cap.fy, cap.lam)
@@ -554,7 +554,7 @@ def _static_checks(cap: PileCap, out: PileCapResult) -> None:
 
 def _bar_length(cap: PileCap, db: float) -> tuple[float, str, str]:
     if cap.hooked:
-        length = hooked_development_length(db, cap.fc, cap.fy, cap.lam)
+        length = hooked_development_length(db, cap.fc, cap.fy, cap.lam, cap.code)
         return length, "ldh (90° hook)", "ACI 318-19 25.4.3.1"
     return development_length(db, cap.fc, cap.fy, cap.lam), "ld", "ACI 318-19 25.4.2.3"
 

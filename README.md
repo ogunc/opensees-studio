@@ -590,7 +590,7 @@ script or Jupyter notebook — the GUI is one frontend, not the only one.
   every message box; the help pages, the Console, OpenSees command and
   parameter names, and messages that carry values stay in English). In Spanish a frame member is a *barra* and a
   frame structure a *pórtico*.
-- **Concrete design** — Design → Concrete Frame Check (ACI 318-19) checks
+- **Concrete design** — Design → Concrete Frame Check (ACI 318) checks
   every member whose section is a fibre section of concrete and bars (the
   Concrete Section Wizard's or any other, also when the analysis uses its
   cracked elastic twin): P-M interaction by strain compatibility with φ by the
@@ -605,7 +605,7 @@ script or Jupyter notebook — the GUI is one frontend, not the only one.
   the report's concrete chapter read them. A special moment frame adds ACI 318
   Chapter 18 to both: capacity shear, confined column ends, strong column and
   the beam-column joints.
-- **Footings** — Design → Footings (ACI 318-19, Soil) checks an isolated
+- **Footings** — Design → Footings (ACI 318, Soil) checks an isolated
   footing under every support: soil pressure with one- or two-way eccentricity
   and partial contact, overturning and sliding with the service combinations;
   one-way shear, punching, flexure, minimum steel, bearing and development with
@@ -626,7 +626,7 @@ script or Jupyter notebook — the GUI is one frontend, not the only one.
   D-47).
 - **Base plates and bolted connections** — Design → Steel Connections → Base
   Plates checks the plate and anchor rods of every column base over the design
-  load sets (AISC Design Guide 1, ACI 318-19 Chapter 17): pinned bases
+  load sets (AISC Design Guide 1, ACI 318 Chapter 17): pinned bases
   concentric, fixed ones with their moment, cantilevers by column kind
   (I-shape, HSS, pipe), and sizing of the plate thickness; uplift with a moment is solved on the rod
   rows with the concrete in compression only. Design → Steel

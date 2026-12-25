@@ -153,7 +153,8 @@ def general_notes(project: Any) -> GeneralNotes:
         if _cold_formed(project):
             codes.append("PERFILES CONFORMADOS EN FRÍO: AISI S100-16")
     if concrete or footings or (design is not None and design.concrete is not None):
-        codes.append("CONCRETO: ACI 318-19")
+        edition = getattr(design, "concrete_code", "ACI 318-25")
+        codes.append(f"CONCRETO: {edition}")
     if getattr(project, "masonry_walls", None):
         codes.append(notes.pending("MAMPOSTERÍA"))
     basis = getattr(meta, "design_basis", None)

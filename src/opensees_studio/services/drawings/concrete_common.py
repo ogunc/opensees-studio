@@ -72,7 +72,7 @@ def material_lines(drawing: ConcreteDrawing) -> list[str]:
     ]
     if drawing.special:
         lines.append(
-            "PÓRTICO ESPECIAL RESISTENTE A MOMENTO (ACI 318-19 CAP. 18): ARO CERRADO CON "
+            f"PÓRTICO ESPECIAL RESISTENTE A MOMENTO ({drawing.code} CAP. 18): ARO CERRADO CON "
             "GANCHOS SÍSMICOS DE 135° Y GRAPAS CON GANCHO DE 135° Y 90° ALTERNADOS (25.3.4)."
         )
     return lines
@@ -137,10 +137,16 @@ def notes_column(
     t.texto(psp, "LONGITUDES DE DESARROLLO Y TRASLAPE (mm)", (x, y), capa="S-ANNO-NOTE")
     y = table(psp, development_rows(drawing), x, y - 2.5, NOTES_WIDTH) - 5.0
     general = [
-        "ld: ACI 318-19 25.4.2.3 SIMPLIFICADA (SEPARACIÓN LIBRE ≥ db, RECUBRIMIENTO ≥ db, "
+        f"ld: {drawing.code} 25.4.2.3 SIMPLIFICADA (SEPARACIÓN LIBRE ≥ db, RECUBRIMIENTO ≥ db, "
         "ESTRIBOS ≥ MÍNIMO); SUPERIORES ψt = 1.3. TRASLAPES CLASE B = 1.3 ld (25.5.2).",
         "ldh: GANCHO ESTÁNDAR DE 90° CON EXTENSIÓN 12 db, "
-        + ("18.8.5.1." if drawing.special else "25.4.3.1 (ψr = 1.6)."),
+        + (
+            "18.8.5.1."
+            if drawing.special
+            else "25.4.3.1 (ψcc = ψr = 1.0)."
+            if drawing.code == "ACI 318-25"
+            else "25.4.3.1 (ψr = 1.6)."
+        ),
         *extra,
     ]
     for line in general:

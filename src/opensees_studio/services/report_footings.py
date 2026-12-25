@@ -1,7 +1,7 @@
 """The footings chapter of the report: a summary row per footing, then its checks.
 
 Printed when the project has footings (Design → Footings): isolated and
-combined, the soil with the service load sets and the concrete (ACI 318-19)
+combined, the soil with the service load sets and the concrete (ACI 318)
 with the strength ones. :data:`SPANISH_FOOTING` is its Spanish, which
 ``report_i18n`` reads.
 """
@@ -22,6 +22,7 @@ Table = Callable[[Sequence[str], Sequence[Sequence[Any]]], str]
 #: The chapter's words in the report's Spanish.
 SPANISH_FOOTING: dict[str, str] = {
     "Footings — ACI 318-19 and the soil": "Zapatas — ACI 318-19 y el suelo",
+    "Footings — ACI 318-25 and the soil": "Zapatas — ACI 318-25 y el suelo",
     "Footing": "Zapata",
     "Nodes": "Nodos",
     "L × B": "L × B",
@@ -104,7 +105,7 @@ def footings_section(project: Any, results: Mapping[int, Any], settings: Any, ta
     reports = all_footing_reports(project, results, settings)
     service, strength, _notes = footing_load_sets(project, settings)
     out = [
-        "<h2>Footings — ACI 318-19 and the soil</h2>",
+        f"<h2>Footings — {settings.concrete_code} and the soil</h2>",
         "<p>Soil with the service load sets ("
         + _e(", ".join(load_set_label(project, s) for s in service) or "none")
         + "); concrete with the strength load sets ("

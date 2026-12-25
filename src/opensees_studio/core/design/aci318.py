@@ -32,7 +32,7 @@ from __future__ import annotations
 import itertools
 import math
 from collections.abc import Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Literal
 
 import numpy as np
@@ -54,6 +54,8 @@ class RcSection:
     es: float
     mpa: float = 1e6
     transverse: Literal["tied", "spiral"] = "tied"
+    limit_phi: bool = False
+    """Whether φ is also held to the line of ACI 318-25 21.2.2.3 (:func:`phi_ceiling`)."""
 
     @property
     def gross_area(self) -> float:
@@ -96,6 +98,24 @@ class RcSection:
         return low + (0.90 - low) * (eps_t - eps_ty) / 0.003
 
 
+def phi_ceiling(section: RcSection, pn: np.ndarray, pn_balanced: float) -> np.ndarray:
+    """The most φ may be at each axial force ``pn`` (ACI 318-25 21.2.2.3).
+
+    From ``0.1 f'c Ag`` to ``Pn,bal`` a line from 0.90 to the φ of compression-controlled
+    sections; the limit does not act when ``Pn,bal`` is below ``0.1 f'c Ag``.
+    """
+    start = 0.1 * section.fc * section.gross_area
+    if not section.limit_phi or pn_balanced <= start:
+        return np.full(len(pn), 0.90)
+    line = np.interp(pn, [start, pn_balanced], [0.90, section.phi_compression])
+    return np.where(pn <= pn_balanced, line, 0.90)
+
+
+def balanced_depth(section: RcSection, depth_s: np.ndarray) -> float:
+    """The neutral axis that yields the extreme tension bar as the concrete crushes."""
+    return EPS_CU / (EPS_CU + section.fy / section.es) * float(depth_s.max())
+
+
 @dataclass(frozen=True)
 class CurvePoint:
     """One neutral-axis depth: nominal forces and the strength reduction."""
@@ -129,7 +149,11 @@ def interaction_curve(
         depth_c = top - sign * conc[:, column]
         depth_s = top - sign * bars[:, column]
         height = float(depth_c.max())
-        for c in np.geomspace(1e-4 * height, 50.0 * height, points):
+        path: list[CurvePoint] = []
+        depths = np.geomspace(1e-4 * height, 50.0 * height, points)
+        if section.limit_phi and len(bars):
+            depths = np.append(depths, balanced_depth(section, depth_s))
+        for c in depths:
             a = section.beta1 * c
             concrete_force = 0.85 * section.fc * conc[:, 2] * (depth_c <= a)
             strain = EPS_CU * (c - depth_s) / c
@@ -142,7 +166,13 @@ def interaction_curve(
             arm_s = sign * (bars[:, column] - centroid)
             mn = sign * float((concrete_force * arm_c).sum() + (steel_force * arm_s).sum())
             eps_t = float(-strain.min()) if strain.size else 0.0
-            out.append(CurvePoint(pn=pn, mn=mn, phi=section.phi(eps_t), eps_t=eps_t))
+            path.append(CurvePoint(pn=pn, mn=mn, phi=section.phi(eps_t), eps_t=eps_t))
+        if section.limit_phi and len(bars):
+            most = phi_ceiling(section, np.array([p.pn for p in path]), path.pop().pn)
+            path = [
+                replace(p, phi=min(p.phi, float(m))) for p, m in zip(path, most[:-1], strict=True)
+            ]
+        out += path
     # Pure tension.
     out.append(CurvePoint(pn=-section.fy * section.steel_area, mn=0.0, phi=0.9, eps_t=1.0))
     return out

@@ -38,7 +38,7 @@ def test_the_edition_is_stored_cited_and_the_walls_are_kept(qtbot) -> None:  # t
     project = aci_beam_project()
     pier = WallPier.model_construct(name="W1", element_ids=[1])  # carried as is
     project.design = (project.design or DesignSettings()).model_copy(
-        update={"concrete": ConcreteDesign.model_construct(walls=[pier])}
+        update={"concrete": ConcreteDesign.model_construct(code="ACI 318-19", walls=[pier])}
     )
     results = {1: OpenSeesRunner(project).run(project.analyses[0])}
     dialog = ConcreteDesignDialog(project, results)

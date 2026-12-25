@@ -10,6 +10,7 @@ import numpy as np
 from opensees_studio.services.verification.base import Case, Check, run_case
 from opensees_studio.services.verification.sources import (
     ACI_318_19,
+    ACI_318_25,
     ACI_MNL_17_V1,
     READ,
     SEAOC_V3,
@@ -565,6 +566,64 @@ def _ribs_and_openings() -> list[Check]:
     ]
 
 
+def _edition_25() -> list[Check]:
+    from opensees_studio.core.design.aci318 import RcSection, curve_paths, interaction_curve
+    from opensees_studio.core.design.footing import (
+        Footing,
+        FootingLoad,
+        check_footing,
+        hooked_development_length,
+    )
+
+    # 400 x 600 mm column with 4000 mm2 of compression bars and 1000 mm2 of tension bars.
+    b, h, d, inset, fc, fy, es = 400.0, 600.0, 540.0, 60.0, 28.0, 420.0, 200e3
+    top, bottom = 4000.0, 1000.0
+
+    def axial(c: float) -> float:
+        push = min(fy, 0.003 * (c - inset) / c * es) - 0.85 * fc
+        pull = max(-fy, 0.003 * (c - d) / c * es)
+        return 0.85 * fc * 0.85 * c * b + top * push + bottom * pull
+
+    balanced = axial(d * 0.003 / (0.003 + fy / es))
+    start = 0.1 * fc * b * h
+    middle = (start + balanced) / 2.0
+    edges = np.linspace(-h / 2.0, h / 2.0, 1201)
+    ys = 0.5 * (edges[:-1] + edges[1:])
+    concrete = np.column_stack([ys, np.zeros_like(ys), np.diff(edges) * b])
+    reach = h / 2.0 - inset
+    bars = np.array(
+        [(y, z, a / 2.0) for y, a in ((reach, top), (-reach, bottom)) for z in (-140.0, 140.0)]
+    )
+    section = RcSection(concrete, bars, fc=fc, fy=fy, es=es, mpa=1.0, limit_phi=True)
+    path, _other = curve_paths(interaction_curve(section, "y", points=2000))
+    near = min(path, key=lambda p: abs(p.pn - middle))
+
+    # A #10 hook in 4000 psi concrete, and a 3 m footing under 2000 kN.
+    psi = 0.006894757293168361
+    hook = hooked_development_length(1.27 * 25.4, 4000.0 * psi, 60_000.0 * psi, code="ACI 318-25")
+    footing = Footing(3000.0, 3000.0, 700.0, 500.0, 500.0, fc=fc, code="ACI 318-25")
+    result = check_footing(footing, [], [FootingLoad((0.0, 0.0, 2.0e6))])
+    depth = 700.0 - 75.0 - 8.0
+    shear = 2.0e6 / 3000.0 * (1500.0 - 250.0 - depth)
+    return [
+        Check("φ halfway from 0.1 f'c Ag to the balanced point", "-", near.phi, 0.775, 5e-3),
+        Check(
+            "Hook of a #10 bar",
+            "in",
+            hook / 25.4,
+            60_000.0 * 1.15 / (50.0 * math.sqrt(4000.0)) * 1.27,
+            2e-3,
+        ),
+        Check(
+            "One-way shear of a rigid footing, Vu / φVc",
+            "-",
+            result.ratio("One-way shear (X direction)"),
+            shear / (0.75 * 0.17 * math.sqrt(fc) * 3000.0 * depth),
+            1e-6,
+        ),
+    ]
+
+
 def _slender_column() -> list[Check]:
     from opensees_studio.core.design import aci318_slenderness as slenderness
 
@@ -722,6 +781,24 @@ CASES: list[Case] = [
         _ribs_and_openings,
         source=(
             Citation(ACI_318_19, item="Sections 8.8, 9.8, 22.2, 22.5.5.1, 22.6.4.3 and 24.2.3"),
+        ),
+    ),
+    Case(
+        "D-58",
+        "Column, hook and footing to ACI 318-25",
+        "Design, ACI 318-25",
+        "φ of 21.2.2.3 below the balanced point, development of a 90° hook (25.4.3.1) and Vc "
+        "of a footing on soil taken as rigid (13.2.6.2), by hand.",
+        "400 x 600 mm column with 4000 and 1000 mm2 of bars; #10 bar, f'c = 4 ksi, fy = 60 ksi; "
+        "3 x 3 x 0.7 m footing under 2000 kN.",
+        _edition_25,
+        source=(
+            Citation(
+                ACI_318_25,
+                item="Sections 13.2.6.2, 21.2.2.3 and 25.4.3",
+                page="208, 433, 517 and 518",
+                checked=READ,
+            ),
         ),
     ),
     Case(

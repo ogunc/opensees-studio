@@ -126,6 +126,6 @@ def test_the_report_and_the_sheets_show_the_new_bars(frame, tmp_path: Path) -> N
 
 def test_a_special_frame_leaves_the_circular_columns_out_of_chapter_18(frame) -> None:  # type: ignore[no-untyped-def]
     project, results = frame
-    design = DesignSettings(concrete=ConcreteDesign(frame_system="special"))
+    design = DesignSettings(concrete=ConcreteDesign(code="ACI 318-19", frame_system="special"))
     check = concrete_frame_check(project, results, design)
     assert any("circular columns" in note for note in check.notes)

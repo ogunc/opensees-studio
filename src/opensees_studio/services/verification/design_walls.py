@@ -123,7 +123,7 @@ def _designed(project: Any, terms: dict[str, tuple[tuple[int, float], ...]], pie
         )
         for k, (name, parts) in enumerate(terms.items(), start=1)
     ]
-    project.design = DesignSettings(concrete=ConcreteDesign(walls=[pier]))
+    project.design = DesignSettings(concrete=ConcreteDesign(code="ACI 318-19", walls=[pier]))
     return project
 
 

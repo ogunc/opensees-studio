@@ -70,7 +70,7 @@ In the order a steel design is done:
   341-22), Connection Checks (AISC 360 J);
 - **Connection Calculators** for one connection at a time: Base Plate & Anchors
   (DG1, ACI 318), Bolted Connection (Prying, Bolt Group);
-- Concrete Frame Check (ACI 318-19).
+- Concrete Frame Check (ACI 318).
 
 # View, Options, Help
 - Zoom Extents, Isometric / Top / Front / Right, Parallel Projection, Extruded

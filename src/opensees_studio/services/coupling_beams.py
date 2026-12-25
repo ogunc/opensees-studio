@@ -121,7 +121,7 @@ def _check(
     mpa: float,
     mm: float,
 ) -> None:
-    lam, latest = concrete.lam, concrete.code == "ACI 318-25"
+    lam, latest = concrete.lam, concrete.latest_edition
     h, bw, ln = span.height, span.width, span.ln
     acw = bw * h
     fyt = beam.fyt or beam.fy

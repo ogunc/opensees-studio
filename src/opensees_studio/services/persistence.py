@@ -49,6 +49,11 @@ import numpy as np
 
 from opensees_studio.core import PathTimeSeries, Project
 from opensees_studio.core._base import non_finite_paths
+from opensees_studio.core.design.settings import (
+    LEGACY_CONCRETE_CODE,
+    NEW_CONCRETE_CODE,
+    name_concrete_edition,
+)
 from opensees_studio.core.ground_motion import (
     content_hash_of_bytes,
     content_hash_of_file,
@@ -484,6 +489,7 @@ def _project_json(project: Project) -> str:
         )
     payload = project.model_dump(mode="json", by_alias=True)
     payload["schema_version"] = SCHEMA_VERSION
+    name_concrete_edition(payload.get("design"), NEW_CONCRETE_CODE)
 
     gm_status = {gm.id: gm.status for gm in project.ground_motions}
     for ts in _path_series(payload):
@@ -663,6 +669,7 @@ def load_project(path: str | Path, on_notice: Notice | None = None) -> Project:
             _normalize_record_paths(payload)
             _migrate_embedded_records(payload, src.parent, src.stem, on_notice)
             _hydrate_record_backed_series(payload, src.parent, on_notice)
+            name_concrete_edition(payload.get("design"), LEGACY_CONCRETE_CODE)
     with warnings.catch_warnings(record=True) as caught:
         warnings.simplefilter("always", UserWarning)
         with perf.span("persistence.validate"):

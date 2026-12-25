@@ -112,7 +112,7 @@ Both carry a notes column: f'c and fy, the special frame's hook and splice
 rules, and a table of development and splice lengths per bar size: ld of the
 simplified expressions of 25.4.2.3 (clear spacing and cover at least db,
 minimum stirrups; top bars ψt = 1.3), ldh of a standard 90° hook by 25.4.3.1
-(ψr = 1.6) or 18.8.5.1 in a special frame, and class B lap splices of 1.3 ld,
+(ψr = 1.6; with ACI 318-25 its own expression, ψcc = ψr = 1.0) or 18.8.5.1 in a special frame, and class B lap splices of 1.3 ld,
 rounded up to 50 mm. Check the conditions on site; the slab and the joints'
 details are not drawn.
 

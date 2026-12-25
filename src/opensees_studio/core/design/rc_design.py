@@ -38,7 +38,7 @@ from __future__ import annotations
 
 import math
 from collections.abc import Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 import numpy as np
 
@@ -741,15 +741,7 @@ def beam_bars(
 
 
 def with_bars(section: RcSection, bars: np.ndarray) -> RcSection:
-    return RcSection(
-        concrete=section.concrete,
-        bars=bars,
-        fc=section.fc,
-        fy=section.fy,
-        es=section.es,
-        mpa=section.mpa,
-        transverse=section.transverse,
-    )
+    return replace(section, bars=bars)
 
 
 def column_ratio(section: RcSection, demands: np.ndarray, stop_above: float = math.inf) -> float:

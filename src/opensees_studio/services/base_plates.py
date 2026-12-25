@@ -304,7 +304,7 @@ def check_bases(
     """
     settings = settings or DesignSettings()
     units = project.meta.units
-    code = settings.concrete.code if settings.concrete is not None else "ACI 318-19"
+    code = settings.concrete_code
     bases = column_bases(project, settings)
     plates = {**_designs(project, settings, bases), **(designs or {})}
     footings: dict[int, FootingDesign | PileCapDesign] = {f.node_id: f for f in settings.footings}

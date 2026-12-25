@@ -77,7 +77,13 @@ def spiral_conforms(spec: PileDesign, units: UnitSystem, mm: float) -> bool:
 
 
 def pile_section(
-    spec: PileDesign, *, es: float, units: UnitSystem, mpa: float, mm: float
+    spec: PileDesign,
+    *,
+    es: float,
+    units: UnitSystem,
+    mpa: float,
+    mm: float,
+    limit_phi: bool = False,
 ) -> RcSection:
     """The fibres of the pile: rings and sectors of concrete and the bars on their circle."""
     radius = spec.diameter / 2.0
@@ -103,6 +109,7 @@ def pile_section(
         es=es,
         mpa=mpa,
         transverse="spiral" if spiral_conforms(spec, units, mm) else "tied",
+        limit_phi=limit_phi,
     )
 
 

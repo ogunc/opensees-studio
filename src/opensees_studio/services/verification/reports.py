@@ -315,7 +315,7 @@ def _design_report() -> list[Check]:
     moment = w * span**2 / 8
 
     concrete = aci_beam_project()
-    concrete.design = DesignSettings(concrete=ConcreteDesign())
+    concrete.design = DesignSettings(concrete=ConcreteDesign(code="ACI 318-19"))
     case = concrete.analyses[0]
     page = _report(concrete, {case.id: run_case(concrete, case)})
     member = printed.record(printed.html_table(page, "Design checks"), "Element", Element="B1")

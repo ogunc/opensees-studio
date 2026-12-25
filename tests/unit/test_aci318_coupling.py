@@ -104,6 +104,6 @@ def test_coupling_beams_save_only_what_is_given() -> None:
     )
     dumped = beam.model_dump()
     assert "alpha" not in dumped and "confinement" not in dumped
-    settings = DesignSettings(concrete=ConcreteDesign(coupling_beams=[beam]))
+    settings = DesignSettings(concrete=ConcreteDesign(code="ACI 318-19", coupling_beams=[beam]))
     assert DesignSettings.model_validate(settings.model_dump()) == settings
     assert "coupling_beams" not in ConcreteDesign().model_dump()

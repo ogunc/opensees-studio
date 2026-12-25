@@ -16,7 +16,8 @@ The development lengths are those of ACI 318-19: straight bars by the simplified
 expressions of 25.4.2.3 (clear spacing at least db, stirrups at least the
 minimum, ψe = 1, ψg by fy, ψt = 1.3 for top bars), standard 90° hooks by
 25.4.3.1 (ψe = ψo = 1, ψr = 1.6 as without confining ties, ψc by f'c), or by
-18.8.5.1 in a special moment frame. Lap splices are class B, 1.3 ld (25.5.2).
+18.8.5.1 in a special moment frame. With ACI 318-25 the hook of 25.4.3.1 is that of
+:func:`core.design.footing.hooked_development_length`. Lap splices are class B, 1.3 ld (25.5.2).
 """
 
 from __future__ import annotations
@@ -27,6 +28,7 @@ from typing import Any
 
 import numpy as np
 
+from opensees_studio.core.design.footing import hooked_development_length
 from opensees_studio.core.design.rc_detail_model import RcBeamDetail, RcColumnDetail
 from opensees_studio.core.design.rc_shapes import RectGeometry
 from opensees_studio.core.design.settings import ConcreteDesign
@@ -66,7 +68,12 @@ class Development:
 
 
 def development(
-    name: str, diameter: float, fc_mpa: float, fy_mpa: float, special: bool
+    name: str,
+    diameter: float,
+    fc_mpa: float,
+    fy_mpa: float,
+    special: bool,
+    code: str = "ACI 318-19",
 ) -> Development:
     """ld (25.4.2.3, simplified), ldh (25.4.3.1 or 18.8.5.1) of a bar of ``diameter`` mm."""
     root = math.sqrt(min(fc_mpa, 70.0))  # 25.4.1.4: √f'c ≤ 8.3 MPa
@@ -77,6 +84,8 @@ def development(
     ld_top = round_up(max(1.3 * ld, 300.0))
     if special:
         ldh = fy_mpa * diameter / (5.4 * root)
+    elif code == "ACI 318-25":
+        ldh = hooked_development_length(diameter, fc_mpa, fy_mpa, code=code)
     else:
         psi_c = min(1.0, fc_mpa / 105.0 + 0.6)
         ldh = fy_mpa * psi_c * 1.6 / (23.0 * root) * diameter**1.5
@@ -236,6 +245,7 @@ class ConcreteDrawing:
     developments: dict[str, Development]
     units: UnitSystem
     frame: RcFrame
+    code: str = "ACI 318-19"
 
 
 def _concrete(project: Any) -> ConcreteDesign | None:
@@ -467,10 +477,14 @@ def concrete_drawing(project: Any) -> ConcreteDrawing | None:
     for ctype in columns:
         sizes.add(ctype.detail.bar)
     developments = {
-        name: development(name, bar(name, units).diameter / mm, fc_mpa, fy_mpa, special)
+        name: development(
+            name, bar(name, units).diameter / mm, fc_mpa, fy_mpa, special, concrete.code
+        )
         for name in sorted(sizes, key=lambda n: bar(n, units).diameter)
     }
-    return ConcreteDrawing(beams, columns, fc_mpa, fy_mpa, special, developments, units, frame)
+    return ConcreteDrawing(
+        beams, columns, fc_mpa, fy_mpa, special, developments, units, frame, concrete.code
+    )
 
 
 __all__ = [

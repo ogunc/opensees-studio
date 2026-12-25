@@ -28,7 +28,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from opensees_studio.core.design.aci318 import EPS_CU, RcSection
+from opensees_studio.core.design.aci318 import EPS_CU, RcSection, balanced_depth, phi_ceiling
 
 Trace = tuple[float, float, float, float, float]
 """``y1, z1, y2, z2, thickness`` of one straight piece of the cut."""
@@ -269,14 +269,18 @@ def biaxial_strength(
         top = float(along_c.max())
         depth_c, depth_s = top - along_c, top - along_s
         height = float(depth_c.max())
-        c = np.geomspace(1e-4 * height, 50.0 * height, depths)[:, None]
+        c = np.append(np.geomspace(1e-4 * height, 50.0 * height, depths), 0.0)[:, None]
+        c[-1] = balanced_depth(section, depth_s)
         a = section.beta1 * c
         push = 0.85 * section.fc * conc[:, 2] * (depth_c <= a)
         strain = EPS_CU * (c - depth_s) / c
         stress = np.clip(strain * section.es, -section.fy, section.fy)
         steel = (stress - 0.85 * section.fc * (depth_s <= a)) * bars[:, 2]
         phi = np.array([section.phi(float(e)) for e in -strain.min(axis=1)])
-        p = phi * (push.sum(axis=1) + steel.sum(axis=1))
+        nominal = push.sum(axis=1) + steel.sum(axis=1)
+        phi = np.minimum(phi, phi_ceiling(section, nominal, nominal[-1]))[:-1]
+        push, steel = push[:-1], steel[:-1]  # the balanced point only sets the ceiling
+        p = phi * nominal[:-1]
         y = phi * (push @ conc[:, 0] + steel @ bars[:, 0])
         z = phi * (push @ conc[:, 1] + steel @ bars[:, 1])
         # Pure tension first; φPn,max cuts the top.
