@@ -72,6 +72,7 @@ _EN: dict[str, str] = {
     "ratios": "reinforcement ratios below 7.3.2.6 (c)",
     "rho_fails": "over the maximum reinforcement of 9.3.3.2",
     "spacing_fails": "bar spacing over the limit",
+    "end_bars": "({0} mm² at the ends)",
     "every": "@",
 }
 
@@ -137,11 +138,7 @@ def build_tms402_report(
         spec = s.reinforcement(w.wall_id)
         vertical = f"{w.bars} × {_f(spec.vertical_area_mm2)} mm² {t['every']} {_f(w.spacing_v)} mm"
         if spec.end_area_mm2 > 0.0:
-            vertical += (
-                f" ({_f(spec.end_area_mm2)} mm² en extremos)"
-                if language == "es"
-                else (f" ({_f(spec.end_area_mm2)} mm² at the ends)")
-            )
+            vertical += " " + t["end_bars"].format(_f(spec.end_area_mm2))
         bar_rows.append(
             [
                 w.name,

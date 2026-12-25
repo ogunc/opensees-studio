@@ -12,9 +12,18 @@ from opensees_studio.core.design.combined_footing import CombinedColumn, Combine
 from opensees_studio.core.design.footing import FootingDesign
 from opensees_studio.core.design.settings import DesignSettings
 from opensees_studio.core.drawings import foundations
+from opensees_studio.core.drawings.texts import drawing_language
 from opensees_studio.core.units import UnitSystem
 from opensees_studio.services import load_project
 from opensees_studio.services.drawings import sheets
+
+
+@pytest.fixture(autouse=True, scope="module")
+def _in_spanish():  # type: ignore[no-untyped-def]
+    """These read the Spanish sheets; ``test_drawing_language.py`` the English ones."""
+    with drawing_language("es"):
+        yield
+
 
 EXAMPLES = Path(__file__).resolve().parents[2] / "examples"
 CONCRETE = dict(

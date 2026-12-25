@@ -203,7 +203,9 @@ These are non-obvious things that are easy to break if you don't know:
   language; another language shows only after the user picks it. No non-English
   string literal in `src`: a translation is data (`data/i18n/es.json`, the report
   texts `data/i18n/es_*.json` read with `core.i18n.resource`, `data/help/es`).
-  `tests/unit/test_english_source.py` and `tests/gui/test_english_interface.py`
+  The words of the drawing sheets are both data (`en_drawings.json`, `es_drawings.json`,
+  the same keys): read them as `core.drawings.texts.TEXT[key]` when a sheet is made, never
+  in a module constant. `tests/unit/test_english_source.py` and `tests/gui/test_english_interface.py`
   check it; the stop words and proper names are in `tests/english.py`.
 - Toolbars and saved layouts are `views/window_layout.py`: the ribbon is alone on
   the first row (`place_ribbon`, also after every restore), and `LAYOUT_VERSION`
@@ -472,7 +474,7 @@ These are non-obvious things that are easy to break if you don't know:
   displacements. They are peak magnitudes; `services.combination.case_bounds`
   turns them into ±peak. The load uses nodal mass only (as the participation
   factors do), not element density.
-- **No SAP2000 file is ever committed**: no `.s2k`, `.$2k`, `.sdb` or `.e2k` of any
+- **No SAP2000 or ETABS file is ever committed**: no `.s2k`, `.$2k`, `.sdb`, `.e2k`, `.$et` or `.edb` of any
   origin, and no file holding the program control table SAP2000 writes
   (`tests/unit/test_no_sap2000_files.py`).
   A test builds its SAP2000 or ETABS text at run time under `tmp_path` (`tests/s2k_text.py`,

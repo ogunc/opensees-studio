@@ -744,7 +744,7 @@ script or Jupyter notebook — the GUI is one frontend, not the only one.
   with their bars, stirrups and sections (S-3xx) and the column schedule
   (S-4xx) with the development and splice lengths, and the bar bending schedule
   with the steel to order (S-603 on; also Design → Bar Bending Schedule). A value
-  the model does not give reads POR DEFINIR and is listed after the export.
+  the model does not give reads TO BE DEFINED and is listed after the export.
 - **Meshing** — Edit → Mesh: split members into pieces no longer than a target
   size (their section, material and distributed loads follow them), subdivide
   shells `m x n` in their own natural coordinates (a general quadrilateral meshes

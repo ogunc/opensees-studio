@@ -7,10 +7,19 @@ from pathlib import Path
 
 import pytest
 
-from opensees_studio.core.drawings.general_notes import PENDING, general_notes, title_block
+from opensees_studio.core.drawings.general_notes import general_notes, title_block
+from opensees_studio.core.drawings.texts import drawing_language
 from opensees_studio.core.project import ProjectMeta, Revision
 from opensees_studio.services import load_project
 from opensees_studio.services.drawings import sheets
+
+
+@pytest.fixture(autouse=True, scope="module")
+def _in_spanish():  # type: ignore[no-untyped-def]
+    """These read the Spanish sheets; ``test_drawing_language.py`` the English ones."""
+    with drawing_language("es"):
+        yield
+
 
 EXAMPLES = Path(__file__).resolve().parents[2] / "examples"
 
@@ -33,7 +42,7 @@ def test_notes_say_what_the_project_holds_and_nothing_else(warehouse) -> None:  
     assert "FY = 344.738 MPa" in text
     # What the model does not know is pending, and listed once.
     for item in ("SISMO", "VIENTO", "ELECTRODOS", "CARGA VIVA DE DISEÑO"):
-        assert f"{item}: {PENDING}" in text
+        assert f"{item}: POR DEFINIR" in text
         assert item in notes.undefined
     assert len(notes.undefined) == len(set(notes.undefined))
     assert "E70XX" not in text

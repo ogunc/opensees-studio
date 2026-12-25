@@ -163,8 +163,10 @@ class ExportsController(QObject):
         project = self._vm.project
         if project is None:
             return
-        start = self._vm.path.parent / f"{self._vm.path.stem}_planos" if self._vm.path else None
-        dialog = DrawingsExportDialog(available_sheets(project), start, self._window)
+        start = self._vm.path.parent / f"{self._vm.path.stem}_drawings" if self._vm.path else None
+        dialog = DrawingsExportDialog(
+            lambda language: available_sheets(project, language), start, self._window
+        )
         if dialog.exec() != QDialog.DialogCode.Accepted:
             return
         try:
@@ -174,6 +176,7 @@ class ExportsController(QObject):
                 sheets=dialog.sheets(),
                 size=dialog.sheet_size(),
                 pdf=dialog.pdf(),
+                language=dialog.language(),
             )
         except (DrawingError, OSError) as exc:
             QMessageBox.critical(self._window, tr("Export Drawings failed"), str(exc))
@@ -184,7 +187,7 @@ class ExportsController(QObject):
         if result.pdf_skipped:
             text += "\n\n" + tr("PDF not written: PyMuPDF is not installed.")
         if result.undefined:
-            text += "\n\n" + tr("To be defined (POR DEFINIR) on the sheets:") + "\n- "
+            text += "\n\n" + tr("To be defined on the sheets:") + "\n- "
             text += "\n- ".join(result.undefined)
         if result.notes:
             text += "\n\n" + "\n".join(result.notes)

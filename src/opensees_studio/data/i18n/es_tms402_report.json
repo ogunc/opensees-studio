@@ -41,6 +41,7 @@
   "ratios": "cuantías menores que las de 7.3.2.6 (c)",
   "rho_fails": "excede el refuerzo máximo de 9.3.3.2",
   "spacing_fails": "separación de barras mayor que el límite",
+  "end_bars": "({0} mm² en extremos)",
   "every": "@"
  }
 }

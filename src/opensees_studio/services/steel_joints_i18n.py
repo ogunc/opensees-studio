@@ -36,8 +36,6 @@ def joint_phrase(text: str) -> str | None:
     """``text`` in Spanish, or None when it is not one of these checks' strings."""
     if text in SPANISH_STEEL_JOINTS:
         return SPANISH_STEEL_JOINTS[text]
-    if text == "eccentricity e/H":
-        return "excentricidad e/H"
     for pattern, replacement in _PATTERNS:
         if pattern.match(text):
             return pattern.sub(replacement, text)

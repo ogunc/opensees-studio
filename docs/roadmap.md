@@ -1233,14 +1233,14 @@ Owner rulings (slices I2 to I4):
 - ✅ Repository links and Discussions point to `ogunc/opensees-studio`.
 - ✅ The macOS bundle id is `io.github.ogunc.opensees-studio`.
 - ✅ CODEOWNERS lists the owner only.
-- ⬜ The interface is English unless the user chooses a language; Spanish text only in
+- ✅ The interface is English unless the user chooses a language; Spanish text only in
   data files.
 - ✅ The Masonry menu stands before Help.
 - ✅ Axial force is tension positive in everything shown, exported and fed to design
   checks.
 - ✅ Tables copy and store full precision.
 - ✅ ACI limits by the SI formulas in every unit system.
-- ⬜ No SAP2000 or ETABS model file is tracked (`.s2k`, `.$2k`, `.sdb`, `.e2k`); tests
+- ✅ No SAP2000 or ETABS model file is tracked (`.s2k`, `.$2k`, `.sdb`, `.e2k`); tests
   build such input at run time.
 - ✅ `main`'s version numbers and CHANGELOG convention. His 0.0.86 to 0.0.93 are other
   releases than ours of the same numbers.
@@ -1310,12 +1310,20 @@ In order, one box each, each small enough for one session (I6 may take more).
     past its bars with both moments. `main` has this last one too, until I8.
   - The concrete checks keep `Pu` compression positive, the convention of ACI 318, as the
     base plates of `main` do.
-- ⬜ **I4. Model files and the English guard**: the fixtures
+- ✅ **I4. Model files and the English guard**: the fixtures
   `tests/fixtures/e2k/two_storey.e2k`, `tests/fixtures/s2k/frame_3d.s2k` and
   `portal_2d.s2k` removed and built at run time under `tmp_path`, and kept out of the
   tip and of every bundle; the English guard green (about 350 source strings and 31 help
   lines on his `main`): Spanish strings moved to data files, code citations (RNC-07) kept
   as citations.
+  - No model file is tracked, by name or by content. The history keeps five hand-written
+    ones, without licence data; two of them are in `main`'s history already. The guard now
+    knows the ETABS extensions `.$et` and `.edb` and a text ETABS signed.
+  - The guard's list of Spanish words was short and missed about 60 texts, nearly all of the
+    drawing sheets, which came out in Spanish whatever the interface. The sheets have an
+    English text for every Spanish one and a Language list; the Spanish ones did not change
+    (534 sheets of 102 models compared, texts and lines). The guard now takes its words from
+    the Spanish texts themselves.
 - ✅ **I5. Suites**: unit, integration and GUI green on Linux, on the branch's CI. Taken
   before I2 (owner's choice, 2026-12-25).
   - The first run had 30 failures. One was a defect of the application (the Live Load

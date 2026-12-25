@@ -18,7 +18,7 @@ The calculation report starts with a cover built from these fields:
   if you want, keeping the units as they are written: kg/m², m/s): **Seismic
   code**, **Seismic parameters** (zone, soil, a0, Q or R…), **Wind code**,
   **Wind speed and exposure**, **Load combinations code** and **Design live
-  load**. An empty field reads `POR DEFINIR` on the sheet and is listed when the
+  load**. An empty field reads `TO BE DEFINED` on the sheet and is listed when the
   drawings are exported; with no seismic parameters, the notes show the SDS of
   the steel design settings when there is one.
 - **Revisions**: one row per revision (`Rev`, `Date`, `By`, `Description`).

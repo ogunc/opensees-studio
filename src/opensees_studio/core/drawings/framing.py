@@ -32,10 +32,10 @@ from collections.abc import Iterable
 from dataclasses import dataclass, field
 from typing import Any
 
-from opensees_studio.core.drawings.general_notes import PENDING, stress_text
+from opensees_studio.core.drawings.general_notes import stress_text
+from opensees_studio.core.drawings.texts import TEXT as _TEXT
 from opensees_studio.core.geometry.elements import FRAME_ELEMENT_CLASSES
 from opensees_studio.core.grid_view import GridLineRef, default_window, objects_on_line
-from opensees_studio.core.i18n import resource
 from opensees_studio.core.self_weight import (
     TRUSS_CLASSES,
     truss_weight_per_length,
@@ -49,9 +49,6 @@ from opensees_studio.core.units import (
     newtons_per_unit,
 )
 
-_TEXT = resource("es_drawings")
-"""Its Spanish words, data (``data/i18n/es_drawings.json``)."""
-
 PLAN_SLOPE = 0.5
 """Rise over run up to which a member is drawn in a plan (about 26.6°)."""
 VERTICAL = 0.01
@@ -59,7 +56,6 @@ VERTICAL = 0.01
 STANDARD_GRAVITY = 9.80665
 MAX_PER_SERIES = 99
 """NCS numbers a series S-101 … S-199."""
-SCHEDULE_TITLE = "Cuadro de miembros"
 
 
 @dataclass(frozen=True)
@@ -210,7 +206,7 @@ def _concrete_grade(fibre: Any, materials: dict[int, Any], units: UnitSystem) ->
     ]
     if not strengths:
         return None
-    return f"CONCRETO f'c = {stress_text(min(strengths), units)}"
+    return str(_TEXT["concrete_grade"].format(stress_text(min(strengths), units)))
 
 
 def _grade(
@@ -423,7 +419,7 @@ def plan_view(project: Any, sheet: str, index: int) -> FramingView:
         bars.append(Bar((la[0] * mm, la[1] * mm), (lb[0] * mm, lb[1] * mm), m.label, kind))
     view = FramingView(
         sheet,
-        f"PLANTA DE ESTRUCTURA {name} (N {_elevation_text(z * _metres(units))})",
+        _TEXT["framing_plan_upper"].format(name, _elevation_text(z * _metres(units))),
         "plan",
         merge_collinear(bars),
         [ColumnMark((x, y), label) for (x, y), label in sorted(columns.items())],
@@ -539,9 +535,10 @@ def schedule(project: Any) -> Schedule:
     for m in members(project):
         grade = m.grade
         if grade is None:
-            grade = PENDING
-            if f"Grado del material de {m.label}" not in result.undefined:
-                result.undefined.append(f"Grado del material de {m.label}")
+            grade = _TEXT["pending"]
+            missing = _TEXT["material_grade_of"].format(m.label)
+            if missing not in result.undefined:
+                result.undefined.append(missing)
         key = (m.label, grade)
         length = math.dist(m.a, m.b) * metres
         rows.setdefault(key, []).append(length)
@@ -565,7 +562,7 @@ def framing_sheets(project: Any) -> list[tuple[str, str]]:
     levels = plan_levels(project)[:MAX_PER_SERIES]
     for k, (name, z) in enumerate(levels):
         metres = z * _metres(project.meta.units)
-        out.append((f"S-{101 + k}", f"Planta {name} (N {_elevation_text(metres)})"))
+        out.append((f"S-{101 + k}", _TEXT["framing_plan"].format(name, _elevation_text(metres))))
     if project.ndm == 2:
         if members(project):
             out.append(("S-201", _TEXT["elevation"]))
@@ -573,7 +570,7 @@ def framing_sheets(project: Any) -> list[tuple[str, str]]:
         for k, ref in enumerate(elevation_lines(project)[:MAX_PER_SERIES]):
             out.append((f"S-{201 + k}", _TEXT["axis_elevation"].format(ref.line_id)))
     if members(project):
-        out.append(("S-601", SCHEDULE_TITLE))
+        out.append(("S-601", _TEXT["member_schedule_title"]))
     return out
 
 

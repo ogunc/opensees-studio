@@ -18,8 +18,24 @@ from opensees_studio.views.dialogs.project_info import ProjectInfoDialog
 pytestmark = pytest.mark.gui
 
 
+def _titles(language: str) -> list[tuple[str, str]]:
+    spanish = language == "es"
+    return [("S-001", "Notas" if spanish else "Notes"), ("S-601", "Cuadro" if spanish else "Table")]
+
+
+def test_the_sheets_are_english_until_spanish_is_picked(qtbot) -> None:  # type: ignore[no-untyped-def]
+    dialog = DrawingsExportDialog(_titles, None)
+    qtbot.addWidget(dialog)
+    assert dialog.language() == "en"
+    dialog._sheets.item(0).setCheckState(Qt.CheckState.Unchecked)
+    dialog._language.setCurrentIndex(1)
+    assert dialog.language() == "es"
+    assert [dialog._sheets.item(k).text() for k in range(2)] == ["S-001  Notas", "S-601  Cuadro"]
+    assert dialog.sheets() == ["S-601"]  # the ticks stay
+
+
 def test_ok_needs_a_folder_and_a_sheet(qtbot, tmp_path: Path) -> None:  # type: ignore[no-untyped-def]
-    dialog = DrawingsExportDialog([("S-001", "Notas"), ("S-601", "Cuadro")], None)
+    dialog = DrawingsExportDialog(_titles, None)
     qtbot.addWidget(dialog)
     ok = dialog._buttons.button(QDialogButtonBox.StandardButton.Ok)
     assert not ok.isEnabled()

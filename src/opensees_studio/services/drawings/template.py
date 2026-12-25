@@ -24,10 +24,7 @@ from ezdxf.enums import TextEntityAlignment as TA  # noqa: N814 - the skill's na
 from ezdxf.filemanagement import new as _nuevo_dxf
 from ezdxf.fonts import fonts
 
-from opensees_studio.core.i18n import resource
-
-_TEXT = resource("es_drawings")
-"""Its Spanish words, data (``data/i18n/es_drawings.json``)."""
+from opensees_studio.core.drawings.texts import TEXT as _TEXT
 
 FONT = "arial.ttf"
 
@@ -206,15 +203,15 @@ def lamina(
     psp.add_line((xt, y0), (xt, y1), dxfattribs=L)
     filas = [  # de abajo hacia arriba: (alto, etiqueta, clave, altura de texto)
         (24, _TEXT["sheet"], "id", 7),
-        (26, "CONTENIDO", "titulo", 3.5),
-        (11, "ESCALA", "escala", 2.5),
-        (11, "FECHA", "fecha", 2.5),
+        (26, _TEXT["content"], "titulo", 3.5),
+        (11, _TEXT["scale"], "escala", 2.5),
+        (11, _TEXT["date"], "fecha", 2.5),
         (11, _TEXT["checked_by"], "reviso", 2.5),
         (11, _TEXT["drawn_by"], "dibujo", 2.5),
         (11, _TEXT["designed_by"], "diseno", 2.5),
-        (30, "REVISIONES", "revisiones", 2.5),
+        (30, _TEXT["revisions"], "revisiones", 2.5),
         (14, _TEXT["location"], "ubicacion", 2.5),
-        (14, "CLIENTE", "cliente", 2.5),
+        (14, _TEXT["client"], "cliente", 2.5),
         (22, _TEXT["project"], "proyecto", 3.5),
     ]
     datos = {**datos, "id": id_lamina}
@@ -289,7 +286,7 @@ def titulo_vista(psp: Any, pos: Any, numero: str, titulo: str, esc: float) -> No
     texto(psp, t, (x + 9, y + 1.5), h=5, capa="S-ANNO-TITL")
     ancho = fonts.make_font(FONT, 5).text_width(t)
     psp.add_line((x + 6, y), (x + 11 + ancho, y), dxfattribs={"layer": "S-ANNO-TITL"})
-    texto(psp, f"ESC. 1:{esc:g}", (x + 9, y - 4.5), h=2.5, capa="S-ANNO-TITL")
+    texto(psp, _TEXT["view_scale"].format(esc), (x + 9, y - 4.5), h=2.5, capa="S-ANNO-TITL")
 
 
 def soldadura_filete(

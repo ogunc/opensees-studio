@@ -15,14 +15,9 @@ from collections.abc import Iterable
 from dataclasses import dataclass, field
 from typing import Any
 
-from opensees_studio.core.i18n import resource
+from opensees_studio.core.drawings.texts import TEXT as _TEXT
 from opensees_studio.core.number_format import format_number
 from opensees_studio.core.units import UnitSystem, length_scale, stress_scale
-
-_TEXT = resource("es_drawings")
-"""Its Spanish words, data (``data/i18n/es_drawings.json``)."""
-
-PENDING = "POR DEFINIR"
 
 
 @dataclass(frozen=True)
@@ -35,7 +30,7 @@ class NoteSection:
 class GeneralNotes:
     sections: list[NoteSection] = field(default_factory=list)
     undefined: list[str] = field(default_factory=list)
-    """What reads ``POR DEFINIR``, in the order it appears."""
+    """What reads "to be defined", in the order it appears."""
 
 
 def _metric(units: UnitSystem) -> bool:
@@ -84,7 +79,7 @@ class _Notes:
 
     def pending(self, label: str) -> str:
         self.result.undefined.append(label)
-        return f"{label}: {PENDING}"
+        return f"{label}: {_TEXT['pending']}"
 
     def add(self, title: str, lines: Iterable[str]) -> None:
         """A numbered section (only the sections there are count)."""
@@ -94,26 +89,27 @@ class _Notes:
             self.result.sections.append(NoteSection(f"{number}. {title}", kept))
 
 
-#: Codes of the structures a wizard makes, by workspace (core.workspaces).
+#: Texts of the codes of the structures a wizard makes, by workspace (core.workspaces).
 WORKSPACE_CODES = {
-    "bridge": "AASHTO LRFD BRIDGE DESIGN SPECIFICATIONS, 9.ª ED. (2020)",
-    "tank": "AWWA D100-21",
+    "bridge": "aashto_code",
+    "tank": "tank_code",
 }
 
+#: Texts of the seismic systems of the design settings.
 SEISMIC_SYSTEMS = {
-    "R3": _TEXT["system_r3"],
-    "OMF": _TEXT["system_omf"],
-    "IMF": _TEXT["system_imf"],
-    "SMF": _TEXT["system_smf"],
-    "OCBF": _TEXT["system_ocbf"],
-    "SCBF": _TEXT["system_scbf"],
-    "EBF": _TEXT["system_ebf"],
-    "BRBF": _TEXT["system_brbf"],
+    "R3": "system_r3",
+    "OMF": "system_omf",
+    "IMF": "system_imf",
+    "SMF": "system_smf",
+    "OCBF": "system_ocbf",
+    "SCBF": "system_scbf",
+    "EBF": "system_ebf",
+    "BRBF": "system_brbf",
 }
 
 
 def general_notes(project: Any) -> GeneralNotes:
-    """The notes of sheet S-001 (Spanish, upper case)."""
+    """The notes of sheet S-001 (upper case, in the language of the drawings)."""
     notes = _Notes()
     meta = project.meta
     units = meta.units
@@ -129,10 +125,10 @@ def general_notes(project: Any) -> GeneralNotes:
         [
             _TEXT["project_line"].format(meta.name.upper()),
             meta.description.upper(),
-            f"CLIENTE: {meta.client.upper()}" if meta.client else "",
+            _TEXT["client_line"].format(meta.client.upper()) if meta.client else "",
             _TEXT["location_line"].format(meta.location.upper()) if meta.location else "",
             _TEXT["dimensions_metric"] if _metric(units) else _TEXT["dimensions_imperial"],
-            "NO TOMAR MEDIDAS A ESCALA SOBRE EL PLANO.",
+            _TEXT["do_not_scale"],
             _TEXT["verify_dimensions"],
         ],
     )
@@ -140,7 +136,7 @@ def general_notes(project: Any) -> GeneralNotes:
     codes = []
     workspace_code = WORKSPACE_CODES.get(meta.workspace)
     if workspace_code:
-        codes.append(workspace_code)
+        codes.append(_TEXT[workspace_code])
     if steel:
         method = getattr(design, "method", "LRFD") if design is not None else "LRFD"
         code = getattr(design, "code", "AISC 360-22") if design is not None else "AISC 360-22"
@@ -156,7 +152,7 @@ def general_notes(project: Any) -> GeneralNotes:
             codes.append(_TEXT["cold_formed_code"])
     if concrete or footings or (design is not None and design.concrete is not None):
         edition = getattr(design, "concrete_code", "ACI 318-25")
-        codes.append(f"CONCRETO: {edition}")
+        codes.append(_TEXT["concrete_code"].format(edition))
     if getattr(project, "masonry_walls", None):
         codes.append(notes.pending(_TEXT["masonry"]))
     basis = getattr(meta, "design_basis", None)
@@ -180,10 +176,10 @@ def general_notes(project: Any) -> GeneralNotes:
     loads.append(stated(_TEXT["design_live_load"], getattr(basis, "live_load", "")))
     system_x = getattr(design, "seismic_system", "none") if design is not None else "none"
     if system_x in SEISMIC_SYSTEMS:
-        loads.append(f"SISTEMA SISMORRESISTENTE: {SEISMIC_SYSTEMS[system_x]}")
+        loads.append(_TEXT["seismic_system"].format(_TEXT[SEISMIC_SYSTEMS[system_x]]))
     system_y = getattr(design, "seismic_system_y", None) if design is not None else None
     if system_y in SEISMIC_SYSTEMS and system_y != system_x:
-        loads.append(f"SISTEMA SISMORRESISTENTE EN Y: {SEISMIC_SYSTEMS[system_y]}")
+        loads.append(_TEXT["seismic_system_y"].format(_TEXT[SEISMIC_SYSTEMS[system_y]]))
     sds = getattr(design, "sds", None) if design is not None else None
     seismic = getattr(basis, "seismic_parameters", "")
     if seismic.strip():
@@ -202,25 +198,27 @@ def general_notes(project: Any) -> GeneralNotes:
     for shape, grade in sorted(grades.items()):
         mats.append(f"{shape}: {grade.upper()}")
     for m in concrete:
-        mats.append(f"CONCRETO {m.name.upper()}: F'C = {stress_text(float(m.fc), units)}")
+        mats.append(
+            _TEXT["concrete_material"].format(m.name.upper(), stress_text(float(m.fc), units))
+        )
     if steel:
-        mats.append(notes.pending("PERNOS (ASTM F3125, GRADO Y TIPO DE JUNTA)"))
+        mats.append(notes.pending(_TEXT["bolts_pending"]))
     if plates:
         rods = sorted({(p.rod_grade, p.rod_diameter) for p in plates})
         for grade, diameter in rods:
-            mats.append(f"ANCLAS ASTM {grade.upper()}, Ø {length_text(diameter, units)}")
+            mats.append(_TEXT["anchor_rods"].format(grade.upper(), length_text(diameter, units)))
     elif steel:
-        mats.append(notes.pending("ANCLAS (ASTM F1554)"))
+        mats.append(notes.pending(_TEXT["anchors_pending"]))
     for f in footings[:1]:
         mats.append(_TEXT["footing_reinforcement"].format(stress_text(f.fy, units)))
     notes.add(_TEXT["materials"], mats)
 
     if steel:
         notes.add(
-            "SOLDADURA",
+            _TEXT["welding"],
             [
                 "AWS D1.1" + (_TEXT["welding_cold_formed"] if _cold_formed(project) else "") + ".",
-                notes.pending("ELECTRODOS"),
+                notes.pending(_TEXT["electrodes"]),
                 _TEXT["weld_symbols"],
             ],
         )
@@ -230,27 +228,27 @@ def general_notes(project: Any) -> GeneralNotes:
         cover = min(f.cover for f in footings)
         depths = sorted({round(float(getattr(f, "depth", 0.0)), 9) for f in footings})
         depth_line = (
-            "PROFUNDIDAD DE DESPLANTE Df: "
+            _TEXT["foundation_depth_line"]
             + ", ".join(length_text(d, units) for d in depths)
             + _TEXT["under_column_bases"]
             if depths and depths[0] > 0.0
-            else notes.pending("PROFUNDIDAD DE DESPLANTE")
+            else notes.pending(_TEXT["foundation_depth"])
         )
         notes.add(
-            "FUNDACIONES",
+            _TEXT["foundations"],
             [
                 _TEXT["soil_bearing_line"].format(stress_text(bearing, units)),
                 _TEXT["footing_concrete"].format(stress_text(footings[0].fc, units)),
-                f"RECUBRIMIENTO LIBRE DEL REFUERZO: {length_text(cover, units)}",
+                _TEXT["clear_cover"].format(length_text(cover, units)),
                 depth_line,
             ],
         )
     elif concrete or plates:
-        notes.add("FUNDACIONES", [notes.pending(_TEXT["soil_bearing"])])
+        notes.add(_TEXT["foundations"], [notes.pending(_TEXT["soil_bearing"])])
 
     if steel:
         notes.add(
-            "PINTURA Y MONTAJE",
+            _TEXT["paint_and_erection"],
             [
                 notes.pending(_TEXT["surface_paint"]),
                 _TEXT["erection_inspection"],
@@ -258,10 +256,10 @@ def general_notes(project: Any) -> GeneralNotes:
         )
 
     notes.add(
-        "ALCANCE DEL PLANO",
+        _TEXT["drawing_scope"],
         [
             _TEXT["working_document"],
-            f"GENERADO POR OPENSEES STUDIO EL {_dt.date.today().isoformat()}.",
+            _TEXT["generated_on"].format(_dt.date.today().isoformat()),
         ],
     )
     return notes.result
@@ -295,7 +293,6 @@ def title_block(project: Any, sheet: str, title: str, scale: str = "-") -> dict[
 
 
 __all__ = [
-    "PENDING",
     "GeneralNotes",
     "NoteSection",
     "general_notes",

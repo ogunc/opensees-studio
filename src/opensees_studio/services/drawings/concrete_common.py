@@ -10,13 +10,10 @@ from typing import Any
 
 from ezdxf.fonts import fonts
 
-from opensees_studio.core.i18n import resource
+from opensees_studio.core.drawings.texts import TEXT as _TEXT
 from opensees_studio.core.number_format import format_number
 from opensees_studio.services.drawings import template as t
 from opensees_studio.services.drawings.rc_members import ConcreteDrawing
-
-_TEXT = resource("es_drawings")
-"""Its Spanish words, data (``data/i18n/es_drawings.json``)."""
 
 NOTES_WIDTH = 105.0
 """Paper width of the notes column, mm."""
@@ -68,10 +65,11 @@ def mm_text(value: float) -> str:
 def material_lines(drawing: ConcreteDrawing) -> list[str]:
     fc, fy = drawing.fc_mpa, drawing.fy_mpa
     lines = [
-        f"CONCRETO: f'c = {format_number(round(fc, 1))} MPa "
-        f"({format_number(round(fc / KG_CM2))} kg/cm²).",
+        _TEXT["concrete_strength"].format(
+            format_number(round(fc, 1)), format_number(round(fc / KG_CM2))
+        ),
         _TEXT["rebar_steel"].format(format_number(round(fy)), format_number(round(fy / KG_CM2))),
-        "DIMENSIONES EN mm.",
+        _TEXT["dimensions_mm"],
     ]
     if drawing.special:
         lines.append(_TEXT["special_frame_hoops"].format(code=drawing.code))
@@ -79,7 +77,7 @@ def material_lines(drawing: ConcreteDrawing) -> list[str]:
 
 
 def development_rows(drawing: ConcreteDrawing) -> list[list[str]]:
-    rows = [[_TEXT["bar"], "ld INF.", "ld SUP.", "ldh 90°", "TRASL. INF.", "TRASL. SUP."]]
+    rows = [list(_TEXT["development_columns"])]
     for dev in drawing.developments.values():
         rows.append(
             [
@@ -127,14 +125,14 @@ def notes_column(
     psp: Any, drawing: ConcreteDrawing, extra: list[str], x: float, top: float, bottom: float
 ) -> None:
     """Materials, the ld table and ``extra`` notes in a column of :data:`NOTES_WIDTH`."""
-    t.texto(psp, "NOTAS", (x, top), h=3.5, capa="S-ANNO-TITL")
+    t.texto(psp, _TEXT["notes"], (x, top), h=3.5, capa="S-ANNO-TITL")
     y = top - 7.0
     for line in material_lines(drawing):
         for part in wrap(line, NOTES_WIDTH):
             t.texto(psp, part, (x, y), capa="S-ANNO-NOTE", mayus=False)
             y -= LINE
     y -= 2.0
-    t.texto(psp, "LONGITUDES DE DESARROLLO Y TRASLAPE (mm)", (x, y), capa="S-ANNO-NOTE")
+    t.texto(psp, _TEXT["development_title"], (x, y), capa="S-ANNO-NOTE")
     y = table(psp, development_rows(drawing), x, y - 2.5, NOTES_WIDTH) - 5.0
     general = [
         _TEXT["development_length"].format(code=drawing.code),

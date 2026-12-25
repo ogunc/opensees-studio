@@ -19,19 +19,15 @@ from ezdxf import bbox
 from ezdxf.fonts import fonts
 
 from opensees_studio.core.drawings.framing import (
-    SCHEDULE_TITLE,
     Bar,
     FramingView,
     framing_view,
     schedule,
 )
 from opensees_studio.core.drawings.general_notes import title_block
-from opensees_studio.core.i18n import resource
+from opensees_studio.core.drawings.texts import TEXT as _TEXT
 from opensees_studio.core.number_format import format_number
 from opensees_studio.services.drawings import template as t
-
-_TEXT = resource("es_drawings")
-"""Its Spanish words, data (``data/i18n/es_drawings.json``)."""
 
 SCALES = (20, 50, 100, 200, 500, 1000, 2000)
 """ISO 5455 scales tried, the largest drawing first."""
@@ -145,13 +141,12 @@ def _readable(angle: float) -> float:
 
 TYPICAL = 3
 """Parallel members of one designation and span, at least this many, are labelled once."""
-TYPICAL_SUFFIX = _TEXT["typical"]
 ALONG = (0.5, 0.3, 0.7, 0.4, 0.6, 0.2, 0.8)
 """Where along a member its label is tried, as fractions of its length."""
 
 
 def _typical(bars: list[Bar]) -> tuple[list[Bar], set[int]]:
-    """The bars to label; ``TÍP.`` ones (one of each parallel family) by index."""
+    """The bars to label; typical ones (one of each parallel family) by index."""
     families: dict[tuple[Any, ...], list[int]] = {}
     for k, bar in enumerate(bars):
         (x1, y1), (x2, y2) = bar.start, bar.end
@@ -194,7 +189,7 @@ def _members(view: FramingView, msp: Any, labels: Labels) -> None:
         labels.block(text_box(col.at, 0.0, 2 * half, 2 * half))
     to_label, typical = _typical(sorted(view.bars, key=lambda b: -b.length))
     for k, bar in enumerate(to_label):
-        text = bar.label + (TYPICAL_SUFFIX if k in typical else "")
+        text = bar.label + (_TEXT["typical"] if k in typical else "")
         (x1, y1), (x2, y2) = bar.start, bar.end
         angle = _readable(math.atan2(y2 - y1, x2 - x1))
         nx, ny = -math.sin(angle), math.cos(angle)
@@ -213,7 +208,7 @@ def _members(view: FramingView, msp: Any, labels: Labels) -> None:
     for col in view.columns:
         by_label.setdefault(col.label, []).append(col.at)
     for label, points in by_label.items():
-        text = label + (TYPICAL_SUFFIX if len(points) >= TYPICAL else "")
+        text = label + (_TEXT["typical"] if len(points) >= TYPICAL else "")
         if len(points) >= TYPICAL:
             points = sorted(points, key=lambda p: (-p[1], p[0]))
         width = _width(text) * esc
@@ -366,7 +361,7 @@ def place_view(
     title_at = (centre[0] - w / 2.0 + 6.0, centre[1] - h / 2.0 - 10.0)
     t.titulo_vista(psp, title_at, "1", title, esc)
     if omitted:
-        note = f"{omitted} DESIGNACIONES OMITIDAS POR FALTA DE ESPACIO: VER CUADRO S-601"
+        note = _TEXT["designations_left_out_upper"].format(omitted)
         t.texto(psp, note, (title_at[0] + 3.0, title_at[1] - 10.0), capa="S-ANNO-NOTE")
     return doc, omitted
 
@@ -379,18 +374,10 @@ def framing_sheet(project: Any, sheet: str, size: str) -> tuple[Any, list[str]]:
     doc, omitted = place_view(project, sheet, size, view.title, lambda esc: _draw_view(view, esc))
     notes = []
     if omitted:
-        notes.append(f"{sheet}: {omitted} designaciones omitidas por falta de espacio")
+        notes.append(f"{sheet}: {_TEXT['designations_left_out'].format(omitted)}")
     return doc, notes
 
 
-HEADERS = (
-    _TEXT["designation"],
-    "GRADO",
-    _TEXT["bar_count"],
-    "LONGITUD (m)",
-    _TEXT["weight_per_length"],
-    _TEXT["weight"],
-)
 ROW = 7.0
 
 
@@ -406,7 +393,7 @@ def table_sheet(
     """A sheet holding one table: ``cells[0]`` is the header row; ``notes`` go under it."""
     widths = [max(_width(c[k]) for c in cells) + 6.0 for k in range(len(cells[0]))]
     doc = t.nuevo_plano()
-    data = title_block(project, sheet, title, "SIN ESCALA")
+    data = title_block(project, sheet, title, _TEXT["bending_no_scale"])
     psp, (x0, y0, x1, y1) = t.lamina(doc, sheet, size, data)
     left = x0 + 10.0
     top = y1 - 22.0
@@ -438,7 +425,7 @@ def table_sheet(
 def schedule_sheet(project: Any, size: str) -> tuple[Any, list[str]]:
     """Sheet S-601: the member schedule."""
     table = schedule(project)
-    cells = [list(HEADERS)]
+    cells = [list(_TEXT["member_schedule_columns"])]
     for row in table.rows:
         cells.append(
             [
@@ -458,7 +445,7 @@ def schedule_sheet(project: Any, size: str) -> tuple[Any, list[str]]:
     ]
     if any(row.unit_weight is None for row in table.rows):
         lines.append(_TEXT["framing_no_weight_note"])
-    doc = table_sheet(project, "S-601", size, SCHEDULE_TITLE, cells, lines)
+    doc = table_sheet(project, "S-601", size, _TEXT["member_schedule_title"], cells, lines)
     return doc, list(table.undefined)
 
 

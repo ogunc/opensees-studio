@@ -16,6 +16,7 @@ pytest.importorskip("openseespy.opensees")
 from opensees_studio.core.design.settings import DesignLoadSet
 from opensees_studio.core.drawings import foundations
 from opensees_studio.core.drawings.general_notes import general_notes
+from opensees_studio.core.drawings.texts import drawing_language
 from opensees_studio.services import load_project
 from opensees_studio.services.concrete_reinforcement import apply_design, design_reinforcement
 from opensees_studio.services.drawings.sheets import available_sheets, build_sheet
@@ -24,6 +25,12 @@ from opensees_studio.services.opensees_runner import OpenSeesRunner
 
 EXAMPLES = Path(__file__).resolve().parents[2] / "examples"
 KGF_CM2 = 98_066.5
+
+
+@pytest.fixture(autouse=True, scope="module")
+def _in_spanish():  # type: ignore[no-untyped-def]
+    with drawing_language("es"):
+        yield
 
 
 @pytest.fixture(scope="module")

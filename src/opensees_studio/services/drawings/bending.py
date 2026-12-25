@@ -10,32 +10,26 @@ bars up by size, with the commercial bars to order. No Qt.
 from __future__ import annotations
 
 import math
+from collections.abc import Mapping
 from typing import Any
 
 from opensees_studio.core.design.bar_shapes import SKETCHES, BarShape, tie_extension
 from opensees_studio.core.drawings.general_notes import title_block
-from opensees_studio.core.i18n import resource
+from opensees_studio.core.drawings.texts import TEXT as _TEXT
+from opensees_studio.core.drawings.texts import current_drawing_language
 from opensees_studio.core.number_format import format_number
 from opensees_studio.services.bar_schedule import NOTES_ES, USES, BarRow, BarSchedule
 from opensees_studio.services.drawings import template as t
 from opensees_studio.services.drawings.concrete_common import mm_text, wrap
 from opensees_studio.services.drawings.framing import DrawingError, free_area, table_sheet
 
-_TEXT = resource("es_drawings")
-
 PER_SHEET = 27
 FIRST_SHEET = 603
 ROW = 8.0
 HEAD = 10.0
-#: The columns of a sheet: title (``data/i18n/es_drawings.json``) and width in mm.
-COLUMNS = tuple(
-    zip(
-        _TEXT["bending_columns"],
-        (15.0, 12.0, 18.0, 14.0, 26.0, 13.0, 13.0, 13.0, 17.0, 17.0, 19.0, 18.0, 18.0, 60.0),
-        strict=True,
-    )
-)
-_SHAPE, _LOCATION = _TEXT["bending_columns"][4], _TEXT["bending_columns"][-1]
+#: Widths of the columns of a sheet, mm; their titles are the text ``bending_columns``.
+WIDTHS = (15.0, 12.0, 18.0, 14.0, 26.0, 13.0, 13.0, 13.0, 17.0, 17.0, 19.0, 18.0, 18.0, 60.0)
+_SHAPE, _LOCATION = 4, len(WIDTHS) - 1
 SKETCH_SCALE = 0.17
 """mm of paper per unit of the sketch's 100 x 40 box."""
 
@@ -57,6 +51,11 @@ def bending_titles(schedule: BarSchedule) -> list[tuple[str, str]]:
     return out + [(s, _TEXT["bending_summary"]) for s in ids[-1:]]
 
 
+def _own_words(text: str, spanish: Mapping[str, str]) -> str:
+    """A text of the schedule (English there) in the language of the drawings."""
+    return (spanish[text] if current_drawing_language() == "es" else text).upper()
+
+
 def _cells(row: BarRow) -> list[str]:
     dims = [mm_text(v) for v in row.shape.dims] + ["-", "-", "-"]
     each = row.per_member
@@ -72,7 +71,7 @@ def _cells(row: BarRow) -> list[str]:
         mm_text(row.cut_length),
         format_number(round(row.total_length / 1000.0, 1)),
         format_number(round(row.mass, 1)),
-        USES[row.use].upper(),
+        _own_words(row.use, USES),
     ]
 
 
@@ -103,7 +102,7 @@ def _hook_note(schedule: BarSchedule) -> str:
 
 def notes_text(schedule: BarSchedule) -> list[str]:
     hook = _hook_note(schedule)
-    return [NOTES_ES[n].upper() for n in schedule.notes] + ([hook] if hook else [])
+    return [_own_words(n, NOTES_ES) for n in schedule.notes] + ([hook] if hook else [])
 
 
 def bending_sheet(project: Any, schedule: BarSchedule, sheet: str, size: str) -> Any:
@@ -115,7 +114,7 @@ def bending_sheet(project: Any, schedule: BarSchedule, sheet: str, size: str) ->
         return _summary_sheet(project, schedule, sheet, size, title)
     rows = schedule.rows[index * PER_SHEET : (index + 1) * PER_SHEET]
     x0, y0, x1, y1 = free_area(size)
-    width = sum(w for _name, w in COLUMNS)
+    width = sum(WIDTHS)
     left, top = x0 + 8.0, y1 - 18.0
     if left + width > x1 - 4.0 or top - HEAD - ROW * PER_SHEET < y0 + 4.0:
         raise DrawingError(f"{sheet}: the bending schedule does not fit on {size}.")
@@ -127,16 +126,16 @@ def bending_sheet(project: Any, schedule: BarSchedule, sheet: str, size: str) ->
     t.texto(psp, heading, (left, y1 - 11.0), h=5, capa="S-ANNO-TITL", mayus=False)
     attribs = {"layer": "S-ANNO-SCHD"}
 
-    def text(value: str, x: float, y: float, w: float, name: str) -> None:
-        align = t.TA.MIDDLE_LEFT if name == _LOCATION else t.TA.MIDDLE_CENTER
-        px = x + 2.0 if name == _LOCATION else x + w / 2.0
+    def text(value: str, x: float, y: float, w: float, column: int) -> None:
+        align = t.TA.MIDDLE_LEFT if column == _LOCATION else t.TA.MIDDLE_CENTER
+        px = x + 2.0 if column == _LOCATION else x + w / 2.0
         t.texto(psp, value, (px, y), h=2.0, capa="S-ANNO-SCHD", alin=align, mayus=False)
 
     bottom = top - HEAD - ROW * len(rows)
     x = left
-    for name, w in COLUMNS:
+    for column, (name, w) in enumerate(zip(_TEXT["bending_columns"], WIDTHS, strict=True)):
         psp.add_line((x, top), (x, bottom), dxfattribs=attribs)
-        text(name, x, top - HEAD / 2.0, w, name)
+        text(name, x, top - HEAD / 2.0, w, column)
         x += w
     psp.add_line((x, top), (x, bottom), dxfattribs=attribs)
     psp.add_line((left, top), (left + width, top), dxfattribs=attribs)
@@ -144,11 +143,11 @@ def bending_sheet(project: Any, schedule: BarSchedule, sheet: str, size: str) ->
         y = top - HEAD - k * ROW
         psp.add_line((left, y), (left + width, y), dxfattribs=attribs)
         x = left
-        for (name, w), value in zip(COLUMNS, _cells(row), strict=True):
-            if name == _SHAPE:
+        for column, (w, value) in enumerate(zip(WIDTHS, _cells(row), strict=True)):
+            if column == _SHAPE:
                 _sketch(psp, row.shape, x + w / 2.0, y - ROW / 2.0)
             else:
-                text(value, x, y - ROW / 2.0, w, name)
+                text(value, x, y - ROW / 2.0, w, column)
             x += w
     psp.add_line((left, bottom), (left + width, bottom), dxfattribs=attribs)
     return doc

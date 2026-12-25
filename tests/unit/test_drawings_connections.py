@@ -10,8 +10,17 @@ import pytest
 from opensees_studio.core.design.base_plate import BasePlateDesign
 from opensees_studio.core.design.settings import DesignSettings
 from opensees_studio.core.design.shear_tab_model import ShearTabDesign
+from opensees_studio.core.drawings.texts import drawing_language
 from opensees_studio.services import load_project
 from opensees_studio.services.drawings import connections, sheets
+
+
+@pytest.fixture(autouse=True, scope="module")
+def _in_spanish():  # type: ignore[no-untyped-def]
+    """These read the Spanish sheets; ``test_drawing_language.py`` the English ones."""
+    with drawing_language("es"):
+        yield
+
 
 EXAMPLES = Path(__file__).resolve().parents[2] / "examples"
 

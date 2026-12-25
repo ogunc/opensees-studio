@@ -31,7 +31,7 @@ from opensees_studio.core.design.bar_shapes import hook_leg
 from opensees_studio.core.design.rc_design import Bar, beam_bars
 from opensees_studio.core.design.rc_shapes import RectGeometry
 from opensees_studio.core.drawings.general_notes import title_block
-from opensees_studio.core.i18n import resource
+from opensees_studio.core.drawings.texts import TEXT as _TEXT
 from opensees_studio.services.bar_schedule import (
     FIRST_STIRRUP,
     BeamBars,
@@ -57,9 +57,6 @@ from opensees_studio.services.drawings.rc_members import (
     ConcreteDrawing,
     Span,
 )
-
-_TEXT = resource("es_drawings")
-"""Its Spanish words, data (``data/i18n/es_drawings.json``)."""
 
 PER_SHEET = 4
 SCALES = (50, 100, 200)
@@ -135,7 +132,7 @@ class _Elevation:
         if span.side is not None:
             n, name = span.side
             if span.side != self.run.spans[0].side:  # the sections show the first span's
-                self.text(f"2 x {n} {name} LATERALES", ((f_l + f_r) / 2.0, -16.0 * esc))
+                self.text(_TEXT["side_bars"].format(n, name), ((f_l + f_r) / 2.0, -16.0 * esc))
         self.stirrups(index, span, f_l, f_r)
 
     def pieces(self) -> None:
@@ -166,7 +163,7 @@ class _Elevation:
             label = f"{'+' if piece.added else ''}{piece.n} {piece.bar} {piece.mark}"
             label += f" L={mm_text(shape.cut_length(db))}"
             if not piece.added and piece.b in laps:
-                label += f" TRASL. {mm_text(laps[piece.b])}"
+                label += _TEXT["lap_label"].format(mm_text(laps[piece.b]))
             where = (piece.a + piece.b) / 2.0
             half = 0.5 * TEXT_WIDTH * len(label) * esc
             where = self.clear_of_columns(where, half)
@@ -195,7 +192,8 @@ class _Elevation:
         for k in range(1, n + 1):
             y = run.cover + k * (run.h - 2.0 * run.cover) / (n + 1)
             self.line((piece.a, y), (piece.b, y))
-        text = f"{piece.n} {piece.bar} {piece.mark} LAT. L={mm_text(piece.shape().cut_length(piece.diameter))}"
+        length = mm_text(piece.shape().cut_length(piece.diameter))
+        text = _TEXT["side_bar_label"].format(piece.n, piece.bar, piece.mark, length)
         self.text(text, ((piece.a + piece.b) / 2.0, run.h / 2.0 + 1.5 * esc))
 
     def stirrups(self, index: int, span: Span, f_l: float, f_r: float) -> None:
@@ -206,16 +204,18 @@ class _Elevation:
         layout = self.bars.stirrups[index]
         for p in layout.positions:
             self.line((f_l + p, y0), (f_l + p, y1), LAYER_STIRRUP)
-        legs = f"{span.legs} RAMAS" if span.legs != 2 else ""
-        text = (
-            f"E {span.stirrup}{' ' + legs if legs else ''} {self.bars.stirrup_marks[index]}: "
-            f"1@{mm_text(FIRST_STIRRUP)}, "
-            f"{max(layout.end - 1, 0)}@{mm_text(span.spacing_end)} C/EXTREMO, "
-            f"RESTO @{mm_text(span.spacing_middle)} (EXTREMO {mm_text(span.end_length)})"
+        legs = _TEXT["legs"].format(span.legs) if span.legs != 2 else ""
+        text = _TEXT["stirrup_label"].format(
+            bars=f"{span.stirrup}{' ' + legs if legs else ''} {self.bars.stirrup_marks[index]}",
+            first=mm_text(FIRST_STIRRUP),
+            count=max(layout.end - 1, 0),
+            end=mm_text(span.spacing_end),
+            rest=mm_text(span.spacing_middle),
+            length=mm_text(span.end_length),
         )
         self.text(text, ((f_l + f_r) / 2.0, -12.0 * esc))
         if layout.lap is not None:
-            lap = f"EN TRASLAPES @{mm_text(layout.lap[1])}: {len(layout.positions)} EN TOTAL"
+            lap = _TEXT["lap_stirrups"].format(mm_text(layout.lap[1]), len(layout.positions))
             self.text(lap, ((f_l + f_r) / 2.0, -22.0 * esc))
 
     def cut_marks(self, span: Span, left_column: float) -> None:
@@ -304,7 +304,7 @@ def _section(
     small(f"{top[0]} {top[1]}", (x_top, h * k - inset), t.TA.MIDDLE_LEFT)
     small(f"{bottom[0]} {bottom[1]}", (x_bottom, inset), t.TA.MIDDLE_LEFT)
     if span.side is not None:
-        small(f"2 x {span.side[0]} {span.side[1]} LAT.", (right, h * k / 2.0), t.TA.MIDDLE_LEFT)
+        small(_TEXT["side_bars_short"].format(*span.side), (right, h * k / 2.0), t.TA.MIDDLE_LEFT)
     small(f"{mm_text(b)} x {mm_text(h)}", (ox + b * k / 2.0, -5.0 * esc), t.TA.MIDDLE_CENTER)
 
 

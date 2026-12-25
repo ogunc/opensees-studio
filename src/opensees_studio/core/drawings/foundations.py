@@ -11,7 +11,7 @@ diameter (``Ø16`` in a metric project, ``#5`` in eighths of an inch in a US
 one) and its spacing in millimetres, as ACI calls it (``Ø16 @ 200 INF.``). The
 anchor rods of a base plate designed at the footing's support are listed with
 their diameter, grade and embedment; their projection above the concrete is not
-in the model and reads ``POR DEFINIR``.
+in the model and reads "to be defined".
 
 No Qt, no ezdxf.
 """
@@ -23,12 +23,9 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from opensees_studio.core.drawings.framing import Axis, plan_system
-from opensees_studio.core.drawings.general_notes import PENDING, stress_text
-from opensees_studio.core.i18n import resource
+from opensees_studio.core.drawings.general_notes import stress_text
+from opensees_studio.core.drawings.texts import TEXT as _TEXT
 from opensees_studio.core.units import UnitSystem, length_scale, metres_per_unit
-
-_TEXT = resource("es_drawings")
-"""Its Spanish words, data (``data/i18n/es_drawings.json``)."""
 
 DETAILS_PER_SHEET = 2
 """Footing types per detail sheet (S-501, S-502…)."""
@@ -61,9 +58,10 @@ class Anchors:
     """From the plate centre to the rod rows, mm."""
 
     def callout(self, units: UnitSystem) -> str:
-        return (
-            f"{self.count} ANCLAS {bar_name(self.diameter, units)} {self.grade} "
-            f"EMB. {self.embedment:.0f}"
+        return str(
+            _TEXT["anchors_callout"].format(
+                self.count, bar_name(self.diameter, units), self.grade, self.embedment
+            )
         )
 
 
@@ -97,12 +95,14 @@ class FootingType:
 
     def callouts(self, units: UnitSystem) -> list[str]:
         out = [
-            f"{bar_name(self.bar_x[0], units)} @ {self.bar_x[1]:.0f} EN X INF.",
-            f"{bar_name(self.bar_y[0], units)} @ {self.bar_y[1]:.0f} EN Y INF.",
+            f"{bar_name(self.bar_x[0], units)} @ {self.bar_x[1]:.0f}{_TEXT['along_x']}{_TEXT['bottom']}",
+            f"{bar_name(self.bar_y[0], units)} @ {self.bar_y[1]:.0f}{_TEXT['along_y']}{_TEXT['bottom']}",
         ]
         if self.top_bar is not None:
-            both = " AMBOS SENTIDOS" if self.kind == "isolated" else ""
-            out.append(f"{bar_name(self.top_bar[0], units)} @ {self.top_bar[1]:.0f} SUP.{both}")
+            both = _TEXT["both_ways"] if self.kind == "isolated" else ""
+            out.append(
+                f"{bar_name(self.top_bar[0], units)} @ {self.top_bar[1]:.0f}{_TEXT['top']}{both}"
+            )
         return out
 
 
@@ -304,7 +304,7 @@ def foundation_plan(project: Any, widths: dict[int, float] | None = None) -> Fou
     for ftype in footing_types(project):
         for nid in ftype.nodes:
             marks.setdefault((ftype.kind, nid), ftype.mark)
-    plan = FoundationPlan("PLANTA DE FUNDACIONES")
+    plan = FoundationPlan(_TEXT["foundation_plan_upper"])
     for f in getattr(design, "footings", []):
         node = nodes.get(f.node_id)
         if node is None:
@@ -426,25 +426,11 @@ def foundation_sheets(project: Any) -> list[tuple[str, str]]:
         return []
     out = []
     if project.ndm == 3:
-        out.append((FOUNDATION_PLAN, "Planta de fundaciones"))
+        out.append((FOUNDATION_PLAN, _TEXT["foundation_plan"]))
     for sheet, group in detail_sheets(project):
         out.append((sheet, _TEXT["footing_details_title"] + ", ".join(t.mark for t in group)))
     out.append((FOOTING_SCHEDULE, _TEXT["footing_schedule_title"]))
     return out
-
-
-SCHEDULE_HEADERS = (
-    "MARCA",
-    "CANT.",
-    "L x B x h (mm)",
-    "PEDESTAL (mm)",
-    "REFUERZO INF.",
-    "REFUERZO SUP.",
-    "f'c",
-    "fy",
-    "N.F.Z. (m)",
-    "qa",
-)
 
 
 def schedule_rows(project: Any) -> list[list[str]]:
@@ -458,8 +444,8 @@ def schedule_rows(project: Any) -> list[list[str]]:
             if pedestal.height > 0.0
             else "-"
         )
-        bottom = ", ".join(ftype.callouts(units)[:2]).replace(" INF.", "")
-        top = ftype.callouts(units)[2].split(" SUP.")[0] if ftype.top_bar else "-"
+        bottom = ", ".join(ftype.callouts(units)[:2]).replace(_TEXT["bottom"], "")
+        top = ftype.callouts(units)[2].split(_TEXT["top"])[0] if ftype.top_bar else "-"
         rows.append(
             [
                 ftype.mark,
@@ -489,8 +475,6 @@ __all__ = [
     "DETAILS_PER_SHEET",
     "FOOTING_SCHEDULE",
     "FOUNDATION_PLAN",
-    "PENDING",
-    "SCHEDULE_HEADERS",
     "Anchors",
     "FootingType",
     "FoundationPlan",

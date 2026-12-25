@@ -144,7 +144,7 @@ def test_drawings_are_written_and_what_is_pending_is_listed(qtbot, monkeypatch, 
     controller.drawings()
     assert (tmp_path / "S-001.dxf").is_file()
     assert log and log[0].startswith("Exported drawings: S-001.dxf")
-    assert "SISMO" in told[0]
+    assert "SEISMIC" in told[0]
     assert asked == []
 
 

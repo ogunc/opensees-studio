@@ -19,7 +19,7 @@ from opensees_studio.core.design.rc_design import Bar, column_bars
 from opensees_studio.core.design.rc_round import round_bars
 from opensees_studio.core.design.rc_shapes import CircGeometry, RectGeometry
 from opensees_studio.core.drawings.general_notes import title_block
-from opensees_studio.core.i18n import resource
+from opensees_studio.core.drawings.texts import TEXT as _TEXT
 from opensees_studio.core.units import UnitSystem, length_scale
 from opensees_studio.services.bar_schedule import bar_schedule
 from opensees_studio.services.drawings import template as t
@@ -34,9 +34,6 @@ from opensees_studio.services.drawings.concrete_common import (
 )
 from opensees_studio.services.drawings.framing import DrawingError, free_area
 from opensees_studio.services.drawings.rc_members import ColumnType, ConcreteDrawing
-
-_TEXT = resource("es_drawings")
-"""Its Spanish words, data (``data/i18n/es_drawings.json``)."""
 
 PER_SHEET = 8
 COLUMNS = 4
@@ -120,22 +117,23 @@ def describe(ctype: ColumnType, drawing: ConcreteDrawing) -> list[str]:
     lines = [
         f"{ctype.section}: {mm_text(ctype.b)} x {mm_text(ctype.h)}",
         f"{detail.bar_count} {detail.bar}",
-        f"AROS {detail.tie} ({len(along_z)} x {len(along_y)} RAMAS)",
+        _TEXT["ties_label"].format(detail.tie, len(along_z), len(along_y)),
     ]
     if detail.n_round is not None:
         lines[0] = f"{ctype.section}: D = {mm_text(ctype.b)}"
-        kind = "ESPIRAL" if detail.spiral else "AROS CIRCULARES"
+        kind = _TEXT["spiral" if detail.spiral else "circular_ties"]
         lines[2] = f"{kind} {detail.tie}"
     if detail.spacing_end is not None and detail.end_length is not None:
         lo = detail.end_length / mm
         lines.append(
-            f"EXTREMOS lo = {mm_text(lo)}: 1@50, @{mm_text(detail.spacing_end / mm)}; "
-            f"RESTO @{mm_text(detail.spacing / mm)}"
+            _TEXT["ties_ends"].format(
+                mm_text(lo), mm_text(detail.spacing_end / mm), mm_text(detail.spacing / mm)
+            )
         )
     else:
         lines.append(_TEXT["column_ties_full_height"].format(mm_text(detail.spacing / mm)))
     lines.append(_TEXT["column_axes"].format(", ".join(ctype.places)))
-    lines.append(f"NIVELES: {', '.join(ctype.levels)}")
+    lines.append(_TEXT["levels_line"].format(", ".join(ctype.levels)))
     lines.append(_TEXT["column_clear_height"].format(mm_text(ctype.clear_height)))
     return lines
 
@@ -151,7 +149,7 @@ def column_notes(drawing: ConcreteDrawing) -> list[str]:
             _TEXT["column_hoops_joint"],
         ]
     else:
-        lines.append("TRASLAPES CLASE B SOBRE EL NIVEL DE PISO (10.7.5).")
+        lines.append(_TEXT["column_splices_floor"])
     return lines
 
 
@@ -196,7 +194,7 @@ def column_sheet(project: Any, drawing: ConcreteDrawing, sheet: str, size: str) 
         )
         y = centre[1] - hgt / 2.0 - 5.0
         marks = ", ".join(r.mark for r in schedule.rows if r.member == ctype.mark)
-        for line in [*describe(ctype, drawing), f"PLANILLA DE DOBLADO: {marks}"]:
+        for line in [*describe(ctype, drawing), _TEXT["bending_marks"].format(marks)]:
             for part in wrap(line, cell_w - 6.0, 2.5):
                 t.texto(
                     psp, part, (cx - cell_w / 2.0 + 3.0, y), h=2.5, capa="S-ANNO-NOTE", mayus=False

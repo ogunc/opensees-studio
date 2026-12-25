@@ -80,7 +80,7 @@ class DesignBasis(BaseModel):
     """The design basis the general notes of the drawings state (sheet S-001).
 
     Free text, as the engineer wants it printed: an empty field reads
-    ``POR DEFINIR`` on the sheet and in the list the export shows.
+    "to be defined" on the sheet and in the list the export shows.
     """
 
     model_config = ConfigDict(extra="forbid", allow_inf_nan=False, validate_assignment=True)

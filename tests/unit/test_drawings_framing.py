@@ -9,8 +9,17 @@ import pytest
 
 from opensees_studio.core.drawings import framing
 from opensees_studio.core.drawings.framing import Bar, merge_collinear
+from opensees_studio.core.drawings.texts import drawing_language
 from opensees_studio.services import load_project
 from opensees_studio.services.drawings import sheets
+
+
+@pytest.fixture(autouse=True, scope="module")
+def _in_spanish():  # type: ignore[no-untyped-def]
+    """These read the Spanish sheets; ``test_drawing_language.py`` the English ones."""
+    with drawing_language("es"):
+        yield
+
 
 EXAMPLES = Path(__file__).resolve().parents[2] / "examples"
 

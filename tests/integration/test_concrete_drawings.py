@@ -9,6 +9,7 @@ import pytest
 pytest.importorskip("openseespy")
 
 from opensees_studio.core.design.settings import DesignLoadSet
+from opensees_studio.core.drawings.texts import drawing_language
 from opensees_studio.services import load_project
 from opensees_studio.services.bar_schedule import bar_schedule
 from opensees_studio.services.concrete_reinforcement import apply_design, design_reinforcement
@@ -19,6 +20,14 @@ from opensees_studio.services.opensees_runner import OpenSeesRunner
 from opensees_studio.services.report import build_report
 from opensees_studio.services.report_layout import ReportOptions
 from opensees_studio.services.results_workbook import workbook_sheets
+
+
+@pytest.fixture(autouse=True, scope="module")
+def _in_spanish():  # type: ignore[no-untyped-def]
+    """These read the Spanish sheets; ``test_drawing_language.py`` the English ones."""
+    with drawing_language("es"):
+        yield
+
 
 EXAMPLES = Path(__file__).resolve().parents[2] / "examples"
 

@@ -75,7 +75,7 @@ class ProjectInfoDialog(FittedDialog):
             ("live_load", "Design live load:"),
         ):
             field = QLineEdit(getattr(basis, key))
-            field.setPlaceholderText("POR DEFINIR")
+            field.setPlaceholderText("TO BE DEFINED")
             basis_form.addRow(label, field)
             self._basis[key] = field
         layout.addLayout(basis_form)

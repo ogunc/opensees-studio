@@ -80,6 +80,7 @@
   "cross": "en cruz"
  },
  "SPANISH_STEEL_JOINTS": {
+  "eccentricity e/H": "excentricidad e/H",
   "Joint": "Nudo",
   "Members": "Barras",
   "Governing": "Gobierna",

@@ -161,7 +161,7 @@ def _class_arguments(project: Any) -> dict[str, dict[str, Any]]:
             "length": "m",
             "stress": "Pa",
         },
-        "DrawingsExportDialog": {"sheets": [("S-001", "Plan")]},
+        "DrawingsExportDialog": {"sheets": lambda _language: [("S-001", "Plan")]},
         "RowTable": {"columns": ["Name", "Value"], "add_text": "Add", "blank": ["", "0"]},
         "SagTensionDialog": {"diameter": 0.02, "weight": 10.0, "pressure": 500.0, "ice": 0.0},
         "TankBeamTab": {"common": lambda: (28e6, 420e6, "normal")},
