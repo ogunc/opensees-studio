@@ -22,15 +22,17 @@ import pytest
 pytest.importorskip("ifcopenshell")
 
 from opensees_studio.services import load_project
+from opensees_studio.services.etabs_text import EtabsTextError, import_e2k
 from opensees_studio.services.ifc_export import export_ifc
 from opensees_studio.services.ifc_import import IfcImportError, import_ifc
 from opensees_studio.services.sap2000_text import Sap2000TextError, import_s2k, project_to_s2k
 from opensees_studio.services.tcl_import import TclImportError, import_tcl
+from tests.e2k_text import TWO_STOREY
 
 ROOT = Path(__file__).resolve().parents[2]
 OUTSIDE = ROOT / "tests" / "fixtures" / "outside"
 EXAMPLE = ROOT / "examples" / "building_office.osmodel"
-ERRORS = (TclImportError, Sap2000TextError, IfcImportError)
+ERRORS = (TclImportError, Sap2000TextError, IfcImportError, EtabsTextError)
 
 TCL = """# Portal frame - Çerçeve
 model basic -ndm 2 -ndf 3
@@ -52,7 +54,12 @@ pattern Plain 1 1 {
 
 
 def _import(path: Path):  # type: ignore[no-untyped-def]
-    reader = {".tcl": import_tcl, ".s2k": import_s2k, ".ifc": import_ifc}[path.suffix]
+    reader = {
+        ".tcl": import_tcl,
+        ".s2k": import_s2k,
+        ".ifc": import_ifc,
+        ".e2k": import_e2k,
+    }[path.suffix]
     return reader(path)
 
 
@@ -99,7 +106,11 @@ def test_a_structural_ifc_with_only_meshes_stops_naming_what_it_holds() -> None:
 
 
 def _variants(text: str, ext: str) -> dict[str, bytes]:
-    non_ascii = "$ Çerçeve şğı\n" if ext == ".s2k" else ("# Çerçeve şğı\n" if ext == ".tcl" else "")
+    non_ascii = (
+        "$ Çerçeve şğı\n"
+        if ext in (".s2k", ".e2k")
+        else ("# Çerçeve şğı\n" if ext == ".tcl" else "")
+    )
     if ext == ".ifc":
         cp = text.replace("FILE_NAME('", "FILE_NAME('Çerçeve ", 1)
     else:
@@ -125,11 +136,12 @@ def originals(tmp_path_factory: pytest.TempPathFactory) -> dict[str, str]:
     return {
         ".tcl": TCL,
         ".s2k": project_to_s2k(project)[0],
+        ".e2k": TWO_STOREY,
         ".ifc": (folder / "model.ifc").read_text(encoding="utf-8"),
     }
 
 
-@pytest.mark.parametrize("ext", [".tcl", ".s2k", ".ifc"])
+@pytest.mark.parametrize("ext", [".tcl", ".s2k", ".ifc", ".e2k"])
 def test_damaged_files_import_or_stop_with_a_message(
     originals: dict[str, str], ext: str, tmp_path: Path
 ) -> None:
@@ -158,3 +170,13 @@ def test_damaged_files_import_or_stop_with_a_message(
         else:
             # Whatever is missing is named in the summary.
             assert counts == full or imported.summary(), (name, counts)
+
+
+def test_an_etabs_value_that_is_no_number_stops_naming_the_file(tmp_path: Path) -> None:
+    path = tmp_path / "words.e2k"
+    path.write_text(TWO_STOREY.replace("HEIGHT 144", "HEIGHT tall"), encoding="utf-8")
+    with pytest.raises(EtabsTextError, match=r"words\.e2k: .*tall"):
+        import_e2k(path)
+    path.write_text(TWO_STOREY.replace("HEIGHT 144", "HEIGHT 144,5"), encoding="utf-8")
+    with pytest.raises(EtabsTextError, match=r"words\.e2k, line \d+: 144,5 .*decimal comma"):
+        import_e2k(path)

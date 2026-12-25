@@ -31,13 +31,13 @@ from opensees_studio.core.design.settings import DesignSettings
 from opensees_studio.core.design.shear_tab import BOLT_GRADES, ShearTabDesign, check_shear_tab
 from opensees_studio.core.design.steel_grades import grade_stresses
 from opensees_studio.core.units import UnitSystem, length_scale, stress_scale
+from opensees_studio.services.member_steel import member_steel
 from opensees_studio.services.results import StaticResults
 from opensees_studio.services.steel_design import (
     UnsupportedLoadSetError,
     default_load_sets,
     expand,
     load_set_label,
-    member_steel,
     shape_family,
     shape_in_units,
     static_field,
@@ -86,9 +86,11 @@ def default_tab(connection: Connection, beam: IShape, units: UnitSystem) -> Shea
     )
 
 
-def _alternatives(
+def design_alternatives(
     project: Any, results: Mapping[int, Any], settings: DesignSettings
 ) -> tuple[list[tuple[str, dict[int, float]]], list[str]]:
+    """The design load sets as ``(label, {case id: factor})``, and the ones left out: without
+    static results, or with demands that have no sign (a response spectrum)."""
     alternatives: list[tuple[str, dict[int, float]]] = []
     skipped: list[str] = []
     for load_set in settings.load_sets or default_load_sets(project):
@@ -121,7 +123,7 @@ def connection_report(
     units = project.meta.units
     saved = {(t.element_id, t.end): t for t in settings.shear_tabs}
     chosen = {**saved, **(tabs or {})}
-    alternatives, skipped = _alternatives(project, results, settings)
+    alternatives, skipped = design_alternatives(project, results, settings)
     fields: dict[int, Any] = {}
     for _label, alt in alternatives:
         for cid in alt:

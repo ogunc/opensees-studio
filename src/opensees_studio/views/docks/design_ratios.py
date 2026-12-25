@@ -52,7 +52,7 @@ class DesignRatioView(QWidget):
         root.addStretch(1)
 
     def set_report(
-        self, report: Any, *, method: str, limit: float, code: str = "AISC 360-16"
+        self, report: Any, *, method: str, limit: float, code: str = "AISC 360-22"
     ) -> None:
         """Show ``report`` (a steel ``DesignReport`` or a concrete ``ConcreteReport``)."""
         title = f"{code} ({method})" if method else code

@@ -1,0 +1,191 @@
+{
+  "schema_version": 3,
+  "meta": {
+    "name": "V-31 Harmonic load and resonance: resonance",
+    "description": "Verification Manual, case V-31 (resonance).\nModel: The V-10 oscillator under F sin ωt, F = 10 kN, ζ = 5 % as mass-proportional Rayleigh damping, run until the transient has died out.\nReference: Steady amplitude (F/k) / √((1 - r²)² + (2ζr)²), r = 0.5, 1 and 2.\nSource: closed form, derived in the reference.\nWhere to read it: case Harmonic: history of the displacement Ux of joint N2, its amplitude in the last cycle.",
+    "author": "",
+    "units": "SI (m, N, kg, s, Pa)"
+  },
+  "ndm": 2,
+  "ndf": 3,
+  "coord_systems": [
+    {
+      "name": "Global",
+      "coord": {
+        "origin": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "grid": {
+        "x_grid_lines": [],
+        "y_grid_lines": [],
+        "z_grid_lines": [],
+        "visible": true,
+        "is_general": false,
+        "hide_all": false,
+        "glue_to_grid": false,
+        "bubble_size": 20
+      }
+    }
+  ],
+  "nodes": [
+    {
+      "id": 1,
+      "name": "",
+      "coords": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        true,
+        false,
+        true,
+        false,
+        true,
+        false
+      ]
+    },
+    {
+      "id": 2,
+      "name": "",
+      "coords": [
+        0.0,
+        0.0,
+        3.0
+      ],
+      "mass": [
+        5000.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    }
+  ],
+  "materials": [],
+  "sections": [
+    {
+      "id": 1,
+      "name": "S",
+      "type": "ElasticSection",
+      "E": 200000000000.0,
+      "A": 0.01,
+      "Iz": 8e-05,
+      "Iy": null,
+      "G": null,
+      "J": null,
+      "shape": null
+    }
+  ],
+  "friction_models": [],
+  "elements": [
+    {
+      "id": 1,
+      "name": "",
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        1,
+        2
+      ],
+      "section_id": 1,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    }
+  ],
+  "mp_constraints": [],
+  "time_series": [
+    {
+      "id": 1,
+      "name": "Sine",
+      "type": "Trig",
+      "factor": 1.0,
+      "t_start": 0.0,
+      "t_end": 26.657297628950193,
+      "period": 0.3332162203618774,
+      "shift": 0.0,
+      "zero_shift": 0.0,
+      "generator": null
+    }
+  ],
+  "load_patterns": [
+    {
+      "id": 1,
+      "name": "Shake",
+      "type": "Plain",
+      "time_series_id": 1,
+      "nodal_loads": [
+        {
+          "node_id": 2,
+          "forces": [
+            10000.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "element_loads": []
+    }
+  ],
+  "spectra": [],
+  "ground_motions": [],
+  "target_spectra": [],
+  "analyses": [
+    {
+      "id": 1,
+      "name": "Harmonic",
+      "type": "Transient",
+      "pattern_ids": [
+        1
+      ],
+      "dt": 0.0008330405509046936,
+      "n_steps": 16000,
+      "system": "BandGeneral",
+      "constraints": "Plain",
+      "integrator": "Newmark",
+      "integrator_params": [
+        0.5,
+        0.25
+      ],
+      "algorithm": "Linear",
+      "test": "NormDispIncr",
+      "tolerance": 1e-06,
+      "max_iter": 25,
+      "rayleigh_alpha_m": 1.885618083164127,
+      "rayleigh_beta_k": 0.0,
+      "rayleigh_beta_k_init": 0.0,
+      "rayleigh_beta_k_comm": 0.0,
+      "rayleigh_mode1_damping": null,
+      "preload_case_ids": [],
+      "remove_patterns": []
+    }
+  ]
+}

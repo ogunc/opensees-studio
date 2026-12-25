@@ -13,8 +13,10 @@ after each change and proposes again, until no section changes or the
 iterations run out. Within one run a member only goes up
 (``core.auto_select.floors_after``), so it cannot swing between two shapes.
 
-Cold-formed sections, fibre sections and members whose design overrides name
-a shape are not auto selected. No Qt.
+A double angle takes the angles of its list as pairs with its own gap, legs
+and connectors (``core.auto_select.pair_with``). Cold-formed sections, fibre
+sections and members whose design overrides name a shape are not auto
+selected. No Qt.
 """
 
 from __future__ import annotations
@@ -31,14 +33,20 @@ from opensees_studio.core.auto_select import (
     apply_changes,
     candidates,
     floors_after,
+    pair_section,
+    pair_weight,
+    pair_with,
     section_for,
     selection_groups,
     shape_weight,
+    with_pairs,
 )
+from opensees_studio.core.design.double_angle_model import DoubleAngle
 from opensees_studio.core.design.settings import DesignSettings
 from opensees_studio.core.number_format import format_number
 from opensees_studio.core.sections import ElasticSection
 from opensees_studio.services.deflection_check import deflection_check
+from opensees_studio.services.live_load_reduction import reduced_fields
 from opensees_studio.services.results import ResponseSpectrumResults, StaticResults
 from opensees_studio.services.steel_design import (
     spectrum_field,
@@ -75,7 +83,9 @@ def _group_ratio(report: Any, element_ids: list[int]) -> float | None:
     return worst
 
 
-def _station_fields(project: Any, results: Mapping[int, Any]) -> dict[int, Any]:
+def _station_fields(
+    project: Any, results: Mapping[int, Any], settings: DesignSettings
+) -> dict[int, Any]:
     """The check's station fields of every static and spectrum case, read once.
 
     Read from ``project`` as analysed: a candidate is tried with these forces,
@@ -87,7 +97,7 @@ def _station_fields(project: Any, results: Mapping[int, Any]) -> dict[int, Any]:
             fields[cid] = spectrum_field(project, found)
         elif isinstance(found, StaticResults):
             fields[cid] = static_field(project, found)
-    return fields
+    return reduced_fields(project, settings, fields)
 
 
 def propose(
@@ -122,46 +132,62 @@ def propose(
         return proposal
     sections = {s.id: s for s in project.sections}
     every = {element_id for ids in groups.values() for element_id in ids}
-    fields = _station_fields(project, results)
+    fields = _station_fields(project, results, settings)
     base = steel_frame_check(project, results, settings, only=every, station_fields=fields)
     proposal.notes.extend(base.notes)
     deflections = deflection_check(project, results, settings)
     proposal.notes.extend(deflections.notes)
     deflected = deflections.by_element()
 
-    def deflection(key: GroupKey, shape: AISCShape | None) -> float:
-        """Worst deflection ratio of the group's members, with ``shape`` in place of its section."""
+    def deflection(key: GroupKey, new: ElasticSection | None) -> float:
+        """Worst deflection ratio of the group's members, with ``new`` in place of its section."""
         members = {deflected[e].member_id: deflected[e] for e in groups[key] if e in deflected}
         if not members:
             return 0.0
         scale_y = scale_z = 1.0
         old = sections[key.section_id]
-        if shape is not None and isinstance(old, ElasticSection):
-            new = section_for(project, old, shape, old.id)
+        if new is not None and isinstance(old, ElasticSection):
             scale_y = old.Iz / new.Iz
             if old.Iy and new.Iy:
                 scale_z = old.Iy / new.Iy
         return max(m.ratio(scale_y, scale_z) for m in members.values())
 
+    def trial(key: GroupKey, shape: AISCShape) -> tuple[str, DoubleAngle | None, float, Any]:
+        """``(name, pair, weight, section)`` of ``shape`` tried in the group ``key``."""
+        old = sections[key.section_id]
+        pair = group_pairs.get(key)
+        if pair is not None:
+            candidate = pair_with(pair, shape)
+            section = pair_section(project, old, candidate, old.id)
+            return candidate.name, candidate, pair_weight(candidate), section
+        return shape.name, None, shape_weight(shape), section_for(project, old, shape, old.id)
+
+    pairs = settings.double_angles_by_name()
+    group_pairs: dict[GroupKey, DoubleAngle] = {}
     pending: dict[GroupKey, list[AISCShape]] = {}
     for key, element_ids in groups.items():
         section = sections.get(key.section_id)
         name = getattr(section, "name", "") or ""
         known = aisc_name(name)
+        pair = pairs.get(name.strip().upper())
+        weight = shape_weight(load_shapes()[known]) if known else 0.0
         change = SectionChange(
             section_id=key.section_id,
             list_name=key.list_name,
             element_ids=list(element_ids),
             current=name,
             current_ratio=0.0,
-            current_weight=shape_weight(load_shapes()[known]) if known else 0.0,
+            current_weight=pair_weight(pair) if pair is not None else weight,
         )
         proposal.changes.append(change)
-        if not isinstance(section, ElasticSection) or known is None:
+        if not isinstance(section, ElasticSection) or (known is None and pair is None):
             change.notes.append(
-                "Only elastic sections named after an AISC shape are auto selected."
+                "Only elastic sections named after an AISC shape or a double angle are "
+                "auto selected."
             )
             continue
+        if pair is not None:
+            group_pairs[key] = pair
         ratio = _group_ratio(base, element_ids)
         if ratio is None:
             change.notes.append("The current section was not checked; nothing proposed.")
@@ -173,8 +199,11 @@ def propose(
             continue
         lst = settings.auto_select_list(key.list_name)
         floor = max((floors.get(e, 0.0) for e in element_ids), default=0.0)
+        factor = 2.0 if pair is not None else 1.0  # a pair weighs two of its angles
         shapes = [
-            s for s in candidates(lst.shapes if lst else []) if shape_weight(s) >= floor - 1e-9
+            s
+            for s in candidates(lst.shapes if lst else [])
+            if factor * shape_weight(s) >= floor - 1e-9 and (pair is None or s.family == "L")
         ]
         if passes and change.current_weight > 0.0:
             # A group that passes is only offered a lighter shape, never a heavier one.
@@ -192,6 +221,7 @@ def propose(
     round_ = 0
     total = max((len(shapes) for shapes in pending.values()), default=0)
     while pending:
+        tried = {key: trial(key, shapes[round_]) for key, shapes in pending.items()}
         trials = [
             SectionChange(
                 section_id=key.section_id,
@@ -199,33 +229,36 @@ def propose(
                 element_ids=changes[key].element_ids,
                 current=changes[key].current,
                 current_ratio=changes[key].current_ratio,
-                proposed=shapes[round_].name,
+                proposed=tried[key][0],
+                proposed_pair=tried[key][1],
             )
-            for key, shapes in pending.items()
+            for key in pending
         ]
         trial_project = apply_changes(project, trials)
-        ids = {element_id for trial in trials for element_id in trial.element_ids}
+        trial_settings = with_pairs(settings, [p for _, p, _, _ in tried.values() if p])
+        ids = {element_id for t in trials for element_id in t.element_ids}
         report = steel_frame_check(
-            trial_project, results, settings, only=ids, station_fields=fields
+            trial_project, results, trial_settings, only=ids, station_fields=fields
         )
         for key in list(pending):
-            shape = pending[key][round_]
+            name, pair, weight, section = tried[key]
             ratio = _group_ratio(report, changes[key].element_ids)
-            sag = deflection(key, shape)
+            sag = deflection(key, section)
             worst = max(ratio, sag) if ratio is not None else None
             if worst is not None and worst < best.get(key, (float("inf"), ""))[0]:
-                best[key] = (worst, shape.name)
+                best[key] = (worst, name)
             if ratio is not None and ratio <= limit and sag <= 1.0:
                 change = changes[key]
-                change.proposed = shape.name
+                change.proposed = name
+                change.proposed_pair = pair
                 change.proposed_ratio = ratio
                 change.proposed_deflection = sag
-                change.proposed_weight = shape_weight(shape)
+                change.proposed_weight = weight
                 del pending[key]
             elif round_ + 1 >= len(pending[key]):
-                worst_ratio, name = best.get(key, (float("nan"), "none"))
+                worst_ratio, best_name = best.get(key, (float("nan"), "none"))
                 changes[key].notes.append(
-                    f"No shape of {key.list_name} passes; the best is {name} "
+                    f"No shape of {key.list_name} passes; the best is {best_name} "
                     f"(ratio {format_number(worst_ratio)})."
                 )
                 del pending[key]
@@ -286,5 +319,6 @@ def auto_design(
             run.results = results
             break
         run.project = apply_changes(run.project, proposal.moving)
+        settings = with_pairs(settings, (run.project.design or settings).double_angles)
         floors = floors_after(run.project, selection_groups(run.project, settings), floors)
     return run

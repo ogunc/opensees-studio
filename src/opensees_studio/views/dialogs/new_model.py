@@ -22,10 +22,14 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from opensees_studio.core.soil_block import SoilBlockSpec
 from opensees_studio.core.templates import TEMPLATES
-from opensees_studio.core.units import UnitSystem, labels_for
+from opensees_studio.core.units import UnitSystem, labels_for, unit_system_label
+from opensees_studio.core.unverified import MODULES
 from opensees_studio.views.float_field import FloatField
+from opensees_studio.views.i18n import tr
 from opensees_studio.views.screen_fit import FittedDialog
+from opensees_studio.views.unverified_mark import add_mark
 
 #: What each template does after the model is created.
 _HINTS = {
@@ -42,6 +46,11 @@ _HINTS = {
     "building": (
         "A 3D model, then the Building Wizard: a multi-storey frame with its storeys, "
         "rigid diaphragms, floor loads, the earthquake and the combinations of a design code."
+    ),
+    "soil": (
+        "A block of soil of brick elements (ndm 3, ndf 3) on a fixed base, its sides on "
+        "rollers and its own weight as a body force; 0 elements along Y gives a 2D "
+        "plane-strain mesh."
     ),
 }
 
@@ -72,7 +81,7 @@ class NewModelDialog(FittedDialog):
         self.units_combo = QComboBox()
         systems = list(UnitSystem.__members__.values())
         for system in systems:
-            self.units_combo.addItem(system.value, system)
+            self.units_combo.addItem(unit_system_label(system), system)
         self.units_combo.setCurrentIndex(systems.index(units))
         form.addRow("Units:", self.units_combo)
         root.addLayout(form)
@@ -118,6 +127,32 @@ class NewModelDialog(FittedDialog):
         frame_form.addRow(self._frame_labels[1], self.spacing_y)
         frame_form.addRow(self._frame_labels[2], self.storey_height)
         self.pages.addWidget(frame)
+        soil = QWidget()
+        soil_form = QFormLayout(soil)
+        self.soil_nx = _count(10)
+        self.soil_ny = _count(10)
+        self.soil_ny.setMinimum(0)
+        self.soil_nz = _count(5)
+        self.soil_lx = _length(20.0)
+        self.soil_ly = _length(20.0)
+        self.soil_depth = _length(10.0)
+        self.soil_variant = QComboBox()
+        for name in ("stdBrick", "bbarBrick", "SSPbrick"):
+            self.soil_variant.addItem(name, name)
+        self.soil_sides = QComboBox()
+        self.soil_sides.addItem(tr("Rollers"), "rollers")
+        self.soil_sides.addItem(tr("Free"), "free")
+        self._soil_labels = [QLabel(), QLabel(), QLabel()]
+        soil_form.addRow("Elements along X:", self.soil_nx)
+        soil_form.addRow("Elements along Y:", self.soil_ny)
+        soil_form.addRow("Elements in depth:", self.soil_nz)
+        soil_form.addRow(self._soil_labels[0], self.soil_lx)
+        soil_form.addRow(self._soil_labels[1], self.soil_ly)
+        soil_form.addRow(self._soil_labels[2], self.soil_depth)
+        soil_form.addRow("Brick:", self.soil_variant)
+        soil_form.addRow("Sides:", self.soil_sides)
+        add_mark(soil, tuple(m for m in MODULES if m.key == "solids"))
+        self.pages.addWidget(soil)
         root.addWidget(self.pages)
 
         buttons = QDialogButtonBox(
@@ -136,7 +171,7 @@ class NewModelDialog(FittedDialog):
     def _on_template(self, _row: int = 0) -> None:
         key = self.template()
         self.hint.setText(_HINTS[key])
-        self.pages.setCurrentIndex({"beam": 1, "frame3d": 2}.get(key, 0))
+        self.pages.setCurrentIndex({"beam": 1, "frame3d": 2, "soil": 3}.get(key, 0))
 
     def _on_units(self, _index: int = 0) -> None:
         unit = labels_for(self.units()).length
@@ -144,6 +179,8 @@ class NewModelDialog(FittedDialog):
         for label, text in zip(
             self._frame_labels, ("Bay width X", "Bay width Y", "Storey height"), strict=True
         ):
+            label.setText(f"{text} ({unit}):")
+        for label, text in zip(self._soil_labels, ("Length X", "Length Y", "Depth"), strict=True):
             label.setText(f"{text} ({unit}):")
 
     # ── answers ──────────────────────────────────────────────────────
@@ -168,4 +205,16 @@ class NewModelDialog(FittedDialog):
             self.spacing_x.value(),
             self.spacing_y.value(),
             self.storey_height.value(),
+        )
+
+    def soil_spec(self) -> SoilBlockSpec:
+        return SoilBlockSpec(
+            length_x=self.soil_lx.value(),
+            length_y=self.soil_ly.value(),
+            depth=self.soil_depth.value(),
+            nx=self.soil_nx.value(),
+            ny=self.soil_ny.value(),
+            nz=self.soil_nz.value(),
+            variant=str(self.soil_variant.currentData()),
+            sides=str(self.soil_sides.currentData()),
         )

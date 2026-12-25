@@ -125,6 +125,27 @@ def combine_modal_fields(
     return out
 
 
+def combine_directions(
+    peaks: Sequence[np.ndarray], rule: str, orthogonal_factor: float = 0.3
+) -> np.ndarray:
+    """Join the peaks of one response under each direction of excitation.
+
+    ``SRSS``: the square root of the sum of the squares. ``ABS``: the largest,
+    over the directions, of 100 % of that one plus ``orthogonal_factor`` of each
+    other one (0.3 is the 100 % + 30 % rule of the codes, 1 the absolute sum).
+    """
+    stack = np.abs(np.stack([np.asarray(p, dtype=float) for p in peaks]))
+    if len(stack) == 1:
+        return np.asarray(stack[0])
+    method = rule.upper()
+    if method == "SRSS":
+        return combine_srss(stack)
+    if method == "ABS":
+        total = stack.sum(axis=0)
+        return np.asarray(np.max(stack + orthogonal_factor * (total - stack), axis=0))
+    raise ValueError(f"Unsupported directional combination: {rule!r}")
+
+
 def closely_spaced_pairs(
     angular_frequencies: np.ndarray | list[float],
     *,

@@ -21,7 +21,15 @@ from typing import Any
 
 from PySide6.QtCore import QEvent, QModelIndex, QObject, Qt
 from PySide6.QtGui import QGuiApplication, QKeyEvent, QKeySequence, QStandardItem
-from PySide6.QtWidgets import QAbstractItemView, QListWidgetItem, QTableWidgetItem, QTreeWidgetItem
+from PySide6.QtWidgets import (
+    QAbstractItemView,
+    QListWidgetItem,
+    QTableView,
+    QTableWidgetItem,
+    QTreeView,
+    QTreeWidgetItem,
+    QWidget,
+)
 
 from opensees_studio.core.number_format import Shown, format_number
 
@@ -30,6 +38,7 @@ __all__ = [
     "Shown",
     "copy_selection",
     "enable_full_copy",
+    "enable_full_copy_in",
     "full_number",
     "list_item",
     "rounded",
@@ -182,3 +191,14 @@ def enable_full_copy(view: QAbstractItemView) -> Callable[[], str]:
     if not any(isinstance(child, _CopyFilter) for child in view.children()):
         view.installEventFilter(_CopyFilter(view))
     return lambda: copy_selection(view)
+
+
+def enable_full_copy_in(window: QWidget) -> None:
+    """:func:`enable_full_copy` for every table and tree of ``window``.
+
+    ``FittedDialog`` and ``ParametricWizard`` call it when they show, so a dialog's
+    tables copy every digit without asking for it one by one.
+    """
+    for kind in (QTableView, QTreeView):
+        for view in window.findChildren(kind):
+            enable_full_copy(view)

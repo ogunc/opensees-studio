@@ -18,7 +18,10 @@ Lists, adds, edits and removes RBS connections of the project.
   memory show each connection with its `Z_RBS`, `Sh`, `Mpr` and protected zone.
 
 The connection check reports the AISC 358 5.7 steps: the face moment
-`Mf <= phi_d Mpe` (step 8), the beam shear `Vh <= phi Vn` (step 9) and the
+`Mf = Mpr + Vh Sh <= phi_d Mpe` (step 8), the beam shear `Vh <= phi Vn` (step 9),
+with `Vh = 2 Mpr / Lh + Vgravity` (Eq. 2.4-3: `Lh` between the hinges, the span
+less half of each column depth and `2 Sh`; `Vgravity` of `1.2D + 0.5L + 0.2S`
+at the hinge from the DEAD, LIVE and SNOW cases), and the
 clear span-to-depth prequalification (step 1, 7 for SMF and 5 for IMF). The
 optional **web connection (5.5)** stores the CJP or bolted single-plate type,
 the plate thickness and height, the bolt count, diameter and `Fnv`, and the

@@ -63,7 +63,7 @@ class _ProjectLike(Protocol):
 
 
 class _Spring(BaseModel):
-    model_config = ConfigDict(extra="forbid", validate_assignment=True)
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False, validate_assignment=True)
 
     element_id: PositiveInt
     side: Side = Field(

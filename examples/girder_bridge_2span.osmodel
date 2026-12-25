@@ -1,0 +1,1106 @@
+{
+  "schema_version": 3,
+  "meta": {
+    "name": "Two-span girder bridge, SBDH Example 2B",
+    "description": "",
+    "author": "",
+    "units": "SI (m, N, kg, s, Pa)",
+    "workspace": "bridge"
+  },
+  "ndm": 3,
+  "ndf": 6,
+  "coord_systems": [
+    {
+      "name": "Global",
+      "coord": {
+        "origin": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "grid": {
+        "x_grid_lines": [],
+        "y_grid_lines": [],
+        "z_grid_lines": [],
+        "visible": true,
+        "is_general": false,
+        "hide_all": false,
+        "glue_to_grid": false,
+        "bubble_size": 20
+      }
+    }
+  ],
+  "nodes": [
+    {
+      "id": 1,
+      "name": "",
+      "coords": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        true,
+        true,
+        true,
+        true,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 2,
+      "name": "",
+      "coords": [
+        4.572,
+        0.0,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 3,
+      "name": "",
+      "coords": [
+        9.144,
+        0.0,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 4,
+      "name": "",
+      "coords": [
+        13.716,
+        0.0,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 5,
+      "name": "",
+      "coords": [
+        18.288,
+        0.0,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 6,
+      "name": "",
+      "coords": [
+        22.86,
+        0.0,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 7,
+      "name": "",
+      "coords": [
+        27.432,
+        0.0,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        true,
+        true,
+        true,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 8,
+      "name": "",
+      "coords": [
+        32.004,
+        0.0,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 9,
+      "name": "",
+      "coords": [
+        36.576,
+        0.0,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 10,
+      "name": "",
+      "coords": [
+        41.148,
+        0.0,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 11,
+      "name": "",
+      "coords": [
+        45.72,
+        0.0,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 12,
+      "name": "",
+      "coords": [
+        50.292,
+        0.0,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 13,
+      "name": "",
+      "coords": [
+        54.864,
+        0.0,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        true,
+        true,
+        true,
+        false,
+        false
+      ]
+    }
+  ],
+  "materials": [
+    {
+      "id": 1,
+      "name": "A36",
+      "type": "ElasticIsotropic",
+      "E": 199947961501.88248,
+      "nu": 0.3,
+      "rho": 7849.047053240468,
+      "Fy": 248211262.554061,
+      "Fu": 399895923.0037649
+    },
+    {
+      "id": 2,
+      "name": "A572Gr50",
+      "type": "ElasticIsotropic",
+      "E": 199947961501.88248,
+      "nu": 0.3,
+      "rho": 7849.047053240468,
+      "Fy": 344737864.65841806,
+      "Fu": 448159224.0559435
+    },
+    {
+      "id": 3,
+      "name": "A992",
+      "type": "ElasticIsotropic",
+      "E": 199947961501.88248,
+      "nu": 0.3,
+      "rho": 7849.047053240468,
+      "Fy": 344737864.65841806,
+      "Fu": 448159224.0559435
+    },
+    {
+      "id": 4,
+      "name": "A500GrB",
+      "type": "ElasticIsotropic",
+      "E": 199947961501.88248,
+      "nu": 0.3,
+      "rho": 7849.047053240468,
+      "Fy": 317158835.4857446,
+      "Fu": 399895923.0037649
+    },
+    {
+      "id": 5,
+      "name": "A653SSGr33",
+      "type": "ElasticIsotropic",
+      "E": 203395340148.46667,
+      "nu": 0.3,
+      "rho": 7849.047053240468,
+      "Fy": 227526990.67455593,
+      "Fu": 310264078.1925762
+    },
+    {
+      "id": 6,
+      "name": "A653SSGr50",
+      "type": "ElasticIsotropic",
+      "E": 203395340148.46667,
+      "nu": 0.3,
+      "rho": 7849.047053240468,
+      "Fy": 344737864.65841806,
+      "Fu": 448159224.0559435
+    },
+    {
+      "id": 7,
+      "name": "4000Psi",
+      "type": "ElasticIsotropic",
+      "E": 24855576134.93502,
+      "nu": 0.2,
+      "rho": 2402.769506094021,
+      "fc": 27579029.172673445
+    },
+    {
+      "id": 8,
+      "name": "3000Psi",
+      "type": "ElasticIsotropic",
+      "E": 21525560358.55196,
+      "nu": 0.2,
+      "rho": 2402.769506094021,
+      "fc": 20684271.879505087
+    },
+    {
+      "id": 9,
+      "name": "CMU-Grouted1500",
+      "type": "ElasticIsotropic",
+      "E": 9307922345.777288,
+      "nu": 0.25,
+      "rho": 2242.5848723544195,
+      "fc": 10342135.939752543
+    }
+  ],
+  "sections": [
+    {
+      "id": 1,
+      "name": "W40X249",
+      "type": "ElasticSection",
+      "E": 199947961501.88248,
+      "A": 0.04741926,
+      "Iz": 0.0003854303001055999,
+      "Iy": 0.008158135941759998,
+      "G": 76903062116.10864,
+      "J": 1.5858417315359996e-05,
+      "material_id": 2,
+      "shape": {
+        "kind": "ishape",
+        "d": 1.0007599999999999,
+        "bf": 0.40132,
+        "tw": 0.019049999999999997,
+        "tf": 0.036067999999999996
+      },
+      "unit_weight": 76972.85728466063
+    }
+  ],
+  "friction_models": [],
+  "elements": [
+    {
+      "id": 1,
+      "name": "",
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        1,
+        2
+      ],
+      "section_id": 1,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 2,
+      "name": "",
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        2,
+        3
+      ],
+      "section_id": 1,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 3,
+      "name": "",
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        3,
+        4
+      ],
+      "section_id": 1,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 4,
+      "name": "",
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        4,
+        5
+      ],
+      "section_id": 1,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 5,
+      "name": "",
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        5,
+        6
+      ],
+      "section_id": 1,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 6,
+      "name": "",
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        6,
+        7
+      ],
+      "section_id": 1,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 7,
+      "name": "",
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        7,
+        8
+      ],
+      "section_id": 1,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 8,
+      "name": "",
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        8,
+        9
+      ],
+      "section_id": 1,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 9,
+      "name": "",
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        9,
+        10
+      ],
+      "section_id": 1,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 10,
+      "name": "",
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        10,
+        11
+      ],
+      "section_id": 1,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 11,
+      "name": "",
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        11,
+        12
+      ],
+      "section_id": 1,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 12,
+      "name": "",
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        12,
+        13
+      ],
+      "section_id": 1,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    }
+  ],
+  "mp_constraints": [],
+  "time_series": [
+    {
+      "id": 1,
+      "name": "DEAD",
+      "type": "Linear",
+      "factor": 1.0
+    },
+    {
+      "id": 2,
+      "name": "DC2",
+      "type": "Linear",
+      "factor": 1.0
+    },
+    {
+      "id": 3,
+      "name": "DW",
+      "type": "Linear",
+      "factor": 1.0
+    }
+  ],
+  "load_patterns": [
+    {
+      "id": 1,
+      "name": "DEAD",
+      "type": "Plain",
+      "time_series_id": 1,
+      "nodal_loads": [],
+      "element_loads": [
+        {
+          "element_id": 1,
+          "wy": 0.0,
+          "wz": -16429.9071386,
+          "wx": 0.0
+        },
+        {
+          "element_id": 2,
+          "wy": 0.0,
+          "wz": -16429.9071386,
+          "wx": 0.0
+        },
+        {
+          "element_id": 3,
+          "wy": 0.0,
+          "wz": -16429.9071386,
+          "wx": 0.0
+        },
+        {
+          "element_id": 4,
+          "wy": 0.0,
+          "wz": -16429.9071386,
+          "wx": 0.0
+        },
+        {
+          "element_id": 5,
+          "wy": 0.0,
+          "wz": -16429.9071386,
+          "wx": 0.0
+        },
+        {
+          "element_id": 6,
+          "wy": 0.0,
+          "wz": -16429.9071386,
+          "wx": 0.0
+        },
+        {
+          "element_id": 7,
+          "wy": 0.0,
+          "wz": -16429.9071386,
+          "wx": 0.0
+        },
+        {
+          "element_id": 8,
+          "wy": 0.0,
+          "wz": -16429.9071386,
+          "wx": 0.0
+        },
+        {
+          "element_id": 9,
+          "wy": 0.0,
+          "wz": -16429.9071386,
+          "wx": 0.0
+        },
+        {
+          "element_id": 10,
+          "wy": 0.0,
+          "wz": -16429.9071386,
+          "wx": 0.0
+        },
+        {
+          "element_id": 11,
+          "wy": 0.0,
+          "wz": -16429.9071386,
+          "wx": 0.0
+        },
+        {
+          "element_id": 12,
+          "wy": 0.0,
+          "wz": -16429.9071386,
+          "wx": 0.0
+        }
+      ],
+      "self_weight": 1.0
+    },
+    {
+      "id": 2,
+      "name": "DC2",
+      "type": "Plain",
+      "time_series_id": 2,
+      "nodal_loads": [],
+      "element_loads": [
+        {
+          "element_id": 1,
+          "wy": 0.0,
+          "wz": -3794.41476367,
+          "wx": 0.0
+        },
+        {
+          "element_id": 2,
+          "wy": 0.0,
+          "wz": -3794.41476367,
+          "wx": 0.0
+        },
+        {
+          "element_id": 3,
+          "wy": 0.0,
+          "wz": -3794.41476367,
+          "wx": 0.0
+        },
+        {
+          "element_id": 4,
+          "wy": 0.0,
+          "wz": -3794.41476367,
+          "wx": 0.0
+        },
+        {
+          "element_id": 5,
+          "wy": 0.0,
+          "wz": -3794.41476367,
+          "wx": 0.0
+        },
+        {
+          "element_id": 6,
+          "wy": 0.0,
+          "wz": -3794.41476367,
+          "wx": 0.0
+        },
+        {
+          "element_id": 7,
+          "wy": 0.0,
+          "wz": -3794.41476367,
+          "wx": 0.0
+        },
+        {
+          "element_id": 8,
+          "wy": 0.0,
+          "wz": -3794.41476367,
+          "wx": 0.0
+        },
+        {
+          "element_id": 9,
+          "wy": 0.0,
+          "wz": -3794.41476367,
+          "wx": 0.0
+        },
+        {
+          "element_id": 10,
+          "wy": 0.0,
+          "wz": -3794.41476367,
+          "wx": 0.0
+        },
+        {
+          "element_id": 11,
+          "wy": 0.0,
+          "wz": -3794.41476367,
+          "wx": 0.0
+        },
+        {
+          "element_id": 12,
+          "wy": 0.0,
+          "wz": -3794.41476367,
+          "wx": 0.0
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "name": "DW",
+      "type": "Plain",
+      "time_series_id": 3,
+      "nodal_loads": [],
+      "element_loads": [
+        {
+          "element_id": 1,
+          "wy": 0.0,
+          "wz": -3101.20437416,
+          "wx": 0.0
+        },
+        {
+          "element_id": 2,
+          "wy": 0.0,
+          "wz": -3101.20437416,
+          "wx": 0.0
+        },
+        {
+          "element_id": 3,
+          "wy": 0.0,
+          "wz": -3101.20437416,
+          "wx": 0.0
+        },
+        {
+          "element_id": 4,
+          "wy": 0.0,
+          "wz": -3101.20437416,
+          "wx": 0.0
+        },
+        {
+          "element_id": 5,
+          "wy": 0.0,
+          "wz": -3101.20437416,
+          "wx": 0.0
+        },
+        {
+          "element_id": 6,
+          "wy": 0.0,
+          "wz": -3101.20437416,
+          "wx": 0.0
+        },
+        {
+          "element_id": 7,
+          "wy": 0.0,
+          "wz": -3101.20437416,
+          "wx": 0.0
+        },
+        {
+          "element_id": 8,
+          "wy": 0.0,
+          "wz": -3101.20437416,
+          "wx": 0.0
+        },
+        {
+          "element_id": 9,
+          "wy": 0.0,
+          "wz": -3101.20437416,
+          "wx": 0.0
+        },
+        {
+          "element_id": 10,
+          "wy": 0.0,
+          "wz": -3101.20437416,
+          "wx": 0.0
+        },
+        {
+          "element_id": 11,
+          "wy": 0.0,
+          "wz": -3101.20437416,
+          "wx": 0.0
+        },
+        {
+          "element_id": 12,
+          "wy": 0.0,
+          "wz": -3101.20437416,
+          "wx": 0.0
+        }
+      ]
+    }
+  ],
+  "spectra": [],
+  "ground_motions": [],
+  "target_spectra": [],
+  "analyses": [
+    {
+      "id": 1,
+      "name": "DEAD",
+      "type": "Static",
+      "pattern_ids": [
+        1
+      ],
+      "n_steps": 1,
+      "load_factor_increment": 1.0,
+      "system": "BandGeneral",
+      "constraints": "Plain",
+      "integrator": "LoadControl",
+      "algorithm": "Linear",
+      "test": "NormDispIncr",
+      "tolerance": 1e-08,
+      "max_iter": 25
+    },
+    {
+      "id": 2,
+      "name": "DC2",
+      "type": "Static",
+      "pattern_ids": [
+        2
+      ],
+      "n_steps": 1,
+      "load_factor_increment": 1.0,
+      "system": "BandGeneral",
+      "constraints": "Plain",
+      "integrator": "LoadControl",
+      "algorithm": "Linear",
+      "test": "NormDispIncr",
+      "tolerance": 1e-08,
+      "max_iter": 25
+    },
+    {
+      "id": 3,
+      "name": "DW",
+      "type": "Static",
+      "pattern_ids": [
+        3
+      ],
+      "n_steps": 1,
+      "load_factor_increment": 1.0,
+      "system": "BandGeneral",
+      "constraints": "Plain",
+      "integrator": "LoadControl",
+      "algorithm": "Linear",
+      "test": "NormDispIncr",
+      "tolerance": 1e-08,
+      "max_iter": 25
+    },
+    {
+      "id": 4,
+      "name": "Influence girder",
+      "type": "InfluenceLine",
+      "path": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "stations": 10,
+      "direction": "Z",
+      "load": -1.0
+    }
+  ],
+  "combinations": [
+    {
+      "id": 1,
+      "name": "Strength I (DC, DW)",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 1,
+          "factor": 1.25
+        },
+        {
+          "ref_id": 2,
+          "factor": 1.25
+        },
+        {
+          "ref_id": 3,
+          "factor": 1.5
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Service I (DC, DW)",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 1,
+          "factor": 1.0
+        },
+        {
+          "ref_id": 2,
+          "factor": 1.0
+        },
+        {
+          "ref_id": 3,
+          "factor": 1.0
+        }
+      ]
+    }
+  ],
+  "groups": [
+    {
+      "id": 1,
+      "name": "Girders W40X249",
+      "node_ids": [],
+      "element_ids": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "colour": "#1f4e79"
+    }
+  ],
+  "design": {
+    "code": "AISC 360-22",
+    "girder_bridge": {
+      "lines": [
+        {
+          "elements": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12
+          ],
+          "influence_case": 4
+        }
+      ],
+      "spans": [
+        27.432,
+        27.432
+      ],
+      "girders": 4,
+      "spacing": 3.048,
+      "overhang": 1.0668,
+      "de": 0.6095999999999999,
+      "slab": 0.2032,
+      "haunch": 0.014732,
+      "fc": 27579029.1727,
+      "modular_ratio": 8.0,
+      "rebar_top": 0.001778,
+      "rebar_top_depth": 0.075692,
+      "rebar_bottom": 0.000889,
+      "rebar_bottom_depth": 0.154686,
+      "rebar_fy": 413685437.59,
+      "bracing": 4.572,
+      "dc1_cases": [
+        1
+      ],
+      "dc2_cases": [
+        2
+      ],
+      "dw_cases": [
+        3
+      ]
+    }
+  }
+}

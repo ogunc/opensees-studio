@@ -1,0 +1,181 @@
+{
+  "schema_version": 3,
+  "meta": {
+    "name": "V-34 Elastoplastic oscillator under a sudden load",
+    "description": "Verification Manual, case V-34.\nModel: T = 0.5 s, elastic-perfectly plastic spring, F = 0.75 Fy applied at t = 0 and held, undamped, Δt = T/1000.\nReference: Energy balance (Biggs 1964): ductility μ = 1 / (2 (1 - F/Fy)); after the peak it swings elastically down to um - 2 (Fy - F)/k.\nSource: J. M. Biggs, Introduction to Structural Dynamics, McGraw-Hill, 1964, article 2.7, p. 69.\nWhere to read it: case Step: history of the displacement Ux of joint N2; ductility is its peak over Fy/k.",
+    "author": "",
+    "units": "SI (m, N, kg, s, Pa)"
+  },
+  "ndm": 2,
+  "ndf": 2,
+  "coord_systems": [
+    {
+      "name": "Global",
+      "coord": {
+        "origin": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "grid": {
+        "x_grid_lines": [],
+        "y_grid_lines": [],
+        "z_grid_lines": [],
+        "visible": true,
+        "is_general": false,
+        "hide_all": false,
+        "glue_to_grid": false,
+        "bubble_size": 20
+      }
+    }
+  ],
+  "nodes": [
+    {
+      "id": 1,
+      "name": "",
+      "coords": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        true,
+        false,
+        true,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 2,
+      "name": "",
+      "coords": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "mass": [
+        10000.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        true,
+        false,
+        false,
+        false
+      ]
+    }
+  ],
+  "materials": [
+    {
+      "id": 1,
+      "name": "EPP",
+      "type": "ElasticPP",
+      "E": 1579136.7041742972,
+      "epsy_pos": 0.033773727880779265,
+      "epsy_neg": null,
+      "eps0": 0.0
+    }
+  ],
+  "sections": [],
+  "friction_models": [],
+  "elements": [
+    {
+      "id": 1,
+      "name": "",
+      "type": "Truss",
+      "nodes": [
+        1,
+        2
+      ],
+      "area": 1.0,
+      "material_id": 1,
+      "rho": 0.0
+    }
+  ],
+  "mp_constraints": [],
+  "time_series": [
+    {
+      "id": 1,
+      "name": "Step",
+      "type": "Constant",
+      "factor": 1.0
+    }
+  ],
+  "load_patterns": [
+    {
+      "id": 1,
+      "name": "Step",
+      "type": "Plain",
+      "time_series_id": 1,
+      "nodal_loads": [
+        {
+          "node_id": 2,
+          "forces": [
+            40000.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "element_loads": []
+    }
+  ],
+  "spectra": [],
+  "ground_motions": [],
+  "target_spectra": [],
+  "analyses": [
+    {
+      "id": 1,
+      "name": "Step",
+      "type": "Transient",
+      "pattern_ids": [
+        1
+      ],
+      "dt": 0.0005,
+      "n_steps": 4000,
+      "system": "BandGeneral",
+      "constraints": "Plain",
+      "integrator": "Newmark",
+      "integrator_params": [
+        0.5,
+        0.25
+      ],
+      "algorithm": "Newton",
+      "test": "NormDispIncr",
+      "tolerance": 1e-12,
+      "max_iter": 50,
+      "rayleigh_alpha_m": 0.0,
+      "rayleigh_beta_k": 0.0,
+      "rayleigh_beta_k_init": 0.0,
+      "rayleigh_beta_k_comm": 0.0,
+      "rayleigh_mode1_damping": null,
+      "preload_case_ids": [],
+      "remove_patterns": []
+    }
+  ]
+}

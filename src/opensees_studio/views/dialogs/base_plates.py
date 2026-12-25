@@ -15,6 +15,7 @@ from typing import Any
 from PySide6.QtGui import QBrush, QColor
 from PySide6.QtWidgets import (
     QAbstractItemView,
+    QCheckBox,
     QComboBox,
     QFormLayout,
     QHBoxLayout,
@@ -27,7 +28,7 @@ from PySide6.QtWidgets import (
 )
 
 from opensees_studio.core.design.base_plate import ROD_GRADES, BasePlateDesign
-from opensees_studio.core.design.settings import DesignSettings
+from opensees_studio.core.design.settings import ConcreteDesign, DesignSettings
 from opensees_studio.core.design.steel_grades import STEEL_GRADES
 from opensees_studio.core.help import TOPIC_PROPERTY
 from opensees_studio.core.units import labels_for
@@ -70,7 +71,7 @@ class BasePlatesDialog(FittedDialog):
         self._project = project
         self._results = results
         self._base_settings = project.design or DesignSettings()
-        self.setWindowTitle("Base Plates (AISC DG1, ACI 318-19 Ch. 17)")
+        self.setWindowTitle("Base Plates (AISC DG1, ACI 318 Ch. 17)")
         self.setProperty(TOPIC_PROPERTY, "design.base_plates")
         units = project.meta.units
         self._bases: list[ColumnBase] = column_bases(project, self._base_settings)
@@ -95,6 +96,14 @@ class BasePlatesDialog(FittedDialog):
 
         lab = labels_for(units)
         form = QFormLayout()
+        self._edition = QComboBox()
+        self._edition.addItems(["ACI 318-19", "ACI 318-25"])
+        self._edition.setCurrentText(self._base_settings.concrete_code)
+        self._edition.setToolTip(
+            "Edition of ACI 318 for the anchor rods and for all the concrete design of the project."
+        )
+        self._edition.currentTextChanged.connect(self._on_edition)
+        form.addRow("Edition:", self._edition)
         self._fields: dict[str, FloatField] = {}
         for key, label in _LENGTHS:
             widget = FloatField()
@@ -121,6 +130,17 @@ class BasePlatesDialog(FittedDialog):
         self._rods_tension = QSpinBox()
         self._rods_tension.setRange(1, 16)
         form.addRow("Rods on the tension side:", self._rods_tension)
+        self._redundant = QCheckBox("Redundant connection")
+        self._redundant.setToolTip(
+            "ACI 318-25: φ = 0.75 for the concrete breakout instead of 0.65. Only when the "
+            "failure of one anchor does not make the column lose its place."
+        )
+        self._supplementary = QCheckBox("Supplementary reinforcement")
+        self._supplementary.setToolTip(
+            "ACI 318-25: ψa = 1.0 instead of 0.95. Bars that tie the breakout cone to the footing."
+        )
+        form.addRow("", self._redundant)
+        form.addRow("", self._supplementary)
         layout.addLayout(form)
         buttons = QHBoxLayout()
         self._apply = QPushButton("Apply to the selected bases")
@@ -135,9 +155,23 @@ class BasePlatesDialog(FittedDialog):
         self._summary.setWordWrap(True)
         layout.addWidget(self._summary)
         layout.addWidget(_ok_cancel(self))
+        self._enable_edition()
         self.run_check()
         if self._bases:
             self._table.selectRow(0)
+
+    def _on_edition(self, code: str) -> None:
+        concrete = self._base_settings.concrete or ConcreteDesign()
+        concrete = concrete.model_copy(update={"code": code})
+        kept = None if concrete == ConcreteDesign() else concrete
+        self._base_settings = self._base_settings.model_copy(update={"concrete": kept})
+        self._enable_edition()
+        self.run_check()
+
+    def _enable_edition(self) -> None:
+        latest = self._edition.currentText() == "ACI 318-25"
+        self._redundant.setEnabled(latest)
+        self._supplementary.setEnabled(latest)
 
     # ── table ────────────────────────────────────────────────────────
     def run_check(self) -> list[BaseResult]:
@@ -206,6 +240,8 @@ class BasePlatesDialog(FittedDialog):
         self._rod_grade.setCurrentIndex(self._rod_grade.findData(design.rod_grade))
         self._rods_total.setValue(design.rods_total)
         self._rods_tension.setValue(design.rods_tension)
+        self._redundant.setChecked(design.redundant)
+        self._supplementary.setChecked(design.supplementary_reinforcement)
 
     def _form_values(self) -> dict[str, Any]:
         values: dict[str, Any] = {key: w.value() for key, w in self._fields.items()}
@@ -216,6 +252,8 @@ class BasePlatesDialog(FittedDialog):
             rod_grade=self._rod_grade.currentData(),
             rods_total=self._rods_total.value(),
             rods_tension=min(self._rods_tension.value(), self._rods_total.value()),
+            redundant=self._redundant.isChecked(),
+            supplementary_reinforcement=self._supplementary.isChecked(),
         )
         return values
 

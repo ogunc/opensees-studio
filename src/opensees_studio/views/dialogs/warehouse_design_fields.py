@@ -1,6 +1,6 @@
 """The steel design fields of the Loads page of the Warehouse Wizard.
 
-The direct analysis method of AISC 360-16 Chapter C (every combination solved
+The direct analysis method of AISC 360 Chapter C (every combination solved
 to second order, with the reduced stiffness and the notional loads) and the
 AISC 341 lateral system of each direction, which the steel check reads.
 :meth:`DesignFields.loads_fields` hands them to
@@ -26,6 +26,8 @@ class DesignFields(QObject):
     def __init__(self, parent: QObject | None = None) -> None:
         super().__init__(parent)
         self.direct = QCheckBox("Direct analysis method (AISC 360 Chapter C)")
+        # On by default: AISC 360 C1 asks for the second-order effects.
+        self.direct.setChecked(True)
         self.direct.setToolTip(
             "Every combination is solved to second order under its factored loads (P-Delta, "
             "Newton), with the stiffness times 0.8 and the notional loads of C2.2b: 0.002 Yi "
@@ -65,6 +67,8 @@ class DesignFields(QObject):
         lrfd = method == "LRFD"
         if not lrfd:
             self.direct.setChecked(False)
+        elif not self.direct.isEnabled():
+            self.direct.setChecked(True)
         self.direct.setEnabled(lrfd)
 
     def loads_fields(self) -> dict[str, Any]:

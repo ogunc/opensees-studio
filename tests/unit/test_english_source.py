@@ -9,8 +9,10 @@ from __future__ import annotations
 
 import ast
 import json
+import re
 from collections.abc import Iterator
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -34,7 +36,80 @@ NOT_SHOWN = {
     # The names of the meshes of the walls.
     ("views/canvas3d/masonry_layer.py", "castillos"),
     ("views/canvas3d/masonry_layer.py", "dalas"),
+    # Names a user gives a group, a section or a load pattern, read to tell what it is.
+    ("core/tanks/check.py", "Columnas"),
+    ("services/material_quantities.py", "acero"),
+    ("services/material_quantities.py", "rígid"),
+    ("services/storey_checks.py", "PESO PROPIO"),
+    ("services/u_frames.py", "Vigas de piso"),
+    # The fields of the drawings' title block and the name of a drawing layer.
+    ("core/drawings/general_notes.py", "proyecto"),
+    ("services/drawings/template.py", "proyecto"),
+    ("services/drawings/template.py", "eje"),
 }
+
+
+#: Spanish words of the source that nobody is shown, by file: names read from a project or
+#: a file, keys, and names of functions. ``*``: in any file (``media`` is a folder of a .docx, ``Español`` the
+#: name of the language in a list of languages).
+NOT_SHOWN_WORDS = {
+    "*": {"media", "español"},
+    # The names of the wizards' groups, read in either language to tell what a member is.
+    "core/bridges/check.py": {
+        "cuerdas", "superiores", "inferiores", "postes", "extremos", "montantes", "arriostre",
+        "inferior", "superior", "diagonales", "puntales",
+    },
+    "core/towers/check.py": {"poste", "cruceta", "patas", "diagonales", "horizontales"},
+    "core/tanks/check.py": {"puntales"},
+    "core/towers/guyed.py": {"vientos"},
+    "services/bridge_check.py": {"cuerdas", "superiores", "arriostre", "superior"},
+    "services/u_frames.py": {"cuerdas", "superiores", "montantes", "postes", "extremos"},
+    "services/material_quantities.py": {"bloque"},
+    # The keys of the title block and the names of the template's functions.
+    "core/drawings/general_notes.py": {"empresa", "cliente", "revisiones", "fecha"},
+    "services/drawings/template.py": {
+        "capas", "formatos", "tipos", "texto", "revisiones", "cliente", "empresa",
+        "fecha",
+    },
+    # A function of Tcl.
+    "services/tcl_expr.py": {"atan"},
+    # English, in the Spanish texts only as the name of a rule.
+    "services/report_storey_checks.py": {"exemption"},
+}  # fmt: skip
+_WORD = re.compile(r"\b[a-zA-ZáéíóúüñÁÉÍÓÚÜÑ]{4,}\b")  # shorter ones are mostly symbols
+
+
+def _words(text: str) -> set[str]:
+    return {word.lower() for word in _WORD.findall(text)}
+
+
+def _strings(data: Any) -> Iterator[str]:
+    if isinstance(data, str):
+        yield data
+    elif isinstance(data, dict | list):
+        for value in data.values() if isinstance(data, dict) else data:
+            yield from _strings(value)
+
+
+def _spanish_vocabulary() -> set[str]:
+    """The words of the Spanish texts and help that no English text of the package has."""
+    spanish: set[str] = set()
+    english: set[str] = set()
+    for path in (DATA / "i18n").glob("*.json"):
+        texts = json.loads(path.read_text(encoding="utf-8"))
+        side = english if path.name.startswith("en_") else spanish
+        for text in _strings(texts):
+            side |= _words(text)
+        if path.name == "es.json":
+            english |= _words(" ".join(texts))
+    for path in (DATA / "help").rglob("*.md"):
+        side = english if path.parent.name == "help" else spanish
+        side |= _words(path.read_text(encoding="utf-8"))
+    for path in PACKAGE.rglob("*.py"):
+        for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+            if isinstance(node, ast.Expr) and isinstance(node.value, ast.Constant):
+                english |= _words(str(node.value.value))
+    return spanish - english
 
 
 def _literals(path: Path) -> Iterator[tuple[int, str]]:
@@ -63,6 +138,23 @@ def test_string_literals_are_english() -> None:
             words = foreign_words(text)
             if words and (name, text) not in NOT_SHOWN:
                 found.append(f"{name}:{line}: {words} in {text[:80]!r}")
+    assert not found, "\n".join(found)
+
+
+def test_no_literal_has_a_word_of_the_spanish_texts() -> None:
+    """The list of stop words is short; the Spanish texts themselves are the long one."""
+    vocabulary = _spanish_vocabulary()
+    assert len(vocabulary) > 2000
+    assert {"planilla", "traslapes", "lámina"} <= vocabulary
+    found = []
+    for path in sorted(PACKAGE.rglob("*.py")):
+        name = path.relative_to(PACKAGE).as_posix()
+        known = NOT_SHOWN_WORDS["*"] | NOT_SHOWN_WORDS.get(name, set())
+        for line, text in _literals(path):
+            if (name, text) in NOT_SHOWN or (text.isidentifier() and "_" in text):
+                continue
+            if words := (_words(text) & vocabulary) - known:
+                found.append(f"{name}:{line}: {sorted(words)} in {text[:80]!r}")
     assert not found, "\n".join(found)
 
 

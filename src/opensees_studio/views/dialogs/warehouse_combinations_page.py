@@ -27,7 +27,7 @@ from PySide6.QtWidgets import (
 )
 
 from opensees_studio.core.warehouse import PlannedCombination, WarehouseError
-from opensees_studio.views.dialogs.frame_wizard import _CompletablePage
+from opensees_studio.views.dialogs.parametric_wizard import CompletablePage
 from opensees_studio.views.float_field import format_float, parse_float
 from opensees_studio.views.i18n import tr
 
@@ -183,7 +183,7 @@ class CombinationsEditor(QWidget):
         return None if same else rows
 
 
-class CombinationsPage(_CompletablePage):
+class CombinationsPage(CompletablePage):
     """The wizard page around a :class:`CombinationsEditor`.
 
     ``preview()`` plans the warehouse as the other pages describe it, without

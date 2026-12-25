@@ -40,6 +40,7 @@ from opensees_studio.diagnostics.performance import perf
 from opensees_studio.services import engines, write_run_snapshot
 from opensees_studio.services.qt_workers import AnalysisWorker
 from opensees_studio.services.result_store import load_results
+from opensees_studio.services.stderr_tail import StderrTail
 
 CREATE_NO_WINDOW = 0x08000000
 """Windows process creation flag: no console window for the child."""
@@ -139,7 +140,7 @@ class AnalysisRunner(QObject):
         self._is_running = False
         self._cancel_requested = False
         self._stdout_lines = LineSplitter()
-        self._stderr = ""
+        self._stderr_capture = StderrTail()
         self._last_error: dict[str, str] | None = None
         self._finished_entries: list[dict[str, Any]] = []
         self._out_dir: Path | None = None
@@ -257,7 +258,7 @@ class AnalysisRunner(QObject):
         self._stdout_lines = LineSplitter()
         self._pending_progress = None
         self._progress_shown_at = float("-inf")
-        self._stderr = ""
+        self._stderr_capture = StderrTail()
         self._last_error = None
         self._finished_entries = []
         self._cancel_requested = False
@@ -315,9 +316,7 @@ class AnalysisRunner(QObject):
     def _on_stderr(self) -> None:
         if self._process is None:
             return
-        self._stderr += bytes(self._process.readAllStandardError()).decode(
-            "utf-8", errors="replace"
-        )
+        self._stderr_capture.feed(bytes(self._process.readAllStandardError().data()))
 
     def _handle_line(self, line: str) -> None:
         if not line:
@@ -373,9 +372,13 @@ class AnalysisRunner(QObject):
         if not is_solver_banner(message):
             self.log.emit(message)
 
+    @property
+    def _stderr(self) -> str:
+        """The end of the child's stderr (bounded: :class:`StderrTail`)."""
+        return self._stderr_capture.text()
+
     def _stderr_tail(self) -> str:
-        lines = self._stderr.splitlines()
-        return "\n".join(lines[-STDERR_TAIL_LINES:])
+        return self._stderr_capture.tail(STDERR_TAIL_LINES)
 
     def _on_process_error(self, error: QProcess.ProcessError) -> None:
         if error == QProcess.ProcessError.FailedToStart and self._process is not None:

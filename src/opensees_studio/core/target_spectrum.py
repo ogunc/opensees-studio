@@ -147,16 +147,33 @@ def tbdy2018_saed(
 CASE_SPECTRUM_POINTS = 200
 
 
+#: An ASCE 7 case spectrum goes on past TL, along SD1 TL / T², to this many TL:
+#: the case holds its last ordinate beyond the table, so stopping at TL would
+#: keep Sa(TL) for every longer period (SEAOC 2012 SSDM Vol. 1 Example 2).
+CASE_SPECTRUM_TL_MULTIPLE = 4.0
+#: Points of the branch past TL, on top of :data:`CASE_SPECTRUM_POINTS`.
+CASE_SPECTRUM_LONG_POINTS = 60
+
+
 def _case_periods(sds: float, sd1: float, tl: float) -> list[float]:
-    return _period_grid([0.2 * sd1 / sds, sd1 / sds, tl], tl)
+    high = CASE_SPECTRUM_TL_MULTIPLE * tl
+    longer = [
+        tl * CASE_SPECTRUM_TL_MULTIPLE ** (index / CASE_SPECTRUM_LONG_POINTS)
+        for index in range(1, CASE_SPECTRUM_LONG_POINTS + 1)
+    ]
+    return _period_grid([0.2 * sd1 / sds, sd1 / sds, tl, *longer], high, ramp_high=tl)
 
 
-def _period_grid(corners: list[float], high: float) -> list[float]:
+def _period_grid(
+    corners: list[float], high: float, *, ramp_high: float | None = None
+) -> list[float]:
     """The period grid a code spectrum is tabulated at: corners plus a ramp.
 
     A log-ish ramp, because the interesting part of a design spectrum is the
     short-period end: the corner periods themselves are inserted exactly, so the
     plateau and both decay branches are reproduced where they change.
+
+    ``ramp_high`` ends the ramp below ``high`` (the corners carry the rest).
 
     The grid starts just above zero rather than at it: a
     ``ResponseSpectrum`` requires strictly positive periods and no mode has
@@ -164,8 +181,9 @@ def _period_grid(corners: list[float], high: float) -> list[float]:
     the rigid end.
     """
     low = 1e-3
+    top = high if ramp_high is None else ramp_high
     ramp = [
-        low * (high / low) ** (index / (CASE_SPECTRUM_POINTS - 1))
+        low * (top / low) ** (index / (CASE_SPECTRUM_POINTS - 1))
         for index in range(CASE_SPECTRUM_POINTS)
     ]
     return sorted({round(value, 9) for value in [*ramp, *corners] if low <= value <= high})

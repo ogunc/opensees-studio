@@ -29,6 +29,7 @@ from opensees_studio.core import Project
 from opensees_studio.core.combinations import model_fingerprint
 from opensees_studio.services import engines, write_run_snapshot
 from opensees_studio.services.stability import StabilityReport, check_stability
+from opensees_studio.services.stderr_tail import StderrTail
 from opensees_studio.viewmodels.analysis_runner import (
     KILL_AFTER_TERMINATE_MS,
     STDERR_TAIL_LINES,
@@ -53,7 +54,7 @@ class StabilityChecker(QObject):
         super().__init__(parent)
         self._process: QProcess | None = None
         self._stdout = LineSplitter()
-        self._stderr = ""
+        self._stderr = StderrTail()
         self._report: StabilityReport | None = None
         self._error: str | None = None
         self._cancel_requested = False
@@ -94,7 +95,7 @@ class StabilityChecker(QObject):
             return
 
         self._stdout = LineSplitter()
-        self._stderr = ""
+        self._stderr = StderrTail()
         self._report = None
         self._error = None
         process = QProcess(self)
@@ -182,9 +183,7 @@ class StabilityChecker(QObject):
 
     def _on_stderr(self) -> None:
         if self._process is not None:
-            self._stderr += bytes(self._process.readAllStandardError().data()).decode(
-                "utf-8", "replace"
-            )
+            self._stderr.feed(bytes(self._process.readAllStandardError().data()))
 
     def _handle(self, line: str) -> None:
         if not line:
@@ -216,7 +215,7 @@ class StabilityChecker(QObject):
         if self._report is not None and exit_code == 0:
             self._finish(self._report, None)
             return
-        tail = "\n".join(self._stderr.strip().splitlines()[-STDERR_TAIL_LINES:])
+        tail = self._stderr.tail(STDERR_TAIL_LINES).strip()
         crashed = exit_status == QProcess.ExitStatus.CrashExit
         reason = self._error or (
             "OpenSees ended the process while building the model"

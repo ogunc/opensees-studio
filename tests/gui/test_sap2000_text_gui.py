@@ -15,6 +15,7 @@ pytest.importorskip("pyvistaqt")
 from PySide6.QtWidgets import QFileDialog, QInputDialog, QMessageBox
 
 from opensees_studio.services.sap2000_text import import_s2k
+from tests.e2k_text import write_two_storey
 from tests.s2k_text import portal_text, write_portal
 
 
@@ -124,3 +125,22 @@ def test_export_writes_a_file_that_imports_back(qtbot, monkeypatch, tmp_path) ->
     again = import_s2k(written).project
     assert len(again.nodes) == 4 and len(again.combinations) == 2
     assert "Exported out.s2k: Wrote 4 joint(s)" in mw._console.toPlainText()
+
+
+@pytest.mark.gui
+def test_import_e2k_makes_the_building_the_unsaved_project(qtbot, monkeypatch, tmp_path) -> None:  # type: ignore[no-untyped-def]
+    from opensees_studio.views.main_window import MainWindow
+
+    e2k = write_two_storey(tmp_path)
+    mw = MainWindow()
+    qtbot.addWidget(mw)
+    mw._vm.new_project()
+    monkeypatch.setattr(
+        QFileDialog, "getOpenFileName", staticmethod(lambda *a, **k: (str(e2k), ""))
+    )
+    mw.action("file.import_e2k").trigger()
+
+    project = mw._vm.project
+    assert [s.name for s in project.storeys] == ["Story1", "Story2"]
+    assert len(project.elements) == 17 and mw._vm.path is None
+    assert "Imported two_storey.e2k" in mw._console.toPlainText()

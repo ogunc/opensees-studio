@@ -21,6 +21,7 @@ from typing import TYPE_CHECKING, Any, Literal
 
 from opensees_studio.commands.base import ProjectCommand
 from opensees_studio.core import NodalLoad, PlainLoadPattern, PointElementLoad, UniformElementLoad
+from opensees_studio.core.element_order import turned_round
 from opensees_studio.core.joint_patterns import copy_to_new_nodes
 from opensees_studio.core.support_springs import copy_support_springs
 
@@ -298,6 +299,14 @@ class MirrorCommand(ProjectCommand):
             return (-x, y, z)
         return (x, -y, z)  # XZ
 
+    def _joints_of(self, element: Any) -> tuple[int, ...]:
+        """The joints of the mirror image: a plane or solid element goes round the other way.
+
+        A 2D element lies in X-Z, so a mirror across that plane leaves it as it is.
+        """
+        in_its_plane = self._plane == "XZ" and element.type != "Brick"
+        return tuple(element.nodes) if in_its_plane else turned_round(element)
+
     def redo(self) -> None:
         src_nodes = [n for n in self.project.nodes if n.id in self._node_ids]
         src_elements = [
@@ -326,7 +335,7 @@ class MirrorCommand(ProjectCommand):
             new_elem = source_element.model_copy(
                 update={
                     "id": next_elem_id,
-                    "nodes": tuple(mapping[nid] for nid in source_element.nodes),
+                    "nodes": tuple(mapping[nid] for nid in self._joints_of(source_element)),
                 }
             )
             self.project.elements.append(new_elem)

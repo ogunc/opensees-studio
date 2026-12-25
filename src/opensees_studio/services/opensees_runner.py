@@ -34,10 +34,10 @@ Command order (enforced; reordering is a runtime error in OpenSees):
 
 from __future__ import annotations
 
+import logging
 import os
 import tempfile
 from collections.abc import Callable, Sequence
-from dataclasses import replace
 from pathlib import Path
 from types import ModuleType, SimpleNamespace
 from typing import Any
@@ -46,6 +46,7 @@ import numpy as np
 
 from opensees_studio.core import (
     BeamWithHingesElement,
+    BucklingCase,
     CatalogMaterial,
     ConstantTimeSeries,
     CorotTrussElement,
@@ -53,14 +54,13 @@ from opensees_studio.core import (
     DispBeamColumn,
     ElasticBeamColumn,
     ForceBeamColumn,
+    IdaCase,
     ImposedSupportMotionPattern,
     InfluenceLineCase,
     LinearTimeSeries,
     ModalCase,
-    NodalLoad,
     PathTimeSeries,
     PlainLoadPattern,
-    PointElementLoad,
     Project,
     PulseTimeSeries,
     PushoverCase,
@@ -85,6 +85,7 @@ from opensees_studio.core.diaphragms import (
     auto_fixed_slots,
     constrained_node_ids,
     retained_in_plane_slots,
+    rigid_diaphragms,
 )
 from opensees_studio.core.frame_members import (
     ClearPiece,
@@ -92,38 +93,39 @@ from opensees_studio.core.frame_members import (
     gauss_point_loads,
     split_member_loads,
 )
-from opensees_studio.core.geometry.local_axes import frame_local_axes, frame_vecxz
+from opensees_studio.core.geometry.local_axes import frame_vecxz
 from opensees_studio.core.mass_source import effective_nodal_masses
 from opensees_studio.core.materials.library import materials_in_emission_order
 from opensees_studio.core.modal import (
     SOLVER_AUTO,
-    align_degenerate_modes,
     dof_indices,
     free_dof_count,
     normalize_mode_sign,
     orthogonalize_degenerate_modes,
     resolve_modal_solver,
 )
-from opensees_studio.core.modal_combination import DEFAULT_MODAL_DAMPING, closely_spaced_pairs
 from opensees_studio.core.number_format import format_number
 from opensees_studio.core.plane import dof_signs, to_solver_coords
+from opensees_studio.core.preloads import modal_case_of, preload_history, preload_pattern_ids
 from opensees_studio.core.prestress import tendon_equivalent_loads
-from opensees_studio.core.section_cuts import cut_resultant, section_cuts
 from opensees_studio.core.section_materials import shear_dropped_note, sync_material_links
 from opensees_studio.core.self_weight import nodal_self_weight_loads, self_weight_loads
-from opensees_studio.core.storey_results import cut_force, storey_cuts
 from opensees_studio.core.support_springs import nodal_springs
 from opensees_studio.core.thermal import (
     equivalent_nodal_loads,
     heated_end_forces,
 )
 from opensees_studio.diagnostics.performance import perf
-from opensees_studio.services.catalog_emitters import emit_catalog_material
+from opensees_studio.services.buckling import run_buckling
+from opensees_studio.services.catalog_emitters import CatalogContext, emit_catalog_material
 from opensees_studio.services.element_emitters import (
     SKIP_BEARING_ORIENT_ENV as SKIP_BEARING_ORIENT_ENV,
 )
 from opensees_studio.services.element_emitters import ElementContext, emit_element
+from opensees_studio.services.energy import start_energy
 from opensees_studio.services.frame_members import FramePlan, plan_frame_members
+from opensees_studio.services.ida import run_ida
+from opensees_studio.services.influence_run import run_influence_line
 from opensees_studio.services.material_emitters import emit_material
 from opensees_studio.services.opensees_io import (
     check_recorder_output,
@@ -146,7 +148,10 @@ from opensees_studio.services.section_emitters import (
     emit_section,
     fiber_torsion_materials,
 )
+from opensees_studio.services.spectrum_preload import load_label
+from opensees_studio.services.spectrum_run import run_response_spectrum
 from opensees_studio.services.staged_run import emit_on_design_chord, run_staged
+from opensees_studio.services.static_record import StaticRecorder
 from opensees_studio.services.step_balance import (
     NoBalance,
     StepBalance,
@@ -166,6 +171,8 @@ from opensees_studio.services.truss_forces import (
     element_end_forces,
     record_axial_forces,
 )
+
+_log = logging.getLogger(__name__)
 
 # Derived-series tag block: the runner materialises the velocity companion of an
 # ImposedSupportMotion displacement record as its own Path series. The tag lives
@@ -201,6 +208,31 @@ def _transient_eigen_modes(case: Any, project: Project) -> int | None:
     if getattr(case, "rayleigh_mode1_damping", None) is not None:
         return 1
     return None
+
+
+def case_model(project: Project, case: Any) -> tuple[Project, list[str]]:
+    """The model ``case`` runs on, and notes on what differs from ``project``.
+
+    A static case with P-Delta or a stiffness factor, or a modal case with a
+    stiffness factor or a preload with P-Delta (and a response spectrum case on
+    such a modal case), runs on a copy
+    (``core.design.direct_analysis.analysis_model``); every other case on
+    ``project`` itself. The runner and the script export both build from it,
+    so an exported script carries the same reduced stiffness and transformation.
+    """
+    if isinstance(case, StaticCase):
+        # A case on its preloads' stiffness keeps their P-Delta.
+        p_delta = case.p_delta or (
+            case.exclude_preload and any(p.p_delta for p in preload_history(project.analyses, case))
+        )
+        if p_delta or case.stiffness_factor != 1.0:
+            return analysis_model(project, p_delta=p_delta, stiffness_factor=case.stiffness_factor)
+    modal = modal_case_of(project.analyses, case)
+    if modal is not None:
+        p_delta = any(p.p_delta for p in preload_history(project.analyses, modal))
+        if p_delta or modal.stiffness_factor != 1.0:
+            return analysis_model(project, p_delta=p_delta, stiffness_factor=modal.stiffness_factor)
+    return project, []
 
 
 #: What a pushover or transient step tries in turn when the case's own algorithm fails
@@ -269,6 +301,7 @@ class OpenSeesRunner:
         #: Time series already sent since the last build (a series two patterns share
         #: is defined once).
         self._emitted_series: set[int] = set()
+        self._emitted_patterns: set[int] = set()
         #: Notes on how a case changed the model it ran on (P-Delta, reduced stiffness,
         #: notional loads); they lead the case's result notes.
         self._model_notes: list[str] = []
@@ -287,7 +320,7 @@ class OpenSeesRunner:
         # A section made of a material solves with that material's E, G and
         # weight, even in a project a script edited without the view model.
         sync_material_links(self.project)
-        pattern_ids = self._static_pattern_ids(case) if isinstance(case, StaticCase) else None
+        pattern_ids = self._history_pattern_ids(case) if isinstance(case, StaticCase) else None
         plan = self._frame_plan = plan_frame_members(self.project, pattern_ids)
         self._corot_ids = corot_truss_ids(self.project)
         if plan.shear_dropped:
@@ -309,6 +342,7 @@ class OpenSeesRunner:
             self._clear_truss_scratch()
         ops.wipe()
         self._emitted_series = set()
+        self._emitted_patterns = set()
         self._next_extra_series = max((ts.id for ts in self.project.time_series), default=0) + 1
         self._next_extra_pattern = max((p.id for p in self.project.load_patterns), default=0) + 1
         ops.model("basic", "-ndm", self.project.ndm, "-ndf", self.project.ndf)
@@ -329,7 +363,7 @@ class OpenSeesRunner:
                 self._emit_fix(node, fixed_slots)
         for mp in self.project.mp_constraints:
             self._emit_mp_constraint(mp)
-        for diaphragm in self.project.diaphragms:
+        for diaphragm in rigid_diaphragms(self.project):
             self._ops.rigidDiaphragm(
                 diaphragm.perp_dirn,
                 diaphragm.retained_node,
@@ -457,12 +491,11 @@ class OpenSeesRunner:
     def _run(self, case: Any, results_dir: Path | None = None) -> Any:
         """Run ``case``; a static case with P-Delta or a stiffness factor runs on a copy."""
         self._model_notes = []
-        if not isinstance(case, StaticCase) or (not case.p_delta and case.stiffness_factor == 1.0):
-            return self._run_case(case, results_dir)
         original = self.project
-        self.project, self._model_notes = analysis_model(
-            original, p_delta=case.p_delta, stiffness_factor=case.stiffness_factor
-        )
+        model, notes = case_model(original, case)
+        if model is original:
+            return self._run_case(case, results_dir)
+        self.project, self._model_notes = model, notes
         try:
             return self._run_case(case, results_dir)
         finally:
@@ -476,6 +509,8 @@ class OpenSeesRunner:
             refuse_case(self.project, case)
             self._check_ground_motion_records(case)
             self._check_temperature_loads(case)
+        if isinstance(case, IdaCase):
+            return run_ida(self, case, results_dir)
         with perf.span("analysis.build"):
             self.build(case)
         with perf.span("analysis.dof_coverage"):
@@ -488,6 +523,9 @@ class OpenSeesRunner:
                 return self._run_static(case)
         if isinstance(case, ModalCase):
             with perf.span("analysis.modal"):
+                # The preloads stay on the structure (loadConst): with P-Delta its
+                # geometric stiffness under them enters the eigen analysis.
+                self._run_preload_sequence(case)
                 return self._run_modal(case)
         if isinstance(case, PushoverCase):
             with perf.span("analysis.pushover"):
@@ -498,6 +536,9 @@ class OpenSeesRunner:
         if isinstance(case, InfluenceLineCase):
             with perf.span("analysis.influence_line"):
                 return self._run_influence_line(case)
+        if isinstance(case, BucklingCase):
+            with perf.span("analysis.buckling"):
+                return run_buckling(self, case)
         if isinstance(case, TransientCase):
             target = results_dir or Path(tempfile.mkdtemp(prefix="osstudio_"))
             with perf.span("analysis.transient"):
@@ -508,10 +549,7 @@ class OpenSeesRunner:
         """Temperature loads run in static cases only (their end-force correction)."""
         if isinstance(case, StaticCase):
             return
-        ids = set(getattr(case, "pattern_ids", []) or [])
-        for preload_id in getattr(case, "preload_case_ids", []) or []:
-            preload = next((c for c in self.project.analyses if c.id == preload_id), None)
-            ids.update(getattr(preload, "pattern_ids", []) or [])
+        ids = self._history_pattern_ids(case)
         heated = [
             p.name or str(p.id)
             for p in self.project.load_patterns
@@ -530,12 +568,7 @@ class OpenSeesRunner:
         and delegates to ``Project.check_ground_motion_records``, which
         raises a message naming each unusable record and its path.
         """
-        pattern_ids = list(getattr(case, "pattern_ids", []))
-        for preload_id in getattr(case, "preload_case_ids", []):
-            preload = next((c for c in self.project.analyses if c.id == preload_id), None)
-            if preload is not None:
-                pattern_ids.extend(getattr(preload, "pattern_ids", []))
-        self.project.check_ground_motion_records(pattern_ids)
+        self.project.check_ground_motion_records(sorted(self._history_pattern_ids(case)))
 
     # ─────────────────────── nodes / fixes / mass ───────────────────────
     def _emit_node(self, node: Any) -> None:
@@ -570,7 +603,7 @@ class OpenSeesRunner:
         offset hung off its joint by ``rigidLink beam`` runs with
         ``Transformation`` instead.
         """
-        needs = bool(self.project.diaphragms or self.project.rigid_links)
+        needs = bool(rigid_diaphragms(self.project) or self.project.rigid_links)
         needs = needs or self._imposes_displacement(case)
         if case.constraints == "Plain" and (needs or self._frame_plan.needs_transformation):
             return "Transformation"
@@ -578,10 +611,7 @@ class OpenSeesRunner:
 
     def _imposes_displacement(self, case: Any) -> bool:
         """Whether ``case`` (or a preload) imposes displacements or a support motion (sp)."""
-        ids = set(getattr(case, "pattern_ids", []) or [])
-        for preload_id in getattr(case, "preload_case_ids", []) or []:
-            preload = next((c for c in self.project.analyses if c.id == preload_id), None)
-            ids.update(getattr(preload, "pattern_ids", []) or [])
+        ids = self._history_pattern_ids(case)
         return any(
             getattr(p, "imposed_displacements", None) or isinstance(p, ImposedSupportMotionPattern)
             for p in self.project.load_patterns
@@ -599,7 +629,12 @@ class OpenSeesRunner:
         type with no emitter raises rather than emitting a guessed command.
         """
         if isinstance(mat, CatalogMaterial):
-            emit_catalog_material(mat, self._ops)
+            context = CatalogContext(
+                materials=self.project.materials,
+                ndm=self.project.ndm,
+                units=self.project.meta.units,
+            )
+            emit_catalog_material(mat, self._ops, context)
             return
         emit_material(mat, self._ops)
 
@@ -1146,40 +1181,33 @@ class OpenSeesRunner:
         for index, pid in enumerate(pattern_ids):
             pat = next(p for p in self.project.load_patterns if p.id == pid)
             factor = float(factors[index]) if factors else 1.0
+            if pid in self._emitted_patterns:
+                # A preload applied it already: the case's own share goes on a copy.
+                pat = pat.model_copy(update={"id": self._next_extra_pattern})
+                self._next_extra_pattern += 1
+            self._emitted_patterns.add(pid)
             self._emit_pattern(pat if factor == 1.0 else self._scaled_pattern(pat, factor))
 
-    def _run_preload_sequence(self, preload_ids: list[int], parent_case_id: int) -> None:
-        """Run a list of StaticCase preloads, then lock load + reset time.
+    def _run_preload_sequence(self, case: Any) -> None:
+        """Run ``case``'s preload history, then lock load + reset time.
 
         Shared by :meth:`_run_static`, :meth:`_run_transient` and
-        :meth:`_run_pushover`. After
-        all preload cases finish, ``ops.loadConst -time 0.0`` freezes the
-        applied load as a baseline (any Linear time series attached to
-        subsequent patterns won't re-ramp it) and rewinds pseudo-time so
-        the continuation case begins at t=0. ``wipeAnalysis`` clears the
-        static analysis objects so the caller can install its own
-        integrator / algorithm.
+        :meth:`_run_pushover`. The history is every preload through chains of
+        preloads, oldest first, each once (``core.preloads``). After each one
+        runs, ``ops.loadConst -time 0.0`` freezes the load applied so far as a
+        baseline and rewinds pseudo-time, so neither the next preload nor the
+        continuation case ramps a Linear pattern of an earlier one again (two
+        preloads of 20 and 100 leave 120 on the structure, not 2 x 20 + 100).
+        ``wipeAnalysis`` clears the static analysis objects so the caller can
+        install its own integrator / algorithm.
         """
         ops = self._ops
-        if not preload_ids:
+        history = preload_history(self.project.analyses, case)
+        if not history:
             return
-        applied_ids: list[int] = []  # every preload pattern ramps on through the later cases
-        for preload_id in preload_ids:
-            preload_case = next(
-                (c for c in self.project.analyses if c.id == preload_id),
-                None,
-            )
-            if preload_case is None:
-                raise ValueError(
-                    f"AnalysisCase {parent_case_id}: preload_case_ids "
-                    f"references missing AnalysisCase id={preload_id}."
-                )
-            if not isinstance(preload_case, StaticCase):
-                raise TypeError(
-                    f"AnalysisCase {parent_case_id}: preload_case_ids only "
-                    f"supports StaticCase entries; got "
-                    f"{type(preload_case).__name__}."
-                )
+        # The correction-solve test looks at every pattern on the structure.
+        applied_ids: list[int] = []
+        for preload_case in history:
             self._emit_patterns_for_case(preload_case.pattern_ids, preload_case.pattern_factors)
             applied_ids.extend(preload_case.pattern_ids)
             ops.wipeAnalysis()  # OpenSees keeps the first preload's handler otherwise
@@ -1191,7 +1219,7 @@ class OpenSeesRunner:
                         f"Preload StaticCase {preload_case.id} failed at "
                         f"step {step + 1}/{preload_case.n_steps}."
                     )
-        ops.loadConst("-time", 0.0)
+            ops.loadConst("-time", 0.0)
         ops.wipeAnalysis()
 
     #: Convergence tests that measure the force unbalance: an iterating
@@ -1277,8 +1305,19 @@ class OpenSeesRunner:
 
     def _constraints(self, case: Any) -> None:
         """``constraints``: the case's handler, Transformation instead of Plain when needed
-        (see :meth:`_constraints_handler`)."""
-        self._ops.constraints(self._constraints_handler(case))
+        (see :meth:`_constraints_handler`), and Penalty when every joint is held: the others
+        leave no equation, which the solvers refuse. With every DOF on the penalty the
+        system is diagonal in effect, so its size costs no accuracy."""
+        if self._nothing_is_free():
+            self._ops.constraints("Penalty", 1e20, 1e20)
+        else:
+            self._ops.constraints(self._constraints_handler(case))
+
+    def _nothing_is_free(self) -> bool:
+        """Whether the supports hold every DOF of every joint (a beam between fixed joints)."""
+        slots = dof_indices(self.project.ndm, self.project.ndf)
+        held = all(n.restraint[k] for n in self.project.nodes for k in slots)
+        return held and not self._frame_plan.nodes
 
     def _node_reactions(self, node_id: int, ndf: int) -> list[float]:
         """``nodeReaction`` of every DOF with its hidden nodes' (``support_reactions``)."""
@@ -1467,12 +1506,10 @@ class OpenSeesRunner:
         """One element's end forces (``services.truss_forces.element_end_forces``)."""
         return element_end_forces(self._ops, element_id, self._corot_ids, self.project.ndm)
 
-    def _static_pattern_ids(self, case: StaticCase) -> set[int]:
-        """The patterns a static case applies: its own and its preloads'."""
-        ids = set(case.pattern_ids)
-        for preload_id in case.preload_case_ids:
-            preload = next((c for c in self.project.analyses if c.id == preload_id), None)
-            ids.update(getattr(preload, "pattern_ids", []) or [])
+    def _history_pattern_ids(self, case: Any) -> set[int]:
+        """The patterns a case applies: its own and those of its whole preload history."""
+        ids = set(getattr(case, "pattern_ids", []) or [])
+        ids.update(preload_pattern_ids(self.project.analyses, case))
         return ids
 
     def _check_static_preloads(self, case: StaticCase) -> None:
@@ -1483,9 +1520,9 @@ class OpenSeesRunner:
         heated preload is refused rather than reported without them.
         """
         patterns = {p.id: p for p in self.project.load_patterns}
-        for preload_id in case.preload_case_ids:
-            preload = next((c for c in self.project.analyses if c.id == preload_id), None)
-            for pid in getattr(preload, "pattern_ids", []) or []:
+        for preload in preload_history(self.project.analyses, case):
+            preload_id = preload.id
+            for pid in preload.pattern_ids:
                 pattern = patterns.get(pid)
                 if isinstance(pattern, PlainLoadPattern) and pattern.temperature_loads:
                     raise ValueError(
@@ -1496,41 +1533,34 @@ class OpenSeesRunner:
                     )
 
     def _run_static(self, case: StaticCase) -> StaticResults:
-        ops = self._ops
         if case.preload_case_ids:
             # The preloads run first and are locked (loadConst -time 0): the case's
             # results are the whole state, preload included.
             self._check_static_preloads(case)
-            self._run_preload_sequence(list(case.preload_case_ids), case.id)
+            self._run_preload_sequence(case)
         self._emit_patterns_for_case(case.pattern_ids, case.pattern_factors)
         if case.notional_ratio > 0.0:
             self._emit_notional_loads(case)
         self._case_notes = list(self._model_notes)
         if case.preload_case_ids:
-            names = {c.id: c.name or str(c.id) for c in self.project.analyses}
             self._case_notes.append(
                 "Preloaded by "
-                + ", ".join(names.get(i, str(i)) for i in case.preload_case_ids)
-                + ": the results are the whole state, preload included (do not add the "
-                "preload case again in a combination)."
+                + ", ".join(
+                    c.name or str(c.id) for c in preload_history(self.project.analyses, case)
+                )
+                + (
+                    ": the results are this case's loads alone, on the preloaded stiffness."
+                    if case.exclude_preload
+                    else ": the results are the whole state, preload included (do not add "
+                    "the preload case again in a combination)."
+                )
             )
         self._setup_analysis(case)
 
-        ndf = len(self._dof_idx)
-        node_disp = {n.id: np.zeros((case.n_steps, ndf)) for n in self.project.nodes}
-        node_reaction = {n.id: np.zeros((case.n_steps, ndf)) for n in self.project.nodes}
-        element_forces: dict[int, np.ndarray] = {}
-        element_stresses: dict[int, np.ndarray] = {}
-        cuts = storey_cuts(self.project) if self.project.storeys else []
-        element_nodes = {el.id: el.nodes for el in self.project.elements}
-        ndm = self.project.ndm
-        storey_shear = {cut.storey_id: np.zeros((case.n_steps, ndm)) for cut in cuts}
-        section_cut_geometry = section_cuts(self.project)
-        section_cut_forces = {g.cut_id: np.zeros((case.n_steps, 6)) for g in section_cut_geometry}
-        node_coords = {n.id: n.coords for n in self.project.nodes}
-
-        correct = self._needs_correction_solve(case, sorted(self._static_pattern_ids(case)))
-        thermal = self._thermal_end_forces(case)
+        recorder = StaticRecorder(self, case)
+        if case.exclude_preload and case.preload_case_ids:
+            recorder.take_base()
+        correct = self._needs_correction_solve(case, sorted(self._history_pattern_ids(case)))
         balance = self._step_balance(case, dynamic=False)
         for step in range(case.n_steps):
             status = self._analyze_static_step(case, correct)
@@ -1547,52 +1577,14 @@ class OpenSeesRunner:
                     f"Static analysis failed at step {step + 1}/{case.n_steps} "
                     f"(ops.analyze returned {status})." + hint
                 )
-            ops.reactions()
-            for node in self.project.nodes:
-                for j, dof in enumerate(range(1, ndf + 1)):
-                    node_disp[node.id][step, j] = ops.nodeDisp(node.id, dof) * self._dof_sign[j]
-                node_reaction[node.id][step, :] = (
-                    np.asarray(self._node_reactions(node.id, ndf), dtype=float) * self._dof_sign
-                )
+            recorder.record(step)
             refuse_unbounded(
-                self.project, case, step + 1, {k: v[step] for k, v in node_disp.items()}
+                self.project, case, step + 1, {k: v[step] for k, v in recorder.node_disp.items()}
             )
             balance.measure()
-            for el in self.project.elements:
-                forces = self._element_local_force(el.id)
-                if el.id not in element_forces:
-                    element_forces[el.id] = np.zeros((case.n_steps, len(forces)))
-                element_forces[el.id][step, :] = forces
-                if len(forces):  # a dry run (the script export) reads no forces
-                    for factor_of, fixed_end in thermal.get(el.id, ()):
-                        element_forces[el.id][step, :] += factor_of(step) * fixed_end
-                stresses = self._element_stress_resultants(el.id)
-                if stresses is not None:
-                    if el.id not in element_stresses:
-                        element_stresses[el.id] = np.zeros(
-                            (case.n_steps, self.STRESS_RESULTANTS),
-                            dtype=float,
-                        )
-                    element_stresses[el.id][step, :] = stresses
-            # Storey shears from the global end forces of the members each
-            # storey cut crosses (``eleForce`` is global, ``localForce`` is not).
-            global_forces: dict[int, Any] = {}
-            for cut in cuts:
-                for element_id, _lower in cut.members:
-                    if element_id not in global_forces:
-                        global_forces[element_id] = ops.eleForce(element_id)
-                storey_shear[cut.storey_id][step, :] = cut_force(
-                    cut, element_nodes, global_forces, ndm
-                )
-            for geometry in section_cut_geometry:
-                for element_id, _positions in geometry.members:
-                    if element_id not in global_forces:
-                        global_forces[element_id] = ops.eleForce(element_id)
-                section_cut_forces[geometry.cut_id][step, :] = cut_resultant(
-                    geometry, element_nodes, global_forces, node_coords, ndm, ndf
-                )
             self._progress(step + 1, case.n_steps)
 
+        recorder.finish()
         notes = list(self._case_notes) + balance.notes()
         lifted = self._disengaged_springs()
         if lifted:
@@ -1605,12 +1597,7 @@ class OpenSeesRunner:
             case_id=case.id,
             case_name=case.name,
             n_steps=case.n_steps,
-            node_disp=node_disp,
-            node_reaction=node_reaction,
-            element_forces=element_forces,
-            element_stresses=element_stresses,
-            storey_shear=storey_shear,
-            section_cut_forces=section_cut_forces,
+            **recorder.fields(),
             warnings=notes,
         )
 
@@ -1647,109 +1634,8 @@ class OpenSeesRunner:
         return sorted(set(lifted))
 
     def _run_influence_line(self, case: InfluenceLineCase) -> InfluenceLineResults:
-        """A unit load walked along ``case.path``: one linear static solve per stop.
-
-        Each stop's load is a pattern of its own on a constant time series. For a
-        linear model the solve after removing the previous pattern and adding the
-        next gives exactly the response to the new load alone (the residual of
-        the previous state is the previous load), so the model is built once.
-        """
-        from opensees_studio.core.influence import influence_positions
-
-        ops = self._ops
-        project = self.project
-        if project.ndm == 2 and case.direction == "Y":
-            raise ValueError(
-                "A 2D model lives in the X-Z plane: the moving load cannot act along Y."
-            )
-        stops = influence_positions(project, case.path, case.stations)
-        series_tag = max((ts.id for ts in project.time_series), default=0) + 1
-        ops.timeSeries("Constant", series_tag)
-        first_pattern = max((p.id for p in project.load_patterns), default=0) + 1
-        self._setup_analysis(
-            StaticCase(id=case.id, name=case.name, pattern_ids=[first_pattern], algorithm="Linear")
-        )
-        vector = np.zeros(3)
-        vector["XYZ".index(case.direction)] = case.load
-        elements = {el.id: el for el in project.elements}
-        coords = {n.id: n.coords for n in project.nodes}
-        ndf = len(self._dof_idx)
-        n = len(stops)
-        node_disp = {node.id: np.zeros((n, ndf)) for node in project.nodes}
-        node_reaction = {node.id: np.zeros((n, ndf)) for node in project.nodes}
-        element_forces: dict[int, np.ndarray] = {}
-        for k, stop in enumerate(stops):
-            tag = first_pattern + k
-            if stop.node_id is not None:
-                pattern = PlainLoadPattern(
-                    id=tag,
-                    time_series_id=series_tag,
-                    nodal_loads=[
-                        NodalLoad(
-                            node_id=stop.node_id,
-                            forces=(
-                                float(vector[0]),
-                                float(vector[1]),
-                                float(vector[2]),
-                                0.0,
-                                0.0,
-                                0.0,
-                            ),
-                        )
-                    ],
-                )
-            else:
-                el = elements[stop.element_id]
-                axes = frame_local_axes(
-                    project.ndm,
-                    coords[el.nodes[0]],
-                    coords[el.nodes[1]],
-                    float(getattr(el, "local_axis_angle", 0.0) or 0.0),
-                )
-                assert axes is not None  # a member of the path has a length
-                px, py, pz = (float(np.dot(vector, axis)) for axis in axes)
-                pattern = PlainLoadPattern(
-                    id=tag,
-                    time_series_id=series_tag,
-                    point_loads=[
-                        PointElementLoad(
-                            element_id=stop.element_id, px=px, py=py, pz=pz, x=stop.fraction
-                        )
-                    ],
-                )
-            self._emit_pattern(pattern)
-            status = ops.analyze(1)
-            if status != 0:
-                raise RuntimeError(
-                    f"Influence line: the solve with the load at stop {k + 1}/{n} failed "
-                    f"(ops.analyze returned {status})."
-                )
-            ops.reactions()
-            for node in project.nodes:
-                for j in range(ndf):
-                    node_disp[node.id][k, j] = ops.nodeDisp(node.id, j + 1) * self._dof_sign[j]
-                node_reaction[node.id][k, :] = (
-                    np.asarray(self._node_reactions(node.id, ndf), dtype=float) * self._dof_sign
-                )
-            for el in project.elements:
-                forces = self._element_local_force(el.id)
-                if el.id not in element_forces:
-                    element_forces[el.id] = np.zeros((n, len(forces)))
-                element_forces[el.id][k, :] = forces
-            ops.remove("loadPattern", tag)
-            self._progress(k + 1, n)
-        return InfluenceLineResults(
-            case_id=case.id,
-            case_name=case.name,
-            distances=np.asarray([s.distance for s in stops], dtype=float),
-            element_ids=np.asarray([s.element_id for s in stops], dtype=int),
-            fractions=np.asarray([s.fraction for s in stops], dtype=float),
-            load=case.load,
-            direction=case.direction,
-            node_disp=node_disp,
-            node_reaction=node_reaction,
-            element_forces=element_forces,
-        )
+        """A unit load walked along ``case.path`` (``services.influence_run``)."""
+        return run_influence_line(self, case)
 
     def _thermal_end_forces(
         self, case: StaticCase
@@ -1807,7 +1693,7 @@ class OpenSeesRunner:
         # become the DisplacementControl reference.
         preload_ids = list(getattr(case, "preload_case_ids", []) or [])
         if preload_ids:
-            self._run_preload_sequence(preload_ids, case.id)
+            self._run_preload_sequence(case)
             linear_ids = list(case.pattern_ids)
         else:
             const_ids: list[int] = []
@@ -1893,7 +1779,16 @@ class OpenSeesRunner:
                 if not forces:
                     try:
                         forces = ops.eleForce(el.id)
-                    except Exception:
+                    except Exception as exc:
+                        # Neither response exists for this element type: its
+                        # forces are missing from this step, not zero.
+                        _log.debug(
+                            "pushover case %s step %s: no forces for element %s (%s)",
+                            case.id,
+                            step,
+                            el.id,
+                            exc,
+                        )
                         continue
                 if el.id not in element_forces:
                     element_forces[el.id] = np.zeros(
@@ -2008,127 +1903,8 @@ class OpenSeesRunner:
         return notes
 
     def _run_response_spectrum(self, case: ResponseSpectrumCase) -> ResponseSpectrumResults:
-        """Re-run the referenced modal case, then combine via SRSS/CQC.
-
-        We delegate to the spectrum service for the math; the runner's
-        only job is finding the linked ModalCase + ResponseSpectrum and
-        wiring up :class:`ResponseSpectrumResults`.
-        """
-        from opensees_studio.services.spectrum import (
-            combine_modal_field,
-            combine_modal_response,
-            mass_participation,
-            modal_equivalent_loads,
-        )
-
-        modal_case = next(
-            (
-                c
-                for c in self.project.analyses
-                if isinstance(c, ModalCase) and c.id == case.modal_case_id
-            ),
-            None,
-        )
-        if modal_case is None:
-            raise ValueError(
-                f"ResponseSpectrum case references modal_case_id="
-                f"{case.modal_case_id}, but no such ModalCase exists.",
-            )
-        spectrum = next(
-            (s for s in self.project.spectra if s.id == case.spectrum_id),
-            None,
-        )
-        if spectrum is None:
-            raise ValueError(
-                f"ResponseSpectrum case references spectrum_id="
-                f"{case.spectrum_id}, but no such ResponseSpectrum exists.",
-            )
-        if case.scale_factor != 1.0:
-            spectrum = spectrum.model_copy(
-                update={"accelerations": [a * case.scale_factor for a in spectrum.accelerations]}
-            )
-
-        modal_results = self._run_modal(modal_case)
-        # A repeated eigenvalue has no unique basis; turn each such group so one
-        # mode carries its participation in this direction, which makes SRSS,
-        # CQC and the per-mode table independent of the basis LAPACK returned.
-        modal_results = replace(
-            modal_results,
-            mode_shapes={
-                mode: normalize_mode_sign(shape)
-                for mode, shape in align_degenerate_modes(
-                    modal_results.eigenvalues,
-                    modal_results.mode_shapes,
-                    self._node_mass_by_dof(),
-                    case.direction,
-                ).items()
-            },
-        )
-
-        warnings: list[str] = []
-        damping: float | None = None
-        if case.combination == "CQC":
-            damping = (
-                case.damping_ratio if case.damping_ratio is not None else spectrum.damping_ratio
-            )
-            if damping <= 0.0:
-                warnings.append(
-                    f"CQC needs a positive modal damping ratio; the case leaves it to the "
-                    f"spectrum and spectrum '{spectrum.name}' has {spectrum.damping_ratio:g}. "
-                    f"Using {DEFAULT_MODAL_DAMPING:g}."
-                )
-                damping = DEFAULT_MODAL_DAMPING
-
-        modes = mass_participation(self.project, modal_results, case.direction)
-        combined, modes = combine_modal_response(
-            modes,
-            spectrum,
-            modal_results,
-            case.direction,
-            method=case.combination,
-            damping=damping,
-        )
-
-        # Reactions and element forces: the static response to each mode's
-        # equivalent load, combined across modes with the rule of the case.
-        per_mode = self._modal_static_responses(
-            modal_equivalent_loads(self.project, modal_results, modes)
-        )
-        rule_damping = damping if damping is not None else spectrum.damping_ratio
-        peak = {
-            name: combine_modal_field(modes, by_mode, method=case.combination, damping=rule_damping)
-            for name, by_mode in per_mode.items()
-        }
-
-        if case.combination == "SRSS":
-            pairs = closely_spaced_pairs(
-                [m.angular_frequency for m in modes], ratio=case.closely_spaced_ratio
-            )
-            if pairs:
-                listed = ", ".join(
-                    f"modes {modes[i].mode_number} and {modes[j].mode_number} (ratio {r:.3f})"
-                    for i, j, r in pairs
-                )
-                warnings.append(
-                    f"SRSS with closely spaced modes (frequency ratio at or above "
-                    f"{case.closely_spaced_ratio:g}): {listed}. SRSS ignores their correlation; "
-                    f"use CQC."
-                )
-
-        return ResponseSpectrumResults(
-            case_id=case.id,
-            case_name=case.name,
-            direction=case.direction,
-            combination=case.combination,
-            combined_disp=combined,
-            node_reaction=peak["node_reaction"],
-            element_forces=peak["element_forces"],
-            element_stresses=peak["element_stresses"],
-            modes=modes,
-            solver=modal_results.solver,
-            damping_ratio=damping,
-            warnings=warnings,
-        )
+        """The sequence of the case is :mod:`services.spectrum_run`."""
+        return run_response_spectrum(self, case, self._constraints_handler(_MODAL_STATIC_CASE))
 
     def _node_mass_by_dof(self) -> dict[int, np.ndarray]:
         """Each node's lumped mass over the model's DOFs, in OpenSees order."""
@@ -2146,7 +1922,9 @@ class OpenSeesRunner:
         ``services.spectrum.modal_equivalent_loads``). Each mode is one linear
         static solve of the built model, with the loads on free DOFs only (the
         mode shape is zero on a restrained one). Returns ``{"node_reaction" |
-        "element_forces" | "element_stresses": {mode: {id: vector}}}``. It runs
+        "element_forces" | "element_stresses": {mode: {id: vector}}}``. Key 0 is
+        not a mode but the accidental torques of the floors, whose displacements
+        come too (``"node_disp"``). It runs
         after the eigen solve and never calls ``eigen``, so it leaves the
         eigen determinism rule alone.
         """
@@ -2156,6 +1934,7 @@ class OpenSeesRunner:
             "node_reaction": {},
             "element_forces": {},
             "element_stresses": {},
+            "node_disp": {},
         }
         ops.wipeAnalysis()
         for mode, loads in loads_by_mode.items():
@@ -2176,9 +1955,14 @@ class OpenSeesRunner:
             status = ops.analyze(1)
             if status != 0:
                 raise RuntimeError(
-                    f"The static solve for the load of mode {mode} failed "
+                    f"The static solve for the load of {load_label(mode)} failed "
                     f"(ops.analyze returned {status})."
                 )
+            if mode == 0:
+                out["node_disp"][mode] = {
+                    n.id: np.array(ops.nodeDisp(n.id), dtype=float)[:ndf] * self._dof_sign
+                    for n in self.project.nodes
+                }
             ops.reactions()
             out["node_reaction"][mode] = {
                 n.id: np.asarray(self._node_reactions(n.id, ndf), dtype=float)
@@ -2279,10 +2063,7 @@ class OpenSeesRunner:
         # Preload phase — run each referenced StaticCase to completion
         # before the transient recorders open, so the static solve's
         # intermediate steps don't bloat the time-history file.
-        self._run_preload_sequence(
-            getattr(case, "preload_case_ids", []) or [],
-            case.id,
-        )
+        self._run_preload_sequence(case)
 
         # Damping that needs eigenvalues: one ``eigen`` call per case, *after*
         # the preload so λ₁ reflects the loaded tangent stiffness (for linear
@@ -2378,6 +2159,7 @@ class OpenSeesRunner:
                 0.0,
                 beta_k_override,
             )
+        energy = start_energy(ops, case)
 
         # Step by step with the fallback; where it fails too the transient stops, and
         # the recorders keep the partial history (the collapse), as the Tcl examples do.
@@ -2395,6 +2177,8 @@ class OpenSeesRunner:
             # Reported as TransientResults.n_steps; recorders write one row
             # per committed step, so the history arrays have the same length.
             steps_completed += 1
+            if energy is not None:
+                energy.step()
             self._progress(steps_completed, case.n_steps)
 
         # Flush recorders, then consolidate.
@@ -2477,6 +2261,8 @@ class OpenSeesRunner:
                         data = axial.get(eid, elem_table[:, start : start + width])
                         f.create_dataset(f"elements/{eid}/forces", data=data)
                         start += width
+                if energy is not None:
+                    energy.write(f)
             os.replace(tmp_h5, h5_path)
         except BaseException:
             tmp_h5.unlink(missing_ok=True)

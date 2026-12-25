@@ -100,7 +100,7 @@ def test_the_registry_names_every_field_once() -> None:
         "V",
     }
     groups = {field.group for field in SHELL_FIELDS}
-    assert groups == {"Deformation", "Membrane", "Bending", "Shear"}
+    assert groups == {"Deformation", "Membrane", "Bending", "Shear", "Design"}
 
 
 def test_the_unit_label_follows_the_project_system() -> None:
@@ -208,3 +208,15 @@ def test_warping_adds_the_displacement_at_scale() -> None:
     assert positions[6] == pytest.approx((2.0, 1.0, 10 * -6e-3))
     # Scale zero is the undeformed model, exactly.
     assert warped_positions(project, results, scale=0.0)[3] == (1.0, 1.0, 0.0)
+
+
+def test_the_design_group_has_the_wood_armer_moments() -> None:
+    from types import SimpleNamespace
+
+    from opensees_studio.services.shell_fields import SHELL_FIELDS, element_values
+
+    design = [f.key for f in SHELL_FIELDS if f.group == "Design"]
+    assert design == ["MW1+", "MW2+", "MW1-", "MW2-"]
+    row = [0.0, 0.0, 0.0, -6.0, 2.0, 1.0, 0.0, 0.0]
+    results = SimpleNamespace(element_stresses={5: [row]})
+    assert element_values(None, results, "MW1-") == {5: 6.5}

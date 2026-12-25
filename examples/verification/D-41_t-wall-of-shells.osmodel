@@ -1,0 +1,8500 @@
+{
+  "schema_version": 3,
+  "meta": {
+    "name": "D-41 T wall of shells",
+    "description": "Verification Manual, case D-41.\nModel: Web of 4.0 m to the middle of a flange 3.0 m wide, 0.25 m thick, 7 m high; 300 kN along the web, 60 kN across it and 1200 kN down at the top. Four φ25 at each end of the web, φ12 at 0.25 m in two curtains in the rest.\nReference: Statics about the centroid of the T, and φMn for both senses by strain compatibility with exact rectangles and a list of bars.\nSource: ACI 318-19, Building Code Requirements for Structural Concrete, Sections 18.10.5.2, 21.2.2 and 22.2, p. 334, 405 to 406 and 412 to 415 of the Spanish edition.\nWhere to read it: Design → Concrete Walls, tab Check: wall T1, member Story1.",
+    "author": "",
+    "units": "SI (m, N, kg, s, Pa)"
+  },
+  "ndm": 3,
+  "ndf": 6,
+  "coord_systems": [
+    {
+      "name": "Global",
+      "coord": {
+        "origin": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "grid": {
+        "x_grid_lines": [],
+        "y_grid_lines": [],
+        "z_grid_lines": [],
+        "visible": true,
+        "is_general": false,
+        "hide_all": false,
+        "glue_to_grid": false,
+        "bubble_size": 20
+      }
+    }
+  ],
+  "storeys": [
+    {
+      "id": 1,
+      "name": "Story1",
+      "elevation": 3.5
+    },
+    {
+      "id": 2,
+      "name": "Story2",
+      "elevation": 7.0
+    }
+  ],
+  "nodes": [
+    {
+      "id": 1,
+      "name": "",
+      "coords": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "id": 2,
+      "name": "",
+      "coords": [
+        0.5,
+        0.0,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "id": 3,
+      "name": "",
+      "coords": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "id": 4,
+      "name": "",
+      "coords": [
+        1.5,
+        0.0,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "id": 5,
+      "name": "",
+      "coords": [
+        2.0,
+        0.0,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "id": 6,
+      "name": "",
+      "coords": [
+        2.5,
+        0.0,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "id": 7,
+      "name": "",
+      "coords": [
+        3.0,
+        0.0,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "id": 8,
+      "name": "",
+      "coords": [
+        3.5,
+        0.0,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "id": 9,
+      "name": "",
+      "coords": [
+        4.0,
+        0.0,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "id": 10,
+      "name": "",
+      "coords": [
+        4.0,
+        -1.5,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "id": 11,
+      "name": "",
+      "coords": [
+        4.0,
+        -1.0,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "id": 12,
+      "name": "",
+      "coords": [
+        4.0,
+        -0.5,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "id": 13,
+      "name": "",
+      "coords": [
+        4.0,
+        0.5,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "id": 14,
+      "name": "",
+      "coords": [
+        4.0,
+        1.0,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "id": 15,
+      "name": "",
+      "coords": [
+        4.0,
+        1.5,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "id": 16,
+      "name": "",
+      "coords": [
+        0.0,
+        0.0,
+        0.5
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 17,
+      "name": "",
+      "coords": [
+        0.5,
+        0.0,
+        0.5
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 18,
+      "name": "",
+      "coords": [
+        1.0,
+        0.0,
+        0.5
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 19,
+      "name": "",
+      "coords": [
+        1.5,
+        0.0,
+        0.5
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 20,
+      "name": "",
+      "coords": [
+        2.0,
+        0.0,
+        0.5
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 21,
+      "name": "",
+      "coords": [
+        2.5,
+        0.0,
+        0.5
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 22,
+      "name": "",
+      "coords": [
+        3.0,
+        0.0,
+        0.5
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 23,
+      "name": "",
+      "coords": [
+        3.5,
+        0.0,
+        0.5
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 24,
+      "name": "",
+      "coords": [
+        4.0,
+        0.0,
+        0.5
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 25,
+      "name": "",
+      "coords": [
+        4.0,
+        -1.5,
+        0.5
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 26,
+      "name": "",
+      "coords": [
+        4.0,
+        -1.0,
+        0.5
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 27,
+      "name": "",
+      "coords": [
+        4.0,
+        -0.5,
+        0.5
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 28,
+      "name": "",
+      "coords": [
+        4.0,
+        0.5,
+        0.5
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 29,
+      "name": "",
+      "coords": [
+        4.0,
+        1.0,
+        0.5
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 30,
+      "name": "",
+      "coords": [
+        4.0,
+        1.5,
+        0.5
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 31,
+      "name": "",
+      "coords": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 32,
+      "name": "",
+      "coords": [
+        0.5,
+        0.0,
+        1.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 33,
+      "name": "",
+      "coords": [
+        1.0,
+        0.0,
+        1.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 34,
+      "name": "",
+      "coords": [
+        1.5,
+        0.0,
+        1.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 35,
+      "name": "",
+      "coords": [
+        2.0,
+        0.0,
+        1.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 36,
+      "name": "",
+      "coords": [
+        2.5,
+        0.0,
+        1.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 37,
+      "name": "",
+      "coords": [
+        3.0,
+        0.0,
+        1.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 38,
+      "name": "",
+      "coords": [
+        3.5,
+        0.0,
+        1.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 39,
+      "name": "",
+      "coords": [
+        4.0,
+        0.0,
+        1.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 40,
+      "name": "",
+      "coords": [
+        4.0,
+        -1.5,
+        1.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 41,
+      "name": "",
+      "coords": [
+        4.0,
+        -1.0,
+        1.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 42,
+      "name": "",
+      "coords": [
+        4.0,
+        -0.5,
+        1.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 43,
+      "name": "",
+      "coords": [
+        4.0,
+        0.5,
+        1.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 44,
+      "name": "",
+      "coords": [
+        4.0,
+        1.0,
+        1.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 45,
+      "name": "",
+      "coords": [
+        4.0,
+        1.5,
+        1.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 46,
+      "name": "",
+      "coords": [
+        0.0,
+        0.0,
+        1.5
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 47,
+      "name": "",
+      "coords": [
+        0.5,
+        0.0,
+        1.5
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 48,
+      "name": "",
+      "coords": [
+        1.0,
+        0.0,
+        1.5
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 49,
+      "name": "",
+      "coords": [
+        1.5,
+        0.0,
+        1.5
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 50,
+      "name": "",
+      "coords": [
+        2.0,
+        0.0,
+        1.5
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 51,
+      "name": "",
+      "coords": [
+        2.5,
+        0.0,
+        1.5
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 52,
+      "name": "",
+      "coords": [
+        3.0,
+        0.0,
+        1.5
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 53,
+      "name": "",
+      "coords": [
+        3.5,
+        0.0,
+        1.5
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 54,
+      "name": "",
+      "coords": [
+        4.0,
+        0.0,
+        1.5
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 55,
+      "name": "",
+      "coords": [
+        4.0,
+        -1.5,
+        1.5
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 56,
+      "name": "",
+      "coords": [
+        4.0,
+        -1.0,
+        1.5
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 57,
+      "name": "",
+      "coords": [
+        4.0,
+        -0.5,
+        1.5
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 58,
+      "name": "",
+      "coords": [
+        4.0,
+        0.5,
+        1.5
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 59,
+      "name": "",
+      "coords": [
+        4.0,
+        1.0,
+        1.5
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 60,
+      "name": "",
+      "coords": [
+        4.0,
+        1.5,
+        1.5
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 61,
+      "name": "",
+      "coords": [
+        0.0,
+        0.0,
+        2.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 62,
+      "name": "",
+      "coords": [
+        0.5,
+        0.0,
+        2.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 63,
+      "name": "",
+      "coords": [
+        1.0,
+        0.0,
+        2.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 64,
+      "name": "",
+      "coords": [
+        1.5,
+        0.0,
+        2.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 65,
+      "name": "",
+      "coords": [
+        2.0,
+        0.0,
+        2.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 66,
+      "name": "",
+      "coords": [
+        2.5,
+        0.0,
+        2.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 67,
+      "name": "",
+      "coords": [
+        3.0,
+        0.0,
+        2.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 68,
+      "name": "",
+      "coords": [
+        3.5,
+        0.0,
+        2.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 69,
+      "name": "",
+      "coords": [
+        4.0,
+        0.0,
+        2.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 70,
+      "name": "",
+      "coords": [
+        4.0,
+        -1.5,
+        2.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 71,
+      "name": "",
+      "coords": [
+        4.0,
+        -1.0,
+        2.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 72,
+      "name": "",
+      "coords": [
+        4.0,
+        -0.5,
+        2.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 73,
+      "name": "",
+      "coords": [
+        4.0,
+        0.5,
+        2.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 74,
+      "name": "",
+      "coords": [
+        4.0,
+        1.0,
+        2.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 75,
+      "name": "",
+      "coords": [
+        4.0,
+        1.5,
+        2.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 76,
+      "name": "",
+      "coords": [
+        0.0,
+        0.0,
+        2.5
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 77,
+      "name": "",
+      "coords": [
+        0.5,
+        0.0,
+        2.5
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 78,
+      "name": "",
+      "coords": [
+        1.0,
+        0.0,
+        2.5
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 79,
+      "name": "",
+      "coords": [
+        1.5,
+        0.0,
+        2.5
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 80,
+      "name": "",
+      "coords": [
+        2.0,
+        0.0,
+        2.5
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 81,
+      "name": "",
+      "coords": [
+        2.5,
+        0.0,
+        2.5
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 82,
+      "name": "",
+      "coords": [
+        3.0,
+        0.0,
+        2.5
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 83,
+      "name": "",
+      "coords": [
+        3.5,
+        0.0,
+        2.5
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 84,
+      "name": "",
+      "coords": [
+        4.0,
+        0.0,
+        2.5
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 85,
+      "name": "",
+      "coords": [
+        4.0,
+        -1.5,
+        2.5
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 86,
+      "name": "",
+      "coords": [
+        4.0,
+        -1.0,
+        2.5
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 87,
+      "name": "",
+      "coords": [
+        4.0,
+        -0.5,
+        2.5
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 88,
+      "name": "",
+      "coords": [
+        4.0,
+        0.5,
+        2.5
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 89,
+      "name": "",
+      "coords": [
+        4.0,
+        1.0,
+        2.5
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 90,
+      "name": "",
+      "coords": [
+        4.0,
+        1.5,
+        2.5
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 91,
+      "name": "",
+      "coords": [
+        0.0,
+        0.0,
+        3.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 92,
+      "name": "",
+      "coords": [
+        0.5,
+        0.0,
+        3.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 93,
+      "name": "",
+      "coords": [
+        1.0,
+        0.0,
+        3.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 94,
+      "name": "",
+      "coords": [
+        1.5,
+        0.0,
+        3.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 95,
+      "name": "",
+      "coords": [
+        2.0,
+        0.0,
+        3.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 96,
+      "name": "",
+      "coords": [
+        2.5,
+        0.0,
+        3.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 97,
+      "name": "",
+      "coords": [
+        3.0,
+        0.0,
+        3.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 98,
+      "name": "",
+      "coords": [
+        3.5,
+        0.0,
+        3.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 99,
+      "name": "",
+      "coords": [
+        4.0,
+        0.0,
+        3.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 100,
+      "name": "",
+      "coords": [
+        4.0,
+        -1.5,
+        3.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 101,
+      "name": "",
+      "coords": [
+        4.0,
+        -1.0,
+        3.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 102,
+      "name": "",
+      "coords": [
+        4.0,
+        -0.5,
+        3.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 103,
+      "name": "",
+      "coords": [
+        4.0,
+        0.5,
+        3.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 104,
+      "name": "",
+      "coords": [
+        4.0,
+        1.0,
+        3.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 105,
+      "name": "",
+      "coords": [
+        4.0,
+        1.5,
+        3.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 106,
+      "name": "",
+      "coords": [
+        0.0,
+        0.0,
+        3.5
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 107,
+      "name": "",
+      "coords": [
+        0.5,
+        0.0,
+        3.5
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 108,
+      "name": "",
+      "coords": [
+        1.0,
+        0.0,
+        3.5
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 109,
+      "name": "",
+      "coords": [
+        1.5,
+        0.0,
+        3.5
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 110,
+      "name": "",
+      "coords": [
+        2.0,
+        0.0,
+        3.5
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 111,
+      "name": "",
+      "coords": [
+        2.5,
+        0.0,
+        3.5
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 112,
+      "name": "",
+      "coords": [
+        3.0,
+        0.0,
+        3.5
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 113,
+      "name": "",
+      "coords": [
+        3.5,
+        0.0,
+        3.5
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 114,
+      "name": "",
+      "coords": [
+        4.0,
+        0.0,
+        3.5
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 115,
+      "name": "",
+      "coords": [
+        4.0,
+        -1.5,
+        3.5
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 116,
+      "name": "",
+      "coords": [
+        4.0,
+        -1.0,
+        3.5
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 117,
+      "name": "",
+      "coords": [
+        4.0,
+        -0.5,
+        3.5
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 118,
+      "name": "",
+      "coords": [
+        4.0,
+        0.5,
+        3.5
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 119,
+      "name": "",
+      "coords": [
+        4.0,
+        1.0,
+        3.5
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 120,
+      "name": "",
+      "coords": [
+        4.0,
+        1.5,
+        3.5
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 121,
+      "name": "",
+      "coords": [
+        0.0,
+        0.0,
+        4.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 122,
+      "name": "",
+      "coords": [
+        0.5,
+        0.0,
+        4.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 123,
+      "name": "",
+      "coords": [
+        1.0,
+        0.0,
+        4.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 124,
+      "name": "",
+      "coords": [
+        1.5,
+        0.0,
+        4.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 125,
+      "name": "",
+      "coords": [
+        2.0,
+        0.0,
+        4.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 126,
+      "name": "",
+      "coords": [
+        2.5,
+        0.0,
+        4.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 127,
+      "name": "",
+      "coords": [
+        3.0,
+        0.0,
+        4.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 128,
+      "name": "",
+      "coords": [
+        3.5,
+        0.0,
+        4.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 129,
+      "name": "",
+      "coords": [
+        4.0,
+        0.0,
+        4.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 130,
+      "name": "",
+      "coords": [
+        4.0,
+        -1.5,
+        4.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 131,
+      "name": "",
+      "coords": [
+        4.0,
+        -1.0,
+        4.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 132,
+      "name": "",
+      "coords": [
+        4.0,
+        -0.5,
+        4.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 133,
+      "name": "",
+      "coords": [
+        4.0,
+        0.5,
+        4.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 134,
+      "name": "",
+      "coords": [
+        4.0,
+        1.0,
+        4.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 135,
+      "name": "",
+      "coords": [
+        4.0,
+        1.5,
+        4.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 136,
+      "name": "",
+      "coords": [
+        0.0,
+        0.0,
+        4.5
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 137,
+      "name": "",
+      "coords": [
+        0.5,
+        0.0,
+        4.5
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 138,
+      "name": "",
+      "coords": [
+        1.0,
+        0.0,
+        4.5
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 139,
+      "name": "",
+      "coords": [
+        1.5,
+        0.0,
+        4.5
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 140,
+      "name": "",
+      "coords": [
+        2.0,
+        0.0,
+        4.5
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 141,
+      "name": "",
+      "coords": [
+        2.5,
+        0.0,
+        4.5
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 142,
+      "name": "",
+      "coords": [
+        3.0,
+        0.0,
+        4.5
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 143,
+      "name": "",
+      "coords": [
+        3.5,
+        0.0,
+        4.5
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 144,
+      "name": "",
+      "coords": [
+        4.0,
+        0.0,
+        4.5
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 145,
+      "name": "",
+      "coords": [
+        4.0,
+        -1.5,
+        4.5
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 146,
+      "name": "",
+      "coords": [
+        4.0,
+        -1.0,
+        4.5
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 147,
+      "name": "",
+      "coords": [
+        4.0,
+        -0.5,
+        4.5
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 148,
+      "name": "",
+      "coords": [
+        4.0,
+        0.5,
+        4.5
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 149,
+      "name": "",
+      "coords": [
+        4.0,
+        1.0,
+        4.5
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 150,
+      "name": "",
+      "coords": [
+        4.0,
+        1.5,
+        4.5
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 151,
+      "name": "",
+      "coords": [
+        0.0,
+        0.0,
+        5.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 152,
+      "name": "",
+      "coords": [
+        0.5,
+        0.0,
+        5.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 153,
+      "name": "",
+      "coords": [
+        1.0,
+        0.0,
+        5.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 154,
+      "name": "",
+      "coords": [
+        1.5,
+        0.0,
+        5.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 155,
+      "name": "",
+      "coords": [
+        2.0,
+        0.0,
+        5.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 156,
+      "name": "",
+      "coords": [
+        2.5,
+        0.0,
+        5.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 157,
+      "name": "",
+      "coords": [
+        3.0,
+        0.0,
+        5.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 158,
+      "name": "",
+      "coords": [
+        3.5,
+        0.0,
+        5.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 159,
+      "name": "",
+      "coords": [
+        4.0,
+        0.0,
+        5.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 160,
+      "name": "",
+      "coords": [
+        4.0,
+        -1.5,
+        5.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 161,
+      "name": "",
+      "coords": [
+        4.0,
+        -1.0,
+        5.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 162,
+      "name": "",
+      "coords": [
+        4.0,
+        -0.5,
+        5.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 163,
+      "name": "",
+      "coords": [
+        4.0,
+        0.5,
+        5.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 164,
+      "name": "",
+      "coords": [
+        4.0,
+        1.0,
+        5.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 165,
+      "name": "",
+      "coords": [
+        4.0,
+        1.5,
+        5.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 166,
+      "name": "",
+      "coords": [
+        0.0,
+        0.0,
+        5.5
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 167,
+      "name": "",
+      "coords": [
+        0.5,
+        0.0,
+        5.5
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 168,
+      "name": "",
+      "coords": [
+        1.0,
+        0.0,
+        5.5
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 169,
+      "name": "",
+      "coords": [
+        1.5,
+        0.0,
+        5.5
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 170,
+      "name": "",
+      "coords": [
+        2.0,
+        0.0,
+        5.5
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 171,
+      "name": "",
+      "coords": [
+        2.5,
+        0.0,
+        5.5
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 172,
+      "name": "",
+      "coords": [
+        3.0,
+        0.0,
+        5.5
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 173,
+      "name": "",
+      "coords": [
+        3.5,
+        0.0,
+        5.5
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 174,
+      "name": "",
+      "coords": [
+        4.0,
+        0.0,
+        5.5
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 175,
+      "name": "",
+      "coords": [
+        4.0,
+        -1.5,
+        5.5
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 176,
+      "name": "",
+      "coords": [
+        4.0,
+        -1.0,
+        5.5
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 177,
+      "name": "",
+      "coords": [
+        4.0,
+        -0.5,
+        5.5
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 178,
+      "name": "",
+      "coords": [
+        4.0,
+        0.5,
+        5.5
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 179,
+      "name": "",
+      "coords": [
+        4.0,
+        1.0,
+        5.5
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 180,
+      "name": "",
+      "coords": [
+        4.0,
+        1.5,
+        5.5
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 181,
+      "name": "",
+      "coords": [
+        0.0,
+        0.0,
+        6.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 182,
+      "name": "",
+      "coords": [
+        0.5,
+        0.0,
+        6.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 183,
+      "name": "",
+      "coords": [
+        1.0,
+        0.0,
+        6.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 184,
+      "name": "",
+      "coords": [
+        1.5,
+        0.0,
+        6.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 185,
+      "name": "",
+      "coords": [
+        2.0,
+        0.0,
+        6.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 186,
+      "name": "",
+      "coords": [
+        2.5,
+        0.0,
+        6.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 187,
+      "name": "",
+      "coords": [
+        3.0,
+        0.0,
+        6.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 188,
+      "name": "",
+      "coords": [
+        3.5,
+        0.0,
+        6.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 189,
+      "name": "",
+      "coords": [
+        4.0,
+        0.0,
+        6.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 190,
+      "name": "",
+      "coords": [
+        4.0,
+        -1.5,
+        6.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 191,
+      "name": "",
+      "coords": [
+        4.0,
+        -1.0,
+        6.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 192,
+      "name": "",
+      "coords": [
+        4.0,
+        -0.5,
+        6.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 193,
+      "name": "",
+      "coords": [
+        4.0,
+        0.5,
+        6.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 194,
+      "name": "",
+      "coords": [
+        4.0,
+        1.0,
+        6.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 195,
+      "name": "",
+      "coords": [
+        4.0,
+        1.5,
+        6.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 196,
+      "name": "",
+      "coords": [
+        0.0,
+        0.0,
+        6.5
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 197,
+      "name": "",
+      "coords": [
+        0.5,
+        0.0,
+        6.5
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 198,
+      "name": "",
+      "coords": [
+        1.0,
+        0.0,
+        6.5
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 199,
+      "name": "",
+      "coords": [
+        1.5,
+        0.0,
+        6.5
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 200,
+      "name": "",
+      "coords": [
+        2.0,
+        0.0,
+        6.5
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 201,
+      "name": "",
+      "coords": [
+        2.5,
+        0.0,
+        6.5
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 202,
+      "name": "",
+      "coords": [
+        3.0,
+        0.0,
+        6.5
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 203,
+      "name": "",
+      "coords": [
+        3.5,
+        0.0,
+        6.5
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 204,
+      "name": "",
+      "coords": [
+        4.0,
+        0.0,
+        6.5
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 205,
+      "name": "",
+      "coords": [
+        4.0,
+        -1.5,
+        6.5
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 206,
+      "name": "",
+      "coords": [
+        4.0,
+        -1.0,
+        6.5
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 207,
+      "name": "",
+      "coords": [
+        4.0,
+        -0.5,
+        6.5
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 208,
+      "name": "",
+      "coords": [
+        4.0,
+        0.5,
+        6.5
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 209,
+      "name": "",
+      "coords": [
+        4.0,
+        1.0,
+        6.5
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 210,
+      "name": "",
+      "coords": [
+        4.0,
+        1.5,
+        6.5
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 211,
+      "name": "",
+      "coords": [
+        0.0,
+        0.0,
+        7.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 212,
+      "name": "",
+      "coords": [
+        0.5,
+        0.0,
+        7.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 213,
+      "name": "",
+      "coords": [
+        1.0,
+        0.0,
+        7.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 214,
+      "name": "",
+      "coords": [
+        1.5,
+        0.0,
+        7.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 215,
+      "name": "",
+      "coords": [
+        2.0,
+        0.0,
+        7.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 216,
+      "name": "",
+      "coords": [
+        2.5,
+        0.0,
+        7.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 217,
+      "name": "",
+      "coords": [
+        3.0,
+        0.0,
+        7.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 218,
+      "name": "",
+      "coords": [
+        3.5,
+        0.0,
+        7.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 219,
+      "name": "",
+      "coords": [
+        4.0,
+        0.0,
+        7.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 220,
+      "name": "",
+      "coords": [
+        4.0,
+        -1.5,
+        7.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 221,
+      "name": "",
+      "coords": [
+        4.0,
+        -1.0,
+        7.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 222,
+      "name": "",
+      "coords": [
+        4.0,
+        -0.5,
+        7.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 223,
+      "name": "",
+      "coords": [
+        4.0,
+        0.5,
+        7.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 224,
+      "name": "",
+      "coords": [
+        4.0,
+        1.0,
+        7.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 225,
+      "name": "",
+      "coords": [
+        4.0,
+        1.5,
+        7.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    }
+  ],
+  "materials": [],
+  "sections": [
+    {
+      "id": 1,
+      "name": "Wall",
+      "type": "ElasticMembranePlateSection",
+      "E": 24870000000.0,
+      "nu": 0.2,
+      "h": 0.25,
+      "rho": 0.0
+    }
+  ],
+  "friction_models": [],
+  "elements": [
+    {
+      "id": 1,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        1,
+        2,
+        17,
+        16
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 2,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        2,
+        3,
+        18,
+        17
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 3,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        3,
+        4,
+        19,
+        18
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 4,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        4,
+        5,
+        20,
+        19
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 5,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        5,
+        6,
+        21,
+        20
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 6,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        6,
+        7,
+        22,
+        21
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 7,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        7,
+        8,
+        23,
+        22
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 8,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        8,
+        9,
+        24,
+        23
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 9,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        10,
+        11,
+        26,
+        25
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 10,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        11,
+        12,
+        27,
+        26
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 11,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        12,
+        9,
+        24,
+        27
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 12,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        9,
+        13,
+        28,
+        24
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 13,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        13,
+        14,
+        29,
+        28
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 14,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        14,
+        15,
+        30,
+        29
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 15,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        16,
+        17,
+        32,
+        31
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 16,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        17,
+        18,
+        33,
+        32
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 17,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        18,
+        19,
+        34,
+        33
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 18,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        19,
+        20,
+        35,
+        34
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 19,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        20,
+        21,
+        36,
+        35
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 20,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        21,
+        22,
+        37,
+        36
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 21,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        22,
+        23,
+        38,
+        37
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 22,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        23,
+        24,
+        39,
+        38
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 23,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        25,
+        26,
+        41,
+        40
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 24,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        26,
+        27,
+        42,
+        41
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 25,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        27,
+        24,
+        39,
+        42
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 26,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        24,
+        28,
+        43,
+        39
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 27,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        28,
+        29,
+        44,
+        43
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 28,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        29,
+        30,
+        45,
+        44
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 29,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        31,
+        32,
+        47,
+        46
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 30,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        32,
+        33,
+        48,
+        47
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 31,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        33,
+        34,
+        49,
+        48
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 32,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        34,
+        35,
+        50,
+        49
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 33,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        35,
+        36,
+        51,
+        50
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 34,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        36,
+        37,
+        52,
+        51
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 35,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        37,
+        38,
+        53,
+        52
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 36,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        38,
+        39,
+        54,
+        53
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 37,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        40,
+        41,
+        56,
+        55
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 38,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        41,
+        42,
+        57,
+        56
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 39,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        42,
+        39,
+        54,
+        57
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 40,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        39,
+        43,
+        58,
+        54
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 41,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        43,
+        44,
+        59,
+        58
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 42,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        44,
+        45,
+        60,
+        59
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 43,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        46,
+        47,
+        62,
+        61
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 44,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        47,
+        48,
+        63,
+        62
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 45,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        48,
+        49,
+        64,
+        63
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 46,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        49,
+        50,
+        65,
+        64
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 47,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        50,
+        51,
+        66,
+        65
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 48,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        51,
+        52,
+        67,
+        66
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 49,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        52,
+        53,
+        68,
+        67
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 50,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        53,
+        54,
+        69,
+        68
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 51,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        55,
+        56,
+        71,
+        70
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 52,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        56,
+        57,
+        72,
+        71
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 53,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        57,
+        54,
+        69,
+        72
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 54,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        54,
+        58,
+        73,
+        69
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 55,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        58,
+        59,
+        74,
+        73
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 56,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        59,
+        60,
+        75,
+        74
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 57,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        61,
+        62,
+        77,
+        76
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 58,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        62,
+        63,
+        78,
+        77
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 59,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        63,
+        64,
+        79,
+        78
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 60,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        64,
+        65,
+        80,
+        79
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 61,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        65,
+        66,
+        81,
+        80
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 62,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        66,
+        67,
+        82,
+        81
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 63,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        67,
+        68,
+        83,
+        82
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 64,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        68,
+        69,
+        84,
+        83
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 65,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        70,
+        71,
+        86,
+        85
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 66,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        71,
+        72,
+        87,
+        86
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 67,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        72,
+        69,
+        84,
+        87
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 68,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        69,
+        73,
+        88,
+        84
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 69,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        73,
+        74,
+        89,
+        88
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 70,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        74,
+        75,
+        90,
+        89
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 71,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        76,
+        77,
+        92,
+        91
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 72,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        77,
+        78,
+        93,
+        92
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 73,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        78,
+        79,
+        94,
+        93
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 74,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        79,
+        80,
+        95,
+        94
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 75,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        80,
+        81,
+        96,
+        95
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 76,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        81,
+        82,
+        97,
+        96
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 77,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        82,
+        83,
+        98,
+        97
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 78,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        83,
+        84,
+        99,
+        98
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 79,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        85,
+        86,
+        101,
+        100
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 80,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        86,
+        87,
+        102,
+        101
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 81,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        87,
+        84,
+        99,
+        102
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 82,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        84,
+        88,
+        103,
+        99
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 83,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        88,
+        89,
+        104,
+        103
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 84,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        89,
+        90,
+        105,
+        104
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 85,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        91,
+        92,
+        107,
+        106
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 86,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        92,
+        93,
+        108,
+        107
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 87,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        93,
+        94,
+        109,
+        108
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 88,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        94,
+        95,
+        110,
+        109
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 89,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        95,
+        96,
+        111,
+        110
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 90,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        96,
+        97,
+        112,
+        111
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 91,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        97,
+        98,
+        113,
+        112
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 92,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        98,
+        99,
+        114,
+        113
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 93,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        100,
+        101,
+        116,
+        115
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 94,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        101,
+        102,
+        117,
+        116
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 95,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        102,
+        99,
+        114,
+        117
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 96,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        99,
+        103,
+        118,
+        114
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 97,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        103,
+        104,
+        119,
+        118
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 98,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        104,
+        105,
+        120,
+        119
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 99,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        106,
+        107,
+        122,
+        121
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 100,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        107,
+        108,
+        123,
+        122
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 101,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        108,
+        109,
+        124,
+        123
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 102,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        109,
+        110,
+        125,
+        124
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 103,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        110,
+        111,
+        126,
+        125
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 104,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        111,
+        112,
+        127,
+        126
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 105,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        112,
+        113,
+        128,
+        127
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 106,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        113,
+        114,
+        129,
+        128
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 107,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        115,
+        116,
+        131,
+        130
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 108,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        116,
+        117,
+        132,
+        131
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 109,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        117,
+        114,
+        129,
+        132
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 110,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        114,
+        118,
+        133,
+        129
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 111,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        118,
+        119,
+        134,
+        133
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 112,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        119,
+        120,
+        135,
+        134
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 113,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        121,
+        122,
+        137,
+        136
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 114,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        122,
+        123,
+        138,
+        137
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 115,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        123,
+        124,
+        139,
+        138
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 116,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        124,
+        125,
+        140,
+        139
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 117,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        125,
+        126,
+        141,
+        140
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 118,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        126,
+        127,
+        142,
+        141
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 119,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        127,
+        128,
+        143,
+        142
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 120,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        128,
+        129,
+        144,
+        143
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 121,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        130,
+        131,
+        146,
+        145
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 122,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        131,
+        132,
+        147,
+        146
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 123,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        132,
+        129,
+        144,
+        147
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 124,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        129,
+        133,
+        148,
+        144
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 125,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        133,
+        134,
+        149,
+        148
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 126,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        134,
+        135,
+        150,
+        149
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 127,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        136,
+        137,
+        152,
+        151
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 128,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        137,
+        138,
+        153,
+        152
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 129,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        138,
+        139,
+        154,
+        153
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 130,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        139,
+        140,
+        155,
+        154
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 131,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        140,
+        141,
+        156,
+        155
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 132,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        141,
+        142,
+        157,
+        156
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 133,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        142,
+        143,
+        158,
+        157
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 134,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        143,
+        144,
+        159,
+        158
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 135,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        145,
+        146,
+        161,
+        160
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 136,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        146,
+        147,
+        162,
+        161
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 137,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        147,
+        144,
+        159,
+        162
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 138,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        144,
+        148,
+        163,
+        159
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 139,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        148,
+        149,
+        164,
+        163
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 140,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        149,
+        150,
+        165,
+        164
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 141,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        151,
+        152,
+        167,
+        166
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 142,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        152,
+        153,
+        168,
+        167
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 143,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        153,
+        154,
+        169,
+        168
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 144,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        154,
+        155,
+        170,
+        169
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 145,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        155,
+        156,
+        171,
+        170
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 146,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        156,
+        157,
+        172,
+        171
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 147,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        157,
+        158,
+        173,
+        172
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 148,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        158,
+        159,
+        174,
+        173
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 149,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        160,
+        161,
+        176,
+        175
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 150,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        161,
+        162,
+        177,
+        176
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 151,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        162,
+        159,
+        174,
+        177
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 152,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        159,
+        163,
+        178,
+        174
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 153,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        163,
+        164,
+        179,
+        178
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 154,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        164,
+        165,
+        180,
+        179
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 155,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        166,
+        167,
+        182,
+        181
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 156,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        167,
+        168,
+        183,
+        182
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 157,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        168,
+        169,
+        184,
+        183
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 158,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        169,
+        170,
+        185,
+        184
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 159,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        170,
+        171,
+        186,
+        185
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 160,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        171,
+        172,
+        187,
+        186
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 161,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        172,
+        173,
+        188,
+        187
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 162,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        173,
+        174,
+        189,
+        188
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 163,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        175,
+        176,
+        191,
+        190
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 164,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        176,
+        177,
+        192,
+        191
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 165,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        177,
+        174,
+        189,
+        192
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 166,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        174,
+        178,
+        193,
+        189
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 167,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        178,
+        179,
+        194,
+        193
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 168,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        179,
+        180,
+        195,
+        194
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 169,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        181,
+        182,
+        197,
+        196
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 170,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        182,
+        183,
+        198,
+        197
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 171,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        183,
+        184,
+        199,
+        198
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 172,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        184,
+        185,
+        200,
+        199
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 173,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        185,
+        186,
+        201,
+        200
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 174,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        186,
+        187,
+        202,
+        201
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 175,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        187,
+        188,
+        203,
+        202
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 176,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        188,
+        189,
+        204,
+        203
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 177,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        190,
+        191,
+        206,
+        205
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 178,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        191,
+        192,
+        207,
+        206
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 179,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        192,
+        189,
+        204,
+        207
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 180,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        189,
+        193,
+        208,
+        204
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 181,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        193,
+        194,
+        209,
+        208
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 182,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        194,
+        195,
+        210,
+        209
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 183,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        196,
+        197,
+        212,
+        211
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 184,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        197,
+        198,
+        213,
+        212
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 185,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        198,
+        199,
+        214,
+        213
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 186,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        199,
+        200,
+        215,
+        214
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 187,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        200,
+        201,
+        216,
+        215
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 188,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        201,
+        202,
+        217,
+        216
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 189,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        202,
+        203,
+        218,
+        217
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 190,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        203,
+        204,
+        219,
+        218
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 191,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        205,
+        206,
+        221,
+        220
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 192,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        206,
+        207,
+        222,
+        221
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 193,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        207,
+        204,
+        219,
+        222
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 194,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        204,
+        208,
+        223,
+        219
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 195,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        208,
+        209,
+        224,
+        223
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    },
+    {
+      "id": 196,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        209,
+        210,
+        225,
+        224
+      ],
+      "section_id": 1,
+      "pier": "T1"
+    }
+  ],
+  "mp_constraints": [],
+  "time_series": [
+    {
+      "id": 1,
+      "name": "Linear",
+      "type": "Linear",
+      "factor": 1.0
+    }
+  ],
+  "load_patterns": [
+    {
+      "id": 1,
+      "name": "WIND X",
+      "type": "Plain",
+      "time_series_id": 1,
+      "nodal_loads": [
+        {
+          "node_id": 211,
+          "forces": [
+            20000.0,
+            4000.0,
+            -80000.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 212,
+          "forces": [
+            20000.0,
+            4000.0,
+            -80000.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 213,
+          "forces": [
+            20000.0,
+            4000.0,
+            -80000.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 214,
+          "forces": [
+            20000.0,
+            4000.0,
+            -80000.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 215,
+          "forces": [
+            20000.0,
+            4000.0,
+            -80000.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 216,
+          "forces": [
+            20000.0,
+            4000.0,
+            -80000.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 217,
+          "forces": [
+            20000.0,
+            4000.0,
+            -80000.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 218,
+          "forces": [
+            20000.0,
+            4000.0,
+            -80000.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 219,
+          "forces": [
+            20000.0,
+            4000.0,
+            -80000.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 220,
+          "forces": [
+            20000.0,
+            4000.0,
+            -80000.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 221,
+          "forces": [
+            20000.0,
+            4000.0,
+            -80000.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 222,
+          "forces": [
+            20000.0,
+            4000.0,
+            -80000.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 223,
+          "forces": [
+            20000.0,
+            4000.0,
+            -80000.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 224,
+          "forces": [
+            20000.0,
+            4000.0,
+            -80000.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 225,
+          "forces": [
+            20000.0,
+            4000.0,
+            -80000.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "element_loads": []
+    }
+  ],
+  "spectra": [],
+  "ground_motions": [],
+  "target_spectra": [],
+  "analyses": [
+    {
+      "id": 1,
+      "name": "WIND X",
+      "type": "Static",
+      "pattern_ids": [
+        1
+      ],
+      "n_steps": 1,
+      "load_factor_increment": 1.0,
+      "system": "BandGeneral",
+      "constraints": "Plain",
+      "integrator": "LoadControl",
+      "algorithm": "Linear",
+      "test": "NormDispIncr",
+      "tolerance": 1e-08,
+      "max_iter": 25
+    }
+  ],
+  "combinations": [
+    {
+      "id": 1,
+      "name": "W",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 1,
+          "factor": 1.0
+        }
+      ]
+    }
+  ],
+  "design": {
+    "code": "AISC 360-22",
+    "concrete": {
+      "stirrup_area": null,
+      "stirrup_spacing": null,
+      "fyt": null,
+      "lam": 1.0,
+      "transverse": "tied",
+      "walls": [
+        {
+          "name": "T1",
+          "pier_label": "T1",
+          "category": "ordinary",
+          "section": {
+            "length": 4.0,
+            "thickness": 0.25,
+            "cover": 0.05,
+            "boundary_bar": "φ25",
+            "boundary_lines": [
+              {
+                "distance": 0.05,
+                "bars": 2
+              },
+              {
+                "distance": 0.2,
+                "bars": 2
+              }
+            ],
+            "web_bar": "φ12",
+            "web_spacing": 0.25,
+            "curtains": 2,
+            "horizontal_bar": "φ12",
+            "horizontal_spacing": 0.25
+          },
+          "fc": 28000000.0,
+          "fy": 420000000.0
+        }
+      ]
+    }
+  }
+}

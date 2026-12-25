@@ -57,6 +57,7 @@ from opensees_studio.core import (
     ASCE_SITE_CLASSES,
     EARTHQUAKE_LEVEL_LABELS,
     EARTHQUAKE_LEVELS,
+    RANGE_PRESETS,
     SITE_CLASSES,
     TBDY_RANGE_PRESET,
     TL_DEFAULT,
@@ -431,6 +432,17 @@ class GroundMotionsDialog(FittedDialog):
         self._t1 = self._spin(0.01, 20.0, 1.0, step=0.05)
         self._t1.setToolTip("Fundamental period of the structure.")
         form.addRow("T1 [s]:", self._t1)
+        self._standard = QComboBox()
+        self._standard.addItem(tr("TBDY 2018 (SRSS of a pair)"), "tbdy")
+        self._standard.addItem(tr("ASCE 7-16 16.2.3 (maximum direction of a pair)"), "asce7_16")
+        self._standard.setToolTip(
+            tr(
+                "Sets the period range, the floor of the mean spectrum and how a pair's two "
+                "components make one spectrum"
+            )
+        )
+        self._standard.currentIndexChanged.connect(self._on_standard_changed)
+        form.addRow("Standard:", self._standard)
         preset = TBDY_RANGE_PRESET
         self._range_a = self._spin(0.01, 5.0, preset.a, step=0.05)
         self._range_b = self._spin(0.02, 10.0, preset.b, step=0.05)
@@ -439,12 +451,12 @@ class GroundMotionsDialog(FittedDialog):
             f"{preset.label}: alpha {preset.alpha:g} for SRSS pairs; "
             "for single components alpha is the engineer's choice."
         )
-        form.addRow(f"Range a, b (x T1) [{preset.label}]:", self._range_a)
+        form.addRow("Range a, b (x T1):", self._range_a)
         form.addRow("", self._range_b)
         form.addRow("alpha (mean / target floor):", self._alpha)
         self._individual = QCheckBox("Individual factors (shape-fit each, then uniform)")
         form.addRow("", self._individual)
-        self._pairs = QCheckBox("Pair consecutive selections as H1, H2 (SRSS)")
+        self._pairs = QCheckBox("Pair consecutive selections as H1, H2")
         form.addRow("", self._pairs)
         outer.addLayout(form)
         buttons = QHBoxLayout()
@@ -1055,6 +1067,15 @@ class GroundMotionsDialog(FittedDialog):
         return True
 
     # ---- scaling -----------------------------------------------------------------
+    def _on_standard_changed(self) -> None:
+        """Put the chosen standard's range, floor and pairing in the form."""
+        preset, _combine = RANGE_PRESETS[self._standard.currentData()]
+        self._range_a.setValue(preset.a)
+        self._range_b.setValue(preset.b)
+        self._alpha.setValue(preset.alpha)
+        if self._standard.currentData() == "asce7_16":
+            self._pairs.setChecked(True)
+
     def preview_scaling(self) -> ScalingPreview | None:
         """Compute factors for the selected records; None with the reason shown."""
         self._clear_preview()
@@ -1071,6 +1092,7 @@ class GroundMotionsDialog(FittedDialog):
                 alpha=self._alpha.value(),
                 individual=self._individual.isChecked(),
                 pair_consecutive=self._pairs.isChecked(),
+                standard=self._standard.currentData(),
             )
         except (KeyError, ValueError) as exc:
             self._set_status(f"Scaling refused: {exc}", "error")

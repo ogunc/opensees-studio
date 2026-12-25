@@ -31,6 +31,7 @@ from typing import TYPE_CHECKING
 
 import numpy as np
 
+from opensees_studio.core.diaphragms import rigid_diaphragms
 from opensees_studio.core.modal_combination import (
     DEFAULT_MODAL_DAMPING,
     combine_cqc,
@@ -126,7 +127,7 @@ def level_reference_nodes(project: Project, elevation: float) -> tuple[int, ...]
         sorted(
             {
                 d.retained_node
-                for d in project.diaphragms
+                for d in rigid_diaphragms(project)
                 if d.perp_dirn == 3
                 and d.retained_node in coords
                 and abs(coords[d.retained_node][axis] - elevation) <= tol

@@ -30,6 +30,7 @@ from opensees_studio.core.sections import (
     ElasticSection,
     FiberSection,
     PipeShape,
+    PolygonShape,
     QuadPatch,
     RectangularPatch,
     RectShape,
@@ -66,6 +67,11 @@ def hint_regions(shape: SectionShape, ndm: int) -> list[Region]:
         regions = [CircleRegion(0.0, 0.0, r)]
         if shape.t < r:
             regions.append(CircleRegion(0.0, 0.0, r - shape.t, hole=True))
+    elif isinstance(shape, PolygonShape):
+        regions = [PolygonRegion(_polygon(shape.sides, shape.circumradius))]
+        inner = shape.circumradius - shape.t / math.cos(math.pi / shape.sides)
+        if inner > 0.0:
+            regions.append(PolygonRegion(_polygon(shape.sides, inner), hole=True))
     elif isinstance(shape, RectShape):
         regions = [rectangle(shape.b, shape.d)]
     elif isinstance(shape, TubeShape):
@@ -89,6 +95,17 @@ def hint_regions(shape: SectionShape, ndm: int) -> list[Region]:
     if ndm == 3:
         regions = [_transformed(r, 0.0, 0.0, turn=True) for r in regions]
     return regions
+
+
+def _polygon(sides: int, radius: float) -> tuple[Point, ...]:
+    """Corners of a regular polygon of circumradius ``radius`` with a flat facing +y."""
+    return tuple(
+        (
+            radius * math.cos(math.pi * (2 * k + 1) / sides),
+            radius * math.sin(math.pi * (2 * k + 1) / sides),
+        )
+        for k in range(sides)
+    )
 
 
 def _transformed(region: Region, dy: float, dz: float, *, turn: bool) -> Region:

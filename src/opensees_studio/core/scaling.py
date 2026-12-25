@@ -43,11 +43,20 @@ import numpy as np
 
 from opensees_studio.core.ground_motion import GroundMotionAccelUnits
 from opensees_studio.core.number_format import format_number
-from opensees_studio.core.response_spectrum import DEFAULT_DAMPING, response_spectrum
+from opensees_studio.core.response_spectrum import (
+    DEFAULT_DAMPING,
+    maxdir_spectrum,
+    response_spectrum,
+)
 from opensees_studio.core.target_spectrum import TargetSpectrum
 from opensees_studio.core.units import UnitSystem, gravity
 
 ScalingMethod = Literal["pga", "sa_t1", "period_range"]
+
+#: How a pair's two horizontal components make one spectrum: the square root of
+#: the sum of their squares (TBDY 2018), or the maximum-direction (RotD100)
+#: spectrum of ASCE 7-16 16.2.3.2, the largest response over every direction.
+PairCombination = Literal["srss", "maxdir"]
 
 
 class RangePreset(NamedTuple):
@@ -64,6 +73,19 @@ class RangePreset(NamedTuple):
 #: the caller's choice. Engineer to confirm against the standard text.
 TBDY_RANGE_PRESET = RangePreset(a=0.2, b=1.5, alpha=1.3, label="TBDY 2018 (engineer to confirm)")
 
+#: ASCE 7-16 16.2.3: the period range runs from at most 0.2 times the smallest
+#: first-mode period (and low enough to hold the modes of 90 % mass) to at least
+#: twice the largest one (16.2.3.1), and the average maximum-direction spectrum
+#: of the pairs must not fall below 90 % of the target in it (16.2.3.2).
+ASCE7_16_RANGE_PRESET = RangePreset(a=0.2, b=2.0, alpha=0.9, label="ASCE 7-16 16.2.3")
+
+#: The presets by key: the bounds and floor of each standard, and how it
+#: combines the two horizontal components of a pair.
+RANGE_PRESETS: dict[str, tuple[RangePreset, PairCombination]] = {
+    "tbdy": (TBDY_RANGE_PRESET, "srss"),
+    "asce7_16": (ASCE7_16_RANGE_PRESET, "maxdir"),
+}
+
 #: Points on the log-spaced period grid used by the period-range method.
 RANGE_GRID_POINTS = 60
 
@@ -72,7 +94,7 @@ RANGE_GRID_POINTS = 60
 TBDY_MIN_RECORDS = 11
 
 
-def record_count_warning(n_members: int, paired: bool) -> str | None:
+def record_count_warning(n_members: int, paired: bool, standard: str = "TBDY 2018") -> str | None:
     """Warning text when fewer than :data:`TBDY_MIN_RECORDS` members are scaled.
 
     The period-range method compares the mean spectrum of the set with the
@@ -86,7 +108,7 @@ def record_count_warning(n_members: int, paired: bool) -> str | None:
     what = "pair" if paired else "record"
     plural = "" if n_members == 1 else "s"
     return (
-        f"Only {n_members} {what}{plural} in the set; the TBDY 2018 mean-spectrum "
+        f"Only {n_members} {what}{plural} in the set; the {standard} mean-spectrum "
         f"criterion is meant for at least {TBDY_MIN_RECORDS} {what}s. The factors "
         "are computed on this smaller mean; use them with judgement."
     )
@@ -204,8 +226,9 @@ def _member_spectra(
     pairs: list[tuple[int, int]] | None,
     periods: np.ndarray,
     damping: float,
+    combine: PairCombination = "srss",
 ) -> list[tuple[tuple[int, ...], np.ndarray]]:
-    """(member record ids, member Sa on the grid) with SRSS for pairs."""
+    """(member record ids, member Sa on the grid), pairs combined by ``combine``."""
     spectra = {
         rid: response_spectrum(dt, accel, damping, periods=periods).sa
         for rid, (dt, accel) in records.items()
@@ -219,7 +242,16 @@ def _member_spectra(
             if h1 in used or h2 in used or h1 == h2:
                 raise ValueError(f"record ids in pairs must be distinct, got pair ({h1}, {h2}).")
             used.update((h1, h2))
-            members.append(((h1, h2), np.sqrt(spectra[h1] ** 2 + spectra[h2] ** 2)))
+            if combine == "maxdir":
+                (dt1, acc1), (dt2, acc2) = records[h1], records[h2]
+                if not np.isclose(dt1, dt2, rtol=1e-9):
+                    raise ValueError(
+                        f"pair ({h1}, {h2}): the two components need the same time step "
+                        f"for a maximum-direction spectrum ({dt1:g} s and {dt2:g} s)."
+                    )
+                members.append(((h1, h2), maxdir_spectrum(dt1, acc1, acc2, periods, damping)))
+            else:
+                members.append(((h1, h2), np.sqrt(spectra[h1] ** 2 + spectra[h2] ** 2)))
         for rid in spectra:
             if rid not in used:
                 raise ValueError(f"record {rid} is not part of any pair.")
@@ -239,6 +271,8 @@ def period_range_scale_factors(
     pairs: list[tuple[int, int]] | None = None,
     damping: float = DEFAULT_DAMPING,
     n_periods: int = RANGE_GRID_POINTS,
+    combine: PairCombination = "srss",
+    standard: str = "TBDY 2018",
 ) -> RangeScalingResult:
     """Factors so the mean scaled spectrum is not below ``alpha`` times the target.
 
@@ -257,7 +291,7 @@ def period_range_scale_factors(
     if np.any(target_sa <= 0.0):
         raise ValueError("The target spectrum is zero somewhere in the range.")
     prepared = {rid: (dt, np.asarray(acc, dtype=float)) for rid, (dt, acc) in records.items()}
-    members = _member_spectra(prepared, pairs, periods, damping)
+    members = _member_spectra(prepared, pairs, periods, damping, combine)
     for ids, sa in members:
         if np.any(sa <= 0.0):
             raise ValueError(f"record(s) {ids} have a zero spectral ordinate in the range.")
@@ -288,5 +322,7 @@ def period_range_scale_factors(
         governing_period=float(periods[i_gov]),
         min_ratio=float(scaled_mean[i_gov] / target_sa[i_gov]),
         alpha=alpha,
-        warnings=tuple(w for w in (record_count_warning(len(members), bool(pairs)),) if w),
+        warnings=tuple(
+            w for w in (record_count_warning(len(members), bool(pairs), standard),) if w
+        ),
     )

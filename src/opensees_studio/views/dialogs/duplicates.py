@@ -24,7 +24,6 @@ from PySide6.QtWidgets import (
     QLabel,
     QPushButton,
     QTableWidget,
-    QTableWidgetItem,
     QVBoxLayout,
     QWidget,
 )
@@ -185,7 +184,7 @@ class DuplicatesDialog(FittedDialog):
                 note,
             ]
             for column, text in enumerate(cells):
-                item = QTableWidgetItem(text)
+                item = table_item(text)
                 if cluster.parallel_only:
                     item.setForeground(QBrush(QColor(tone("warning"))))
                 table.setItem(row, column, item)

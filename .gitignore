@@ -77,3 +77,5 @@ batch_summary.csv
 *.$2k
 *.sdb
 *.e2k
+*.$et
+*.edb

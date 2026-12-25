@@ -4,7 +4,8 @@
     "name": "Gable warehouse 18 x 30 m, Managua",
     "description": "",
     "author": "",
-    "units": "SI (m, N, kg, s, Pa)"
+    "units": "SI (m, N, kg, s, Pa)",
+    "workspace": "warehouse"
   },
   "ndm": 3,
   "ndf": 6,
@@ -20172,7 +20173,7 @@
     }
   ],
   "design": {
-    "code": "AISC 360-16",
+    "code": "AISC 360-22",
     "members": [
       {
         "element_id": 1,

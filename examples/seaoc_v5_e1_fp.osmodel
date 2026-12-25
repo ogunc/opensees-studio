@@ -1,0 +1,3535 @@
+{
+  "schema_version": 3,
+  "meta": {
+    "name": "SEAOC 2012 IBC SSDM Vol. 5, Example 1: friction pendulum isolation system",
+    "description": "32 Triple Friction Pendulum bearings (equal-area bilinear model) under a rigid floor (SEAOC Vol. 5 Design Example 1).",
+    "author": "",
+    "location": "San Francisco, CA",
+    "units": "US (in, kip, kip·s²/in, s, ksi)"
+  },
+  "ndm": 3,
+  "ndf": 6,
+  "coord_systems": [
+    {
+      "name": "Global",
+      "coord": {
+        "origin": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "grid": {
+        "x_grid_lines": [
+          {
+            "id": "A",
+            "ordinate": 0.0,
+            "line_type": "Primary",
+            "visible": true,
+            "bubble_loc": "End",
+            "color": "#808080"
+          },
+          {
+            "id": "B",
+            "ordinate": 360.0,
+            "line_type": "Primary",
+            "visible": true,
+            "bubble_loc": "End",
+            "color": "#808080"
+          },
+          {
+            "id": "C",
+            "ordinate": 720.0,
+            "line_type": "Primary",
+            "visible": true,
+            "bubble_loc": "End",
+            "color": "#808080"
+          },
+          {
+            "id": "D",
+            "ordinate": 1080.0,
+            "line_type": "Primary",
+            "visible": true,
+            "bubble_loc": "End",
+            "color": "#808080"
+          },
+          {
+            "id": "E",
+            "ordinate": 1440.0,
+            "line_type": "Primary",
+            "visible": true,
+            "bubble_loc": "End",
+            "color": "#808080"
+          },
+          {
+            "id": "F",
+            "ordinate": 1800.0,
+            "line_type": "Primary",
+            "visible": true,
+            "bubble_loc": "End",
+            "color": "#808080"
+          }
+        ],
+        "y_grid_lines": [
+          {
+            "id": "1",
+            "ordinate": 0.0,
+            "line_type": "Primary",
+            "visible": true,
+            "bubble_loc": "End",
+            "color": "#808080"
+          },
+          {
+            "id": "2",
+            "ordinate": 360.0,
+            "line_type": "Primary",
+            "visible": true,
+            "bubble_loc": "End",
+            "color": "#808080"
+          },
+          {
+            "id": "3",
+            "ordinate": 720.0,
+            "line_type": "Primary",
+            "visible": true,
+            "bubble_loc": "End",
+            "color": "#808080"
+          },
+          {
+            "id": "4",
+            "ordinate": 1080.0,
+            "line_type": "Primary",
+            "visible": true,
+            "bubble_loc": "End",
+            "color": "#808080"
+          },
+          {
+            "id": "5",
+            "ordinate": 1440.0,
+            "line_type": "Primary",
+            "visible": true,
+            "bubble_loc": "End",
+            "color": "#808080"
+          },
+          {
+            "id": "6",
+            "ordinate": 1800.0,
+            "line_type": "Primary",
+            "visible": true,
+            "bubble_loc": "End",
+            "color": "#808080"
+          }
+        ],
+        "z_grid_lines": [
+          {
+            "id": "Z1",
+            "ordinate": -20.0,
+            "line_type": "Primary",
+            "visible": true,
+            "bubble_loc": "End",
+            "color": "#808080"
+          },
+          {
+            "id": "Z2",
+            "ordinate": 0.0,
+            "line_type": "Primary",
+            "visible": true,
+            "bubble_loc": "End",
+            "color": "#808080"
+          }
+        ],
+        "visible": true,
+        "is_general": false,
+        "hide_all": false,
+        "glue_to_grid": false,
+        "bubble_size": 20
+      }
+    }
+  ],
+  "storeys": [
+    {
+      "id": 1,
+      "name": "Story1",
+      "elevation": 0.0
+    }
+  ],
+  "nodes": [
+    {
+      "id": 1,
+      "name": "B1-base",
+      "coords": [
+        360.0,
+        0.0,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "id": 2,
+      "name": "B1",
+      "coords": [
+        360.0,
+        0.0,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        true,
+        true,
+        false
+      ]
+    },
+    {
+      "id": 3,
+      "name": "C1-base",
+      "coords": [
+        720.0,
+        0.0,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "id": 4,
+      "name": "C1",
+      "coords": [
+        720.0,
+        0.0,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        true,
+        true,
+        false
+      ]
+    },
+    {
+      "id": 5,
+      "name": "D1-base",
+      "coords": [
+        1080.0,
+        0.0,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "id": 6,
+      "name": "D1",
+      "coords": [
+        1080.0,
+        0.0,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        true,
+        true,
+        false
+      ]
+    },
+    {
+      "id": 7,
+      "name": "E1-base",
+      "coords": [
+        1440.0,
+        0.0,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "id": 8,
+      "name": "E1",
+      "coords": [
+        1440.0,
+        0.0,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        true,
+        true,
+        false
+      ]
+    },
+    {
+      "id": 9,
+      "name": "A2-base",
+      "coords": [
+        0.0,
+        360.0,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "id": 10,
+      "name": "A2",
+      "coords": [
+        0.0,
+        360.0,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        true,
+        true,
+        false
+      ]
+    },
+    {
+      "id": 11,
+      "name": "B2-base",
+      "coords": [
+        360.0,
+        360.0,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "id": 12,
+      "name": "B2",
+      "coords": [
+        360.0,
+        360.0,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        true,
+        true,
+        false
+      ]
+    },
+    {
+      "id": 13,
+      "name": "C2-base",
+      "coords": [
+        720.0,
+        360.0,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "id": 14,
+      "name": "C2",
+      "coords": [
+        720.0,
+        360.0,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        true,
+        true,
+        false
+      ]
+    },
+    {
+      "id": 15,
+      "name": "D2-base",
+      "coords": [
+        1080.0,
+        360.0,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "id": 16,
+      "name": "D2",
+      "coords": [
+        1080.0,
+        360.0,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        true,
+        true,
+        false
+      ]
+    },
+    {
+      "id": 17,
+      "name": "E2-base",
+      "coords": [
+        1440.0,
+        360.0,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "id": 18,
+      "name": "E2",
+      "coords": [
+        1440.0,
+        360.0,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        true,
+        true,
+        false
+      ]
+    },
+    {
+      "id": 19,
+      "name": "F2-base",
+      "coords": [
+        1800.0,
+        360.0,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "id": 20,
+      "name": "F2",
+      "coords": [
+        1800.0,
+        360.0,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        true,
+        true,
+        false
+      ]
+    },
+    {
+      "id": 21,
+      "name": "A3-base",
+      "coords": [
+        0.0,
+        720.0,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "id": 22,
+      "name": "A3",
+      "coords": [
+        0.0,
+        720.0,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        true,
+        true,
+        false
+      ]
+    },
+    {
+      "id": 23,
+      "name": "B3-base",
+      "coords": [
+        360.0,
+        720.0,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "id": 24,
+      "name": "B3",
+      "coords": [
+        360.0,
+        720.0,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        true,
+        true,
+        false
+      ]
+    },
+    {
+      "id": 25,
+      "name": "C3-base",
+      "coords": [
+        720.0,
+        720.0,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "id": 26,
+      "name": "C3",
+      "coords": [
+        720.0,
+        720.0,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        true,
+        true,
+        false
+      ]
+    },
+    {
+      "id": 27,
+      "name": "D3-base",
+      "coords": [
+        1080.0,
+        720.0,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "id": 28,
+      "name": "D3",
+      "coords": [
+        1080.0,
+        720.0,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        true,
+        true,
+        false
+      ]
+    },
+    {
+      "id": 29,
+      "name": "E3-base",
+      "coords": [
+        1440.0,
+        720.0,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "id": 30,
+      "name": "E3",
+      "coords": [
+        1440.0,
+        720.0,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        true,
+        true,
+        false
+      ]
+    },
+    {
+      "id": 31,
+      "name": "F3-base",
+      "coords": [
+        1800.0,
+        720.0,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "id": 32,
+      "name": "F3",
+      "coords": [
+        1800.0,
+        720.0,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        true,
+        true,
+        false
+      ]
+    },
+    {
+      "id": 33,
+      "name": "A4-base",
+      "coords": [
+        0.0,
+        1080.0,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "id": 34,
+      "name": "A4",
+      "coords": [
+        0.0,
+        1080.0,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        true,
+        true,
+        false
+      ]
+    },
+    {
+      "id": 35,
+      "name": "B4-base",
+      "coords": [
+        360.0,
+        1080.0,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "id": 36,
+      "name": "B4",
+      "coords": [
+        360.0,
+        1080.0,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        true,
+        true,
+        false
+      ]
+    },
+    {
+      "id": 37,
+      "name": "C4-base",
+      "coords": [
+        720.0,
+        1080.0,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "id": 38,
+      "name": "C4",
+      "coords": [
+        720.0,
+        1080.0,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        true,
+        true,
+        false
+      ]
+    },
+    {
+      "id": 39,
+      "name": "D4-base",
+      "coords": [
+        1080.0,
+        1080.0,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "id": 40,
+      "name": "D4",
+      "coords": [
+        1080.0,
+        1080.0,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        true,
+        true,
+        false
+      ]
+    },
+    {
+      "id": 41,
+      "name": "E4-base",
+      "coords": [
+        1440.0,
+        1080.0,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "id": 42,
+      "name": "E4",
+      "coords": [
+        1440.0,
+        1080.0,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        true,
+        true,
+        false
+      ]
+    },
+    {
+      "id": 43,
+      "name": "F4-base",
+      "coords": [
+        1800.0,
+        1080.0,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "id": 44,
+      "name": "F4",
+      "coords": [
+        1800.0,
+        1080.0,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        true,
+        true,
+        false
+      ]
+    },
+    {
+      "id": 45,
+      "name": "A5-base",
+      "coords": [
+        0.0,
+        1440.0,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "id": 46,
+      "name": "A5",
+      "coords": [
+        0.0,
+        1440.0,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        true,
+        true,
+        false
+      ]
+    },
+    {
+      "id": 47,
+      "name": "B5-base",
+      "coords": [
+        360.0,
+        1440.0,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "id": 48,
+      "name": "B5",
+      "coords": [
+        360.0,
+        1440.0,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        true,
+        true,
+        false
+      ]
+    },
+    {
+      "id": 49,
+      "name": "C5-base",
+      "coords": [
+        720.0,
+        1440.0,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "id": 50,
+      "name": "C5",
+      "coords": [
+        720.0,
+        1440.0,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        true,
+        true,
+        false
+      ]
+    },
+    {
+      "id": 51,
+      "name": "D5-base",
+      "coords": [
+        1080.0,
+        1440.0,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "id": 52,
+      "name": "D5",
+      "coords": [
+        1080.0,
+        1440.0,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        true,
+        true,
+        false
+      ]
+    },
+    {
+      "id": 53,
+      "name": "E5-base",
+      "coords": [
+        1440.0,
+        1440.0,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "id": 54,
+      "name": "E5",
+      "coords": [
+        1440.0,
+        1440.0,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        true,
+        true,
+        false
+      ]
+    },
+    {
+      "id": 55,
+      "name": "F5-base",
+      "coords": [
+        1800.0,
+        1440.0,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "id": 56,
+      "name": "F5",
+      "coords": [
+        1800.0,
+        1440.0,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        true,
+        true,
+        false
+      ]
+    },
+    {
+      "id": 57,
+      "name": "B6-base",
+      "coords": [
+        360.0,
+        1800.0,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "id": 58,
+      "name": "B6",
+      "coords": [
+        360.0,
+        1800.0,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        true,
+        true,
+        false
+      ]
+    },
+    {
+      "id": 59,
+      "name": "C6-base",
+      "coords": [
+        720.0,
+        1800.0,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "id": 60,
+      "name": "C6",
+      "coords": [
+        720.0,
+        1800.0,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        true,
+        true,
+        false
+      ]
+    },
+    {
+      "id": 61,
+      "name": "D6-base",
+      "coords": [
+        1080.0,
+        1800.0,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "id": 62,
+      "name": "D6",
+      "coords": [
+        1080.0,
+        1800.0,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        true,
+        true,
+        false
+      ]
+    },
+    {
+      "id": 63,
+      "name": "E6-base",
+      "coords": [
+        1440.0,
+        1800.0,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "id": 64,
+      "name": "E6",
+      "coords": [
+        1440.0,
+        1800.0,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        true,
+        true,
+        false
+      ]
+    },
+    {
+      "id": 65,
+      "name": "CM",
+      "coords": [
+        900.0,
+        900.0,
+        0.0
+      ],
+      "mass": [
+        30.6665375026,
+        30.6665375026,
+        0.0,
+        0.0,
+        0.0,
+        13531828.7197
+      ],
+      "restraint": [
+        false,
+        false,
+        true,
+        true,
+        true,
+        false
+      ]
+    }
+  ],
+  "materials": [
+    {
+      "id": 1,
+      "name": "TFP vertical",
+      "type": "Elastic",
+      "E": 19000.0,
+      "eta": 0.0,
+      "Eneg": null
+    },
+    {
+      "id": 2,
+      "name": "Rotation",
+      "type": "Elastic",
+      "E": 100000000.0,
+      "eta": 0.0,
+      "Eneg": null
+    },
+    {
+      "id": 3,
+      "name": "Torsion",
+      "type": "Elastic",
+      "E": 1.0,
+      "eta": 0.0,
+      "Eneg": null
+    }
+  ],
+  "sections": [],
+  "friction_models": [
+    {
+      "id": 1,
+      "name": "μ = 0.0760",
+      "type": "Coulomb",
+      "mu": 0.0760479041916
+    }
+  ],
+  "elements": [
+    {
+      "id": 1,
+      "name": "TFP B1",
+      "nodes": [
+        1,
+        2
+      ],
+      "p_material_id": 1,
+      "mz_material_id": 2,
+      "t_material_id": 3,
+      "my_material_id": 2,
+      "orient": null,
+      "shear_dist": 0.5,
+      "do_rayleigh": false,
+      "mass": 0.0,
+      "friction_model_id": 1,
+      "k_init": 57.8459436992,
+      "max_iter": 25,
+      "tol": 1e-12,
+      "type": "SingleFPBearing",
+      "r_eff": 167.0
+    },
+    {
+      "id": 2,
+      "name": "TFP C1",
+      "nodes": [
+        3,
+        4
+      ],
+      "p_material_id": 1,
+      "mz_material_id": 2,
+      "t_material_id": 3,
+      "my_material_id": 2,
+      "orient": null,
+      "shear_dist": 0.5,
+      "do_rayleigh": false,
+      "mass": 0.0,
+      "friction_model_id": 1,
+      "k_init": 57.8459436992,
+      "max_iter": 25,
+      "tol": 1e-12,
+      "type": "SingleFPBearing",
+      "r_eff": 167.0
+    },
+    {
+      "id": 3,
+      "name": "TFP D1",
+      "nodes": [
+        5,
+        6
+      ],
+      "p_material_id": 1,
+      "mz_material_id": 2,
+      "t_material_id": 3,
+      "my_material_id": 2,
+      "orient": null,
+      "shear_dist": 0.5,
+      "do_rayleigh": false,
+      "mass": 0.0,
+      "friction_model_id": 1,
+      "k_init": 57.8459436992,
+      "max_iter": 25,
+      "tol": 1e-12,
+      "type": "SingleFPBearing",
+      "r_eff": 167.0
+    },
+    {
+      "id": 4,
+      "name": "TFP E1",
+      "nodes": [
+        7,
+        8
+      ],
+      "p_material_id": 1,
+      "mz_material_id": 2,
+      "t_material_id": 3,
+      "my_material_id": 2,
+      "orient": null,
+      "shear_dist": 0.5,
+      "do_rayleigh": false,
+      "mass": 0.0,
+      "friction_model_id": 1,
+      "k_init": 57.8459436992,
+      "max_iter": 25,
+      "tol": 1e-12,
+      "type": "SingleFPBearing",
+      "r_eff": 167.0
+    },
+    {
+      "id": 5,
+      "name": "TFP A2",
+      "nodes": [
+        9,
+        10
+      ],
+      "p_material_id": 1,
+      "mz_material_id": 2,
+      "t_material_id": 3,
+      "my_material_id": 2,
+      "orient": null,
+      "shear_dist": 0.5,
+      "do_rayleigh": false,
+      "mass": 0.0,
+      "friction_model_id": 1,
+      "k_init": 57.8459436992,
+      "max_iter": 25,
+      "tol": 1e-12,
+      "type": "SingleFPBearing",
+      "r_eff": 167.0
+    },
+    {
+      "id": 6,
+      "name": "TFP B2",
+      "nodes": [
+        11,
+        12
+      ],
+      "p_material_id": 1,
+      "mz_material_id": 2,
+      "t_material_id": 3,
+      "my_material_id": 2,
+      "orient": null,
+      "shear_dist": 0.5,
+      "do_rayleigh": false,
+      "mass": 0.0,
+      "friction_model_id": 1,
+      "k_init": 57.8459436992,
+      "max_iter": 25,
+      "tol": 1e-12,
+      "type": "SingleFPBearing",
+      "r_eff": 167.0
+    },
+    {
+      "id": 7,
+      "name": "TFP C2",
+      "nodes": [
+        13,
+        14
+      ],
+      "p_material_id": 1,
+      "mz_material_id": 2,
+      "t_material_id": 3,
+      "my_material_id": 2,
+      "orient": null,
+      "shear_dist": 0.5,
+      "do_rayleigh": false,
+      "mass": 0.0,
+      "friction_model_id": 1,
+      "k_init": 57.8459436992,
+      "max_iter": 25,
+      "tol": 1e-12,
+      "type": "SingleFPBearing",
+      "r_eff": 167.0
+    },
+    {
+      "id": 8,
+      "name": "TFP D2",
+      "nodes": [
+        15,
+        16
+      ],
+      "p_material_id": 1,
+      "mz_material_id": 2,
+      "t_material_id": 3,
+      "my_material_id": 2,
+      "orient": null,
+      "shear_dist": 0.5,
+      "do_rayleigh": false,
+      "mass": 0.0,
+      "friction_model_id": 1,
+      "k_init": 57.8459436992,
+      "max_iter": 25,
+      "tol": 1e-12,
+      "type": "SingleFPBearing",
+      "r_eff": 167.0
+    },
+    {
+      "id": 9,
+      "name": "TFP E2",
+      "nodes": [
+        17,
+        18
+      ],
+      "p_material_id": 1,
+      "mz_material_id": 2,
+      "t_material_id": 3,
+      "my_material_id": 2,
+      "orient": null,
+      "shear_dist": 0.5,
+      "do_rayleigh": false,
+      "mass": 0.0,
+      "friction_model_id": 1,
+      "k_init": 57.8459436992,
+      "max_iter": 25,
+      "tol": 1e-12,
+      "type": "SingleFPBearing",
+      "r_eff": 167.0
+    },
+    {
+      "id": 10,
+      "name": "TFP F2",
+      "nodes": [
+        19,
+        20
+      ],
+      "p_material_id": 1,
+      "mz_material_id": 2,
+      "t_material_id": 3,
+      "my_material_id": 2,
+      "orient": null,
+      "shear_dist": 0.5,
+      "do_rayleigh": false,
+      "mass": 0.0,
+      "friction_model_id": 1,
+      "k_init": 57.8459436992,
+      "max_iter": 25,
+      "tol": 1e-12,
+      "type": "SingleFPBearing",
+      "r_eff": 167.0
+    },
+    {
+      "id": 11,
+      "name": "TFP A3",
+      "nodes": [
+        21,
+        22
+      ],
+      "p_material_id": 1,
+      "mz_material_id": 2,
+      "t_material_id": 3,
+      "my_material_id": 2,
+      "orient": null,
+      "shear_dist": 0.5,
+      "do_rayleigh": false,
+      "mass": 0.0,
+      "friction_model_id": 1,
+      "k_init": 57.8459436992,
+      "max_iter": 25,
+      "tol": 1e-12,
+      "type": "SingleFPBearing",
+      "r_eff": 167.0
+    },
+    {
+      "id": 12,
+      "name": "TFP B3",
+      "nodes": [
+        23,
+        24
+      ],
+      "p_material_id": 1,
+      "mz_material_id": 2,
+      "t_material_id": 3,
+      "my_material_id": 2,
+      "orient": null,
+      "shear_dist": 0.5,
+      "do_rayleigh": false,
+      "mass": 0.0,
+      "friction_model_id": 1,
+      "k_init": 57.8459436992,
+      "max_iter": 25,
+      "tol": 1e-12,
+      "type": "SingleFPBearing",
+      "r_eff": 167.0
+    },
+    {
+      "id": 13,
+      "name": "TFP C3",
+      "nodes": [
+        25,
+        26
+      ],
+      "p_material_id": 1,
+      "mz_material_id": 2,
+      "t_material_id": 3,
+      "my_material_id": 2,
+      "orient": null,
+      "shear_dist": 0.5,
+      "do_rayleigh": false,
+      "mass": 0.0,
+      "friction_model_id": 1,
+      "k_init": 57.8459436992,
+      "max_iter": 25,
+      "tol": 1e-12,
+      "type": "SingleFPBearing",
+      "r_eff": 167.0
+    },
+    {
+      "id": 14,
+      "name": "TFP D3",
+      "nodes": [
+        27,
+        28
+      ],
+      "p_material_id": 1,
+      "mz_material_id": 2,
+      "t_material_id": 3,
+      "my_material_id": 2,
+      "orient": null,
+      "shear_dist": 0.5,
+      "do_rayleigh": false,
+      "mass": 0.0,
+      "friction_model_id": 1,
+      "k_init": 57.8459436992,
+      "max_iter": 25,
+      "tol": 1e-12,
+      "type": "SingleFPBearing",
+      "r_eff": 167.0
+    },
+    {
+      "id": 15,
+      "name": "TFP E3",
+      "nodes": [
+        29,
+        30
+      ],
+      "p_material_id": 1,
+      "mz_material_id": 2,
+      "t_material_id": 3,
+      "my_material_id": 2,
+      "orient": null,
+      "shear_dist": 0.5,
+      "do_rayleigh": false,
+      "mass": 0.0,
+      "friction_model_id": 1,
+      "k_init": 57.8459436992,
+      "max_iter": 25,
+      "tol": 1e-12,
+      "type": "SingleFPBearing",
+      "r_eff": 167.0
+    },
+    {
+      "id": 16,
+      "name": "TFP F3",
+      "nodes": [
+        31,
+        32
+      ],
+      "p_material_id": 1,
+      "mz_material_id": 2,
+      "t_material_id": 3,
+      "my_material_id": 2,
+      "orient": null,
+      "shear_dist": 0.5,
+      "do_rayleigh": false,
+      "mass": 0.0,
+      "friction_model_id": 1,
+      "k_init": 57.8459436992,
+      "max_iter": 25,
+      "tol": 1e-12,
+      "type": "SingleFPBearing",
+      "r_eff": 167.0
+    },
+    {
+      "id": 17,
+      "name": "TFP A4",
+      "nodes": [
+        33,
+        34
+      ],
+      "p_material_id": 1,
+      "mz_material_id": 2,
+      "t_material_id": 3,
+      "my_material_id": 2,
+      "orient": null,
+      "shear_dist": 0.5,
+      "do_rayleigh": false,
+      "mass": 0.0,
+      "friction_model_id": 1,
+      "k_init": 57.8459436992,
+      "max_iter": 25,
+      "tol": 1e-12,
+      "type": "SingleFPBearing",
+      "r_eff": 167.0
+    },
+    {
+      "id": 18,
+      "name": "TFP B4",
+      "nodes": [
+        35,
+        36
+      ],
+      "p_material_id": 1,
+      "mz_material_id": 2,
+      "t_material_id": 3,
+      "my_material_id": 2,
+      "orient": null,
+      "shear_dist": 0.5,
+      "do_rayleigh": false,
+      "mass": 0.0,
+      "friction_model_id": 1,
+      "k_init": 57.8459436992,
+      "max_iter": 25,
+      "tol": 1e-12,
+      "type": "SingleFPBearing",
+      "r_eff": 167.0
+    },
+    {
+      "id": 19,
+      "name": "TFP C4",
+      "nodes": [
+        37,
+        38
+      ],
+      "p_material_id": 1,
+      "mz_material_id": 2,
+      "t_material_id": 3,
+      "my_material_id": 2,
+      "orient": null,
+      "shear_dist": 0.5,
+      "do_rayleigh": false,
+      "mass": 0.0,
+      "friction_model_id": 1,
+      "k_init": 57.8459436992,
+      "max_iter": 25,
+      "tol": 1e-12,
+      "type": "SingleFPBearing",
+      "r_eff": 167.0
+    },
+    {
+      "id": 20,
+      "name": "TFP D4",
+      "nodes": [
+        39,
+        40
+      ],
+      "p_material_id": 1,
+      "mz_material_id": 2,
+      "t_material_id": 3,
+      "my_material_id": 2,
+      "orient": null,
+      "shear_dist": 0.5,
+      "do_rayleigh": false,
+      "mass": 0.0,
+      "friction_model_id": 1,
+      "k_init": 57.8459436992,
+      "max_iter": 25,
+      "tol": 1e-12,
+      "type": "SingleFPBearing",
+      "r_eff": 167.0
+    },
+    {
+      "id": 21,
+      "name": "TFP E4",
+      "nodes": [
+        41,
+        42
+      ],
+      "p_material_id": 1,
+      "mz_material_id": 2,
+      "t_material_id": 3,
+      "my_material_id": 2,
+      "orient": null,
+      "shear_dist": 0.5,
+      "do_rayleigh": false,
+      "mass": 0.0,
+      "friction_model_id": 1,
+      "k_init": 57.8459436992,
+      "max_iter": 25,
+      "tol": 1e-12,
+      "type": "SingleFPBearing",
+      "r_eff": 167.0
+    },
+    {
+      "id": 22,
+      "name": "TFP F4",
+      "nodes": [
+        43,
+        44
+      ],
+      "p_material_id": 1,
+      "mz_material_id": 2,
+      "t_material_id": 3,
+      "my_material_id": 2,
+      "orient": null,
+      "shear_dist": 0.5,
+      "do_rayleigh": false,
+      "mass": 0.0,
+      "friction_model_id": 1,
+      "k_init": 57.8459436992,
+      "max_iter": 25,
+      "tol": 1e-12,
+      "type": "SingleFPBearing",
+      "r_eff": 167.0
+    },
+    {
+      "id": 23,
+      "name": "TFP A5",
+      "nodes": [
+        45,
+        46
+      ],
+      "p_material_id": 1,
+      "mz_material_id": 2,
+      "t_material_id": 3,
+      "my_material_id": 2,
+      "orient": null,
+      "shear_dist": 0.5,
+      "do_rayleigh": false,
+      "mass": 0.0,
+      "friction_model_id": 1,
+      "k_init": 57.8459436992,
+      "max_iter": 25,
+      "tol": 1e-12,
+      "type": "SingleFPBearing",
+      "r_eff": 167.0
+    },
+    {
+      "id": 24,
+      "name": "TFP B5",
+      "nodes": [
+        47,
+        48
+      ],
+      "p_material_id": 1,
+      "mz_material_id": 2,
+      "t_material_id": 3,
+      "my_material_id": 2,
+      "orient": null,
+      "shear_dist": 0.5,
+      "do_rayleigh": false,
+      "mass": 0.0,
+      "friction_model_id": 1,
+      "k_init": 57.8459436992,
+      "max_iter": 25,
+      "tol": 1e-12,
+      "type": "SingleFPBearing",
+      "r_eff": 167.0
+    },
+    {
+      "id": 25,
+      "name": "TFP C5",
+      "nodes": [
+        49,
+        50
+      ],
+      "p_material_id": 1,
+      "mz_material_id": 2,
+      "t_material_id": 3,
+      "my_material_id": 2,
+      "orient": null,
+      "shear_dist": 0.5,
+      "do_rayleigh": false,
+      "mass": 0.0,
+      "friction_model_id": 1,
+      "k_init": 57.8459436992,
+      "max_iter": 25,
+      "tol": 1e-12,
+      "type": "SingleFPBearing",
+      "r_eff": 167.0
+    },
+    {
+      "id": 26,
+      "name": "TFP D5",
+      "nodes": [
+        51,
+        52
+      ],
+      "p_material_id": 1,
+      "mz_material_id": 2,
+      "t_material_id": 3,
+      "my_material_id": 2,
+      "orient": null,
+      "shear_dist": 0.5,
+      "do_rayleigh": false,
+      "mass": 0.0,
+      "friction_model_id": 1,
+      "k_init": 57.8459436992,
+      "max_iter": 25,
+      "tol": 1e-12,
+      "type": "SingleFPBearing",
+      "r_eff": 167.0
+    },
+    {
+      "id": 27,
+      "name": "TFP E5",
+      "nodes": [
+        53,
+        54
+      ],
+      "p_material_id": 1,
+      "mz_material_id": 2,
+      "t_material_id": 3,
+      "my_material_id": 2,
+      "orient": null,
+      "shear_dist": 0.5,
+      "do_rayleigh": false,
+      "mass": 0.0,
+      "friction_model_id": 1,
+      "k_init": 57.8459436992,
+      "max_iter": 25,
+      "tol": 1e-12,
+      "type": "SingleFPBearing",
+      "r_eff": 167.0
+    },
+    {
+      "id": 28,
+      "name": "TFP F5",
+      "nodes": [
+        55,
+        56
+      ],
+      "p_material_id": 1,
+      "mz_material_id": 2,
+      "t_material_id": 3,
+      "my_material_id": 2,
+      "orient": null,
+      "shear_dist": 0.5,
+      "do_rayleigh": false,
+      "mass": 0.0,
+      "friction_model_id": 1,
+      "k_init": 57.8459436992,
+      "max_iter": 25,
+      "tol": 1e-12,
+      "type": "SingleFPBearing",
+      "r_eff": 167.0
+    },
+    {
+      "id": 29,
+      "name": "TFP B6",
+      "nodes": [
+        57,
+        58
+      ],
+      "p_material_id": 1,
+      "mz_material_id": 2,
+      "t_material_id": 3,
+      "my_material_id": 2,
+      "orient": null,
+      "shear_dist": 0.5,
+      "do_rayleigh": false,
+      "mass": 0.0,
+      "friction_model_id": 1,
+      "k_init": 57.8459436992,
+      "max_iter": 25,
+      "tol": 1e-12,
+      "type": "SingleFPBearing",
+      "r_eff": 167.0
+    },
+    {
+      "id": 30,
+      "name": "TFP C6",
+      "nodes": [
+        59,
+        60
+      ],
+      "p_material_id": 1,
+      "mz_material_id": 2,
+      "t_material_id": 3,
+      "my_material_id": 2,
+      "orient": null,
+      "shear_dist": 0.5,
+      "do_rayleigh": false,
+      "mass": 0.0,
+      "friction_model_id": 1,
+      "k_init": 57.8459436992,
+      "max_iter": 25,
+      "tol": 1e-12,
+      "type": "SingleFPBearing",
+      "r_eff": 167.0
+    },
+    {
+      "id": 31,
+      "name": "TFP D6",
+      "nodes": [
+        61,
+        62
+      ],
+      "p_material_id": 1,
+      "mz_material_id": 2,
+      "t_material_id": 3,
+      "my_material_id": 2,
+      "orient": null,
+      "shear_dist": 0.5,
+      "do_rayleigh": false,
+      "mass": 0.0,
+      "friction_model_id": 1,
+      "k_init": 57.8459436992,
+      "max_iter": 25,
+      "tol": 1e-12,
+      "type": "SingleFPBearing",
+      "r_eff": 167.0
+    },
+    {
+      "id": 32,
+      "name": "TFP E6",
+      "nodes": [
+        63,
+        64
+      ],
+      "p_material_id": 1,
+      "mz_material_id": 2,
+      "t_material_id": 3,
+      "my_material_id": 2,
+      "orient": null,
+      "shear_dist": 0.5,
+      "do_rayleigh": false,
+      "mass": 0.0,
+      "friction_model_id": 1,
+      "k_init": 57.8459436992,
+      "max_iter": 25,
+      "tol": 1e-12,
+      "type": "SingleFPBearing",
+      "r_eff": 167.0
+    }
+  ],
+  "mp_constraints": [],
+  "diaphragms": [
+    {
+      "id": 1,
+      "name": "Isolation level",
+      "perp_dirn": 3,
+      "retained_node": 65,
+      "constrained_nodes": [],
+      "storey_id": 1
+    }
+  ],
+  "time_series": [
+    {
+      "id": 1,
+      "name": "Ramp",
+      "type": "Linear",
+      "factor": 1.0
+    },
+    {
+      "id": 2,
+      "name": "Cycle ±8 in",
+      "type": "Path",
+      "factor": 1.0,
+      "dt": 1.0,
+      "times": null,
+      "values": [
+        0.0,
+        0.16,
+        0.32,
+        0.48,
+        0.64,
+        0.8,
+        0.96,
+        1.12,
+        1.28,
+        1.44,
+        1.6,
+        1.76,
+        1.92,
+        2.08,
+        2.24,
+        2.4,
+        2.56,
+        2.72,
+        2.88,
+        3.04,
+        3.2,
+        3.36,
+        3.52,
+        3.68,
+        3.84,
+        4.0,
+        4.16,
+        4.32,
+        4.48,
+        4.64,
+        4.8,
+        4.96,
+        5.12,
+        5.28,
+        5.44,
+        5.6,
+        5.76,
+        5.92,
+        6.08,
+        6.24,
+        6.4,
+        6.56,
+        6.72,
+        6.88,
+        7.04,
+        7.2,
+        7.36,
+        7.52,
+        7.68,
+        7.84,
+        8.0,
+        7.84,
+        7.68,
+        7.52,
+        7.36,
+        7.2,
+        7.04,
+        6.88,
+        6.72,
+        6.56,
+        6.4,
+        6.24,
+        6.08,
+        5.92,
+        5.76,
+        5.6,
+        5.44,
+        5.28,
+        5.12,
+        4.96,
+        4.8,
+        4.64,
+        4.48,
+        4.32,
+        4.16,
+        4.0,
+        3.84,
+        3.68,
+        3.52,
+        3.36,
+        3.2,
+        3.04,
+        2.88,
+        2.72,
+        2.56,
+        2.4,
+        2.24,
+        2.08,
+        1.92,
+        1.76,
+        1.6,
+        1.44,
+        1.28,
+        1.12,
+        0.96,
+        0.8,
+        0.64,
+        0.48,
+        0.32,
+        0.16,
+        0.0,
+        -0.16,
+        -0.32,
+        -0.48,
+        -0.64,
+        -0.8,
+        -0.96,
+        -1.12,
+        -1.28,
+        -1.44,
+        -1.6,
+        -1.76,
+        -1.92,
+        -2.08,
+        -2.24,
+        -2.4,
+        -2.56,
+        -2.72,
+        -2.88,
+        -3.04,
+        -3.2,
+        -3.36,
+        -3.52,
+        -3.68,
+        -3.84,
+        -4.0,
+        -4.16,
+        -4.32,
+        -4.48,
+        -4.64,
+        -4.8,
+        -4.96,
+        -5.12,
+        -5.28,
+        -5.44,
+        -5.6,
+        -5.76,
+        -5.92,
+        -6.08,
+        -6.24,
+        -6.4,
+        -6.56,
+        -6.72,
+        -6.88,
+        -7.04,
+        -7.2,
+        -7.36,
+        -7.52,
+        -7.68,
+        -7.84,
+        -8.0,
+        -7.84,
+        -7.68,
+        -7.52,
+        -7.36,
+        -7.2,
+        -7.04,
+        -6.88,
+        -6.72,
+        -6.56,
+        -6.4,
+        -6.24,
+        -6.08,
+        -5.92,
+        -5.76,
+        -5.6,
+        -5.44,
+        -5.28,
+        -5.12,
+        -4.96,
+        -4.8,
+        -4.64,
+        -4.48,
+        -4.32,
+        -4.16,
+        -4.0,
+        -3.84,
+        -3.68,
+        -3.52,
+        -3.36,
+        -3.2,
+        -3.04,
+        -2.88,
+        -2.72,
+        -2.56,
+        -2.4,
+        -2.24,
+        -2.08,
+        -1.92,
+        -1.76,
+        -1.6,
+        -1.44,
+        -1.28,
+        -1.12,
+        -0.96,
+        -0.8,
+        -0.64,
+        -0.48,
+        -0.32,
+        -0.16,
+        0.0,
+        0.16,
+        0.32,
+        0.48,
+        0.64,
+        0.8,
+        0.96,
+        1.12,
+        1.28,
+        1.44,
+        1.6,
+        1.76,
+        1.92,
+        2.08,
+        2.24,
+        2.4,
+        2.56,
+        2.72,
+        2.88,
+        3.04,
+        3.2,
+        3.36,
+        3.52,
+        3.68,
+        3.84,
+        4.0,
+        4.16,
+        4.32,
+        4.48,
+        4.64,
+        4.8,
+        4.96,
+        5.12,
+        5.28,
+        5.44,
+        5.6,
+        5.76,
+        5.92,
+        6.08,
+        6.24,
+        6.4,
+        6.56,
+        6.72,
+        6.88,
+        7.04,
+        7.2,
+        7.36,
+        7.52,
+        7.68,
+        7.84,
+        8.0,
+        8.0
+      ],
+      "record_id": null,
+      "file_path": null,
+      "use_last": false,
+      "generator": null
+    },
+    {
+      "id": 3,
+      "name": "Cycle ±15 in",
+      "type": "Path",
+      "factor": 1.0,
+      "dt": 1.0,
+      "times": null,
+      "values": [
+        0.0,
+        0.3,
+        0.6,
+        0.9,
+        1.2,
+        1.5,
+        1.8,
+        2.1,
+        2.4,
+        2.7,
+        3.0,
+        3.3,
+        3.6,
+        3.9,
+        4.2,
+        4.5,
+        4.8,
+        5.1,
+        5.4,
+        5.7,
+        6.0,
+        6.3,
+        6.6,
+        6.9,
+        7.2,
+        7.5,
+        7.8,
+        8.1,
+        8.4,
+        8.7,
+        9.0,
+        9.3,
+        9.6,
+        9.9,
+        10.2,
+        10.5,
+        10.8,
+        11.1,
+        11.4,
+        11.7,
+        12.0,
+        12.3,
+        12.6,
+        12.9,
+        13.2,
+        13.5,
+        13.8,
+        14.1,
+        14.4,
+        14.7,
+        15.0,
+        14.7,
+        14.4,
+        14.1,
+        13.8,
+        13.5,
+        13.2,
+        12.9,
+        12.6,
+        12.3,
+        12.0,
+        11.7,
+        11.4,
+        11.1,
+        10.8,
+        10.5,
+        10.2,
+        9.9,
+        9.6,
+        9.3,
+        9.0,
+        8.7,
+        8.4,
+        8.1,
+        7.8,
+        7.5,
+        7.2,
+        6.9,
+        6.6,
+        6.3,
+        6.0,
+        5.7,
+        5.4,
+        5.1,
+        4.8,
+        4.5,
+        4.2,
+        3.9,
+        3.6,
+        3.3,
+        3.0,
+        2.7,
+        2.4,
+        2.1,
+        1.8,
+        1.5,
+        1.2,
+        0.9,
+        0.6,
+        0.3,
+        0.0,
+        -0.3,
+        -0.6,
+        -0.9,
+        -1.2,
+        -1.5,
+        -1.8,
+        -2.1,
+        -2.4,
+        -2.7,
+        -3.0,
+        -3.3,
+        -3.6,
+        -3.9,
+        -4.2,
+        -4.5,
+        -4.8,
+        -5.1,
+        -5.4,
+        -5.7,
+        -6.0,
+        -6.3,
+        -6.6,
+        -6.9,
+        -7.2,
+        -7.5,
+        -7.8,
+        -8.1,
+        -8.4,
+        -8.7,
+        -9.0,
+        -9.3,
+        -9.6,
+        -9.9,
+        -10.2,
+        -10.5,
+        -10.8,
+        -11.1,
+        -11.4,
+        -11.7,
+        -12.0,
+        -12.3,
+        -12.6,
+        -12.9,
+        -13.2,
+        -13.5,
+        -13.8,
+        -14.1,
+        -14.4,
+        -14.7,
+        -15.0,
+        -14.7,
+        -14.4,
+        -14.1,
+        -13.8,
+        -13.5,
+        -13.2,
+        -12.9,
+        -12.6,
+        -12.3,
+        -12.0,
+        -11.7,
+        -11.4,
+        -11.1,
+        -10.8,
+        -10.5,
+        -10.2,
+        -9.9,
+        -9.6,
+        -9.3,
+        -9.0,
+        -8.7,
+        -8.4,
+        -8.1,
+        -7.8,
+        -7.5,
+        -7.2,
+        -6.9,
+        -6.6,
+        -6.3,
+        -6.0,
+        -5.7,
+        -5.4,
+        -5.1,
+        -4.8,
+        -4.5,
+        -4.2,
+        -3.9,
+        -3.6,
+        -3.3,
+        -3.0,
+        -2.7,
+        -2.4,
+        -2.1,
+        -1.8,
+        -1.5,
+        -1.2,
+        -0.9,
+        -0.6,
+        -0.3,
+        0.0,
+        0.3,
+        0.6,
+        0.9,
+        1.2,
+        1.5,
+        1.8,
+        2.1,
+        2.4,
+        2.7,
+        3.0,
+        3.3,
+        3.6,
+        3.9,
+        4.2,
+        4.5,
+        4.8,
+        5.1,
+        5.4,
+        5.7,
+        6.0,
+        6.3,
+        6.6,
+        6.9,
+        7.2,
+        7.5,
+        7.8,
+        8.1,
+        8.4,
+        8.7,
+        9.0,
+        9.3,
+        9.6,
+        9.9,
+        10.2,
+        10.5,
+        10.8,
+        11.1,
+        11.4,
+        11.7,
+        12.0,
+        12.3,
+        12.6,
+        12.9,
+        13.2,
+        13.5,
+        13.8,
+        14.1,
+        14.4,
+        14.7,
+        15.0,
+        15.0
+      ],
+      "record_id": null,
+      "file_path": null,
+      "use_last": false,
+      "generator": null
+    }
+  ],
+  "load_patterns": [
+    {
+      "id": 1,
+      "name": "WEIGHT",
+      "type": "Plain",
+      "time_series_id": 1,
+      "nodal_loads": [
+        {
+          "node_id": 2,
+          "forces": [
+            0.0,
+            0.0,
+            -370.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 4,
+          "forces": [
+            0.0,
+            0.0,
+            -370.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 6,
+          "forces": [
+            0.0,
+            0.0,
+            -370.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 8,
+          "forces": [
+            0.0,
+            0.0,
+            -370.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 10,
+          "forces": [
+            0.0,
+            0.0,
+            -370.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 12,
+          "forces": [
+            0.0,
+            0.0,
+            -370.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 14,
+          "forces": [
+            0.0,
+            0.0,
+            -370.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 16,
+          "forces": [
+            0.0,
+            0.0,
+            -370.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 18,
+          "forces": [
+            0.0,
+            0.0,
+            -370.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 20,
+          "forces": [
+            0.0,
+            0.0,
+            -370.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 22,
+          "forces": [
+            0.0,
+            0.0,
+            -370.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 24,
+          "forces": [
+            0.0,
+            0.0,
+            -370.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 26,
+          "forces": [
+            0.0,
+            0.0,
+            -370.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 28,
+          "forces": [
+            0.0,
+            0.0,
+            -370.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 30,
+          "forces": [
+            0.0,
+            0.0,
+            -370.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 32,
+          "forces": [
+            0.0,
+            0.0,
+            -370.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 34,
+          "forces": [
+            0.0,
+            0.0,
+            -370.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 36,
+          "forces": [
+            0.0,
+            0.0,
+            -370.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 38,
+          "forces": [
+            0.0,
+            0.0,
+            -370.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 40,
+          "forces": [
+            0.0,
+            0.0,
+            -370.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 42,
+          "forces": [
+            0.0,
+            0.0,
+            -370.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 44,
+          "forces": [
+            0.0,
+            0.0,
+            -370.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 46,
+          "forces": [
+            0.0,
+            0.0,
+            -370.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 48,
+          "forces": [
+            0.0,
+            0.0,
+            -370.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 50,
+          "forces": [
+            0.0,
+            0.0,
+            -370.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 52,
+          "forces": [
+            0.0,
+            0.0,
+            -370.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 54,
+          "forces": [
+            0.0,
+            0.0,
+            -370.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 56,
+          "forces": [
+            0.0,
+            0.0,
+            -370.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 58,
+          "forces": [
+            0.0,
+            0.0,
+            -370.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 60,
+          "forces": [
+            0.0,
+            0.0,
+            -370.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 62,
+          "forces": [
+            0.0,
+            0.0,
+            -370.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 64,
+          "forces": [
+            0.0,
+            0.0,
+            -370.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "element_loads": []
+    },
+    {
+      "id": 2,
+      "name": "CYCLE 8",
+      "type": "Plain",
+      "time_series_id": 2,
+      "nodal_loads": [],
+      "element_loads": [],
+      "imposed_displacements": [
+        {
+          "node_id": 65,
+          "dof": 1,
+          "value": 1.0
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "name": "CYCLE 15",
+      "type": "Plain",
+      "time_series_id": 3,
+      "nodal_loads": [],
+      "element_loads": [],
+      "imposed_displacements": [
+        {
+          "node_id": 65,
+          "dof": 1,
+          "value": 1.0
+        }
+      ]
+    }
+  ],
+  "spectra": [],
+  "ground_motions": [],
+  "target_spectra": [],
+  "analyses": [
+    {
+      "id": 1,
+      "name": "WEIGHT",
+      "type": "Static",
+      "pattern_ids": [
+        1
+      ],
+      "n_steps": 1,
+      "load_factor_increment": 1.0,
+      "system": "BandGeneral",
+      "constraints": "Plain",
+      "integrator": "LoadControl",
+      "algorithm": "Linear",
+      "test": "NormDispIncr",
+      "tolerance": 1e-08,
+      "max_iter": 25
+    },
+    {
+      "id": 2,
+      "name": "CYCLE 8",
+      "type": "Static",
+      "pattern_ids": [
+        2
+      ],
+      "n_steps": 250,
+      "load_factor_increment": 1.0,
+      "system": "BandGeneral",
+      "constraints": "Plain",
+      "integrator": "LoadControl",
+      "algorithm": "Newton",
+      "test": "NormDispIncr",
+      "tolerance": 1e-08,
+      "max_iter": 50,
+      "preload_case_ids": [
+        1
+      ]
+    },
+    {
+      "id": 3,
+      "name": "CYCLE 15",
+      "type": "Static",
+      "pattern_ids": [
+        3
+      ],
+      "n_steps": 250,
+      "load_factor_increment": 1.0,
+      "system": "BandGeneral",
+      "constraints": "Plain",
+      "integrator": "LoadControl",
+      "algorithm": "Newton",
+      "test": "NormDispIncr",
+      "tolerance": 1e-08,
+      "max_iter": 50,
+      "preload_case_ids": [
+        1
+      ]
+    }
+  ]
+}

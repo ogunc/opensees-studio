@@ -45,18 +45,36 @@ from tests.ifc_samples import analytical_portal, physical_frame
 EXAMPLES = Path(__file__).resolve().parents[2] / "examples"
 
 #: Examples with nothing IFC has a member for (plane quads, a zero-length section,
-#: zero-length springs only).
+#: zero-length springs, isolation bearings and links only).
 NOTHING_TO_EXPORT = {
     "beam_quad_2d",
     "moment_curvature",
     "elastoplastic_sdof",
     "bathe_model_problem",
+    "seaoc_v5_e1_effective",
+    "seaoc_v5_e1_fp",
+    "seaoc_v5_e1_lrb",
 }
 #: Members that end on joints tied to coincident ones by zero-length hinges: IFC has no
 #: zero-length element, so the import puts both ends on the first joint at each point.
 COINCIDENT_JOINTS = {"steel_mrf_2storey"}
 #: Loads on a node no member touches (a diaphragm's retained node) are not exported.
-LOADS_LEFT_OUT = {"building_3storey_diaphragm", "building_office", "rc_space_frame_3storey"}
+LOADS_LEFT_OUT = {
+    "building_3storey_diaphragm",
+    "building_office",
+    "rc_space_frame_3storey",
+    "rnc07_ejemplo_iii",
+    "nscm_ejemplo_iii",
+    "rnc07_ejemplo_iii_fundacion",
+    "seaoc_v1_e12_torsional_irregularity",
+    "seaoc_v1_e26_redundancy",
+    "seaoc_v1_e26_redundancy_wall_c_removed",
+    "seaoc_v1_e33_horizontal_distribution",
+    "seaoc_v1_e34_accidental_torsion",
+    "seaoc_v4_e1_smf",
+    "seaoc_v4_e3_brbf",
+    "seaoc_v5_e2_smf_dampers",
+}
 
 ROUND_TRIP = sorted(
     p.stem

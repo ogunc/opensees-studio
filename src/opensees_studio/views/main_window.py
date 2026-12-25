@@ -54,9 +54,10 @@ from opensees_studio.core.object_info import element_info, node_info
 from opensees_studio.core.view_settings import ViewSettings
 from opensees_studio.services import (
     engines,
-    run_snapshot_path,
+    orphaned_untitled_snapshots,
 )
 from opensees_studio.services.results import (
+    BucklingResults,
     InfluenceLineResults,
     ModalResults,
     PushoverResults,
@@ -69,7 +70,9 @@ from opensees_studio.viewmodels import AnalysisRunner, ProjectViewModel
 from opensees_studio.viewmodels.results_session import ResultsSession
 from opensees_studio.viewmodels.stability_checker import StabilityChecker
 from opensees_studio.views import window_layout
-from opensees_studio.views.actions import ALL_ACTIONS, REPORT_MENU, ActionState
+from opensees_studio.views.actions import ALL_ACTIONS, CONCRETE_MENU, REPORT_MENU, ActionState
+from opensees_studio.views.actions.define import DEFINE_LOADS_MENU
+from opensees_studio.views.actions.design import STEEL_MENU
 from opensees_studio.views.actions.registry import ActionRegistry
 from opensees_studio.views.app_icon import application_icon
 from opensees_studio.views.canvas3d import ModelCanvas, SnapMode
@@ -105,8 +108,10 @@ from opensees_studio.views.controllers.results_view import ResultsViewController
 from opensees_studio.views.controllers.select import SelectController
 from opensees_studio.views.controllers.transforms import TransformsController
 from opensees_studio.views.controllers.units import UnitsController
+from opensees_studio.views.controllers.verification import VerificationController
 from opensees_studio.views.controllers.viewport import ViewportController
 from opensees_studio.views.controllers.visibility import VisibilityController
+from opensees_studio.views.controllers.workspace import WorkspaceController
 from opensees_studio.views.dialogs import (
     MoveDialog,
     PerformanceDialog,
@@ -345,10 +350,12 @@ class MainWindow(QMainWindow):
             action=lambda action_id: self.action(action_id),
             case_notes=lambda notes: self._tree.set_case_notes(notes),
         )
+        self.workspace = WorkspaceController(shell, ribbon=lambda: getattr(self, "_ribbon", None))
         #: The display units: Options → Set Display Units and the status bar's picker.
         self.units = UnitsController(
             shell, refresh=lambda converter: self._refresh_displayed_units(converter)
         )
+        self.verification = VerificationController(shell)
         #: The post-processing views of the Display menu and the dock each one opens.
         self.display: DisplayController = DisplayController(
             shell,
@@ -410,6 +417,7 @@ class MainWindow(QMainWindow):
                 report, settings, concrete=concrete
             ),
             run_all=lambda: self.action("analyze.run_all").trigger(),
+            all_results=lambda: self.results.for_report(self._vm.project),
         )
         #: The Model Explorer's right-click menu and double-click.
         self.explorer = ExplorerController(
@@ -435,6 +443,7 @@ class MainWindow(QMainWindow):
         self._build_selection_toolbar()
         self._build_status_bar()
         self._build_ribbon()
+        self.workspace.sync()
         self._wire()
         self._refresh_action_enablement()
         self._restore_session_state()
@@ -473,8 +482,7 @@ class MainWindow(QMainWindow):
         )
         self._start_page.openRequested.connect(lambda path: self.files.open_recent(path))
         self._start_page.recoverRequested.connect(lambda: self.files.recover_untitled())
-        untitled = run_snapshot_path(None)
-        self._start_page.set_recovery(untitled if untitled.is_file() else None)
+        self._start_page.set_recovery(next(iter(orphaned_untitled_snapshots()), None))
         self._central = QStackedWidget(self)
         self._central.addWidget(self._start_page)
         self._central.addWidget(self._main_canvas)
@@ -697,11 +705,13 @@ class MainWindow(QMainWindow):
         self._act_color_section = QAction("By &Section", self, checkable=True)
         self._act_color_material = QAction("By &Material", self, checkable=True)
         self._act_color_group = QAction("By &Group", self, checkable=True)
+        self._act_color_wall = QAction("By &Pier and Spandrel", self, checkable=True)
         self._color_by_actions = {
             "none": self._act_color_none,
             "section": self._act_color_section,
             "material": self._act_color_material,
             "group": self._act_color_group,
+            "wall": self._act_color_wall,
         }
         self._color_by_group = QActionGroup(self)
         self._color_by_group.setExclusive(True)
@@ -756,12 +766,9 @@ class MainWindow(QMainWindow):
         self._act_vis_walls = QAction("Masonry Walls", self, checkable=True, checked=True)
         self._act_vis_wall_labels = QAction("Wall Labels", self, checkable=True, checked=True)
 
-        self._act_about = QAction("&About OpenSees Studio…", self)
         # "\tF1" shows the key in the menu's shortcut column without binding it:
         # F1 belongs to the HelpController, which opens the page under the cursor.
         self._act_help_contents = QAction("&Help Contents\tF1", self)
-        self._act_shortcuts = QAction("&Keyboard Shortcuts…", self)
-        self._act_performance = QAction("&Performance monitor…", self)
         self._act_solver_settings = QAction("&Solver…", self)
 
     def _annotate_help_topics(self) -> None:
@@ -808,17 +815,13 @@ class MainWindow(QMainWindow):
         m_file.addAction(act("file.project_info"))
         m_file.addSeparator()
         m_import = m_file.addMenu("&Import")
-        m_import.addAction(act("file.import_dxf"))
-        m_import.addAction(act("file.import_s3d"))
-        m_import.addAction(act("file.import_s2k"))
-        m_import.addAction(act("file.import_ifc"))
-        m_import.addAction(act("file.import_tcl"))
+        for name in ("dxf", "s3d", "s2k", "e2k", "ifc", "tcl"):
+            m_import.addAction(act(f"file.import_{name}"))
         m_export = m_file.addMenu("&Export")
-        m_export.addAction(act("file.export_script"))
-        m_export.addAction(act("file.export_ifc"))
-        m_export.addAction(act("file.export_s2k"))
-        m_export.addAction(act("file.export_report"))
-        m_export.addAction(act("file.calc_memory"))
+        for name in ("script", "ifc", "s2k", "drawings", "report", "results_workbook"):
+            m_export.addAction(act(f"file.export_{name}"))
+            if name == "report":
+                m_export.addAction(act("file.calc_memory"))
         m_file.addSeparator()
         m_file.addAction(act("file.run_batch"))
         m_file.addSeparator()
@@ -854,16 +857,13 @@ class MainWindow(QMainWindow):
         m_define.addAction(self.action("define.grid_wizard"))
         m_define.addAction(self.action("define.storeys"))
         m_define.addAction(self.action("define.groups"))
-        m_define.addAction(self.action("define.joint_patterns"))
-        m_define.addAction(self.action("define.section_cuts"))
-        m_define.addAction(self.action("define.mass_source"))
-        m_define.addAction(self.action("define.seismic_loads"))
+        m_define.addActions([self.action(name) for name in DEFINE_LOADS_MENU])
         m_define.addAction(self._act_add_node)
-        m_define.addAction(self.action("define.create_shell"))
-        m_define.addAction(self.action("define.frame_wizard"))
-        m_define.addAction(self.action("define.truss_wizard"))
-        m_define.addAction(self.action("define.warehouse_wizard"))
-        m_define.addAction(self.action("define.building_wizard"))
+        m_define.addActions([self.action(f"define.{k}") for k in ("create_shell", "slab_outline")])
+        wizards = ("frame", "truss", "warehouse", "building", "sign", "stair", "tower", "monopole")
+        more_wizards = ("transmission", "elevated_tank", "truss_bridge", "footbridge")
+        for kind in (*wizards, "guyed", *more_wizards, "girder_bridge", "concrete_tank"):
+            m_define.addAction(self.action(f"define.{kind}_wizard"))
         m_define.addSeparator()
         m_define.addActions(
             [
@@ -876,6 +876,7 @@ class MainWindow(QMainWindow):
                 self.action("define.section_library"),
                 self.action("define.concrete_section"),
                 self.action("define.steel_deck"),
+                self.action("define.ribbed_slab"),
                 self.action("define.section_designer"),
             ]
         )
@@ -939,6 +940,7 @@ class MainWindow(QMainWindow):
         ]
         self._area_actions: list[QAction | None] = [
             self.action("assign.shell_formulation"),
+            self.action("assign.wall_labels"),
             None,
             self.action("assign.surface_load"),
             self.action("assign.floor_load"),
@@ -976,6 +978,7 @@ class MainWindow(QMainWindow):
 
         m_display = mb.addMenu("&Display")
         m_display.addAction(self.action("display.show_load_assigns"))
+        m_display.addAction(self.action("display.material_quantities"))
         m_display.addSeparator()
         m_display.addAction(self.action("display.select_results"))
         m_display.addSeparator()
@@ -1012,23 +1015,22 @@ class MainWindow(QMainWindow):
                 self.action("design.design_basis"),
                 self.action("design.direct_analysis"),
                 self.action("design.notional_loads"),
+                self.action("design.live_load_reduction"),
             ]
         )
         m_design.addSeparator()
-        m_design.addActions(
-            [self.action("design.member_classification"), self.action("design.built_up")]
-        )
+        members = ("member_classification", "built_up", "double_angles")
+        m_design.addActions([self.action(f"design.{name}") for name in members])
         m_design.addSeparator()
-        steel = ("steel_check", "steel_ratios", "auto_select", "drift_check")
-        m_design.addActions([self.action(f"design.{name}") for name in steel])
+        m_design.addActions([self.action(name) for name in STEEL_MENU])
         m_design.addSeparator()
         m_connections = m_design.addMenu("Steel &Connections")
         m_connections.addActions(
             [
                 self.action("design.joint_connections"),
                 self.action("design.base_plates"),
-                self.action("design.connections"),
-                self.action("design.gussets"),
+                *(self.action(f"design.{n}") for n in ("connections", "moment_connections")),
+                *(self.action(f"design.{n}") for n in ("steel_joints", "gussets")),
                 self.action("design.column_splices"),
                 self.action("design.chapter_j"),
             ]
@@ -1036,9 +1038,7 @@ class MainWindow(QMainWindow):
         m_calculators = m_design.addMenu("Connection Calc&ulators")
         m_calculators.addActions([self.action("design.base_plate"), self.action("design.bolted")])
         m_design.addSeparator()
-        m_design.addAction(self.action("design.concrete_check"))
-        m_design.addAction(self.action("design.footings"))
-        m_design.addAction(self.action("design.footing_pressures"))
+        m_design.addActions([self.action(a) for a in CONCRETE_MENU])
         for menu, topic_id in (
             (m_connections, "design.joint_connections"),
             (m_calculators, "design.base_plate"),
@@ -1194,10 +1194,10 @@ class MainWindow(QMainWindow):
         )
         m_help = mb.addMenu("&Help")
         m_help.addAction(self._act_help_contents)
-        m_help.addAction(self._act_shortcuts)
+        m_help.addAction(act("help.shortcuts"))
         m_help.addSeparator()
-        m_help.addAction(self._act_performance)
-        m_help.addAction(self._act_about)
+        for name in ("verify_calculations", "performance", "about"):
+            m_help.addAction(act(f"help.{name}"))
 
         # A greyed-out entry's tooltip says what it waits for (_explain_disabled_actions).
         for menu in mb.findChildren(QMenu):
@@ -1415,6 +1415,7 @@ class MainWindow(QMainWindow):
 
         # SAP2000-style bottom-right unit picker: the same state as
         # Options → Set Display Units.
+        self.statusBar().addPermanentWidget(self.workspace.widget)
         self.statusBar().addPermanentWidget(QLabel("Units:"))
         self.statusBar().addPermanentWidget(self.units.combo)
 
@@ -1564,10 +1565,7 @@ class MainWindow(QMainWindow):
     def _wire(self) -> None:
         # File and every other declared command (views/actions).
         self._actions.wire(self)
-        self._act_about.triggered.connect(self._on_about)
         self._act_help_contents.triggered.connect(self._on_help_contents)
-        self._act_shortcuts.triggered.connect(self._on_shortcuts)
-        self._act_performance.triggered.connect(self._on_performance)
         self._act_solver_settings.triggered.connect(self._on_solver_settings)
 
         # Edit
@@ -2211,8 +2209,7 @@ class MainWindow(QMainWindow):
     def _on_project_changed(self, project: Project | None) -> None:
         if project is None:
             self._start_page.refresh()
-            untitled = run_snapshot_path(None)
-            self._start_page.set_recovery(untitled if untitled.is_file() else None)
+            self._start_page.set_recovery(next(iter(orphaned_untitled_snapshots()), None))
         self._central.setCurrentWidget(
             self._main_canvas if project is not None else self._start_page
         )
@@ -2364,7 +2361,7 @@ class MainWindow(QMainWindow):
         has_selected_nodes = bool(self._canvas.selection.nodes)
         has_selected_elements = bool(self._canvas.selection.elements)
         has_static = self.results.static() is not None
-        has_modal = isinstance(self.results.latest, ModalResults)
+        has_modal = isinstance(self.results.latest, ModalResults | BucklingResults)
         has_transient = isinstance(self.results.latest, TransientResults)
         has_pushover = isinstance(self.results.latest, PushoverResults)
         has_rs = isinstance(self.results.latest, ResponseSpectrumResults)
@@ -2547,6 +2544,7 @@ class MainWindow(QMainWindow):
                 "_act_assign_line_springs",
                 "_act_assign_pile",
                 "_act_shell_formulation",
+                "_act_wall_labels",
                 "_act_assign_surface_load",
                 "_act_assign_area_springs",
                 "_act_assign_edge_springs",

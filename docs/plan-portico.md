@@ -164,7 +164,7 @@ G2.1, G6, H1), `core/design/settings.py` (`Project.design`, omitido si no se
 usa y fuera de la huella de resultados), `services/steel_design.py` (demandas en
 25 estaciones por miembro, expansión de combinaciones, ± espectro, Cb por F1-1)
 y el menú Design con Steel Frame Check y Storey Drift Check. Verificado contra
-los ejemplos AISC E.1A, F.1-1A, F.1-2A, G.1A y H.1A (manual D-01 a D-05).
+los ejemplos AISC E.1A, F.1-1A, F.1-2B, G.1A y H.1B (manual D-01 a D-05).
 **2026-10-22:** canales (E4, F2, F6, G6), tees (F9), ángulos de alas iguales
 (E3 en z, E4, F10, G3), HSS rectangulares (E7, F7, G4) y circulares/tubos (E7-6,
 F8, G5) en `core/design/aisc360_shapes.py`; Design → Display Steel Ratios on

@@ -25,6 +25,8 @@ A case stops, with its name and the cause, and keeps no result when:
 - the model refers to something that is not there, or a joint has a degree of
   freedom nothing stiffens (as Check Model says);
 - a frame or bar has zero length (OpenSees would end the process);
+- the joints of a quad, a triangle or a brick go round the wrong way or cross: OpenSees
+  would give every displacement the opposite sign, or a wrong one, without a message;
 - a static case's patterns carry no load;
 - a static solution is unbounded: a joint moves more than a million times the
   model's size, which is what OpenSees returns for a mechanism or a model

@@ -9,10 +9,11 @@ from __future__ import annotations
 from opensees_studio.views.actions.analyze import ANALYZE_ACTIONS
 from opensees_studio.views.actions.assign import ASSIGN_ACTIONS
 from opensees_studio.views.actions.define import DEFINE_ACTIONS
-from opensees_studio.views.actions.design import DESIGN_ACTIONS
+from opensees_studio.views.actions.design import CONCRETE_MENU, DESIGN_ACTIONS
 from opensees_studio.views.actions.display import DISPLAY_ACTIONS
 from opensees_studio.views.actions.edit import EDIT_ACTIONS
 from opensees_studio.views.actions.file import FILE_ACTIONS, REPORT_MENU
+from opensees_studio.views.actions.help import HELP_ACTIONS
 from opensees_studio.views.actions.masonry import MASONRY_ACTIONS
 from opensees_studio.views.actions.options import OPTIONS_ACTIONS
 from opensees_studio.views.actions.select import SELECT_ACTIONS
@@ -32,6 +33,7 @@ ALL_ACTIONS: tuple[ActionSpec, ...] = (
     *OPTIONS_ACTIONS,
     *ANALYZE_ACTIONS,
     *MASONRY_ACTIONS,
+    *HELP_ACTIONS,
 )
 
-__all__ = ["ALL_ACTIONS", "REPORT_MENU", "ActionSpec", "ActionState", "Needs"]
+__all__ = ["ALL_ACTIONS", "CONCRETE_MENU", "REPORT_MENU", "ActionSpec", "ActionState", "Needs"]

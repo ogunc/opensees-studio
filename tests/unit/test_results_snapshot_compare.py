@@ -20,6 +20,21 @@ def test_noise_is_not_a_change() -> None:
     assert snap.compare(_pinned(), current) == []
 
 
+def test_round_off_in_a_sum_of_reactions_is_not_a_change() -> None:
+    """Moments of pinned supports, as macOS and Linux sum them for the elevated tank."""
+    linux = {
+        "tank": {"8": {"reaction_sum": [-407607.0, -407607.0, 6.3e-10, 5.64e-4, 4.92e-4, -1.56e-5]}}
+    }
+    macos = {
+        "tank": {"8": {"reaction_sum": [-407607.0, -407607.0, 2.0e-10, -4.90e-4, 4.93e-4, -6.3e-6]}}
+    }
+    assert snap.compare(linux, macos) == []
+    moved = {
+        "tank": {"8": {"reaction_sum": [-407607.0, -407607.0, 6.3e-10, 5.0e-2, 4.92e-4, -1.56e-5]}}
+    }
+    assert [c.quantity for c in snap.compare(linux, moved)] == ["reaction_sum"]
+
+
 def test_a_real_change_is_reported_with_before_and_after() -> None:
     current = _pinned()
     current["frame"]["2"]["periods"] = [0.5, 0.21]

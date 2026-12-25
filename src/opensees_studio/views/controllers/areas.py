@@ -7,7 +7,12 @@ from typing import Any
 from PySide6.QtCore import QObject
 from PySide6.QtWidgets import QDialog, QInputDialog, QMessageBox
 
-from opensees_studio.commands import AddElementsCommand, ReplaceElementsCommand
+from opensees_studio.commands import (
+    AddElementsCommand,
+    AssignElementFieldsCommand,
+    ReplaceElementsCommand,
+)
+from opensees_studio.commands.slab_outline import BuildSlabCommand
 from opensees_studio.commands.support_springs import SetSupportSpringsCommand
 from opensees_studio.core import (
     SHELL_ELEMENT_CLASSES,
@@ -18,9 +23,20 @@ from opensees_studio.core import (
 )
 from opensees_studio.core.geometry.ordering import QuadOrderError, order_quad_nodes
 from opensees_studio.core.sections import SHELL_SECTION_CLASSES
+from opensees_studio.core.slab_outline import (
+    SlabOutline,
+    SlabOutlineError,
+    outline_of_joints,
+    read_slab,
+    rectangle,
+)
 from opensees_studio.core.support_springs import AreaSpring, EdgeSpring, LineSpring
+from opensees_studio.core.units import UnitSystem, length_scale
+from opensees_studio.core.wall_segments import wall_labels
 from opensees_studio.views.controllers.shell import Shell
 from opensees_studio.views.dialogs.support_springs import SupportSpringDialog
+from opensees_studio.views.dialogs.wall_labels import WallLabelsDialog
+from opensees_studio.views.i18n import tr
 
 
 class AreasController(QObject):
@@ -28,7 +44,8 @@ class AreasController(QObject):
 
     Define → Create Shell builds a shell on three or four selected joints (it
     orders a quadrilateral itself), Assign → Shell Formulation swaps the element
-    formulation, and the three spring commands set the distributed support
+    formulation, Assign → Pier and Spandrel Labels says which wall member they are
+    part of, and the three spring commands set the distributed support
     springs under shells, along their edges and under frame members. It keeps
     no state.
     """
@@ -118,6 +135,67 @@ class AreasController(QObject):
             f"(winding ordered counter-clockwise)."
         )
 
+    def slab_outline(self) -> None:
+        """Define → Slab with Openings: a slab by its outline, or a meshed one planned again.
+
+        With shells selected, the dialog starts from their outline, openings and
+        sections, and the slab it gives replaces them. Otherwise it starts from the
+        selected joints, or from an empty square.
+        """
+        from opensees_studio.views.dialogs.slab_outline import SlabOutlineDialog
+
+        project = self._vm.project
+        if project is None:
+            return
+        title = "Slab with Openings"
+        if project.ndm != 3 or project.ndf != 6:
+            QMessageBox.information(
+                self._window, title, "Shells need a 3D model with 6 degrees of freedom per joint."
+            )
+            return
+        sections = [s for s in project.sections if isinstance(s, SHELL_SECTION_CLASSES)]
+        if not sections:
+            QMessageBox.information(
+                self._window,
+                title,
+                "A shell needs a plate section. Add one from Define → Section Library "
+                "(type 'Plate Section (shell)').",
+            )
+            return
+        selection = self._shell.canvas().selection
+        shells = [
+            e.id
+            for e in project.elements
+            if e.id in selection.elements and isinstance(e, SHELL_ELEMENT_CLASSES)
+        ]
+        metre = length_scale(UnitSystem.SI_M_N, project.meta.units)
+        try:
+            if shells:
+                start = read_slab(project, shells)
+            elif selection.nodes:
+                z, corners = outline_of_joints(project, selection.nodes)
+                start = SlabOutline(z, tuple(corners), sections[0].id, 0.5 * metre)
+            else:
+                side = 6.0 * metre
+                square = rectangle((side / 2.0, side / 2.0), side, side)
+                start = SlabOutline(0.0, tuple(square), sections[0].id, 0.5 * metre)
+        except SlabOutlineError as exc:
+            QMessageBox.information(self._window, title, str(exc))
+            return
+        dialog = SlabOutlineDialog(project, start, shells, self._window)
+        if dialog.exec() != QDialog.DialogCode.Accepted:
+            return
+        plan = dialog.plan()
+        if plan is None:
+            return
+        name = "" if shells else dialog.group_name.text().strip()
+        springs = {s.element_id for s in project.edge_springs} & set(shells)
+        self._vm.apply_command(BuildSlabCommand(self._vm, plan, group_name=name))
+        for note in plan.mesh.notes:
+            self._shell.log(note)
+        if springs:
+            self._shell.log("The replaced shells had edge springs: check them on the new mesh.")
+
     def shell_formulation(self) -> None:
         """Assign → Area → Shell Formulation: MITC4, DKGQ or NLDKGQ (quads), DKGT or NLDKGT."""
         project = self._vm.project
@@ -163,6 +241,40 @@ class AreasController(QObject):
             f"Shell formulation: {len(replaced)} shell(s) are now {choice.split(' — ')[0]}."
         )
         self._shell.canvas().render()
+
+    def wall_labels(self) -> None:
+        """Assign → Area → Pier and Spandrel Labels: which wall member the shells are part of."""
+        project = self._vm.project
+        if project is None:
+            return
+        selected = set(self._shell.canvas().selection.elements)
+        shells = [
+            e for e in project.elements if e.id in selected and isinstance(e, SHELL_ELEMENT_CLASSES)
+        ]
+        if not shells:
+            QMessageBox.information(
+                self._window, tr("Wall Labels"), tr("Select one or more shells first.")
+            )
+            return
+        dlg = WallLabelsDialog(
+            shells,
+            {"pier": wall_labels(project, "pier"), "spandrel": wall_labels(project, "spandrel")},
+            self._window,
+        )
+        try:
+            if dlg.exec() != QDialog.DialogCode.Accepted:
+                return
+            fields = dlg.fields()
+        finally:
+            dlg.deleteLater()
+        if not fields:
+            return
+        self._vm.apply_command(
+            AssignElementFieldsCommand(self._vm, {e.id for e in shells}, fields, text="Wall labels")
+        )
+        self._shell.canvas().render()
+        told = ", ".join(f"{kind} {label or '(none)'}" for kind, label in fields.items())
+        self._shell.log(f"Wall labels: {told} on {len(shells)} shell(s).")
 
     def assign_area_springs(self) -> None:
         """Assign → Area → Area Springs: a spring per area under the selected shells."""

@@ -24,6 +24,7 @@ from __future__ import annotations
 
 import re
 from collections import Counter
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Literal, cast
@@ -77,19 +78,20 @@ from opensees_studio.core import (
     ZeroLengthSectionElement,
     default_global_system,
 )
+from opensees_studio.services.tcl_expr import arithmetic as _arithmetic
+from opensees_studio.services.tcl_expr import is_on as _is_on
+from opensees_studio.services.tcl_expr import truth as _truth
+from opensees_studio.services.tcl_expr import whole_number as _whole_number
 from opensees_studio.services.tcl_text import (
     TclImportError as TclImportError,  # raised here, re-exported
 )
 from opensees_studio.services.tcl_text import (
-    _arithmetic,
-    _is_on,
     _join_list,
     _Lexer,
     _list_index,
     _located,
     _matching,
     _split_list,
-    _truth,
     _unescape,
     _Word,
 )
@@ -530,6 +532,9 @@ class _Interpreter:
         self.procs: dict[str, tuple[list[tuple[str, str | None]], str]] = {}
         self._current_section: int | None = None
         self._source_depth = 0
+        #: Whether the words being read are a model command's arguments
+        #: (``node``, ``element`` …), where a whole float stands for an integer.
+        self._command_args = False
 
     # ── variables and expansion ──────────────────────────────────────
     def _get(self, name: str) -> str:
@@ -576,7 +581,8 @@ class _Interpreter:
         return "".join(out)
 
     def _word(self, word: _Word) -> str:
-        return word.text if word.braced else self._expand(word.text)
+        text = word.text if word.braced else self._expand(word.text)
+        return _whole_number(text) if self._command_args else text
 
     def _expr(self, word: _Word) -> str:
         return _arithmetic(self._expand(word.text))
@@ -618,10 +624,10 @@ class _Interpreter:
     def _command(self, words: list[_Word], source: Path) -> str:
         name = self._word(words[0])
         if name in self.procs:
-            return self._call_proc(name, words[1:], source)
+            return self._with_args(False, lambda: self._call_proc(name, words[1:], source))
         control = getattr(self, f"_ctrl_{name}", None)
         if control is not None:
-            return str(control(words[1:], source))
+            return self._with_args(False, lambda: str(control(words[1:], source)))
         if name in _ANALYSIS_COMMANDS or name in _QUERY_COMMANDS:
             self.builder.ignore(name)
             return ""
@@ -636,7 +642,15 @@ class _Interpreter:
         if handler is None:
             self.builder.ignore(name)
             return ""
-        return str(handler(words[1:], source))
+        return self._with_args(True, lambda: str(handler(words[1:], source)))
+
+    def _with_args(self, model_command: bool, run: Callable[[], str]) -> str:
+        """Run ``run`` with the words read as a model command's (True) or as Tcl's own."""
+        previous, self._command_args = self._command_args, model_command
+        try:
+            return run()
+        finally:
+            self._command_args = previous
 
     # ── Tcl control structures ───────────────────────────────────────
     def _ctrl_set(self, words: list[_Word], source: Path) -> str:

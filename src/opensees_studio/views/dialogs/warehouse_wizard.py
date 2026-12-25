@@ -19,7 +19,6 @@ import dataclasses
 from collections.abc import Callable
 from typing import Any
 
-from PySide6.QtGui import QShowEvent
 from PySide6.QtWidgets import (
     QCheckBox,
     QComboBox,
@@ -28,18 +27,16 @@ from PySide6.QtWidgets import (
     QLabel,
     QSpinBox,
     QWidget,
-    QWizard,
     QWizardPage,
 )
 
 from opensees_studio.core.code_combinations import CODES
-from opensees_studio.core.help import TOPIC_PROPERTY
 from opensees_studio.core.nscm import NSCM_IMPORTANCE
 from opensees_studio.core.number_format import format_number
 from opensees_studio.core.rnc07 import RNC07_REGULARITY_LABELS, RNC07_SOILS, RNC07_ZONE_A0
 from opensees_studio.core.snow import ASH_LOAD_KPA
 from opensees_studio.core.trusses import TRUSS_TYPE_LABELS
-from opensees_studio.core.units import UnitSystem, labels_for
+from opensees_studio.core.units import UnitSystem
 from opensees_studio.core.warehouse import (
     CODE_PRESETS,
     DEFAULT_ROOF_DEAD_KPA,
@@ -80,11 +77,12 @@ from opensees_studio.core.wind import (
     OPENINGS,
     RNC07_REGIONAL_SPEEDS,
 )
-from opensees_studio.views.dialogs.frame_wizard import (
-    ROOF_CHOICES,
-    SUPPORT_CHOICES,
-    _CompletablePage,
-    _field,
+from opensees_studio.views.dialogs.frame_wizard import ROOF_CHOICES, SUPPORT_CHOICES
+from opensees_studio.views.dialogs.parametric_wizard import (
+    CompletablePage,
+    ParametricWizard,
+    check_text,
+    number_field,
 )
 from opensees_studio.views.dialogs.warehouse_bracing import BracingFields
 from opensees_studio.views.dialogs.warehouse_combinations_page import CombinationsPage
@@ -100,7 +98,6 @@ from opensees_studio.views.dialogs.wizard_sections import (
     new_section_combo,
 )
 from opensees_studio.views.i18n import tr
-from opensees_studio.views.screen_fit import fit_to_available_screen
 
 #: Labels of :data:`opensees_studio.core.warehouse_overhang.OVERHANG_SIDES`, in its order.
 OVERHANG_SIDE_LABELS: tuple[str, ...] = (
@@ -213,7 +210,7 @@ class WarehousePreview(WireframePreview):
         )
 
 
-class WarehouseWizard(QWizard):
+class WarehouseWizard(ParametricWizard):
     """Collects a warehouse's geometry, sections and loads."""
 
     def __init__(
@@ -225,23 +222,19 @@ class WarehouseWizard(QWizard):
         planner: Planner | None = None,
         parent: QWidget | None = None,
     ) -> None:
-        super().__init__(parent)
+        preview = WarehousePreview()
+        super().__init__(
+            title="Warehouse Wizard",
+            topic="define.warehouse",
+            units=units,
+            preview=preview,
+            parent=parent,
+        )
+        self._preview = preview
         self._sections = sections
         self._planner = planner
         self._define_sections = define_sections
-        self._units = units
-        labels = labels_for(units)
-        self._unit = labels.length
-        self._force = labels.force
-        self._pressure = f"{labels.force}/{labels.length}²"
         self._error = ""
-        self.setWindowTitle("Warehouse Wizard")
-        self.setProperty(TOPIC_PROPERTY, "define.warehouse")
-        self.setWizardStyle(QWizard.WizardStyle.ModernStyle)
-        self.setOption(QWizard.WizardOption.NoBackButtonOnStartPage, True)
-
-        self._preview = WarehousePreview()
-        self.setSideWidget(self._preview)
 
         self._build_geometry_page()
         self._build_secondary_page()
@@ -252,7 +245,7 @@ class WarehouseWizard(QWizard):
         self._build_seismic_page()
         self._build_snow_page()
         self._page_combinations = CombinationsPage(self._preview_plan)
-        for index, page in enumerate(
+        self.add_pages(
             (
                 self._page_geometry,
                 self._page_secondary,
@@ -264,27 +257,15 @@ class WarehouseWizard(QWizard):
                 self._page_snow,
                 self._page_combinations,
             )
-        ):
-            self.setPage(index, page)
+        )
         self.currentIdChanged.connect(self._on_page_changed)
         self._on_code_changed()
         self._refresh()
         self.resize(880, 640)
 
-    def showEvent(self, event: QShowEvent) -> None:
-        super().showEvent(event)
-        if not event.spontaneous():
-            fit_to_available_screen(self)
-
-    def _length(self, metres: float, *, minimum: float = 0.0) -> Any:
-        value = length_from_m(metres, self._units)
-        return _field(
-            value, minimum=minimum, maximum=1e9, step=length_from_m(0.5, self._units), suffix=self._unit
-        )  # fmt: skip
-
     # ── pages ───────────────────────────────────────────────────────
     def _build_geometry_page(self) -> None:
-        page = _CompletablePage()
+        page = CompletablePage()
         page.complete_check = lambda: not self._error
         page.setTitle("Geometry")
         page.setSubTitle("Naves across, frames along, eave height and roof profile.")
@@ -293,7 +274,7 @@ class WarehouseWizard(QWizard):
         self._roof = QComboBox()
         for label, _roof, _has_slope in ROOF_CHOICES:
             self._roof.addItem(tr(label))
-        self._span = self._length(20.0)
+        self._span = self.length_field(20.0)
         self._n_naves = QSpinBox()
         self._n_naves.setRange(1, 10)
         self._n_naves.setToolTip("Naves side by side, with a column line between them.")
@@ -301,9 +282,9 @@ class WarehouseWizard(QWizard):
         self._n_frames.setRange(2, 200)
         self._n_frames.setValue(6)
         self._n_frames.setToolTip("Portal frames along the building, the two end frames included.")
-        self._frame_spacing = self._length(6.0)
-        self._eave_height = self._length(6.0)
-        self._slope = _field(10.0, minimum=0.0, maximum=99.0, step=1.0, suffix="%")
+        self._frame_spacing = self.length_field(6.0)
+        self._eave_height = self.length_field(6.0)
+        self._slope = number_field(10.0, minimum=0.0, maximum=99.0, step=1.0, suffix="%")
         self._support = QComboBox()
         for label, _support in SUPPORT_CHOICES:
             self._support.addItem(tr(label))
@@ -326,14 +307,14 @@ class WarehouseWizard(QWizard):
         self._truss_bottom = QComboBox()
         for label in TRUSS_BOTTOM_LABELS:
             self._truss_bottom.addItem(tr(label))
-        self._truss_depth = self._length(1.0)
+        self._truss_depth = self.length_field(1.0)
         self._truss_depth.setToolTip(
             "Depth of the truss, measured plumb: at the eave with a horizontal bottom "
             "chord, everywhere with a parallel one. The eave height stays the top of the "
             "roof line, so the clear height under the truss is the eave height less this "
             "depth."
         )
-        self._overhang = self._length(0.0)
+        self._overhang = self.length_field(0.0)
         self._overhang.setToolTip(
             "Eave overhang (alero): a cantilever at each frame that carries the roof past "
             "the side wall, on the slope of the roof, with purlins on it at the purlin "
@@ -386,7 +367,7 @@ class WarehouseWizard(QWizard):
         self._page_geometry = page
 
     def _build_secondary_page(self) -> None:
-        page = _CompletablePage()
+        page = CompletablePage()
         page.complete_check = lambda: not self._error
         page.setTitle("Purlins, girts and bracing")
         page.setSubTitle("The members between the frames, and which of them brace the frames.")
@@ -407,7 +388,7 @@ class WarehouseWizard(QWizard):
             "Untick to leave the girts out of the model: the wind on the walls then goes "
             "on the columns, half the way to their neighbours to either side."
         )
-        self._purlin_spacing = self._length(1.5)
+        self._purlin_spacing = self.length_field(1.5)
         self._purlin_spacing.setToolTip(
             "Largest distance between purlin lines, on the roof surface. Each roof slope "
             "is divided into equal parts no longer than this."
@@ -421,7 +402,7 @@ class WarehouseWizard(QWizard):
             "second purlin, and so on. The steel check takes the rafter's unbraced length "
             "between those purlins; with none, from the eave to the ridge."
         )
-        self._girt_spacing = self._length(1.5)
+        self._girt_spacing = self.length_field(1.5)
         self._girt_spacing.setToolTip(
             "Largest distance between girt lines on the two side walls; 0 builds no girts."
         )
@@ -455,7 +436,7 @@ class WarehouseWizard(QWizard):
             "the R factor of AISI S100 I6.2.1 where the section is within its limits. Untick "
             "for a standing seam roof."
         )
-        self._end_wall_spacing = self._length(5.0)
+        self._end_wall_spacing = self.length_field(5.0)
         self._end_wall_spacing.setToolTip(
             "Largest distance between the columns of the two end walls; 0 builds none. Each "
             "nave is divided into equal parts and each column stands under the nearest "
@@ -511,12 +492,12 @@ class WarehouseWizard(QWizard):
         self._page_secondary = page
 
     def _build_bracing_page(self) -> None:
-        page = _CompletablePage()
+        page = CompletablePage()
         page.complete_check = lambda: not self._error
         page.setTitle("Bracing")
         page.setSubTitle("The X braces of the roof and of the side walls, each in its own bays.")
         form = QFormLayout(page)
-        self._bracing = BracingFields(self._length, page)
+        self._bracing = BracingFields(self.length_field, page)
         self._bracing.add_to(form)
         self._bracing_summary = QLabel()
         self._bracing_summary.setWordWrap(True)
@@ -567,16 +548,15 @@ class WarehouseWizard(QWizard):
         self._code = QComboBox()
         for key in CODE_PRESETS:
             self._code.addItem(CODES[key].label, userData=key)
-        self._roof_dead = _field(
-            pressure_from_kpa(DEFAULT_ROOF_DEAD_KPA, self._units),
-            minimum=0.0, maximum=1e12, step=0.0, suffix=self._pressure,
-        )  # fmt: skip
+        self._roof_dead = self.pressure_field(DEFAULT_ROOF_DEAD_KPA)
         self._roof_dead.setToolTip(
             "Weight of the cladding and its fixings per area of roof surface. The self "
             "weight of the steel members is already in the dead load case."
         )
-        self._roof_live = _field(0.0, minimum=0.0, maximum=1e12, step=0.0, suffix=self._pressure)
-        self._point = _field(0.0, minimum=0.0, maximum=1e12, step=0.0, suffix=self._force)
+        self._roof_live = number_field(
+            0.0, minimum=0.0, maximum=1e12, step=0.0, suffix=self._pressure
+        )
+        self._point = number_field(0.0, minimum=0.0, maximum=1e12, step=0.0, suffix=self._force)
         self._point.setToolTip(
             "A concentrated live load at mid-span of each nave of every frame, in the roof "
             "live load case."
@@ -613,7 +593,7 @@ class WarehouseWizard(QWizard):
         self._page_loads = page
 
     def _build_wind_page(self) -> None:
-        page = _CompletablePage()
+        page = CompletablePage()
         page.complete_check = lambda: not self._wind_error
         page.setTitle("Wind")
         page.setSubTitle("The wind cases on the walls and the roof, one to four per direction.")
@@ -639,13 +619,13 @@ class WarehouseWizard(QWizard):
             "RNC-07 Table 5: regional velocity per wind zone (Figure 7), 50 years of return "
             "period for Group B and 200 years for Group A."
         )
-        self._wind_speed = _field(45.0, minimum=0.0, maximum=200.0, step=1.0, suffix="m/s")
+        self._wind_speed = number_field(45.0, minimum=0.0, maximum=200.0, step=1.0, suffix="m/s")
         self._wind_exposure = QComboBox()
         self._wind_topography = QComboBox()
         for key, label in WIND_TOPOGRAPHIES:
             self._wind_topography.addItem(tr(label), userData=key)
         self._wind_topography.setCurrentIndex(2)
-        self._wind_kzt = _field(1.0, minimum=0.0, maximum=10.0, step=0.1)
+        self._wind_kzt = number_field(1.0, minimum=0.0, maximum=10.0, step=0.1)
         self._wind_kzt.setToolTip(
             "Kzt of ASCE 7-16 26.8 or the orography factor co of EN 1991-1-4 4.3.3: 1 on "
             "flat terrain."
@@ -711,7 +691,7 @@ class WarehouseWizard(QWizard):
         self._on_wind_method_changed()
 
     def _build_seismic_page(self) -> None:
-        page = _CompletablePage()
+        page = CompletablePage()
         page.complete_check = lambda: not self._seismic_error
         page.setTitle("Earthquake")
         page.setSubTitle("The static earthquake forces, one case per direction.")
@@ -722,7 +702,7 @@ class WarehouseWizard(QWizard):
         self._seismic_method = QComboBox()
         for key, label in SEISMIC_METHODS.items():
             self._seismic_method.addItem(tr(label), userData=key)
-        self._seismic_a0 = _field(0.3, minimum=0.0, maximum=2.0, step=0.05, suffix="g")
+        self._seismic_a0 = number_field(0.3, minimum=0.0, maximum=2.0, step=0.05, suffix="g")
         self._seismic_a0.setToolTip(
             "Peak ground acceleration a0. RNC-07 Art. 24: zone A 0.1, B 0.2, C 0.3 g, or the "
             "value of the map of Annex C. NSCM Table 14.2 per municipality: Managua 0.36667 g. "
@@ -741,7 +721,7 @@ class WarehouseWizard(QWizard):
             "risk category I to IV. EN 1998-1 Table 4.3: importance class I to IV (0.8, 1.0, "
             "1.2, 1.4)."
         )
-        self._seismic_reduction = _field(2.0, minimum=0.01, maximum=20.0, step=0.5)
+        self._seismic_reduction = number_field(2.0, minimum=0.01, maximum=20.0, step=0.5)
         self._seismic_reduction.setToolTip(
             "Q of RNC-07 Art. 21, Ro of NSCM (Eq. 6.6-1), R of ASCE 7-16 Table 12.2-1 or the "
             "behaviour factor q of EN 1998-1 6.3.2, for the lateral system across the "
@@ -751,13 +731,13 @@ class WarehouseWizard(QWizard):
         self._seismic_regularity = QComboBox()
         for key, label in RNC07_REGULARITY_LABELS.items():
             self._seismic_regularity.addItem(tr(label), userData=key)
-        self._seismic_sds = _field(1.0, minimum=0.0, maximum=10.0, step=0.1, suffix="g")
+        self._seismic_sds = number_field(1.0, minimum=0.0, maximum=10.0, step=0.1, suffix="g")
         self._seismic_sds.setToolTip(
             "ASCE 7-16 11.4.5: design spectral acceleration at short periods, SDS."
         )
-        self._seismic_ie = _field(1.0, minimum=0.01, maximum=10.0, step=0.25)
+        self._seismic_ie = number_field(1.0, minimum=0.01, maximum=10.0, step=0.25)
         self._seismic_ie.setToolTip("ASCE 7-16 Table 1.5-2: importance factor Ie.")
-        self._seismic_live = _field(
+        self._seismic_live = number_field(
             0.0, minimum=0.0, maximum=1e9, step=pressure_from_kpa(0.05, self._units),
             suffix=self._pressure,
         )  # fmt: skip
@@ -824,7 +804,7 @@ class WarehouseWizard(QWizard):
         self._on_seismic_method_changed()
 
     def _build_snow_page(self) -> None:
-        page = _CompletablePage()
+        page = CompletablePage()
         page.complete_check = lambda: not self._snow_error
         page.setTitle("Ash and snow")
         page.setSubTitle("What settles on the roof: volcanic ash, or snow.")
@@ -839,7 +819,9 @@ class WarehouseWizard(QWizard):
             QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon
         )
         self._snow_method.setMinimumContentsLength(34)
-        self._snow_ground = _field(0.0, minimum=0.0, maximum=1e12, step=0.0, suffix=self._pressure)
+        self._snow_ground = number_field(
+            0.0, minimum=0.0, maximum=1e12, step=0.0, suffix=self._pressure
+        )
         self._snow_ground.setToolTip(
             "Per area of horizontal projection. Volcanic ash: the load itself, 20 kg/m² of "
             "wet ash when there is no local record (RNC-07 Art. 14, NSCM 7.3; mandatory in "
@@ -847,19 +829,19 @@ class WarehouseWizard(QWizard):
             "load pg of Fig. 7.2-1. EN 1991-1-3: the characteristic value sk of the "
             "National Annex."
         )
-        self._snow_ce = _field(1.0, minimum=0.01, maximum=10.0, step=0.1)
+        self._snow_ce = number_field(1.0, minimum=0.01, maximum=10.0, step=0.1)
         self._snow_ce.setToolTip(
             "ASCE 7-16 Table 7.3-1: 0.9 fully exposed (0.8 in terrain D), 1.0 partially "
             "exposed, 1.2 sheltered in terrain B (1.1 in C, 1.0 in D). EN 1991-1-3 Table "
             "5.1: 0.8 windswept, 1.0 normal, 1.2 sheltered."
         )
-        self._snow_ct = _field(1.0, minimum=0.01, maximum=10.0, step=0.1)
+        self._snow_ct = number_field(1.0, minimum=0.01, maximum=10.0, step=0.1)
         self._snow_ct.setToolTip(
             "ASCE 7-16 Table 7.3-2: 1.0 heated, 1.1 kept just above freezing or cold and "
             "ventilated, 1.2 unheated or open, 1.3 kept below freezing. EN 1991-1-3 5.2 (8): "
             "1.0 unless the roof loses much heat."
         )
-        self._snow_is = _field(1.0, minimum=0.01, maximum=10.0, step=0.1)
+        self._snow_is = number_field(1.0, minimum=0.01, maximum=10.0, step=0.1)
         self._snow_is.setToolTip(
             "ASCE 7-16 Table 1.5-2: 0.8, 1.0, 1.1 or 1.2 for risk category I to IV."
         )
@@ -999,7 +981,7 @@ class WarehouseWizard(QWizard):
                     text = tr("No load: nothing is created.")
         except WarehouseError as exc:
             self._snow_error = str(exc)
-            text = "<b>" + tr("Check the numbers:") + f"</b> {tr(self._snow_error)}"
+            text = check_text(self._snow_error)
         self._snow_summary.setText(text)
         self._page_snow.completeChanged.emit()
 
@@ -1096,7 +1078,7 @@ class WarehouseWizard(QWizard):
                 text = "<br>".join([cases, *lines])
         except WarehouseError as exc:
             self._seismic_error = str(exc)
-            text = "<b>" + tr("Check the numbers:") + f"</b> {tr(self._seismic_error)}"
+            text = check_text(self._seismic_error)
         self._seismic_summary.setText(text)
         self._page_seismic.completeChanged.emit()
 
@@ -1210,7 +1192,7 @@ class WarehouseWizard(QWizard):
                 )
         except WarehouseError as exc:
             self._wind_error = str(exc)
-            text = "<b>" + tr("Check the numbers:") + f"</b> {tr(self._wind_error)}"
+            text = check_text(self._wind_error)
         self._wind_summary.setText(text)
         self._page_wind.completeChanged.emit()
 
@@ -1285,7 +1267,7 @@ class WarehouseWizard(QWizard):
             )
         except WarehouseError as exc:
             self._error = str(exc)
-            message = "<b>" + tr("Check the numbers:") + f"</b> {tr(self._error)}"
+            message = check_text(self._error)
             self._geometry_summary.setText(message)
             self._secondary_summary.setText(message)
             self._bracing_summary.setText(message)

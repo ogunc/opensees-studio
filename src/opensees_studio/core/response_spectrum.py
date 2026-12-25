@@ -222,3 +222,48 @@ def response_spectrum(
         sv[flexible] = omega * umax
         sa[flexible] = omega * omega * umax
     return ElasticSpectrum(periods=t, sd=sd, sv=sv, sa=sa, damping=float(damping))
+
+
+def maxdir_spectrum(
+    dt: float,
+    accel_1: np.ndarray | list[float],
+    accel_2: np.ndarray | list[float],
+    periods: np.ndarray | list[float],
+    damping: float = DEFAULT_DAMPING,
+) -> np.ndarray:
+    """Maximum-direction (RotD100) pseudo-Sa of two orthogonal components.
+
+    The oscillator of period T responds to both components at once; its
+    largest displacement over every direction is the peak of the length of the
+    two-component displacement vector, ``max_t sqrt(u1² + u2²)``, and Sa is
+    ``ω²`` times that. The shorter record is padded with zeros. T = 0 gives
+    the peak of ``sqrt(a1² + a2²)``.
+    """
+    a1 = np.asarray(accel_1, dtype=float)
+    a2 = np.asarray(accel_2, dtype=float)
+    n = max(a1.size, a2.size)
+    a1 = np.pad(a1, (0, n - a1.size))
+    a2 = np.pad(a2, (0, n - a2.size))
+    t = np.asarray(periods, dtype=float)
+    sa = np.full(t.size, float(np.max(np.hypot(a1, a2))))
+    flexible = t > 0.0
+    if np.any(flexible):
+        omega = 2.0 * np.pi / t[flexible]
+        a11, a12, a21, a22, b11, b12, b21, b22 = _nigam_jennings_coefficients(omega, damping, dt)
+        u1 = np.zeros(omega.size)
+        v1 = np.zeros(omega.size)
+        u2 = np.zeros(omega.size)
+        v2 = np.zeros(omega.size)
+        peak = np.zeros(omega.size)
+        for i in range(n - 1):
+            u1, v1 = (
+                a11 * u1 + a12 * v1 + b11 * a1[i] + b12 * a1[i + 1],
+                a21 * u1 + a22 * v1 + b21 * a1[i] + b22 * a1[i + 1],
+            )
+            u2, v2 = (
+                a11 * u2 + a12 * v2 + b11 * a2[i] + b12 * a2[i + 1],
+                a21 * u2 + a22 * v2 + b21 * a2[i] + b22 * a2[i + 1],
+            )
+            np.maximum(peak, np.hypot(u1, u2), out=peak)
+        sa[flexible] = omega * omega * peak
+    return sa

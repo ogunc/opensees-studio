@@ -167,6 +167,36 @@ def test_joints_members_and_shells(plotter: Any, stem: str) -> None:
     assert len(renderer._surface_ids_ordered) == len(surfaces)
 
 
+def _one_model_per_element_class() -> dict[str, str]:
+    """Element class -> a model of ``test_every_command_form`` that has it: no example holds
+    a brick, a triangle, a wall element or most of the bearings."""
+    from tests.integration.test_every_command_form import _MODELS
+
+    out: dict[str, str] = {}
+    for name in sorted(_MODELS):
+        for element in _MODELS[name]().elements:
+            out.setdefault(type(element).__name__, name)
+    return out
+
+
+@pytest.mark.parametrize(("cls", "name"), sorted(_one_model_per_element_class().items()))
+def test_every_element_class_is_drawn(plotter: Any, cls: str, name: str) -> None:
+    """The elements of the class appear and disappear with the element: hiding them all
+    leaves fewer actors, or fewer cells, than showing them."""
+    from tests.integration.test_every_command_form import _MODELS
+
+    project = _MODELS[name]()
+
+    def cells() -> int:
+        return sum(int(mesh.n_cells) for mesh in MESHES.values() if hasattr(mesh, "n_cells"))
+
+    _render(plotter, project)
+    shown = cells()
+    project.elements = [e for e in project.elements if type(e).__name__ != cls]
+    _render(plotter, project)
+    assert shown > cells(), f"{cls} is not drawn"
+
+
 def _support_anchors(plotter: Any, project: Any, renderer: ModelRenderer) -> dict[tuple, list]:
     """The joints each support actor draws a glyph at, by restraint pattern."""
     size = renderer._screen_size(renderer.settings.support_size_percent, minimum=1e-9)
@@ -316,6 +346,7 @@ def test_local_axes_are_the_analysis_axes(plotter: Any, stem: str) -> None:
         e
         for e in project.elements
         if isinstance(e, _FRAME_CLASSES)
+        and e.type != "TwoNodeLink"  # its axes are its own
         and np.linalg.norm(nodes[e.nodes[1]] - nodes[e.nodes[0]]) > 1e-9  # no axes
     ]
     mesh = _mesh(plotter, "local_axes")
@@ -378,6 +409,7 @@ def test_a_hidden_object_has_no_actor(plotter: Any, stem: str) -> None:
         e
         for e in project.elements
         if isinstance(e, _FRAME_CLASSES)
+        and e.type != "TwoNodeLink"
         and np.linalg.norm(nodes[e.nodes[1]] - nodes[e.nodes[0]]) > 1e-9
     ]
     mesh = _mesh(plotter, "local_axes")

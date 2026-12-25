@@ -9,13 +9,1572 @@ refused instead of silently downgraded).
 
 ## [Unreleased]
 
+### Added
+
+- **"Not yet verified" mark.** A calculation nobody has confirmed with an independent one yet says so where its results are: at the top of its window, in its chapter of the report, in the calculation memory, on the caption of the model view and on the drawing sheets. It names the module, the edition (AISC 360-22, ACI 318-25, EN 1993-1-1:2022) or the option it means.
+
 ### Changed
 
+- **The drawing sheets are English unless you pick Spanish.** File → Export → Drawings has a Language list, which opens in the language of the interface; the sheets were always in Spanish. The Spanish sheets are the same as before.
 - **Every release bundle is scanned before it is uploaded and before it is published**: a SAP2000 file, the table that opens one, or a licence number anywhere in it, packed modules and nested archives included, stops the release.
+
+### Results changed
+
+- **Single angles in bending: Cb of the major axis no longer raises or lowers the minor axis strength** (AISC 360 F10). It is 1.0 there, as F1 permits. Round-off in the other moment could change the ratio (0.28 or 0.33 for the same brace of `warehouse_gable` in different units). Box sections bent about the minor axis take the same rule.
+- **Slender concrete columns: an axis without moment takes Cm = 1 and the limit of 22** (ACI 318 6.2.5.1, 6.6.4.5). Round-off decided it, so a column could pass as not slender.
+- **Girder bridges: the shear at an axle takes both sides of it**; it was up to 1.5 % low.
+- **Concrete walls: Grade 60 bars entered in SI count as Grade 60** in the limits that name it.
+- **BRBF: when two load sets give the same strain, the larger drift is reported.**
 
 ### Fixed
 
+- **The report reuses the Concrete Frame Check already made** for the same model, results and settings, as it does the steel one; it ran it again.
 - **Hiding every joint no longer raises an error.** View → Invert Visible with nothing hidden (or Hide Selected with everything selected) failed while drawing, and so did every redraw until something was shown again.
+- **Every table of every dialog copies all the digits** of the numbers it shows short. About 25 dialogs that came from the fork copied the rounded text.
+- **Double Angles and Storey Checks keep the values they open with.** A gap, a connector spacing or a gravity factor with more than six digits was rounded in the project when the dialog was accepted.
+- **Pier and spandrel forces show P tension positive**, in the table, its copy and exports, as every other axial force. It was compression positive.
+- **A concrete column in tension gets the ties it needs.** Design → Concrete Reinforcement did not take the tension off the concrete's shear strength (ACI 318 22.5.5.1), so the ties could be too far apart for Design → Concrete Frame Check; nor did it cap the gain from a high compression (22.5.5.1.2). Design again the columns in tension, or with Pu > 0.3 Ag f'c, whose ties the shear governs.
+- **SPSW panels with strips modelled in both directions** add the strips in tension and in compression; they cancelled out and the shear came out too low. Only a project without storey shears reads the strips.
+- **A design window accepted without an edit leaves the project as it was.** About a dozen (Design Basis, Steel Design Settings, BRB Braces, Concrete Walls, Composite Beams, Floor Vibration, Slabs, Deck Diaphragms, Joint Connections, Double Angles, Target Displacement and others) rounded, replaced or deleted stored values they do not show; Design Basis deleted SDS = 1.0 and Joint Connections the stored shear tabs.
+- **A quad, triangle or brick with its joints the wrong way round is refused** by Check Model and Run, which name the element. OpenSees solved it with a negative stiffness and gave every displacement the opposite sign without a message. Edit → Mirror made such elements; the mirror image goes round the right way now.
+- **A model whose joints are all fixed runs**: a beam between two fixed joints stopped with "Static analysis failed" because no equation was left.
+- **Auto Select Sections keeps a deflection limit whose combination was deleted** as it is, instead of moving it to the first combination of the list.
+- **Two-node links, zero-length sections and triple friction pendulum bearings are drawn** in the model view; they were not visible.
+- **ETABS text import** reads UTF-16 files and section names with tabs, and names the file and line of a decimal comma or of a value that is not a number.
+- **The wall tables of the report name the unit** of the bar and tie spacings.
+- **A concrete member pulled past what its bars carry, with bending about both axes, is reported as failing** instead of stopping the check with an error.
+
+Entries after this repository's own come from marcel1983's fork, its releases 0.0.86 to 0.0.95 and what followed (fork PRs #343–#524); the fork numbers its releases on its own.
+
+**Check again the concrete special moment frames designed with the fork's 0.0.94 or earlier
+before building from them.** Open the project, run the analysis and then Design →
+Concrete Frame Check. Those versions could ask for too few hoops and allow bars too
+far apart in columns with a high axial load (Pu > 0.3 Ag f'c), and could take too low
+a shear by capacity in T and L beams. In any frame, check again the shear of T and L
+beams, whose strength was too high, and the members with torsion, which was only
+flagged. The details are under Results changed.
+
+### Added
+
+- **Deck diaphragms.** Design → Deck Diaphragms: per storey and direction, the
+  diaphragm force Fpx of ASCE 7-16 Eq. 12.10-1 to 12.10-3 from the ELF case and
+  the level weights of the model, the end and unit shear, the chord force and
+  the collector force with Ω0 of a diaphragm spanning between two lines of
+  resistance, and the strength of its wide rib roof deck by the SDI Diaphragm
+  Design Manual, 4th edition (AISI S310-13: edge, interior and corner
+  connections with arc spot welds, screws or button punches, plate buckling,
+  seismic φ and Ω) and its stiffness G'. Reproduces DDM4 Example 17 (except its
+  plate buckling value, which takes I for I³) and Table 11-5. Results in the
+  report and the calculation memory.
+
+- **SPSW panels.** Design → SPSW Panels (AISC 341-22 F5): each panel is the
+  group of tension strips (truss elements) of one web plate; the boundary
+  elements are the frame members on its four sides. The check gives φVn =
+  0.42 Fy tw Lcf sin 2α (F5.7a reduction and 45° for perforated plates; α from
+  the boundary elements otherwise, as in AISC Design Guide 20) against the
+  storey shear of the wall, the stiffness of the VBEs and HBEs (F5.4a), the
+  tension field on the HBEs (w, P(VBE), P(web), twice the simple-span moment
+  against φMp, F5.5c) and on the VBEs (F5.3b). It reproduces Example II of
+  Design Guide 20 and Tables 4-5 to 4-7 of SEAOC Vol. 4 Example 4. Results in
+  the report and the calculation memory.
+- **Eurocode 3 in the Steel Frame Check.** Design → Steel Frame Check has
+  EN 1993-1-1:2022 as a third edition: section classification (7.5.2),
+  section resistances with shear and axial reductions (8.2.3 to 8.2.9),
+  flexural and torsional buckling (8.3.1), lateral-torsional buckling of I
+  shapes (8.3.2.3) and the Eq. 8.88/8.89 interaction with the factors of Table
+  8.7, for I and H shapes and hollow sections, with editable partial factors
+  γM0, γM1, γM2 (recommended 1.00, 1.00, 1.25). Checked against the published
+  buckling curves and closed forms (#449).
+
+- **SJI steel joists.** Design → Steel Joists (SJI) checks K and LH joists
+  against the SJI 100-2020 load tables (total load interpolated between spans,
+  short spans capped, live load deflection L/360 or L/n with the red load
+  prorated) and joist girders against their designation's panel point load and
+  I = 0.027 N P L d. The program ships no SJI tables: the dialog imports them
+  from the user's own copy of the load tables PDF (or a CSV,
+  `python -m opensees_studio.services.joist_catalog`) into a catalog saved
+  with the project. The Steel Frame Check leaves those members to this check,
+  and the report and calculation memory print it in English and Spanish.
+
+- **EBF capacity design.** The Steel Frame Check designs the braces, the
+  beams outside the links and the columns of eccentrically braced frames for
+  the adjusted link shear 1.25 Ry Vn (AISC 341-22 F3.3): each link's
+  α = 1.25 Ry Vn / VE multiplies the earthquake forces of the braces at its ends
+  and, times 0.88, of the beams outside it; a column's axial force takes
+  Σ 1.25 Ry Vn / Σ VE of the links above it. SEAOC Vol. 4 Example 5, inverted-V
+  frame: first-storey column 591 kips against the manual's 603.5 before the
+  0.88 of AISC 341-10 (531), brace and beam within the 5 % of the link shear.
+
+- **BRBF capacity design.** The Steel Frame Check designs the beams and
+  columns of buckling-restrained braced frames for the adjusted brace strengths
+  (AISC 341-22 F4.3): each brace of Design → BRB Braces at ω Ry Pysc in tension
+  or β ω Ry Pysc in compression, the column and beam axial forces by the same
+  statics as the SCBF capacity design, moments and shears from the analysis.
+  Only the frames along the earthquake yield. SEAOC Vol. 4 Example 3, line 4:
+  the column forces of Table 3-10 within 0.5 kips. The capacity-design table of
+  the report is now "Capacity design of braced frames".
+- **Solids and soil blocks (#450).** New elements `Brick` (OpenSees
+  `stdBrick`, `bbarBrick`, `SSPbrick`) and `Tri31` (`tri31`), and File → New
+  Model → Soil Block: a block of bricks on a fixed base with its sides on
+  rollers and its weight as a body force, or a 2D plane-strain mesh. The
+  viewport draws solids by their outer faces and selects them by click (label
+  `V`). Verified against the closed-form settlement of a soil column under its
+  own weight, also with a PressureIndependMultiYield soil in its elastic stage.
+- **Masonry → Reinforced Walls (TMS 402, #448).** Strength design of the
+  reinforced masonry walls with TMS 402-16 chapter 9: flexure and axial load by
+  strain compatibility, axial strength with slenderness, shear (Vnm + Vns,
+  γg), capacity design of special walls (1.25 Mn, at most 2.5 Vu), maximum
+  flexural reinforcement, bar spacing and the minimum ratios of special walls.
+  The forces are the storey shears and overturning moments of the simplified
+  check. The bars are given per wall; Save Report writes the memory in English
+  or Spanish. Reproduces Taly (2011) Examples 7.16 to 7.18 and Klingner (2010)
+  6.4.3.
+- **Faster large models (#446).** Above 5 000 elements the viewport uses
+  FXAA instead of SSAA anti-aliasing, which halves the time to draw a frame;
+  preparing a run of a large model and drawing its loads are about three and
+  1.6 times faster. `tools/render_bench.py` gained a model of the target size
+  (10k joints, 29k frames) and a `--gl` option that times a drawn frame.
+- **Design → Slabs (ACI 318-19, #445).** Two-way slabs modelled with shells:
+  design strips (laid out from the column grid, 8.4.1.5) with the shell
+  moments integrated across their width, strip reinforcement (8.5 to 8.7),
+  two-way shear at each column with the unbalanced moment (22.6, 8.4.4.2) and
+  the cracked long-term deflection (Ie of 24.2.3.5, λΔ). The punching
+  strength is the one footings use. Validated against StructurePoint's flat
+  plate example.
+- **Area auto-mesh and semirigid diaphragms (#444).** Assign → Frame → Auto
+  Mesh… on shells gives them a maximum cell size: Run replaces each such area
+  by a grid of shells, with matching divisions on shared edges and a grid line
+  at every joint and beam on an edge (beams are split there). Assign → Joint →
+  Diaphragm has a Behaviour: *Semirigid* keeps the floor as a storey but ties
+  nothing, so the meshed slab carries it in its plane; its mass stays at the
+  joints and its seismic force is spread by mass.
+- **Target displacement of the ASCE 41-23 Nonlinear Static Procedure.**
+  Design → Target Displacement reads a pushover case, idealizes its curve
+  (Figure 7-3: Ke at 0.6 Vy, equal areas up to Δd, α2 where it falls to
+  0.6 Vy) and computes δt = C0 C1 C2 Sa Te² g / 4π² (Eq. 7-29) with Te from Ti
+  and Ke, C1 and C2 from μstrength, C0 and Cm from Tables 7-5 and 7-4, and the
+  μmax limit of Eq. 7-33. The plot shows the curve, the idealization and δt;
+  the report repeats it (#436).
+- **End-plate and WUF-W moment connections (AISC 358-22 Chapters 6 and 8).**
+  Design → Steel Connections → Moment Connections keeps a list of bolted
+  extended end plates (4E, 4ES, 8ES) and WUF-W connections, each between a beam
+  and its column, and checks them: Mpr, Sh, Vh (with the gravity shear of the
+  DEAD, LIVE and SNOW cases) and Mf; bolt diameter, plate thickness with the
+  yield line parameters of Tables 6.2 to 6.4, extension shear, stiffeners,
+  bolt shear and bearing; the column flange (Tables 6.5 and 6.6, stiffened when
+  continuity plates are given), web yielding and crippling; the Table 6.1 and
+  8.3 limits. The DG4 examples reproduce the yield line parameters. The report
+  lists every check (#440).
+- **Hinges of steel beams and columns at the target displacement (AISC
+  342-22).** The Target Displacement dialog and the report list, for every
+  end of an I-shaped steel beam or column, the plastic rotation at δt against
+  the IO, LS and CP rotations of AISC 342-22 Table C2.2 (beams) or C3.6
+  (columns), interpolated by the width-to-thickness ratios of AISC 341-22
+  Table D1.1 (#436).
+- **AISC 360-22 as an edition of the steel frame check.** Design → Steel Frame
+  Check has an Edition choice (360-16 stays the default, so existing projects
+  keep their ratios). Under 360-22 a round or rectangular HSS also gets the H3
+  torsion check (H3-1 to H3-5) and the H3-6 interaction of axial force, both
+  bending axes, shear and torsion when `Tr > 0.2 Tc`. The report, the
+  calculation memory and the ratio view name the edition (#449).
+- **ACI 318-25 as an edition of the concrete frame check.** Design → Concrete
+  Frame Check has an Edition choice (318-19 stays the default). Every provision
+  the check uses was compared with the 318-25 text and has the same values, so
+  the edition only changes what the report and the memory cite (#449).
+- **Import ETABS text (.e2k).** File → Import → ETABS Text reads a building
+  drawn on storeys: points and lines placed on each storey become joints and
+  frames, with the storeys, grid lines, rigid diaphragms, materials, frame
+  sections, local axes, releases, point and frame loads, linear static cases
+  and combinations. Floors, walls and their loads are reported as not
+  imported. Written from the text format alone, without CSI software (#447).
+- **Energy balance of a time history.** A transient case can record the input,
+  kinetic, deformation (strain plus hysteretic) and damping energy at every
+  step (Record the energy balance). Display → Time History → Energy balance
+  plots them and the report lists them, in Spanish too. The terms are computed
+  independently (applied load, nodal masses, element resisting forces and
+  Rayleigh forces), so the balance is a check: an elastic cantilever under an
+  earthquake closes to round-off (issue #442).
+- **ASCE 7-16 Chapter 16 record suites.** Define → Ground Motions scales a set
+  by the period-range method of ASCE 7-16 16.2.3 (Standard: 0.2 to 2 T1, the
+  average maximum-direction spectrum of the pairs not below 90 % of the target).
+  The maximum-direction (RotD100) spectrum is new: the largest response of the
+  oscillator to both components over every direction. Design → Record Suite
+  reads the transient runs of a suite and checks the mean peak storey drift
+  against twice the Table 12.12-1 limit (16.4.1.2), with a run that did not
+  converge counted as an unacceptable response and the 120 % median rule of the
+  16.4 Exception (issue #442).
+- **Incremental dynamic analysis (IDA).** A new case type runs a transient case
+  at increasing scale factors of its ground motion, takes the peak storey drift
+  of each run and stops at collapse (a run that does not converge or passes the
+  collapse drift), then bisects towards the collapse intensity. The IM-EDP curve
+  is in the Results panel, the report (in Spanish too) and the results
+  database (issue #442).
+- **Special structural walls (ACI 318-19 18.10).** A wall modelled as a stack
+  of frame members (a wide column) is checked with its own section: the end
+  bars and web curtains, the horizontal bars and the boundary ties saved in the
+  design settings (`DesignSettings.concrete.walls`, `services.concrete_walls`).
+  The check computes flexure with axial force on the wall's fibres, the
+  amplified design shear Ve = Ωv ωv Vu ≤ 3Vu and Vn of 18.10.4 with its cap, the
+  minimum distributed ratios and curtains, the end bars of 18.10.2.4, special
+  boundary elements by displacement (18.10.6.2, with the drift capacity of
+  Eq. 18.10.6.2b) or by stress (18.10.6.3), their length, hoops and spacing,
+  the end ties of 18.10.6.5 and sliding at the base (22.9). SEAOC Vol. 3
+  Design Example 1 (`examples/seaoc_v3_e1_wall`) is the validation case.
+  Design → Concrete Walls defines each wall from the selected frame members,
+  edits its section and bars, and shows every wall, its members and each
+  check with its clause.
+
+- **Buckling-restrained braces.** Design → BRB Braces (AISC 341-22 F4): each
+  brace is an element of the model (usually a truss of area Keff Asc) with the
+  manufacturer's data, Asc, Fysc, the expected Ry Fysc, the yielding length,
+  ω, β and the strain they were tested at. The check gives φPysc against the
+  largest brace force, the adjusted strengths ω Ry Pysc and β ω Ry Pysc, and
+  the core strain at twice the design drift (at least 2 %) from the design
+  earthquake cases, as in SEAOC Vol. 4 Example 3 (Tables 3-13 and 3-14). The
+  Steel Frame Check leaves the braces to it and the calculation memory prints
+  the table, in Spanish too.
+- **Damped structure (ASCE 7-16 Chapter 18).** Design → Damped Structure works
+  the equivalent lateral force procedure of §18.7.2 for one direction of a
+  structure with dampers: fundamental and residual mode, effective damping and
+  the B coefficients of Table 18.7-1, the base shear with Vmin of §18.2.1.1, and
+  the deflections, drifts and velocities at the design earthquake and the MCER
+  (`DesignSettings.damped`). The viscous damping of both modes can come from
+  the dampers of each storey (count, C, α, angle; Eq. 18.7-50), which also
+  gives each damper's axial drift, velocity and force and the force
+  coefficients of Tables 18.7-2 and 18.7-3. Checked against SEAOC Vol. 5
+  Example 2.
+- **Isolation system, dynamic procedures (ASCE 7-16 17.6.4).** For a response
+  spectrum or response history analysis, Design → Isolation System gives the
+  minimum DTM (with DM0 of Eq. 17.6-1), Vb and Vs, the drift limit with Cd = RI,
+  and the scale factors of §17.6.4.3 from the analysis' base shears.
+- **Isolators From Model.** Design → Isolation System reads the isolator types
+  from the model's bearings (elastomeric, friction pendulum, flat slider) and
+  shear links, grouping equal loops.
+- **Isolation system (ASCE 7-16 Chapter 17).** Design → Isolation System works
+  the equivalent lateral force procedure of §17.5 for isolator types given by
+  Qd, K2, Dy and their λ factors (`DesignSettings.isolation`,
+  `core.design.asce7_isolation`): kM and βM at DM, DM by iteration, DTM, Vb,
+  Vst and Vs with the limits of §17.5.4.3 and the forces over the height, for
+  the upper and the lower bound, and the conditions of §17.4.1. Checked
+  against SEAOC Vol. 5 Design Example 1.
+- **Cast-in-place piles (ACI 318-19 18.13.5).** Design → Concrete Piles checks
+  uncased drilled piles modelled as frame members (`DesignSettings.concrete.piles`,
+  `services.concrete_piles`): flexure with axial force on the circular section's
+  fibres and shear at every station, the minimum longitudinal ratio and bars,
+  the minimum reinforced length of Table 18.13.5.7.1 (including the length to
+  where 0.4 Mcr exceeds Mu), the transverse bar size, spacing and ρs in the
+  confinement zone and below it. A spiral that does not meet 25.7.3 takes the
+  tied φ factors. Checked against SEAOC Vol. 3 Design Example 5.
+- **Coupling beams (ACI 318-19 18.10.7).** The coupling beams of special walls
+  (`DesignSettings.concrete.coupling_beams`, `services.coupling_beams`) are
+  checked with the wall check: when diagonal bars are required (18.10.7.2),
+  Vn = 2 Avd fy sin α ≤ 0.83√f'c Acw with φ = 0.85 (21.2.4.4), four bars per
+  group, and the confinement of each diagonal group (18.10.7.4(c)) or of the
+  whole section (18.10.7.4(d)): Ash, hoop spacing and leg spacing; without
+  diagonals, shear as a beam with Vc = 0. SEAOC Vol. 3 Design Example 2
+  (`examples/seaoc_v3_e2_coupled_wall`) is the validation case.
+
+- **SMF joints in 3D models.** The strong-column/weak-beam ratio (AISC 341-22
+  E3.4a), the panel zone (E3.6e) and the continuity plates (E3.6f) now run on
+  3D models too, once per vertical frame plane through each joint (the report
+  shows the direction, X, Y or an angle). The columns bend about the axis the
+  plane gives them: Zx, their depth and a panel zone where the beams frame into
+  the flanges, Zy and no panel zone where they frame into the web. A beam pinned
+  for its strong-axis moment at the joint (a gravity beam) takes no part, in 2D
+  too. The SEAOC Vol. 4 Example 1 building gives the panel zone of its 2D line.
+
+- **EBF links.** Design → EBF Links (AISC 341-22 F3): each link is a frame
+  element with an I-shaped section (rolled, built up, or a section with its
+  plate dimensions). The check gives φv Vn (shear or flexural yielding, reduced
+  by the axial force) against the largest link shear, the length limit with the
+  axial force, the link rotation γp = (L/e)(Cd/Ie − 1)θe from the storey drift of
+  the design earthquake cases, the end and intermediate stiffeners, the
+  width-to-thickness ratios, and the adjusted link shear 1.25 Ry Vn with the
+  factor α on the earthquake forces for the capacity design of the braces, the
+  beams outside the link and the columns. Pinned to SEAOC Vol. 4 Example 5
+  (W10x68 link: Vp 125 k, φVn 113 k, stiffeners every 17.2 in at 0.05 rad). The
+  calculation memory prints the table, in Spanish too.
+
+- **Linear buckling analysis.** Analyze → Cases → Add → *Buckling* gives the
+  load factors λ at which a reference load (load patterns, with their factors)
+  makes the structure buckle, and the buckled shapes. It solves
+  `(K + λ KG) φ = 0` with the consistent geometric stiffness of every frame
+  and truss, over the same constraints, releases and diaphragms as the other
+  analyses; an Euler column and Timoshenko and Gere's portal frame come out
+  within 0.5 % with four members each. The Results panel and the report list
+  the factors and each member's axial force and critical axial force in mode 1;
+  Display → Mode Shapes animates the buckled shapes. Scripts and the analysis
+  command line get `BucklingCase` and `BucklingResults` (issue #441).
+- **SEAOC validation examples.** `examples/seaoc_*` rebuild worked examples of
+  the 2012 IBC SEAOC Structural/Seismic Design Manual, starting with Vol. 4
+  Design Example 1 (six-storey steel special moment frame with RBS
+  connections), and [docs/validation/seaoc.md](docs/validation/seaoc.md)
+  compares the manual's numbers with the program's: the equivalent lateral
+  forces, the RBS geometry and probable moment, the hinge shear, the panel
+  zone and the storey checks agree. Design Example 2 (SCBF on line 1) agrees
+  on the brace and column forces, the brace strengths and the capacity-limited
+  column and beam forces. Design Example 3 (BRBF, 3D)
+  agrees on the storey forces, the line-4 drifts and brace forces, and the
+  displacements within about 10 %. Design Example 4 (plate shear wall, strip
+  model) gives the manual's period, with deflections 15 to 22 % smaller.
+  Design Examples 8 and 9 (base plates) reproduce the Design Guide 1 numbers;
+  the manual departs from DG1 in the plate thickness and the rod strength.
+  Of Design Example 7 (deck diaphragms) only the composite collector is
+  compared.
+- **SEAOC validation, Vol. 4 Examples 5 and 6.** `examples/seaoc_v4_e5_ebf`
+  (eccentrically braced frames) and `examples/seaoc_v4_e6_ocbf` (multi-panel
+  OCBF) rebuild two worked examples of the 2012 IBC SEAOC Structural/Seismic
+  Design Manual, compared in [docs/validation/seaoc.md](docs/validation/seaoc.md).
+  EBF: the ELF, the link, beam, brace and column axial forces and the AISC 360
+  strengths agree; the manual's two periods look swapped and its drifts are
+  15 to 20 % larger than its own periods give. OCBF: brace and column forces,
+  the Ω0 column loads, the cantilever moment of the critical-panel analysis and
+  the strengths agree; the manual's drifts are those of the frame without its
+  compression braces.
+- Validation examples from the 2012 IBC SEAOC Structural/Seismic Design Manual, Vol. 1 (Design Examples 2, 12, 18, 26, 30-37, 44): `examples/seaoc_v1_*`, with the manual against the program in `docs/validation/seaoc.md` and a test each.
+- **SEAOC validation, Vol. 5 (isolation and dampers).** `examples/seaoc_v5_e1_lrb`,
+  `seaoc_v5_e1_fp` and `seaoc_v5_e1_effective` (Design Example 1, isolated
+  building) and `examples/seaoc_v5_e2_smf_dampers` (Design Example 2, SMF with
+  viscous dampers) rebuild two worked examples of the 2012 IBC SEAOC
+  Structural/Seismic Design Manual, compared in
+  [docs/validation/seaoc.md](docs/validation/seaoc.md). Isolation: the
+  lead-rubber loops (Keff and energy, nominal and bounds), the friction pendulum
+  test loops, TD, DD and DM agree; the torsion amplification of the model's
+  bearings is 1.10 against the 1.15 of Eq. 17.5-5, and the program's friction
+  pendulum element is 0.6 to 2 % stiffer than the manual's straight bilinear
+  line. Dampers: the ELF, the P-Delta deflections and periods, the
+  first mode shape and the dampers' damping ratio (24.9 % and 12.4 % against
+  25 % and 12 %) agree; the program's modal analysis has no P-Delta, so its
+  periods are 4 to 8 % shorter. Chapters 17 and 18 of ASCE 7 are not part of
+  the program, and the manual's response history records are not published.
+
+- **SEAOC Vol. 3 validation examples.** `seaoc_v3_e3_rc_smf` rebuilds the
+  seven-storey reinforced concrete special moment frame of the 2012 IBC SEAOC
+  Structural/Seismic Design Manual Vol. 3, Design Example 3, and
+  `seaoc_v3_e6_diaphragm` the third-floor slab with its large opening of Design
+  Example 6. [docs/validation/seaoc.md](docs/validation/seaoc.md) compares the
+  manual's numbers with the program's: the base shear and storey forces, the
+  frame's displacements (within 2 %) and its beam and column moments and shears
+  agree; the differences (axial loads of the end columns, chord forces beside
+  the opening) are explained there and pinned in the tests.
+
+- **Top bars of isolated footings.** Where a strength load pulls a column up
+  and the footing's weight holds it down, the slab hangs from the column:
+  Design → Footings checks the hogging moment at the column face against
+  *Top bars (both ways)* and sizing picks them. Such a footing no longer reads
+  *requires verification*.
+
+- **Footing support at the underside.** *Support at the underside* is for a
+  model that has the pedestal down to the footing: the reaction is not moved
+  down again (`rnc07_ejemplo_iii_fundacion` models the pedestals, so the tie
+  beams also take the pedestal's shear times Df).
+
+- **Seismic checks per storey.** Design → Storey Seismic Checks and a
+  *Seismic checks* tab in the Results panel (next to *Storeys*), for ASCE 7-16,
+  NSCM and RNC-07: the base shear of each response spectrum case against the
+  equivalent lateral force one (100 %, or 80 % in RNC-07 Art. 33 a) with the
+  scale factor it needs and an *Apply scale factors* button (one undo step);
+  per storey the stability coefficient θ (RNC-07 Ec. 16), Δmax / Δavg and the
+  torsional amplification Ax, the soft, mass and geometry irregularities with
+  their exceptions, NSCM's ΦP and ΦE, RNC-07 Art. 23 regularity and ASCE 7
+  redundancy ρ. The report prints the chapter, in Spanish too.
+
+- **Wind loads on any model.** Define → Wind Loads (Storey Forces) gives a
+  building drawn by hand the wind of RNC-07 Título IV (zone, group, roughness,
+  topography) or ASCE 7-16 chapter 27 (V, exposure, Kzt, Kd, Ke, G): the
+  windward and leeward wall pressures of the Warehouse Wizard on the box
+  around the model, gathered per storey and applied to each floor's
+  diaphragm or joints, as `WIND X` / `WIND Y` load cases that the combination
+  generators read as wind. ASCE 7 adds the torsion cases of Figure 27.3-8
+  Case 2 (`WIND X ±e`: 75 % at 0.15 B); a 2D frame takes its tributary width.
+  The roof uplift and the pressures on cladding are not applied yet.
+
+- **Floor walking vibration (AISC Design Guide 11, Chapter 4).** Design →
+  Floor Vibration lists floor bays: a slab of Design → Composite Beams, rolled
+  beams or open-web joists (Ichords, depth, yc; Eqs. 3-7 to 3-9b), rolled
+  girders (or none, beams on walls; joists on seats with Eq. 3-11), the
+  occupancy (Table 3-1 live load, Table 4-1 limit), damping (Table 4-2), floor
+  width and length, free edges and continuity. It computes the beam, girder and
+  combined panel modes, the effective panel weight and `ap/g = Po e^(-0.35 fn) /
+  (β W)`, flags floors below 3 Hz, and matches the Design Guide's Examples 4.1
+  and 4.2 within 1 %. The calculation memory prints every step of each bay, in
+  English and Spanish.
+
+- **Composite beams (AISC 360-22 Chapter I).** Design → Composite Beams lists
+  slabs (solid, or on a deck with ribs perpendicular or parallel to the beam)
+  and the members that act with them. For each beam it finds the effective
+  width (I3.1a, from the spacing to the parallel beams in the model or the slab
+  edge), the strength of a headed stud (I8.2a, Rg and Rp by deck and position),
+  designs the studs per half span when none are given (between 25 % and full
+  composite action, and over 30 ft one of the Commentary's ductility
+  conditions), and checks the construction stage on the steel alone (I3.1b),
+  the positive moment (plastic I3.2a(a) or first yield with Seff), shear on the
+  steel (I4.3), the stud detailing (I8.2d) and the live load deflection with the
+  lower-bound (C-I3-1) or equivalent (C-I3-3, without the 0.75 factor of
+  360-16) moment of inertia, with the camber for 80 % of the dead load. It
+  matches the Manual's Design Examples I.1 and I.2 within 1 %. The Steel Deck
+  Slab Wizard has a concrete f'c field and offers its slab to this check; the
+  Steel Frame Check leaves a composite beam to it, and the calculation memory
+  prints its tables (in Spanish too).
+
+- **Example III on its foundation.** `rnc07_ejemplo_iii_fundacion` is the RNC-07
+  building on what would be built: tie beams VF-1 30 × 60 joining the column
+  bases, pedestals down to the footings, and every footing on soil springs (a
+  zero-length element to a fixed ground node: ks A vertical with
+  ks = 40 FS qa, stiff horizontally, no rocking spring, so the tie beams take
+  the whole base moment). Designed, every member and footing passes and no
+  footing lifts (1.9 to 3.05 m against 3.45 to 4.25 m fixed at the base); the
+  fixed-base `rnc07_ejemplo_iii` stays as the code's example.
+
+- **Tied footings.** Design → Footings has *Joined by tie beams*: those footings
+  are checked for sliding together (μ Σ N against |Σ H| under each service
+  load) instead of one by one.
+
+- **Uplift under strength loads.** A strength load that pulls a column up is
+  checked against 0.9 × the weight of the footing, pedestal and fill, and the
+  column bars are then developed in tension with a hook (ACI 318-19 25.4.3.1).
+
+- **Tie beams on the foundation plan.** Sheet S-100 draws the concrete beams
+  level with the footings between two of them, from footing edge to edge, with
+  their names.
+
+- **Footings of the Example III models.** `rnc07_ejemplo_iii` and
+  `nscm_ejemplo_iii` carry a starting footing under every column on an assumed
+  soil (qa = 2 kg/cm², Df = 1.5 m; the code's example gives none) and the
+  elastic / ASD combinations the soil is checked with; Design → Footings sizes
+  them from the results and File → Export → Drawings adds S-100, S-5xx and S-602.
+
+- **Footing depth Df.** Design → Footings has *Depth Df to the underside*: when
+  set, sizing keeps the bottom of the footing there (pedestal and fill are
+  Df − h for every thickness it tries).
+
+- **Column bars into the footing.** With the column bars designed, Design →
+  Footings checks that they develop within the footing over the bottom mat: in
+  compression (ACI 318-19 16.3.5, 25.4.9.2), or hooked in tension in a special
+  moment frame (18.13.2.2, 25.4.3.1); sizing thickens the footing when they do
+  not fit.
+
+- **Automatic sheet size for the drawings.** File → Export → Drawings offers
+  *Automatic* (now the default) besides A1, A2 and A3: each sheet goes on the
+  smallest size it fits on, A3, then A2, then A1, so the notes and plans can be
+  A3 while the concrete beam sheets take A2 or A1.
+
+- **Design basis in Project Information.** File → Project Information has the
+  seismic code, seismic parameters, wind code, wind speed and exposure, load
+  combinations code and design live load that the general notes of the
+  drawings (S-001) print instead of `POR DEFINIR`. The RNC-07 and NSCM Example
+  III models fill them in.
+
+- **Wind of Managua in the Example III models.** `rnc07_ejemplo_iii` and
+  `nscm_ejemplo_iii` gain `WIND ±X` and `WIND ±Y` (RNC-07 Título IV: zone 1,
+  VR = 30 m/s, urban terrain R3, flat topography T3, closed building) on the
+  floors' diaphragms and as suction on the roof, in their combinations.
+
+- **Concrete drawings.** File → Export → Drawings adds, when Design → Concrete
+  Reinforcement Design saved bars, the beam sheets (S-3xx: each beam type as an
+  elevation with its continuous and added bars, lengths, hooks, every stirrup
+  and two sections) and the column schedule (S-4xx: each column type's section
+  with bars, hoop and crossties, ties and the confined ends, where it stands),
+  with a table of development and lap lengths per bar size (ACI 318-19
+  25.4.2.3, 25.4.3.1 / 18.8.5.1, class B splices). Equal designs share a mark
+  (V-1…, C-1…).
+
+- **Special moment frames of concrete (ACI 318-19 Chapter 18).** A *Frame
+  system* choice in Design → Concrete Frame Check and Concrete Reinforcement
+  Design: a special moment frame designs beam bars and end hoops for the
+  capacity shear, columns with a tie on every bar, confined ends (lo, so, Ash)
+  and the strong-column rule, and checks the beam-column joints (strong
+  column, joint shear, 20 db). The calculation memory lists the joints. The
+  NSCM version of the RNC-07 Example III building (seismic design category D)
+  is now saved as a special moment frame.
+
+- **Design → Concrete Reinforcement Design (ACI 318-19).** Designs the bars
+  of every rectangular reinforced concrete beam and column from the results:
+  beams per face at each end and in the middle (required steel, As,min, one
+  bar size per face in one or two layers, then checked by strain
+  compatibility until φMn ≥ Mu and εt ≥ 0.004) with their stirrups at the
+  ends and in the middle; columns with the lightest layout of the Concrete
+  Section Wizard that carries axial force with biaxial bending, 1 % ≤ ρ ≤
+  4 %, with their ties. OK saves the bars per member; Design → Concrete Frame
+  Check then checks those bars, and the report has a concrete chapter with the
+  reinforcement of every member and its check (in Spanish too).
+
+- **File → Export → Results Workbook (XLSX / ODS).** Every result table of
+  every case and load combination in one spreadsheet, one sheet per kind of
+  table (displacements, support reactions, element forces, storeys, section
+  cuts, modal periods, spectrum modes, pushover curves) with the case or
+  combination in the first column, the header frozen and filtered, and every
+  digit kept. Written with the standard library: no new dependency. The legacy
+  binary `.xls` is not written; every Excel since 2007 opens `.xlsx`.
+
+- **Reaction totals.** ΣFx, ΣFy, ΣFz, ΣMx, ΣMy and ΣMz of the supports, moments
+  about the origin, per case and per combination: a Totals tab in the Results
+  panel, a sheet of the workbook and a chapter of the report. Support springs
+  count as supports; a joint tied only by a diaphragm does not. An envelope
+  gives the largest and smallest total of its terms and the combination that
+  gives each; a response spectrum case combines its totals mode by mode with
+  its own rule instead of adding up the peak reactions of the joints.
+
+- **Display → Material Quantities.** Count, length, area, volume and mass by
+  material and section, in m, m², m³ and kg: steel members, concrete members
+  and shells, the longitudinal bars of RC fibre sections (and of the Concrete
+  Section Wizard's elastic twins), and the floor areas of the floor load
+  panels. In the report, the calculation memory and the workbook too, in
+  English and Spanish. A reinforcement design can add its own rows (stirrups)
+  through `services.material_quantities.register_reinforcement_source`.
+
+- **Example `rnc07_ejemplo_iii`: the worked Examples III and IV of RNC-07
+  Anexo D.** The four-storey concrete building in Managua (pp. 139-156) as a
+  model: a 3D frame with a rigid diaphragm per floor carrying the example's
+  weights, the Art. 32 static forces with and without the period (with the
+  ±0.1 b accidental eccentricity) and the modal spectral analysis of Example IV
+  on the RNC-07 reduced spectrum. Tests compare it with the code's tables: the
+  period-reduced forces (155.90 t), the torsion and drift tables and the
+  0.8 a W0 / (Ω Q') = 124.7 t of Art. 33 a exactly, the periods, mass
+  participation (81 % and 82 % in the first modes) and modal base shear
+  (128.1 t and 129.6 t against 126.11 t and 127.46 t) within a tolerance,
+  since the example gives no f'c. The example's own inconsistencies (a0 of
+  0.30 and 0.31, a roof of 101.95 t and 96.67 t) are written down in the
+  script.
+
+- **Example `nscm_ejemplo_iii`: the same building under the NSCM (Managua).**
+  Same frame and dead load, with W = CM + 0.15 CV, a0 = 0.36667 g, site class
+  C and the special concrete moment frame that seismic design category D
+  requires (Ro = 8, Cd = 5.5, drift limit 0.020): Cs = 0.143 and a base shear
+  of 67.8 t against the 155.9 t of RNC-07, 5 % accidental eccentricity, and
+  the CQC modal cases scaled to 100 % of the static base shear (Ec. 8.2-14).
+  Tests check the forces, the scaling and the drifts, and compare it with the
+  RNC-07 model.
+
+- **Both Example III buildings are designed in concrete.** Their members are
+  Concrete Section Wizard sections with their bars (C-1 55 × 55 with 16 φ25,
+  T-2 25 × 60 with 8 φ28, T-1 30 × 60 with 10 φ28, φ10 ties at 100 mm, f'c
+  280 and fy 4200 kg/cm²), the frame carries the dead load and the live loads
+  (200 kg/m² floors, 100 kg/m² roof) as two-way floor panels, and each model
+  has its code's combinations (RNC-07 with the period cases and both
+  eccentricities, 100 % + 30 %; NSCM LRFD with Ev = 0.2 a0 Fas CM in the dead
+  load). Design → Concrete Frame Check passes every member under both codes
+  (largest ratio 0.92 with RNC-07, 0.62 with the NSCM).
+
+- **Roof beam design of concrete tanks.** Design → Concrete Tank
+  Reinforcement has a **Roof beams** tab: bottom and top bars of each line of
+  beams (strength, durability with `fs,max` of 10.6.4, minimum of 10.5.1) and
+  the stirrup spacing (`Vc` of 11-3/11-8, `Vs ≥ Sd (Vu − φVc)/φ` with the
+  stirrup `fs,max` of 9.2.6.4, minimum of Eq. 11-13, spacing limits of
+  11.4.5), per ACI 350-20.
+
+- **Partial partitions in concrete tanks.** The Concrete Tank wizard takes
+  partitions that stop short (`x=4: 0-5; y=3: 2-8`): the same shells as a
+  partition, full height, with no liquid load (the liquid passes round them,
+  so they do not make cells) and their own earthquake inertia.
+
+- **Roof beams of concrete tanks.** The Concrete Tank wizard puts beams under
+  the roof slab, parallel to X or Y, equally spaced within each cell at no
+  more than a spacing, with their width and whole depth: elastic frames on the
+  roof's joints, offset down to their centroid so they work with the slab as
+  T beams, weighing their stem only, with their own earthquake inertia.
+
+- **Concrete tank cells of different sizes.** The Concrete Tank wizard takes
+  **Partitions at X** and **Partitions at Y**, the position of each partition
+  wall (empty: equal cells as before). With the earthquake, each size of cell
+  gets its own impulsive and convective forces and pressures (ACI 350.3-20
+  with its own `L` and `B`), and a partition takes the push of the cell on
+  each side. With three or more cells in a row, a middle cell's inside length
+  now takes off half a partition on each side (it took half a wall and half a
+  partition, as an end cell), so its earthquake forces change slightly.
+
+- **Soil support of concrete tanks.** The Concrete Tank wizard takes the
+  **Allowable bearing qa** for Bowles' subgrade modulus `40 FS qa`, and
+  **Compression-only springs** under the slab (each combination a Newton case
+  of its own; combinations under which the tank floats are left out and
+  named). Design → Concrete Tank Reinforcement has a **Soil under the slab**
+  tab: the largest bearing pressure of each combination against `qa` and the
+  area of slab that lifts off.
+
+- **A ribbon you arrange.** The ribbon has a row of its own above the View
+  toolbar (it used to share one and was squeezed with a scroll bar), and four
+  display modes from the button beside **Menús** or a right click: Full (as
+  before), Compact (one row of small icons with their text), Icons Only, and
+  Tabs Only, where a click on a tab shows its groups over the view and a double
+  click on a tab switches between Tabs Only and the mode before. A Quick Access
+  bar left of the tabs (Save, Undo, Redo, Run by default) takes any command
+  with a right click, **Hide the Group** takes a group out of its tab, and
+  **Restore Default Ribbon** puts everything back. The choice is kept per user,
+  never in the project; the menus keep every command.
+- **Customize the Ribbon…** (right click on the ribbon, or the button beside
+  **Menús**): tick which tabs and groups show, move tabs, groups and commands
+  up and down, make tabs and groups of your own with the commands you use
+  most, rename or delete those, and import or export the arrangement as a JSON
+  file. A tab or group that a later version adds still appears.
+- **An icon for every entry of the ribbon's drop-down lists**: the recent
+  files and Clear List, Language, Autosave Recovery Copy, Keyboard Shortcuts,
+  View → Panels and the Select → By … lists.
+- **Buttresses and a slab projection for rectangular concrete tanks.** The
+  Concrete Tank wizard's first page takes **Buttresses** (thickness and
+  projection beyond the wall's face, at the partitions and at most every
+  **Buttress spacing**, full height, sharing the walls' joints, own group) and
+  **Slab projection** (the bottom slab beyond the walls on every side, with the
+  backfill on it as dead load that also counts against flotation). Design →
+  Concrete Tank Reinforcement keeps the walls' inner and outer faces with them.
+
+- **Earthquake earth pressure of buried concrete tanks (ACI 350.3-20
+  Chapter 8).** With backfill and the earthquake on, the Concrete Tank wizard
+  adds per direction `EQ +X EARTH` and `EQ -X EARTH` (R8.1b at rest, or R8.1a
+  with **Walls yield**; below the ground water the buoyant soil plus the
+  water's increment at a third of its depth), `EQ X INERTIA` (the walls and
+  roof alone), and the combinations `EQ +X`, `EQ -X` in place of `EQ X`, with
+  their empty-tank `(empty)` ones and 9.2.1 combinations.
+- **Period of cantilever walls (R9.2.4)** for open rectangular tanks
+  (**Flexible walls**), so `Ci` comes from the spectrum at `Ti` instead of
+  `SDS`; and **Partially buried: interpolate Ri** (Table 4.1.1b footnote).
+
+- **Circular concrete tanks (ACI 350-20, phase T5).** The Concrete Tank wizard
+  has a Shape choice: Circular builds a cylindrical tank of one cell (diameter
+  between the wall's centre lines), its wall meshed along the hoop so the
+  shells' F11 is the ring tension, and the bottom and roof slabs as an O-grid.
+  The liquid, soil, ground water, combinations and flotation check are those
+  of the rectangular tank, and Design → Concrete Tank Reinforcement labels the
+  circular wall's faces inner and outer.
+- **Earthquake of circular concrete tanks (ACI 350.3-20 9.3).** The
+  Earthquake page now works for a circular tank too: Wi, Wc, the heights, Tc,
+  and with a fixed or hinged base the wall's period Ti (9.3.4) with Ci from the
+  spectrum; the impulsive and convective pressures as `cos θ` around the wall
+  (R5.3.3), each totalling Pi and Pc. The text's `1.034` in Cw of 9.3.4 is
+  taken as `0.1034`, which matches Fig. 9.3.4a.
+- **Earthquake of concrete tanks (ACI 350.3-20, phase T4).** The Concrete
+  Tank wizard has a new last page, Earthquake: SDS, SD1, TL, risk category,
+  the base of the walls (Ri of Table 4.1.1b) and b. It adds the cases EQ X/Y
+  IMPULSIVE (half Pi per wall across the earthquake with the linear
+  distribution of R5.3.1, plus the wall and roof inertia) and EQ X/Y
+  CONVECTIVE (half Pc), the combinations EQ V (üv of 4.1.4), EQ X and EQ Y
+  (square root of the sum of the squares, 5.3.2), and the strength
+  combinations 1.2(D + F) + 1.0E and 0.9D + 1.2F + 1.0E of ACI 350-20 9.2.1;
+  the slab then rests on horizontal springs instead of two held joints. Rigid
+  walls (Ci = SDS); no dynamic earth pressure, no sloshing height yet. Also
+  fixed: the soil and ground water pressure of a buried tank leaked into the
+  wall shell just above the backfill or ground water line, and a surcharge
+  now acts down to the backfill line itself.
+- **Partial filling of concrete tanks (ACI 350-20, phase T3).** A concrete
+  tank of several cells gets combinations for each cell full alone, each cell
+  empty alone and the two checkerboards (`D + F[C1] (service)`,
+  `1.4(D + F[C1])`, and the `Lr` and `H` ones), so the partitions are designed
+  for a full cell next to an empty one. The example `concrete_tank_2cells`
+  gained them.
+
+- **Buried concrete tanks (ACI 350-20, phase T2).** Define → Create Concrete
+  Tank takes a backfill height and a ground water level: new cases SOIL (the
+  at-rest pressure `K0 (σ'v + q)` on the outer walls) and GROUND WATER (the
+  water pressure on the walls and the uplift under the bottom slab), each from
+  a joint pattern of the pressure at every joint, the combinations of 9.2.1
+  with H (Eqs. 9-2, 9-6, 9-7, and `0.6H` with the tank full per 9.2.1(d)) with
+  their service ones, and the ratio of the empty tank's weight to the uplift on
+  the wizard's last page, checked against an editable flotation safety factor
+  (1.25 by default; ACI 350-20 gives none, so it is a value of practice). The wizard's summary no longer says that only
+  service combinations are generated.
+
+- **Concrete Tank Reinforcement (ACI 350-20).** Design → Concrete Tank
+  Reinforcement gives the steel each face of every wall and slab needs, in
+  each bar direction, against the bars you give: the largest of strength
+  (factored combinations, φ = 0.90), durability (service combinations,
+  `Mn ≥ (fy / fs,max) Ms` with `fs,max` of 10.6.4 and 20 ksi in direct tension,
+  the equivalent of `Sd` in R9.2.6) and the shrinkage and temperature minimum of
+  Table 12.13.2.1 (reduced restraint for wall vertical bars, maximum in the
+  first 6 ft of long walls). Wood-Armer moments and half the Nielsen membrane
+  tension per face. The Concrete Tank wizard now also writes the factored
+  combinations of 9.2.1 (`1.4(D + F)`, `1.4D`, `1.2(D + F) + 1.6Lr`,
+  `1.2D + 1.6Lr`) and the service ones of the empty tank; the example
+  `concrete_tank_2cells` gained them. Shear is not checked yet.
+
+- **Wood-Armer design moments of shells.** Display → Shell Contours has a
+  **Design** group: `M1*` and `M2*` of the +3 and -3 faces, the moments per
+  unit length the bars along the element's local 1 and 2 axes must resist
+  (Wood 1968, Armer 1968), from the case or combination shown, with no code
+  factor. `core.design.wood_armer` also has the sandwich model (membrane and
+  bending per face over a lever arm), the start of the reinforcement design of
+  concrete tank walls and slabs (ACI 350-20).
+
+- **Concrete Tank wizard (ACI 350-20, first phase).** Define → Create Concrete
+  Tank builds a rectangular reinforced concrete tank on the ground: plan,
+  wall height, liquid depth, cells along X and Y (the interior partition walls
+  are shared by two cells), wall, partition, bottom and roof thicknesses (or an
+  open tank) and a mesh size. Walls and slabs are ShellMITC4 with
+  `Ec = 4700 √f'c`; the bottom slab rests on vertical springs of the subgrade
+  modulus. Each cell's liquid is its own case (the hydrostatic pressure on the
+  bottom and on every wall around it, pushing outwards, from a `Water depth`
+  joint pattern), with DEAD, LIVE ROOF and the service combinations. The
+  reinforcement of the walls and slabs (Wood-Armer, `Sd`, cracking), soil,
+  flotation, alternate filling and the ACI 350.3 earthquake come in the next
+  phases. New example `concrete_tank_2cells`.
+
+- **Sag and tension of the wires (ASCE MOP 74 Sec. 4.4).** Wire Loads From
+  Conductors has **Tension From Sag-Tension…**: the horizontal tension of a
+  wire in the hypothesis's weather and temperature from a known state (ruling
+  span, EA, α, the bare wire's tension at a temperature), by a linear elastic
+  change of state on the catenary; the sag is shown. Checked against Table 5-1
+  of the manual. `core.towers.sag_tension` also has the ruling span (Eq. 4-1)
+  and the low point of an inclined span (Eqs. 4-5, 4-6).
+- **Pedestrian Bridge wizard: orientation of the truss members.** **Truss
+  members** turns the chords, end posts, verticals and diagonals with their
+  wider side across the bridge (the default, as in the AASHTO Guide's Design
+  Example) or keeps their depth in the truss plane. The wind on the trusses
+  takes the face that stands in the truss plane.
+- **Results changed: pedestrian bridge example.** `footbridge_72ft` now has
+  its tubes turned across, as in the Guide's example: the verticals bend about
+  their strong axis in the U-frames (U-frame C 2.863 kip/in, as the example),
+  so the chord, post and vertical forces move by up to a few percent
+  (`docs/results-changes.md`).
+- **Design → U-Frames (Pedestrian Bridges).** Art. 7.1 of the AASHTO
+  pedestrian bridge Guide on a half-through truss: the U-frame stiffness C
+  (Galambos, as the Guide's example), K of every top chord member from Table
+  7.1.2-1, the lateral force Hf = 0.01/K (at least 0.003) of the average
+  factored chord compression at the top of each vertical with its moment Hf h,
+  and 1 % of the axial load on the end posts. Pinned to the Guide's Design
+  Example (C 2.863 kip/in, K 1.47, Hf 0.91 kip, end post 0.34 kip).
+- **Maintenance vehicle in Design → Bridge Live Load (pedestrian bridges).**
+  **Live load** can now be the H5 or H10 truck of the AASHTO pedestrian
+  bridge Guide (Art. 3.2) instead of the HL-93 lanes: one truck moved along
+  the span both ways and across the clear deck, its wheel lines shared between
+  the stringer lines by the lever rule, no IM and no `m`, in Strength I only
+  (Service I is DC + DW). The Pedestrian Bridge wizard's note points to it.
+- **Maintenance vehicle on influence lines (pedestrian bridges).** Display →
+  Influence Line has a **Maintenance vehicle** button: the H5 or H10 truck of
+  the AASHTO Guide Specifications for Pedestrian Bridges (Art. 3.2, Table
+  3.2-1; 0.2 W and 0.8 W, 14 ft apart) crossed both ways, no IM, unfactored
+  (Strength I only, never with the pedestrian load).
+- **File → Export → Drawings (DXF / PDF)**: the structural sheets after the
+  `planos-estructurales-cad` conventions (AISC, AWS, ACI, National CAD Standard
+  layers and sheet numbers, ISO A sizes, title block on the right). First
+  sheet: **S-001 general notes and symbols**, from the project's codes,
+  materials, base plates and footings; what the model does not give reads
+  **POR DEFINIR** and is listed after the export. One DXF (R2013) and one PDF
+  (full size, black and white, pen widths) per sheet; the PDF needs PyMuPDF,
+  now part of the desktop install.
+- **Drawings: plans, elevations and member schedule.** File → Export →
+  Drawings now lists the sheets the model gives: a framing plan per storey (or
+  Z grid line) S-1xx, an elevation per X/Y grid line with members S-2xx (one
+  for a 2D model) and the member schedule S-601 (designation, grade, count,
+  length, kg/m and kg). Each view is at the largest ISO scale that fits, with
+  grid bubbles, dimension chains, level tags and supports; collinear pieces are
+  labelled once and parallel ones as TÍP.; a label without room is counted
+  under the view title. A title block value longer than its cell is cut with
+  "...".
+- **Drawings: foundations.** With footings designed, File → Export → Drawings
+  adds the foundation plan S-100 (outlines, pedestals and marks on the grid),
+  the footing details S-5xx (plan with both bar layers and section A-A with
+  bars, pedestal, anchor rods, ground line, levels and ACI-style call-outs,
+  two types per sheet) and the footing schedule S-602. Equal footings share a
+  mark (`Z-1`…), combined footings are `ZC-1`…; the anchor rods' projection
+  reads POR DEFINIR.
+- **Drawings: base plate and shear tab details.** After the footing details,
+  File → Export → Drawings adds the designed base plates (PB-k: plan with the
+  column outline and the rods in the check's rows, section with the
+  embedment) and shear tabs (PC-k: elevation with bolts, edge distances and
+  the AWS A2.4 fillet symbol on both sides with its electrode), four per sheet.
+  The plate weld, grout, holes, rod projection and bolt joint type read POR
+  DEFINIR.
+- **File → Project Information** has Client, Location and Checked by, for the
+  drawings' title block.
+
+- **Design → Girder Bridge (AASHTO LRFD)**: the interior and exterior girder
+  of a girder bridge at every cross-frame, tenth point and member middle. HL-93
+  on the influence line (with the 90 % dual trucks between the DC1 points of
+  contraflexure) times the distribution factors of 4.6.2.2 (`L` of Table
+  4.6.2.2.1-2); Strength I positive flexure (6.10.7), negative flexure
+  (Appendix A6, else 6.10.8, `Cb` from the moments at the cross-frames) and
+  shear (6.10.9); Service II flange stresses (6.10.4.2.2, the deck cracked
+  past `2 fr`, `Fcrw`). Pinned to Steel Bridge Design Handbook Design Example
+  2B (Strength I 4,253 and -5,402 kip-ft, shear 339 kip, Service II -46.42 ksi).
+- **A girder bridge wizard** (Define → Create Girder Bridge): continuous steel
+  I-girders under a composite concrete deck, for the line-girder analysis of
+  AASHTO LRFD 4.6.2.2: DC1 (steel, slab, haunch, overhang taper, forms,
+  details), DC2 (barriers) and DW per girder on one girder line that stands
+  for all of them, its influence line case, and the deck, bars and cases kept in the design settings for the
+  girder check. Its live load distribution factors (Tables 4.6.2.2.2b-1 to
+  4.6.2.2.3b-1 and the rigid cross-section of 4.6.2.2.2d) and the flexure and
+  shear of composite I-girders (6.10, Appendices A6 and D6) are reproduced
+  from Steel Bridge Design Handbook Design Example 2B. New example
+  `girder_bridge_2span`.
+- **Design → Bridge Members (AASHTO LRFD)**: the axial check of a truss
+  bridge's chords, end posts, verticals, diagonals and bracing to AASHTO LRFD 9th
+  ed. 6.8 (yield and fracture, with An/Ag, Rp and U) and 6.9 (flexural buckling,
+  slender elements by the effective area of 6.9.4.2, single angles by 6.9.4.4),
+  with the slenderness limits of 6.8.4 and 6.9.3.
+- **ASCE MOP 74 in the transmission tower wizard**: the wind on the steel can
+  follow MOP 74 (4th ed.) 2.1 (`Gt`, `δΨ`, round members), or the larger of
+  ASCE 7-22 and MOP 74 on each panel (the new default); **From Conductors (MOP
+  74)…** fills a load tree from the wires (diameter, weight, tension), the
+  spans, the line angle, the wind and glaze ice. New example
+  `transmission_mop74` (the manual's section 5.0 suspension tower).
+- **A transmission tower wizard** (Define → Create Transmission Tower): a square
+  lattice body (the line along X) with cross-arms along ±Y, each a pyramid of
+  four chords to its tip with struts, verticals and diagonals; the tips are the
+  wire attachments. The load hypotheses are the user's load trees: factored
+  vertical, transverse and longitudinal wire forces per attachment, with a wind
+  azimuth and factors for the wind on the steel and the self weight. The wind on
+  the steel is ASCE 7-22 29.4 (trussed towers, `Kd 0.85`, `G 0.85`, Note 4 on a
+  diagonal) or RNC-07 Art. 54 Caso III (`Cp 2.0` with the shielded leeward
+  face). Cases `DEAD`, `WIND <azimuth>°`, `WIRES <hypothesis>`, a combination
+  per hypothesis and their envelope. Design → Tower Members checks the cross-arm
+  members as braces.
+- **ASCE 10-15 for lattice members** (transmission towers): Design → Tower
+  Members (renamed from "Tower Members (TIA-222-H)") has **Legs and braces
+  checked to** TIA-222-H or ASCE 10-15. ASCE 10-15 takes `Fa` of 3.6 with the
+  local buckling `Fcr` of 3.7.3, `KL/r` of 3.7.4 (Eqs. 3.7-4 to 3.7-10), `Ft`
+  of 3.10 (0.9 `Fy` for a brace bolted by one leg) and the limits of 3.4, with
+  no resistance factor. `core.design.asce10` also has the beam, interaction,
+  redundant-member and bolt rules of chapters 3 and 4, pinned by the examples
+  of Appendix B.
+- **A truss bridge wizard** (Define → Create Truss Bridge, AASHTO LRFD 9th
+  edition, 2020): a simply supported steel through-truss road bridge, Pratt or
+  Warren, from the span, panels, depth, width between trusses, roadway and
+  lines of stringers; continuous chords and end posts, pinned web members,
+  floor beams, simple-span stringers, top and bottom X bracing joined at the
+  crossing, struts and rigid portals. Loads: DC (steel, slab, barriers), DW,
+  the Strength III wind across the bridge (`PZ = 2.56e-6 V² KZ G CD`, CD 2.0
+  / 1.0 on the trusses, 1.3 on the floor, and the vertical wind of 3.8.2), and
+  one unit-load influence line case per line of stringers for the HL-93
+  button of Display → Influence Line. Strength I, Strength III and Service I
+  combinations without the live load. A new **Bridge** workspace. Example
+  `examples/truss_bridge_60m.osmodel`. The wind rules are in
+  `core.bridges.aashto_wind`. The geometry page warns when the overhead
+  bracing is under 17.5 ft (Art. 2.3.3.2), the depth under 0.100 L (Table
+  2.5.2.6.3-1) or the diagonals outside 40° to 60° (Steel Bridge Design
+  Handbook 2022). The HL-93 envelope is pinned to Table 3 of the Handbook's
+  Design Example 2B (two 90 ft spans).
+- **A pedestrian bridge wizard** (Define → Create Pedestrian Bridge, AASHTO
+  LRFD Guide Specifications for the Design of Pedestrian Bridges, 2009 with the
+  2015 interim): a steel half-through (pony) Pratt truss with vertical end
+  posts, no overhead bracing, verticals rigid with the floor beams as U-frames
+  and X bracing under the deck. Loads: DC, the 90 psf pedestrian load (Art.
+  3.1), the wind of Art. 3.4 (`Pz = 0.00256 Kz G V² Ir Cd` of AASHTO Signs,
+  Ir 1.15) with the vertical 0.020 ksf at the windward quarter point, and an
+  influence line case per stringer line; Strength I, Strength III (1.40 WS)
+  and Service I (0.30 WS) as in the Guide's example. The rules of the Guide
+  (maintenance vehicles H5/H10, L/360, vibration 3.0 / 1.3 Hz and Eqs. 6-1,
+  6-2, Table 7.1.2-1 for the top chord's K, the U-frame stiffness and the
+  lateral frame force of 7.1.1) are in `core.bridges.pedestrian`, pinned to the
+  Guide's design example (C = 2.863 kip/in, K = 1.47, Hf = 0.91 kip, Pz =
+  58.4 psf, 4.85 / 5.24 Hz); the solved truss matches its member forces within
+  1 %. Example `examples/footbridge_72ft.osmodel`. Trusses of the Truss Bridge
+  planner can also take vertical end posts.
+- **Design → Bridge Live Load (AASHTO LRFD).** The HL-93 load in design lanes
+  placed across the roadway where they are worst, on the influence lines of a
+  bridge's stringer lines: a wheel between two stringers goes to them by the
+  lever rule (4.6.2.4), lanes of 12 ft with wheels no closer than 2 ft to
+  their edge and the lane load over 10 ft, one to every lane loaded with the
+  multiple presence factor. With the DC and DW cases it lists the axial force
+  of every member for Strength I (`γp` where worse, 1.75 LL) and Service I.
+  On the Bridge tab of the ribbon. `core.bridges.lanes` (with `Hl93Batch`, the
+  one-line envelope for many lines at once).
+- **An elevated tank wizard** (Define → Create Elevated Tank, AWWA D100-21): a
+  steel water tank on columns braced by tension-only rods, from the number of
+  columns, the radii at the base and the tank, the panels and the size of the
+  tank; the water, the wind of Sec. 3.1.6 on the tank and every member, the
+  earthquake of Sec. 13 (`Ai = 0.7 Sai IE / Ri` on the full tank and the
+  vertical `Av`), and the ASD combinations, each solved as a Newton case. A
+  new **Tank** workspace. Example `examples/elevated_tank_200m3.osmodel`. The
+  rules of the standard (wind, allowable stresses, shell buckling, plate
+  thicknesses, earthquake, anchor uplift) are in `core.tanks.awwa_d100`.
+- **Design → Tank Members (AWWA D100-21).** The allowable stress check of an
+  elevated tank's columns and struts (pipes: `fa/Fa + fb/Fb ≤ 1` with `Fa =
+  FL Kj`, `FL` the lesser of the structural one and the shell's by Method 1,
+  the weight of a pinned strut at mid-span, `KL/r` 120 or 175) and rods (Table
+  5), the one-third increase for wind and earthquake combinations.
+- **HL-93 on influence lines (AASHTO LRFD 9th ed.).** Display → Influence
+  Line has an **HL-93** button: the design truck (rear spacing swept from 14 to
+  30 ft) or tandem times 1 + IM, plus the lane load where the line has the same
+  sign, optionally the two trucks of negative moment, for one lane and times
+  the lanes and the multiple presence factor. The rules of Section 3 (lanes,
+  vehicles, IM, braking, load factors) are in `core.bridges.aashto_lrfd`.
+- **Design → Ground Tank (AWWA D100-21).** A calculator for a ground-supported
+  flat-bottom steel water tank: thickness of every shell course (Eq 3-37,
+  Table 12), wind overturning and anchor uplift, the impulsive and convective
+  earthquake of Sec. 13.5 (`Ms`, `Vf`, the overturning ratio `J` with the
+  bottom annulus, shell compression with the pressure increase, hydrodynamic
+  hoop stress per course), sliding, freeboard (Table 25) and anchors. The
+  equations are in `core.tanks.ground`.
+
+- **Pattern loads on towers (TIA-222-H 3.7).** A tick on the Wind page of the
+  telecom tower and guyed mast wizards adds, per direction, wind cases with
+  the mean pressure (0.55, 0.60 or 0.65 by exposure) above and below the change
+  of slope of a lattice tower, or in each of the top three spans of a guyed mast
+  when one is longer than 80 ft, each combined with `1.2D` only; the guys keep
+  their full wind. Ported from openXtorre.
+
+- **Earthquake on towers (TIA-222-H 2.7).** The telecom tower, monopole and
+  guyed mast wizards take Ss, S1, the site class, TL and optionally the period
+  on their Wind page: the equivalent lateral force (Fa, Fv, SDS, SD1, Ie, Cs
+  with R = 3.0 or 1.5 and ke, ported from openXtorre and pinned to its
+  results) from the weight of the members, appurtenances, feed lines and half
+  of every guy, one case `EQ` per direction, and the combinations
+  `(1.2 + 0.2 SDS) D + 1.0 E` and `(0.9 - 0.2 SDS) D + 1.0 E`. The period is
+  the lattice formula, the guyed mast formula, or Rayleigh on the pole.
+
+- **Ice on towers (TIA-222-H).** The telecom tower, monopole and guyed mast
+  wizards take ice on their Wind page (thickness of the map, wind speed with
+  ice, risk category): a case `ICE` with the weight of the ice on every member,
+  the pole, the guys, the appurtenances and the feed lines (the design thickness
+  grows with height and topography, `ti Ii Kiz Kzt^0.35`, ported from openXtorre
+  and pinned to its results), a `WIND ICE` case per direction on the iced
+  structure, and the combination `1.2D + 1.0Di + 1.0Wi`. The appurtenance table
+  has optional columns for the EPA with ice and the ice weight.
+
+- **Guyed mast wizard.** Define → Create Guyed Mast builds a straight lattice
+  mast with guys at chosen levels to anchors on three or four radials: each
+  guy a corotational truss of EHS strand that works in tension only, pretensioned
+  (percent of its breaking strength) and with the equivalent modulus of Ernst
+  for its sag, half its weight on the mast, the TIA-222-H wind on the mast
+  (Gh of a guyed mast) and on every guy, and every combination solved as a
+  Newton case. Design → Tower Members checks the guys too (0.6 of the breaking
+  strength, TIA-222-H 4.9.7). Example `examples/guyed_mast_30m.osmodel`.
+
+- **Tower member check.** Design → Tower Members (TIA-222-H) checks the legs,
+  diagonals and horizontals of a tower built with its wizard over every load
+  combination with results: `KL/r` with K = 1 for legs and tables 4-4/4-5 for
+  bracing (the half of an X, one or several bolts), `φPn` of 4.5.4, `φTn` of the
+  gross section and the slenderness limits of 4.4.2, with the governing
+  combination; the failing members can be selected. Also on the Tower tab.
+  It checks a monopole's shaft too: the interaction of 4.8.2 at both ends of
+  every member, with the round and polygonal strengths of 4.5.4.1, 4.7 and
+  table 4-8 ported from openXtorre and pinned to its results.
+
+- **Polygonal tube sections.** A section's shape can be a regular polygon
+  (`{"kind": "polygon", "sides", "d", "t"}`, `d` across the flats): the 3D view
+  draws it, and the monopole wizard gives it to its polygonal shafts
+  (`examples/monopole_30m.osmodel` regenerated; its results do not change).
+
+- **Monopole wizard.** Define → Create Monopole builds a tapered steel pole
+  (round or 8, 12, 16 or 18 sides) from its shafts and slip-joint laps, cut
+  into members with the section of their diameter and P-Delta
+  transformations, its antennas and feed lines, the TIA-222-H wind on a pole
+  (Kd 0.95, Gh 1.10, CF of tables 2-8a/2-8b) along +Y and +X, and the TIA-222-H
+  combinations, each solved as a Newton case of its own. Example
+  `examples/monopole_30m.osmodel`.
+
+- **Telecom tower wizard.** Define → Create Telecom Tower builds a
+  self-supporting lattice tower (3 or 4 legs, taper, X, single, K or diamond
+  bracing), its antennas, dishes and feed lines, and the TIA-222-H wind: per
+  panel `qz Gh CF (Df ΣAf + Dr ΣAr Rr)` with Kz, Kzt, Ke and Gh, per
+  appurtenance `qz Gh Ka EPA`, at 0°/45° (square) or 0°/60°/90° (triangular),
+  plus service cases, with the TIA-222-H combinations 1.2D + 1.0W, 0.9D + 1.0W
+  and 1.0D + 1.0Ws. The wind functions are ported from openXtorre and pinned to
+  its own results. New **Tower** workspace; example
+  `examples/tower_lattice_30m.osmodel`.
+
+- **Stair walking vibration.** The stair wizard checks a straight stair
+  against AISC Design Guide 11 (2nd ed.) 4.3: vertical and lateral natural
+  frequencies of the flight (≥ 5 and 2.5 Hz) and the peak acceleration of a
+  normal and a rapid descent and of a group (1.7, 3 and 4.5 %g), with the
+  damping on the Loads page (0.01 bare, 0.03 to 0.04 with soffit). A U or L
+  stair is pointed to a modal analysis. New module `core.design.footfall`.
+
+- **Stair wizard.** Define → Create Stair builds a steel stair, straight, U or
+  L with a landing on posts or pinned to the building: two stringers per
+  flight with a welded tread at every step, the finishes and the live load of
+  the code on the plan (ASCE 7-22 Table 4.3-1 100 psf, or 40 psf in a dwelling;
+  RNC-07 Tabla 1 and NSCM Tabla 7.1.1 500 kg/m²) and its combinations. The tread
+  and handrail loads of the code are listed for their local checks. The project
+  switches to the new **Stair** workspace. Example `examples/stair_u.osmodel`.
+
+- **Sign wizard.** Define → Create Sign builds a sign or billboard on one or
+  two posts: the rails and studs of the panel, its weight, and the wind cases
+  of ASCE 7-22 Chapter 29 (Cases A, B and C of Figure 29.3-1, openings under
+  30 %, the posts as round or square chimneys of Figure 29.4-1) or RNC-07 Art. 54
+  Caso II (normal and 45° with the d/10 eccentricity), each along +Y and -Y,
+  with the combinations of ASCE 7, RNC-07 or NSCM. The project switches to the
+  new **Sign** workspace. Example `examples/sign_billboard.osmodel`.
+
+- **Unequal-leg angles in the steel check.** An L with unequal legs is no longer
+  reported as not designed: compression by E3 or the E4-4 cubic of an
+  unsymmetric member and E7, flexure about the principal axes by F10 (lateral-
+  torsional buckling with βw), shear by G3 and the H2-1 interaction. E5's
+  effective slenderness of an angle loaded through one leg is available to the
+  tower and truss wizards to come.
+
+- **Workspaces.** A picker at the bottom right of the status bar adds a
+  contextual ribbon tab for the kind of structure, next to Home: **Warehouse**
+  (wizard, cases, run, steel checks, report) or **Building** (wizard, storeys,
+  mass source, seismic loads, diaphragms, checks, report). The Warehouse and
+  Building wizards switch to theirs, and the project saves the choice
+  (`meta.workspace`, left out of the file while it is `general`). The menus and
+  the general tabs never change, and the choice leaves results current. First
+  piece of the common base for the steel-structure wizards.
+
+- **Double angles (2L).** Design → Double Angles defines a pair of AISC
+  angles back to back, in contact or with a gap (the gusset plate), long or
+  short legs back to back, with their stitch connectors (welded or snug-tight
+  bolts) and spacing. It adds the analysis section, and the Steel Frame Check
+  designs it to AISC 360-16: E4 flexural-torsional buckling with the E6
+  modified slenderness, F9 in the plane of symmetry, G3 on the legs. Auto
+  Select tries the angles of a list as pairs with the same gap.
+
+- **Design → Member Classification → Lengths back to automatic.** Removes the
+  Lx, Ly and Lb entered for the selected members (by a wizard or in the Steel
+  Frame Check overrides), so the check takes them from the bracing points. A
+  warehouse generated before 0.0.85 keeps the rafter lengths its wizard wrote
+  (the whole eave-to-ridge length with roof stiffeners): select its rafters and
+  press it to get the lengths between the stiffeners.
+
+- **Bar bending schedule.** Design → Bar Bending Schedule lists every bar of the
+  designed beams, columns and footings with its mark, a sketch of its shape, the
+  out-to-out dimensions, the length to cut (bends and hooks of ACI 318 Tables 25.3.1
+  and 25.3.2), the count and the mass, and how many commercial bars to buy of each
+  size (12 m, or the length you set). Bars longer than that are lapped where the code
+  allows. It exports to XLSX or ODS and is in the report, the results workbook and the
+  drawings (sheets S-603 on), and the beam, column and footing sheets carry its marks.
+
+- **Special walls and coupling beams after ACI 318-25.** Design → Concrete Walls has an
+  Edition box. With 318-25 only the earthquake's part of the shear is amplified, by the
+  Ωv and ωv of Table 18.10.3.3.3; the shear limit of a wall with flanges rises up to
+  20 % (αsh); and the hoops of coupling beams are spaced by the grade of their bars.
+  The help no longer says that both editions have the same values.
+
+- **Beams, columns, piles and flexure of walls after ACI 318-25.** With that edition φ is
+  held to the line of 21.2.2.3 between 0.1 f'c Ag and the balanced point, which lowers the
+  strength of sections with flanges or with more steel in one face, and the beams of a
+  special moment frame need the larger, not the smaller, of 0.3 h and 250 mm (18.6.2.1).
+
+- **Footings and hooks after ACI 318-25.** Footings take the edition of the concrete
+  design: Vc = 0.17 λ √f'c b d in one-way shear and no size effect in punching (13.2.6.2).
+  The 90° hooks of footings, pile caps and drawings have the length of 25.4.3.1, with the
+  coefficient of the inch-pound edition (the SI edition has a misprint).
+
+- **Anchor rods after ACI 318-25.** Design → Base Plates has the same Edition box. With
+  318-25 the concrete breakout takes the new φ and ψa, with ticks for a redundant
+  connection and for supplementary reinforcement, and tension with shear is checked
+  apart for the steel and for the concrete.
+
+- **Mat foundations.** Design → Mat Foundations (ACI 318) checks and reinforces a
+  mat of shells on area springs: soil pressure, contact and settlement with the
+  service loads; the bottom and top bars of every strip, one-way shear and punching
+  at every column, at an edge or a corner too, with the strength loads. Generate
+  lays the strips out from edge to edge, and Needed Thickness finds the thinnest
+  mat that passes. The report has its chapter in English and Spanish.
+
+- **Pattern live load.** Define → Pattern Live Load places the live load on alternate
+  bays, on every two adjacent bays and as a checkerboard (ACI 318 6.4), each as a
+  load pattern and a static case, and puts their envelope with the full live load in
+  the live case's place in the combinations, so every design check takes the worst.
+  The bays come from the columns, walls and supports of each level. Repeating the
+  command makes them anew, and the checks say when they are out of date.
+
+- **Live load reduction.** Design → Live Load Reduction: each beam and column is
+  designed with the live load times its own factor, from the floor area it
+  supports, by ASCE 7-22 (4.7, 4.8), NSCM (7.1.6), RNC-07 (Arts. 10 and 12) or EN
+  1991-1-1. The tributary areas are followed from the floor panels or shells down
+  beams, girders and columns, and AT, KLL or the factor can be typed. The steel and
+  concrete frame checks, Auto Select, the reinforcement design and the strength of
+  composite beams use it; slabs, deflections, reactions and foundations keep the full
+  live load. The report and the calculation memory print the table. A project that
+  does not use it gives the same results as before.
+
+- **Define → Slab with Openings.** A horizontal slab of any outline (L-shaped, skew, curved)
+  with rectangular, round or polygonal openings and zones of another shell section, meshed
+  into quadrilaterals around its columns, beams and walls. With shells selected it reads
+  their outline and openings back, so an opening is cut in a slab that is already meshed;
+  the loads, groups, area springs and diaphragm follow the new shells, in one undo step.
+
+- **Define → Ribbed Slab Wizard.** Ribbed, waffle and joist-and-block slabs as an
+  orthotropic shell section with the stiffness, weight and mass of their topping, ribs and
+  fillers, checked against the limits of joist construction of ACI 318-19 8.8 and 9.8. It can
+  add the solid section of the same depth, and Define → Slab with Openings puts solid heads
+  at the columns (**Add Heads**) and turns the shells so that the ribs follow a given angle.
+  The material quantities count the real concrete.
+
+- **Design → Slabs of ribbed, waffle and joist-and-block slabs (ACI 318-19 8.8, 9.8).** Each
+  rib is designed as a T section, with the bars per rib, its shear without stirrups, the
+  steel of the topping across one-way ribs and the cracked stiffness of the T for the
+  deflection. Solid heads are designed apart, and the report has the new tables.
+
+- **Design → Slabs with openings (ACI 318-19 8.5.4, 22.6.4.3).** The strips are designed
+  with the net width beside each opening; a new Openings table gives the bars each one
+  interrupts, those to add at its sides and the limit of 8.5.4.2; an opening within `4h` of a
+  column reduces its critical section. Triangular shells count in the strips, and shells of
+  another section inside a strip (a drop panel) are designed with their own thickness.
+
+- **Flange plates, gussets and HSS joints.** Design → Steel Connections → Flange
+  Plates, Gussets and HSS Joints checks, with AISC 360-22 Chapters J and K, moment
+  connections with bolted or welded plates on the beam flanges, gusset plates of
+  braces and truss diagonals without seismic requirements (uniform force method), and
+  welded K, T, Y and cross joints of HSS trusses. It suggests a first detail from the
+  members and takes the forces from the design load sets; the report and the
+  calculation memory print the checks, in English and Spanish. Connections by Joint
+  now suggests them. Compared with the AISC Design Examples v16 and Design Guides 24
+  and 29 (Verification Manual D-51 to D-55).
+
+- **Slender concrete columns** (ACI 318 6.6.4). Design → Concrete Frame Check and
+  Concrete Reinforcement Design magnify the column moments: the loads that sway a storey by
+  1/(1 − Q), which the beams get too, and each slender column along its length. Cases
+  with P-Delta are not magnified for sway. The dialogs can neglect it. Verification
+  Manual D-43.
+
+- **Pile caps.** Design → Pile Caps (ACI 318) stands a support on 2 to 12 piles
+  in the usual arrangements, or on any group. It checks the compression, tension
+  and lateral force of every pile with the service loads; with the strength
+  loads, one-way shear, punching at the column and at the piles, flexure, bearing
+  and the development of the bars, and a strut-and-tie model (Chapter 23) when the
+  piles are close to the column. It sizes the number of piles, the thickness and the
+  bars. The report has its chapter in English and Spanish, and the 3D view draws
+  the cap and its piles.
+
+- **Pier and spandrel labels, and the forces of a shell wall.** Assign → Area →
+  Pier and Spandrel Labels says which shells act together as a wall pier (per
+  storey) or as the beam over an opening. The Results panel, the report and the
+  results workbook then give P, V2, V3, T, M2 and M3 at the ends of each one, for
+  static cases, response spectrum cases (combined from the forces of each mode)
+  and load combinations. View → Color By paints the walls by label, the ETABS
+  import keeps the labels of the file, and the new example `coupled_shell_wall`
+  shows it.
+
+- **Accidental eccentricity and several directions in a response spectrum case.**
+  Analyze → Cases, Response Spectrum: an accidental eccentricity (5 % in ASCE 7
+  and NSCM, 10 % in RNC-07) adds the absolute response to a static torque on
+  every floor, and the case can act in a second and third direction, each with
+  its own spectrum and scale factor, joined by SRSS or by 100 % of one plus a
+  share (30 %) of the others. Displacements, reactions, member forces, storey
+  shears and drifts, reaction totals, the report and the results workbook carry
+  both; the torques have a table of their own. The storey checks scale each
+  direction of such a case on its own, and the combination generator does not
+  pair it again with the 100 % + 30 % rule.
+
+- The **SAP2000 import and export** keep a spectrum case's accidental
+  eccentricity and its directions, which used to leave the case out.
+
+- **Design of concrete walls of shells, and ordinary walls.** Design → Concrete Walls
+  adds a wall for each pier label and a coupling beam for each spandrel label, and
+  checks every storey with the forces of the shells. A wall is special (ACI 318-19
+  18.10) or ordinary (Chapter 11: shear, least steel, spacing and out-of-plane axial
+  strength). A coupling beam without diagonals can have longitudinal bars: its
+  flexure is checked and, in a special wall, its shear is not less than 2 Mpr / ln.
+  The report gains a chapter on walls with the bars and boundary elements of each
+  pier. Verification cases D-39 (SEAOC Volume 3, Example 1, with shells) and D-40.
+
+- **Concrete walls with flanges (T, L, C, I or box).** A pier label may cover shells
+  that turn a corner: Design → Concrete Walls checks it with its effective flanges
+  (18.10.5.2), bending about both axes at once, and the shear of the webs and of the
+  flanges. Verification case D-41.
+
+- **Wind on the roof and the cladding of any 3D model.** Define → Wind on Roof
+  and Cladding loads the purlins, girts, rafters, columns or shells of a model
+  that no wizard made, with RNC-07 or ASCE 7-16: the wind of the main system
+  **with the uplift of the roof** (`WIND +X` …), or components and cladding by
+  zones and effective area (RNC-07 Arto. 58, ASCE 7-16 chapter 30;
+  `WIND CC SUCTION`, `WIND CC PUSH`). It reads the envelope (flat,
+  single-pitched or gable, ridge along X or Y) from the model.
+
+- **Crane loads on the runway beams of any 3D model.** Define → Crane Loads
+  puts a bridge crane (two lines of runway beams) or a monorail (one line) on
+  the selection, with RNC-07 Arto. 10 or ASCE 7-16 4.9: wheel loads from the
+  weights or the data sheet, impact, transverse and longitudinal forces, with
+  the crane over each support and in each span. The cases go in a `CRANE`
+  envelope, which Define → Load Combinations takes as one live load.
+
+- **Torsion, T, L and circular members in the concrete design** (ACI 318-19 and
+  318-25). Design → Concrete Frame Check checks torsion over its threshold: the
+  size of the section, the closed stirrups with the shear, the longitudinal steel
+  with the bending and the stirrup spacing (22.7, 9.5.4.3, 9.7.6.3.3), as
+  equilibrium torsion or reduced to φTcr as compatibility torsion (22.7.3.2).
+  Design → Concrete Reinforcement Design now designs T and L beams, circular columns
+  with ties or a spiral, and the steel of torsion with bars on the side faces. The
+  calculation memory and the drawings show the new bars and shapes. Verification
+  Manual D-42, D-48 and D-49.
+
+- **Direct Analysis Method with a response spectrum.** Design → Direct Analysis
+  Method no longer leaves out the combinations with a response spectrum: their
+  gravity part is a second-order case, a modal case starts from it with the
+  stiffness x0.8, the spectrum runs again on that modal case, and a load
+  combination `DAM …` adds the two and is the load set of the Steel Frame Check.
+  The Steel Frame Check says when no load set carries second-order effects, and
+  the Warehouse Wizard ticks the direct analysis method by default (LRFD codes).
+
+- **Modal cases on a preloaded structure.** Analyze → Analysis Cases, Modal:
+  preload static cases run first and stay on the structure; with P-Delta on the
+  preload (1.2D + L, say) the periods are those of the loaded structure. The
+  ETABS import turns ETABS's preset P-Delta into such a preload of its modal
+  cases, so their periods come close to ETABS's. A response spectrum case on such a
+  modal case takes its preloads and stiffness factor too: its forces are the
+  earthquake's on the P-Delta stiffness of the gravity load, without the gravity
+  forces themselves. The linear static cases ETABS solves on its preset P-Delta
+  are imported the same way: each runs on the stiffness of the structure under
+  that load and reports its own loads only, so they still add up in combinations.
+
+- **Help → Verify Calculations.** Solves the cases of the Verification Manual on the
+  user's computer with the installed solver, in a few seconds and without touching the
+  project; lists every quantity beside its reference, error and tolerance; and saves a
+  PDF certificate with the version, the solver, the system and the date, in English or
+  Spanish. The analysis command line does the same with `--verify`, and the smoke test
+  of the packaged application runs it before a release.
+
+- **ETABS import: footings and mats on soil springs.** A floor with an area
+  spring (`AREASPRING ... U3`, compression only when ETABS says so) becomes a
+  meshed shell on its spring bed, so a building that stands on soil springs has
+  vertical support. Filled decks now weigh their concrete and sheet; cold-formed
+  lipped channels are built from their bent plate; joints, frames and shells
+  keep their ETABS label and storey as their name (`B12@Story1`); a bay closed
+  where two beams cross takes its floor load; and a file of ETABS tables (not a
+  model) is refused with what it is. A floor without a diaphragm now ties its
+  storey as a rigid one (ETABS stiffens the deck in its plane), and frames ETABS
+  does not mesh at crossings, such as bracing rods, keep Run's auto-mesh off, so
+  the periods come close to those of ETABS.
+
+- **Stiffness factor of a modal case.** Analyze → Analysis Cases, Modal: the
+  factor on the frames' stiffness (1 by default; 0.8 to compare with a program
+  that keeps the direct analysis reduction in its periods). The ETABS import
+  says when a file's steel design uses direct analysis.
+
+- **Import ETABS text (.e2k).** File → Import → ETABS Text reads a building
+  drawn on storeys: points and lines placed on each storey become joints and
+  frames, with the storeys, grid lines, rigid diaphragms, materials, frame
+  sections, local axes, releases, point and frame loads, linear static cases
+  and combinations. Each storey of a wall is a shell that Run meshes into
+  pieces of at most 1 m, with its uniform loads. A floor is not modelled (unless it stands on soil springs): its
+  uniform loads and load sets, and its slab's own weight (as the load pattern
+  `Slab self weight`, in every static case that carries self weight), go to the
+  beams of the framed bays it covers as floor loads, and its diaphragm takes
+  every joint of the storey inside it. The mass source, eigen modal cases and
+  response spectrum cases on a tabulated spectrum come across too. Sections
+  from a database (W, HSS, L… with `FILE "AISC15"`) are looked up in the AISC
+  v16 table, channels, angles, double angles and tees given by their
+  dimensions are built from their plates, rods and circles need only their
+  diameter, and a point's third coordinate puts it below its storey. A joint
+  only pinned members reach has its rotations held, and a joint no element
+  reaches is removed, so the model solves where ETABS drops those DOFs. Ramps,
+  null areas, cold-formed shapes other than lipped channels and code spectra are
+  counted and reported, and the log says so when no joint is held
+  vertically and when a seismic, wind or notional pattern (ETABS automatic
+  loads) arrives empty. Joints within 5 mm of each other are merged, as ETABS
+  joins them. Imported static cases solve with UmfPack. Written from the text format alone,
+  without CSI software, and checked against the key names of real models (no
+  file ETABS saved is in the repository) (#447).
+
+- **SEAOC validation examples.** `examples/seaoc_*` rebuild worked examples of
+  the 2012 IBC SEAOC Structural/Seismic Design Manual, starting with Vol. 4
+  Design Example 1 (six-storey steel special moment frame with RBS
+  connections), and [docs/validation/seaoc.md](docs/validation/seaoc.md)
+  compares the manual's numbers with the program's: the equivalent lateral
+  forces, the RBS geometry and probable moment, the hinge shear, the panel
+  zone and the storey checks agree. Design Example 2 (SCBF on line 1) agrees
+  on the brace and column forces, the brace strengths and the capacity-limited
+  column and beam forces. Design Example 3 (BRBF, 3D)
+  agrees on the storey forces, the line-4 drifts and brace forces, and the
+  displacements within about 10 %. Design Example 4 (plate shear wall, strip
+  model) gives the manual's period, with deflections 15 to 22 % smaller.
+  Design Examples 8 and 9 (base plates) reproduce the Design Guide 1 numbers;
+  the manual departs from DG1 in the plate thickness and the rod strength.
+  Design Example 7 (deck diaphragms) agrees on the diaphragm forces, the
+  collector level forces and the end shears of Example 7A.
+
+- **SEAOC validation, Vol. 5 (isolation and dampers).** `examples/seaoc_v5_e1_lrb`,
+  `seaoc_v5_e1_fp` and `seaoc_v5_e1_effective` (Design Example 1, isolated
+  building) and `examples/seaoc_v5_e2_smf_dampers` (Design Example 2, SMF with
+  viscous dampers) rebuild two worked examples of the 2012 IBC SEAOC
+  Structural/Seismic Design Manual, compared in
+  [docs/validation/seaoc.md](docs/validation/seaoc.md). Isolation: the
+  lead-rubber loops (Keff and energy, nominal and bounds), the friction pendulum
+  test loops, TD, DD and DM agree; the torsion amplification of the model's
+  bearings is 1.10 against the 1.15 of Eq. 17.5-5, and the program's friction
+  pendulum element is 0.6 to 2 % stiffer than the manual's straight bilinear
+  line. Dampers: the ELF, the P-Delta deflections and periods, the
+  first mode shape and the dampers' damping ratio (24.9 % and 12.4 % against
+  25 % and 12 %) agree; the example's modal case is first order, so its
+  periods are 4 to 8 % shorter. The manual's response history records are not
+  published.
+
+### Changed
+
+- **No SAP2000 file is ever committed**: the S2K tests build their files at run time, and a test fails if the repository tracks a `.s2k`, `.$2k`, `.sdb` or `.e2k` file or a file holding SAP2000's program control table.
+
+- **Masonry → Reinforced Walls checked against the TMS 402-16 text.** A squat
+  wall (Mu/(Vu dv) below 1) of any class now has the maximum flexural
+  reinforcement of α = 1.5 (9.3.3.2.4: no limit only with R ≤ 1.5), where an
+  ordinary wall had none; an intermediate wall's horizontal bars may be 120 in.
+  apart (7.3.2.3.1; the 48 in. of 7.3.2.5 is for the vertical bars only); and a
+  special wall's vertical reinforcement must be at least a third of the shear
+  reinforcement required (7.3.2.6 c). The other clauses and equations (φ,
+  εmu, stress block, Equations 9-15 to 9-21, 7.3.2.6.1.1) were confirmed.
+- **Deck diaphragm collectors.** Design → Deck Diaphragms designs a collector
+  for the level force of ASCE 7-16 12.10.2.1, the largest of Ω0 Fx, Ω0 Fpx and
+  Fpx,min but not more than Fpx,max, instead of Ω0 times the diaphragm shear
+  without that cap. Checked against SEAOC Vol. 4 Example 7A (Tables 7A-2 and
+  7A-4).
+
+- **Beam end stirrups run to the end quarter.** Design → Concrete Reinforcement
+  Design chooses the end stirrups for the shear of the quarter of the span at
+  each end, so their zone is now at least L/4 long (2 h when longer); it was
+  2 h, and Design → Concrete Frame Check found the middle spacing short just
+  past it. The drawings label the zone *EXTREMO*.
+
+- **Footings under a large base moment.** When the column's factored reaction
+  alone falls outside the footing, the strength checks take the pressure of the
+  reaction plus 0.9 × the weight of footing, pedestal and fill (which loads the
+  slab back) instead of failing at any size. Sizing a footing is several times
+  faster (the pressure planes and strip integrals are cached), and the footings
+  chapter of the report is in Spanish when the report is.
+
+- **Minimum flexural steel only where it is needed.** Design → Concrete
+  Frame Check applies As,min (9.6.1.2) to a face only when the member puts it
+  in tension, and not where φMn is at least 4/3 of the moment (9.6.1.3); it
+  used to flag the compression face of a beam too.
+
+- **The concrete frame check is about fifteen times faster.** The design
+  curve of a section (φPn, φMn) is built once per curve and sign, not once per
+  station and load set.
+
+- **Results changed: skewed pinned members.** A member pinned at an end
+  (M2 and M3 released, torsion kept) whose axis is skewed to the global axes
+  is released inside its element when the element can do it exactly
+  (`elasticBeamColumn`, elastic section without shear areas, only full-length
+  uniform loads), instead of hanging off a hidden node held by a penalty
+  spring. The telecom tower's sections have no shear areas now, so its braces
+  take that route: the legs' spin was held only by those springs (condition
+  number 1e11) and the tower's results differed between processors in the
+  fifth digit. `tower_lattice_30m` moves by up to 0.1 % (`docs/results-changes.md`).
+
+- **The steel frame check designs steel members only.** A member whose
+  section is made of a concrete or masonry material is left out with a note,
+  even when its section is named after an AISC shape or the overrides name
+  one. A hot-rolled member with no grade of its own or of its family takes Fy
+  and Fu from its section's steel material (A36 is checked with 36 ksi), no
+  longer from the dialog's values, which now apply only to members without a
+  steel material.
+- **The Windows executable has an icon and a version.** `OpenSeesStudio.exe`
+  shows the OpenSees Studio icon in Explorer and the taskbar, and its
+  Properties → Details tab names the product, the version and the license.
+  Its bootloader is now built from source for each release instead of the
+  stock PyInstaller one, which a few antivirus engines flag in every program
+  that uses it.
+
+- **Results changed: concrete frame check.** Columns and the beams that meet them carry
+  second-order moments by default. A frame with Q ≤ 0.05 and stocky columns does not change.
+
+- The beam sheets draw each bar as the piece to cut: the added bars over an inner
+  support are one bar instead of two halves, long bars show their laps, and in a
+  special moment frame the stirrups are closer along them (18.6.3.3).
+
+- Material Quantities counts the reinforcement of designed beams and columns from the
+  bending schedule, with stirrups, ties, hooks and laps, instead of the bars of the
+  section.
+
+- **ACI 318-25 is the edition of new projects** in every concrete, footing, pile cap and
+  base plate design; 318-19 is still in the Edition box. A project saved with one of those
+  designs stays on 318-19 and gives the same results; its file now names the edition. A
+  project saved without any starts with 318-25.
+
+- **Hinges of concrete beams and columns at the target displacement (ACI
+  369.1-22).** Design → Target Displacement and the report list, for both ends of
+  every concrete beam and column, the plastic rotation at δt against the IO, LS and
+  CP limits of ASCE 41-23 Chapter 10, next to the steel table. The limits depend on
+  the axial load, the stirrups and the shear at yielding. The dialog asks what the
+  model does not say: splices, embedment, the hooks of the ties, and whether the
+  strengths are nominal. Joints, walls and slab-column connections are not assessed
+  yet.
+
+- **Load combinations take a wind of one direction with one sign.** Define →
+  Load Combinations no longer reverses `WIND +X`, `WIND -X A`,
+  `WIND CC SUCTION`…: the opposite wind is another case, and a reversed
+  suction is not a wind. `WIND X` and `WIND Y` still act both ways.
+
+- The example `rnc07_ejemplo_iii_fundacion` has thicker corner footings (1.0 m):
+  the torsion of the corner columns asks for larger bars, and their hooks need the
+  depth. Its analysis results are the same.
+
+- **Verification Manual: reports.** Ten new cases (R-01 to R-10) read the finished
+  files back and compare their numbers with closed forms or with the stored
+  results: the report (static, modal, spectrum and storey results, steel and
+  concrete ratios) in every unit system, in Word and in Spanish; the calculation
+  memory in its four formats and two languages; and the results workbook in .xlsx
+  and .ods.
+
+- **Steel design to AISC 360-22.** New projects are checked with AISC 360-22;
+  a project saved with 360-16 keeps it until you change **Edition** in Design →
+  Steel Frame Check. A file that never stored design settings takes 360-22. Under
+  360-22, besides the HSS torsion of H3 that was already there: minor-axis bending
+  with slender flanges uses 0.70 E (F6-4, 1.4 % more), noncompact HSS walls the exact
+  interpolation of F7-2 and F7-6 (under 0.1 %), and a column whose girts or purlins
+  hold one flange only can be checked for torsional buckling about them (E4-10) with
+  the new **Bracing offset ya**. A new **Lz** gives an I-shape its own torsional
+  length in both editions. Both are saved only when used.
+
+- **Connection checks to AISC 360-22.** Fillet welds take the load angle
+  (`kds`, J2-5), and kds = 1.0 for welds to the end of a rectangular HSS in tension;
+  shear tabs offer ASTM F3148 bolts (Group 144); bolt groups and section numbers are
+  those of the 2022 edition.
+
+- **Verification Manual as quality control.** `docs/verification-manual.md` is
+  organised as Analysis (linear static, nonlinear static, linear dynamic,
+  nonlinear dynamic), Design by material and Reports, with a coverage table that
+  also lists what has no case yet. Fifteen new analysis cases (V-23 to V-37):
+  chained cases, a factored combination with 0.8 E, Euler columns, a three-bar
+  truss and a portal frame pushed to collapse, snap-through, tension-only X
+  bracing, damped free vibration, resonance, SRSS and CQC of a two-storey
+  building, an elastic and an elastoplastic oscillator under a ground motion
+  against solutions computed without OpenSees, a sudden load on a yielding
+  spring, Coulomb friction and a pendulum released at 90°. The cases moved from
+  `tools/verification_manual.py` to `opensees_studio.services.verification`.
+
+- **Verification Manual: sources and models to open.** Every case says where its
+  reference comes from (work, edition, example or equation, page) and how the
+  citation was confirmed; one not compared with the publication yet is marked.
+  The models of the analysis cases, and of the two design cases that start from
+  an analysis, are in `examples/verification/`, and the manual says where to read
+  each quantity. Three AISC citations were wrong and are corrected, with no change
+  in the program's results: D-01 is 893 kips in Example E.1A (not 892), D-02 is
+  305 kip-ft in F.1-2B (not 306 in F.1-2A) and D-04 is Example H.1B (not H.1A).
+
+- **Verification Manual: design by material.** Twenty-two new design cases (D-16
+  to D-37) from published examples, each compared with its publication: end plates
+  and plate shear walls (AISC Design Guides 4 and 20), special walls, coupling
+  beams and flat plates (SEAOC, StructurePoint), cold-formed members and deck
+  diaphragms (AISI, SDI), reinforced masonry walls and the simplified method of
+  RNC-07 (Taly, Klingner, RNC-07), composite beams, floor vibration and joists (AISC,
+  AISC Design Guide 11, Vulcraft), and base plates, footings and piles (AISC Design
+  Guide 1, ACI 318, SEAOC). Cold-formed steel, masonry, composite members and
+  foundations had no case before.
+
+- **Verification Manual: the design codes compared with their text.** The eleven
+  cases that cited AISC 360-16, AISC 341-22 or ACI 318-19 without having been
+  compared with them (V-24, D-05 and D-07 to D-15) now give the page of each
+  clause. No equation or expected value changed; D-12 to D-14 now say that they
+  check nominal strengths, and D-13 gives all the dimensions it uses.
+
+### Results changed
+
+- **Concrete frame check.** The shear of a T or L beam takes its
+  web as bw; it was the gross area over the depth, which is wider and gave a shear
+  strength that was too high. A circular member is checked for the resultant
+  shear with bw = D and d = 0.8 D, and for the resultant moment. Torsion over the
+  threshold is checked with the stirrups and bars instead of only flagged. The
+  moment strength of a member with more steel in one face, or with a flange, could
+  come out too low (up to a half in a T beam with bars in one face only): the
+  interaction curve joined points of the two senses of bending. In a special moment
+  frame that also lowered the shear by capacity, which was unsafe.
+
+- **Columns of special moment frames.** With Pu > 0.3 Ag f'c the
+  hoops of the ends take kn = nl / (nl - 2) of Table 18.7.5.4, which was 1 and
+  asked for too little steel, and the bars held by ties stand at most 200 mm apart
+  (18.7.5.2(f)). The joints take the coefficients of ACI 318-19 Table 18.8.4.3
+  (1.7, 1.3, 1.0, 0.7), by the direction of the shear.
+
+- `seaoc_v1_e2_spectrum`, case RS X: the 10 s oscillator takes SD1 TL / T²
+  instead of Sa(TL) (see `docs/results-changes.md`).
+
+### Fixed
+
+- Pressing OK in Design → Concrete Frame Check no longer drops the coupling beams and
+  the piles saved with the project.
+
+- The SAP2000 export wrote a response spectrum case without its scale factor.
+
+- Display → Response Spectrum drew the spectrum without the case's scale factor,
+  so the mode markers did not fall on the curve.
+
+- **Run's auto-mesh: a bar cut at a crossing is still split at the joints on
+  it.** Its pieces were new elements outside the selection, so a member ending
+  on such a bar beyond the crossing was left unconnected and vibrated on its own.
+
+- **Run's auto-mesh: a frame ending near another's end.** A beam that ends on a
+  chord a few centimetres from the chord's joint was taken as ending at the joint
+  and left unconnected; only a node within a tenth of the tolerance of a bar's
+  end is now its end.
+
+- **Results changed: shear of tee stems.** The stem of a tee now takes its shear
+  strength from G3 (`Cv2` with kv = 1.2), as both editions of AISC 360 ask, where
+  it took the web formula of G2.1. Only five shapes with very thin stems change
+  at Fy = 50 ksi (MT6X5.4 and MT6.25X6.2 among them): 3 to 11 % less strength.
+
+- **Labels of flexural-torsional buckling.** Tees and channels cite E4-3, the
+  equation they use, where they said E4-5.
+
+- **A pushover could stop one step before its target.** When the target
+  displacement divided by the step size is a whole number that floating point
+  writes just below it (0.3 with steps of 0.1, 0.88 with steps of 0.002), the
+  last step was not run. No bundled example was affected. Found by the
+  snap-through case of the Verification Manual.
+
+- **Results changed: zees with inclined lips were slightly too small.** The
+  flange and the lip of a cold-formed zee stopped short of the outside corner
+  when the lip is not at 90°. An 8ZS2.25x059 with lips at 50° had 0.5 % less area
+  and Ix and 3 % less Iy than the AISI Manual prints; it now agrees to the printed
+  figures. The old values were on the safe side for strength and stiffness. Cees and zees with lips at 90°
+  do not change, and no bundled example uses a zee. In a project already
+  saved, the analysis keeps the stored section properties and the design check uses
+  the corrected ones; pick the section again to update both. Found by the Verification Manual.
+
+- **Results changed: reaction totals of a joint with a restraint and a spring.**
+  The reaction of such a joint (a footing fixed in plan on a vertical spring)
+  already carries its spring, and the reaction totals per case and combination
+  added the spring a second time: a 6 m beam under 20 kN/m gave 180 kN instead of
+  120 kN. The reaction of each joint, the forces and the displacements were right.
+  Found by the Verification Manual.
+
+- **The report's support reactions leave no support out.** Joints held only by
+  springs were missing from the table of support reactions, from its sum and from
+  the count of supported joints.
+
+- **The calculation memory prints the largest value of each limit state.** The
+  table and the calculation steps of a steel or cold-formed member showed every
+  limit state at the governing station only, so the shear of a simple beam that
+  governs in bending was printed as zero. Each limit state is now shown where its own
+  ratio is largest, with its load set and station. The governing ratio and the
+  status of every member are the same as before.
+
+- **SAP2000 import: a case's scale factor on area loads.** A SAP2000 static
+  case that applies a load pattern with a factor other than 1 made a copy of
+  the pattern with every frame and joint load scaled but its area pressures
+  and floor loads left as they were; they are scaled now.
+
+- **Run's auto-mesh in a model drawn in millimetres.** A frame whose end lands
+  on another one's span, or two frames that cross, were not divided in a model
+  in millimetres or inches (the tolerance that keeps the ends clear was taken
+  as a fraction of the bar instead of a length), so the joint stayed
+  unconnected and the analysis could fail with a singular matrix. The search is
+  also much faster on large models: tens of thousands of frames now take
+  seconds, not minutes. Several crossings at one point no longer leave a
+  piece from a joint to itself, and a crossing next to an existing joint
+  reuses it instead of laying a new one on top without joining them.
+
+- **OCBF brace slenderness (AISC 341 F1.5b) only for V braces.** The
+  `4 sqrt(E/Fy)` limit is for braces in V or inverted-V configurations; it was
+  applied to every OCBF brace and flagged X braces (SEAOC Vol. 4 Ex. 6, ratios
+  1.01 to 1.05). A brace is in a V when an end meets a beam away from the
+  columns and every brace meeting there comes from the same side.
+
+- Design → Concrete Frame Check no longer drops the special walls of
+  Design → Concrete Walls when its settings are saved.
+
+- **SMF hinge shear and panel zone (AISC 358 / 341).** The shear at an RBS
+  hinge is now Eq. 2.4-3, `2 Mpr / Lh + Vgravity`, with `Lh` between the
+  hinges (the span less half of each column depth and `2 Sh`) and the
+  gravity shear of 1.2D + 0.5L + 0.2S at the hinge; before it took `L - 2 Sh`
+  and no gravity. The panel zone demand is projected from `Mpr` at the hinges
+  (E3.6e) less the column shear of the mechanism, with φv = 1.00 (Ωv = 1.50)
+  instead of 0.90. SEAOC Vol. 4 Ex. 1 now agrees (V 137 kips; panel zone Ru
+  1158 kips: the manual's 1034 drops the `Vh Sh` term with the wrong sign).
+
+- **SCBF capacity design (AISC 341 F2.3).** Each brace takes Ry and Fy of its
+  own steel grade (A500 Gr. B round HSS: 42 ksi, Ry 1.4), not the global
+  settings, and the columns and beams take the forces of the two mechanisms
+  (all braces at their expected strength; compression braces post-buckled) by
+  statics, instead of every seismic force times the largest brace ratio.
+  SEAOC Vol. 4 Ex. 2 columns (640 kips) and beams (296/335 kips) now agree.
+
+- **AISC 341-22 Table D1.1 limits.** Round HSS walls (cases 3, 6, 16, 18) are
+  linear in `E / (Ry Fy)`, not in its square root, and cases 2 (0.65/0.76) and
+  15 (0.64/1.67) take the values of the 2022 table.
+
+- **Torsional irregularity and Ax (ASCE 7 Table 12.3-1, Eq. 12.8-14).** The
+  average of the two ends is algebraic: when they move opposite ways it is
+  smaller than the mean of their magnitudes, and the ratio and Ax are larger
+  (SEAOC Vol. 1 Ex. 12: Ax 3.0, the program gave 1.86). A pure rotation is an
+  extreme torsional irregularity.
+
+- **Response spectrum scale check.** *Needed* multiplies the case's own scale
+  factor by max(1, V / Vt), so an elastic spectrum with Ie / R in the scale
+  factor keeps it (it used to ask for 1.0, and Apply dropped R / Ie).
+
+- **ASCE 7 case spectra past TL.** A response spectrum case made from an ASCE 7
+  target goes on along SD1 TL / T² up to 4 TL; it used to stop at TL and hold
+  Sa(TL) for every longer period.
 
 ## [0.0.94] - 2026-12-22
 
@@ -34,9 +1593,193 @@ refused instead of silently downgraded).
 - **Tables no longer cut their text at 125 %**: the Concrete Frame Check's titles and values ("Governing check" read "verning che", "0.335" read "0.3..."), the Reactions panel's values after Run All ("14.466" read "14.4...") and the Project panel's ids and coordinates ("#9001" read "#90..."); a table wider than its panel scrolls sideways.
 - **Canvas: loads drawn after a run keep their pattern key.** With results in memory the case name took the top-left corner and the "Patterns (n)" key was hidden, leaving the colour of each pattern unexplained; the key now sits under the case name.
 
-### Changed
+- **OCBF brace slenderness (AISC 341 F1.5b) only for V braces.** The
+  `4 sqrt(E/Fy)` limit is for braces in V or inverted-V configurations; it was
+  applied to every OCBF brace and flagged X braces (SEAOC Vol. 4 Ex. 6, ratios
+  1.01 to 1.05). A brace is in a V when an end meets a beam away from the
+  columns and every brace meeting there comes from the same side.
+- Design → Concrete Frame Check no longer drops the special walls of
+  Design → Concrete Walls when its settings are saved.
 
-- **No SAP2000 file is ever committed**: the S2K tests build their files at run time, and a test fails if the repository tracks a `.s2k`, `.$2k`, `.sdb` or `.e2k` file or a file holding SAP2000's program control table.
+- **SMF hinge shear and panel zone (AISC 358 / 341).** The shear at an RBS
+  hinge is now Eq. 2.4-3, `2 Mpr / Lh + Vgravity`, with `Lh` between the
+  hinges (the span less half of each column depth and `2 Sh`) and the
+  gravity shear of 1.2D + 0.5L + 0.2S at the hinge; before it took `L - 2 Sh`
+  and no gravity. The panel zone demand is projected from `Mpr` at the hinges
+  (E3.6e) less the column shear of the mechanism, with φv = 1.00 (Ωv = 1.50)
+  instead of 0.90. SEAOC Vol. 4 Ex. 1 now agrees (V 137 kips; panel zone Ru
+  1158 kips: the manual's 1034 drops the `Vh Sh` term with the wrong sign).
+- **SCBF capacity design (AISC 341 F2.3).** Each brace takes Ry and Fy of its
+  own steel grade (A500 Gr. B round HSS: 42 ksi, Ry 1.4), not the global
+  settings, and the columns and beams take the forces of the two mechanisms
+  (all braces at their expected strength; compression braces post-buckled) by
+  statics, instead of every seismic force times the largest brace ratio.
+  SEAOC Vol. 4 Ex. 2 columns (640 kips) and beams (296/335 kips) now agree.
+- **AISC 341-22 Table D1.1 limits.** Round HSS walls (cases 3, 6, 16, 18) are
+  linear in `E / (Ry Fy)`, not in its square root, and cases 2 (0.65/0.76) and
+  15 (0.64/1.67) take the values of the 2022 table.
+- **Torsional irregularity and Ax (ASCE 7 Table 12.3-1, Eq. 12.8-14).** The
+  average of the two ends is algebraic: when they move opposite ways it is
+  smaller than the mean of their magnitudes, and the ratio and Ax are larger
+  (SEAOC Vol. 1 Ex. 12: Ax 3.0, the program gave 1.86). A pure rotation is an
+  extreme torsional irregularity.
+- **Response spectrum scale check.** *Needed* multiplies the case's own scale
+  factor by max(1, V / Vt), so an elastic spectrum with Ie / R in the scale
+  factor keeps it (it used to ask for 1.0, and Apply dropped R / Ie).
+- **ASCE 7 case spectra past TL.** A response spectrum case made from an ASCE 7
+  target goes on along SD1 TL / T² up to 4 TL; it used to stop at TL and hold
+  Sa(TL) for every longer period.
+
+- **A column with a moment that is only round-off failed the biaxial check.**
+  An eccentricity below the smallest of the interaction curve gave a zero
+  capacity, so a column loaded almost axially had an infinite Bresler ratio;
+  it now takes the capped plateau φPn,max.
+
+- **File → Project Information** no longer resets the display units and the
+  workspace (the contextual ribbon tab) when you press OK.
+- Design → Tower Members found no members in a tower built with the interface
+  in Spanish (its groups are "Patas", "Diagonales", "Horizontales", "Poste").
+
+- **Results changed: chained preloads.** A case whose preload case has a
+  preload of its own now starts from the whole chain: case 1 preloaded by 2,
+  itself preloaded by 3, ran 2 and then 1 and left 3 out (an external
+  validation of 0.0.88 found a reaction of 101 instead of 121). And a case
+  with two or more preloads whose patterns use a Linear series applied the
+  first one twice (2 x 20 + 100 instead of 120): each preload is now locked
+  with `loadConst -time 0.0` before the next one starts. Static, pushover and
+  transient cases are all fixed; a case with a single preload is unchanged.
+- **The exported OpenSees script runs the same analysis as the application.**
+  A static case with a stiffness factor or P-Delta exported the full-stiffness,
+  first-order model (a cantilever with factor 0.5 deflected half as much in the
+  script), and a transient case exported no preload, so a sustained load
+  started from zero. The script now builds the case's own model, runs and locks
+  the preloads before a transient case, computes mode-1 Rayleigh damping from
+  its own eigenvalue, takes off the removed patterns, and stops with an error
+  when a step does not converge (a transient step first tries the
+  application's fallback algorithms).
+
+- **A Warehouse Wizard stiffening truss no longer leaves its bottom chord
+  loose.** Every web member was pinned both ways, so nothing held the bottom
+  chord across the building: the model had a mechanism, and its sideways
+  displacements were whatever the solver's round-off made them (0.45 m under
+  the live load on one machine, 2 mm on another). Each vertical is now pinned in
+  the plane of the truss and framed into the rafter in the plane of the frame.
+  A warehouse generated before this keeps its model: generate it again to get
+  the fix.
+
+- **The load dialogs no longer pre-select another project's load pattern.**
+  They offer the pattern used last, but after New or Open a pattern with the
+  same number and another name (pattern 2 was LIVE, now it is WIND) is no
+  longer chosen for you.
+- **Catalog materials run.** Only the Elastic one of the 34 gidopensees catalog
+  materials could be analysed; the others stopped the run. Each one that is a
+  Library material (Steel01/02, the concretes, Hysteretic, the soil springs, the
+  wrappers…) now runs as that material, with exactly the same command; the
+  hyperbolic gap, the bond-slip (kip-in projects), the multi-yield soils in
+  their elastic stage and the contact material have their own. Ramberg-Osgood,
+  Damage2p and user materials are not in this OpenSees build and say so.
+- **Poisson's ratio must be below 0.5.** An elastic isotropic material or a
+  plate section with ν = 0.5 is incompressible: its bulk modulus is infinite and
+  a solid or shell model is singular. ν now has to be below 0.5; a file saved
+  with exactly 0.5 still opens, with ν = 0.49999999 and a line in the log naming
+  the material or section.
+- **Two windows with unsaved new projects no longer share one recovery copy.**
+  Each window now writes its own autosave of a never-saved project, so one can
+  no longer overwrite (or, on closing, delete) the other's. The start page
+  offers to recover only the copy of a window that is gone, and a copy left by
+  an earlier version is still offered.
+- **g is the same exact value in every unit system.** The ft-kip and in-kip
+  systems used a g rounded to seven digits (32.17405 ft/s², 386.0886 in/s²);
+  they now take it from 9.80665 m/s², like the others (a change of 5 in 10⁸).
+  Define → Add Path TimeSeries starts its factor at g in the project's units
+  instead of 386.4 in/s² whatever the units were.
+- **A NaN or an infinity can no longer cost you the project file.** A value like
+  `nan`, `inf` or `1e400` typed in the Model Tables (or set from a script) was
+  accepted, saved as `null`, and the saved file then refused to open — after
+  replacing the good one. Every model field now refuses a non-finite number, the
+  Model Tables name the cell, and a save that still finds one writes nothing.
+- **Seismic Loads with two diaphragms on one floor.** The equivalent lateral
+  force of a storey went whole to the first diaphragm found on it, so a second
+  block on the same level (an expansion joint, two towers on one podium, a split
+  slab) got none. Each diaphragm now takes the share of the floor's mass it
+  carries, with its own accidental torsion, and joints no diaphragm ties keep
+  theirs. A floor with one diaphragm or none is loaded as before.
+- **Time-history animation shows the real amplitude.** File → Export →
+  Time-History Animation scaled every frame on its own, so a quiet instant
+  looked as deformed as the peak. One scale, from the peak of the whole
+  history, now holds for every frame.
+- **The ft-kip unit system names its mass unit.** It read "US (ft, kip, slug,
+  s, ksf)", but a mass in that system is in kip·s²/ft, a thousand slugs: a mass
+  typed in slugs gave periods about 31 times too long. Lists, logs and reports
+  now show "US (ft, kip, kip·s²/ft, s, ksf)"; files are unchanged.
+- **Editing groups or grid lines keeps the results.** They no longer count as a
+  model change, so the model lock does not ask to unlock and the results stay
+  current. Batch results stored by an earlier version are still offered.
+- **A project that refers to something it does not hold says so when it
+  opens.** A node, section or pattern missing from a hand-edited or damaged
+  file is now listed in the log as the file opens, instead of failing later at a
+  drawing or a run.
+- **File → Import → OpenSees Tcl follows Tcl's arithmetic.** `expr 7/2` gave
+  3.5 where Tcl gives 3, `^` was read as a power where Tcl reads XOR, `int()`,
+  `round()`, `double()`, `fmod()` and `hypot()` were left unevaluated, and an
+  exponent tower such as `9**9**9` kept the import busy. A script that counts
+  elements or steps with integer division now imports the model Tcl builds.
+- **Define → Coordinate System/Grids refuses a grid ordinate
+  that is not a number.** A cell such as `3,5x` became 0 without a word; OK now
+  names the axis and row and keeps the dialog open.
+- **Smaller fixes from the code audit.** A long run no longer keeps its whole
+  solver output in memory (only the last 2,000 lines); a member with no axial
+  force and no axial capacity is no longer reported at an infinite ratio; ASCE
+  7-16 says "R and Ie must be positive" instead of failing on a division by
+  zero; a response spectrum case warns when a mode has a negative eigenvalue
+  (an unstable model); a number that rounds to a million is shown as 1e6, not
+  1000000; a save is on the disk before it replaces the file; and Options →
+  Solver stops a download longer than the published file and keeps the
+  previous OpenSeesPy if the new one cannot be put in place.
+
+- **The fork's design checks read the axial force tension positive, as everything here
+  does.** The SMF joint check (Pr), the special RC frame, the automatic reinforcement,
+  special walls and piles turn the diagrams back to compression positive. The SCBF and
+  BRBF capacity designs and the tank beams' tension were already written tension
+  positive and read the opposite brace or face before: the SCBF beams of
+  `seaoc_v4_e2_scbf` and the BRBF members of `seaoc_v4_e3_brbf` change.
+- **The concrete frame check is fast again with the exact interaction capacity.** Each
+  station is screened with the curves read linearly, and the stations near a member's
+  largest flexure or biaxial ratio are checked again exactly, so every ratio is the
+  exact one (the fork's RNC-07 and NSCM buildings: about ten times faster).
+- **Guy tensions of a guyed mast check are the axial forces again.** A corotational
+  truss now stores its axial force in the layout of a truss, and the tower check read
+  the guy's tension from the old global end forces.
+- **Span diagrams after chained preloads hold each preload where it ended.** The
+  runner freezes each preload before the next one starts; the diagram drew the first
+  preload's linear patterns ramped through the whole chain.
+- **A soil block weighed by its body forces runs.** A case whose patterns are empty is
+  not refused when quads or bricks carry body forces, which act in every case.
+- **Bond_SP01 is accepted by the solver.** OpenSees's reminder that its model is in ksi
+  and inches no longer reads as a refusal.
+- **An IFC export names the static cases it cannot carry** (a combination of patterns
+  or a case with preloads; IFC's load cases are the patterns).
+
+### Results changed
+
+- `seaoc_v1_e2_spectrum`, case RS X: the 10 s oscillator takes SD1 TL / T²
+  instead of Sa(TL) (see `docs/results-changes.md`).
+
+- **`rnc07_ejemplo_iii_fundacion`: pedestals.** The model gains the pedestals
+  down to the underside of the footings and the springs follow the resized
+  footings. See `docs/results-changes.md`.
+
+- **`rnc07_ejemplo_iii` and `nscm_ejemplo_iii`: live load and wind.** The
+  roof live load is the 200 kg/m² the RNC-07 example states (p. 141, a
+  terrace slab), not 100; the NSCM model's roof seismic weight follows
+  (100.57 t instead of 98.58 t, base shear 68.1 t) and its modal X case is
+  scaled by 1.231. Both gain the wind cases. See `docs/results-changes.md`.
+
+- **`rnc07_ejemplo_iii` and `nscm_ejemplo_iii`.** The frames now use the
+  elastic twins of the wizard's reinforced sections (periods 0.3 % longer)
+  and gain the gravity cases; the NSCM modal X case is scaled by 1.227
+  instead of 1.224 so it still reaches 100 % of the static base shear. See
+  `docs/results-changes.md`.
 
 ## [0.0.93] - 2026-12-06
 

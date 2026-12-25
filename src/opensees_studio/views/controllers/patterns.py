@@ -63,6 +63,7 @@ class PatternsController(QObject):
         dlg = PathTimeSeriesDialog(
             next_ts_id=proj.next_time_series_id(),
             parent=self._window,
+            units=proj.meta.units,
         )
         if dlg.exec() != QDialog.DialogCode.Accepted:
             return
@@ -132,6 +133,30 @@ class PatternsController(QObject):
             )
         except Exception as exc:
             QMessageBox.critical(self._window, "Add Plain Load Pattern failed", str(exc))
+
+    def pattern_live_load(self) -> None:
+        """Define → Pattern Live Load…: the live load on alternate and adjacent bays."""
+        from opensees_studio.commands.pattern_live_load import SetPatternLiveLoadCommand
+        from opensees_studio.views.dialogs.pattern_live_load import PatternLiveLoadDialog
+
+        project = self._vm.project
+        if project is None:
+            return
+        dlg = PatternLiveLoadDialog(project, self._window)
+        if dlg.exec() != QDialog.DialogCode.Accepted:
+            return
+        plan = dlg.plan()
+        had = project.design is not None and project.design.pattern_live_load is not None
+        if plan is None or not (plan.arrangements or had):
+            return
+        self._vm.apply_command(SetPatternLiveLoadCommand(self._vm, plan))
+        if plan.arrangements:
+            self._shell.log(
+                f"Pattern live load: {len(plan.arrangements)} arrangement(s), "
+                f"{plan.changed} combination(s) take their envelope. Run the analysis."
+            )
+        else:
+            self._shell.log("Pattern live load: arrangements taken away.")
 
     def add_uniform_excitation(self) -> None:
         """Define → Add Uniform Excitation… — base ground-motion pattern."""

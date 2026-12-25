@@ -13,7 +13,10 @@ Exporta el diseño de acero como un documento:
 - **Índice** de todas las barras con su perfil, ratio y estado.
 - **Una hoja por barra**: revisión que gobierna, conjunto de cargas y estación;
   las propiedades geométricas del perfil; cada estado límite con demanda,
-  capacidad y ratio; y los pasos del cálculo (fórmula, sustitución, valor).
+  capacidad y ratio **donde ese ratio es mayor**, con su conjunto de cargas y su
+  estación (fracción de la longitud), así el corte de una viga simple es el del
+  apoyo y no el cero del centro; y los pasos del cálculo de esa misma estación
+  (fórmula, sustitución, valor).
 - **Nudos y conexiones sísmicas**: la tabla de nudos SMF (E3.4a, zona de panel
   J10.6 y placas de continuidad E3.6f), las conexiones RBS de AISC 358-22 y la
   revisión 5.5 de su conexión al alma, las zonas protegidas SCBF, las placas

@@ -203,7 +203,7 @@ def _transient_block(runner: OpenSeesRunner, recorder: _CallRecorder, case: Tran
     """
     project = runner.project
     lines = recorder.lines
-    runner._run_preload_sequence(list(case.preload_case_ids or []), case.id)
+    runner._run_preload_sequence(case)
     n_eigen = _transient_eigen_modes(case, project)
     if n_eigen is not None:
         solver, _reason = resolve_modal_solver(SOLVER_AUTO, free_dof_count(project), n_eigen)

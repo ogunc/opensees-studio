@@ -12,6 +12,7 @@ Two failures are covered here:
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 
 import pytest
@@ -46,10 +47,11 @@ def test_save_project_keeps_the_previous_file_when_the_write_fails(
     target = save_project(_project(), tmp_path / "model")
     before = target.read_text(encoding="utf-8")
 
-    def _explode(self: Path, *args: object, **kwargs: object) -> int:
+    def _explode(fd: int) -> None:
         raise OSError("No space left on device")
 
-    monkeypatch.setattr(Path, "write_text", _explode)
+    # The temp file is written, then synced: the disk fills up there.
+    monkeypatch.setattr(os, "fsync", _explode)
     with pytest.raises(OSError):
         save_project(_project(), target)
 

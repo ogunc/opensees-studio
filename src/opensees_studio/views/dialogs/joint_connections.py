@@ -204,12 +204,15 @@ class JointConnectionsDialog(FittedDialog):
         self.run_check()
 
     def settings(self) -> DesignSettings:
-        """The design settings with every shear tab that differs from its starting one."""
+        """The design settings with the shear tabs stored before and each new one that is not
+        the starting one."""
         units = self._project.meta.units
-        kept: list[ShearTabDesign] = []
+        # A tab stored before stays, whatever the analysis on screen lists.
+        stored = {(t.element_id, t.end) for t in self._settings.shear_tabs}
+        kept = [tab for key, tab in self._tabs.items() if key in stored]
         for result in self._rows:
             key = result.connection.key
-            if key not in self._tabs or not result.beam_shape:
+            if key in stored or key not in self._tabs or not result.beam_shape:
                 continue
             beam = shape_in_units(result.beam_shape, units, self._settings.built_up_by_name())
             if self._tabs[key] != default_tab(result.connection, beam, units):  # type: ignore[arg-type]

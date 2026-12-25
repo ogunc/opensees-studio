@@ -19,7 +19,12 @@ released end connects to a hidden node coincident with the joint:
   global axis (a skewed member that keeps torsion but releases M2 and M3),
   a penalty spring for it, :data:`PENALTY_FACTOR` times the member's own
   rotational stiffness. A fibre member has no elastic stiffness to scale
-  that penalty from, so that one case is refused with a remedy.
+  that penalty from, so that one case is refused with a remedy. The penalty
+  is the last resort: a skewed end of a member the element can release
+  exactly (see "Releases at a constrained joint" for when) is released in the
+  element instead, because a hidden node per pinned brace leaves a lattice
+  tower's legs held in spin only by those springs (condition number 1e11,
+  results that differ from one processor to another in the fifth digit).
 
 The joint's reaction does not include what reaches it through ``equalDOF``:
 :attr:`FramePlan.attached` lists the hidden nodes per joint so the runner can
@@ -92,7 +97,11 @@ from opensees_studio.core import (
     Project,
 )
 from opensees_studio.core.area_loads import pattern_distributed_loads
-from opensees_studio.core.diaphragms import constrained_node_ids, diaphragms_supported
+from opensees_studio.core.diaphragms import (
+    constrained_node_ids,
+    diaphragms_supported,
+    rigid_diaphragms,
+)
 from opensees_studio.core.frame_members import MemberLayout, member_layout, split_member_loads
 from opensees_studio.core.geometry.frame_options import RELEASE_AXIS, RELEASE_DOFS
 from opensees_studio.core.plane import dof_indices, to_solver_coords, to_solver_vector3
@@ -323,7 +332,7 @@ def constrained_joints(project: Project) -> dict[int, str]:
     for link in project.rigid_links:
         joints.setdefault(link.constrained_node, "a rigid link")
     if project.diaphragms and diaphragms_supported(project):
-        for d in project.diaphragms:
+        for d in rigid_diaphragms(project):
             for nid in constrained_node_ids(project, d):
                 joints.setdefault(nid, "a rigid diaphragm")
     return joints
@@ -389,6 +398,11 @@ def check_frame_options(project: Project) -> list[str]:
     return problems
 
 
+def _skewed(layout: MemberLayout, el: Any, end: str) -> bool:
+    """Whether the rotations ``end`` keeps are skewed to the global axes."""
+    return _kept_rotation_dofs(layout, _kept(el.releases.end(end), layout.ndm)) is None
+
+
 def _kept(release: Any, ndm: int) -> list[str]:
     kept = [d for d in RELEASE_DOFS if d not in release.released]
     return [d for d in kept if d == "M3"] if ndm == 2 else kept
@@ -420,6 +434,7 @@ def plan_frame_members(project: Project, pattern_ids: set[int] | None = None) ->
     constrained = constrained_joints(project)
     element_release = _ELEMENT_RELEASE[ndm]
 
+    coords = {node.id: node.coords for node in project.nodes}
     for el in project.elements:
         if not isinstance(el, FrameMember):
             continue
@@ -430,16 +445,18 @@ def plan_frame_members(project: Project, pattern_ids: set[int] | None = None) ->
                 tension_only=_tension_only_bar(project, el, material_tags.take()),
             )
             continue
-        layout = member_layout(project, el)
+        layout = member_layout(project, el, coords)
         member = MemberPlan(layout=layout, nodes=(el.nodes[0], el.nodes[1]))
         plan.members[el.id] = member
-        # Released ends at a constrained joint that the element itself releases.
+        # Released ends the element itself releases: those at a constrained joint, and
+        # those whose kept rotations are skewed to the global axes, which a hidden node
+        # could only hold by penalty springs (ill-conditioned: a lattice tower's braces).
         condensed = {
             end
             for end, nid in zip(("i", "j"), el.nodes, strict=False)
-            if nid in constrained
-            and el.releases.end(end).released
+            if el.releases.end(end).released
             and not el.releases.end(end).springs
+            and (nid in constrained or (layout is not None and _skewed(layout, el, end)))
         }
         if condensed and (layout is None or not _condensable(project, el, layout)):
             condensed = set()

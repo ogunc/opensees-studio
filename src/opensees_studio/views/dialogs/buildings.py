@@ -355,6 +355,10 @@ class AssignDiaphragmDialog(FittedDialog):
         for label, value in _PERP:
             self.perp.addItem(tr(label), value)
         form.addRow("Perpendicular axis:", self.perp)
+        self.kind = QComboBox()
+        self.kind.addItem(tr("Rigid (rigidDiaphragm constraint)"), "rigid")
+        self.kind.addItem(tr("Semirigid (the slab shells carry the floor)"), "semirigid")
+        form.addRow("Behaviour:", self.kind)
 
         self.retained_new = QRadioButton("New node at the centre of mass")
         self.retained_existing = QRadioButton("Existing node")
@@ -444,6 +448,7 @@ class AssignDiaphragmDialog(FittedDialog):
                 name=name,
                 retained_node=retained,
                 storey_id=int(self.storey_combo.currentData()),
+                kind=self.kind.currentData(),
             )
             if not self._members(retained):
                 raise ValueError("The storey has no free joint to constrain.")
@@ -457,6 +462,7 @@ class AssignDiaphragmDialog(FittedDialog):
                 perp_dirn=cast(Literal[1, 2, 3], perp),
                 retained_node=retained,
                 constrained_nodes=members,
+                kind=self.kind.currentData(),
             )
         preview = project.model_copy(
             update={

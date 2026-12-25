@@ -1,0 +1,3148 @@
+{
+  "schema_version": 3,
+  "meta": {
+    "name": "Monopole 31 m, TIA-222-H",
+    "description": "",
+    "author": "",
+    "units": "SI (m, N, kg, s, Pa)",
+    "workspace": "tower"
+  },
+  "ndm": 3,
+  "ndf": 6,
+  "coord_systems": [
+    {
+      "name": "Global",
+      "coord": {
+        "origin": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "grid": {
+        "x_grid_lines": [],
+        "y_grid_lines": [],
+        "z_grid_lines": [],
+        "visible": true,
+        "is_general": false,
+        "hide_all": false,
+        "glue_to_grid": false,
+        "bubble_size": 20
+      }
+    }
+  ],
+  "nodes": [
+    {
+      "id": 1,
+      "name": "",
+      "coords": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "id": 2,
+      "name": "",
+      "coords": [
+        0.0,
+        0.0,
+        1.5
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 3,
+      "name": "",
+      "coords": [
+        0.0,
+        0.0,
+        3.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 4,
+      "name": "",
+      "coords": [
+        0.0,
+        0.0,
+        4.5
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 5,
+      "name": "",
+      "coords": [
+        0.0,
+        0.0,
+        6.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 6,
+      "name": "",
+      "coords": [
+        0.0,
+        0.0,
+        7.5
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 7,
+      "name": "",
+      "coords": [
+        0.0,
+        0.0,
+        9.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 8,
+      "name": "",
+      "coords": [
+        0.0,
+        0.0,
+        10.5
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 9,
+      "name": "",
+      "coords": [
+        0.0,
+        0.0,
+        12.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 10,
+      "name": "",
+      "coords": [
+        0.0,
+        0.0,
+        13.35
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 11,
+      "name": "",
+      "coords": [
+        0.0,
+        0.0,
+        14.7
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 12,
+      "name": "",
+      "coords": [
+        0.0,
+        0.0,
+        16.05
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 13,
+      "name": "",
+      "coords": [
+        0.0,
+        0.0,
+        17.4
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 14,
+      "name": "",
+      "coords": [
+        0.0,
+        0.0,
+        18.75
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 15,
+      "name": "",
+      "coords": [
+        0.0,
+        0.0,
+        20.1
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 16,
+      "name": "",
+      "coords": [
+        0.0,
+        0.0,
+        21.45
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 17,
+      "name": "",
+      "coords": [
+        0.0,
+        0.0,
+        22.8
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 18,
+      "name": "",
+      "coords": [
+        0.0,
+        0.0,
+        24.15
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 19,
+      "name": "",
+      "coords": [
+        0.0,
+        0.0,
+        25.5
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 20,
+      "name": "",
+      "coords": [
+        0.0,
+        0.0,
+        26.85
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 21,
+      "name": "",
+      "coords": [
+        0.0,
+        0.0,
+        28.2
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 22,
+      "name": "",
+      "coords": [
+        0.0,
+        0.0,
+        29.55
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 23,
+      "name": "",
+      "coords": [
+        0.0,
+        0.0,
+        30.9
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    }
+  ],
+  "materials": [
+    {
+      "id": 1,
+      "name": "A36",
+      "type": "ElasticIsotropic",
+      "E": 199947961501.88248,
+      "nu": 0.3,
+      "rho": 7849.047053240468,
+      "Fy": 248211262.554061,
+      "Fu": 399895923.0037649
+    },
+    {
+      "id": 2,
+      "name": "A572Gr50",
+      "type": "ElasticIsotropic",
+      "E": 199947961501.88248,
+      "nu": 0.3,
+      "rho": 7849.047053240468,
+      "Fy": 344737864.65841806,
+      "Fu": 448159224.0559435
+    },
+    {
+      "id": 3,
+      "name": "A992",
+      "type": "ElasticIsotropic",
+      "E": 199947961501.88248,
+      "nu": 0.3,
+      "rho": 7849.047053240468,
+      "Fy": 344737864.65841806,
+      "Fu": 448159224.0559435
+    },
+    {
+      "id": 4,
+      "name": "A500GrB",
+      "type": "ElasticIsotropic",
+      "E": 199947961501.88248,
+      "nu": 0.3,
+      "rho": 7849.047053240468,
+      "Fy": 317158835.4857446,
+      "Fu": 399895923.0037649
+    },
+    {
+      "id": 5,
+      "name": "A653SSGr33",
+      "type": "ElasticIsotropic",
+      "E": 203395340148.46667,
+      "nu": 0.3,
+      "rho": 7849.047053240468,
+      "Fy": 227526990.67455593,
+      "Fu": 310264078.1925762
+    },
+    {
+      "id": 6,
+      "name": "A653SSGr50",
+      "type": "ElasticIsotropic",
+      "E": 203395340148.46667,
+      "nu": 0.3,
+      "rho": 7849.047053240468,
+      "Fy": 344737864.65841806,
+      "Fu": 448159224.0559435
+    },
+    {
+      "id": 7,
+      "name": "4000Psi",
+      "type": "ElasticIsotropic",
+      "E": 24855576134.93502,
+      "nu": 0.2,
+      "rho": 2402.769506094021,
+      "fc": 27579029.172673445
+    },
+    {
+      "id": 8,
+      "name": "3000Psi",
+      "type": "ElasticIsotropic",
+      "E": 21525560358.55196,
+      "nu": 0.2,
+      "rho": 2402.769506094021,
+      "fc": 20684271.879505087
+    },
+    {
+      "id": 9,
+      "name": "CMU-Grouted1500",
+      "type": "ElasticIsotropic",
+      "E": 9307922345.777288,
+      "nu": 0.25,
+      "rho": 2242.5848723544195,
+      "fc": 10342135.939752543
+    }
+  ],
+  "sections": [
+    {
+      "id": 1,
+      "name": "Pole 0.887x0.008 z 0.75",
+      "type": "ElasticSection",
+      "E": 199947961501.88248,
+      "A": 0.0226234862153,
+      "Iz": 0.00223981657687,
+      "Iy": 0.00223981657687,
+      "G": 76903062116.10864,
+      "J": 0.00437493117829,
+      "material_id": 2,
+      "shape": {
+        "kind": "polygon",
+        "sides": 12,
+        "d": 0.8875,
+        "t": 0.008
+      },
+      "unit_weight": 76972.85728466063
+    },
+    {
+      "id": 2,
+      "name": "Pole 0.863x0.008 z 2.25",
+      "type": "ElasticSection",
+      "E": 199947961501.88248,
+      "A": 0.0219804081535,
+      "Iz": 0.00205419242941,
+      "Iy": 0.00205419242941,
+      "G": 76903062116.10864,
+      "J": 0.00401236002914,
+      "material_id": 2,
+      "shape": {
+        "kind": "polygon",
+        "sides": 12,
+        "d": 0.8625,
+        "t": 0.008
+      },
+      "unit_weight": 76972.85728466063
+    },
+    {
+      "id": 3,
+      "name": "Pole 0.838x0.008 z 3.75",
+      "type": "ElasticSection",
+      "E": 199947961501.88248,
+      "A": 0.0213373300917,
+      "Iz": 0.00187911817988,
+      "Iy": 0.00187911817988,
+      "G": 76903062116.10864,
+      "J": 0.00367039551263,
+      "material_id": 2,
+      "shape": {
+        "kind": "polygon",
+        "sides": 12,
+        "d": 0.8375,
+        "t": 0.008
+      },
+      "unit_weight": 76972.85728466063
+    },
+    {
+      "id": 4,
+      "name": "Pole 0.812x0.008 z 5.25",
+      "type": "ElasticSection",
+      "E": 199947961501.88248,
+      "A": 0.0206942520298,
+      "Iz": 0.00171428517124,
+      "Iy": 0.00171428517124,
+      "G": 76903062116.10864,
+      "J": 0.00334843474308,
+      "material_id": 2,
+      "shape": {
+        "kind": "polygon",
+        "sides": 12,
+        "d": 0.8125,
+        "t": 0.008
+      },
+      "unit_weight": 76972.85728466063
+    },
+    {
+      "id": 5,
+      "name": "Pole 0.787x0.008 z 6.75",
+      "type": "ElasticSection",
+      "E": 199947961501.88248,
+      "A": 0.020051173968,
+      "Iz": 0.00155938474642,
+      "Iy": 0.00155938474642,
+      "G": 76903062116.10864,
+      "J": 0.00304587483481,
+      "material_id": 2,
+      "shape": {
+        "kind": "polygon",
+        "sides": 12,
+        "d": 0.7875,
+        "t": 0.008
+      },
+      "unit_weight": 76972.85728466063
+    },
+    {
+      "id": 6,
+      "name": "Pole 0.762x0.008 z 8.25",
+      "type": "ElasticSection",
+      "E": 199947961501.88248,
+      "A": 0.0194080959062,
+      "Iz": 0.0014141082484,
+      "Iy": 0.0014141082484,
+      "G": 76903062116.10864,
+      "J": 0.00276211290213,
+      "material_id": 2,
+      "shape": {
+        "kind": "polygon",
+        "sides": 12,
+        "d": 0.7625,
+        "t": 0.008
+      },
+      "unit_weight": 76972.85728466063
+    },
+    {
+      "id": 7,
+      "name": "Pole 0.738x0.008 z 9.75",
+      "type": "ElasticSection",
+      "E": 199947961501.88248,
+      "A": 0.0187650178443,
+      "Iz": 0.00127814702011,
+      "Iy": 0.00127814702011,
+      "G": 76903062116.10864,
+      "J": 0.00249654605937,
+      "material_id": 2,
+      "shape": {
+        "kind": "polygon",
+        "sides": 12,
+        "d": 0.7375,
+        "t": 0.008
+      },
+      "unit_weight": 76972.85728466063
+    },
+    {
+      "id": 8,
+      "name": "Pole 0.713x0.008 z 11.25",
+      "type": "ElasticSection",
+      "E": 199947961501.88248,
+      "A": 0.0181219397825,
+      "Iz": 0.0011511924045,
+      "Iy": 0.0011511924045,
+      "G": 76903062116.10864,
+      "J": 0.00224857142083,
+      "material_id": 2,
+      "shape": {
+        "kind": "polygon",
+        "sides": 12,
+        "d": 0.7125,
+        "t": 0.008
+      },
+      "unit_weight": 76972.85728466063
+    },
+    {
+      "id": 9,
+      "name": "Pole 0.689x0.006 z 12.675",
+      "type": "ElasticSection",
+      "E": 199947961501.88248,
+      "A": 0.0131718464015,
+      "Iz": 0.00078587109071,
+      "Iy": 0.00078587109071,
+      "G": 76903062116.10864,
+      "J": 0.00153500602342,
+      "material_id": 2,
+      "shape": {
+        "kind": "polygon",
+        "sides": 12,
+        "d": 0.68875,
+        "t": 0.006
+      },
+      "unit_weight": 76972.85728466063
+    },
+    {
+      "id": 10,
+      "name": "Pole 0.666x0.006 z 14.025",
+      "type": "ElasticSection",
+      "E": 199947961501.88248,
+      "A": 0.0127377687098,
+      "Iz": 0.00071070834714,
+      "Iy": 0.00071070834714,
+      "G": 76903062116.10864,
+      "J": 0.00138819407744,
+      "material_id": 2,
+      "shape": {
+        "kind": "polygon",
+        "sides": 12,
+        "d": 0.66625,
+        "t": 0.006
+      },
+      "unit_weight": 76972.85728466063
+    },
+    {
+      "id": 11,
+      "name": "Pole 0.644x0.006 z 15.375",
+      "type": "ElasticSection",
+      "E": 199947961501.88248,
+      "A": 0.0123036910181,
+      "Iz": 0.000640497720411,
+      "Iy": 0.000640497720411,
+      "G": 76903062116.10864,
+      "J": 0.00125105487457,
+      "material_id": 2,
+      "shape": {
+        "kind": "polygon",
+        "sides": 12,
+        "d": 0.64375,
+        "t": 0.006
+      },
+      "unit_weight": 76972.85728466063
+    },
+    {
+      "id": 12,
+      "name": "Pole 0.621x0.006 z 16.725",
+      "type": "ElasticSection",
+      "E": 199947961501.88248,
+      "A": 0.0118696133263,
+      "Iz": 0.000575070452283,
+      "Iy": 0.000575070452283,
+      "G": 76903062116.10864,
+      "J": 0.00112325878707,
+      "material_id": 2,
+      "shape": {
+        "kind": "polygon",
+        "sides": 12,
+        "d": 0.62125,
+        "t": 0.006
+      },
+      "unit_weight": 76972.85728466063
+    },
+    {
+      "id": 13,
+      "name": "Pole 0.599x0.006 z 18.075",
+      "type": "ElasticSection",
+      "E": 199947961501.88248,
+      "A": 0.0114355356346,
+      "Iz": 0.000514257784514,
+      "Iy": 0.000514257784514,
+      "G": 76903062116.10864,
+      "J": 0.00100447618719,
+      "material_id": 2,
+      "shape": {
+        "kind": "polygon",
+        "sides": 12,
+        "d": 0.59875,
+        "t": 0.006
+      },
+      "unit_weight": 76972.85728466063
+    },
+    {
+      "id": 14,
+      "name": "Pole 0.576x0.006 z 19.425",
+      "type": "ElasticSection",
+      "E": 199947961501.88248,
+      "A": 0.0110014579428,
+      "Iz": 0.000457890958862,
+      "Iy": 0.000457890958862,
+      "G": 76903062116.10864,
+      "J": 0.000894377447183,
+      "material_id": 2,
+      "shape": {
+        "kind": "polygon",
+        "sides": 12,
+        "d": 0.57625,
+        "t": 0.006
+      },
+      "unit_weight": 76972.85728466063
+    },
+    {
+      "id": 15,
+      "name": "Pole 0.554x0.006 z 20.775",
+      "type": "ElasticSection",
+      "E": 199947961501.88248,
+      "A": 0.0105673802511,
+      "Iz": 0.000405801217086,
+      "Iy": 0.000405801217086,
+      "G": 76903062116.10864,
+      "J": 0.0007926329393,
+      "material_id": 2,
+      "shape": {
+        "kind": "polygon",
+        "sides": 12,
+        "d": 0.55375,
+        "t": 0.006
+      },
+      "unit_weight": 76972.85728466063
+    },
+    {
+      "id": 16,
+      "name": "Pole 0.531x0.006 z 22.125",
+      "type": "ElasticSection",
+      "E": 199947961501.88248,
+      "A": 0.0101333025594,
+      "Iz": 0.000357819800945,
+      "Iy": 0.000357819800945,
+      "G": 76903062116.10864,
+      "J": 0.000698913035794,
+      "material_id": 2,
+      "shape": {
+        "kind": "polygon",
+        "sides": 12,
+        "d": 0.53125,
+        "t": 0.006
+      },
+      "unit_weight": 76972.85728466063
+    },
+    {
+      "id": 17,
+      "name": "Pole 0.515x0.005 z 23.475",
+      "type": "ElasticSection",
+      "E": 199947961501.88248,
+      "A": 0.00820728376417,
+      "Iz": 0.00027376137895,
+      "Iy": 0.00027376137895,
+      "G": 76903062116.10864,
+      "J": 0.0005347255684,
+      "material_id": 2,
+      "shape": {
+        "kind": "polygon",
+        "sides": 12,
+        "d": 0.5155,
+        "t": 0.005
+      },
+      "unit_weight": 76972.85728466063
+    },
+    {
+      "id": 18,
+      "name": "Pole 0.494x0.005 z 24.825",
+      "type": "ElasticSection",
+      "E": 199947961501.88248,
+      "A": 0.0078696677817,
+      "Iz": 0.000241347624693,
+      "Iy": 0.000241347624693,
+      "G": 76903062116.10864,
+      "J": 0.000471413266148,
+      "material_id": 2,
+      "shape": {
+        "kind": "polygon",
+        "sides": 12,
+        "d": 0.4945,
+        "t": 0.005
+      },
+      "unit_weight": 76972.85728466063
+    },
+    {
+      "id": 19,
+      "name": "Pole 0.473x0.005 z 26.175",
+      "type": "ElasticSection",
+      "E": 199947961501.88248,
+      "A": 0.00753205179924,
+      "Iz": 0.000211599056149,
+      "Iy": 0.000211599056149,
+      "G": 76903062116.10864,
+      "J": 0.000413306749133,
+      "material_id": 2,
+      "shape": {
+        "kind": "polygon",
+        "sides": 12,
+        "d": 0.4735,
+        "t": 0.005
+      },
+      "unit_weight": 76972.85728466063
+    },
+    {
+      "id": 20,
+      "name": "Pole 0.453x0.005 z 27.525",
+      "type": "ElasticSection",
+      "E": 199947961501.88248,
+      "A": 0.00719443581678,
+      "Iz": 0.0001844013344,
+      "Iy": 0.0001844013344,
+      "G": 76903062116.10864,
+      "J": 0.000360182684383,
+      "material_id": 2,
+      "shape": {
+        "kind": "polygon",
+        "sides": 12,
+        "d": 0.4525,
+        "t": 0.005
+      },
+      "unit_weight": 76972.85728466063
+    },
+    {
+      "id": 21,
+      "name": "Pole 0.431x0.005 z 28.875",
+      "type": "ElasticSection",
+      "E": 199947961501.88248,
+      "A": 0.00685681983431,
+      "Iz": 0.00015964012053,
+      "Iy": 0.00015964012053,
+      "G": 76903062116.10864,
+      "J": 0.000311817738927,
+      "material_id": 2,
+      "shape": {
+        "kind": "polygon",
+        "sides": 12,
+        "d": 0.4315,
+        "t": 0.005
+      },
+      "unit_weight": 76972.85728466063
+    },
+    {
+      "id": 22,
+      "name": "Pole 0.41x0.005 z 30.225",
+      "type": "ElasticSection",
+      "E": 199947961501.88248,
+      "A": 0.00651920385185,
+      "Iz": 0.00013720107562,
+      "Iy": 0.00013720107562,
+      "G": 76903062116.10864,
+      "J": 0.00026798857979,
+      "material_id": 2,
+      "shape": {
+        "kind": "polygon",
+        "sides": 12,
+        "d": 0.4105,
+        "t": 0.005
+      },
+      "unit_weight": 76972.85728466063
+    }
+  ],
+  "friction_models": [],
+  "elements": [
+    {
+      "id": 1,
+      "name": "",
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        1,
+        2
+      ],
+      "section_id": 1,
+      "geom_transf": "PDelta",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 2,
+      "name": "",
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        2,
+        3
+      ],
+      "section_id": 2,
+      "geom_transf": "PDelta",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 3,
+      "name": "",
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        3,
+        4
+      ],
+      "section_id": 3,
+      "geom_transf": "PDelta",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 4,
+      "name": "",
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        4,
+        5
+      ],
+      "section_id": 4,
+      "geom_transf": "PDelta",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 5,
+      "name": "",
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        5,
+        6
+      ],
+      "section_id": 5,
+      "geom_transf": "PDelta",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 6,
+      "name": "",
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        6,
+        7
+      ],
+      "section_id": 6,
+      "geom_transf": "PDelta",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 7,
+      "name": "",
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        7,
+        8
+      ],
+      "section_id": 7,
+      "geom_transf": "PDelta",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 8,
+      "name": "",
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        8,
+        9
+      ],
+      "section_id": 8,
+      "geom_transf": "PDelta",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 9,
+      "name": "",
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        9,
+        10
+      ],
+      "section_id": 9,
+      "geom_transf": "PDelta",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 10,
+      "name": "",
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        10,
+        11
+      ],
+      "section_id": 10,
+      "geom_transf": "PDelta",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 11,
+      "name": "",
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        11,
+        12
+      ],
+      "section_id": 11,
+      "geom_transf": "PDelta",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 12,
+      "name": "",
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        12,
+        13
+      ],
+      "section_id": 12,
+      "geom_transf": "PDelta",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 13,
+      "name": "",
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        13,
+        14
+      ],
+      "section_id": 13,
+      "geom_transf": "PDelta",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 14,
+      "name": "",
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        14,
+        15
+      ],
+      "section_id": 14,
+      "geom_transf": "PDelta",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 15,
+      "name": "",
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        15,
+        16
+      ],
+      "section_id": 15,
+      "geom_transf": "PDelta",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 16,
+      "name": "",
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        16,
+        17
+      ],
+      "section_id": 16,
+      "geom_transf": "PDelta",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 17,
+      "name": "",
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        17,
+        18
+      ],
+      "section_id": 17,
+      "geom_transf": "PDelta",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 18,
+      "name": "",
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        18,
+        19
+      ],
+      "section_id": 18,
+      "geom_transf": "PDelta",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 19,
+      "name": "",
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        19,
+        20
+      ],
+      "section_id": 19,
+      "geom_transf": "PDelta",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 20,
+      "name": "",
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        20,
+        21
+      ],
+      "section_id": 20,
+      "geom_transf": "PDelta",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 21,
+      "name": "",
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        21,
+        22
+      ],
+      "section_id": 21,
+      "geom_transf": "PDelta",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 22,
+      "name": "",
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        22,
+        23
+      ],
+      "section_id": 22,
+      "geom_transf": "PDelta",
+      "rho": 0.0,
+      "consistent_mass": false
+    }
+  ],
+  "mp_constraints": [],
+  "time_series": [
+    {
+      "id": 1,
+      "name": "DEAD",
+      "type": "Linear",
+      "factor": 1.0
+    },
+    {
+      "id": 2,
+      "name": "WIND 0°",
+      "type": "Linear",
+      "factor": 1.0
+    },
+    {
+      "id": 3,
+      "name": "WIND 90°",
+      "type": "Linear",
+      "factor": 1.0
+    },
+    {
+      "id": 4,
+      "name": "WIND SERVICE 0°",
+      "type": "Linear",
+      "factor": 1.0
+    },
+    {
+      "id": 5,
+      "name": "WIND SERVICE 90°",
+      "type": "Linear",
+      "factor": 1.0
+    }
+  ],
+  "load_patterns": [
+    {
+      "id": 1,
+      "name": "DEAD",
+      "type": "Plain",
+      "time_series_id": 1,
+      "nodal_loads": [
+        {
+          "node_id": 23,
+          "forces": [
+            0.0,
+            0.0,
+            -1517.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 1,
+          "forces": [
+            0.0,
+            0.0,
+            -30.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 2,
+          "forces": [
+            0.0,
+            0.0,
+            -60.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 3,
+          "forces": [
+            0.0,
+            0.0,
+            -60.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 4,
+          "forces": [
+            0.0,
+            0.0,
+            -60.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 5,
+          "forces": [
+            0.0,
+            0.0,
+            -60.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 6,
+          "forces": [
+            0.0,
+            0.0,
+            -60.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 7,
+          "forces": [
+            0.0,
+            0.0,
+            -60.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 8,
+          "forces": [
+            0.0,
+            0.0,
+            -60.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 9,
+          "forces": [
+            0.0,
+            0.0,
+            -57.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 10,
+          "forces": [
+            0.0,
+            0.0,
+            -54.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 11,
+          "forces": [
+            0.0,
+            0.0,
+            -54.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 12,
+          "forces": [
+            0.0,
+            0.0,
+            -54.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 13,
+          "forces": [
+            0.0,
+            0.0,
+            -54.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 14,
+          "forces": [
+            0.0,
+            0.0,
+            -54.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 15,
+          "forces": [
+            0.0,
+            0.0,
+            -54.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 16,
+          "forces": [
+            0.0,
+            0.0,
+            -54.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 17,
+          "forces": [
+            0.0,
+            0.0,
+            -54.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 18,
+          "forces": [
+            0.0,
+            0.0,
+            -54.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 19,
+          "forces": [
+            0.0,
+            0.0,
+            -54.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 20,
+          "forces": [
+            0.0,
+            0.0,
+            -54.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 21,
+          "forces": [
+            0.0,
+            0.0,
+            -54.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 22,
+          "forces": [
+            0.0,
+            0.0,
+            -44.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "element_loads": [],
+      "self_weight": 1.0
+    },
+    {
+      "id": 2,
+      "name": "WIND 0°",
+      "type": "Plain",
+      "time_series_id": 2,
+      "nodal_loads": [
+        {
+          "node_id": 1,
+          "forces": [
+            0.0,
+            780.359014278,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 2,
+          "forces": [
+            0.0,
+            1541.06684066,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 3,
+          "forces": [
+            0.0,
+            1501.76446485,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 4,
+          "forces": [
+            0.0,
+            1482.79659311,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 5,
+          "forces": [
+            0.0,
+            1502.47793015,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 6,
+          "forces": [
+            0.0,
+            1532.08081062,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 7,
+          "forces": [
+            0.0,
+            1547.27831154,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 8,
+          "forces": [
+            0.0,
+            1551.8812597,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 9,
+          "forces": [
+            0.0,
+            1471.25558203,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 10,
+          "forces": [
+            0.0,
+            1385.46640782,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 11,
+          "forces": [
+            0.0,
+            1373.27557149,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 12,
+          "forces": [
+            0.0,
+            1357.56207798,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 13,
+          "forces": [
+            0.0,
+            1338.7670793,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 14,
+          "forces": [
+            0.0,
+            1317.2428391,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 15,
+          "forces": [
+            0.0,
+            1293.27596705,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 16,
+          "forces": [
+            0.0,
+            1267.10340206,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 17,
+          "forces": [
+            0.0,
+            1245.65354531,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 18,
+          "forces": [
+            0.0,
+            1223.95792278,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 19,
+          "forces": [
+            0.0,
+            1195.46165616,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 20,
+          "forces": [
+            0.0,
+            1165.45538696,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 21,
+          "forces": [
+            0.0,
+            1134.04478408,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 22,
+          "forces": [
+            0.0,
+            1060.32871097,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 23,
+          "forces": [
+            0.0,
+            7199.67740677,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "element_loads": []
+    },
+    {
+      "id": 3,
+      "name": "WIND 90°",
+      "type": "Plain",
+      "time_series_id": 3,
+      "nodal_loads": [
+        {
+          "node_id": 1,
+          "forces": [
+            780.359014278,
+            4.77832084511e-14,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 2,
+          "forces": [
+            1541.06684066,
+            9.43631286841e-14,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 3,
+          "forces": [
+            1501.76446485,
+            9.19565522478e-14,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 4,
+          "forces": [
+            1482.79659311,
+            9.07951050769e-14,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 5,
+          "forces": [
+            1502.47793015,
+            9.20002393972e-14,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 6,
+          "forces": [
+            1532.08081062,
+            9.3812893038e-14,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 7,
+          "forces": [
+            1547.27831154,
+            9.4743471581e-14,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 8,
+          "forces": [
+            1551.8812597,
+            9.50253208675e-14,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 9,
+          "forces": [
+            1471.25558203,
+            9.00884219631e-14,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 10,
+          "forces": [
+            1385.46640782,
+            8.48353500833e-14,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 11,
+          "forces": [
+            1373.27557149,
+            8.40888766489e-14,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 12,
+          "forces": [
+            1357.56207798,
+            8.31267026724e-14,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 13,
+          "forces": [
+            1338.7670793,
+            8.19758409234e-14,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 14,
+          "forces": [
+            1317.2428391,
+            8.06578613301e-14,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 15,
+          "forces": [
+            1293.27596705,
+            7.91903136734e-14,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 16,
+          "forces": [
+            1267.10340206,
+            7.75877062764e-14,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 17,
+          "forces": [
+            1245.65354531,
+            7.62742813553e-14,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 18,
+          "forces": [
+            1223.95792278,
+            7.49458076213e-14,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 19,
+          "forces": [
+            1195.46165616,
+            7.3200914536e-14,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 20,
+          "forces": [
+            1165.45538696,
+            7.13635604595e-14,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 21,
+          "forces": [
+            1134.04478408,
+            6.94402157457e-14,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 22,
+          "forces": [
+            1060.32871097,
+            6.49264080969e-14,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 23,
+          "forces": [
+            3259.47207663,
+            1.99585102278e-13,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "element_loads": []
+    },
+    {
+      "id": 4,
+      "name": "WIND SERVICE 0°",
+      "type": "Plain",
+      "time_series_id": 4,
+      "nodal_loads": [
+        {
+          "node_id": 1,
+          "forces": [
+            0.0,
+            248.0618704,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 2,
+          "forces": [
+            0.0,
+            489.876987271,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 3,
+          "forces": [
+            0.0,
+            477.383480213,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 4,
+          "forces": [
+            0.0,
+            471.353940404,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 5,
+          "forces": [
+            0.0,
+            477.610277793,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 6,
+          "forces": [
+            0.0,
+            487.020492534,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 7,
+          "forces": [
+            0.0,
+            491.851500359,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 8,
+          "forces": [
+            0.0,
+            493.314693465,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 9,
+          "forces": [
+            0.0,
+            467.685263883,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 10,
+          "forces": [
+            0.0,
+            440.414453108,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 11,
+          "forces": [
+            0.0,
+            436.539209014,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 12,
+          "forces": [
+            0.0,
+            431.544176575,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 13,
+          "forces": [
+            0.0,
+            425.569589952,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 14,
+          "forces": [
+            0.0,
+            418.727427325,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 15,
+          "forces": [
+            0.0,
+            411.108796671,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 16,
+          "forces": [
+            0.0,
+            402.789016537,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 17,
+          "forces": [
+            0.0,
+            395.970499047,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 18,
+          "forces": [
+            0.0,
+            389.073857111,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 19,
+          "forces": [
+            0.0,
+            380.015414691,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 20,
+          "forces": [
+            0.0,
+            370.476970046,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 21,
+          "forces": [
+            0.0,
+            360.492113387,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 22,
+          "forces": [
+            0.0,
+            337.059120829,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 23,
+          "forces": [
+            0.0,
+            2288.64588109,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "element_loads": []
+    },
+    {
+      "id": 5,
+      "name": "WIND SERVICE 90°",
+      "type": "Plain",
+      "time_series_id": 5,
+      "nodal_loads": [
+        {
+          "node_id": 1,
+          "forces": [
+            248.0618704,
+            1.51894087788e-14,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 2,
+          "forces": [
+            489.876987271,
+            2.99963142219e-14,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 3,
+          "forces": [
+            477.383480213,
+            2.92313075505e-14,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 4,
+          "forces": [
+            471.353940404,
+            2.88621047191e-14,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 5,
+          "forces": [
+            477.610277793,
+            2.9245194897e-14,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 6,
+          "forces": [
+            487.020492534,
+            2.98214043651e-14,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 7,
+          "forces": [
+            491.851500359,
+            3.01172182785e-14,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 8,
+          "forces": [
+            493.314693465,
+            3.02068130162e-14,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 9,
+          "forces": [
+            467.685263883,
+            2.86374630711e-14,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 10,
+          "forces": [
+            440.414453108,
+            2.69676075148e-14,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 11,
+          "forces": [
+            436.539209014,
+            2.6730317251e-14,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 12,
+          "forces": [
+            431.544176575,
+            2.64244597266e-14,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 13,
+          "forces": [
+            425.569589952,
+            2.60586218074e-14,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 14,
+          "forces": [
+            418.727427325,
+            2.56396601794e-14,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 15,
+          "forces": [
+            411.108796671,
+            2.51731535972e-14,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 16,
+          "forces": [
+            402.789016537,
+            2.46637139917e-14,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 17,
+          "forces": [
+            395.970499047,
+            2.42462002108e-14,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 18,
+          "forces": [
+            389.073857111,
+            2.38239026872e-14,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 19,
+          "forces": [
+            380.015414691,
+            2.32692330614e-14,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 20,
+          "forces": [
+            370.476970046,
+            2.26851717762e-14,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 21,
+          "forces": [
+            360.492113387,
+            2.20737756388e-14,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 22,
+          "forces": [
+            337.059120829,
+            2.06389186723e-14,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 23,
+          "forces": [
+            1036.12660974,
+            6.34444568066e-14,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "element_loads": []
+    }
+  ],
+  "spectra": [],
+  "ground_motions": [],
+  "target_spectra": [],
+  "analyses": [
+    {
+      "id": 1,
+      "name": "DEAD",
+      "type": "Static",
+      "pattern_ids": [
+        1
+      ],
+      "n_steps": 1,
+      "load_factor_increment": 1.0,
+      "system": "BandGeneral",
+      "constraints": "Plain",
+      "integrator": "LoadControl",
+      "algorithm": "Linear",
+      "test": "NormDispIncr",
+      "tolerance": 1e-08,
+      "max_iter": 25
+    },
+    {
+      "id": 2,
+      "name": "WIND 0°",
+      "type": "Static",
+      "pattern_ids": [
+        2
+      ],
+      "n_steps": 1,
+      "load_factor_increment": 1.0,
+      "system": "BandGeneral",
+      "constraints": "Plain",
+      "integrator": "LoadControl",
+      "algorithm": "Linear",
+      "test": "NormDispIncr",
+      "tolerance": 1e-08,
+      "max_iter": 25
+    },
+    {
+      "id": 3,
+      "name": "WIND 90°",
+      "type": "Static",
+      "pattern_ids": [
+        3
+      ],
+      "n_steps": 1,
+      "load_factor_increment": 1.0,
+      "system": "BandGeneral",
+      "constraints": "Plain",
+      "integrator": "LoadControl",
+      "algorithm": "Linear",
+      "test": "NormDispIncr",
+      "tolerance": 1e-08,
+      "max_iter": 25
+    },
+    {
+      "id": 4,
+      "name": "WIND SERVICE 0°",
+      "type": "Static",
+      "pattern_ids": [
+        4
+      ],
+      "n_steps": 1,
+      "load_factor_increment": 1.0,
+      "system": "BandGeneral",
+      "constraints": "Plain",
+      "integrator": "LoadControl",
+      "algorithm": "Linear",
+      "test": "NormDispIncr",
+      "tolerance": 1e-08,
+      "max_iter": 25
+    },
+    {
+      "id": 5,
+      "name": "WIND SERVICE 90°",
+      "type": "Static",
+      "pattern_ids": [
+        5
+      ],
+      "n_steps": 1,
+      "load_factor_increment": 1.0,
+      "system": "BandGeneral",
+      "constraints": "Plain",
+      "integrator": "LoadControl",
+      "algorithm": "Linear",
+      "test": "NormDispIncr",
+      "tolerance": 1e-08,
+      "max_iter": 25
+    },
+    {
+      "id": 6,
+      "name": "Comb: 1.2D + 1.0 WIND 0°",
+      "type": "Static",
+      "pattern_ids": [
+        1,
+        2
+      ],
+      "pattern_factors": [
+        1.2,
+        1.0
+      ],
+      "n_steps": 1,
+      "load_factor_increment": 1.0,
+      "system": "BandGeneral",
+      "constraints": "Plain",
+      "integrator": "LoadControl",
+      "algorithm": "Newton",
+      "test": "NormDispIncr",
+      "tolerance": 1e-08,
+      "max_iter": 50
+    },
+    {
+      "id": 7,
+      "name": "Comb: 0.9D + 1.0 WIND 0°",
+      "type": "Static",
+      "pattern_ids": [
+        1,
+        2
+      ],
+      "pattern_factors": [
+        0.9,
+        1.0
+      ],
+      "n_steps": 1,
+      "load_factor_increment": 1.0,
+      "system": "BandGeneral",
+      "constraints": "Plain",
+      "integrator": "LoadControl",
+      "algorithm": "Newton",
+      "test": "NormDispIncr",
+      "tolerance": 1e-08,
+      "max_iter": 50
+    },
+    {
+      "id": 8,
+      "name": "Comb: 1.2D + 1.0 WIND 90°",
+      "type": "Static",
+      "pattern_ids": [
+        1,
+        3
+      ],
+      "pattern_factors": [
+        1.2,
+        1.0
+      ],
+      "n_steps": 1,
+      "load_factor_increment": 1.0,
+      "system": "BandGeneral",
+      "constraints": "Plain",
+      "integrator": "LoadControl",
+      "algorithm": "Newton",
+      "test": "NormDispIncr",
+      "tolerance": 1e-08,
+      "max_iter": 50
+    },
+    {
+      "id": 9,
+      "name": "Comb: 0.9D + 1.0 WIND 90°",
+      "type": "Static",
+      "pattern_ids": [
+        1,
+        3
+      ],
+      "pattern_factors": [
+        0.9,
+        1.0
+      ],
+      "n_steps": 1,
+      "load_factor_increment": 1.0,
+      "system": "BandGeneral",
+      "constraints": "Plain",
+      "integrator": "LoadControl",
+      "algorithm": "Newton",
+      "test": "NormDispIncr",
+      "tolerance": 1e-08,
+      "max_iter": 50
+    },
+    {
+      "id": 10,
+      "name": "Comb: 1.0D + 1.0 WIND SERVICE 0°",
+      "type": "Static",
+      "pattern_ids": [
+        1,
+        4
+      ],
+      "pattern_factors": [
+        1.0,
+        1.0
+      ],
+      "n_steps": 1,
+      "load_factor_increment": 1.0,
+      "system": "BandGeneral",
+      "constraints": "Plain",
+      "integrator": "LoadControl",
+      "algorithm": "Newton",
+      "test": "NormDispIncr",
+      "tolerance": 1e-08,
+      "max_iter": 50
+    },
+    {
+      "id": 11,
+      "name": "Comb: 1.0D + 1.0 WIND SERVICE 90°",
+      "type": "Static",
+      "pattern_ids": [
+        1,
+        5
+      ],
+      "pattern_factors": [
+        1.0,
+        1.0
+      ],
+      "n_steps": 1,
+      "load_factor_increment": 1.0,
+      "system": "BandGeneral",
+      "constraints": "Plain",
+      "integrator": "LoadControl",
+      "algorithm": "Newton",
+      "test": "NormDispIncr",
+      "tolerance": 1e-08,
+      "max_iter": 50
+    }
+  ],
+  "combinations": [
+    {
+      "id": 1,
+      "name": "1.2D + 1.0 WIND 0°",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 6,
+          "factor": 1.0
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "0.9D + 1.0 WIND 0°",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 7,
+          "factor": 1.0
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "name": "1.2D + 1.0 WIND 90°",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 8,
+          "factor": 1.0
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "name": "0.9D + 1.0 WIND 90°",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 9,
+          "factor": 1.0
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "name": "1.0D + 1.0 WIND SERVICE 0°",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 10,
+          "factor": 1.0
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "name": "1.0D + 1.0 WIND SERVICE 90°",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 11,
+          "factor": 1.0
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "name": "TIA-222-H strength envelope",
+      "combination_type": "Envelope",
+      "terms": [
+        {
+          "source": "combination",
+          "ref_id": 1,
+          "factor": 1.0
+        },
+        {
+          "source": "combination",
+          "ref_id": 2,
+          "factor": 1.0
+        },
+        {
+          "source": "combination",
+          "ref_id": 3,
+          "factor": 1.0
+        },
+        {
+          "source": "combination",
+          "ref_id": 4,
+          "factor": 1.0
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "name": "TIA-222-H service envelope",
+      "combination_type": "Envelope",
+      "terms": [
+        {
+          "source": "combination",
+          "ref_id": 5,
+          "factor": 1.0
+        },
+        {
+          "source": "combination",
+          "ref_id": 6,
+          "factor": 1.0
+        }
+      ]
+    }
+  ],
+  "groups": [
+    {
+      "id": 1,
+      "name": "Pole",
+      "node_ids": [],
+      "element_ids": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22
+      ],
+      "colour": "#1f4e79"
+    }
+  ]
+}

@@ -1,10 +1,11 @@
-"""No SAP2000 model or output file is ever committed.
+"""No SAP2000 or ETABS model or output file is ever committed.
 
 The repository is public, and a file SAP2000 writes carries licence information.
 So no tracked file may have a SAP2000 model extension, and no tracked file may
 hold the table that opens such a file (written here as a pattern, so this test
 does not hold one itself). A test that needs SAP2000 text builds it at run time
-under ``tmp_path`` (``tests/s2k_text.py``).
+under ``tmp_path`` (``tests/s2k_text.py``, ``tests/e2k_text.py``), and an ETABS text says
+that it is hand-written where ETABS writes its version.
 """
 
 from __future__ import annotations
@@ -18,11 +19,14 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
 
-#: SAP2000 model and text file extensions (case is ignored).
-FORBIDDEN_SUFFIXES = (".s2k", ".$2k", ".sdb", ".e2k")
+#: SAP2000 and ETABS model and text file extensions (case is ignored).
+FORBIDDEN_SUFFIXES = (".s2k", ".$2k", ".sdb", ".e2k", ".$et", ".edb")
 
 #: The table at the top of every file SAP2000 writes (it carries the licence).
 _CONTROL_TABLE = re.compile(rb'TABLE:\s*"PROGRAM\s+CONTROL"', re.IGNORECASE)
+
+#: The line by which ETABS signs a text it saved, with a version of its own.
+_ETABS_VERSION = re.compile(rb'PROGRAM\s+"ETABS"\s+VERSION\s+"\s*\d', re.IGNORECASE)
 
 
 def _tracked_files() -> list[str]:
@@ -47,6 +51,15 @@ def test_no_tracked_file_holds_a_sap2000_control_table() -> None:
         if _CONTROL_TABLE.search(path.read_bytes()):
             found.append(name)
     assert not found, f"files holding a SAP2000 control table must never be committed: {found}"
+
+
+def test_no_tracked_file_is_a_text_etabs_saved() -> None:
+    found = [
+        name
+        for name in _tracked_files()
+        if (ROOT / name).is_file() and _ETABS_VERSION.search((ROOT / name).read_bytes())
+    ]
+    assert not found, f"texts saved by ETABS must never be committed: {found}"
 
 
 def test_the_ignore_file_keeps_them_out() -> None:

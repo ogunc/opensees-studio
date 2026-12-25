@@ -23,6 +23,11 @@ from typing import Any
 
 import numpy as np
 
+from opensees_studio.core.design.wood_armer import (
+    WOOD_ARMER_FIELDS,
+    WOOD_ARMER_LABELS,
+    wood_armer_field,
+)
 from opensees_studio.core.shell_results import (
     FIELD_NAMES as RESULTANT_FIELD_NAMES,
 )
@@ -96,6 +101,16 @@ def _resultant_fields() -> tuple[ShellField, ...]:
             kind="resultant",
             unit="force/length",
         ),
+    )
+    fields.extend(
+        ShellField(
+            key=key,
+            label=WOOD_ARMER_LABELS[key],
+            group="Design",
+            kind="resultant",
+            unit="moment/length",
+        )
+        for key in WOOD_ARMER_FIELDS
     )
     return tuple(fields)
 
@@ -205,7 +220,10 @@ def element_values(
             rows = np.asarray(history)
             if rows.size == 0:
                 continue
-            values[int(element_id)] = float(field_value(rows[step], key))
+            if key in WOOD_ARMER_FIELDS:
+                values[int(element_id)] = float(wood_armer_field(rows[step], key))
+            else:
+                values[int(element_id)] = float(field_value(rows[step], key))
         return values
 
     nodal = nodal_values(project, results, key, step)

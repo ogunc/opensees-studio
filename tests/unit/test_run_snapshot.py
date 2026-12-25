@@ -58,7 +58,7 @@ def test_snapshot_of_a_never_saved_project_goes_to_the_app_data_dir(tmp_path, mo
     monkeypatch.setenv("OPENSEES_STUDIO_DATA_DIR", str(tmp_path / "data-dir"))
     assert app_data_dir() == tmp_path / "data-dir"
     out = write_run_snapshot(Project(), None)
-    assert out == tmp_path / "data-dir" / ("untitled" + RUN_SNAPSHOT_SUFFIX)
+    assert out == tmp_path / "data-dir" / (f"untitled-{os.getpid()}" + RUN_SNAPSHOT_SUFFIX)
     assert out.is_file()
 
 

@@ -4,7 +4,8 @@
     "name": "Gable warehouse 24 x 36 m, wind",
     "description": "",
     "author": "",
-    "units": "SI (m, N, kg, s, Pa)"
+    "units": "SI (m, N, kg, s, Pa)",
+    "workspace": "warehouse"
   },
   "ndm": 3,
   "ndf": 6,
@@ -24530,7 +24531,7 @@
     }
   ],
   "design": {
-    "code": "AISC 360-16",
+    "code": "AISC 360-22",
     "members": [
       {
         "element_id": 1,

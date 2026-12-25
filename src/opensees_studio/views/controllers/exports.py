@@ -126,7 +126,8 @@ class ExportsController(QObject):
 
     def s2k(self) -> None:
         """File → Export → SAP2000 Text: the frame model as SAP2000 text tables."""
-        from opensees_studio.services.sap2000_text import Sap2000TextError, export_s2k
+        from opensees_studio.services.sap2000_text import export_s2k
+        from opensees_studio.services.sap2000_units import Sap2000TextError
 
         if self._vm.project is None:
             QMessageBox.information(
@@ -149,6 +150,48 @@ class ExportsController(QObject):
         self._shell.log(f"Exported {Path(path).name}: {report.summary()}")
         if report.skipped:
             QMessageBox.information(self._window, "Export SAP2000 Text", report.summary())
+
+    def drawings(self) -> None:
+        """File → Export → Drawings: the sheets as DXF and PDF (planos-estructurales-cad)."""
+        from opensees_studio.services.drawings.sheets import (
+            DrawingError,
+            available_sheets,
+            export_drawings,
+        )
+        from opensees_studio.views.dialogs.drawings_export import DrawingsExportDialog
+
+        project = self._vm.project
+        if project is None:
+            return
+        start = self._vm.path.parent / f"{self._vm.path.stem}_drawings" if self._vm.path else None
+        dialog = DrawingsExportDialog(
+            lambda language: available_sheets(project, language), start, self._window
+        )
+        if dialog.exec() != QDialog.DialogCode.Accepted:
+            return
+        try:
+            result = export_drawings(
+                project,
+                dialog.folder(),
+                sheets=dialog.sheets(),
+                size=dialog.sheet_size(),
+                pdf=dialog.pdf(),
+                language=dialog.language(),
+            )
+        except (DrawingError, OSError) as exc:
+            QMessageBox.critical(self._window, tr("Export Drawings failed"), str(exc))
+            return
+        names = ", ".join(path.name for path in result.files)
+        self._shell.log(f"Exported drawings: {names}")
+        text = tr("Wrote {files} in {folder}.").format(files=names, folder=dialog.folder())
+        if result.pdf_skipped:
+            text += "\n\n" + tr("PDF not written: PyMuPDF is not installed.")
+        if result.undefined:
+            text += "\n\n" + tr("To be defined on the sheets:") + "\n- "
+            text += "\n- ".join(result.undefined)
+        if result.notes:
+            text += "\n\n" + "\n".join(result.notes)
+        QMessageBox.information(self._window, tr("Export Drawings"), text)
 
     def report(self) -> None:
         """File → Export → Report: model, loads, cases and current results (PDF, Word, HTML)."""
@@ -375,6 +418,68 @@ class ExportsController(QObject):
             QMessageBox.critical(self._window, "Calculation memory failed", str(exc))
             return
         self._shell.log(f"Calculation memory written: {path} ({len(members)} member(s)).")
+
+    def results_workbook(self) -> None:
+        """File → Export → Results Workbook: every result table to one XLSX or ODS file."""
+        from opensees_studio.services.results import CombinationResults
+        from opensees_studio.services.results_workbook import (
+            evaluate_combinations,
+            workbook_sheets,
+        )
+        from opensees_studio.services.workbook import write_workbook
+
+        project = self._vm.project
+        if project is None:
+            QMessageBox.information(
+                self._window, tr("Results workbook"), tr("Open or create a project first.")
+            )
+            return
+        stem = self._vm.path.stem if self._vm.path is not None else "model"
+        path, chosen = QFileDialog.getSaveFileName(
+            self._window,
+            tr("Export results workbook"),
+            f"{stem}-results.xlsx",
+            f"{tr('Excel workbook')} (*.xlsx);;{tr('OpenDocument spreadsheet')} (*.ods)",
+        )
+        if not path:
+            return
+        if Path(path).suffix.lower() not in (".xlsx", ".ods"):
+            path += ".ods" if "*.ods" in chosen else ".xlsx"
+        cases = {
+            int(r.case_id): r
+            for r in self._report_results()
+            if not isinstance(r, CombinationResults) and getattr(r, "case_id", None) is not None
+        }
+        cases.update(self._results())
+        self._window.setCursor(Qt.CursorShape.WaitCursor)
+        try:
+            combinations, left_out = evaluate_combinations(project, cases)
+            sheets = workbook_sheets(project, cases, combinations, left_out=left_out)
+            write_workbook(sheets, path)
+        except (OSError, ValueError) as exc:
+            QMessageBox.critical(self._window, tr("Results workbook failed"), str(exc))
+            return
+        finally:
+            self._window.unsetCursor()
+        self._shell.log(
+            f"Results workbook written: {path} ({len(sheets)} sheet(s), {len(cases)} case(s), "
+            f"{len(combinations)} combination(s))."
+        )
+        if not cases:
+            self._shell.log("No results for the model as it is now: only the quantities went in.")
+
+    def material_quantities(self) -> None:
+        """Display → Material Quantities: the quantity tables, with the workbook export."""
+        from opensees_studio.services.summary_tables import quantity_tables
+        from opensees_studio.views.dialogs.material_quantities import MaterialQuantitiesDialog
+
+        project = self._vm.project
+        if project is None:
+            return
+        dialog = MaterialQuantitiesDialog(
+            quantity_tables(project), export=self.results_workbook, parent=self._window
+        )
+        dialog.exec()
 
     @staticmethod
     def _memory_running_text(project: Any, language: str) -> Any:

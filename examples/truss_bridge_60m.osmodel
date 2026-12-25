@@ -1,0 +1,8880 @@
+{
+  "schema_version": 3,
+  "meta": {
+    "name": "Truss bridge 60 m, AASHTO LRFD",
+    "description": "",
+    "author": "",
+    "units": "SI (m, N, kg, s, Pa)",
+    "workspace": "bridge"
+  },
+  "ndm": 3,
+  "ndf": 6,
+  "coord_systems": [
+    {
+      "name": "Global",
+      "coord": {
+        "origin": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "grid": {
+        "x_grid_lines": [],
+        "y_grid_lines": [],
+        "z_grid_lines": [],
+        "visible": true,
+        "is_general": false,
+        "hide_all": false,
+        "glue_to_grid": false,
+        "bubble_size": 20
+      }
+    }
+  ],
+  "nodes": [
+    {
+      "id": 1,
+      "name": "",
+      "coords": [
+        0.0,
+        -4.5,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        true,
+        true,
+        true,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 2,
+      "name": "",
+      "coords": [
+        7.5,
+        -4.5,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 3,
+      "name": "",
+      "coords": [
+        15.0,
+        -4.5,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 4,
+      "name": "",
+      "coords": [
+        22.5,
+        -4.5,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 5,
+      "name": "",
+      "coords": [
+        30.0,
+        -4.5,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 6,
+      "name": "",
+      "coords": [
+        37.5,
+        -4.5,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 7,
+      "name": "",
+      "coords": [
+        45.0,
+        -4.5,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 8,
+      "name": "",
+      "coords": [
+        52.5,
+        -4.5,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 9,
+      "name": "",
+      "coords": [
+        60.0,
+        -4.5,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        true,
+        true,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 10,
+      "name": "",
+      "coords": [
+        7.5,
+        -4.5,
+        7.5
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 11,
+      "name": "",
+      "coords": [
+        15.0,
+        -4.5,
+        7.5
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 12,
+      "name": "",
+      "coords": [
+        22.5,
+        -4.5,
+        7.5
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 13,
+      "name": "",
+      "coords": [
+        30.0,
+        -4.5,
+        7.5
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 14,
+      "name": "",
+      "coords": [
+        37.5,
+        -4.5,
+        7.5
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 15,
+      "name": "",
+      "coords": [
+        45.0,
+        -4.5,
+        7.5
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 16,
+      "name": "",
+      "coords": [
+        52.5,
+        -4.5,
+        7.5
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 17,
+      "name": "",
+      "coords": [
+        0.0,
+        4.5,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        true,
+        true,
+        true,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 18,
+      "name": "",
+      "coords": [
+        7.5,
+        4.5,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 19,
+      "name": "",
+      "coords": [
+        15.0,
+        4.5,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 20,
+      "name": "",
+      "coords": [
+        22.5,
+        4.5,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 21,
+      "name": "",
+      "coords": [
+        30.0,
+        4.5,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 22,
+      "name": "",
+      "coords": [
+        37.5,
+        4.5,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 23,
+      "name": "",
+      "coords": [
+        45.0,
+        4.5,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 24,
+      "name": "",
+      "coords": [
+        52.5,
+        4.5,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 25,
+      "name": "",
+      "coords": [
+        60.0,
+        4.5,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        true,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 26,
+      "name": "",
+      "coords": [
+        7.5,
+        4.5,
+        7.5
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 27,
+      "name": "",
+      "coords": [
+        15.0,
+        4.5,
+        7.5
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 28,
+      "name": "",
+      "coords": [
+        22.5,
+        4.5,
+        7.5
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 29,
+      "name": "",
+      "coords": [
+        30.0,
+        4.5,
+        7.5
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 30,
+      "name": "",
+      "coords": [
+        37.5,
+        4.5,
+        7.5
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 31,
+      "name": "",
+      "coords": [
+        45.0,
+        4.5,
+        7.5
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 32,
+      "name": "",
+      "coords": [
+        52.5,
+        4.5,
+        7.5
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 33,
+      "name": "",
+      "coords": [
+        0.0,
+        -2.775,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 34,
+      "name": "",
+      "coords": [
+        0.0,
+        -0.925,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 35,
+      "name": "",
+      "coords": [
+        0.0,
+        0.925,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 36,
+      "name": "",
+      "coords": [
+        0.0,
+        2.775,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 37,
+      "name": "",
+      "coords": [
+        7.5,
+        -2.775,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 38,
+      "name": "",
+      "coords": [
+        7.5,
+        -0.925,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 39,
+      "name": "",
+      "coords": [
+        7.5,
+        0.925,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 40,
+      "name": "",
+      "coords": [
+        7.5,
+        2.775,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 41,
+      "name": "",
+      "coords": [
+        15.0,
+        -2.775,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 42,
+      "name": "",
+      "coords": [
+        15.0,
+        -0.925,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 43,
+      "name": "",
+      "coords": [
+        15.0,
+        0.925,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 44,
+      "name": "",
+      "coords": [
+        15.0,
+        2.775,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 45,
+      "name": "",
+      "coords": [
+        22.5,
+        -2.775,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 46,
+      "name": "",
+      "coords": [
+        22.5,
+        -0.925,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 47,
+      "name": "",
+      "coords": [
+        22.5,
+        0.925,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 48,
+      "name": "",
+      "coords": [
+        22.5,
+        2.775,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 49,
+      "name": "",
+      "coords": [
+        30.0,
+        -2.775,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 50,
+      "name": "",
+      "coords": [
+        30.0,
+        -0.925,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 51,
+      "name": "",
+      "coords": [
+        30.0,
+        0.925,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 52,
+      "name": "",
+      "coords": [
+        30.0,
+        2.775,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 53,
+      "name": "",
+      "coords": [
+        37.5,
+        -2.775,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 54,
+      "name": "",
+      "coords": [
+        37.5,
+        -0.925,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 55,
+      "name": "",
+      "coords": [
+        37.5,
+        0.925,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 56,
+      "name": "",
+      "coords": [
+        37.5,
+        2.775,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 57,
+      "name": "",
+      "coords": [
+        45.0,
+        -2.775,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 58,
+      "name": "",
+      "coords": [
+        45.0,
+        -0.925,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 59,
+      "name": "",
+      "coords": [
+        45.0,
+        0.925,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 60,
+      "name": "",
+      "coords": [
+        45.0,
+        2.775,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 61,
+      "name": "",
+      "coords": [
+        52.5,
+        -2.775,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 62,
+      "name": "",
+      "coords": [
+        52.5,
+        -0.925,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 63,
+      "name": "",
+      "coords": [
+        52.5,
+        0.925,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 64,
+      "name": "",
+      "coords": [
+        52.5,
+        2.775,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 65,
+      "name": "",
+      "coords": [
+        60.0,
+        -2.775,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 66,
+      "name": "",
+      "coords": [
+        60.0,
+        -0.925,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 67,
+      "name": "",
+      "coords": [
+        60.0,
+        0.925,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 68,
+      "name": "",
+      "coords": [
+        60.0,
+        2.775,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 69,
+      "name": "",
+      "coords": [
+        3.75,
+        0.0,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 70,
+      "name": "",
+      "coords": [
+        11.25,
+        0.0,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 71,
+      "name": "",
+      "coords": [
+        18.75,
+        0.0,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 72,
+      "name": "",
+      "coords": [
+        26.25,
+        0.0,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 73,
+      "name": "",
+      "coords": [
+        33.75,
+        0.0,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 74,
+      "name": "",
+      "coords": [
+        41.25,
+        0.0,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 75,
+      "name": "",
+      "coords": [
+        48.75,
+        0.0,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 76,
+      "name": "",
+      "coords": [
+        56.25,
+        0.0,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 77,
+      "name": "",
+      "coords": [
+        11.25,
+        0.0,
+        7.5
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 78,
+      "name": "",
+      "coords": [
+        18.75,
+        0.0,
+        7.5
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 79,
+      "name": "",
+      "coords": [
+        26.25,
+        0.0,
+        7.5
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 80,
+      "name": "",
+      "coords": [
+        33.75,
+        0.0,
+        7.5
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 81,
+      "name": "",
+      "coords": [
+        41.25,
+        0.0,
+        7.5
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 82,
+      "name": "",
+      "coords": [
+        48.75,
+        0.0,
+        7.5
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    }
+  ],
+  "materials": [
+    {
+      "id": 1,
+      "name": "A36",
+      "type": "ElasticIsotropic",
+      "E": 199947961501.88248,
+      "nu": 0.3,
+      "rho": 7849.047053240468,
+      "Fy": 248211262.554061,
+      "Fu": 399895923.0037649
+    },
+    {
+      "id": 2,
+      "name": "A572Gr50",
+      "type": "ElasticIsotropic",
+      "E": 199947961501.88248,
+      "nu": 0.3,
+      "rho": 7849.047053240468,
+      "Fy": 344737864.65841806,
+      "Fu": 448159224.0559435
+    },
+    {
+      "id": 3,
+      "name": "A992",
+      "type": "ElasticIsotropic",
+      "E": 199947961501.88248,
+      "nu": 0.3,
+      "rho": 7849.047053240468,
+      "Fy": 344737864.65841806,
+      "Fu": 448159224.0559435
+    },
+    {
+      "id": 4,
+      "name": "A500GrB",
+      "type": "ElasticIsotropic",
+      "E": 199947961501.88248,
+      "nu": 0.3,
+      "rho": 7849.047053240468,
+      "Fy": 317158835.4857446,
+      "Fu": 399895923.0037649
+    },
+    {
+      "id": 5,
+      "name": "A653SSGr33",
+      "type": "ElasticIsotropic",
+      "E": 203395340148.46667,
+      "nu": 0.3,
+      "rho": 7849.047053240468,
+      "Fy": 227526990.67455593,
+      "Fu": 310264078.1925762
+    },
+    {
+      "id": 6,
+      "name": "A653SSGr50",
+      "type": "ElasticIsotropic",
+      "E": 203395340148.46667,
+      "nu": 0.3,
+      "rho": 7849.047053240468,
+      "Fy": 344737864.65841806,
+      "Fu": 448159224.0559435
+    },
+    {
+      "id": 7,
+      "name": "4000Psi",
+      "type": "ElasticIsotropic",
+      "E": 24855576134.93502,
+      "nu": 0.2,
+      "rho": 2402.769506094021,
+      "fc": 27579029.172673445
+    },
+    {
+      "id": 8,
+      "name": "3000Psi",
+      "type": "ElasticIsotropic",
+      "E": 21525560358.55196,
+      "nu": 0.2,
+      "rho": 2402.769506094021,
+      "fc": 20684271.879505087
+    },
+    {
+      "id": 9,
+      "name": "CMU-Grouted1500",
+      "type": "ElasticIsotropic",
+      "E": 9307922345.777288,
+      "nu": 0.25,
+      "rho": 2242.5848723544195,
+      "fc": 10342135.939752543
+    }
+  ],
+  "sections": [
+    {
+      "id": 1,
+      "name": "W14X120",
+      "type": "ElasticSection",
+      "E": 199947961501.88248,
+      "A": 0.022774147999999998,
+      "Iz": 0.00020603455567199996,
+      "Iy": 0.0005743993673279999,
+      "G": 76903062116.10864,
+      "J": 3.9000884578719985e-06,
+      "material_id": 2,
+      "shape": {
+        "kind": "ishape",
+        "d": 0.36829999999999996,
+        "bf": 0.37338,
+        "tw": 0.014986,
+        "tf": 0.023875999999999998
+      },
+      "unit_weight": 76972.85728466063
+    },
+    {
+      "id": 2,
+      "name": "W14X90",
+      "type": "ElasticSection",
+      "E": 199947961501.88248,
+      "A": 0.01709674,
+      "Iz": 0.00015067577606719997,
+      "Iy": 0.0004158151941743999,
+      "G": 76903062116.10864,
+      "J": 1.6898995879359996e-06,
+      "material_id": 2,
+      "shape": {
+        "kind": "ishape",
+        "d": 0.35559999999999997,
+        "bf": 0.36829999999999996,
+        "tw": 0.011176,
+        "tf": 0.018033999999999998
+      },
+      "unit_weight": 76972.85728466063
+    },
+    {
+      "id": 3,
+      "name": "W12X53",
+      "type": "ElasticSection",
+      "E": 199947961501.88248,
+      "A": 0.010064496,
+      "Iz": 3.987497057247999e-05,
+      "Iy": 0.00017689835587999996,
+      "G": 76903062116.10864,
+      "J": 6.576456524479999e-07,
+      "material_id": 2,
+      "shape": {
+        "kind": "ishape",
+        "d": 0.30734,
+        "bf": 0.254,
+        "tw": 0.008762999999999998,
+        "tf": 0.014604999999999998
+      },
+      "unit_weight": 76972.85728466063
+    },
+    {
+      "id": 4,
+      "name": "W36X150",
+      "type": "ElasticSection",
+      "E": 199947961501.88248,
+      "A": 0.028580587999999997,
+      "Iz": 0.00011238248491199998,
+      "Iy": 0.0037627320874239994,
+      "G": 76903062116.10864,
+      "J": 4.203937398559999e-06,
+      "material_id": 2,
+      "shape": {
+        "kind": "ishape",
+        "d": 0.9118599999999999,
+        "bf": 0.30479999999999996,
+        "tw": 0.015875,
+        "tf": 0.023875999999999998
+      },
+      "unit_weight": 76972.85728466063
+    },
+    {
+      "id": 5,
+      "name": "W21X62",
+      "type": "ElasticSection",
+      "E": 199947961501.88248,
+      "A": 0.011806428,
+      "Iz": 2.3933306971999994e-05,
+      "Iy": 0.0005535877960479999,
+      "G": 76903062116.10864,
+      "J": 7.617035088479999e-07,
+      "material_id": 2,
+      "shape": {
+        "kind": "ishape",
+        "d": 0.5334,
+        "bf": 0.209296,
+        "tw": 0.01016,
+        "tf": 0.015621
+      },
+      "unit_weight": 76972.85728466063
+    },
+    {
+      "id": 6,
+      "name": "L6X6X1_2",
+      "type": "ElasticSection",
+      "E": 199947961501.88248,
+      "A": 0.0037225731999999995,
+      "Iz": 8.283005369439998e-06,
+      "Iy": 8.283005369439998e-06,
+      "G": 76903062116.10864,
+      "J": 2.0853194422559996e-07,
+      "material_id": 2,
+      "shape": {
+        "kind": "angle",
+        "d": 0.15239999999999998,
+        "b": 0.15239999999999998,
+        "t": 0.0127
+      },
+      "unit_weight": 76972.85728466063
+    },
+    {
+      "id": 7,
+      "name": "L5X5X1_2",
+      "type": "ElasticSection",
+      "E": 199947961501.88248,
+      "A": 0.0030903163999999998,
+      "Iz": 4.70341510928e-06,
+      "Iy": 4.70341510928e-06,
+      "G": 76903062116.10864,
+      "J": 1.7356850447519995e-07,
+      "material_id": 2,
+      "shape": {
+        "kind": "angle",
+        "d": 0.127,
+        "b": 0.127,
+        "t": 0.0127
+      },
+      "unit_weight": 76972.85728466063
+    }
+  ],
+  "friction_models": [],
+  "elements": [
+    {
+      "id": 1,
+      "name": "",
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        1,
+        2
+      ],
+      "section_id": 2,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 2,
+      "name": "",
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        2,
+        3
+      ],
+      "section_id": 2,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 3,
+      "name": "",
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        3,
+        4
+      ],
+      "section_id": 2,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 4,
+      "name": "",
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        4,
+        5
+      ],
+      "section_id": 2,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 5,
+      "name": "",
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        5,
+        6
+      ],
+      "section_id": 2,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 6,
+      "name": "",
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        6,
+        7
+      ],
+      "section_id": 2,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 7,
+      "name": "",
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        7,
+        8
+      ],
+      "section_id": 2,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 8,
+      "name": "",
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        8,
+        9
+      ],
+      "section_id": 2,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 9,
+      "name": "",
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        10,
+        11
+      ],
+      "section_id": 1,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 10,
+      "name": "",
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        11,
+        12
+      ],
+      "section_id": 1,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 11,
+      "name": "",
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        12,
+        13
+      ],
+      "section_id": 1,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 12,
+      "name": "",
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        13,
+        14
+      ],
+      "section_id": 1,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 13,
+      "name": "",
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        14,
+        15
+      ],
+      "section_id": 1,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 14,
+      "name": "",
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        15,
+        16
+      ],
+      "section_id": 1,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 15,
+      "name": "",
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        1,
+        10
+      ],
+      "section_id": 1,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 16,
+      "name": "",
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        16,
+        9
+      ],
+      "section_id": 1,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 17,
+      "name": "",
+      "releases": {
+        "i": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        },
+        "j": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        }
+      },
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        2,
+        10
+      ],
+      "section_id": 3,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 18,
+      "name": "",
+      "releases": {
+        "i": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        },
+        "j": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        }
+      },
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        3,
+        11
+      ],
+      "section_id": 3,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 19,
+      "name": "",
+      "releases": {
+        "i": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        },
+        "j": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        }
+      },
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        4,
+        12
+      ],
+      "section_id": 3,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 20,
+      "name": "",
+      "releases": {
+        "i": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        },
+        "j": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        }
+      },
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        5,
+        13
+      ],
+      "section_id": 3,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 21,
+      "name": "",
+      "releases": {
+        "i": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        },
+        "j": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        }
+      },
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        6,
+        14
+      ],
+      "section_id": 3,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 22,
+      "name": "",
+      "releases": {
+        "i": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        },
+        "j": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        }
+      },
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        7,
+        15
+      ],
+      "section_id": 3,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 23,
+      "name": "",
+      "releases": {
+        "i": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        },
+        "j": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        }
+      },
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        8,
+        16
+      ],
+      "section_id": 3,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 24,
+      "name": "",
+      "releases": {
+        "i": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        },
+        "j": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        }
+      },
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        10,
+        3
+      ],
+      "section_id": 2,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 25,
+      "name": "",
+      "releases": {
+        "i": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        },
+        "j": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        }
+      },
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        11,
+        4
+      ],
+      "section_id": 2,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 26,
+      "name": "",
+      "releases": {
+        "i": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        },
+        "j": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        }
+      },
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        12,
+        5
+      ],
+      "section_id": 2,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 27,
+      "name": "",
+      "releases": {
+        "i": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        },
+        "j": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        }
+      },
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        14,
+        5
+      ],
+      "section_id": 2,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 28,
+      "name": "",
+      "releases": {
+        "i": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        },
+        "j": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        }
+      },
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        15,
+        6
+      ],
+      "section_id": 2,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 29,
+      "name": "",
+      "releases": {
+        "i": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        },
+        "j": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        }
+      },
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        16,
+        7
+      ],
+      "section_id": 2,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 30,
+      "name": "",
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        17,
+        18
+      ],
+      "section_id": 2,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 31,
+      "name": "",
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        18,
+        19
+      ],
+      "section_id": 2,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 32,
+      "name": "",
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        19,
+        20
+      ],
+      "section_id": 2,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 33,
+      "name": "",
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        20,
+        21
+      ],
+      "section_id": 2,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 34,
+      "name": "",
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        21,
+        22
+      ],
+      "section_id": 2,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 35,
+      "name": "",
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        22,
+        23
+      ],
+      "section_id": 2,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 36,
+      "name": "",
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        23,
+        24
+      ],
+      "section_id": 2,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 37,
+      "name": "",
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        24,
+        25
+      ],
+      "section_id": 2,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 38,
+      "name": "",
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        26,
+        27
+      ],
+      "section_id": 1,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 39,
+      "name": "",
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        27,
+        28
+      ],
+      "section_id": 1,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 40,
+      "name": "",
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        28,
+        29
+      ],
+      "section_id": 1,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 41,
+      "name": "",
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        29,
+        30
+      ],
+      "section_id": 1,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 42,
+      "name": "",
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        30,
+        31
+      ],
+      "section_id": 1,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 43,
+      "name": "",
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        31,
+        32
+      ],
+      "section_id": 1,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 44,
+      "name": "",
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        17,
+        26
+      ],
+      "section_id": 1,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 45,
+      "name": "",
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        32,
+        25
+      ],
+      "section_id": 1,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 46,
+      "name": "",
+      "releases": {
+        "i": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        },
+        "j": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        }
+      },
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        18,
+        26
+      ],
+      "section_id": 3,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 47,
+      "name": "",
+      "releases": {
+        "i": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        },
+        "j": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        }
+      },
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        19,
+        27
+      ],
+      "section_id": 3,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 48,
+      "name": "",
+      "releases": {
+        "i": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        },
+        "j": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        }
+      },
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        20,
+        28
+      ],
+      "section_id": 3,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 49,
+      "name": "",
+      "releases": {
+        "i": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        },
+        "j": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        }
+      },
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        21,
+        29
+      ],
+      "section_id": 3,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 50,
+      "name": "",
+      "releases": {
+        "i": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        },
+        "j": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        }
+      },
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        22,
+        30
+      ],
+      "section_id": 3,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 51,
+      "name": "",
+      "releases": {
+        "i": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        },
+        "j": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        }
+      },
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        23,
+        31
+      ],
+      "section_id": 3,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 52,
+      "name": "",
+      "releases": {
+        "i": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        },
+        "j": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        }
+      },
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        24,
+        32
+      ],
+      "section_id": 3,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 53,
+      "name": "",
+      "releases": {
+        "i": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        },
+        "j": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        }
+      },
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        26,
+        19
+      ],
+      "section_id": 2,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 54,
+      "name": "",
+      "releases": {
+        "i": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        },
+        "j": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        }
+      },
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        27,
+        20
+      ],
+      "section_id": 2,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 55,
+      "name": "",
+      "releases": {
+        "i": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        },
+        "j": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        }
+      },
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        28,
+        21
+      ],
+      "section_id": 2,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 56,
+      "name": "",
+      "releases": {
+        "i": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        },
+        "j": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        }
+      },
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        30,
+        21
+      ],
+      "section_id": 2,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 57,
+      "name": "",
+      "releases": {
+        "i": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        },
+        "j": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        }
+      },
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        31,
+        22
+      ],
+      "section_id": 2,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 58,
+      "name": "",
+      "releases": {
+        "i": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        },
+        "j": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        }
+      },
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        32,
+        23
+      ],
+      "section_id": 2,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 59,
+      "name": "",
+      "releases": {
+        "i": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        },
+        "j": {
+          "released": [],
+          "springs": {}
+        }
+      },
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        1,
+        33
+      ],
+      "section_id": 4,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 60,
+      "name": "",
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        33,
+        34
+      ],
+      "section_id": 4,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 61,
+      "name": "",
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        34,
+        35
+      ],
+      "section_id": 4,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 62,
+      "name": "",
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        35,
+        36
+      ],
+      "section_id": 4,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 63,
+      "name": "",
+      "releases": {
+        "i": {
+          "released": [],
+          "springs": {}
+        },
+        "j": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        }
+      },
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        36,
+        17
+      ],
+      "section_id": 4,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 64,
+      "name": "",
+      "releases": {
+        "i": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        },
+        "j": {
+          "released": [],
+          "springs": {}
+        }
+      },
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        2,
+        37
+      ],
+      "section_id": 4,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 65,
+      "name": "",
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        37,
+        38
+      ],
+      "section_id": 4,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 66,
+      "name": "",
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        38,
+        39
+      ],
+      "section_id": 4,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 67,
+      "name": "",
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        39,
+        40
+      ],
+      "section_id": 4,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 68,
+      "name": "",
+      "releases": {
+        "i": {
+          "released": [],
+          "springs": {}
+        },
+        "j": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        }
+      },
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        40,
+        18
+      ],
+      "section_id": 4,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 69,
+      "name": "",
+      "releases": {
+        "i": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        },
+        "j": {
+          "released": [],
+          "springs": {}
+        }
+      },
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        3,
+        41
+      ],
+      "section_id": 4,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 70,
+      "name": "",
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        41,
+        42
+      ],
+      "section_id": 4,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 71,
+      "name": "",
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        42,
+        43
+      ],
+      "section_id": 4,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 72,
+      "name": "",
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        43,
+        44
+      ],
+      "section_id": 4,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 73,
+      "name": "",
+      "releases": {
+        "i": {
+          "released": [],
+          "springs": {}
+        },
+        "j": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        }
+      },
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        44,
+        19
+      ],
+      "section_id": 4,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 74,
+      "name": "",
+      "releases": {
+        "i": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        },
+        "j": {
+          "released": [],
+          "springs": {}
+        }
+      },
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        4,
+        45
+      ],
+      "section_id": 4,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 75,
+      "name": "",
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        45,
+        46
+      ],
+      "section_id": 4,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 76,
+      "name": "",
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        46,
+        47
+      ],
+      "section_id": 4,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 77,
+      "name": "",
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        47,
+        48
+      ],
+      "section_id": 4,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 78,
+      "name": "",
+      "releases": {
+        "i": {
+          "released": [],
+          "springs": {}
+        },
+        "j": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        }
+      },
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        48,
+        20
+      ],
+      "section_id": 4,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 79,
+      "name": "",
+      "releases": {
+        "i": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        },
+        "j": {
+          "released": [],
+          "springs": {}
+        }
+      },
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        5,
+        49
+      ],
+      "section_id": 4,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 80,
+      "name": "",
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        49,
+        50
+      ],
+      "section_id": 4,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 81,
+      "name": "",
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        50,
+        51
+      ],
+      "section_id": 4,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 82,
+      "name": "",
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        51,
+        52
+      ],
+      "section_id": 4,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 83,
+      "name": "",
+      "releases": {
+        "i": {
+          "released": [],
+          "springs": {}
+        },
+        "j": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        }
+      },
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        52,
+        21
+      ],
+      "section_id": 4,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 84,
+      "name": "",
+      "releases": {
+        "i": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        },
+        "j": {
+          "released": [],
+          "springs": {}
+        }
+      },
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        6,
+        53
+      ],
+      "section_id": 4,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 85,
+      "name": "",
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        53,
+        54
+      ],
+      "section_id": 4,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 86,
+      "name": "",
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        54,
+        55
+      ],
+      "section_id": 4,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 87,
+      "name": "",
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        55,
+        56
+      ],
+      "section_id": 4,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 88,
+      "name": "",
+      "releases": {
+        "i": {
+          "released": [],
+          "springs": {}
+        },
+        "j": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        }
+      },
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        56,
+        22
+      ],
+      "section_id": 4,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 89,
+      "name": "",
+      "releases": {
+        "i": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        },
+        "j": {
+          "released": [],
+          "springs": {}
+        }
+      },
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        7,
+        57
+      ],
+      "section_id": 4,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 90,
+      "name": "",
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        57,
+        58
+      ],
+      "section_id": 4,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 91,
+      "name": "",
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        58,
+        59
+      ],
+      "section_id": 4,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 92,
+      "name": "",
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        59,
+        60
+      ],
+      "section_id": 4,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 93,
+      "name": "",
+      "releases": {
+        "i": {
+          "released": [],
+          "springs": {}
+        },
+        "j": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        }
+      },
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        60,
+        23
+      ],
+      "section_id": 4,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 94,
+      "name": "",
+      "releases": {
+        "i": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        },
+        "j": {
+          "released": [],
+          "springs": {}
+        }
+      },
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        8,
+        61
+      ],
+      "section_id": 4,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 95,
+      "name": "",
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        61,
+        62
+      ],
+      "section_id": 4,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 96,
+      "name": "",
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        62,
+        63
+      ],
+      "section_id": 4,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 97,
+      "name": "",
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        63,
+        64
+      ],
+      "section_id": 4,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 98,
+      "name": "",
+      "releases": {
+        "i": {
+          "released": [],
+          "springs": {}
+        },
+        "j": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        }
+      },
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        64,
+        24
+      ],
+      "section_id": 4,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 99,
+      "name": "",
+      "releases": {
+        "i": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        },
+        "j": {
+          "released": [],
+          "springs": {}
+        }
+      },
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        9,
+        65
+      ],
+      "section_id": 4,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 100,
+      "name": "",
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        65,
+        66
+      ],
+      "section_id": 4,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 101,
+      "name": "",
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        66,
+        67
+      ],
+      "section_id": 4,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 102,
+      "name": "",
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        67,
+        68
+      ],
+      "section_id": 4,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 103,
+      "name": "",
+      "releases": {
+        "i": {
+          "released": [],
+          "springs": {}
+        },
+        "j": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        }
+      },
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        68,
+        25
+      ],
+      "section_id": 4,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 104,
+      "name": "",
+      "releases": {
+        "i": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        },
+        "j": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        }
+      },
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        33,
+        37
+      ],
+      "section_id": 5,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 105,
+      "name": "",
+      "releases": {
+        "i": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        },
+        "j": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        }
+      },
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        37,
+        41
+      ],
+      "section_id": 5,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 106,
+      "name": "",
+      "releases": {
+        "i": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        },
+        "j": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        }
+      },
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        41,
+        45
+      ],
+      "section_id": 5,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 107,
+      "name": "",
+      "releases": {
+        "i": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        },
+        "j": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        }
+      },
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        45,
+        49
+      ],
+      "section_id": 5,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 108,
+      "name": "",
+      "releases": {
+        "i": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        },
+        "j": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        }
+      },
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        49,
+        53
+      ],
+      "section_id": 5,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 109,
+      "name": "",
+      "releases": {
+        "i": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        },
+        "j": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        }
+      },
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        53,
+        57
+      ],
+      "section_id": 5,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 110,
+      "name": "",
+      "releases": {
+        "i": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        },
+        "j": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        }
+      },
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        57,
+        61
+      ],
+      "section_id": 5,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 111,
+      "name": "",
+      "releases": {
+        "i": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        },
+        "j": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        }
+      },
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        61,
+        65
+      ],
+      "section_id": 5,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 112,
+      "name": "",
+      "releases": {
+        "i": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        },
+        "j": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        }
+      },
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        34,
+        38
+      ],
+      "section_id": 5,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 113,
+      "name": "",
+      "releases": {
+        "i": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        },
+        "j": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        }
+      },
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        38,
+        42
+      ],
+      "section_id": 5,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 114,
+      "name": "",
+      "releases": {
+        "i": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        },
+        "j": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        }
+      },
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        42,
+        46
+      ],
+      "section_id": 5,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 115,
+      "name": "",
+      "releases": {
+        "i": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        },
+        "j": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        }
+      },
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        46,
+        50
+      ],
+      "section_id": 5,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 116,
+      "name": "",
+      "releases": {
+        "i": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        },
+        "j": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        }
+      },
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        50,
+        54
+      ],
+      "section_id": 5,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 117,
+      "name": "",
+      "releases": {
+        "i": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        },
+        "j": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        }
+      },
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        54,
+        58
+      ],
+      "section_id": 5,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 118,
+      "name": "",
+      "releases": {
+        "i": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        },
+        "j": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        }
+      },
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        58,
+        62
+      ],
+      "section_id": 5,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 119,
+      "name": "",
+      "releases": {
+        "i": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        },
+        "j": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        }
+      },
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        62,
+        66
+      ],
+      "section_id": 5,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 120,
+      "name": "",
+      "releases": {
+        "i": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        },
+        "j": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        }
+      },
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        35,
+        39
+      ],
+      "section_id": 5,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 121,
+      "name": "",
+      "releases": {
+        "i": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        },
+        "j": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        }
+      },
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        39,
+        43
+      ],
+      "section_id": 5,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 122,
+      "name": "",
+      "releases": {
+        "i": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        },
+        "j": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        }
+      },
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        43,
+        47
+      ],
+      "section_id": 5,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 123,
+      "name": "",
+      "releases": {
+        "i": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        },
+        "j": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        }
+      },
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        47,
+        51
+      ],
+      "section_id": 5,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 124,
+      "name": "",
+      "releases": {
+        "i": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        },
+        "j": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        }
+      },
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        51,
+        55
+      ],
+      "section_id": 5,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 125,
+      "name": "",
+      "releases": {
+        "i": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        },
+        "j": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        }
+      },
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        55,
+        59
+      ],
+      "section_id": 5,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 126,
+      "name": "",
+      "releases": {
+        "i": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        },
+        "j": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        }
+      },
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        59,
+        63
+      ],
+      "section_id": 5,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 127,
+      "name": "",
+      "releases": {
+        "i": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        },
+        "j": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        }
+      },
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        63,
+        67
+      ],
+      "section_id": 5,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 128,
+      "name": "",
+      "releases": {
+        "i": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        },
+        "j": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        }
+      },
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        36,
+        40
+      ],
+      "section_id": 5,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 129,
+      "name": "",
+      "releases": {
+        "i": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        },
+        "j": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        }
+      },
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        40,
+        44
+      ],
+      "section_id": 5,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 130,
+      "name": "",
+      "releases": {
+        "i": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        },
+        "j": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        }
+      },
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        44,
+        48
+      ],
+      "section_id": 5,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 131,
+      "name": "",
+      "releases": {
+        "i": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        },
+        "j": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        }
+      },
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        48,
+        52
+      ],
+      "section_id": 5,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 132,
+      "name": "",
+      "releases": {
+        "i": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        },
+        "j": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        }
+      },
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        52,
+        56
+      ],
+      "section_id": 5,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 133,
+      "name": "",
+      "releases": {
+        "i": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        },
+        "j": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        }
+      },
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        56,
+        60
+      ],
+      "section_id": 5,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 134,
+      "name": "",
+      "releases": {
+        "i": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        },
+        "j": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        }
+      },
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        60,
+        64
+      ],
+      "section_id": 5,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 135,
+      "name": "",
+      "releases": {
+        "i": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        },
+        "j": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        }
+      },
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        64,
+        68
+      ],
+      "section_id": 5,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 136,
+      "name": "",
+      "releases": {
+        "i": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        },
+        "j": {
+          "released": [],
+          "springs": {}
+        }
+      },
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        1,
+        69
+      ],
+      "section_id": 6,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 137,
+      "name": "",
+      "releases": {
+        "i": {
+          "released": [],
+          "springs": {}
+        },
+        "j": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        }
+      },
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        69,
+        18
+      ],
+      "section_id": 6,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 138,
+      "name": "",
+      "releases": {
+        "i": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        },
+        "j": {
+          "released": [],
+          "springs": {}
+        }
+      },
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        17,
+        69
+      ],
+      "section_id": 6,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 139,
+      "name": "",
+      "releases": {
+        "i": {
+          "released": [],
+          "springs": {}
+        },
+        "j": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        }
+      },
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        69,
+        2
+      ],
+      "section_id": 6,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 140,
+      "name": "",
+      "releases": {
+        "i": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        },
+        "j": {
+          "released": [],
+          "springs": {}
+        }
+      },
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        2,
+        70
+      ],
+      "section_id": 6,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 141,
+      "name": "",
+      "releases": {
+        "i": {
+          "released": [],
+          "springs": {}
+        },
+        "j": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        }
+      },
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        70,
+        19
+      ],
+      "section_id": 6,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 142,
+      "name": "",
+      "releases": {
+        "i": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        },
+        "j": {
+          "released": [],
+          "springs": {}
+        }
+      },
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        18,
+        70
+      ],
+      "section_id": 6,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 143,
+      "name": "",
+      "releases": {
+        "i": {
+          "released": [],
+          "springs": {}
+        },
+        "j": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        }
+      },
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        70,
+        3
+      ],
+      "section_id": 6,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 144,
+      "name": "",
+      "releases": {
+        "i": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        },
+        "j": {
+          "released": [],
+          "springs": {}
+        }
+      },
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        3,
+        71
+      ],
+      "section_id": 6,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 145,
+      "name": "",
+      "releases": {
+        "i": {
+          "released": [],
+          "springs": {}
+        },
+        "j": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        }
+      },
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        71,
+        20
+      ],
+      "section_id": 6,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 146,
+      "name": "",
+      "releases": {
+        "i": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        },
+        "j": {
+          "released": [],
+          "springs": {}
+        }
+      },
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        19,
+        71
+      ],
+      "section_id": 6,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 147,
+      "name": "",
+      "releases": {
+        "i": {
+          "released": [],
+          "springs": {}
+        },
+        "j": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        }
+      },
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        71,
+        4
+      ],
+      "section_id": 6,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 148,
+      "name": "",
+      "releases": {
+        "i": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        },
+        "j": {
+          "released": [],
+          "springs": {}
+        }
+      },
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        4,
+        72
+      ],
+      "section_id": 6,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 149,
+      "name": "",
+      "releases": {
+        "i": {
+          "released": [],
+          "springs": {}
+        },
+        "j": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        }
+      },
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        72,
+        21
+      ],
+      "section_id": 6,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 150,
+      "name": "",
+      "releases": {
+        "i": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        },
+        "j": {
+          "released": [],
+          "springs": {}
+        }
+      },
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        20,
+        72
+      ],
+      "section_id": 6,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 151,
+      "name": "",
+      "releases": {
+        "i": {
+          "released": [],
+          "springs": {}
+        },
+        "j": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        }
+      },
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        72,
+        5
+      ],
+      "section_id": 6,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 152,
+      "name": "",
+      "releases": {
+        "i": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        },
+        "j": {
+          "released": [],
+          "springs": {}
+        }
+      },
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        5,
+        73
+      ],
+      "section_id": 6,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 153,
+      "name": "",
+      "releases": {
+        "i": {
+          "released": [],
+          "springs": {}
+        },
+        "j": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        }
+      },
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        73,
+        22
+      ],
+      "section_id": 6,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 154,
+      "name": "",
+      "releases": {
+        "i": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        },
+        "j": {
+          "released": [],
+          "springs": {}
+        }
+      },
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        21,
+        73
+      ],
+      "section_id": 6,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 155,
+      "name": "",
+      "releases": {
+        "i": {
+          "released": [],
+          "springs": {}
+        },
+        "j": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        }
+      },
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        73,
+        6
+      ],
+      "section_id": 6,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 156,
+      "name": "",
+      "releases": {
+        "i": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        },
+        "j": {
+          "released": [],
+          "springs": {}
+        }
+      },
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        6,
+        74
+      ],
+      "section_id": 6,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 157,
+      "name": "",
+      "releases": {
+        "i": {
+          "released": [],
+          "springs": {}
+        },
+        "j": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        }
+      },
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        74,
+        23
+      ],
+      "section_id": 6,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 158,
+      "name": "",
+      "releases": {
+        "i": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        },
+        "j": {
+          "released": [],
+          "springs": {}
+        }
+      },
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        22,
+        74
+      ],
+      "section_id": 6,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 159,
+      "name": "",
+      "releases": {
+        "i": {
+          "released": [],
+          "springs": {}
+        },
+        "j": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        }
+      },
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        74,
+        7
+      ],
+      "section_id": 6,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 160,
+      "name": "",
+      "releases": {
+        "i": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        },
+        "j": {
+          "released": [],
+          "springs": {}
+        }
+      },
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        7,
+        75
+      ],
+      "section_id": 6,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 161,
+      "name": "",
+      "releases": {
+        "i": {
+          "released": [],
+          "springs": {}
+        },
+        "j": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        }
+      },
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        75,
+        24
+      ],
+      "section_id": 6,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 162,
+      "name": "",
+      "releases": {
+        "i": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        },
+        "j": {
+          "released": [],
+          "springs": {}
+        }
+      },
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        23,
+        75
+      ],
+      "section_id": 6,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 163,
+      "name": "",
+      "releases": {
+        "i": {
+          "released": [],
+          "springs": {}
+        },
+        "j": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        }
+      },
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        75,
+        8
+      ],
+      "section_id": 6,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 164,
+      "name": "",
+      "releases": {
+        "i": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        },
+        "j": {
+          "released": [],
+          "springs": {}
+        }
+      },
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        8,
+        76
+      ],
+      "section_id": 6,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 165,
+      "name": "",
+      "releases": {
+        "i": {
+          "released": [],
+          "springs": {}
+        },
+        "j": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        }
+      },
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        76,
+        25
+      ],
+      "section_id": 6,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 166,
+      "name": "",
+      "releases": {
+        "i": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        },
+        "j": {
+          "released": [],
+          "springs": {}
+        }
+      },
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        24,
+        76
+      ],
+      "section_id": 6,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 167,
+      "name": "",
+      "releases": {
+        "i": {
+          "released": [],
+          "springs": {}
+        },
+        "j": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        }
+      },
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        76,
+        9
+      ],
+      "section_id": 6,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 168,
+      "name": "",
+      "releases": {
+        "i": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        },
+        "j": {
+          "released": [],
+          "springs": {}
+        }
+      },
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        10,
+        77
+      ],
+      "section_id": 7,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 169,
+      "name": "",
+      "releases": {
+        "i": {
+          "released": [],
+          "springs": {}
+        },
+        "j": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        }
+      },
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        77,
+        27
+      ],
+      "section_id": 7,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 170,
+      "name": "",
+      "releases": {
+        "i": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        },
+        "j": {
+          "released": [],
+          "springs": {}
+        }
+      },
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        26,
+        77
+      ],
+      "section_id": 7,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 171,
+      "name": "",
+      "releases": {
+        "i": {
+          "released": [],
+          "springs": {}
+        },
+        "j": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        }
+      },
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        77,
+        11
+      ],
+      "section_id": 7,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 172,
+      "name": "",
+      "releases": {
+        "i": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        },
+        "j": {
+          "released": [],
+          "springs": {}
+        }
+      },
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        11,
+        78
+      ],
+      "section_id": 7,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 173,
+      "name": "",
+      "releases": {
+        "i": {
+          "released": [],
+          "springs": {}
+        },
+        "j": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        }
+      },
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        78,
+        28
+      ],
+      "section_id": 7,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 174,
+      "name": "",
+      "releases": {
+        "i": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        },
+        "j": {
+          "released": [],
+          "springs": {}
+        }
+      },
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        27,
+        78
+      ],
+      "section_id": 7,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 175,
+      "name": "",
+      "releases": {
+        "i": {
+          "released": [],
+          "springs": {}
+        },
+        "j": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        }
+      },
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        78,
+        12
+      ],
+      "section_id": 7,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 176,
+      "name": "",
+      "releases": {
+        "i": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        },
+        "j": {
+          "released": [],
+          "springs": {}
+        }
+      },
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        12,
+        79
+      ],
+      "section_id": 7,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 177,
+      "name": "",
+      "releases": {
+        "i": {
+          "released": [],
+          "springs": {}
+        },
+        "j": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        }
+      },
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        79,
+        29
+      ],
+      "section_id": 7,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 178,
+      "name": "",
+      "releases": {
+        "i": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        },
+        "j": {
+          "released": [],
+          "springs": {}
+        }
+      },
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        28,
+        79
+      ],
+      "section_id": 7,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 179,
+      "name": "",
+      "releases": {
+        "i": {
+          "released": [],
+          "springs": {}
+        },
+        "j": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        }
+      },
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        79,
+        13
+      ],
+      "section_id": 7,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 180,
+      "name": "",
+      "releases": {
+        "i": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        },
+        "j": {
+          "released": [],
+          "springs": {}
+        }
+      },
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        13,
+        80
+      ],
+      "section_id": 7,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 181,
+      "name": "",
+      "releases": {
+        "i": {
+          "released": [],
+          "springs": {}
+        },
+        "j": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        }
+      },
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        80,
+        30
+      ],
+      "section_id": 7,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 182,
+      "name": "",
+      "releases": {
+        "i": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        },
+        "j": {
+          "released": [],
+          "springs": {}
+        }
+      },
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        29,
+        80
+      ],
+      "section_id": 7,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 183,
+      "name": "",
+      "releases": {
+        "i": {
+          "released": [],
+          "springs": {}
+        },
+        "j": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        }
+      },
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        80,
+        14
+      ],
+      "section_id": 7,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 184,
+      "name": "",
+      "releases": {
+        "i": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        },
+        "j": {
+          "released": [],
+          "springs": {}
+        }
+      },
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        14,
+        81
+      ],
+      "section_id": 7,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 185,
+      "name": "",
+      "releases": {
+        "i": {
+          "released": [],
+          "springs": {}
+        },
+        "j": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        }
+      },
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        81,
+        31
+      ],
+      "section_id": 7,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 186,
+      "name": "",
+      "releases": {
+        "i": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        },
+        "j": {
+          "released": [],
+          "springs": {}
+        }
+      },
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        30,
+        81
+      ],
+      "section_id": 7,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 187,
+      "name": "",
+      "releases": {
+        "i": {
+          "released": [],
+          "springs": {}
+        },
+        "j": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        }
+      },
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        81,
+        15
+      ],
+      "section_id": 7,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 188,
+      "name": "",
+      "releases": {
+        "i": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        },
+        "j": {
+          "released": [],
+          "springs": {}
+        }
+      },
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        15,
+        82
+      ],
+      "section_id": 7,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 189,
+      "name": "",
+      "releases": {
+        "i": {
+          "released": [],
+          "springs": {}
+        },
+        "j": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        }
+      },
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        82,
+        32
+      ],
+      "section_id": 7,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 190,
+      "name": "",
+      "releases": {
+        "i": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        },
+        "j": {
+          "released": [],
+          "springs": {}
+        }
+      },
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        31,
+        82
+      ],
+      "section_id": 7,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 191,
+      "name": "",
+      "releases": {
+        "i": {
+          "released": [],
+          "springs": {}
+        },
+        "j": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        }
+      },
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        82,
+        16
+      ],
+      "section_id": 7,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 192,
+      "name": "",
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        10,
+        26
+      ],
+      "section_id": 3,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 193,
+      "name": "",
+      "releases": {
+        "i": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        },
+        "j": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        }
+      },
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        11,
+        27
+      ],
+      "section_id": 3,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 194,
+      "name": "",
+      "releases": {
+        "i": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        },
+        "j": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        }
+      },
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        12,
+        28
+      ],
+      "section_id": 3,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 195,
+      "name": "",
+      "releases": {
+        "i": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        },
+        "j": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        }
+      },
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        13,
+        29
+      ],
+      "section_id": 3,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 196,
+      "name": "",
+      "releases": {
+        "i": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        },
+        "j": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        }
+      },
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        14,
+        30
+      ],
+      "section_id": 3,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 197,
+      "name": "",
+      "releases": {
+        "i": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        },
+        "j": {
+          "released": [
+            "M2",
+            "M3"
+          ],
+          "springs": {}
+        }
+      },
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        15,
+        31
+      ],
+      "section_id": 3,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 198,
+      "name": "",
+      "auto_mesh": false,
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        16,
+        32
+      ],
+      "section_id": 3,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    }
+  ],
+  "mp_constraints": [],
+  "time_series": [
+    {
+      "id": 1,
+      "name": "DEAD",
+      "type": "Linear",
+      "factor": 1.0
+    },
+    {
+      "id": 2,
+      "name": "DW",
+      "type": "Linear",
+      "factor": 1.0
+    },
+    {
+      "id": 3,
+      "name": "WS +Y",
+      "type": "Linear",
+      "factor": 1.0
+    },
+    {
+      "id": 4,
+      "name": "WS -Y",
+      "type": "Linear",
+      "factor": 1.0
+    }
+  ],
+  "load_patterns": [
+    {
+      "id": 1,
+      "name": "DEAD",
+      "type": "Plain",
+      "time_series_id": 1,
+      "nodal_loads": [],
+      "element_loads": [
+        {
+          "element_id": 104,
+          "wy": 0.0,
+          "wz": -10249.957016,
+          "wx": 0.0
+        },
+        {
+          "element_id": 105,
+          "wy": 0.0,
+          "wz": -10249.957016,
+          "wx": 0.0
+        },
+        {
+          "element_id": 106,
+          "wy": 0.0,
+          "wz": -10249.957016,
+          "wx": 0.0
+        },
+        {
+          "element_id": 107,
+          "wy": 0.0,
+          "wz": -10249.957016,
+          "wx": 0.0
+        },
+        {
+          "element_id": 108,
+          "wy": 0.0,
+          "wz": -10249.957016,
+          "wx": 0.0
+        },
+        {
+          "element_id": 109,
+          "wy": 0.0,
+          "wz": -10249.957016,
+          "wx": 0.0
+        },
+        {
+          "element_id": 110,
+          "wy": 0.0,
+          "wz": -10249.957016,
+          "wx": 0.0
+        },
+        {
+          "element_id": 111,
+          "wy": 0.0,
+          "wz": -10249.957016,
+          "wx": 0.0
+        },
+        {
+          "element_id": 112,
+          "wy": 0.0,
+          "wz": -10249.957016,
+          "wx": 0.0
+        },
+        {
+          "element_id": 113,
+          "wy": 0.0,
+          "wz": -10249.957016,
+          "wx": 0.0
+        },
+        {
+          "element_id": 114,
+          "wy": 0.0,
+          "wz": -10249.957016,
+          "wx": 0.0
+        },
+        {
+          "element_id": 115,
+          "wy": 0.0,
+          "wz": -10249.957016,
+          "wx": 0.0
+        },
+        {
+          "element_id": 116,
+          "wy": 0.0,
+          "wz": -10249.957016,
+          "wx": 0.0
+        },
+        {
+          "element_id": 117,
+          "wy": 0.0,
+          "wz": -10249.957016,
+          "wx": 0.0
+        },
+        {
+          "element_id": 118,
+          "wy": 0.0,
+          "wz": -10249.957016,
+          "wx": 0.0
+        },
+        {
+          "element_id": 119,
+          "wy": 0.0,
+          "wz": -10249.957016,
+          "wx": 0.0
+        },
+        {
+          "element_id": 120,
+          "wy": 0.0,
+          "wz": -10249.957016,
+          "wx": 0.0
+        },
+        {
+          "element_id": 121,
+          "wy": 0.0,
+          "wz": -10249.957016,
+          "wx": 0.0
+        },
+        {
+          "element_id": 122,
+          "wy": 0.0,
+          "wz": -10249.957016,
+          "wx": 0.0
+        },
+        {
+          "element_id": 123,
+          "wy": 0.0,
+          "wz": -10249.957016,
+          "wx": 0.0
+        },
+        {
+          "element_id": 124,
+          "wy": 0.0,
+          "wz": -10249.957016,
+          "wx": 0.0
+        },
+        {
+          "element_id": 125,
+          "wy": 0.0,
+          "wz": -10249.957016,
+          "wx": 0.0
+        },
+        {
+          "element_id": 126,
+          "wy": 0.0,
+          "wz": -10249.957016,
+          "wx": 0.0
+        },
+        {
+          "element_id": 127,
+          "wy": 0.0,
+          "wz": -10249.957016,
+          "wx": 0.0
+        },
+        {
+          "element_id": 128,
+          "wy": 0.0,
+          "wz": -10249.957016,
+          "wx": 0.0
+        },
+        {
+          "element_id": 129,
+          "wy": 0.0,
+          "wz": -10249.957016,
+          "wx": 0.0
+        },
+        {
+          "element_id": 130,
+          "wy": 0.0,
+          "wz": -10249.957016,
+          "wx": 0.0
+        },
+        {
+          "element_id": 131,
+          "wy": 0.0,
+          "wz": -10249.957016,
+          "wx": 0.0
+        },
+        {
+          "element_id": 132,
+          "wy": 0.0,
+          "wz": -10249.957016,
+          "wx": 0.0
+        },
+        {
+          "element_id": 133,
+          "wy": 0.0,
+          "wz": -10249.957016,
+          "wx": 0.0
+        },
+        {
+          "element_id": 134,
+          "wy": 0.0,
+          "wz": -10249.957016,
+          "wx": 0.0
+        },
+        {
+          "element_id": 135,
+          "wy": 0.0,
+          "wz": -10249.957016,
+          "wx": 0.0
+        },
+        {
+          "element_id": 1,
+          "wy": 0.0,
+          "wz": -5000.0,
+          "wx": 0.0
+        },
+        {
+          "element_id": 2,
+          "wy": 0.0,
+          "wz": -5000.0,
+          "wx": 0.0
+        },
+        {
+          "element_id": 3,
+          "wy": 0.0,
+          "wz": -5000.0,
+          "wx": 0.0
+        },
+        {
+          "element_id": 4,
+          "wy": 0.0,
+          "wz": -5000.0,
+          "wx": 0.0
+        },
+        {
+          "element_id": 5,
+          "wy": 0.0,
+          "wz": -5000.0,
+          "wx": 0.0
+        },
+        {
+          "element_id": 6,
+          "wy": 0.0,
+          "wz": -5000.0,
+          "wx": 0.0
+        },
+        {
+          "element_id": 7,
+          "wy": 0.0,
+          "wz": -5000.0,
+          "wx": 0.0
+        },
+        {
+          "element_id": 8,
+          "wy": 0.0,
+          "wz": -5000.0,
+          "wx": 0.0
+        },
+        {
+          "element_id": 30,
+          "wy": 0.0,
+          "wz": -5000.0,
+          "wx": 0.0
+        },
+        {
+          "element_id": 31,
+          "wy": 0.0,
+          "wz": -5000.0,
+          "wx": 0.0
+        },
+        {
+          "element_id": 32,
+          "wy": 0.0,
+          "wz": -5000.0,
+          "wx": 0.0
+        },
+        {
+          "element_id": 33,
+          "wy": 0.0,
+          "wz": -5000.0,
+          "wx": 0.0
+        },
+        {
+          "element_id": 34,
+          "wy": 0.0,
+          "wz": -5000.0,
+          "wx": 0.0
+        },
+        {
+          "element_id": 35,
+          "wy": 0.0,
+          "wz": -5000.0,
+          "wx": 0.0
+        },
+        {
+          "element_id": 36,
+          "wy": 0.0,
+          "wz": -5000.0,
+          "wx": 0.0
+        },
+        {
+          "element_id": 37,
+          "wy": 0.0,
+          "wz": -5000.0,
+          "wx": 0.0
+        }
+      ],
+      "self_weight": 1.0
+    },
+    {
+      "id": 2,
+      "name": "DW",
+      "type": "Plain",
+      "time_series_id": 2,
+      "nodal_loads": [],
+      "element_loads": [
+        {
+          "element_id": 104,
+          "wy": 0.0,
+          "wz": -2034.28265681,
+          "wx": 0.0
+        },
+        {
+          "element_id": 105,
+          "wy": 0.0,
+          "wz": -2034.28265681,
+          "wx": 0.0
+        },
+        {
+          "element_id": 106,
+          "wy": 0.0,
+          "wz": -2034.28265681,
+          "wx": 0.0
+        },
+        {
+          "element_id": 107,
+          "wy": 0.0,
+          "wz": -2034.28265681,
+          "wx": 0.0
+        },
+        {
+          "element_id": 108,
+          "wy": 0.0,
+          "wz": -2034.28265681,
+          "wx": 0.0
+        },
+        {
+          "element_id": 109,
+          "wy": 0.0,
+          "wz": -2034.28265681,
+          "wx": 0.0
+        },
+        {
+          "element_id": 110,
+          "wy": 0.0,
+          "wz": -2034.28265681,
+          "wx": 0.0
+        },
+        {
+          "element_id": 111,
+          "wy": 0.0,
+          "wz": -2034.28265681,
+          "wx": 0.0
+        },
+        {
+          "element_id": 112,
+          "wy": 0.0,
+          "wz": -2034.28265681,
+          "wx": 0.0
+        },
+        {
+          "element_id": 113,
+          "wy": 0.0,
+          "wz": -2034.28265681,
+          "wx": 0.0
+        },
+        {
+          "element_id": 114,
+          "wy": 0.0,
+          "wz": -2034.28265681,
+          "wx": 0.0
+        },
+        {
+          "element_id": 115,
+          "wy": 0.0,
+          "wz": -2034.28265681,
+          "wx": 0.0
+        },
+        {
+          "element_id": 116,
+          "wy": 0.0,
+          "wz": -2034.28265681,
+          "wx": 0.0
+        },
+        {
+          "element_id": 117,
+          "wy": 0.0,
+          "wz": -2034.28265681,
+          "wx": 0.0
+        },
+        {
+          "element_id": 118,
+          "wy": 0.0,
+          "wz": -2034.28265681,
+          "wx": 0.0
+        },
+        {
+          "element_id": 119,
+          "wy": 0.0,
+          "wz": -2034.28265681,
+          "wx": 0.0
+        },
+        {
+          "element_id": 120,
+          "wy": 0.0,
+          "wz": -2034.28265681,
+          "wx": 0.0
+        },
+        {
+          "element_id": 121,
+          "wy": 0.0,
+          "wz": -2034.28265681,
+          "wx": 0.0
+        },
+        {
+          "element_id": 122,
+          "wy": 0.0,
+          "wz": -2034.28265681,
+          "wx": 0.0
+        },
+        {
+          "element_id": 123,
+          "wy": 0.0,
+          "wz": -2034.28265681,
+          "wx": 0.0
+        },
+        {
+          "element_id": 124,
+          "wy": 0.0,
+          "wz": -2034.28265681,
+          "wx": 0.0
+        },
+        {
+          "element_id": 125,
+          "wy": 0.0,
+          "wz": -2034.28265681,
+          "wx": 0.0
+        },
+        {
+          "element_id": 126,
+          "wy": 0.0,
+          "wz": -2034.28265681,
+          "wx": 0.0
+        },
+        {
+          "element_id": 127,
+          "wy": 0.0,
+          "wz": -2034.28265681,
+          "wx": 0.0
+        },
+        {
+          "element_id": 128,
+          "wy": 0.0,
+          "wz": -2034.28265681,
+          "wx": 0.0
+        },
+        {
+          "element_id": 129,
+          "wy": 0.0,
+          "wz": -2034.28265681,
+          "wx": 0.0
+        },
+        {
+          "element_id": 130,
+          "wy": 0.0,
+          "wz": -2034.28265681,
+          "wx": 0.0
+        },
+        {
+          "element_id": 131,
+          "wy": 0.0,
+          "wz": -2034.28265681,
+          "wx": 0.0
+        },
+        {
+          "element_id": 132,
+          "wy": 0.0,
+          "wz": -2034.28265681,
+          "wx": 0.0
+        },
+        {
+          "element_id": 133,
+          "wy": 0.0,
+          "wz": -2034.28265681,
+          "wx": 0.0
+        },
+        {
+          "element_id": 134,
+          "wy": 0.0,
+          "wz": -2034.28265681,
+          "wx": 0.0
+        },
+        {
+          "element_id": 135,
+          "wy": 0.0,
+          "wz": -2034.28265681,
+          "wx": 0.0
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "name": "WS +Y",
+      "type": "Plain",
+      "time_series_id": 3,
+      "nodal_loads": [
+        {
+          "node_id": 1,
+          "forces": [
+            0.0,
+            14480.1253775,
+            24239.3811088,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 2,
+          "forces": [
+            0.0,
+            21064.0858133,
+            48478.7622176,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 3,
+          "forces": [
+            0.0,
+            26557.0021441,
+            48478.7622176,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 4,
+          "forces": [
+            0.0,
+            26557.0021441,
+            48478.7622176,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 5,
+          "forces": [
+            0.0,
+            32049.9184749,
+            48478.7622176,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 6,
+          "forces": [
+            0.0,
+            26557.0021441,
+            48478.7622176,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 7,
+          "forces": [
+            0.0,
+            26557.0021441,
+            48478.7622176,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 8,
+          "forces": [
+            0.0,
+            21064.0858133,
+            48478.7622176,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 9,
+          "forces": [
+            0.0,
+            14480.1253775,
+            24239.3811088,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 10,
+          "forces": [
+            0.0,
+            18240.4453519,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 11,
+          "forces": [
+            0.0,
+            16609.4165389,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 12,
+          "forces": [
+            0.0,
+            16609.4165389,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 13,
+          "forces": [
+            0.0,
+            11116.5002082,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 14,
+          "forces": [
+            0.0,
+            16609.4165389,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 15,
+          "forces": [
+            0.0,
+            16609.4165389,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 16,
+          "forces": [
+            0.0,
+            18240.4453519,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 17,
+          "forces": [
+            0.0,
+            4726.37953997,
+            8079.79370293,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 18,
+          "forces": [
+            0.0,
+            5504.6766091,
+            16159.5874059,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 19,
+          "forces": [
+            0.0,
+            8251.13477449,
+            16159.5874059,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 20,
+          "forces": [
+            0.0,
+            8251.13477449,
+            16159.5874059,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 21,
+          "forces": [
+            0.0,
+            10997.5929399,
+            16159.5874059,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 22,
+          "forces": [
+            0.0,
+            8251.13477449,
+            16159.5874059,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 23,
+          "forces": [
+            0.0,
+            8251.13477449,
+            16159.5874059,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 24,
+          "forces": [
+            0.0,
+            5504.6766091,
+            16159.5874059,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 25,
+          "forces": [
+            0.0,
+            4726.37953997,
+            8079.79370293,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 26,
+          "forces": [
+            0.0,
+            9120.22267597,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 27,
+          "forces": [
+            0.0,
+            8304.70826947,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 28,
+          "forces": [
+            0.0,
+            8304.70826947,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 29,
+          "forces": [
+            0.0,
+            5558.25010408,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 30,
+          "forces": [
+            0.0,
+            8304.70826947,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 31,
+          "forces": [
+            0.0,
+            8304.70826947,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 32,
+          "forces": [
+            0.0,
+            9120.22267597,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "element_loads": []
+    },
+    {
+      "id": 4,
+      "name": "WS -Y",
+      "type": "Plain",
+      "time_series_id": 4,
+      "nodal_loads": [
+        {
+          "node_id": 17,
+          "forces": [
+            0.0,
+            -14480.1253775,
+            24239.3811088,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 18,
+          "forces": [
+            0.0,
+            -21064.0858133,
+            48478.7622176,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 19,
+          "forces": [
+            0.0,
+            -26557.0021441,
+            48478.7622176,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 20,
+          "forces": [
+            0.0,
+            -26557.0021441,
+            48478.7622176,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 21,
+          "forces": [
+            0.0,
+            -32049.9184749,
+            48478.7622176,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 22,
+          "forces": [
+            0.0,
+            -26557.0021441,
+            48478.7622176,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 23,
+          "forces": [
+            0.0,
+            -26557.0021441,
+            48478.7622176,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 24,
+          "forces": [
+            0.0,
+            -21064.0858133,
+            48478.7622176,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 25,
+          "forces": [
+            0.0,
+            -14480.1253775,
+            24239.3811088,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 26,
+          "forces": [
+            0.0,
+            -18240.4453519,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 27,
+          "forces": [
+            0.0,
+            -16609.4165389,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 28,
+          "forces": [
+            0.0,
+            -16609.4165389,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 29,
+          "forces": [
+            0.0,
+            -11116.5002082,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 30,
+          "forces": [
+            0.0,
+            -16609.4165389,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 31,
+          "forces": [
+            0.0,
+            -16609.4165389,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 32,
+          "forces": [
+            0.0,
+            -18240.4453519,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 1,
+          "forces": [
+            0.0,
+            -4726.37953997,
+            8079.79370293,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 2,
+          "forces": [
+            0.0,
+            -5504.6766091,
+            16159.5874059,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 3,
+          "forces": [
+            0.0,
+            -8251.13477449,
+            16159.5874059,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 4,
+          "forces": [
+            0.0,
+            -8251.13477449,
+            16159.5874059,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 5,
+          "forces": [
+            0.0,
+            -10997.5929399,
+            16159.5874059,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 6,
+          "forces": [
+            0.0,
+            -8251.13477449,
+            16159.5874059,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 7,
+          "forces": [
+            0.0,
+            -8251.13477449,
+            16159.5874059,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 8,
+          "forces": [
+            0.0,
+            -5504.6766091,
+            16159.5874059,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 9,
+          "forces": [
+            0.0,
+            -4726.37953997,
+            8079.79370293,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 10,
+          "forces": [
+            0.0,
+            -9120.22267597,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 11,
+          "forces": [
+            0.0,
+            -8304.70826947,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 12,
+          "forces": [
+            0.0,
+            -8304.70826947,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 13,
+          "forces": [
+            0.0,
+            -5558.25010408,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 14,
+          "forces": [
+            0.0,
+            -8304.70826947,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 15,
+          "forces": [
+            0.0,
+            -8304.70826947,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 16,
+          "forces": [
+            0.0,
+            -9120.22267597,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "element_loads": []
+    }
+  ],
+  "spectra": [],
+  "ground_motions": [],
+  "target_spectra": [],
+  "analyses": [
+    {
+      "id": 1,
+      "name": "DEAD",
+      "type": "Static",
+      "pattern_ids": [
+        1
+      ],
+      "n_steps": 1,
+      "load_factor_increment": 1.0,
+      "system": "BandGeneral",
+      "constraints": "Plain",
+      "integrator": "LoadControl",
+      "algorithm": "Linear",
+      "test": "NormDispIncr",
+      "tolerance": 1e-08,
+      "max_iter": 25
+    },
+    {
+      "id": 2,
+      "name": "DW",
+      "type": "Static",
+      "pattern_ids": [
+        2
+      ],
+      "n_steps": 1,
+      "load_factor_increment": 1.0,
+      "system": "BandGeneral",
+      "constraints": "Plain",
+      "integrator": "LoadControl",
+      "algorithm": "Linear",
+      "test": "NormDispIncr",
+      "tolerance": 1e-08,
+      "max_iter": 25
+    },
+    {
+      "id": 3,
+      "name": "WS +Y",
+      "type": "Static",
+      "pattern_ids": [
+        3
+      ],
+      "n_steps": 1,
+      "load_factor_increment": 1.0,
+      "system": "BandGeneral",
+      "constraints": "Plain",
+      "integrator": "LoadControl",
+      "algorithm": "Linear",
+      "test": "NormDispIncr",
+      "tolerance": 1e-08,
+      "max_iter": 25
+    },
+    {
+      "id": 4,
+      "name": "WS -Y",
+      "type": "Static",
+      "pattern_ids": [
+        4
+      ],
+      "n_steps": 1,
+      "load_factor_increment": 1.0,
+      "system": "BandGeneral",
+      "constraints": "Plain",
+      "integrator": "LoadControl",
+      "algorithm": "Linear",
+      "test": "NormDispIncr",
+      "tolerance": 1e-08,
+      "max_iter": 25
+    },
+    {
+      "id": 5,
+      "name": "Influence stringer 1",
+      "type": "InfluenceLine",
+      "path": [
+        104,
+        105,
+        106,
+        107,
+        108,
+        109,
+        110,
+        111
+      ],
+      "stations": 4,
+      "direction": "Z",
+      "load": -1.0
+    },
+    {
+      "id": 6,
+      "name": "Influence stringer 2",
+      "type": "InfluenceLine",
+      "path": [
+        112,
+        113,
+        114,
+        115,
+        116,
+        117,
+        118,
+        119
+      ],
+      "stations": 4,
+      "direction": "Z",
+      "load": -1.0
+    },
+    {
+      "id": 7,
+      "name": "Influence stringer 3",
+      "type": "InfluenceLine",
+      "path": [
+        120,
+        121,
+        122,
+        123,
+        124,
+        125,
+        126,
+        127
+      ],
+      "stations": 4,
+      "direction": "Z",
+      "load": -1.0
+    },
+    {
+      "id": 8,
+      "name": "Influence stringer 4",
+      "type": "InfluenceLine",
+      "path": [
+        128,
+        129,
+        130,
+        131,
+        132,
+        133,
+        134,
+        135
+      ],
+      "stations": 4,
+      "direction": "Z",
+      "load": -1.0
+    }
+  ],
+  "combinations": [
+    {
+      "id": 1,
+      "name": "Strength I (DC, DW)",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 1,
+          "factor": 1.25
+        },
+        {
+          "ref_id": 2,
+          "factor": 1.5
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Strength III WS +Y max",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 1,
+          "factor": 1.25
+        },
+        {
+          "ref_id": 2,
+          "factor": 1.5
+        },
+        {
+          "ref_id": 3,
+          "factor": 1.0
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "name": "Strength III WS +Y min",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 1,
+          "factor": 0.9
+        },
+        {
+          "ref_id": 2,
+          "factor": 0.65
+        },
+        {
+          "ref_id": 3,
+          "factor": 1.0
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "name": "Strength III WS -Y max",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 1,
+          "factor": 1.25
+        },
+        {
+          "ref_id": 2,
+          "factor": 1.5
+        },
+        {
+          "ref_id": 4,
+          "factor": 1.0
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "name": "Strength III WS -Y min",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 1,
+          "factor": 0.9
+        },
+        {
+          "ref_id": 2,
+          "factor": 0.65
+        },
+        {
+          "ref_id": 4,
+          "factor": 1.0
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "name": "Service I (DC, DW)",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 1,
+          "factor": 1.0
+        },
+        {
+          "ref_id": 2,
+          "factor": 1.0
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "name": "AASHTO strength envelope",
+      "combination_type": "Envelope",
+      "terms": [
+        {
+          "source": "combination",
+          "ref_id": 1,
+          "factor": 1.0
+        },
+        {
+          "source": "combination",
+          "ref_id": 2,
+          "factor": 1.0
+        },
+        {
+          "source": "combination",
+          "ref_id": 3,
+          "factor": 1.0
+        },
+        {
+          "source": "combination",
+          "ref_id": 4,
+          "factor": 1.0
+        },
+        {
+          "source": "combination",
+          "ref_id": 5,
+          "factor": 1.0
+        }
+      ]
+    }
+  ],
+  "groups": [
+    {
+      "id": 1,
+      "name": "Top chords W14X120",
+      "node_ids": [],
+      "element_ids": [
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        38,
+        39,
+        40,
+        41,
+        42,
+        43
+      ],
+      "colour": "#1f4e79"
+    },
+    {
+      "id": 2,
+      "name": "Bottom chords W14X90",
+      "node_ids": [],
+      "element_ids": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37
+      ],
+      "colour": "#2e75b6"
+    },
+    {
+      "id": 3,
+      "name": "End posts W14X120",
+      "node_ids": [],
+      "element_ids": [
+        15,
+        16,
+        44,
+        45
+      ],
+      "colour": "#203864"
+    },
+    {
+      "id": 4,
+      "name": "Verticals W12X53",
+      "node_ids": [],
+      "element_ids": [
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52
+      ],
+      "colour": "#548235"
+    },
+    {
+      "id": 5,
+      "name": "Diagonals W14X90",
+      "node_ids": [],
+      "element_ids": [
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58
+      ],
+      "colour": "#c55a11"
+    },
+    {
+      "id": 6,
+      "name": "Floor beams W36X150",
+      "node_ids": [],
+      "element_ids": [
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65,
+        66,
+        67,
+        68,
+        69,
+        70,
+        71,
+        72,
+        73,
+        74,
+        75,
+        76,
+        77,
+        78,
+        79,
+        80,
+        81,
+        82,
+        83,
+        84,
+        85,
+        86,
+        87,
+        88,
+        89,
+        90,
+        91,
+        92,
+        93,
+        94,
+        95,
+        96,
+        97,
+        98,
+        99,
+        100,
+        101,
+        102,
+        103
+      ],
+      "colour": "#7030a0"
+    },
+    {
+      "id": 7,
+      "name": "Stringers W21X62",
+      "node_ids": [],
+      "element_ids": [
+        104,
+        105,
+        106,
+        107,
+        108,
+        109,
+        110,
+        111,
+        112,
+        113,
+        114,
+        115,
+        116,
+        117,
+        118,
+        119,
+        120,
+        121,
+        122,
+        123,
+        124,
+        125,
+        126,
+        127,
+        128,
+        129,
+        130,
+        131,
+        132,
+        133,
+        134,
+        135
+      ],
+      "colour": "#bf9000"
+    },
+    {
+      "id": 8,
+      "name": "Bottom bracing L6X6X1_2",
+      "node_ids": [],
+      "element_ids": [
+        136,
+        137,
+        138,
+        139,
+        140,
+        141,
+        142,
+        143,
+        144,
+        145,
+        146,
+        147,
+        148,
+        149,
+        150,
+        151,
+        152,
+        153,
+        154,
+        155,
+        156,
+        157,
+        158,
+        159,
+        160,
+        161,
+        162,
+        163,
+        164,
+        165,
+        166,
+        167
+      ],
+      "colour": "#7f7f7f"
+    },
+    {
+      "id": 9,
+      "name": "Top bracing L5X5X1_2",
+      "node_ids": [],
+      "element_ids": [
+        168,
+        169,
+        170,
+        171,
+        172,
+        173,
+        174,
+        175,
+        176,
+        177,
+        178,
+        179,
+        180,
+        181,
+        182,
+        183,
+        184,
+        185,
+        186,
+        187,
+        188,
+        189,
+        190,
+        191
+      ],
+      "colour": "#a5a5a5"
+    },
+    {
+      "id": 10,
+      "name": "Struts W12X53",
+      "node_ids": [],
+      "element_ids": [
+        192,
+        193,
+        194,
+        195,
+        196,
+        197,
+        198
+      ],
+      "colour": "#843c0c"
+    }
+  ]
+}

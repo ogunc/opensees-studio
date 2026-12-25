@@ -17,12 +17,11 @@ iterations, fibres), whole numbers by design. Combo boxes are enumerated choices
 from __future__ import annotations
 
 from collections import Counter
-from typing import Any
 
 import pytest
 
-from tests.gui.interface_probe import EXAMPLES, build_every_widget, widget_classes
-from tests.gui.precision_probe import Loss, dispose, inputs_of, scan
+from tests.gui.interface_probe import EXAMPLES, build_every_widget
+from tests.gui.precision_probe import dispose, inputs_of, scan
 
 pytestmark = pytest.mark.gui
 
@@ -34,9 +33,6 @@ SCANNED = (
     "ex3_canti2d_inelastic_fiber_section.osmodel",
 )
 
-#: Every widget class of the views, by name: one test each.
-WINDOWS = sorted({cls.__name__ for cls in widget_classes()})
-
 #: The inventory may only grow; a lower count means the probe stopped reaching inputs.
 INVENTORY_AT_LEAST = {
     "float fields": 650,
@@ -46,25 +42,13 @@ INVENTORY_AT_LEAST = {
 }
 
 
-@pytest.fixture(scope="module")
-def losses(qapp) -> dict[str, list[Loss | str]]:  # type: ignore[no-untyped-def]
+@pytest.mark.parametrize("example", SCANNED)
+def test_every_numeric_input_round_trips_at_full_precision(qapp, example: str) -> None:  # type: ignore[no-untyped-def]
+    """Each loss names its window; one test per example, so CI can share them out."""
     from opensees_studio.services.persistence import load_project
 
-    by_window: dict[str, list[Loss | str]] = {}
-    for example in SCANNED:
-        found, failures = scan(load_project(EXAMPLES / example))
-        for loss in found:
-            by_window.setdefault(loss.window, []).append(loss)
-        for failure in failures:
-            by_window.setdefault(failure.split(":", 1)[0], []).append(failure)
-    return by_window
-
-
-@pytest.mark.parametrize("window", WINDOWS)
-def test_every_numeric_input_round_trips_at_full_precision(
-    losses: dict[str, list[Any]], window: str
-) -> None:
-    assert not losses.get(window), "\n".join(map(str, losses[window]))
+    found, failures = scan(load_project(EXAMPLES / example))
+    assert not [*map(str, found), *failures]
 
 
 def test_the_inventory_reaches_every_kind_of_input(qapp) -> None:  # type: ignore[no-untyped-def]

@@ -151,7 +151,90 @@
   "SCBF capacity design (AISC 341-22 F2.3)": "Diseño por capacidad SCBF (AISC 341-22 F2.3)",
   "SCBF beam-to-column connections (AISC 341-22 F2.6b)": "Conexiones viga-columna SCBF (AISC 341-22 F2.6b)",
   "SCBF column splices (AISC 341-22 F2.6d)": "Empalmes de columna SCBF (AISC 341-22 F2.6d)",
-  "Connection checks (AISC 360 Chapter J)": "Verificaciones de conexiones (AISC 360 Capítulo J)"
+  "Connection checks (AISC 360 Chapter J)": "Verificaciones de conexiones (AISC 360 Capítulo J)",
+  "Buckling load factors": "Factores de carga de pandeo",
+  "Load factor λ": "Factor de carga λ",
+  "Member axial forces": "Fuerzas axiales de las barras",
+  "N reference": "N de referencia",
+  "N critical, mode 1": "N crítica, modo 1",
+  "IDA curve": "Curva IDA",
+  "Peak storey drift ratio": "Deriva máxima de piso",
+  "Peak storey drift ratio of each run": "Deriva máxima de piso de cada corrida",
+  "Collapse": "Colapso",
+  "Converged": "Convergió",
+  "not converged": "no convergió",
+  "yes": "sí",
+  "ASCE 7-16 16.4.1.2 storey drift of the suite": "Deriva de piso del conjunto, ASCE 7-16 16.4.1.2",
+  "Statistic": "Estadístico",
+  "Energy balance": "Balance de energía",
+  "Energy": "Energía",
+  "End of run": "Al final",
+  "Largest": "Máxima",
+  "Input energy": "Energía de entrada",
+  "Kinetic energy": "Energía cinética",
+  "Deformation energy (strain + hysteretic)": "Energía de deformación (elástica + histerética)",
+  "Damping energy": "Energía de amortiguamiento",
+  "Balance error": "Error del balance",
+  "Balance error / largest input [%]": "Error del balance / entrada máxima [%]",
+  "Modal damping: the damping energy is what closes the balance.": "Amortiguamiento modal: la energía de amortiguamiento es la que cierra el balance.",
+  "Steel frame check — AISC 360-22": "Verificación de pórticos de acero — AISC 360-22",
+  "Capacity design of braced frames (AISC 341-22 F2.3, F3.3, F4.3)": "Diseño por capacidad de pórticos arriostrados (AISC 341-22 F2.3, F3.3, F4.3)",
+  "Reaction totals (about the origin)": "Reacciones totales (respecto al origen)",
+  "Per case and combination": "Por caso y combinación",
+  "Case or combination": "Caso o combinación",
+  "Bound": "Extremo",
+  "Max": "Máx",
+  "Min": "Mín",
+  "Static": "Estático",
+  "Response spectrum": "Espectro de respuesta",
+  "Linear Add": "Suma lineal",
+  "Envelope": "Envolvente",
+  "Absolute Add": "Suma absoluta",
+  "Response spectrum totals are combined over the modes from the inertia forces (nodal mass), not added up from the peak reaction of each joint.": "Los totales del espectro de respuesta se combinan modo a modo a partir de las fuerzas de inercia (masa nodal), no sumando la reacción máxima de cada nodo.",
+  "Material quantities": "Cantidades de materiales",
+  "Material quantities by section": "Cantidades de materiales por sección",
+  "Material quantities by material": "Cantidades de materiales por material",
+  "Floor areas (floor load panels)": "Áreas de losa (paneles de carga de piso)",
+  "Material kind": "Tipo de material",
+  "Material": "Material",
+  "Section": "Sección",
+  "Length": "Longitud",
+  "Area": "Área",
+  "Volume": "Volumen",
+  "Mass": "Masa",
+  "Density from": "Densidad según",
+  "Panels": "Paneles",
+  "Total": "Total",
+  "Steel": "Acero",
+  "Concrete": "Concreto",
+  "Masonry": "Mampostería",
+  "Reinforcement": "Acero de refuerzo",
+  "Other": "Otro",
+  "Frame": "Barra",
+  "Truss": "Barra de cercha",
+  "Shell": "Lámina",
+  "Plane": "Elemento plano",
+  "Bars": "Varillas",
+  "section": "sección",
+  "material": "material",
+  "nominal": "nominal",
+  "Reinforcement: the longitudinal bars of the fibre sections, without laps, hooks, stirrups or ties.": "Acero de refuerzo: las varillas longitudinales de las secciones de fibras, sin traslapes, ganchos, estribos ni amarres.",
+  "The concrete has no bars in the model (no fibre sections): the reinforcement is not counted.": "El concreto no tiene varillas en el modelo (no hay secciones de fibras): el acero de refuerzo no se cuenta.",
+  "Mass from a nominal density (7850 kg/m³ steel, 2400 concrete, 2000 masonry) where neither the section nor the material gives one.": "Masa con una densidad nominal (7850 kg/m³ acero, 2400 concreto, 2000 mampostería) donde ni la sección ni el material dan una.",
+  "Pier and spandrel forces": "Fuerzas en piers y spandrels",
+  "Location": "Ubicación",
+  "Pier": "Pier",
+  "Spandrel": "Spandrel",
+  "Bottom": "Abajo",
+  "Top": "Arriba",
+  "Left": "Izquierda",
+  "Right": "Derecha",
+  "P positive in tension; V2 and M3 act in the plane of the wall, about the centroid of the segment.": "P positivo en tracción; V2 y M3 actúan en el plano del muro, respecto del baricentro del segmento.",
+  "Some labelled walls have no forces here: run the case again (they were labelled or meshed after it ran).": "Algunos muros etiquetados no tienen fuerzas aquí: corra el caso de nuevo (se etiquetaron o se mallaron después de correrlo).",
+  "Accidental torsion": "Torsión accidental",
+  "Torque": "Momento torsor",
+  "Each floor's peak force along the excitation, combined over the modes, times the accidental eccentricity, applied as a static torque; the absolute response is added to the spectrum's peaks.": "La fuerza máxima de cada piso en la dirección del sismo, combinada entre los modos, por la excentricidad accidental, aplicada como momento torsor estático; el valor absoluto de la respuesta se suma a los máximos del espectro.",
+  "Reinforcement of the designed beams and columns: every bar of the bending schedule, with laps, hooks, stirrups and ties.": "Refuerzo de las vigas y columnas diseñadas: todas las barras de la planilla de doblado, con traslapes, ganchos, estribos y aros."
  },
  "patterns": [
   [
@@ -201,6 +284,70 @@
   [
    "^(\\d+) member\\(s\\) checked, (\\d+) over the limit, (\\d+) not designed(.*)$",
    "\\1 barra(s) verificada(s), \\2 sobre el límite, \\3 sin diseñar\\4"
+  ],
+  [
+   "^IM: (.+)$",
+   "IM: \\1"
+  ],
+  [
+   "^Collapse from IM = (.+)\\.$",
+   "Colapso desde IM = \\1."
+  ],
+  [
+   "^No level collapsed up to a scale factor of (.+); add larger factors to find the collapse intensity\\.$",
+   "Ningún nivel colapsó hasta un factor de escala de \\1; agregue factores mayores para hallar la intensidad de colapso."
+  ],
+  [
+   "^Elements without global forces, left out: (\\d+)\\.$",
+   "Elementos sin fuerzas globales, no considerados: \\1."
+  ],
+  [
+   "^([FM][xyz]) from$",
+   "\\1 controlada por"
+  ],
+  [
+   "^Not counted: (.+)\\.$",
+   "No contados: \\1."
+  ],
+  [
+   "^Without a section or material to measure: (.+)\\.$",
+   "Sin sección o material para medir: \\1."
+  ],
+  [
+   "^(\\d+) combination\\(s\\) left out, some of their cases have no results(.*)$",
+   "\\1 combinación(es) omitida(s), algunos de sus casos no tienen resultados\\2"
+  ],
+  [
+   "^Footing (.+)$",
+   "Zapata \\1"
+  ],
+  [
+   "^Soil with the service load sets \\((.*)\\); concrete with the strength load sets \\((.*)\\)\\.$",
+   "Suelo con las combinaciones de servicio (\\1); concreto con las combinaciones últimas (\\2)."
+  ],
+  [
+   "^Shear reinforcement: (.+) \\(project units\\) for every member without designed bars; slenderness \\(6\\.6\\.4\\) is not checked\\.$",
+   "Refuerzo transversal: \\1 (unidades del proyecto) en cada elemento sin refuerzo diseñado; no se verifica la esbeltez (6.6.4)."
+  ],
+  [
+   "^Commercial bars of (.+) m, cut the longest pieces first\\.$",
+   "Varillas comerciales de \\1 m; se cortan primero las piezas más largas."
+  ],
+  [
+   "^(.+): the strip is (\\d+)° away from the ribs it is designed with\\.$",
+   "\\1: la franja está a \\2° de los nervios con los que se diseña."
+  ],
+  [
+   "^(.+): the ribs reach the column\\. Two-way shear is checked as if it had a solid head: add one \\(Define → Slab with Openings\\)\\.$",
+   "\\1: los nervios llegan a la columna. El punzonamiento se verifica como si tuviera macizo: conviene agregarlo (Definir → Losa con huecos)."
+  ],
+  [
+   "^Shear of the ribs not checked in (.+): only ShellMITC4 quadrilaterals give the shear of a cut\\.$",
+   "Cortante de los nervios sin verificar en \\1: solo los cuadriláteros ShellMITC4 dan el cortante de un corte."
+  ],
+  [
+   "^(.+): The openings leave nothing of the critical section around the column\\.$",
+   "\\1: los huecos no dejan nada de la sección crítica alrededor de la columna."
   ]
  ],
  "words": {
@@ -217,5 +364,25 @@
  "parentheses": {
   "supports": "apoyos"
  },
- "docx_contents_hint": "Actualizá el campo (F9) para ver el índice."
+ "docx_contents_hint": "Actualizá el campo (F9) para ver el índice.",
+ "rc_summary": "{0} elemento(s) de concreto verificado(s), {1} sobre el límite; mayor relación {2} ({3}, elemento {4}).",
+ "rc_summary_joints": " {0} verificación(es) de nudo, {1} sobre el límite.",
+ "slab_patterns": [
+  [
+   "^(.+): the strip is (\\d+)° away from the ribs it is designed with\\.$",
+   "\\1: la franja está a \\2° de los nervios con los que se diseña."
+  ],
+  [
+   "^(.+): the ribs reach the column\\. Two-way shear is checked as if it had a solid head: add one \\(Define → Slab with Openings\\)\\.$",
+   "\\1: los nervios llegan a la columna. El punzonamiento se verifica como si tuviera macizo: conviene agregarlo (Definir → Losa con huecos)."
+  ],
+  [
+   "^Shear of the ribs not checked in (.+): only ShellMITC4 quadrilaterals give the shear of a cut\\.$",
+   "Cortante de los nervios sin verificar en \\1: solo los cuadriláteros ShellMITC4 dan el cortante de un corte."
+  ],
+  [
+   "^(.+): The openings leave nothing of the critical section around the column\\.$",
+   "\\1: los huecos no dejan nada de la sección crítica alrededor de la columna."
+  ]
+ ]
 }
