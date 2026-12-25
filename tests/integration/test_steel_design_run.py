@@ -414,6 +414,26 @@ def test_the_member_result_carries_the_limit_state_records() -> None:
     assert all(check.capacity >= 0.0 for check in member.checks)
 
 
+def test_each_limit_state_is_recorded_where_its_ratio_is_largest() -> None:
+    project = _beam()
+    results = {c.id: OpenSeesRunner(project).run(c) for c in project.analyses}
+    member = steel_frame_check(project, results, DesignSettings()).members[0]
+    # Every ratio has its record, and the record is the maximum, not the one
+    # of the station that governs.
+    assert {c.name: c.ratio for c in member.checks} == member.ratios
+    # B1 is the first quarter of the span: it governs in bending at its inner
+    # end, and its shear is largest at the support.
+    load_set, station = member.places["Major shear"]
+    assert member.check != "Major shear"
+    assert (member.station, station) == (1.0, 0.0)
+    assert load_set == member.load_set
+    shear = next(c for c in member.checks if c.name == "Major shear")
+    inner = member.places["Major flexure"]
+    assert inner == (member.load_set, 1.0)
+    assert shear.steps
+    assert shear.demand > 0.0
+
+
 def test_the_seismic_checks_reach_the_member_records() -> None:
     project = _beam()
     report = steel_frame_check(project, _results(project), DesignSettings(seismic_system="SMF"))
@@ -1020,7 +1040,7 @@ def test_360_22_checks_the_torsion_of_an_hss() -> None:
         update={"nodal_loads": [NodalLoad(node_id=5, forces=(0.0, 0.0, 0.0, torque, 0.0, 0.0))]}
     )
     results = _results(project)
-    old = steel_frame_check(project, results, DesignSettings())
+    old = steel_frame_check(project, results, DesignSettings(code="AISC 360-16"))
     new = steel_frame_check(project, results, DesignSettings(code="AISC 360-22"))
     middle_old = next(m for m in old.members if m.element_id == 2)
     middle_new = next(m for m in new.members if m.element_id == 2)

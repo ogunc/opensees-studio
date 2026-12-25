@@ -72,17 +72,17 @@ handler: `"transforms.move"` is `window.transforms.move`.
 | Controller | Window attribute | Commands |
 |---|---|---|
 | `TransformsController` | `transforms` | Edit → Copy, Paste, Move, Replicate, Mirror, Extrude |
-| `BuildingController` | `building` | Define → Storeys, Mass Source, Seismic Loads, Wind Loads; Assign → Diaphragm, Rigid Link, Remove Constraints |
-| `DesignController` | `design` | The Design menu: basis, Direct Analysis, notional loads, members, steel and concrete checks, concrete reinforcement design, connections, base plates, footings |
+| `BuildingController` | `building` | Define → Storeys, Mass Source, Seismic Loads, Wind Loads, Wind on Roof and Cladding, Crane Loads; Assign → Diaphragm, Rigid Link, Remove Constraints |
+| `DesignController` | `design` | The Design menu: basis, Direct Analysis, notional loads, live load reduction, members, steel and concrete checks, concrete reinforcement design, connections, base plates, footings, pile caps, mat foundations |
 | `LoadsController` | `loads` | Assign → point, imposed displacement, distributed, trapezoidal, frame point, temperature, tendon, surface and floor loads; joint patterns; Edit → Delete Loads |
 | `MembersController` | `members` | Assign → section, material, geometric transformation, local axes, beam integration, releases, end offsets, insertion point, property modifiers, auto mesh; plastic hinge, RC wall, pile soil springs |
 | `ExportsController` | `exports` | File → Export: OpenSees script, IFC, SAP2000 text, drawings (`services.drawings`: the template of the `planos-estructurales-cad` skill, sheets from `core.drawings`), report, calculation memory. Gets `results` and `report_results` as hooks (the window owns the results) |
 | `ImportsController` | `imports` | File → Import: DXF drawing (into the project), PORTICO, SAP2000 text, IFC and Tcl (a new project). Gets `confirm_discard` (the unsaved-changes prompt) and `apply_view_settings` as hooks |
-| `LibraryController` | `library` | Define → material library, default materials, MC2010 concrete, friction models, material tester, ground motions, section library, concrete section, steel deck and section designer. Owns the two windows it keeps open (`material_tester_dialog`, `ground_motions_dialog`); gets `new_project` as a hook |
+| `LibraryController` | `library` | Define → material library, default materials, MC2010 concrete, friction models, material tester, ground motions, section library, concrete section, steel deck, ribbed slab and section designer. Owns the two windows it keeps open (`material_tester_dialog`, `ground_motions_dialog`); gets `new_project` as a hook |
 | `GroupsController` | `groups` | Define → Groups, Section Cuts; Assign → Assign to Group |
 | `ModelToolsController` | `model_tools` | Edit → Delete selection, Interactive Table Editing, Check Model for Duplicates, Merge Joints, Divide Frames at Joints, Join Frames, Mesh. Gets `select_rows` (select a report row in the viewport) as a hook |
-| `AreasController` | `areas` | Define → Create Shell; Assign → Shell Formulation, Area Springs, Edge Springs, Line Springs |
-| `PatternsController` | `patterns` | Define → linear, path, function and constant time series; plain load pattern, uniform excitation, multi-support excitation. Gets `new_project` as a hook (a series can be defined with no project open); `Needs.TIME_SERIES` enables the patterns |
+| `AreasController` | `areas` | Define → Create Shell, Slab with Openings (`core.slab_outline`, meshed by `core.plan_mesh`); Assign → Shell Formulation, Area Springs, Edge Springs, Line Springs, Pier and Spandrel Labels |
+| `PatternsController` | `patterns` | Define → linear, path, function and constant time series; plain load pattern, uniform excitation, multi-support excitation, pattern live load. Gets `new_project` as a hook (a series can be defined with no project open); `Needs.TIME_SERIES` enables the patterns |
 | `JointsController` | `joints` | Define → Add Node; Assign → restraints, masses, springs; EqualDOF, zero-length element and section, bearing, link (exactly two joints: `Needs.TWO_NODES`) |
 | `GeneratorsController` | `generators` | File → New Model (units and a template) and New 2D Frame; Define → Create Portal Frame, Create Truss, Create Warehouse, Create Building, Create Sign, Create Stair, Create Telecom Tower, Create Monopole, Create Guyed Mast and Create Transmission Tower: the wizard, the plan and its insertion as one undo step. Gets `confirm_discard` (a new model replaces the open one), `grid_wizard` (the grid-only template) and `front_view` (a 2D model face on). |
 | `SelectController` | `select` | Select → all, invert, previous selection, the queries (joints, elements, supports, mass, self weight, loose joints, …) and the "By …" submenus, which it adds to the menu itself. Gets `action` (the window's `action(id)`): the menu enables three of its commands when it opens |
@@ -216,7 +216,7 @@ and OpenDocument. The member sheets are its own; every other design check's
 tables (the AISC 341 joints, the AISC 358 RBS connections and their web
 connection, the SCBF protected zones, gussets, brace connections, joints and
 column splices, the Chapter J connection checks with their steps, the SCBF
-capacity design) are declared once in `services/memory_tables.py`: a function
+capacity design, the flange plates, gussets and HSS joints) are declared once in `services/memory_tables.py`: a function
 per check that returns its `Table` objects (heading, columns as label keys or
 `Raw` text, rows as text), registered in `MEMORY_SECTIONS` in print order.
 `services/calc_memory.py` has one renderer per format. A new check adds its
@@ -267,8 +267,13 @@ The Qt main thread owns all widgets. OpenSees never runs in it:
   `subprocess.run` under the wait cursor). An `error` line keeps the
   exception's type in `error_type`; any other exit is reported with its code and
   the stderr tail.
-- `OPENSEES_STUDIO_IN_PROCESS=1` (`child_cli.in_process_mode`) runs all three in
-  process instead, for debugging.
+- **Help → Verify Calculations** uses the same CLI with `--verify [KEY ...]` and no
+  project: one `verification_started` line and one `verification_case` line per case
+  of `services.verification`. `viewmodels.VerificationRunner` collects them in a
+  `services.verification.record.VerificationRecord`, whose `certificate` is the HTML
+  of the PDF.
+- `OPENSEES_STUDIO_IN_PROCESS=1` (`child_cli.in_process_mode`) runs the analyses, the
+  stability check and the Material Tester in process instead, for debugging.
 
 ## Axes and the solver frame
 

@@ -19,7 +19,7 @@ from typing import Any
 import numpy as np
 
 from opensees_studio.core import Project
-from opensees_studio.core.analysis import ResponseSpectrumCase, StaticCase
+from opensees_studio.core.analysis import ResponseSpectrumCase, ScaleKey, StaticCase
 from opensees_studio.core.design.storey_checks_model import (
     STOREY_CHECK_CODES,
     StoreyCheckSettings,
@@ -39,11 +39,12 @@ from opensees_studio.core.storey_checks import (
     scale_check,
     storey_weights,
 )
-from opensees_studio.core.storey_results import base_shear_from_reactions, combine_storey_response
+from opensees_studio.core.storey_results import base_shear_from_reactions
 from opensees_studio.core.storeys import lateral_axes, storey_levels
 from opensees_studio.core.units import gravity
 from opensees_studio.services.result_tables import Cell, Layout, ResultTable
 from opensees_studio.services.results import ResponseSpectrumResults, StaticResults
+from opensees_studio.services.spectrum import direction_storey_response
 
 #: Case names whose start marks a gravity case when the settings name none.
 GRAVITY_PREFIXES = (
@@ -177,20 +178,22 @@ def _spectrum(
         case = cases.get(cid)
         if case is None or not isinstance(result, ResponseSpectrumResults):
             continue
-        if (wanted and case.name != wanted) or (not wanted and case.direction != d + 1):
+        along = [
+            (item, part)
+            for item, part in zip(case.all_directions(), result.parts(), strict=False)
+            if part.direction == d + 1
+        ]
+        if (wanted and case.name != wanted) or (not wanted and not along):
             continue
-        modes = [m for m in result.modes if m.modal_peak_disp]
-        if not modes:
+        # A case of several directions gives each axis its own direction's shear
+        # and scale factor, not the peak joined over the directions.
+        item, part = along[0] if along else (case.all_directions()[0], result.parts()[0])
+        if not any(m.modal_peak_disp for m in part.modes):
             continue
-        combined = combine_storey_response(
-            project,
-            [m.modal_peak_disp for m in modes],
-            [m.angular_frequency for m in modes],
-            effective_nodal_masses(project),
-            method=result.combination,
-            damping=result.damping_ratio,
+        combined = direction_storey_response(project, result, part)
+        return SpectrumShear(
+            case.name, float(combined.base_shear[d]), item.scale_factor, item.direction
         )
-        return SpectrumShear(case.name, float(combined.base_shear[d]), case.scale_factor)
     return None
 
 
@@ -233,17 +236,22 @@ def storey_checks(project: Project | None, results: Mapping[int, Any]) -> Storey
     return out if out.directions else None
 
 
-def scale_factor_updates(project: Project, checks: StoreyChecks) -> dict[int, float]:
-    """Case id → the scale factor each spectral case should carry, where it changes."""
+def scale_factor_updates(project: Project, checks: StoreyChecks) -> dict[ScaleKey, float]:
+    """The scale factor each spectral case should carry, where it changes.
+
+    The key is the case id, or ``(case id, DOF)`` for the factor of one of the
+    other directions of a case that acts in several.
+    """
     by_name = {
         c.name: c for c in project.analyses if isinstance(c, ResponseSpectrumCase) and c.name
     }
-    out: dict[int, float] = {}
+    out: dict[ScaleKey, float] = {}
     for scale in checks.scales:
         case = by_name.get(scale.case)
         needed = float(f"{scale.needed:.4g}")
-        if case is not None and abs(case.scale_factor - needed) > 1e-9 * needed:
-            out[case.id] = needed
+        if case is not None and abs(scale.current - needed) > 1e-9 * needed:
+            own = scale.direction in (0, case.direction)
+            out[case.id if own else (case.id, scale.direction)] = needed
     return out
 
 

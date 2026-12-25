@@ -58,6 +58,7 @@ from opensees_studio.core.labels import element_label
 from opensees_studio.core.material_kinds import element_materials, steel_with_fy
 from opensees_studio.core.units import length_scale, stress_scale
 from opensees_studio.services.deflection_check import _member_field
+from opensees_studio.services.live_load_reduction import reduced_fields, reduction_note
 from opensees_studio.services.member_steel import member_steel
 from opensees_studio.services.results import StaticResults
 from opensees_studio.services.steel_demands import Alternative, Field
@@ -252,10 +253,16 @@ def bending_components(
 
 # ──────────────────────────── demands ────────────────────────────
 class _Fields:
-    """Station fields of each case, read once."""
+    """Station fields of each case, read once; with ``settings``, the live load reduced."""
 
-    def __init__(self, project: Any, results: Mapping[int, Any]) -> None:
+    def __init__(
+        self,
+        project: Any,
+        results: Mapping[int, Any],
+        settings: DesignSettings | None = None,
+    ) -> None:
         self._project = project
+        self._settings = settings
         self._results = results
         self._cache: dict[int, Field | None] = {}
 
@@ -265,7 +272,10 @@ class _Fields:
             if found is None:
                 self._cache[case_id] = None
             elif isinstance(found, StaticResults):
-                self._cache[case_id] = static_field(self._project, found)
+                read = static_field(self._project, found)
+                if self._settings is not None:
+                    read = reduced_fields(self._project, self._settings, {case_id: read})[case_id]
+                self._cache[case_id] = read
             else:
                 self._cache[case_id] = spectrum_field(self._project, found)
         return self._cache[case_id]
@@ -404,6 +414,9 @@ def composite_beam_check(
     by_id = {m.id: m for m in members}
     load_sets = settings.load_sets or default_load_sets(project)
     fields = _Fields(project, results)
+    strength_fields = _Fields(project, results, settings)
+    if note := reduction_note(settings):
+        report.notes.append(note)
     construction = _case_ids(project, composite.construction_cases, "D")
     live = _case_ids(project, composite.live_cases, "L")
     if not results:
@@ -470,7 +483,7 @@ def composite_beam_check(
             for s, edge in ((left, beam.edge_left), (right, beam.edge_right))
         )
         mu, vu, row.load_set = _strength_demands(
-            project, fields, load_sets, member, axes, row.notes
+            project, strength_fields, load_sets, member, axes, row.notes
         )
         m_dead = _case_sagging(fields, construction, member, axes)
         m_live = construction_live * tributary * member.length**2 / 8.0

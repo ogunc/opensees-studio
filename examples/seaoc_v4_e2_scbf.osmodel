@@ -2868,7 +2868,7 @@
     }
   ],
   "design": {
-    "code": "AISC 360-16",
+    "code": "AISC 360-22",
     "steel_grades": {
       "HSS_R": "A500-B",
       "W": "A992"

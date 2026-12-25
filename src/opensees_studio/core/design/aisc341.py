@@ -23,7 +23,7 @@ from __future__ import annotations
 
 import math
 from collections.abc import Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Literal
 
 from opensees_studio.core.design.aisc360 import IShape, Steel, SteelShape
@@ -200,7 +200,7 @@ def expected_brace_strength(
     """
     if ry <= 0.0 or steel.Fy <= 0.0 or shape.A <= 0.0:
         raise ValueError("Ry, Fy and Ag must be positive for the expected brace strength.")
-    expected_steel = Steel(Fy=ry * steel.Fy, E=steel.E, G=steel.G, Fu=steel.Fu)
+    expected_steel = replace(steel, Fy=ry * steel.Fy)
     tension = ry * steel.Fy * shape.A
     nominal = shape.compression(
         expected_steel,

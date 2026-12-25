@@ -13,6 +13,9 @@ the legend read the same answer and it can be tested on its own.
   concrete fibre section is one category, "concrete + steel".
 * **Group** — the first group (in the project's order) that lists the element,
   drawn in that group's own colour; elements in no group fall in "(no group)".
+* **Pier and spandrel** — the wall labels of a shell (Assign → Area → Pier and
+  Spandrel Labels), "P1" or "P1 / S2" when it has both; the rest falls in
+  "(no label)".
 
 Categories are ordered by their label so the colours do not change when an
 unrelated element is added; colours come from a qualitative palette, and the
@@ -28,7 +31,7 @@ from opensees_studio.core.project import Project
 from opensees_studio.core.selection import element_material_ids, element_section_ids
 from opensees_studio.core.view_settings import ColorBy
 
-COLOR_BY_MODES: tuple[ColorBy, ...] = ("none", "section", "material", "group")
+COLOR_BY_MODES: tuple[ColorBy, ...] = ("none", "section", "material", "group", "wall")
 
 #: Qualitative palette (Tableau 20 order, darker then lighter), cycled when a
 #: model has more categories than colours.
@@ -82,6 +85,10 @@ def _keys(project: Project, mode: ColorBy) -> tuple[dict[int, str], dict[str, st
                 by_element[element_id] = label
         for element in project.elements:
             by_element.setdefault(element.id, "(no group)")
+    elif mode == "wall":
+        for element in project.elements:
+            labels = (getattr(element, "pier", None), getattr(element, "spandrel", None))
+            by_element[element.id] = " / ".join(x for x in labels if x) or "(no label)"
     return by_element, fixed
 
 

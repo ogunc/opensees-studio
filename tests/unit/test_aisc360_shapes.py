@@ -1,4 +1,4 @@
-"""AISC 360-16 strengths of channels, tees, angles and HSS, against hand calculations.
+"""AISC 360 strengths of channels, tees, angles and HSS, against hand calculations.
 
 Each test writes the Specification's equation out with the shape's tabulated
 values (kip and inch, Fy = 50 ksi, E = 29 000 ksi, G = 11 200 ksi), so a wrong

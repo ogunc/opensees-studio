@@ -88,7 +88,9 @@ def concrete_pile_check(
     report = PileReport()
     if not concrete.piles:
         return report
-    demands = load_set_demands(project, results, settings)
+    # The foundations carry the full live load.
+    full = settings.model_copy(update={"live_load_reduction": None})
+    demands = load_set_demands(project, results, full)
     report.notes += demands.notes
     report.load_sets += demands.labels
     units = project.meta.units
@@ -100,7 +102,7 @@ def concrete_pile_check(
         elif not demands.alternatives:
             result.notes.append("No load set with results.")
         else:
-            _check(result, spec, members, demands, concrete.lam, units)
+            _check(result, spec, members, demands, concrete, units)
             governing = max(result.checks, key=lambda c: c.ratio, default=None)
             if governing is not None:
                 result.ratio, result.governing = governing.ratio, governing.name
@@ -114,12 +116,20 @@ def _check(
     spec: PileDesign,
     members: list[tuple[Any, float, float]],
     demands: Any,
-    lam: float,
+    concrete: ConcreteDesign,
     units: UnitSystem,
 ) -> None:
     mpa = stress_scale(UnitSystem.SI_MM_N, units)
     mm = length_scale(UnitSystem.SI_MM_N, units)
-    section = piles.pile_section(spec, es=ES_MPA * mpa, units=units, mpa=mpa, mm=mm)
+    lam = concrete.lam
+    section = piles.pile_section(
+        spec,
+        es=ES_MPA * mpa,
+        units=units,
+        mpa=mpa,
+        mm=mm,
+        limit_phi=concrete.latest_edition,
+    )
     curve = interaction_curve(section, "y")
     length = max(max(di, dj) for _e, di, dj in members)
     reinforced = spec.reinforced_length or length

@@ -14,7 +14,7 @@ from opensees_studio.core.bridges.check import (
     group_class,
 )
 from opensees_studio.core.design import aashto6
-from opensees_studio.core.design.aisc360 import IShape, Steel, compression
+from opensees_studio.core.design.aisc360 import IShape, Steel, TorsionalBracing, compression
 from opensees_studio.core.sections import (
     AngleShape,
     ElasticSection,
@@ -97,7 +97,7 @@ def test_rolled_w_equals_aisc_360_16_e3_e7(dims: tuple[float, ...], klr_length: 
         "LRFD",
         length_x=klr_length,
         length_y=klr_length,
-        length_z=0.0,
+        torsion=TorsionalBracing(0.0),
     )
     assert pn == pytest.approx(aisc.nominal, rel=1e-9)
     if d / tw > 50:

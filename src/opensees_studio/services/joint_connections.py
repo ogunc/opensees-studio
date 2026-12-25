@@ -86,9 +86,11 @@ def default_tab(connection: Connection, beam: IShape, units: UnitSystem) -> Shea
     )
 
 
-def _alternatives(
+def design_alternatives(
     project: Any, results: Mapping[int, Any], settings: DesignSettings
 ) -> tuple[list[tuple[str, dict[int, float]]], list[str]]:
+    """The design load sets as ``(label, {case id: factor})``, and the ones left out: without
+    static results, or with demands that have no sign (a response spectrum)."""
     alternatives: list[tuple[str, dict[int, float]]] = []
     skipped: list[str] = []
     for load_set in settings.load_sets or default_load_sets(project):
@@ -121,7 +123,7 @@ def connection_report(
     units = project.meta.units
     saved = {(t.element_id, t.end): t for t in settings.shear_tabs}
     chosen = {**saved, **(tabs or {})}
-    alternatives, skipped = _alternatives(project, results, settings)
+    alternatives, skipped = design_alternatives(project, results, settings)
     fields: dict[int, Any] = {}
     for _label, alt in alternatives:
         for cid in alt:

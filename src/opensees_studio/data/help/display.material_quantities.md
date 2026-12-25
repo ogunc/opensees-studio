@@ -2,7 +2,7 @@
 title: Display → Material Quantities
 group: Display
 summary: Steel, concrete and reinforcement of the model by material and section, in m, m², m³ and kg.
-see_also: file.export_results_workbook, file.export_report, file.export_drawings
+see_also: design.bar_schedule, file.export_results_workbook, file.export_report, file.export_drawings
 order: 1565
 ---
 
@@ -25,8 +25,10 @@ memory print them as well.
   between the joints (no deduction at the joints). An RC fibre section gives
   the concrete of its patches and, as **Reinforcement**, the longitudinal bars
   of its layers; the elastic twin the Concrete Section Wizard makes
-  (`<name> (elastic, …)`) takes the bars of its fibre section. Stirrups, ties,
-  laps and hooks are not counted.
+  (`<name> (elastic, …)`) takes the bars of its fibre section, without
+  stirrups, ties, laps or hooks. The beams and columns that Design → Concrete
+  Reinforcement Design gave bars to count every bar of Design → Bar Bending
+  Schedule instead, by size, with all of those.
 - **Shells and plane elements**: the area of each face times its thickness.
 - **Kind of material**: steel or concrete as the design checks read it (the
   material model, or Fy and f'c of the material); a material that does not

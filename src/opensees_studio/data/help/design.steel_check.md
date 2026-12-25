@@ -1,13 +1,13 @@
 ---
-title: Design → Steel Frame Check (AISC 360-16)
+title: Design → Steel Frame Check (AISC 360)
 group: Design
 summary: Demand/capacity ratios of steel members over the results of this session.
-see_also: design.double_angles, design.steel_ratios, design.drift_check, design.connections, design.gussets, design.column_splices, design.chapter_j, define.load_combinations
+see_also: design.live_load_reduction, design.double_angles, design.steel_ratios, design.drift_check, design.connections, design.gussets, design.column_splices, design.chapter_j, define.load_combinations
 order: 490
 ---
 
 Checks every frame member whose section is an AISC shape of a covered family
-against ANSI/AISC 360-16, by LRFD or ASD: **W, M, S, HP** (I-shapes), **C, MC**
+against ANSI/AISC 360-22 (or 360-16, see Edition), by LRFD or ASD: **W, M, S, HP** (I-shapes), **C, MC**
 (channels), **WT, MT, ST** (tees), **L** (equal and unequal legs), **rectangular and
 square HSS**, **round HSS** and **pipes**. The section's **name** says which shape it is
 (sections from Define → Section Library are named that way); type another shape
@@ -27,7 +27,8 @@ memory show the same bar.
 # What is checked
 - **Tension** D2-1 yielding of the gross section and, when you give a net area,
   D2-2 rupture of the effective net section `Ae = U An`.
-- **Compression** E3 flexural buckling about both axes, E4 torsional buckling,
+- **Compression** E3 flexural buckling about both axes, E4 torsional buckling
+  (E4-2, or E4-10 when the braces are offset, see **Bracing offset ya**),
   and the E7 effective area when the flange or the web is slender.
 - **Major-axis flexure** F2 yielding and lateral-torsional buckling (with Lp, Lr
   and Cb) and F3 flange local buckling for a compact web; F4 for a noncompact
@@ -41,9 +42,10 @@ The other families use their own sections of the Specification:
 - **Tees**: E4 flexural-torsional buckling, the stem as an unstiffened element
   (E7), F9 yielding, lateral-torsional buckling, flange and stem local buckling.
   The sign of the moment is not tracked, so the strength is the smaller of the
-  stem in tension and the stem in compression. G3 along the stem, G6 along the
-  flange. Chapter F has no section for a tee bent about the axis of its stem:
-  F6 is applied to the flange by analogy, and the report says so.
+  stem in tension and the stem in compression. G3 along the stem (Cv2 with
+  kv = 1.2), G6 along the flange. Chapter F has no section for a tee bent about
+  the axis of its stem: F6 is applied to the flange by analogy, and the report
+  says so.
 - **Equal-leg angles**: E3 about the minor principal axis z (E7 with that
   stress when a leg is slender), E4 only when b/t > 0.71 √(E/Fy) (E5), F10
   about the geometric axes without lateral-torsional restraint (0.8 My, toe in
@@ -69,8 +71,9 @@ those of its **section's steel material** (A36, A572Gr50, A992, A500GrB of the
 default materials, or a Steel01/Steel02 material; Fu the dialog's when the
 material has none), else the dialog's values (50 and 65 ksi by default; A500
 Grade C round HSS is 46 ksi, A53 pipe 35 ksi). The report's Grade column names
-the material that gave them. Torsion (H3) is not checked (the report of a
-channel, tee, angle or HSS says so). The base member check does not by itself satisfy
+the material that gave them. Torsion (H3) is checked only for HSS under AISC
+360-22; the report of a channel, tee, angle, or an HSS under 360-16 says it is
+not. The base member check does not by itself satisfy
 the seismic provisions of AISC 341 or the connection provisions of Chapter J:
 the **Seismic system** field adds the AISC 341 checks described below, and the
 connection checks live in their own dialogs.
@@ -169,15 +172,24 @@ checked with its whole unbraced length, not a quarter of it.
   in the project's stress unit) for a member with no grade and no steel
   material; **ratio limit** above which a member is
   reported **NG**.
-- **Edition**: AISC 360-16 (what every project had before the choice existed)
-  or **AISC 360-22**. The member equations of Chapters D to H are the same in
-  both; the 2022 edition adds **H3 torsion of round and rectangular HSS**: the
+- **Edition**: **AISC 360-22**, the one of new projects, or AISC 360-16. A project
+  saved with 360-16 keeps it until you change it here; a file that never stored
+  design settings takes 360-22. Most member equations of Chapters D to H are the
+  same in both. What 360-22 changes here:
+  - minor-axis bending of an I-shape or channel with slender flanges: `Fcr = 0.70 E /
+    (b/tf)²` (F6-4), 0.69 before;
+  - rectangular HSS with noncompact walls: the exact interpolation between λp and
+    λr (F7-2, F7-6) in place of its rounded form, a difference under 0.1 %;
+  - columns whose minor-axis braces do not hold the twist: E4-10, with the
+    **Bracing offset ya** of the overrides;
+  - **H3 torsion of round and rectangular HSS**: the
   torsional strength `Tn = Fcr C` (H3-1, φ 0.90, Ω 1.67, `Fcr` by H3-2 to H3-5,
   `C` of the User Note) gives a **Torsion** ratio, and when `Tr > 0.2 Tc` the
   **P-M-V-T interaction** of H3-6 (`Pr/Pc + Mrx/Mcx + Mry/Mcy + (Vr/Vc + Tr/Tc)²`,
   the larger shear ratio of the two axes). An HSS under 360-22 is checked
   station by station, so it takes a little longer. Other shapes ignore torsion
-  in both editions.
+  in both editions. The tension field of end panels (G2.3 of 360-22) is not counted,
+  as the interior panels' (G2.2) is not: the web strength stays on the safe side.
 
   **EN 1993-1-1:2022** (Eurocode 3, second generation) checks the members by
   the Eurocode instead. It covers I and H shapes (rolled, or welded when built
@@ -208,7 +220,8 @@ checked with its whole unbraced length, not a quarter of it.
 - **Overrides for the selected members**: the AISC shape, K about each axis, the
   unbraced lengths **Lx** (major-axis buckling), **Ly** (minor-axis buckling)
   and **Lb** (the compression flange, lateral-torsional buckling), each 0 =
-  between the bracing points, Cb (0 = from the diagram), the net area An (0 = D2-2 rupture
+  between the bracing points, **Lz** (I-shapes: between the points braced against
+  twist, for E4; 0 = Ly) and the **Bracing offset ya**, Cb (0 = from the diagram), the net area An (0 = D2-2 rupture
   unchecked) and the shear-lag factor U in `Ae = U An`. The buckling lengths are
   the unbraced lengths times K. **Sheeting on the flange** is for cold-formed
   members (see below); **Unchanged** leaves each member's as it is. Apply keeps
@@ -216,12 +229,22 @@ checked with its whole unbraced length, not a quarter of it.
   left as it was shown: with several members selected a length they do not
   share shows 0, and each keeps its own (the one a wizard wrote) unless you
   type another.
+- **Bracing offset ya** (I-shapes, AISC 360-22 E4(d)): girts or purlins on one flange
+  stop a column from moving sideways but not from twisting. Give the distance from
+  the centre of the section to them, along the web, and the check takes the
+  torsional buckling about that point (E4-10) with **Lz**, or with the whole member
+  when Lz is 0. Leave it at 0 when flange braces or a deep connection hold the
+  twist. Braces offset along the major axis (E4-12) are not covered.
 - **Amplify P-δ (B1)**: multiplies the moments of members in compression by
-  `B1 = 1 / (1 - α Pr / Pe1) >= 1` (AISC 360-16 C2.1b; A-8-3 in the 2022
-  edition) with the conservative `Cm = 1.0` and `Pe1` on `0.8 τb EI` (C2.3).
+  `B1 = 1 / (1 - α Pr / Pe1) >= 1` (Appendix 8, A-8-3) with the conservative `Cm = 1.0` and `Pe1` on `0.8 τb EI` (C2.3).
   Use it when the analysis includes P-Δ but not the member's own curvature
   (P-δ); leave it off for a full second-order analysis, which already captures
   both. The member note shows the two B1 values.
+- **Second-order effects**: B2 of Appendix 8 is not computed, so P-Δ has to come
+  from the analysis: a static case with P-Delta (Design → Direct Analysis
+  Method makes them), a static case on a P-Delta preload's stiffness, or a
+  response spectrum on a modal case with a P-Delta preload. When no load set
+  has any of these the report says so (AISC 360 C1).
 - **Seismic system** (AISC 341-22): `none` leaves the AISC 360 check alone. With
   SMF or IMF the webs of I-shapes and channels use case 11; with SCBF or OCBF
   they use case 13; braces use Table D1.1a (the walls of round HSS, cases 3,

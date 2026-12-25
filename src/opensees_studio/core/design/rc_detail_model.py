@@ -17,6 +17,8 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, NonNegativeInt, PositiveFloat, PositiveInt
 
+from opensees_studio.core._base import omit_when_default
+
 
 class BarGroup(BaseModel):
     """``n`` bars of one size in one layer of one face."""
@@ -50,6 +52,10 @@ class RcBeamDetail(BaseModel):
     spacing_middle: PositiveFloat
     end_length: PositiveFloat
     """Length of each end zone, from the support (2 h)."""
+    side: BarGroup | None = None
+    """Torsion bars on **each** side face, evenly between the top and the bottom ones."""
+
+    serialize_without_defaults = omit_when_default("side")
 
 
 class RcColumnDetail(BaseModel):
@@ -75,9 +81,17 @@ class RcColumnDetail(BaseModel):
     spacing_end: PositiveFloat | None = None
     """Hoop spacing over ``end_length`` from each end (special frame, 18.7.5)."""
     end_length: PositiveFloat | None = None
+    n_round: PositiveInt | None = None
+    """Bars of a circular column, evenly around it (``n_top`` and ``n_side`` do not apply)."""
+    spiral: bool = False
+    """The tie of a circular column is a spiral and ``spacing`` its pitch."""
+
+    serialize_without_defaults = omit_when_default("n_round", "spiral")
 
     @property
     def bar_count(self) -> int:
+        if self.n_round is not None:
+            return self.n_round
         return 2 * self.n_top + 2 * self.n_side
 
 

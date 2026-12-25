@@ -39,7 +39,7 @@ def test_report_carries_the_steel_check_when_the_project_has_design_settings() -
     assert project.design is not None
     results = {case.id: OpenSeesRunner(project).run(case) for case in project.analyses}
     page = build_report(project, results)
-    assert "Steel frame check — AISC 360-16" in page
+    assert "Steel frame check — AISC 360-22" in page
     assert "10 member(s) checked, 0 over the limit" in page
     assert '<td class="text">W16X31</td>' in page
     assert "Combination 1.2D+1.0W+L" in page
@@ -179,6 +179,6 @@ def test_report_carries_the_footings() -> None:
     )
     results = {case.id: OpenSeesRunner(project).run(case) for case in project.analyses}
     page = build_report(project, results)
-    assert "Footings — ACI 318-19 and the soil" in page
+    assert "Footings — ACI 318-25 and the soil" in page
     assert f"Footing N{supports[0].node_id}" in page
     assert "Two-way shear (punching)" in page

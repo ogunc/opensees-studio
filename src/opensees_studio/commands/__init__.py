@@ -96,7 +96,7 @@ from opensees_studio.commands.series_and_patterns import (
     AddLoadPatternCommand,
     AddTimeSeriesCommand,
     ReplaceTimeSeriesCommand,
-    SetPatternNodalLoadsCommand,
+    SetPatternLoadsCommand,
 )
 from opensees_studio.commands.stability import AddNotionalLoadsCommand
 from opensees_studio.commands.support_springs import SetSupportSpringsCommand
@@ -174,7 +174,7 @@ __all__ = [
     "SetMasonryWallsCommand",
     "SetMassCommand",
     "SetMassSourceCommand",
-    "SetPatternNodalLoadsCommand",
+    "SetPatternLoadsCommand",
     "SetProjectMetaCommand",
     "SetRestraintCommand",
     "SetSectionCutsCommand",

@@ -45,6 +45,7 @@
   "The punching perimeter reaches the footing's edge: its shear is checked, the transfer of the column moment by eccentric shear (8.4.4.2) is not.": "El perímetro de punzonamiento llega al borde de la zapata: se verifica su cortante, no la transferencia del momento de la columna por cortante excéntrico (8.4.4.2).",
   "The punching perimeter does not fit in the footing: one-way shear governs.": "El perímetro de punzonamiento no cabe en la zapata: gobierna el cortante en una dirección.",
   "No service (ASD) combination: the soil is checked with the strength loads, which is conservative. Name service combinations ASD or SLS, or pick them.": "Sin combinaciones de servicio (ASD): el suelo se verifica con las cargas últimas, lo que es conservador. Nombrá las combinaciones de servicio ASD o SLS, o elegilas.",
-  "No load set with static results: run the cases first.": "Ninguna combinación tiene resultados estáticos: corré los casos primero."
+  "No load set with static results: run the cases first.": "Ninguna combinación tiene resultados estáticos: corré los casos primero.",
+  "Footings — ACI 318-25 and the soil": "Zapatas — ACI 318-25 y el suelo"
  }
 }

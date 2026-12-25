@@ -146,7 +146,11 @@
   "interior panel (S310 D1-1)": "panel interior (S310 D1-1)",
   "edge panel (S310 D1-3)": "panel de borde (S310 D1-3)",
   "corner fastener (S310 D1-2)": "fijador de esquina (S310 D1-2)",
-  "plate buckling (DDM4 2.3-2)": "pandeo de la placa (DDM4 2.3-2)"
+  "plate buckling (DDM4 2.3-2)": "pandeo de la placa (DDM4 2.3-2)",
+  "No combination adds these live cases, so nothing is designed with the arrangements yet: generate the combinations and open this again.": "Ninguna combinación suma estos casos de carga viva, así que todavía nada se diseña con la carga alternada: genere las combinaciones y vuelva a abrir esta ventana.",
+  "The model, the live load or the combinations changed after the live load was alternated: open Define → Pattern Live Load and press OK.": "El modelo, la carga viva o las combinaciones cambiaron después de alternar la carga viva: abra Definir → Carga viva alternada y pulse Aceptar.",
+  "A 2D model has no floor area: type the tributary area of its members.": "Un modelo 2D no tiene área de piso: ingrese el área tributaria de sus barras.",
+  "Loads typed on members and joints carry no area: only floor panels and shells do.": "Las cargas puestas en barras y nudos no tienen área: solo los paneles de piso y las láminas la tienen."
  },
  "inside": [
   [
@@ -422,6 +426,30 @@
   [
    "^(\\d+) link\\(s\\) checked, (\\d+) not satisfied; largest shear ratio (.+) \\((.+)\\)\\.$",
    "\\1 vínculo(s) verificado(s), \\2 no cumplen; mayor relación de corte \\3 (\\4)."
+  ],
+  [
+   "^(\\d+) load\\(s\\) of '(.+)' reach over more than one bay and are placed whole by their middle: divide them at the supports\\.$",
+   "\\1 carga(s) de '\\2' abarcan más de un vano y se colocan enteras según su centro: divídalas en los apoyos."
+  ],
+  [
+   "^'(.+)' has a single loaded bay: there is nothing to alternate\\.$",
+   "'\\1' tiene un solo vano cargado: no hay nada que alternar."
+  ],
+  [
+   "^Case '(.+)' is not a live load alone: its pattern '(.*)' cannot be alternated\\.$",
+   "El caso '\\1' no es solo carga viva: su patrón '\\2' no se puede alternar."
+  ],
+  [
+   "^Live load reduced member by member \\((.+)\\): Design → Live Load Reduction\\.$",
+   "Carga viva reducida barra por barra (\\1): Diseño → Reducción de carga viva."
+  ],
+  [
+   "^(\\d+) case\\(s\\) analyse the live load together with other loads and keep it full: (.+)\\.$",
+   "\\1 caso(s) analizan la carga viva junto con otras cargas y la conservan completa: \\2."
+  ],
+  [
+   "^Live case (\\d+) is not a static case: not reduced\\.$",
+   "El caso de carga viva \\1 no es estático: no se reduce."
   ],
   [
    "^Combination (.+)$",

@@ -6,7 +6,7 @@ combinations, then the results the session has for the model as it is now
 (each case, then the reaction totals of every case and combination), the
 material quantities, and
 — when the project carries design settings (Design → Steel Frame Check) — the
-AISC 360-16 member check and the storey drift check over those results.
+AISC 360 member check and the storey drift check over those results.
 Results reuse the Results panel's tables (:mod:`services.result_tables`), so the
 units and signs are the ones the panel shows; long tables are summarised (peak
 displacement per DOF, reactions of the supports only) rather than printed node
@@ -36,6 +36,7 @@ from opensees_studio.core.labels import label_of
 from opensees_studio.core.number_format import format_number
 from opensees_studio.core.reactions import support_node_ids
 from opensees_studio.core.units import UnitSystem, unit_system_label
+from opensees_studio.services.bar_schedule_tables import bar_tables
 from opensees_studio.services.design_cache import steel_frame_report
 from opensees_studio.services.member_steel import default_fu, default_fy
 from opensees_studio.services.memory_tables import Ids
@@ -44,11 +45,16 @@ from opensees_studio.services.nsp_check import nsp_section
 from opensees_studio.services.reaction_totals import reaction_totals
 from opensees_studio.services.report_concrete import concrete_section
 from opensees_studio.services.report_footings import footings_section
+from opensees_studio.services.report_live_load import live_load_section
+from opensees_studio.services.report_mats import mats_section
+from opensees_studio.services.report_pile_caps import pile_caps_section
 from opensees_studio.services.report_slabs import slabs_section
 from opensees_studio.services.report_storey_checks import storey_checks_section
+from opensees_studio.services.report_walls import walls_section
 from opensees_studio.services.result_tables import (
     Layout,
     ResultTable,
+    accidental_torsion_table,
     buckling_tables,
     display_text,
     energy_table,
@@ -74,8 +80,10 @@ from opensees_studio.services.steel_design import (
     load_set_label,
 )
 from opensees_studio.services.steel_drift import storey_drift_check
+from opensees_studio.services.steel_joints_text import steel_joints_section
 from opensees_studio.services.step_balance import balance_notes
 from opensees_studio.services.summary_tables import quantity_tables, totals_table
+from opensees_studio.services.wall_forces import wall_force_table
 
 if TYPE_CHECKING:  # the layout module is imported where it is used
     from opensees_studio.services.report_layout import ReportOptions, ReportSection, RunningText
@@ -190,6 +198,8 @@ def _result_table(
     return "".join(out)
 
 
+BARS_MAX_ROWS = 1000
+"""The bar bending schedule is printed whole up to this many marks."""
 TOTALS_MAX_ROWS = 400
 """The reaction totals are one row per case and combination: printed whole up to this."""
 
@@ -206,9 +216,23 @@ def _quantities_section(project: Project) -> str:
         if name in tables:
             table = tables[name]
             out.append(
-                _result_table(ResultTable(table.title, table.columns, table.rows), max_rows=400)
+                _result_table(
+                    ResultTable(table.title, table.columns, table.rows), max_rows=TOTALS_MAX_ROWS
+                )
             )
     return "".join(out)
+
+
+def _bars_section(project: Project) -> str:
+    """The bar bending schedule of the designed concrete members and footings."""
+    tables = [table for _name, table in bar_tables(project)]
+    if not tables:
+        return ""
+    title = tables[0].title
+    tables[0].title = "Bending schedule"
+    return f"<h2>{_e(title)}</h2>" + "".join(
+        _result_table(t, max_rows=BARS_MAX_ROWS) for t in tables
+    )
 
 
 def _totals_section(project: Project, items: Sequence[Any]) -> str:
@@ -262,11 +286,11 @@ def _curve_points(curve: ResultTable) -> ResultTable:
 
 
 def _supports_only(table: ResultTable, project: Project) -> ResultTable:
-    restrained = support_node_ids(project)
+    supports = support_node_ids(project)
     rows = [
         [label_of(project, "node", int(row[0])), *row[1:]]
         for row in table.rows
-        if row and row[0] in restrained
+        if row and row[0] in supports
     ]
     sums = ["Sum"] + [
         float(sum(float(row[c]) for row in rows)) for c in range(1, len(table.columns))
@@ -828,6 +852,8 @@ def _design_section(project: Project, results: Mapping[int, Any]) -> str:
         out.append(_table(["Load set", "Storey", "Drift ratio", "Ratio to limit"], drift_rows))
     out.append(concrete_section(project, results, settings, _table))
     out.append(footings_section(project, results, settings, _table))
+    out.append(pile_caps_section(project, results, settings, _table))
+    out.append(mats_section(project, results, settings, _table))
     out.append(nsp_section(project, results, _table))
     return "".join(out)
 
@@ -856,6 +882,9 @@ def _results_section(results: Any, project: Project) -> str:
     elif isinstance(results, ResponseSpectrumResults):
         combined, *rest = response_spectrum_tables(results, project)
         tables += [_peaks(combined, "Peak combined displacements", project), rest[-1]]
+        torsion = accidental_torsion_table(results, project)
+        if torsion is not None:
+            tables.append(torsion)
     elif isinstance(results, TransientResults):
         out.append(
             f"<p>Transient: {_e(results.steps_summary())}, dt = {format_number(results.dt)} s.</p>"
@@ -865,7 +894,11 @@ def _results_section(results: Any, project: Project) -> str:
             tables.append(energy)
     else:
         out.append(f"<p>{_e(type(results).__name__)} is not part of the report.</p>")
-    for extra in (storey_table(results, project), section_cut_table(results, project)):
+    for extra in (
+        storey_table(results, project),
+        section_cut_table(results, project),
+        wall_force_table(results, project),
+    ):
         if extra is not None:
             tables.append(extra)
     length = Layout.of(project).labels.length
@@ -960,9 +993,13 @@ def _report_body(
     )
     parts.append(_quantities_section(project))
     by_case = {getattr(r, "case_id", k): r for k, r in enumerate(items)}
+    parts.append(live_load_section(project, _table))
     parts.append(_design_section(project, by_case))
     parts.append(moment_connections_section(project, by_case, _table))
+    parts.append(steel_joints_section(project, by_case, _table))
+    parts.append(walls_section(project, by_case, project.design, _table))
     parts.append(slabs_section(project, by_case, _table))
+    parts.append(_bars_section(project))
     return "".join(parts)
 
 

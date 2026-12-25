@@ -1,0 +1,112 @@
+{
+ "_LABELS": {
+  "title": [
+   "Verification certificate",
+   "Constancia de verificación"
+  ],
+  "intro": [
+   "OpenSees Studio solved the cases of its Verification Manual on this computer and compared the results with closed-form, published or independently computed solutions. A case passes when every quantity is within its tolerance.",
+   "OpenSees Studio resolvió en esta computadora los casos de su Manual de Verificación y comparó los resultados con soluciones exactas, publicadas o calculadas de forma independiente. Un caso pasa cuando cada cantidad está dentro de su tolerancia."
+  ],
+  "version": [
+   "Program version",
+   "Versión del programa"
+  ],
+  "solver": [
+   "Solver",
+   "Motor de cálculo"
+  ],
+  "system": [
+   "System",
+   "Sistema"
+  ],
+  "date": [
+   "Date and time",
+   "Fecha y hora"
+  ],
+  "result": [
+   "Result",
+   "Resultado"
+  ],
+  "all": [
+   "{passed} of {total} cases pass",
+   "Pasan {passed} de {total} casos"
+  ],
+  "stopped": [
+   "The run stopped after {done} of {total} cases: this certificate is not complete.",
+   "La corrida se detuvo después de {done} de {total} casos: esta constancia no está completa."
+  ],
+  "summary": [
+   "Summary",
+   "Resumen"
+  ],
+  "section": [
+   "Section",
+   "Sección"
+  ],
+  "cases": [
+   "Cases",
+   "Casos"
+  ],
+  "passing": [
+   "Pass",
+   "Pasan"
+  ],
+  "detail": [
+   "Cases and quantities",
+   "Casos y cantidades"
+  ],
+  "quantity": [
+   "Quantity",
+   "Cantidad"
+  ],
+  "unit": [
+   "Unit",
+   "Unidad"
+  ],
+  "computed": [
+   "Computed",
+   "Calculado"
+  ],
+  "reference": [
+   "Reference",
+   "Referencia"
+  ],
+  "error": [
+   "Error",
+   "Error"
+  ],
+  "tolerance": [
+   "Tolerance",
+   "Tolerancia"
+  ],
+  "source": [
+   "Source",
+   "Fuente"
+  ],
+  "derived": [
+   "closed form or independent calculation described in the manual",
+   "solución exacta o cálculo independiente descrito en el manual"
+  ],
+  "pass": [
+   "pass",
+   "pasa"
+  ],
+  "fail": [
+   "FAIL",
+   "NO PASA"
+  ],
+  "not_solved": [
+   "The case could not be solved",
+   "El caso no se pudo resolver"
+  ],
+  "note": [
+   "The model, the reference and the sources of each case are in the Verification Manual: {url}. This page covers the cases listed in it. It does not replace the review of a design by the engineer of record.",
+   "El modelo, la referencia y las fuentes de cada caso están en el Manual de Verificación: {url}. Esta página cubre los casos que enumera. No reemplaza la revisión de un diseño por el ingeniero responsable."
+  ],
+  "page_format": [
+   "Page {page} of {pages}",
+   "Página {page} de {pages}"
+  ]
+ }
+}

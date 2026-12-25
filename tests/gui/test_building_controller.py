@@ -20,6 +20,8 @@ DECLARED = {
     "define.mass_source": "_act_mass_source",
     "define.seismic_loads": "_act_seismic_loads",
     "define.wind_loads": "_act_wind_loads",
+    "define.surface_wind": "_act_surface_wind",
+    "define.crane_loads": "_act_crane_loads",
     "assign.diaphragm": "_act_assign_diaphragm",
     "assign.rigid_link": "_act_assign_rigid_link",
     "assign.remove_constraints": "_act_remove_constraints",
@@ -66,6 +68,8 @@ def test_the_commands_follow_the_project_and_the_selected_joints(window) -> None
         "define.mass_source",
         "define.seismic_loads",
         "define.wind_loads",
+        "define.surface_wind",
+        "define.crane_loads",
         "assign.diaphragm",
     }
     window._canvas.selection.clear()

@@ -1,0 +1,17 @@
+{
+ "SPANISH_LIVE_LOAD": {
+  "Members": "Barras",
+  "Live case": "Caso de carga viva",
+  "Cantilever": "Voladizo",
+  "Beam": "Viga",
+  "Column": "Columna",
+  "Floors": "Pisos",
+  "Live load": "Carga viva",
+  "Clause": "Artículo",
+  "typed": "manual"
+ },
+ "SPANISH_LIVE_LOAD_by_constant": {
+  "TITLE": "Reducción de carga viva",
+  "INTRO": "Área tributaria AT de cada tramo de viga y columna de piso, y el factor que su diseño toma sobre la carga viva. Losas, deflexiones, reacciones y fundaciones conservan la carga viva completa."
+ }
+}

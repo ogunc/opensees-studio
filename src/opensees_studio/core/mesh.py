@@ -122,26 +122,41 @@ class _Working:
         self.refused: list[str] = []
         #: Nodes a mesh never lands on (a diaphragm's floating centre of mass).
         self.aside: set[int] = set()
+        #: The project element each piece comes from, so a later stage keeps
+        #: treating a piece of a selected element as selected.
+        self.origin: dict[int, int] = {}
         self.next_node = project.next_node_id()
         self.next_element = project.next_element_id()
         self._node_by_id: dict[int, Node] = {node.id: node for node in self.nodes}
         self._by_cell: dict[tuple[int, int, int], list[int]] = defaultdict(list)
         self._points: dict[int, Point3] = {}
+        #: Side of the cells of the node table: never below the largest tolerance
+        #: asked so far, so a node is always in a cell next to the one searched.
+        self._step = COINCIDENT_TOLERANCE
         for node in self.nodes:
             self._index(node.id, node.coords)
 
     # ── node table ──────────────────────────────────────────────────
-    def _cell(self, point: Point3, tolerance: float) -> tuple[int, int, int]:
-        step = tolerance or 1.0
+    def _cell(self, point: Point3) -> tuple[int, int, int]:
+        step = self._step
         return (
             math.floor(point[0] / step),
             math.floor(point[1] / step),
             math.floor(point[2] / step),
         )
 
-    def _index(self, node_id: int, point: Point3, tolerance: float = COINCIDENT_TOLERANCE) -> None:
-        self._by_cell[self._cell(point, tolerance)].append(node_id)
+    def _index(self, node_id: int, point: Point3) -> None:
+        self._by_cell[self._cell(point)].append(node_id)
         self._points[node_id] = point
+
+    def _widen(self, tolerance: float) -> None:
+        """Rebuild the node table with cells at least ``tolerance`` wide."""
+        if tolerance <= self._step:
+            return
+        self._step = tolerance
+        self._by_cell = defaultdict(list)
+        for node_id, point in self._points.items():
+            self._by_cell[self._cell(point)].append(node_id)
 
     def node_at(
         self,
@@ -159,7 +174,8 @@ class _Working:
         not do: interior mesh nodes are free (nothing is inherited), and a node
         created at a crossing of two members is free (a crossing is not a support).
         """
-        cell = self._cell(point, tolerance)
+        self._widen(tolerance)
+        cell = self._cell(point)
         for dx in (-1, 0, 1):
             for dy in (-1, 0, 1):
                 for dz in (-1, 0, 1):
@@ -184,12 +200,17 @@ class _Working:
         self.nodes.append(node)
         self._node_by_id[node.id] = node
         self.added_nodes[node.id] = node
-        self._index(node.id, point, tolerance)
+        self._index(node.id, point)
         return node.id
+
+    def selected(self, element: Any, element_ids: set[int] | None) -> bool:
+        """Whether ``element`` is, or is a piece of, one of ``element_ids`` (None: all)."""
+        return element_ids is None or self.origin.get(element.id, element.id) in element_ids
 
     def replace(self, element: Any, chunks: list[list[int]]) -> None:
         """Replace ``element`` with one element per chunk of nodes."""
         self.removed.add(element.id)
+        source = self.origin.get(element.id, element.id)
         for k, nodes in enumerate(chunks):
             update: dict[str, Any] = {"id": self.next_element, "nodes": tuple(nodes)}
             if isinstance(element, FrameMember):
@@ -210,17 +231,33 @@ class _Working:
                     }
                 )
             new = element.model_copy(update=update)
+            self.origin[new.id] = source
             self.next_element += 1
             self.elements.append(new)
             self.added_elements[new.id] = new
             self.replacements[element.id].append(new.id)
 
     def plan(self) -> MeshPlan:
+        # A piece a later stage divided again is neither new nor removed: its
+        # own pieces take its place in the list of the element it came from.
+        def final(element_id: int) -> list[int]:
+            if element_id not in self.removed:
+                return [element_id]
+            return [k for piece in self.replacements[element_id] for k in final(piece)]
+
         return MeshPlan(
             new_nodes=[self.added_nodes[key] for key in sorted(self.added_nodes)],
-            new_elements=[self.added_elements[key] for key in sorted(self.added_elements)],
-            removed_element_ids=sorted(self.removed),
-            replacements={key: value for key, value in self.replacements.items()},
+            new_elements=[
+                self.added_elements[key]
+                for key in sorted(self.added_elements)
+                if key not in self.removed
+            ],
+            removed_element_ids=sorted(self.removed - self.added_elements.keys()),
+            replacements={
+                key: [k for piece in value for k in final(piece)]
+                for key, value in self.replacements.items()
+                if key not in self.added_elements
+            },
             notes=self.notes,
             refused=self.refused,
         )
@@ -229,19 +266,6 @@ class _Working:
 # ──────────────────────────── helpers ────────────────────────────
 def _coords(node_id: int, lookup: dict[int, Node]) -> np.ndarray:
     return np.asarray(lookup[node_id].coords, dtype=float)
-
-
-def _segment_parameter(
-    point: np.ndarray, start: np.ndarray, end: np.ndarray
-) -> tuple[float, float]:
-    """``(t, distance)`` of ``point`` on the segment ``start`` -> ``end``."""
-    direction = end - start
-    length_squared = float(direction @ direction)
-    if length_squared <= 0.0:
-        return 0.0, float(np.linalg.norm(point - start))
-    t = float((point - start) @ direction) / length_squared
-    closest = start + min(max(t, 0.0), 1.0) * direction
-    return t, float(np.linalg.norm(point - closest))
 
 
 def _closest_between_segments(
@@ -263,6 +287,66 @@ def _closest_between_segments(
     t = min(max((b * s + e) / c, 0.0), 1.0) if c > 1e-18 else 0.0
     distance = float(np.linalg.norm((p0 + s * u) - (q0 + t * v)))
     return s, t, distance
+
+
+#: The stretch at each end of a bar where a node or a crossing does not split it,
+#: as a fraction of the tolerance. A beam that ends 35 mm from a truss joint, on
+#: the chord, still rests on the chord: only a node practically at the end is
+#: taken as the end itself.
+END_CLEARANCE = 0.1
+
+
+def _cell_size(ends: np.ndarray, tolerance: float) -> float:
+    """Side of the cells of a :class:`_Cells` grid: about one bar long."""
+    lengths = np.linalg.norm(ends[:, 1] - ends[:, 0], axis=1)
+    typical = float(np.median(lengths)) if len(lengths) else 1.0
+    return max(typical, 10.0 * tolerance, 1e-12)
+
+
+class _Cells:
+    """A uniform grid of boxes, so a bar is compared only with what is near it.
+
+    Without it a model of tens of thousands of bars compares every bar with every
+    node and every other bar, which takes minutes.
+    """
+
+    def __init__(self, size: float) -> None:
+        self.size = size
+        self.items: dict[tuple[int, int, int], list[int]] = defaultdict(list)
+
+    def keys(self, low: np.ndarray, high: np.ndarray) -> list[tuple[int, int, int]]:
+        first = np.floor(low / self.size).astype(int)
+        last = np.floor(high / self.size).astype(int)
+        return [
+            (i, j, k)
+            for i in range(first[0], last[0] + 1)
+            for j in range(first[1], last[1] + 1)
+            for k in range(first[2], last[2] + 1)
+        ]
+
+    def add(self, item: int, low: np.ndarray, high: np.ndarray) -> None:
+        for key in self.keys(low, high):
+            self.items[key].append(item)
+
+    def near(self, low: np.ndarray, high: np.ndarray) -> set[int]:
+        found: set[int] = set()
+        for key in self.keys(low, high):
+            found.update(self.items.get(key, ()))
+        return found
+
+
+def _chain(first: int, last: int, hits: list[tuple[float, int]]) -> list[int]:
+    """The nodes of a bar split at ``hits`` (position along it, node), in order.
+
+    Several crossings can land on one node; a node appears once, and never as a
+    piece from a node to itself.
+    """
+    chain = [first]
+    for _, node_id in sorted(hits):
+        if node_id not in chain and node_id != last:
+            chain.append(node_id)
+    chain.append(last)
+    return chain
 
 
 def _bar_like(element: Any) -> bool:
@@ -314,7 +398,7 @@ def mesh_bars(
         for element in state.elements
         if element.id not in state.removed
         and _bar_like(element)
-        and (element_ids is None or element.id in element_ids)
+        and state.selected(element, element_ids)
     ]
     split = 0
     for element in selected:
@@ -360,7 +444,7 @@ def mesh_shells(
         for element in state.elements
         if element.id not in state.removed
         and _face_like(element)
-        and (element_ids is None or element.id in element_ids)
+        and state.selected(element, element_ids)
     ]
     meshed = 0
     for element in selected:
@@ -425,29 +509,45 @@ def split_bars_at_nodes(
     """
     state = working or _Working(project)
     lookup = {node.id: node for node in state.nodes}
-    candidates = [node for node in state.nodes]
-    split = 0
-    for element in [
+    all_ids = np.array([node.id for node in state.nodes], dtype=int)
+    all_points = np.array([node.coords for node in state.nodes], dtype=float).reshape(-1, 3)
+    bars = [
         element
         for element in state.elements
         if element.id not in state.removed
         and _bar_like(element)
-        and (element_ids is None or element.id in element_ids)
-    ]:
-        start, end = _coords(element.nodes[0], lookup), _coords(element.nodes[1], lookup)
-        hits: list[tuple[float, int]] = []
-        for node in candidates:
-            if node.id in element.nodes:
-                continue
-            point = np.asarray(node.coords, dtype=float)
-            t, distance = _segment_parameter(point, start, end)
-            if distance <= tolerance and tolerance < t < 1.0 - tolerance:
-                hits.append((t, node.id))
+        and state.selected(element, element_ids)
+    ]
+    ends = np.array(
+        [[_coords(e.nodes[0], lookup), _coords(e.nodes[1], lookup)] for e in bars], dtype=float
+    ).reshape(-1, 2, 3)
+    cells = _Cells(_cell_size(ends, tolerance))
+    for index, point in enumerate(all_points):
+        cells.add(index, point, point)
+    split = 0
+    for element, (start, end) in zip(bars, ends, strict=True):
+        direction = end - start
+        length = float(np.linalg.norm(direction))
+        if length <= 2.0 * tolerance:
+            continue
+        near = sorted(
+            cells.near(np.minimum(start, end) - tolerance, np.maximum(start, end) + tolerance)
+        )
+        ids, points = all_ids[near], all_points[near].reshape(-1, 3)
+        # Its position t along the bar and its distance to it, for every node near.
+        # The ends are kept clear by a *length* (END_CLEARANCE of the tolerance,
+        # over the bar's length in t), so the test means the same in millimetres
+        # and in metres.
+        t = (points - start) @ direction / (length * length)
+        closest = start + np.clip(t, 0.0, 1.0)[:, None] * direction
+        distance = np.linalg.norm(points - closest, axis=1)
+        margin = END_CLEARANCE * tolerance / length
+        inside = (distance <= tolerance) & (t > margin) & (t < 1.0 - margin)
+        inside &= ~np.isin(ids, element.nodes)
+        hits = [(float(t[k]), int(ids[k])) for k in np.flatnonzero(inside)]
         if not hits:
             continue
-        chain = [element.nodes[0]]
-        chain.extend(node_id for _, node_id in sorted(hits))
-        chain.append(element.nodes[1])
+        chain = _chain(element.nodes[0], element.nodes[1], hits)
         if len(chain) <= 2:
             continue
         state.replace(element, [[chain[i], chain[i + 1]] for i in range(len(chain) - 1)])
@@ -478,19 +578,39 @@ def split_bars_at_crossings(
         for element in state.elements
         if element.id not in state.removed
         and _bar_like(element)
-        and (element_ids is None or element.id in element_ids)
+        and state.selected(element, element_ids)
     ]
     cuts: dict[int, list[tuple[float, int]]] = defaultdict(list)
+    ends = np.array(
+        [[_coords(e.nodes[0], lookup), _coords(e.nodes[1], lookup)] for e in bars], dtype=float
+    ).reshape(-1, 2, 3)
+    low = ends.min(axis=1) - tolerance
+    high = ends.max(axis=1) + tolerance
+    lengths = np.linalg.norm(ends[:, 1] - ends[:, 0], axis=1)
+    cells = _Cells(_cell_size(ends, tolerance))
+    for index in range(len(bars)):
+        cells.add(index, low[index], high[index])
     for index, first in enumerate(bars):
-        for second in bars[index + 1 :]:
+        # Only the bars whose boxes overlap this one's can cross it.
+        found = np.array(sorted(cells.near(low[index], high[index])), dtype=int)
+        found = found[found > index]
+        overlap = np.all(low[found] <= high[index], axis=1) & np.all(
+            high[found] >= low[index], axis=1
+        )
+        for other in found[overlap]:
+            second = bars[int(other)]
             if set(first.nodes) & set(second.nodes):
                 continue  # already share a node: they meet at it
-            a0, a1 = _coords(first.nodes[0], lookup), _coords(first.nodes[1], lookup)
-            b0, b1 = _coords(second.nodes[0], lookup), _coords(second.nodes[1], lookup)
+            a0, a1 = ends[index]
+            b0, b1 = ends[int(other)]
             s, t, distance = _closest_between_segments(a0, a1, b0, b1)
-            if distance > tolerance or not (tolerance < s < 1 - tolerance):
+            # The ends are kept clear by a length, as in split_bars_at_nodes.
+            clear = END_CLEARANCE * tolerance
+            margin_s = clear / lengths[index] if lengths[index] > 0 else 1.0
+            margin_t = clear / lengths[int(other)] if lengths[int(other)] > 0 else 1.0
+            if distance > tolerance or not (margin_s < s < 1 - margin_s):
                 continue
-            if not (tolerance < t < 1 - tolerance):
+            if not (margin_t < t < 1 - margin_t):
                 continue
             point = (a0 + s * (a1 - a0) + b0 + t * (b1 - b0)) / 2.0
             node_id = state.node_at(tuple(point), tolerance)
@@ -502,7 +622,7 @@ def split_bars_at_crossings(
         hits = cuts.get(element.id)
         if not hits:
             continue
-        chain = [element.nodes[0], *(node_id for _, node_id in sorted(hits)), element.nodes[1]]
+        chain = _chain(element.nodes[0], element.nodes[1], hits)
         if len(chain) <= 2:
             continue
         state.replace(element, [[chain[i], chain[i + 1]] for i in range(len(chain) - 1)])

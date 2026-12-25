@@ -1,4 +1,4 @@
-"""Column base plates: AISC Design Guide 1 (3rd ed.) with ACI 318-19 Chapter 17 anchors.
+"""Column base plates: AISC Design Guide 1 (3rd ed.) with ACI 318 Chapter 17 anchors.
 
 LRFD, consistent units. The column (depth ``d``, flange width ``bf``) sits on a
 plate ``N`` (along d) by ``B`` of thickness ``tp`` and yield ``fy``, on concrete
@@ -55,6 +55,13 @@ the one at ``-f`` (:attr:`BasePlateResult.row_tension`). One axis only: a
 moment about the plate's other axis is not combined (the per-support check
 reports it). When the rods carry both tension and shear (friction short of the shear),
 the interaction ``Nua/φNn + Vua/φVn ≤ 1.2`` of ACI 318-19 17.8.3 is checked.
+With ``code="ACI 318-25"`` the breakout strength is ``φ ψa`` times the same nominal
+one: ``φ = 0.75`` for a redundant connection and 0.65 otherwise (Table 21.2.1), ``ψa =
+1.0`` with supplementary reinforcement and 0.95 without (Table 17.5.4.1, cast-in). The
+interaction is ``(N/φN)² + (V/φV)² ≤ 1`` for the steel (17.8.4) and the same with the
+exponent 5/3 for the concrete (17.8.3); each is reported as the factor on both forces
+that reaches 1. The concrete's shear strength is not computed, so the second one takes
+the shear of the rods' steel. ``ψcm,N`` (17.6.2.7) is left at 1.0.
 Not covered for any demand, and said in the notes when the rods carry tension
 (:data:`NOT_CHECKED_TENSION`) or shear (:data:`NOT_CHECKED_SHEAR`): pullout,
 side-face blowout, ψec of an eccentric group, anchor reinforcement, breakout
@@ -73,6 +80,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, PositiveFloat, PositiveInt
 
+from opensees_studio.core._base import omit_when_default
 from opensees_studio.core.number_format import format_number
 
 PHI_BEARING = 0.65
@@ -137,6 +145,12 @@ class BasePlate:
     kind: ColumnKind = "W"
     tf: float | None = None
     """Flange thickness of an I-shaped column, for the tension-side lever arm."""
+    code: str = "ACI 318-19"
+    """Edition of ACI 318 for the rods."""
+    redundant: bool = False
+    """318-25: the failure of one anchor does not make the column lose its place."""
+    supplementary_reinforcement: bool = False
+    """318-25: bars tie the breakout cone to the footing."""
 
     def tension_lever(self, f: float) -> float:
         """``x``: from the tension rods to the bending line of the plate on the tension side.
@@ -151,6 +165,14 @@ class BasePlate:
         if self.kind == "W" and self.tf is not None and self.tf > 0.0:
             x = max(x, f - self.d / 2.0 + self.tf / 2.0)
         return x
+
+    @property
+    def breakout_factor(self) -> float:
+        """``φ`` of concrete breakout in tension, with the ``ψa`` of 318-25."""
+        if self.code != "ACI 318-25":
+            return 0.70
+        psi_a = 1.0 if self.supplementary_reinforcement else 0.95
+        return (0.75 if self.redundant else 0.65) * psi_a
 
     def cantilevers(self) -> tuple[float, float]:
         """``(m, n)`` of DG1 3.1.2 for the column kind."""
@@ -183,6 +205,11 @@ class BasePlateDesign(BaseModel):
     rod_spacing: PositiveFloat
     edge_distance: PositiveFloat
     embedment: PositiveFloat
+    redundant: bool = False
+    """ACI 318-25 Table 21.2.1: φ = 0.75 for the breakout of a redundant connection."""
+    supplementary_reinforcement: bool = False
+    """ACI 318-25 Table 17.5.4.1: ψa = 1.0 instead of 0.95."""
+    serialize_without_defaults = omit_when_default("redundant", "supplementary_reinforcement")
 
 
 @dataclass
@@ -452,15 +479,36 @@ def _group_breakout(
     rods = near + far + centre if span is None else near + centre
     anc = min(width * depth, rods * anco)
     psi_ed = 1.0 if ca >= 1.5 * hef else 0.7 + 0.3 * ca / (1.5 * hef)
-    breakout = 0.70 * anc / anco * psi_ed * _nb(plate)
+    breakout = plate.breakout_factor * anc / anco * psi_ed * _nb(plate)
     out.checks.append(
         PlateCheck(
             "Concrete breakout of the rod group (both rows)"
             if span is None
             else "Concrete breakout of the rod group (near row and centre line)",
             uplift / breakout,
-            "ACI 318-19 17.6.2",
+            f"{plate.code} 17.6.2",
         )
+    )
+
+
+def _interaction_25(out: BasePlateResult, shear: float) -> None:
+    """ACI 318-25 17.8.3 and 17.8.4, with ``shear`` the ratio of the rods' steel."""
+    for start, name, exponent, clause in (
+        ("Anchor rod steel", "steel", 2.0, "17.8.4"),
+        ("Concrete breakout", "concrete", 5.0 / 3.0, "17.8.3"),
+    ):
+        ratio = max((c.ratio for c in out.checks if c.name.startswith(start)), default=0.0)
+        if ratio > 0.0:
+            out.checks.append(
+                PlateCheck(
+                    f"Rod tension-shear interaction ({name})",
+                    (ratio**exponent + shear**exponent) ** (1.0 / exponent),
+                    f"ACI 318-25 {clause}",
+                )
+            )
+    out.notes.append(
+        "The rods take the shear: the concrete breakout and pryout in shear (17.7.2, 17.7.3) "
+        "are not checked."
     )
 
 
@@ -478,7 +526,7 @@ def _anchor_checks(
         per_rod = tension / rods
         steel = 0.75 * ase * plate.rod_futa
         out.checks.append(
-            PlateCheck("Anchor rod steel in tension", per_rod / steel, "ACI 318-19 17.6.1")
+            PlateCheck("Anchor rod steel in tension", per_rod / steel, f"{plate.code} 17.6.1")
         )
         if plate.embedment > 0.0:
             hef = plate.embedment
@@ -489,12 +537,12 @@ def _anchor_checks(
             width = 2.0 * side + (rods - 1) * plate.rod_spacing
             anc = min(width * 2.0 * side, rods * anco)
             psi_ed = 1.0 if ca >= 1.5 * hef else 0.7 + 0.3 * ca / (1.5 * hef)
-            breakout = 0.70 * anc / anco * psi_ed * nb
+            breakout = plate.breakout_factor * anc / anco * psi_ed * nb
             out.checks.append(
                 PlateCheck(
                     "Concrete breakout of the rods in tension",
                     tension / breakout,
-                    "ACI 318-19 17.6.2",
+                    f"{plate.code} 17.6.2",
                 )
             )
         out.notes.append(NOT_CHECKED_TENSION)
@@ -506,12 +554,16 @@ def _anchor_checks(
             PlateCheck(
                 "Shear (friction or the rods)",
                 abs(vu) / capacity if capacity > 0.0 else math.inf,
-                "DG1 3.5, ACI 318-19 17.7.1",
+                f"DG1 3.5, {plate.code} 17.7.1",
             )
         )
         rods_take_shear = rods_shear > 0.0 and friction < abs(vu)
         if rods_take_shear:
             out.notes.append(NOT_CHECKED_SHEAR)
+        if plate.code == "ACI 318-25":
+            if rods_take_shear and tension > 0.0:
+                _interaction_25(out, abs(vu) / rods_shear)
+            return
         tension_ratio = max(
             (
                 c.ratio

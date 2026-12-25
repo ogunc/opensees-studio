@@ -44,6 +44,8 @@ def _bars(
     if isinstance(detail, RcColumnDetail):
         bars = f"{detail.bar_count} {detail.bar}"
         ties = f"{detail.legs} {detail.tie} @ {format_number(detail.spacing / mm)}"
+        if detail.spiral:
+            ties = f"{detail.tie} @ {format_number(detail.spacing / mm)} (spiral)"
         return "Column", bars, "", ties, "Designed"
     if isinstance(detail, RcBeamDetail):
         ties = (
@@ -52,6 +54,8 @@ def _bars(
         )
         top = " / ".join(g.label() for g in detail.top)
         bottom = " / ".join(g.label() for g in detail.bottom)
+        if detail.side is not None:
+            bottom += f" + 2 × {detail.side.label()}"
         return "Beam", top, bottom, ties, "Designed"
     return "", "", "", "", "Bars of the section"
 
@@ -74,6 +78,11 @@ def concrete_section(
         kind, top, bottom, ties, source = _bars(concrete.detail_of(m.element_id), mm)
         section = m.section.removesuffix(" (designed bars)")
         rows.append([ids.element(m.element_id), section, kind, top, bottom, ties, source])
+    if any(isinstance(d, RcBeamDetail) and d.side is not None for d in concrete.members):
+        out.append(
+            "<p class='note'>In the bottom bars, + 2 × n are the torsion bars on the two side "
+            "faces, along the whole beam.</p>"
+        )
     out.append("<h3>Reinforcement</h3>")
     out.append(
         table(

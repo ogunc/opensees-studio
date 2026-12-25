@@ -56,12 +56,15 @@ from opensees_studio.core.design.footing import (
     FootingResult,
     Pressure,
     _sqrt_fc,
+    cite_edition,
     development_length,
     flexural_strength,
+    one_way_clause,
+    one_way_vc,
     perimeter_sides,
+    punching_size_effect,
     required_steel,
     section_checks,
-    size_effect,
     soil_checks,
     soil_pressure,
 )
@@ -103,6 +106,8 @@ class CombinedFooting:
     fc: float = 21.0
     fy: float = 420.0
     lam: float = 1.0
+    code: str = "ACI 318-19"
+    """The edition of ACI 318, as in :class:`~.footing.Footing`."""
     cover: float = 75.0
     bar_x_diameter: float = 16.0
     bar_x_spacing: float = 200.0
@@ -251,6 +256,7 @@ def check_combined_footing(
         out._note("No service load: the soil was not checked.")
     if not strength:
         out._note("No strength load: the concrete was not checked.")
+    cite_edition(footing.code, out)
     return out
 
 
@@ -386,13 +392,12 @@ def _longitudinal(
             tension = as_bot if m >= 0.0 or as_top <= 0.0 else as_top
             d = d_bot if m >= 0.0 or as_top <= 0.0 else f.d_top
             rho = tension / (width * d)
-            vc = min(0.66 * size_effect(d) * f.lam * rho ** (1 / 3), 0.42 * f.lam)
-            vc *= sqrt_fc * width * d
+            vc = one_way_vc(f, rho, d) * sqrt_fc * width * d
             if abs(v) / (PHI_SHEAR * vc) > (worst / capacity if capacity < math.inf else -1):
                 worst, capacity = abs(v), PHI_SHEAR * vc
         out._keep(
             FootingCheck(
-                f"One-way shear ({label} direction)", worst / capacity, "ACI 318-19 22.5.5.1",
+                f"One-way shear ({label} direction)", worst / capacity, one_way_clause(f),
                 f"Vu = {format_number(worst / 1e3)} kN, φVc = {format_number(capacity / 1e3)} kN", load.label,
             )
         )  # fmt: skip
@@ -456,7 +461,7 @@ def _punching(
         return
     alpha_s = {4: 40.0, 3: 30.0, 2: 20.0}[sum(sides)]
     beta = max(load_x, load_y) / min(load_x, load_y)
-    vc = two_way_shear.punching_vc(f.fc, d, b0, beta, alpha_s, f.lam)
+    vc = two_way_shear.punching_vc(f.fc, d, b0, beta, alpha_s, f.lam, punching_size_effect(f))
     vu = (pu - pressure.force(x0, x1, y0, y1)) / (b0 * d)
     if sum(sides) == 4:
         for m, span, across in ((moment[1], b1, b2), (moment[0], b2, b1)):

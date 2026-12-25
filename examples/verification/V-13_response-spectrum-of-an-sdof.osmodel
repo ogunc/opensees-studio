@@ -1,0 +1,162 @@
+{
+  "schema_version": 3,
+  "meta": {
+    "name": "V-13 Response spectrum of an SDOF",
+    "description": "Verification Manual, case V-13.\nModel: The V-10 oscillator under a flat spectrum Sa = 3 m/s² in X.\nReference: u = Sa/ω², V = m·Sa.\nSource: closed form, derived in the reference.\nWhere to read it: case RSX: displacement Ux of joint N2, reaction Fx of joint N1.",
+    "author": "",
+    "units": "SI (m, N, kg, s, Pa)"
+  },
+  "ndm": 2,
+  "ndf": 3,
+  "coord_systems": [
+    {
+      "name": "Global",
+      "coord": {
+        "origin": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "grid": {
+        "x_grid_lines": [],
+        "y_grid_lines": [],
+        "z_grid_lines": [],
+        "visible": true,
+        "is_general": false,
+        "hide_all": false,
+        "glue_to_grid": false,
+        "bubble_size": 20
+      }
+    }
+  ],
+  "nodes": [
+    {
+      "id": 1,
+      "name": "",
+      "coords": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        true,
+        false,
+        true,
+        false,
+        true,
+        false
+      ]
+    },
+    {
+      "id": 2,
+      "name": "",
+      "coords": [
+        0.0,
+        0.0,
+        3.0
+      ],
+      "mass": [
+        5000.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    }
+  ],
+  "materials": [],
+  "sections": [
+    {
+      "id": 1,
+      "name": "S",
+      "type": "ElasticSection",
+      "E": 200000000000.0,
+      "A": 0.01,
+      "Iz": 8e-05,
+      "Iy": null,
+      "G": null,
+      "J": null,
+      "shape": null
+    }
+  ],
+  "friction_models": [],
+  "elements": [
+    {
+      "id": 1,
+      "name": "",
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        1,
+        2
+      ],
+      "section_id": 1,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    }
+  ],
+  "mp_constraints": [],
+  "time_series": [],
+  "load_patterns": [],
+  "spectra": [
+    {
+      "id": 1,
+      "name": "Flat",
+      "type": "ResponseSpectrum",
+      "periods": [
+        0.01,
+        10.0
+      ],
+      "accelerations": [
+        3.0,
+        3.0
+      ],
+      "damping_ratio": 0.05
+    }
+  ],
+  "ground_motions": [],
+  "target_spectra": [],
+  "analyses": [
+    {
+      "id": 1,
+      "name": "Modal",
+      "type": "Modal",
+      "n_modes": 1,
+      "solver": "auto"
+    },
+    {
+      "id": 2,
+      "name": "RSX",
+      "type": "ResponseSpectrum",
+      "modal_case_id": 1,
+      "spectrum_id": 1,
+      "direction": 1,
+      "combination": "CQC",
+      "damping_ratio": null,
+      "closely_spaced_ratio": 0.9
+    }
+  ]
+}

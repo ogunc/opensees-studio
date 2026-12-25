@@ -253,6 +253,8 @@ These are non-obvious things that are easy to break if you don't know:
   buttons stay an exclusive group of the window, which it ticks through
   `check_select` and `check_measure`. `GridsController` (coordinate
   systems, Grid Wizard, Show Grids) gets `new_project` and `sync_actions`.
+  `VerificationController` (Help → Verify Calculations) needs no
+  project and imports its dialog, with the whole catalogue of cases, when it opens.
   `DisplayController` (the post-processing views of the Display menu, the
   design ratios, the mechanisms of Check Model) owns the dock of the open view
   (`display.dock`), what the canvas shows (`display.mode`), the viewports'
@@ -584,6 +586,26 @@ further from some GUI tests than that, and the pull request catches those.
   model → solve → results pipelines on the bundled examples, including the
   analysis CLI as a subprocess (`test_analysis_cli.py`) and the
   direct-versus-CLI result parity (`test_cli_result_parity.py`).
+
+## Verification manual
+
+`services/verification/` is the quality control a user can read: one module per
+section (`static_linear`, `static_nonlinear`, `dynamic_linear`,
+`dynamic_nonlinear`, `design_<material>`, `reports`), each with its `CASES`, and
+`manual.SECTIONS` as the coverage table (a section without cases stays listed).
+A reference is a closed form, a published value or `references.py` (algorithms
+that share nothing with our solver), never a number our own code produced.
+Regenerate `docs/verification-manual.md` with `python tools/verification_manual.py
+--write`; never widen a tolerance to make a case pass. Each case has its
+`source` (`sources.Citation`: leave `checked` empty unless somebody compared it
+with the publication, never fill in a page from memory) and, for an analysis,
+`read` (where the application shows the quantities) and `models` (a label per
+model, when it solves several). The same `--write` saves those models in
+`examples/verification/`, outside the globs of `examples/*.osmodel`.
+Help → Verify Calculations runs the same cases in the child (`run.py --verify`) and
+saves the certificate (`services/verification/record.py`); a new case or quantity
+needs its Spanish name in `services/verification/spanish.py`
+(`tests/integration/test_verification_record.py` fails otherwise).
 
 ## Results snapshots
 

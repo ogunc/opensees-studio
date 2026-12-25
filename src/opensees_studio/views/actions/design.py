@@ -14,6 +14,7 @@ DESIGN_ACTIONS: tuple[ActionSpec, ...] = (
     _design("design_basis", "Design &Basis (AISC)…"),
     _design("direct_analysis", "Direct &Analysis Method…"),
     _design("notional_loads", "Generate &Notional Loads (DAM)…"),
+    _design("live_load_reduction", "Live Load Reduct&ion…"),
     # Members.
     _design("member_classification", "&Member Classification…"),
     _design("built_up", "B&uilt-Up Shapes…"),
@@ -26,7 +27,7 @@ DESIGN_ACTIONS: tuple[ActionSpec, ...] = (
     _design("spsw_panels", "S&PSW Panels (AISC 341-22 F5)…"),
     _design("deck_diaphragms", "Deck &Diaphragms (ASCE 7 12.10, SDI)…"),
     # Steel frame.
-    _design("steel_check", "&Steel Frame Check (AISC 360-16)…"),
+    _design("steel_check", "&Steel Frame Check (AISC 360)…"),
     _design("steel_ratios", "Display Steel &Ratios on Model"),
     _design("auto_select", "Auto Select Sec&tions…"),
     _design("drift_check", "Storey &Drift Check…"),
@@ -47,6 +48,7 @@ DESIGN_ACTIONS: tuple[ActionSpec, ...] = (
     _design("base_plates", "Base &Plates (Column Bases)…"),
     _design("connections", "&Connections (AISC 358-22)…"),
     _design("moment_connections", "&Moment Connections (End Plate, WUF-W)…"),
+    _design("steel_joints", "&Flange Plates, Gussets and HSS Joints (AISC 360)…"),
     _design("gussets", "&Gussets (AISC 341-22)…"),
     _design("column_splices", "&Column Splices (AISC 341-22)…"),
     _design("chapter_j", "Connection Checks (AISC 360 &J)…"),
@@ -54,13 +56,16 @@ DESIGN_ACTIONS: tuple[ActionSpec, ...] = (
     _design("base_plate", "&Base Plate && Anchors (DG1, ACI 318)…"),
     _design("bolted", "Bolted Connection (&Prying, Bolt Group)…", "bolted_connection"),
     # Concrete and foundations.
-    _design("concrete_check", "Co&ncrete Frame Check (ACI 318-19)…"),
-    _design("concrete_design", "Concrete &Reinforcement Design (ACI 318-19)…"),
-    _design("concrete_walls", "Concrete &Walls (ACI 318-19 18.10)…"),
-    _design("concrete_piles", "Concrete &Piles (ACI 318-19 18.13.5)…"),
+    _design("concrete_check", "Co&ncrete Frame Check (ACI 318)…"),
+    _design("concrete_design", "Concrete &Reinforcement Design (ACI 318)…"),
+    _design("bar_schedule", "Bar Ben&ding Schedule…"),
+    _design("concrete_walls", "Concrete &Walls (ACI 318)…"),
+    _design("concrete_piles", "Concrete &Piles (ACI 318 18.13.5)…"),
     _design("slabs", "S&labs (ACI 318-19)…"),
     _design("concrete_tank", "Concrete &Tank Reinforcement (ACI 350-20)…"),
-    _design("footings", "&Footings (ACI 318-19, Soil)…"),
+    _design("footings", "&Footings (ACI 318, Soil)…"),
+    _design("pile_caps", "Pile &Caps (ACI 318)…"),
+    _design("mats", "&Mat Foundations (ACI 318)…"),
     _design("footing_pressures", "Footing &Pressure Plan…"),
 )
 
@@ -100,11 +105,14 @@ CONCRETE_MENU = tuple(
     for name in (
         "concrete_check",
         "concrete_design",
+        "bar_schedule",
         "concrete_walls",
         "concrete_piles",
         "slabs",
         "concrete_tank",
         "footings",
+        "pile_caps",
+        "mats",
         "footing_pressures",
     )
 )

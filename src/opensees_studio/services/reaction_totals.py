@@ -8,11 +8,12 @@ What counts as a support:
 
 * every joint with a restraint, its reaction as the run recorded it (a joint
   tied by a rigid diaphragm or a rigid link reports the force of the constraint,
-  which is not a support, so a joint without a restraint is left out);
-* the support springs of a joint (Assign → Joint → Springs) and the distributed
-  ones (line, edge and area springs), whose ground the run hides: their force is
-  ``-k u`` along their direction, from the joint's displacement, and a one-sided
-  spring adds it only when it is engaged.
+  which is not a support, so a joint without a restraint is left out). That
+  reaction already carries the force of the springs at the same joint;
+* the support springs of a joint without restraints (Assign → Joint → Springs)
+  and the distributed ones (line, edge and area springs): their force is ``-k u``
+  along their direction, from the joint's displacement, and a one-sided spring
+  adds it only when it is engaged.
 
 A **static** case gives its final step. A **response spectrum** case keeps only
 the peak reaction of each joint, and a sum of peaks is not the peak of the sum,
@@ -48,6 +49,7 @@ from opensees_studio.core.mass_source import effective_nodal_masses
 from opensees_studio.core.modal_combination import (
     DEFAULT_MODAL_DAMPING,
     combine_cqc,
+    combine_directions,
     combine_srss,
     cqc_correlation,
 )
@@ -56,6 +58,7 @@ from opensees_studio.core.support_springs import nodal_springs
 from opensees_studio.services.combination import _governing_names
 from opensees_studio.services.results import (
     ResponseSpectrumResults,
+    SpectrumDirectionResult,
     StaticResults,
 )
 
@@ -103,6 +106,12 @@ def _canonical(project: Any, vector: Any) -> np.ndarray:
     return out
 
 
+def support_joints(project: Any) -> set[int]:
+    """The joints that rest on something: a restraint or a support spring of any kind."""
+    ids = {n.id for n in project.nodes if any(n.restraint) or any(k > 0.0 for k in n.spring)}
+    return ids | {s.node_id for s in nodal_springs(project)}
+
+
 def support_forces(
     project: Any, reactions: Mapping[int, Any], displacements: Mapping[int, Any]
 ) -> dict[int, np.ndarray]:
@@ -112,14 +121,16 @@ def support_forces(
     def add(nid: int, vector: np.ndarray) -> None:
         forces[nid] = forces.get(nid, np.zeros(6)) + vector
 
+    recorded = set()  # their reaction includes what their springs take
     for node in project.nodes:
         if any(node.restraint) and node.id in reactions:
             add(node.id, _canonical(project, reactions[node.id]))
-        if any(k > 0.0 for k in node.spring) and node.id in displacements:
+            recorded.add(node.id)
+        elif any(k > 0.0 for k in node.spring) and node.id in displacements:
             u = _canonical(project, displacements[node.id])
             add(node.id, -np.asarray(node.spring, dtype=float) * u)
     for spring in nodal_springs(project):
-        if spring.node_id not in displacements:
+        if spring.node_id in recorded or spring.node_id not in displacements:
             continue
         u = _canonical(project, displacements[spring.node_id])[:3]
         d = np.asarray(spring.direction, dtype=float)
@@ -153,8 +164,22 @@ def static_totals(project: Any, results: StaticResults) -> np.ndarray:
 
 
 def spectrum_totals(project: Any, results: ResponseSpectrumResults) -> np.ndarray | None:
-    """Peak totals of a response spectrum case, combined over the modes; None without modes."""
-    modes = [m for m in results.modes if m.modal_peak_disp and m.angular_frequency > 0.0]
+    """Peak totals of a response spectrum case, combined over the modes; None without modes.
+
+    Its directions are joined by the case's rule, each with the accidental
+    torques of its floors in ΣMz.
+    """
+    totals = [_direction_totals(project, results, part) for part in results.parts()]
+    found = [t for t in totals if t is not None]
+    if not found:
+        return None
+    return combine_directions(found, results.directional_combination, results.orthogonal_factor)
+
+
+def _direction_totals(
+    project: Any, results: ResponseSpectrumResults, part: SpectrumDirectionResult
+) -> np.ndarray | None:
+    modes = [m for m in part.modes if m.modal_peak_disp and m.angular_frequency > 0.0]
     if not modes:
         return None
     masses = effective_nodal_masses(project)
@@ -175,13 +200,16 @@ def spectrum_totals(project: Any, results: ResponseSpectrumResults) -> np.ndarra
         per_mode.append(resultant(project, inertia))
     peaks = np.array(per_mode)
     if results.combination.upper() == "CQC":
-        damping = results.damping_ratio
+        damping = part.damping_ratio
         rho = cqc_correlation(
             [m.angular_frequency for m in modes],
             damping if damping is not None else DEFAULT_MODAL_DAMPING,
         )
-        return combine_cqc(peaks, rho)
-    return combine_srss(peaks)
+        total = combine_cqc(peaks, rho)
+    else:
+        total = combine_srss(peaks)
+    total[5] += sum(t.torque for t in part.torques)
+    return total
 
 
 def _case_bounds(project: Any, results: Any) -> ResponseBounds | None:

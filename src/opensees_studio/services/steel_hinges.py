@@ -16,7 +16,7 @@ Braces, HSS, channels and every other shape are left out. No Qt.
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from typing import Any
 
@@ -66,7 +66,7 @@ def target_step(results: PushoverResults, delta_t: float) -> int:
     return int(reached[0]) if len(reached) else len(results.control_disp) - 1
 
 
-def _global(ndm: int, values: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+def global_motion(ndm: int, values: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     """Translation and rotation vectors of a node in global X, Y, Z."""
     if ndm == 2:
         return np.array([values[0], 0.0, values[1]]), np.array([0.0, values[2], 0.0])
@@ -141,8 +141,8 @@ def hinge_states(
                 pg_ratio=pg_ratio,
                 elements=elements,
             )
-        u_i, r_i = _global(project.ndm, results.node_disp[node_i][step])
-        u_j, r_j = _global(project.ndm, results.node_disp[node_j][step])
+        u_i, r_i = global_motion(project.ndm, results.node_disp[node_i][step])
+        u_j, r_j = global_motion(project.ndm, results.node_disp[node_j][step])
         chord = float(np.dot(u_j - u_i, y_axis)) / length if length > 0.0 else 0.0
         for end, rotation, slot in (("i", r_i, slots[0]), ("j", r_j, slots[1])):
             relative = float(np.dot(rotation, z_axis)) - chord
@@ -201,7 +201,7 @@ def hinge_rows(states: list[HingeState]) -> list[list[str]]:
     ]
 
 
-def summary(states: list[HingeState]) -> dict[str, int]:
+def summary(states: Iterable[Any]) -> dict[str, int]:
     """How many hinges meet each level (``IO``, ``LS``, ``CP``, ``>CP``)."""
     counts = {"IO": 0, "LS": 0, "CP": 0, ">CP": 0}
     for s in states:

@@ -235,7 +235,8 @@ code** the combinations of the gravity, wind and earthquake cases the wizard
 creates are added with their envelope; the **Load combinations** page, the
 last one, shows them before Finish.
 
-**Direct analysis method (AISC 360 Chapter C)** — ticked, every combination
+**Direct analysis method (AISC 360 Chapter C)** — ticked by default with an
+LRFD code (AISC 360 C1 asks for the second-order effects): every combination
 (the code's, or those of the Load combinations page) is solved to second
 order under its factored loads together, since a P-Delta analysis does not
 superpose: P-Delta in every frame and Newton iteration in 10 steps, the

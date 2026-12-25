@@ -170,7 +170,7 @@ def build() -> Project:
         load_patterns=patterns,
         analyses=cases,
         combinations=combinations,
-        design=DesignSettings(concrete=ConcreteDesign(walls=[pier])),
+        design=DesignSettings(concrete=ConcreteDesign(code="ACI 318-19", walls=[pier])),
     )
 
 

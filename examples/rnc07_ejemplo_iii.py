@@ -178,6 +178,7 @@ def stirrups() -> ConcreteDesign:
     """The ties of the table for Design → Concrete Frame Check: two legs at their spacing."""
     _sid, *_rest, tie, spacing = REINFORCEMENT[0]
     return ConcreteDesign(
+        code="ACI 318-19",
         stirrup_area=portable(2.0 * bar_size(tie, UnitSystem.SI_M_N)[1]),
         stirrup_spacing=spacing,
         fyt=FY,

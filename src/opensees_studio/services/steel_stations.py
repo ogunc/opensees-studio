@@ -26,8 +26,10 @@ from opensees_studio.core.design.aisc360 import (
     Method,
     Steel,
     StrengthMemo,
+    TorsionalBracing,
     check_member,
 )
+from opensees_studio.core.design.calc import LimitStateCheck
 from opensees_studio.core.design.station_ratios import aisc_ratios, aisi_ratios
 
 #: One ksi in MPa (the frame check carries one ksi in the project's stresses).
@@ -60,11 +62,13 @@ class MemberSetup:
     v_major: str
     v_minor: str
     about_major: bool
-    edition: str = "AISC 360-16"
+    edition: str = "AISC 360-22"
     """The code of the design settings: an AISC 360 edition (360-22 adds H3 torsion of
     HSS) or :data:`core.design.ec3.EDITION`."""
     gamma_m: tuple[float, float, float] = (1.0, 1.0, 1.25)
     """The EN 1993-1-1 partial factors, read only under that code."""
+    torsion: TorsionalBracing | None = None
+    """How an I-shape is held against twist (AISC 360 E4), read only by that code."""
 
 
 def scalar_only(code: str, shape: Any) -> bool:
@@ -127,8 +131,8 @@ def station_check(setup: MemberSetup, demand: Demand, *, records: bool) -> Membe
     if setup.cold:
         # One ksi in the project's stresses, for the Fy limit of B4.1.
         extra["ksi"] = setup.ksi
-    if not setup.cold and setup.edition != "AISC 360-16":
-        extra["edition"] = setup.edition
+    else:
+        extra["torsion"] = setup.torsion
     if _sheeted(setup):
         # True when this station's moment compresses the sheeted flange.
         extra["sheeted"] = setup.sheeted_side * demand.moment_major >= 0.0
@@ -189,7 +193,9 @@ def _ratios(setup: MemberSetup, arrays: tuple[np.ndarray, ...]) -> dict[str, np.
         "memo": setup.memo,
     }
     if not setup.cold:
-        return aisc_ratios(setup.shape, setup.steel, setup.method, *arrays, **common)
+        return aisc_ratios(
+            setup.shape, setup.steel, setup.method, *arrays, torsion=setup.torsion, **common
+        )
     sheeted = setup.sheeted_side * arrays[1] >= 0.0 if _sheeted(setup) else None
     return aisi_ratios(
         setup.shape,
@@ -203,17 +209,37 @@ def _ratios(setup: MemberSetup, arrays: tuple[np.ndarray, ...]) -> dict[str, np.
     )
 
 
+def limit_states(
+    governing: MemberCheck, at_maximum: Mapping[str, MemberCheck]
+) -> list[LimitStateCheck]:
+    """Every limit state of a member, each where its own ratio is largest.
+
+    ``governing`` is the check of the governing station with its records and
+    ``at_maximum`` the check, with records, of the station where each named
+    ratio is largest. The limit states of the governing station keep their
+    order; the ones that do not act there (tension in a member that governs in
+    compression) follow. One without a ratio of its own stays as it was at the
+    governing station.
+    """
+    found = {check.name: check for check in governing.checks}
+    for name, at in at_maximum.items():
+        for check in at.checks:
+            if check.name == name:
+                found[name] = check
+    return list(found.values())
+
+
 def screen(
     setup: MemberSetup, plan: Sequence[tuple[Mapping[str, np.ndarray], float]]
-) -> tuple[dict[str, float], tuple[float, int, int]] | None:
+) -> tuple[dict[str, tuple[float, int, int]], tuple[float, int, int]] | None:
     """The largest of each ratio and the governing station over ``plan``, or None.
 
     ``plan`` holds, per load alternative, its demands at the stations
     (component name to array) and its ``Cb``. The answer is what checking
     every station in order with :func:`station_check` gives: ``{ratio name:
-    largest value}`` in the order the names first appear, and ``(governing
-    ratio, alternative index, station index)`` of the first station that
-    reaches it.
+    (largest value, alternative index, station index)}`` in the order the names
+    first appear, and the same three of the governing ratio; the station is the
+    first that reaches the value.
 
     The array ratios are the scalar ones bit for bit; as a guard, the station
     of each largest ratio and the governing station are checked again with the
@@ -241,7 +267,7 @@ def screen(
             )
         return found
 
-    largest: dict[str, float] = {}
+    largest: dict[str, tuple[float, int, int]] = {}
     governing = np.full(len(arrays[0]), -np.inf)
     tension = arrays[0] >= 0.0
     everywhere = np.ones_like(tension)
@@ -256,7 +282,7 @@ def screen(
         top = float(values[where])
         if checked(where).ratios.get(name) != top:
             return None
-        largest[name] = top
+        largest[name] = (top, *divmod(where, stations))
         governing = np.where(applies, np.maximum(governing, values), governing)
     # The first station that reaches the largest governing ratio, as the scalar
     # loop keeps it (a later station replaces it only with a larger ratio).

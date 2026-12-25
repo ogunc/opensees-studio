@@ -59,6 +59,7 @@ DEFINE_ACTIONS: tuple[ActionSpec, ...] = (
     _library("section_library", "&Section Library…", shortcut="Ctrl+Shift+E"),
     _library("concrete_section", "&Concrete Section Wizard…"),
     _library("steel_deck", "Steel Deck Sla&b Wizard…"),
+    _library("ribbed_slab", "&Ribbed Slab Wizard…"),
     _library("section_designer", "Section &Designer…"),
     # A time series can be defined with no project open: the command starts one.
     _pattern("linear_ts", "Add &Linear TimeSeries…"),
@@ -78,6 +79,16 @@ DEFINE_ACTIONS: tuple[ActionSpec, ...] = (
         "Create S&hell from 3 or 4 Nodes…",
         "areas.create_shell",
         needs=None,
+    ),
+    ActionSpec(
+        "define.slab_outline",
+        "Slab with &Openings…",
+        "areas.slab_outline",
+        needs=Needs.PROJECT,
+        tooltip=(
+            "A horizontal slab of any outline, with openings and thicker zones, meshed around "
+            "its columns, beams and walls. Select its shells to change a slab already meshed."
+        ),
     ),
     ActionSpec("define.groups", "&Groups…", "groups.define_groups", needs=Needs.PROJECT),
     ActionSpec(
@@ -109,6 +120,24 @@ DEFINE_ACTIONS: tuple[ActionSpec, ...] = (
         "define.wind_loads",
         "&Wind Loads (Storey Forces)…",
         "building.define_wind_loads",
+        needs=Needs.PROJECT,
+    ),
+    ActionSpec(
+        "define.pattern_live_load",
+        "Pattern Li&ve Load…",
+        "patterns.pattern_live_load",
+        needs=Needs.PROJECT,
+    ),
+    ActionSpec(
+        "define.surface_wind",
+        "Wind on Roof and &Cladding…",
+        "building.define_surface_wind",
+        needs=Needs.PROJECT,
+    ),
+    ActionSpec(
+        "define.crane_loads",
+        "C&rane Loads…",
+        "building.define_crane_loads",
         needs=Needs.PROJECT,
     ),
     # The wizards: a structure from a few numbers, one undo step (GeneratorsController).
@@ -251,4 +280,19 @@ DEFINE_ACTIONS: tuple[ActionSpec, ...] = (
             "the wind of the AASHTO Guide Specifications for Pedestrian Bridges."
         ),
     ),
+)
+
+#: Masses and loads of the whole model, in the order of the Define menu.
+DEFINE_LOADS_MENU = tuple(
+    f"define.{name}"
+    for name in (
+        "joint_patterns",
+        "section_cuts",
+        "mass_source",
+        "seismic_loads",
+        "wind_loads",
+        "surface_wind",
+        "crane_loads",
+        "pattern_live_load",
+    )
 )

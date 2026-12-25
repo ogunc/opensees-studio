@@ -127,6 +127,7 @@ _WORD = re.compile(r"[^\W\d_]{2,}")  # a lone letter is a symbol: the ü of M·�
 PROPER_NAMES = (
     "Español",  # the name of the language in the language switches
     "Giuffré",  # Steel02: Giuffré-Menegotto-Pinto
+    "Müller-Breslau",  # the influence line principle
     "NTC-Mampostería",  # the Mexican masonry standard
     "Reglamento Nacional de la Construcción",  # RNC-07
     "León",  # municipalities and departments of Nicaragua

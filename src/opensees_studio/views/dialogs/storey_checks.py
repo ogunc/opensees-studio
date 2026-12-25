@@ -28,7 +28,7 @@ from PySide6.QtWidgets import (
 )
 
 from opensees_studio.core import Project
-from opensees_studio.core.analysis import ResponseSpectrumCase, StaticCase
+from opensees_studio.core.analysis import ResponseSpectrumCase, ScaleKey, StaticCase
 from opensees_studio.core.design.settings import DesignSettings
 from opensees_studio.core.design.storey_checks_model import (
     STOREY_CHECK_CODES,
@@ -67,7 +67,7 @@ class StoreyChecksDialog(FittedDialog):
         self,
         project: Project,
         results: Mapping[int, Any],
-        apply_scales: Callable[[dict[int, float]], None] | None = None,
+        apply_scales: Callable[[dict[ScaleKey, float]], None] | None = None,
         parent: QWidget | None = None,
     ) -> None:
         super().__init__(parent)

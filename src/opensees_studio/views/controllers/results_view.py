@@ -10,6 +10,7 @@ from PySide6.QtGui import QAction
 from PySide6.QtWidgets import QComboBox, QInputDialog, QLabel, QMessageBox, QToolButton
 
 from opensees_studio.commands import SetSpectrumScaleFactorsCommand
+from opensees_studio.core.analysis import ResponseSpectrumCase, ScaleKey
 from opensees_studio.core.reactions import ReactionRow
 from opensees_studio.services.batch import StoredResults, stored_results
 from opensees_studio.services.combination import MissingCaseResultsError
@@ -114,21 +115,31 @@ class ResultsViewController(QObject):
         #: sets it; until one does, the arrows stay disabled.
         self.step_apply: Callable[[int], None] | None = None
 
-    def apply_scale_factors(self, factors: dict[int, float]) -> None:
+    def apply_scale_factors(self, factors: dict[ScaleKey, float]) -> None:
         """Write the scale factors the storey checks ask for into the spectral cases."""
         project = self._vm.project
         if project is None or not factors:
             return
-        names = {c.id: c.name for c in project.analyses}
+        names = {c.id: c.name or c.id for c in project.analyses}
         self._vm.apply_command(SetSpectrumScaleFactorsCommand(self._vm, factors))
-        if all(
-            getattr(c, "scale_factor", None) == factors.get(c.id)
-            for c in project.analyses
-            if c.id in factors
-        ):
+        now = {c.id: c for c in project.analyses if isinstance(c, ResponseSpectrumCase)}
+
+        def held(key: ScaleKey) -> float | None:
+            cid, dof = (key, None) if isinstance(key, int) else key
+            items = now[cid].all_directions() if cid in now else []
+            return next((d.scale_factor for d in items if dof in (None, d.direction)), None)
+
+        def label(key: ScaleKey) -> str:
+            return (
+                f"{names.get(key, key)}"
+                if isinstance(key, int)
+                else (f"{names.get(key[0], key[0])} (DOF {key[1]})")
+            )
+
+        if all(held(key) == value for key, value in factors.items()):
             self._shell.log(
                 "Scale factors set: "
-                + ", ".join(f"{names.get(cid, cid)} {value:g}" for cid, value in factors.items())
+                + ", ".join(f"{label(key)} {value:g}" for key, value in factors.items())
                 + ". Run the response spectrum cases again."
             )
 

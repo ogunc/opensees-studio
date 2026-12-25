@@ -110,15 +110,15 @@ STIFF = 1.0e12
 #: the square plan and thickness (m), the bottom bars and the top bars both ways
 #: (diameter and spacing, m; top 0 = none). The springs use the same plan.
 FOOTING_SIZES: dict[str, tuple[float, float, float, float, float, float]] = {
-    "A1": (3.05, 0.7, 0.012, 0.075, 0.012, 0.45),
+    "A1": (3.05, 1.0, 0.016, 0.1, 0.012, 0.45),
     "B1": (2.25, 0.75, 0.012, 0.075, 0.0, 0.2),
-    "C1": (3.05, 0.7, 0.012, 0.075, 0.012, 0.45),
+    "C1": (3.05, 1.0, 0.016, 0.1, 0.012, 0.45),
     "A2": (1.9, 0.75, 0.012, 0.075, 0.0, 0.2),
     "B2": (2.65, 0.75, 0.012, 0.075, 0.0, 0.2),
     "C2": (1.9, 0.75, 0.012, 0.075, 0.0, 0.2),
-    "A3": (3.05, 0.7, 0.012, 0.075, 0.012, 0.45),
+    "A3": (3.05, 1.0, 0.016, 0.1, 0.012, 0.45),
     "B3": (2.25, 0.75, 0.012, 0.075, 0.0, 0.2),
-    "C3": (3.05, 0.7, 0.012, 0.075, 0.012, 0.45),
+    "C3": (3.05, 1.0, 0.016, 0.1, 0.012, 0.45),
 }
 #: The springs act along Ux, Uy, Uz and about Z; the footing does not hold the
 #: column's rotation (no rocking spring): the tie beams take the whole moment.

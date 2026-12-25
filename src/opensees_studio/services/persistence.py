@@ -50,6 +50,11 @@ import numpy as np
 from opensees_studio.core import PathTimeSeries, Project, TransientCase
 from opensees_studio.core._base import non_finite_paths
 from opensees_studio.core.analysis import transient_case_problem
+from opensees_studio.core.design.settings import (
+    LEGACY_CONCRETE_CODE,
+    NEW_CONCRETE_CODE,
+    name_concrete_edition,
+)
 from opensees_studio.core.ground_motion import (
     content_hash_of_bytes,
     content_hash_of_file,
@@ -502,6 +507,7 @@ def _project_json(project: Project) -> str:
         )
     payload = project.model_dump(mode="json", by_alias=True)
     payload["schema_version"] = SCHEMA_VERSION
+    name_concrete_edition(payload.get("design"), NEW_CONCRETE_CODE)
 
     gm_status = {gm.id: gm.status for gm in project.ground_motions}
     for ts in _path_series(payload):
@@ -717,6 +723,7 @@ def load_project(path: str | Path, on_notice: Notice | None = None) -> Project:
         if legacy_records:
             _migrate_embedded_records(payload, src.parent, src.stem, on_notice)
         _hydrate_record_backed_series(payload, src.parent, on_notice)
+        name_concrete_edition(payload.get("design"), LEGACY_CONCRETE_CODE)
         # Migrated: the project in memory is in the current layout, whatever version
         # the file gave (a 3D file of schema 1 or 2 has nothing else to move). A
         # version that is not a number is left for validation to refuse.

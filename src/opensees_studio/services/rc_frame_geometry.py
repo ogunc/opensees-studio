@@ -15,12 +15,12 @@ from typing import Any
 import numpy as np
 
 from opensees_studio.core.design.aci318 import RcSection
-from opensees_studio.core.design.rc_design import RectGeometry
+from opensees_studio.core.design.rc_shapes import RcGeometry
 from opensees_studio.core.design.settings import ConcreteDesign
 from opensees_studio.core.geometry.elements import FRAME_ELEMENT_CLASSES
 from opensees_studio.core.geometry.local_axes import frame_local_axes
 from opensees_studio.services.concrete_design import design_fibre_section, rc_section
-from opensees_studio.services.rc_detail_sections import rect_geometry
+from opensees_studio.services.rc_detail_sections import section_geometry
 
 #: Within this many degrees of the vertical a member is a column, of the horizontal a beam.
 TOLERANCE_DEG = 10.0
@@ -36,7 +36,7 @@ class RcMember:
     """Unit vector from node i to node j."""
     local_y: np.ndarray
     local_z: np.ndarray
-    geometry: RectGeometry
+    geometry: RcGeometry
     rc: RcSection
     name: str
     direction: str = ""
@@ -109,7 +109,7 @@ def _kind(axis: np.ndarray) -> str | None:
 
 
 def rc_frame(project: Any, concrete: ConcreteDesign) -> RcFrame:
-    """The rectangular RC frame members of ``project`` and the joints between them."""
+    """The RC frame members (rectangle, T, L or circle) of ``project`` and the joints between them."""
     sections = {s.id: s for s in project.sections}
     members: dict[int, RcMember] = {}
     for element in project.elements:
@@ -118,7 +118,7 @@ def rc_frame(project: Any, concrete: ConcreteDesign) -> RcFrame:
         fibre = design_fibre_section(project, sections.get(getattr(element, "section_id", -1)))
         if fibre is None:
             continue
-        geometry = rect_geometry(fibre)
+        geometry = section_geometry(fibre)
         rc = rc_section(project, fibre, concrete) if geometry is not None else None
         if geometry is None or rc is None:
             continue

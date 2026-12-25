@@ -17,6 +17,13 @@ prints one ``material_test`` line whose ``result`` is a
 :class:`~opensees_studio.services.material_tester.MaterialTestResult` dict
 (Define → Material Tester).
 
+``--verify [KEY ...]`` solves the cases of the Verification Manual (all of them
+without keys) and needs no project: one ``verification_started`` line with
+``total``, ``version``, ``solver`` and ``system``, then one ``verification_case``
+line per case whose ``record`` is a
+:class:`~opensees_studio.services.verification.record.CaseRecord` dict (Help →
+Verify Calculations). A case out of its tolerance is a result: exit 0.
+
 The GUI runs every analysis through this entry point in a child process
 (``QProcess``), so a hard exit inside OpenSees cannot take the
 application down. The script loads the project (normally the pre-run
@@ -125,8 +132,13 @@ def _parse_args(argv: list[str] | None) -> argparse.Namespace:
         prog="python -m opensees_studio.run",
         description="Run analysis cases of an OpenSees Studio project and write the results.",
     )
+    parser.add_argument("--project", help="project file (.osmodel), usually the pre-run snapshot")
     parser.add_argument(
-        "--project", required=True, help="project file (.osmodel), usually the pre-run snapshot"
+        "--verify",
+        nargs="*",
+        default=None,
+        metavar="KEY",
+        help="solve the verification cases (all of them without keys) instead of a project",
     )
     parser.add_argument(
         "--check-stability",
@@ -180,6 +192,10 @@ def _parse_args(argv: list[str] | None) -> argparse.Namespace:
         help="run the project's enabled custom Python blocks; without it such a project is refused",
     )
     args = parser.parse_args(argv)
+    if args.verify is not None:
+        return args
+    if args.project is None:
+        parser.error("--project is required unless --verify is given")
     if (args.material_test is None) != (args.material_protocol is None):
         parser.error("--material-test and --material-protocol go together")
     single = args.check_stability or args.material_test is not None
@@ -267,6 +283,27 @@ def _material_test(
         )
         return EXIT_ANALYSIS_ERROR
     protocol.emit(type="material_test", result=result.model_dump(mode="json"))
+    return EXIT_OK
+
+
+def _verify(protocol: _Protocol, keys: list[str], solver: str) -> int:
+    """``--verify``: one ``verification_case`` line per case, exit 0 whatever they say."""
+    from opensees_studio import __version__
+    from opensees_studio.services.verification.record import find_cases, run_record, system_name
+
+    try:
+        cases = find_cases(keys)
+    except ValueError as exc:
+        protocol.emit(type="error", message=str(exc), traceback="")
+        return EXIT_INVALID_PROJECT
+    protocol.emit(
+        type="verification_started",
+        total=len(cases),
+        version=__version__,
+        solver=solver,
+        system=system_name(),
+    )
+    run_record(cases, lambda r: protocol.emit(type="verification_case", record=r.to_dict()))
     return EXIT_OK
 
 
@@ -442,9 +479,15 @@ def main(argv: list[str] | None = None) -> int:
     protocol = _Protocol(_claim_stdout())
     args = _parse_args(argv)
     material_test = args.material_test is not None
-    engine = _engine(protocol, need_opensees=args.check_stability or material_test)
+    verify = args.verify is not None
+    engine = _engine(protocol, need_opensees=args.check_stability or material_test or verify)
     if engine is None:
         return EXIT_ANALYSIS_ERROR
+    if verify:
+        from opensees_studio.services.engines import opensees_status
+
+        status = opensees_status()
+        return _verify(protocol, args.verify, f"{status.name} {status.version or ''}".strip())
     if args.check_stability:
         return _check_stability(
             protocol,

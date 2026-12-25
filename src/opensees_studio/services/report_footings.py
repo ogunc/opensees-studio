@@ -1,7 +1,7 @@
 """The footings chapter of the report: a summary row per footing, then its checks.
 
 Printed when the project has footings (Design → Footings): isolated and
-combined, the soil with the service load sets and the concrete (ACI 318-19)
+combined, the soil with the service load sets and the concrete (ACI 318)
 with the strength ones. :data:`SPANISH_FOOTING` is its Spanish, which
 ``report_i18n`` reads.
 """
@@ -54,7 +54,7 @@ def footings_section(project: Any, results: Mapping[int, Any], settings: Any, ta
         return text
 
     out = [
-        "<h2>Footings — ACI 318-19 and the soil</h2>",
+        f"<h2>Footings — {settings.concrete_code} and the soil</h2>",
         "<p>Soil with the service load sets ("
         + _e(", ".join(load_set_label(project, s) for s in service) or "none")
         + "); concrete with the strength load sets ("

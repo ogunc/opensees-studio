@@ -31,7 +31,7 @@ from opensees_studio.core import (
     UniformElementLoad,
     UnitSystem,
 )
-from opensees_studio.core.analysis import DirectAnalysisTag
+from opensees_studio.core.analysis import DirectAnalysisTag, ModalCase
 from opensees_studio.core.design.direct_analysis import (
     STIFFNESS_REDUCTION,
     analysis_model,
@@ -137,7 +137,7 @@ def test_new_design_basis_fields_save_only_when_used(tmp_path: Path) -> None:
     project = Project()
     project.design = DesignSettings()
     path = save_project(project, tmp_path / "plain.osmodel")
-    assert json.loads(path.read_text(encoding="utf-8"))["design"] == {"code": "AISC 360-16"}
+    assert json.loads(path.read_text(encoding="utf-8"))["design"] == {"code": "AISC 360-22"}
 
     project.design = DesignSettings(
         stability_method="direct",
@@ -255,14 +255,43 @@ def test_asd_and_a_missing_dead_load_are_refused() -> None:
         direct_analysis_cases(_portal(), DesignSettings(), {"L": [2]}, first_id=1)
 
 
-def test_a_response_spectrum_case_is_left_out_with_a_note() -> None:
+def test_a_response_spectrum_without_its_modal_case_is_left_out_with_a_note() -> None:
     project = _portal()
     project.analyses.append(
         ResponseSpectrumCase.model_construct(id=9, name="RSX", type="ResponseSpectrum")
     )
     out = direct_analysis_cases(project, DesignSettings(), {"D": [1], "E": [9]}, first_id=20)
     assert all("E" not in c.direct_analysis.combination for c in out.cases)
+    assert not out.combinations
     assert any("response spectrum" in note for note in out.notes)
+
+
+def test_a_spectrum_combination_is_its_gravity_to_second_order_plus_the_spectrum_on_it() -> None:
+    project = _portal()
+    project.analyses += [
+        ModalCase(id=8, name="Modal", n_modes=4),
+        ResponseSpectrumCase(id=9, name="RSX", modal_case_id=8, spectrum_id=1, direction=1),
+    ]
+    out = direct_analysis_cases(
+        project, DesignSettings(), {"D": [1], "E": [9]}, first_id=20, first_combination_id=5
+    )
+    assert out.combinations and all(c.direct_analysis for c in out.combinations)
+    assert out.combinations[0].id == 5
+    cases = {c.id: c for c in out.cases}
+    for combination in out.combinations:
+        gravity, spectrum = (cases[t.ref_id] for t in combination.terms)
+        assert isinstance(gravity, StaticCase) and gravity.p_delta
+        assert gravity.stiffness_factor == 0.8 and gravity.notional_direction == "+X"
+        assert gravity.direct_analysis.spectrum and gravity not in out.strength_cases
+        assert isinstance(spectrum, ResponseSpectrumCase)
+        modal = cases[spectrum.modal_case_id]
+        assert isinstance(modal, ModalCase) and modal.preload_case_ids == [gravity.id]
+        assert modal.stiffness_factor == 0.8 and modal.n_modes == 4
+    # 1.2D + E and 0.9D + E: one gravity case, modal and spectrum each.
+    assert [c.name for c in out.combinations] == ["DAM 1.2D+E", "DAM 0.9D+E"]
+    assert len({c.terms[0].ref_id for c in out.combinations}) == 2
+    assert len({c.id for c in out.cases}) == len(out.cases)
+    assert any("spectrum" in note for note in out.notes)
 
 
 # ─────────────────────────── loads of a case ───────────────────────────

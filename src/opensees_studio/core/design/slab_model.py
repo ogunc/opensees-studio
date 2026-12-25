@@ -39,6 +39,50 @@ class SlabColumnSpec(BaseModel):
     """``edge_x``: the free edge runs across X (the X moment bends towards it)."""
 
 
+RibbedKind = Literal["one_way", "waffle", "joist_block"]
+
+
+class RibbedSlab(BaseModel):
+    """What a shell section stands for when it is a ribbed slab (Define → Ribbed Slab Wizard).
+
+    The ribs ``1`` run along the shells' local axis ``ribs_along``; a waffle slab
+    has the ribs ``2`` across them. Lengths in project units.
+    """
+
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False, validate_assignment=True)
+
+    section_id: PositiveInt
+    name: str = ""
+    kind: RibbedKind = "one_way"
+    topping: PositiveFloat
+    rib_depth: PositiveFloat
+    """Below the topping."""
+    rib_width: PositiveFloat
+    """At the bottom, the narrowest."""
+    rib_width_top: PositiveFloat
+    """Under the topping."""
+    spacing: PositiveFloat
+    """Centre to centre."""
+    rib_width_2: PositiveFloat | None = None
+    """Of the ribs across, for a waffle slab; None = as the others, like ``spacing_2``."""
+    spacing_2: PositiveFloat | None = None
+    structural_filler: bool = False
+    """Permanent blocks of concrete or clay at least as strong as the joists (9.8.2)."""
+    ribs_along: Literal["x", "y"] = "x"
+
+    @property
+    def depth(self) -> float:
+        """Topping and rib."""
+        return self.topping + self.rib_depth
+
+    @property
+    def across(self) -> tuple[float, float] | None:
+        """``(width at the bottom, spacing)`` of the ribs across; None when there are none."""
+        if self.kind != "waffle":
+            return None
+        return self.rib_width_2 or self.rib_width, self.spacing_2 or self.spacing
+
+
 class SlabDesign(BaseModel):
     """One slab: its level, section, strips and columns."""
 
@@ -68,4 +112,4 @@ class SlabDesign(BaseModel):
     stations: int = Field(default=21, ge=3, le=201)
 
 
-__all__ = ["SlabColumnSpec", "SlabDesign", "SlabStripSpec"]
+__all__ = ["RibbedKind", "RibbedSlab", "SlabColumnSpec", "SlabDesign", "SlabStripSpec"]

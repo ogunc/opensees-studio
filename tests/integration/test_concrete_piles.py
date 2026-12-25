@@ -99,7 +99,7 @@ def _project() -> Project:
             )
         ],
         analyses=[StaticCase(id=1, name="EQ", pattern_ids=[1])],
-        design=DesignSettings(concrete=ConcreteDesign(piles=[PILE])),
+        design=DesignSettings(concrete=ConcreteDesign(code="ACI 318-19", piles=[PILE])),
     )
 
 

@@ -521,7 +521,7 @@ def _record_spectrum(
         project_path=project_path,
         n_steps=1,
         notes=(
-            f"direction {results.direction}, {results.combination}, "
+            f"direction {results.direction_label().removeprefix('DOF ')}, {results.combination}, "
             f"{len(results.modes)} mode(s), solver {results.solver}"
         ),
         dedupe_key=f"case:{results.case_id}",

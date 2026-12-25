@@ -1,4 +1,4 @@
-"""ACI 318-19 reinforcement design of rectangular beams and columns.
+"""ACI 318-19 reinforcement design of beams (rectangle, T, L) and rectangular columns.
 
 What Design → Concrete Reinforcement computes from the demands of a member
 (:mod:`services.concrete_reinforcement` gathers them). Every function works in
@@ -13,6 +13,12 @@ Wizard builds it), per face and per zone (end i, middle, end j):
   bars along each face;
 - one bar size per face, in one layer with the clear spacing of 25.2.1
   (``max(25 mm, db)``); the least steel wins, then the fewest bars;
+- a T or an L is as wide as its flange where the flange is compressed; its bars
+  and stirrups stay in the web;
+- torsion over the threshold (:mod:`core.design.aci318_torsion`): bars on the
+  side faces no farther apart than 300 mm (9.7.5.1), the rest of ``Al`` shared by
+  the top and bottom faces on top of their flexural steel, and ``At/s`` on each
+  leg of the closed stirrups;
 - stirrups for ``Vu`` (22.5: ``Vc = 0.17 λ √f'c bw d``, φ = 0.75), the
   spacing limits of 9.7.6.2.2 and the minimum of 9.6.3.4, in 25 mm steps; the
   end zones are 2 h long.
@@ -24,33 +30,45 @@ area and the first that carries every demand (axial force with biaxial
 bending, as Design → Concrete Frame Check checks it) wins. Ties: as for beams
 with the axial force in ``Vc`` (22.5.6.1) and the spacing limit of 25.7.2.1.
 
-The special-frame detailing of Chapter 18 is not part of this module.
+The special-frame rules of Chapter 18 come from :mod:`core.design.aci318_ch18`.
+Circular columns are :mod:`core.design.rc_round`.
 """
 
 from __future__ import annotations
 
 import math
 from collections.abc import Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 import numpy as np
 
 from opensees_studio.core.design.aci318 import (
+    CurvePoint,
     RcSection,
     beam_checks,
     check_station,
     design_moment_capacity,
     interaction_curve,
+    tension_half,
+    torsion_longitudinal_ratio,
 )
 from opensees_studio.core.design.aci318_ch18 import (
     beam_capacity_shear,
     beam_hoop_spacing,
     column_capacity_shear,
     confinement,
+    hx_limit,
     largest_moment_over,
     moment_strengths,
     smallest_moment_over,
 )
+from opensees_studio.core.design.aci318_torsion import (
+    TorsionSteel,
+    design_torsion,
+    section_ratio,
+    torsion_steel,
+)
+from opensees_studio.core.design.rc_shapes import RcGeometry, RectGeometry
 
 
 @dataclass(frozen=True)
@@ -58,19 +76,6 @@ class Bar:
     name: str
     diameter: float
     area: float
-
-
-@dataclass(frozen=True)
-class RectGeometry:
-    """A rectangular section in the fibres' axes: depth ``h`` along y, width ``b`` along z."""
-
-    h: float
-    b: float
-    yc: float
-    """Centre of the rectangle (the fibres' origin is their centroid, so about 0)."""
-    zc: float
-    cover: float
-    """From the face to the outside of the longitudinal bars."""
 
 
 @dataclass
@@ -129,14 +134,16 @@ def choose_face(
     mm: float,
     *,
     layers: int = 1,
+    least: int = 2,
 ) -> FaceDesign:
     """One bar size for the three zones of a face: the least steel, then the fewest bars.
 
-    A count over what one layer takes goes into a second layer when ``layers`` is 2.
+    A count over what one layer takes goes into a second layer when ``layers`` is 2;
+    every zone gets at least ``least`` bars.
     """
     best: tuple[float, int, Bar, tuple[int, int, int]] | None = None
     for bar in bars:
-        counts = tuple(max(2, math.ceil(a / bar.area - 1e-9)) for a in required)
+        counts = tuple(max(least, math.ceil(a / bar.area - 1e-9)) for a in required)
         per_layer = bars_fitting(width, bar, mm)
         if per_layer < 2 or max(counts) > layers * per_layer:
             continue
@@ -164,10 +171,12 @@ def stirrup_spacing(
     nu_over_ag: float = 0.0,
     s_cap: float | None = None,
     no_vc: bool = False,
+    torsion: TorsionSteel | None = None,
 ) -> float | None:
     """Stirrup spacing for ``vu`` (22.5, 9.7.6.2.2, 9.6.3.4), in 25 mm steps; None: too small.
 
     ``no_vc``: the concrete takes no shear (the end zones of a special frame, 18.6.5.2).
+    ``torsion``: each leg also carries ``At/s``, under the limits of 22.7.7.1 and 9.7.6.3.3.
     """
     sqrt_fc = math.sqrt(fc / mpa) * mpa
     vc = max(0.0, (0.17 * lam * sqrt_fc + nu_over_ag / 6.0) * b * d)
@@ -177,6 +186,10 @@ def stirrup_spacing(
         return None
     av = legs * bar.area
     limits = [av * fyt * d / vs] if vs > 0.0 else []
+    if torsion is not None and torsion.tu > 0.0:
+        if section_ratio(vu, vc, b, d, torsion, fc, mpa) > 1.0:
+            return None
+        limits = [bar.area / (vs / (fyt * d) / legs + torsion.at_s), torsion.spacing_limit]
     if vs > 0.33 * sqrt_fc * b * d:
         limits += [d / 4.0, 300.0 * mm]
     else:
@@ -203,6 +216,7 @@ def design_stirrups(
     s_cap: float | None = None,
     s_min: float | None = None,
     no_vc: bool = False,
+    torsion: TorsionSteel | None = None,
 ) -> StirrupDesign:
     """The first stirrup size (two legs, then four) whose spacing is at least ``s_min``."""
     s_min = 75.0 * mm if s_min is None else s_min
@@ -222,6 +236,7 @@ def design_stirrups(
                 nu_over_ag=nu_over_ag,
                 s_cap=s_cap,
                 no_vc=no_vc,
+                torsion=torsion,
             )
             if s is not None and s >= s_min:
                 return StirrupDesign(bar, legs, s)
@@ -237,6 +252,7 @@ class BeamDemand:
     m_neg: tuple[float, float, float]
     """Moments with compression on the -y face (tension on +y)."""
     v: tuple[float, float, float]
+    t: tuple[float, float, float] = (0.0, 0.0, 0.0)
 
 
 @dataclass(frozen=True)
@@ -260,6 +276,10 @@ class BeamDesign:
     notes: list[str] = field(default_factory=list)
     capacity_shear: float | None = None
     """Ve of 18.6.5.1 (special frames only)."""
+    side: tuple[Bar, int] | None = None
+    """Torsion bars on each side face, between the top and the bottom ones."""
+    torsion: tuple[TorsionSteel, TorsionSteel, TorsionSteel] | None = None
+    """What the torsion of each zone asks for, when one is over the threshold."""
 
     @property
     def ok(self) -> bool:
@@ -282,44 +302,59 @@ def design_beam(
     stirrups: Sequence[Bar],
     lam: float = 1.0,
     special: SpecialFrame | None = None,
+    compatibility: bool = False,
 ) -> BeamDesign:
     """Bars of both faces in three zones, and the stirrups of the ends and the middle.
 
     The first choice is the singly reinforced one of each face; then every zone is
     checked with both faces in place (strain compatibility, as the frame check does)
-    and the tension face gains a bar until φMn reaches Mu and εt ≥ 0.004 (9.3.3.1).
+    and the tension face gains a bar until φMn reaches Mu, εt ≥ 0.004 (9.3.3.1) and
+    the longitudinal steel of the torsion fits besides the bending's (9.5.4.3).
+    ``compatibility``: the torsion may drop to φTcr (22.7.3.2).
     """
     fc, fy, mpa = section.fc, section.fy, section.mpa
     width = geometry.b - 2.0 * geometry.cover
     largest = max(bars, key=lambda b: b.diameter)
     notes: list[str] = []
+    steel = _beam_torsion(section, geometry, demand, fyt, mm, stirrups, lam, compatibility)
+    side = side_bars(geometry, steel, bars, largest, mm) if steel is not None else None
+    side_area = 2.0 * side[1] * side[0].area if side is not None else 0.0
+    # Al beyond the side bars, half on each face.
+    extra = tuple(max(0.0, z.al - side_area) / 2.0 for z in steel) if steel else (0.0, 0.0, 0.0)
+    spread = math.ceil((width - largest.diameter) / (300.0 * mm) - 1e-9) + 1 if steel else 2
 
-    def face(moments: tuple[float, float, float]) -> FaceDesign:
-        one = face_with(moments, 1)
-        return one if one.bar is not None else face_with(moments, 2)
+    def face(moments: tuple[float, float, float], compressed: float) -> FaceDesign:
+        one = face_with(moments, 1, compressed)
+        return one if one.bar is not None else face_with(moments, 2, compressed)
 
-    def face_with(moments: tuple[float, float, float], layers: int) -> FaceDesign:
+    def face_with(
+        moments: tuple[float, float, float], layers: int, compressed: float
+    ) -> FaceDesign:
         # d with the largest bar, so the bar chosen never has less lever arm than assumed;
         # with two layers, d to the centroid of two equal layers of it.
         d = geometry.h - geometry.cover - largest.diameter / 2.0
         if layers == 2:
             d -= (largest.diameter + layer_gap(largest, mm)) / 2.0
-        beta1 = section.beta1
-        tension_limit = 0.85 * fc * geometry.b * beta1 * 0.375 * d / fy
+        # A T is as wide as its flange where the flange is compressed; the check below
+        # adds what is missing when the stress block reaches the web.
+        b = geometry.compression_width(compressed)
+        block = section.beta1 * 0.375 * d
+        flange = min(block, geometry.hf) if b > geometry.b else 0.0
+        tension_limit = 0.85 * fc * (geometry.b * block + (b - geometry.b) * flange) / fy
         needed = []
-        for mu in moments:
-            as_req = required_steel(mu, geometry.b, d, fc, fy, mpa)
+        for mu, added in zip(moments, extra, strict=True):
+            as_req = required_steel(mu, b, d, fc, fy, mpa)
             # Past the tension-controlled limit: start there, the check below adds the rest.
             as_req = tension_limit if as_req is None else as_req
             if as_req > 0.0:
                 as_req = max(as_req, min(minimum_steel(geometry.b, d, fc, fy, mpa), 4 / 3 * as_req))
-            needed.append(as_req)
-        return choose_face(needed, width, bars, mm, layers=layers)
+            needed.append(as_req + added)
+        return choose_face(needed, width, bars, mm, layers=layers, least=max(2, spread))
 
-    plus_y = face(demand.m_neg)
-    minus_y = face(demand.m_pos)
+    plus_y = face(demand.m_neg, -1.0)
+    minus_y = face(demand.m_pos, 1.0)
     if plus_y.bar is not None and minus_y.bar is not None:
-        _strengthen(section, geometry, demand, plus_y, minus_y, mm, notes)
+        _strengthen(section, geometry, demand, plus_y, minus_y, mm, notes, side, steel)
     else:
         notes.append("the bars do not fit in two layers: the section is too narrow")
     d = geometry.h - geometry.cover - largest.diameter / 2.0
@@ -328,15 +363,28 @@ def design_beam(
     ve: float | None = None
     end_cap: float | None = None
     no_vc = False
+    end_t = max((steel[0], steel[2]), key=lambda z: z.tu) if steel else None
+    middle_t = steel[1] if steel else None
     if special is not None and plus_y.bar is not None and minus_y.bar is not None:
-        _special_moments(section, geometry, plus_y, minus_y, special, mm)
-        ve, sway = _capacity_shear(section, geometry, plus_y, minus_y, special, mm)
+        _special_moments(section, geometry, plus_y, minus_y, special, mm, side)
+        ve, sway = _capacity_shear(section, geometry, plus_y, minus_y, special, mm, side)
         end_v, middle_v = max(end_v, ve), max(middle_v, ve)
         no_vc = sway >= ve / 2.0
         smallest = min(plus_y.bar.diameter, minus_y.bar.diameter)
         end_cap = beam_hoop_spacing(d, smallest, mm)
     ends = design_stirrups(
-        end_v, geometry.b, d, fc, fyt, mpa, mm, stirrups, lam=lam, s_cap=end_cap, no_vc=no_vc
+        end_v,
+        geometry.b,
+        d,
+        fc,
+        fyt,
+        mpa,
+        mm,
+        stirrups,
+        lam=lam,
+        s_cap=end_cap,
+        no_vc=no_vc,
+        torsion=end_t,
     )
     if ends.spacing is None and special is not None:
         # The hoops of a special frame's ends may go down to 50 mm before giving up.
@@ -353,14 +401,82 @@ def design_beam(
             s_cap=end_cap,
             no_vc=no_vc,
             s_min=50.0 * mm,
+            torsion=end_t,
         )
-    middle = design_stirrups(middle_v, geometry.b, d, fc, fyt, mpa, mm, stirrups, lam=lam)
+    middle = design_stirrups(
+        middle_v, geometry.b, d, fc, fyt, mpa, mm, stirrups, lam=lam, torsion=middle_t
+    )
     if ends.spacing is None or middle.spacing is None:
-        notes.append("Vs over 0.66 √f'c bw d (22.5.1.2): the section is too small for the shear")
-    design = BeamDesign(plus_y, minus_y, ends, middle, 2.0 * geometry.h, sorted(set(notes)), ve)
+        notes.append(
+            "shear and torsion over the limit of 22.7.7.1, or no stirrup carries them: the "
+            "section is too small"
+            if steel
+            else "Vs over 0.66 √f'c bw d (22.5.1.2): the section is too small for the shear"
+        )
+    design = BeamDesign(
+        plus_y,
+        minus_y,
+        ends,
+        middle,
+        2.0 * geometry.h,
+        sorted(set(notes)),
+        ve,
+        side,
+        steel,
+    )
     if not design.ok and not design.notes:
         design.notes.append("the design does not reach the demand")
     return design
+
+
+def _beam_torsion(
+    section: RcSection,
+    geometry: RectGeometry,
+    demand: BeamDemand,
+    fyt: float,
+    mm: float,
+    stirrups: Sequence[Bar],
+    lam: float,
+    compatibility: bool,
+) -> tuple[TorsionSteel, TorsionSteel, TorsionSteel] | None:
+    """The torsion steel of each zone, or None when every zone is under the threshold."""
+    found = []
+    for tu in demand.t:
+        design = design_torsion(
+            tu, geometry, section.fc, section.mpa, lam=lam, compatibility=compatibility
+        )
+        found.append(
+            torsion_steel(
+                design,
+                geometry,
+                # The thinnest stirrup encloses the smallest Aoh.
+                tie=min(b.diameter for b in stirrups),
+                fc=section.fc,
+                fy=section.fy,
+                fyt=fyt,
+                mpa=section.mpa,
+                mm=mm,
+            )
+        )
+    return (found[0], found[1], found[2]) if any(z.tu > 0.0 for z in found) else None
+
+
+def side_bars(
+    geometry: RectGeometry,
+    steel: Sequence[TorsionSteel],
+    bars: Sequence[Bar],
+    largest: Bar,
+    mm: float,
+) -> tuple[Bar, int] | None:
+    """Torsion bars on each side face: at most 300 mm apart (9.7.5.1), and at least 0.042 of
+    the stirrup spacing and 10 mm in diameter (9.7.5.2)."""
+    height = geometry.h - 2.0 * geometry.cover - largest.diameter
+    count = math.ceil(height / (300.0 * mm) - 1e-9) - 1
+    if count <= 0:
+        return None
+    least = max(10.0 * mm, 0.042 * min(z.spacing_limit for z in steel))
+    fitting = [b for b in bars if b.diameter >= least - 1e-9]
+    return min(fitting or bars, key=lambda b: b.diameter), count
 
 
 def _zone_section(
@@ -370,10 +486,11 @@ def _zone_section(
     minus_y: FaceDesign,
     zone: int,
     mm: float,
+    side: tuple[Bar, int] | None = None,
 ) -> RcSection:
     assert plus_y.bar is not None and minus_y.bar is not None
     bars = beam_bars(
-        geometry, (plus_y.bar, plus_y.counts[zone]), (minus_y.bar, minus_y.counts[zone]), mm
+        geometry, (plus_y.bar, plus_y.counts[zone]), (minus_y.bar, minus_y.counts[zone]), mm, side
     )
     return with_bars(section, bars)
 
@@ -390,6 +507,7 @@ def _special_moments(
     minus_y: FaceDesign,
     special: SpecialFrame,
     mm: float,
+    side: tuple[Bar, int] | None = None,
 ) -> None:
     """Add bars until 18.6.3.2 holds: Mn+ ≥ Mn-/2 at the faces, Mn ≥ Mn,max/4 anywhere."""
     top, bottom = (plus_y, minus_y) if special.top_is_plus_y else (minus_y, plus_y)
@@ -397,7 +515,7 @@ def _special_moments(
     for _attempt in range(60):
         strengths = [
             _sag_hog(
-                moment_strengths(_zone_section(section, geometry, plus_y, minus_y, z, mm)),
+                moment_strengths(_zone_section(section, geometry, plus_y, minus_y, z, mm, side)),
                 special.top_is_plus_y,
             )
             for z in range(3)
@@ -436,10 +554,13 @@ def _capacity_shear(
     minus_y: FaceDesign,
     special: SpecialFrame,
     mm: float,
+    side: tuple[Bar, int] | None = None,
 ) -> tuple[float, float]:
     """``(Ve, its sway part)`` of 18.6.5.1 from the probable moments at both ends."""
     ends = [
-        moment_strengths(_zone_section(section, geometry, plus_y, minus_y, z, mm), probable=True)
+        moment_strengths(
+            _zone_section(section, geometry, plus_y, minus_y, z, mm, side), probable=True
+        )
         for z in (0, 2)
     ]
     ve = beam_capacity_shear(ends[0], ends[1], special.clear_span, special.gravity_shear)
@@ -454,6 +575,8 @@ def _strengthen(
     minus_y: FaceDesign,
     mm: float,
     notes: list[str],
+    side: tuple[Bar, int] | None = None,
+    torsion: tuple[TorsionSteel, TorsionSteel, TorsionSteel] | None = None,
 ) -> None:
     """Add bars zone by zone until both senses carry their moment (counts change in place)."""
     assert plus_y.bar is not None and minus_y.bar is not None
@@ -465,7 +588,7 @@ def _strengthen(
         for _attempt in range(40):
             counts_p, counts_m = list(plus_y.counts), list(minus_y.counts)
             bars = beam_bars(
-                geometry, (plus_y.bar, counts_p[zone]), (minus_y.bar, counts_m[zone]), mm
+                geometry, (plus_y.bar, counts_p[zone]), (minus_y.bar, counts_m[zone]), mm, side
             )
             trial = with_bars(section, bars)
             curve = interaction_curve(trial, "y")
@@ -476,7 +599,7 @@ def _strengthen(
                 weak = plus_y
             else:
                 senses = {1.0: demand.m_pos[zone], -1.0: demand.m_neg[zone]}
-                for check in beam_checks(trial, "y", curve, senses):
+                for check in beam_checks(trial, "y", curve, senses, geometry):
                     if check.ratio <= 1.0:
                         continue
                     if check.name.endswith("(+)"):  # tension on -y when +y is compressed
@@ -491,6 +614,10 @@ def _strengthen(
                         # εt < 0.004: more compression steel, on the compressed face.
                         weak = plus_y if strain.mn > 0 else minus_y
                     break
+                if weak is None and torsion is not None and torsion[zone].tu > 0.0:
+                    weak = _torsion_weak(
+                        trial, geometry, curve, senses, torsion[zone], plus_y, minus_y
+                    )
             if weak is None:
                 break
             counts = list(weak.counts)
@@ -500,6 +627,34 @@ def _strengthen(
                 return
             counts[zone] += 1
             weak.counts = (counts[0], counts[1], counts[2])
+
+
+def _torsion_weak(
+    trial: RcSection,
+    geometry: RectGeometry,
+    curve: list[CurvePoint],
+    senses: dict[float, float],
+    steel: TorsionSteel,
+    plus_y: FaceDesign,
+    minus_y: FaceDesign,
+) -> FaceDesign | None:
+    """The face that needs a bar for ``Al`` besides the bending, as the frame check asks."""
+    d = geometry.h - geometry.cover
+    for sign, mu in senses.items():
+        capacity = design_moment_capacity(curve, 0.0, trial, sign)[0]
+        share = mu / capacity if capacity > 0.0 else 0.0
+
+        def ratio(flexure: float, sign: float = sign, mu: float = mu) -> float:
+            return torsion_longitudinal_ratio(
+                trial, steel, flexure=flexure, m3=sign * mu, d=d, beam=True
+            )
+
+        if ratio(share) > 1.0:
+            stretched, compressed = (minus_y, plus_y) if sign > 0 else (plus_y, minus_y)
+            # The compression half rules when the excess is there without any bending share.
+            tension = tension_half(trial, sign)
+            return stretched if share + steel.al / 2.0 / tension > 1.0 else compressed
+    return None
 
 
 # ── columns ──────────────────────────────────────────────────────────
@@ -556,10 +711,23 @@ def beam_layers(geometry: RectGeometry, bar: Bar, n: int, mm: float) -> list[int
 
 
 def beam_bars(
-    geometry: RectGeometry, plus: tuple[Bar, int], minus: tuple[Bar, int], mm: float
+    geometry: RectGeometry,
+    plus: tuple[Bar, int],
+    minus: tuple[Bar, int],
+    mm: float,
+    side: tuple[Bar, int] | None = None,
 ) -> np.ndarray:
-    """``(y, z, area)`` of the bars on the +y and the -y face, in layers from the face in."""
+    """``(y, z, area)`` of the bars on the +y and the -y face, in layers from the face in.
+
+    ``side``: a bar and how many of it on each side face, evenly between the two.
+    """
     rows = []
+    if side is not None and side[1] > 0:
+        bar, count = side
+        half = geometry.b / 2.0 - geometry.cover - bar.diameter / 2.0
+        reach = geometry.h / 2.0 - geometry.cover
+        for y in np.linspace(-reach, reach, count + 2)[1:-1]:
+            rows += [(geometry.yc + float(y), geometry.zc + z, bar.area) for z in (-half, half)]
     for (bar, n), sign in ((plus, 1.0), (minus, -1.0)):
         if n <= 0:
             continue
@@ -573,19 +741,14 @@ def beam_bars(
 
 
 def with_bars(section: RcSection, bars: np.ndarray) -> RcSection:
-    return RcSection(
-        concrete=section.concrete,
-        bars=bars,
-        fc=section.fc,
-        fy=section.fy,
-        es=section.es,
-        mpa=section.mpa,
-        transverse=section.transverse,
-    )
+    return replace(section, bars=bars)
 
 
 def column_ratio(section: RcSection, demands: np.ndarray, stop_above: float = math.inf) -> float:
-    """Largest ratio of axial force with biaxial bending over ``demands`` rows (pu, m3, m2).
+    """Largest ratio of axial force with biaxial bending over ``demands`` rows (pu, m3, m2, Al).
+
+    ``Al`` (0 when the row is three long) is the longitudinal steel the torsion of that
+    station needs: its share of the bars adds to the ratio (9.5.4.3).
 
     ``m3`` bends about local z (curve ``y``), ``m2`` about local y; ``m2`` is taken
     with both signs, as Design → Concrete Frame Check does. Stops as soon as a
@@ -593,7 +756,8 @@ def column_ratio(section: RcSection, demands: np.ndarray, stop_above: float = ma
     """
     curves = {"y": interaction_curve(section, "y"), "z": interaction_curve(section, "z")}
     worst = 0.0
-    for pu, m3, m2 in demands:
+    for pu, m3, m2, *al in demands:
+        share = float(al[0]) / section.steel_area if al else 0.0
         for sign in (1.0, -1.0) if m2 != 0.0 else (1.0,):
             outcome = check_station(
                 section,
@@ -607,8 +771,7 @@ def column_ratio(section: RcSection, demands: np.ndarray, stop_above: float = ma
                 shear=None,
             )
             governing = outcome.governing
-            if governing is not None:
-                worst = max(worst, governing.ratio)
+            worst = max(worst, share + (governing.ratio if governing is not None else 0.0))
             if worst > stop_above:
                 return worst
     return worst
@@ -652,6 +815,57 @@ def bar_spacing(geometry: RectGeometry, bar: Bar, n_top: int, n_side: int) -> fl
     return max(zt / max(1, n_top - 1), yt / (n_side + 1))
 
 
+def column_torsion(
+    section: RcSection,
+    geometry: RcGeometry,
+    tu: float,
+    nu: float,
+    fyt: float,
+    mm: float,
+    stirrups: Sequence[Bar],
+    lam: float,
+    compatibility: bool,
+) -> TorsionSteel | None:
+    """What the torsion of a column asks for, None under the threshold."""
+    design = design_torsion(
+        tu, geometry, section.fc, section.mpa, lam=lam, nu=nu, compatibility=compatibility
+    )
+    if design <= 0.0:
+        return None
+    return torsion_steel(
+        design,
+        geometry,
+        tie=min(b.diameter for b in stirrups),
+        fc=section.fc,
+        fy=section.fy,
+        fyt=fyt,
+        mpa=section.mpa,
+        mm=mm,
+    )
+
+
+def with_torsion_steel(
+    section: RcSection,
+    geometry: RcGeometry,
+    demands: np.ndarray,
+    fyt: float,
+    mm: float,
+    stirrups: Sequence[Bar],
+    lam: float,
+    compatibility: bool,
+) -> np.ndarray:
+    """``demands`` rows (pu, m3, m2, T) as (pu, m3, m2, Al), without repeated ones."""
+    if demands.shape[1] < 4:
+        return demands
+    rows = demands.copy()
+    for row in rows:
+        steel = column_torsion(
+            section, geometry, row[3], row[0], fyt, mm, stirrups, lam, compatibility
+        )
+        row[3] = steel.al if steel is not None else 0.0
+    return np.unique(rows, axis=0)
+
+
 def design_column(
     section: RcSection,
     geometry: RectGeometry,
@@ -665,19 +879,30 @@ def design_column(
     rho_max: float = 0.04,
     lam: float = 1.0,
     special: SpecialColumn | None = None,
+    torsion: float = 0.0,
+    compatibility: bool = False,
 ) -> ColumnDesign:
-    """The lightest layout carrying ``demands`` (rows pu, m3, m2), and the ties.
+    """The lightest layout carrying ``demands`` (rows pu, m3, m2 and torsion), and the ties.
 
     ``shear`` is ``(V2, V3, Nu)`` at the worst station: V2 acts along y (depth
     ``h``), V3 along z (width ``b``). With ``special`` the layout also needs hx ≤
     350 mm and the Mn of the strong-column rule, and the ties confine the ends.
+    The torsion of a row over the threshold adds its ``Al`` to the bars, and the
+    largest one, ``torsion``, adds ``At/s`` to the ties.
     """
+    # A tension lowers the threshold: the smallest axial force of the column decides.
+    least = float(demands[:, 0].min()) if len(demands) else shear[2]
+    steel_t = column_torsion(
+        section, geometry, torsion, least, fyt, mm, stirrups, lam, compatibility
+    )
+    demands = with_torsion_steel(section, geometry, demands, fyt, mm, stirrups, lam, compatibility)
     candidates = column_candidates(geometry, bars, mm, rho_max)
-    if special is not None:
-        candidates = [
-            c for c in candidates if bar_spacing(geometry, c[1], c[2], c[3]) <= 350.0 * mm + 1e-9
-        ]
     axial = [float(p) for p in demands[:, 0]] if len(demands) else [0.0]
+    if special is not None:
+        most = hx_limit(max(axial), geometry.gross_area, section.fc, mpa=section.mpa, mm=mm)
+        candidates = [
+            c for c in candidates if bar_spacing(geometry, c[1], c[2], c[3]) <= most + 1e-9
+        ]
     chosen: tuple[float, Bar, int, int] | None = None
     ratio = math.inf
     for candidate in candidates:
@@ -751,6 +976,7 @@ def design_column(
                     nu_over_ag=max(0.0, nu) / ag,
                     s_cap=cap_,
                     no_vc=no_vc,
+                    torsion=steel_t,
                 )
                 for v, width, depth, n in (
                     (forces[0], geometry.b, geometry.h, legs_[0]),
@@ -778,6 +1004,7 @@ def design_column(
                 fc=section.fc,
                 fyt=fyt,
                 pu=max(axial),
+                supported=2 * (legs[0] + legs[1]) - 4,
                 mpa=section.mpa,
                 mm=mm,
             )

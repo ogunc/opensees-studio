@@ -1,0 +1,172 @@
+{
+  "schema_version": 3,
+  "meta": {
+    "name": "V-28 Snap-through of a shallow truss",
+    "description": "Verification Manual, case V-28.\nModel: Half of a two-bar truss (half span 2 m, rise 0.4 m, 10 cm²) with a corotational bar, pushed by displacement control through the limit point to 2.2 times the rise.\nReference: von Mises truss: P = EA (L0 - L)/L0 · (a - w)/L per bar; limit load EA (1 - cos^⅔ α)^1.5, reached at cos α' = cos^⅓ α.\nSource: closed form, derived in the reference.\nWhere to read it: case Push: vertical force of bar B1 against the displacement Uz of joint N2.",
+    "author": "",
+    "units": "SI (m, N, kg, s, Pa)"
+  },
+  "ndm": 2,
+  "ndf": 2,
+  "coord_systems": [
+    {
+      "name": "Global",
+      "coord": {
+        "origin": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "grid": {
+        "x_grid_lines": [],
+        "y_grid_lines": [],
+        "z_grid_lines": [],
+        "visible": true,
+        "is_general": false,
+        "hide_all": false,
+        "glue_to_grid": false,
+        "bubble_size": 20
+      }
+    }
+  ],
+  "nodes": [
+    {
+      "id": 1,
+      "name": "",
+      "coords": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        true,
+        false,
+        true,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 2,
+      "name": "",
+      "coords": [
+        2.0,
+        0.0,
+        0.4
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        true,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    }
+  ],
+  "materials": [
+    {
+      "id": 1,
+      "name": "S",
+      "type": "Elastic",
+      "E": 200000000000.0,
+      "eta": 0.0,
+      "Eneg": null
+    }
+  ],
+  "sections": [],
+  "friction_models": [],
+  "elements": [
+    {
+      "id": 1,
+      "name": "",
+      "type": "CorotTruss",
+      "nodes": [
+        1,
+        2
+      ],
+      "area": 0.001,
+      "material_id": 1,
+      "rho": 0.0
+    }
+  ],
+  "mp_constraints": [],
+  "time_series": [
+    {
+      "id": 1,
+      "name": "Ramp",
+      "type": "Linear",
+      "factor": 1.0
+    }
+  ],
+  "load_patterns": [
+    {
+      "id": 1,
+      "name": "P",
+      "type": "Plain",
+      "time_series_id": 1,
+      "nodal_loads": [
+        {
+          "node_id": 2,
+          "forces": [
+            0.0,
+            0.0,
+            -1.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "element_loads": []
+    }
+  ],
+  "spectra": [],
+  "ground_motions": [],
+  "target_spectra": [],
+  "analyses": [
+    {
+      "id": 1,
+      "name": "Push",
+      "type": "Pushover",
+      "pattern_ids": [
+        1
+      ],
+      "control_node": 2,
+      "control_dof": 2,
+      "target_disp": -0.8800000000000001,
+      "step_size": 0.0020000000000000005,
+      "base_nodes": [],
+      "system": "BandGeneral",
+      "constraints": "Plain",
+      "algorithm": "Newton",
+      "test": "NormDispIncr",
+      "tolerance": 1e-09,
+      "max_iter": 100,
+      "preload_case_ids": []
+    }
+  ]
+}

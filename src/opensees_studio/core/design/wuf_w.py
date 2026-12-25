@@ -118,9 +118,9 @@ def check_wuf_w(
     web_yield = 1.00 * ((2.5 if column_top else 5.0) * column.k + lb) * column.fy * column.tw
     crippling = 0.75 * column_crippling(column, lb, e=e, near_end=near_column_end)
     strengths = {
-        "Column flange local bending Ffu": ("AISC 360-16 J10.1", flange_bending),
-        "Column web local yielding Ffu": ("AISC 360-16 J10.2", web_yield),
-        "Column web crippling Ffu": ("AISC 360-16 J10.3", crippling),
+        "Column flange local bending Ffu": ("AISC 360 J10.1", flange_bending),
+        "Column web local yielding Ffu": ("AISC 360 J10.2", web_yield),
+        "Column web crippling Ffu": ("AISC 360 J10.3", crippling),
     }
     for name, (clause, strength) in strengths.items():
         out.checks.append(Check(name, clause, ffu, strength))

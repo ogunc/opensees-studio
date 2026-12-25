@@ -92,7 +92,8 @@ script or Jupyter notebook — the GUI is one frontend, not the only one.
   (`ShellMITC4`, `ShellDKGQ` with drilling stiffness, the geometrically
   nonlinear `ShellNLDKGQ`, and the triangles `ShellDKGT`/`ShellNLDKGT`; Define →
   Create Shell from 3 or 4 Nodes derives the winding from the coordinates,
-  Assign → Area → Shell Formulation switches them), zero-length elements (Assign → Joint → Zero-Length Element) and
+  Assign → Area → Shell Formulation switches them; Define → Slab with Openings
+  meshes a slab of any outline, with openings), zero-length elements (Assign → Joint → Zero-Length Element) and
   zero-length sections, restraints,
   equalDOF constraints, uniform, trapezoidal / partial-span and point loads on
   frames, imposed support motion.
@@ -355,6 +356,10 @@ script or Jupyter notebook — the GUI is one frontend, not the only one.
   EA and EI along the ribs and the topping's across them, with the real weight
   and mass. A new 3D project also starts with **Slab 20cm**, an elastic plate of
   the default 4000 psi concrete, so Draw Shell works at once.
+- **Ribbed Slab Wizard** — Define → Ribbed Slab Wizard: ribbed, waffle and
+  joist-and-block slabs as an orthotropic shell section with the stiffness, weight
+  and mass of their topping, ribs and fillers, and the limits of ACI 318-19 8.8 and
+  9.8. Design → Slabs then designs each rib as a T section.
 - **Section Designer** — Define → Section Designer: draw any cross-section with
   a command line (`rect`, `circle`, `poly`, `ishape`, `channel`, `tee`, `angle`,
   `tube`, `pipe`, `hole …`, `move`, `delete`, `center`) or import its closed
@@ -465,7 +470,8 @@ script or Jupyter notebook — the GUI is one frontend, not the only one.
   spectrum, or the Nicaraguan **RNC-07** (Art. 27, zone a0, soil S, group,
   elastic or reduced by ΩQ') and **NSCM Managua 2021** (Ec. 6.7-1, a0 Fas I,
   elastic or reduced by Ro) spectra. A response-spectrum case has a scale factor
-  for the code's base-shear scaling. "Use as case spectrum" tabulates it — corners included, g turned
+  for the code's base-shear scaling, an accidental eccentricity (a static torque
+  per floor) and up to three directions joined by SRSS or 100 % + 30 %. "Use as case spectrum" tabulates it — corners included, g turned
   into the project's acceleration unit — for a response-spectrum analysis case
   to read. The tables are transcribed from the standard and pinned by tests; a
   site class F, or class E beyond the tables, is refused by name because ASCE
@@ -510,8 +516,9 @@ script or Jupyter notebook — the GUI is one frontend, not the only one.
   File → Import → ETABS Text (.e2k) reads a building drawn on storeys: each
   point and line placed on a storey becomes a joint and a frame, the storeys,
   grid lines, rigid diaphragms, materials, frame sections, releases, point and
-  frame loads, linear static cases and combinations come along, and floors,
-  walls and their loads are counted and reported.
+  frame loads, linear static, modal and response spectrum cases, the mass
+  source and combinations come along; walls become meshed shells, and floors
+  hand their loads and their slab's weight to the framed bays they cover.
   File → Import → SAP2000 Text (.s2k / .$2k) reads the text tables of a
   SAP2000 model as a new project: joints, restraints, added joint masses and
   support springs, grid lines, frames with their sections (rectangular, I, pipe,
@@ -583,21 +590,22 @@ script or Jupyter notebook — the GUI is one frontend, not the only one.
   every message box; the help pages, the Console, OpenSees command and
   parameter names, and messages that carry values stay in English). In Spanish a frame member is a *barra* and a
   frame structure a *pórtico*.
-- **Concrete design** — Design → Concrete Frame Check (ACI 318-19) checks
+- **Concrete design** — Design → Concrete Frame Check (ACI 318) checks
   every member whose section is a fibre section of concrete and bars (the
   Concrete Section Wizard's or any other, also when the analysis uses its
   cracked elastic twin): P-M interaction by strain compatibility with φ by the
   net tensile strain, biaxial bending (Bresler), shear with the given stirrups,
-  the torsion threshold, minimum steel and εt ≥ 0.004 in beams, with the ratios
+  torsion (stirrups, bars and section size), slender columns (moment
+  magnification), minimum steel and εt ≥ 0.004 in beams, with the ratios
   painted on the model (Verification Manual D-15). Design → Concrete
-  Reinforcement Design designs the bars of every rectangular beam (per face at
-  each end and in the middle, in one or two layers, with its stirrups) and
-  column (the lightest layout carrying axial force with biaxial bending, with
+  Reinforcement Design designs the bars of every beam (rectangle, T or L; per face at
+  each end and in the middle, in one or two layers, with its stirrups and torsion
+  bars) and rectangular or circular column (the lightest layout carrying axial force with biaxial bending, with
   its ties) from the results; the bars are saved per member, and the check and
   the report's concrete chapter read them. A special moment frame adds ACI 318
   Chapter 18 to both: capacity shear, confined column ends, strong column and
   the beam-column joints.
-- **Footings** — Design → Footings (ACI 318-19, Soil) checks an isolated
+- **Footings** — Design → Footings (ACI 318, Soil) checks an isolated
   footing under every support: soil pressure with one- or two-way eccentricity
   and partial contact, overturning and sliding with the service combinations;
   one-way shear, punching, flexure, minimum steel, bearing and development with
@@ -605,16 +613,31 @@ script or Jupyter notebook — the GUI is one frontend, not the only one.
   included, with automatic sizing. Combined footings under two or more
   supports, a plan of the soil pressure under every footing on one colour
   scale, and footings and pedestals drawn in the model view.
+- **Pile caps** — Design → Pile Caps (ACI 318) checks the cap of a support on
+  piles: the force of every pile with the service combinations, and one-way and
+  two-way shear at the column and at the piles, flexure, bearing, development and a
+  strut-and-tie model with the strength ones, after ACI 318-19 or 318-25. It
+  arranges 2 to 12 piles, or takes any group, and sizes the piles, the
+  thickness and the bars (Verification Manual D-45 and D-46).
+- **Mat foundations** — Design → Mat Foundations (ACI 318) designs a mat of
+  shells on area springs: soil pressure, contact and settlement, reinforcement of
+  each strip on both faces, one-way shear, and punching at interior, edge and
+  corner columns with the soil inside the section taken off (Verification Manual
+  D-47).
 - **Base plates and bolted connections** — Design → Steel Connections → Base
   Plates checks the plate and anchor rods of every column base over the design
-  load sets (AISC Design Guide 1, ACI 318-19 Chapter 17): pinned bases
+  load sets (AISC Design Guide 1, ACI 318 Chapter 17): pinned bases
   concentric, fixed ones with their moment, cantilevers by column kind
   (I-shape, HSS, pipe), and sizing of the plate thickness; uplift with a moment is solved on the rod
   rows with the concrete in compression only. Design → Steel
   Connections → Connections by Joint classifies every member end (beam to column
   flange or web, beam to girder, brace, splice, base), suggests the connection,
   and checks the shear tabs of simple beam ends (AISC Manual Part 10). Design →
-  Connection Calculators → Base Plate & Anchors and Bolted Connection (prying
+  Steel Connections → Flange Plates, Gussets and HSS Joints checks bolted or
+  welded flange-plated moment connections, gussets of braces and truss diagonals
+  (Whitmore section, uniform force method) and welded K, T, Y and cross joints of
+  HSS trusses (AISC 360-22 Chapters J and K), with a first detail suggested from
+  the members (Verification Manual D-51 to D-55). Design → Connection Calculators → Base Plate & Anchors and Bolted Connection (prying
   action, eccentric bolt groups) remain as calculators that can read the demands
   from a support's reaction. The Design menu follows the order of a steel
   design: basis and Direct Analysis, members, the check and its results, then
@@ -636,14 +659,14 @@ script or Jupyter notebook — the GUI is one frontend, not the only one.
   Member Classification shows the physical members (collinear elements of one
   section), their role and the unbraced lengths Lx, Ly and Lb from their bracing
   points; the check uses those lengths, so a meshed member keeps its real ones.
-- **Design** — AISC 360-16 or 360-22 member check (LRFD or ASD), or EN 1993-1-1:2022
+- **Design** — AISC 360-22 (or 360-16) member check (LRFD or ASD), or EN 1993-1-1:2022
   (Eurocode 3: I and H shapes and hollow sections), of the steel members
   (a section of a concrete or masonry material is left out) for W, M, S, HP,
   channels, tees, equal-leg, unequal-leg and double angles, rectangular and round HSS and pipes:
   tension (D2), compression (E3, E4, E7), flexure (F2–F10), shear (G2–G6) and
   H1 interaction over the combinations already run, at 25 stations, with `Cb`
   from the moment diagram and per-member K, Lb, Cb, net area and shear-lag
-  overrides; an optional **B1 P-δ amplification** (AISC 360-16 C2.1b) covers
+  overrides; an optional **B1 P-δ amplification** (AISC 360 Appendix 8) covers
   the member curvature a first-order analysis leaves out. A member with a
   **cold-formed** section (lipped or plain channel, lipped zee) is checked by
   **AISI S100-16** with the **Direct Strength Method** instead: the local and
@@ -719,7 +742,8 @@ script or Jupyter notebook — the GUI is one frontend, not the only one.
   and footing schedule (S-602), then base plate and shear tab details (S-5xx,
   AWS weld symbols), and when concrete bars were designed the beam elevations
   with their bars, stirrups and sections (S-3xx) and the column schedule
-  (S-4xx) with the development and splice lengths. A value
+  (S-4xx) with the development and splice lengths, and the bar bending schedule
+  with the steel to order (S-603 on; also Design → Bar Bending Schedule). A value
   the model does not give reads POR DEFINIR and is listed after the export.
 - **Meshing** — Edit → Mesh: split members into pieces no longer than a target
   size (their section, material and distributed loads follow them), subdivide
@@ -1327,18 +1351,42 @@ nonlinear history. Reproducible families are available with `python tools/stabil
 
 ## Verification
 
-The [Verification Manual](docs/verification-manual.md) compares OpenSees Studio
-with closed-form and published solutions: beams (Euler-Bernoulli and Timoshenko,
-2D and 3D), trusses, support settlement, P-Δ, modal frequencies, a step-load time
-history, a response spectrum, a simply supported plate of shells and the plastic
-moment of a fibre section, the same plate with `ShellDKGQ` and `ShellDKGT`
-shells and the Scordelis-Lo roof, a column built storey by storey, creep and
-shrinkage of a column over 10 000 days, a cantilever bent into a quarter circle
-by a tip moment (large rotations), an ACI 318-19 beam and column, and the AISC 360-16 design examples E.1A, F.1, G.1A
-and H.1A plus an end-to-end beam check, each with its relative error and
-tolerance. The file is
-generated from real runs by `tools/verification_manual.py` (`--write` regenerates
-it), and CI fails when a case leaves its tolerance or the file is stale.
+The [Verification Manual](docs/verification-manual.md) is the quality control of
+the program: small models with a known answer, solved by the same runner the
+application uses, each quantity beside a closed-form, published or independently
+computed reference with its relative error and tolerance. It starts with a
+coverage table that says what is verified and what has no case yet:
+
+- **Analysis**: linear static (beams, trusses, shells, temperature, staged
+  construction, chained cases, combinations), nonlinear static (P-Δ, Euler
+  columns, snap-through, plastic collapse, tension-only braces, creep), linear
+  dynamic (modes, damping, resonance, ground motion, SRSS and CQC) and nonlinear
+  dynamic (yielding, Coulomb friction, a pendulum at 90°, an elastoplastic
+  oscillator under a ground motion with its energy balance).
+- **Design**, by material: structural steel (AISC 360, AISC 341, end plates),
+  reinforced concrete (ACI 318 members, walls, coupling beams, flat plate),
+  cold-formed steel (AISI S100, deck diaphragms), masonry (TMS 402, RNC-07),
+  composite floors (AISC 360 Chapter I, vibration, joists) and foundations (base
+  plates, footings, piles), against published worked examples.
+- **Reports**: the numbers printed in the report, the calculation memory and the
+  results workbook, read back from the files and compared with closed forms and
+  with the results, in every unit system, file format and language.
+
+Every analysis case comes with its model in
+[`examples/verification/`](examples/verification): open the file, press Run and
+compare with the manual, which says where to read each quantity. Each case cites
+its source (work, edition, example or equation, page) and says how the citation
+was confirmed; one that nobody has compared with the publication yet is marked.
+
+**Help → Verify Calculations** solves the same cases on your own computer, with
+your solver, in a few seconds, shows each quantity beside its reference and saves a
+PDF certificate with the version, the solver, the system and the date (English or
+Spanish). From a terminal: `python -m opensees_studio.run --verify` (or `--verify
+V-01 D-05` for some of them).
+
+The file is generated from real runs by `tools/verification_manual.py` (`--write`
+regenerates it and the models; the cases are in `opensees_studio.services.verification`), and CI
+fails when a case leaves its tolerance or the file is stale.
 
 **Results changes are never silent.** Every case of every project in
 `examples/` is pinned by a fingerprint (largest displacement per DOF, reaction

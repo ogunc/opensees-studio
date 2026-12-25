@@ -1597,7 +1597,7 @@
     }
   ],
   "design": {
-    "code": "AISC 360-16",
+    "code": "AISC 360-22",
     "storey_checks": {
       "code": "asce7_16",
       "cd": 5.0

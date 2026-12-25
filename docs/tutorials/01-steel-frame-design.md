@@ -1,9 +1,9 @@
-# Tutorial 1 — Designing a steel moment frame (AISC 360-16)
+# Tutorial 1 — Designing a steel moment frame (AISC 360-22)
 
 **English** · [Español](01-steel-frame-design.es.md)
 
 You will open a two-bay, two-storey steel frame, run its load cases, check every
-member against AISC 360-16 and the storey drifts against ASCE 7, and see how the
+member against AISC 360-22 and the storey drifts against ASCE 7, and see how the
 lateral bracing of the beams decides whether the roof beams pass.
 
 **You need:** OpenSees Studio with a solver (Options → Solver) and the example
@@ -44,7 +44,7 @@ themselves.
 
 ## 3. Check the members
 
-**Design → Steel Frame Check (AISC 360-16)…**
+**Design → Steel Frame Check (AISC 360)…**
 
 ![The steel frame check after Check](img/steel-check.png)
 
@@ -117,7 +117,7 @@ any analysis result, so editing them never asks you to run again.
 
 ## What the check covers, and what it does not
 
-AISC 360-16 for **W, M, S and HP** shapes: tension yielding (rupture needs the
+AISC 360-22 for **W, M, S and HP** shapes: tension yielding (rupture needs the
 net area), compression (E3, E4, E7), flexure (F2, F3, F6), shear (G2.1, G6) and
 H1. Channels (F2, E4), tees (F9), equal-leg angles (F10), unequal-leg angles
 (F10 about the principal axes, H2), rectangular HSS (F7, G4) and round HSS and

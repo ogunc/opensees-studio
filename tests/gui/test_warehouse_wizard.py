@@ -212,7 +212,7 @@ def test_the_code_sets_the_roof_live_defaults_in_project_units(qtbot) -> None:  
 def test_the_menu_builds_the_warehouse_in_one_undo_step(qtbot, monkeypatch) -> None:  # type: ignore[no-untyped-def]
     mw = _window(qtbot)
     monkeypatch.setattr(QMessageBox, "critical", lambda *a, **k: pytest.fail(str(a[2])))
-    _accept(monkeypatch, lambda w: w._n_frames.setValue(3))
+    _accept(monkeypatch, lambda w: (w._n_frames.setValue(3), w._design.direct.setChecked(False)))
     project = mw._vm.project
     before = project.model_dump()
     index = mw._vm.undo_stack.index()
@@ -614,6 +614,7 @@ def test_the_menu_adds_the_earthquake_cases_to_the_warehouse(qtbot, monkeypatch)
         wizard._n_frames.setValue(3)
         wizard._wind_on.setChecked(False)
         wizard._seismic_on.setChecked(True)
+        wizard._design.direct.setChecked(False)
 
     _accept(monkeypatch, setup)
     project = mw._vm.project
@@ -701,6 +702,7 @@ def test_the_menu_adds_the_ash_case_to_the_warehouse(qtbot, monkeypatch) -> None
         wizard._wind_on.setChecked(False)
         wizard._code.setCurrentIndex(wizard._code.findData("nscm"))
         wizard._snow_on.setChecked(True)
+        wizard._design.direct.setChecked(False)
 
     _accept(monkeypatch, setup)
     project = mw._vm.project
@@ -834,9 +836,9 @@ def test_the_loads_page_asks_for_the_direct_analysis_and_the_aisc_341_systems(qt
     qtbot.addWidget(wizard)
     design = wizard._design
     loads = wizard.loads()
-    assert not loads.direct_analysis and loads.seismic_system_x == "none"
+    # On by default: AISC 360 C1 asks for the second-order effects.
+    assert loads.direct_analysis and loads.seismic_system_x == "none"
     assert loads.seismic_system_y == ""
-    design.direct.setChecked(True)
     design.system_x.setCurrentIndex(design.system_x.findData("OMF"))
     design.system_y.setCurrentIndex(design.system_y.findData("OCBF"))
     loads = wizard.loads()
@@ -846,8 +848,7 @@ def test_the_loads_page_asks_for_the_direct_analysis_and_the_aisc_341_systems(qt
     wizard._code.setCurrentIndex(wizard._code.findData("asce7_asd"))
     assert not design.direct.isEnabled() and not wizard.loads().direct_analysis
     wizard._code.setCurrentIndex(wizard._code.findData("asce7_lrfd"))
-    assert design.direct.isEnabled() and not design.direct.isChecked()
-    design.direct.setChecked(True)
+    assert design.direct.isEnabled() and design.direct.isChecked()
     # The combinations page lists the load cases, not the cases of the method.
     wizard._wind_on.setChecked(False)
     wizard._page_combinations.refresh()

@@ -71,6 +71,7 @@ from opensees_studio.viewmodels.results_session import ResultsSession
 from opensees_studio.viewmodels.stability_checker import StabilityChecker
 from opensees_studio.views import window_layout
 from opensees_studio.views.actions import ALL_ACTIONS, CONCRETE_MENU, REPORT_MENU, ActionState
+from opensees_studio.views.actions.define import DEFINE_LOADS_MENU
 from opensees_studio.views.actions.design import STEEL_MENU
 from opensees_studio.views.actions.registry import ActionRegistry
 from opensees_studio.views.app_icon import application_icon
@@ -107,6 +108,7 @@ from opensees_studio.views.controllers.results_view import ResultsViewController
 from opensees_studio.views.controllers.select import SelectController
 from opensees_studio.views.controllers.transforms import TransformsController
 from opensees_studio.views.controllers.units import UnitsController
+from opensees_studio.views.controllers.verification import VerificationController
 from opensees_studio.views.controllers.viewport import ViewportController
 from opensees_studio.views.controllers.visibility import VisibilityController
 from opensees_studio.views.controllers.workspace import WorkspaceController
@@ -353,6 +355,7 @@ class MainWindow(QMainWindow):
         self.units = UnitsController(
             shell, refresh=lambda converter: self._refresh_displayed_units(converter)
         )
+        self.verification = VerificationController(shell)
         #: The post-processing views of the Display menu and the dock each one opens.
         self.display: DisplayController = DisplayController(
             shell,
@@ -702,11 +705,13 @@ class MainWindow(QMainWindow):
         self._act_color_section = QAction("By &Section", self, checkable=True)
         self._act_color_material = QAction("By &Material", self, checkable=True)
         self._act_color_group = QAction("By &Group", self, checkable=True)
+        self._act_color_wall = QAction("By &Pier and Spandrel", self, checkable=True)
         self._color_by_actions = {
             "none": self._act_color_none,
             "section": self._act_color_section,
             "material": self._act_color_material,
             "group": self._act_color_group,
+            "wall": self._act_color_wall,
         }
         self._color_by_group = QActionGroup(self)
         self._color_by_group.setExclusive(True)
@@ -761,12 +766,9 @@ class MainWindow(QMainWindow):
         self._act_vis_walls = QAction("Masonry Walls", self, checkable=True, checked=True)
         self._act_vis_wall_labels = QAction("Wall Labels", self, checkable=True, checked=True)
 
-        self._act_about = QAction("&About OpenSees Studio…", self)
         # "\tF1" shows the key in the menu's shortcut column without binding it:
         # F1 belongs to the HelpController, which opens the page under the cursor.
         self._act_help_contents = QAction("&Help Contents\tF1", self)
-        self._act_shortcuts = QAction("&Keyboard Shortcuts…", self)
-        self._act_performance = QAction("&Performance monitor…", self)
         self._act_solver_settings = QAction("&Solver…", self)
 
     def _annotate_help_topics(self) -> None:
@@ -855,12 +857,9 @@ class MainWindow(QMainWindow):
         m_define.addAction(self.action("define.grid_wizard"))
         m_define.addAction(self.action("define.storeys"))
         m_define.addAction(self.action("define.groups"))
-        m_define.addAction(self.action("define.joint_patterns"))
-        m_define.addAction(self.action("define.section_cuts"))
-        m_define.addAction(self.action("define.mass_source"))
-        m_define.addActions([self.action(f"define.{k}_loads") for k in ("seismic", "wind")])
+        m_define.addActions([self.action(name) for name in DEFINE_LOADS_MENU])
         m_define.addAction(self._act_add_node)
-        m_define.addAction(self.action("define.create_shell"))
+        m_define.addActions([self.action(f"define.{k}") for k in ("create_shell", "slab_outline")])
         wizards = ("frame", "truss", "warehouse", "building", "sign", "stair", "tower", "monopole")
         more_wizards = ("transmission", "elevated_tank", "truss_bridge", "footbridge")
         for kind in (*wizards, "guyed", *more_wizards, "girder_bridge", "concrete_tank"):
@@ -877,6 +876,7 @@ class MainWindow(QMainWindow):
                 self.action("define.section_library"),
                 self.action("define.concrete_section"),
                 self.action("define.steel_deck"),
+                self.action("define.ribbed_slab"),
                 self.action("define.section_designer"),
             ]
         )
@@ -940,6 +940,7 @@ class MainWindow(QMainWindow):
         ]
         self._area_actions: list[QAction | None] = [
             self.action("assign.shell_formulation"),
+            self.action("assign.wall_labels"),
             None,
             self.action("assign.surface_load"),
             self.action("assign.floor_load"),
@@ -1014,6 +1015,7 @@ class MainWindow(QMainWindow):
                 self.action("design.design_basis"),
                 self.action("design.direct_analysis"),
                 self.action("design.notional_loads"),
+                self.action("design.live_load_reduction"),
             ]
         )
         m_design.addSeparator()
@@ -1028,7 +1030,7 @@ class MainWindow(QMainWindow):
                 self.action("design.joint_connections"),
                 self.action("design.base_plates"),
                 *(self.action(f"design.{n}") for n in ("connections", "moment_connections")),
-                self.action("design.gussets"),
+                *(self.action(f"design.{n}") for n in ("steel_joints", "gussets")),
                 self.action("design.column_splices"),
                 self.action("design.chapter_j"),
             ]
@@ -1192,10 +1194,10 @@ class MainWindow(QMainWindow):
         )
         m_help = mb.addMenu("&Help")
         m_help.addAction(self._act_help_contents)
-        m_help.addAction(self._act_shortcuts)
+        m_help.addAction(act("help.shortcuts"))
         m_help.addSeparator()
-        m_help.addAction(self._act_performance)
-        m_help.addAction(self._act_about)
+        for name in ("verify_calculations", "performance", "about"):
+            m_help.addAction(act(f"help.{name}"))
 
         # A greyed-out entry's tooltip says what it waits for (_explain_disabled_actions).
         for menu in mb.findChildren(QMenu):
@@ -1563,10 +1565,7 @@ class MainWindow(QMainWindow):
     def _wire(self) -> None:
         # File and every other declared command (views/actions).
         self._actions.wire(self)
-        self._act_about.triggered.connect(self._on_about)
         self._act_help_contents.triggered.connect(self._on_help_contents)
-        self._act_shortcuts.triggered.connect(self._on_shortcuts)
-        self._act_performance.triggered.connect(self._on_performance)
         self._act_solver_settings.triggered.connect(self._on_solver_settings)
 
         # Edit
@@ -2545,6 +2544,7 @@ class MainWindow(QMainWindow):
                 "_act_assign_line_springs",
                 "_act_assign_pile",
                 "_act_shell_formulation",
+                "_act_wall_labels",
                 "_act_assign_surface_load",
                 "_act_assign_area_springs",
                 "_act_assign_edge_springs",

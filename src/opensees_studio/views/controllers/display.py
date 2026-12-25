@@ -883,7 +883,8 @@ class DisplayController(QObject):
             return
         self.tear_down()
         view = ResponseSpectrumView()
-        view.set_results(self._results.latest, self._spectrum_on_screen())
+        spectra = self._spectra_on_screen()
+        view.set_results(self._results.latest, spectra[0], spectra[1:])
         dock = QDockWidget("Response Spectrum", self._window)
         dock.setWidget(view)
         self._window.addDockWidget(Qt.DockWidgetArea.RightDockWidgetArea, dock)
@@ -898,19 +899,34 @@ class DisplayController(QObject):
             shows="response spectrum cases",
             supports=lambda results: isinstance(results, ResponseSpectrumResults),
             refresh=lambda: view.set_results(
-                cast(ResponseSpectrumResults, self._results.latest), self._spectrum_on_screen()
+                cast(ResponseSpectrumResults, self._results.latest),
+                *self._spectra_split(),
             ),
         )
 
-    def _spectrum_on_screen(self) -> ResponseSpectrum | None:
-        """The spectrum the case on screen refers to, for the plot."""
+    def _spectra_on_screen(self) -> list[ResponseSpectrum | None]:
+        """The spectra the case on screen refers to, one per direction, for the plot: the
+        curve the modes were read from, scale factor included."""
         project, results = self._vm.project, self._results.latest
         if project is None or not isinstance(results, ResponseSpectrumResults):
-            return None
+            return [None]
         case = next((c for c in project.analyses if c.id == results.case_id), None)
         if not isinstance(case, ResponseSpectrumCase):
-            return None
-        return next((s for s in project.spectra if s.id == case.spectrum_id), None)
+            return [None]
+        by_id = {s.id: s for s in project.spectra}
+        spectra: list[ResponseSpectrum | None] = []
+        for item in case.all_directions():
+            spectrum = by_id.get(item.spectrum_id)
+            if spectrum is not None and item.scale_factor != 1.0:
+                scaled = [a * item.scale_factor for a in spectrum.accelerations]
+                spectrum = spectrum.model_copy(update={"accelerations": scaled})
+            spectra.append(spectrum)
+        return spectra or [None]
+
+    def _spectra_split(self) -> tuple[ResponseSpectrum | None, list[ResponseSpectrum | None]]:
+        """:meth:`_spectra_on_screen` as the first direction and the others."""
+        spectra = self._spectra_on_screen()
+        return spectra[0], spectra[1:]
 
     def influence_line(self) -> None:
         """Display → Influence Line: one response of the influence-line case on screen."""

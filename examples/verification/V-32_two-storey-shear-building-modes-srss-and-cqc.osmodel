@@ -1,0 +1,205 @@
+{
+  "schema_version": 3,
+  "meta": {
+    "name": "V-32 Two-storey shear building: modes, SRSS and CQC",
+    "description": "Verification Manual, case V-32.\nModel: Two masses of 20 t on two springs of 8 MN/m, flat spectrum Sa = 3 m/s², ζ = 5 %.\nReference: ω² = (k/m)(3 ∓ √5)/2; base shear of a mode Mn Sa; SRSS, and CQC with the correlation for equal damping of Wilson, Der Kiureghian and Bayo.\nSource: E. L. Wilson, A. Der Kiureghian and E. P. Bayo, A replacement for the SRSS method in seismic analysis, Earthquake Engineering and Structural Dynamics 9 (1981) 187-194, equation 14, p. 191.\nWhere to read it: case Modal: periods; cases SRSS and CQC: reaction Fx of joint N1.",
+    "author": "",
+    "units": "SI (m, N, kg, s, Pa)"
+  },
+  "ndm": 2,
+  "ndf": 2,
+  "coord_systems": [
+    {
+      "name": "Global",
+      "coord": {
+        "origin": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "grid": {
+        "x_grid_lines": [],
+        "y_grid_lines": [],
+        "z_grid_lines": [],
+        "visible": true,
+        "is_general": false,
+        "hide_all": false,
+        "glue_to_grid": false,
+        "bubble_size": 20
+      }
+    }
+  ],
+  "nodes": [
+    {
+      "id": 1,
+      "name": "",
+      "coords": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        true,
+        false,
+        true,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 2,
+      "name": "",
+      "coords": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "mass": [
+        20000.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        true,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 3,
+      "name": "",
+      "coords": [
+        2.0,
+        0.0,
+        0.0
+      ],
+      "mass": [
+        20000.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        true,
+        false,
+        false,
+        false
+      ]
+    }
+  ],
+  "materials": [
+    {
+      "id": 1,
+      "name": "k",
+      "type": "Elastic",
+      "E": 8000000.0,
+      "eta": 0.0,
+      "Eneg": null
+    }
+  ],
+  "sections": [],
+  "friction_models": [],
+  "elements": [
+    {
+      "id": 1,
+      "name": "",
+      "type": "Truss",
+      "nodes": [
+        1,
+        2
+      ],
+      "area": 1.0,
+      "material_id": 1,
+      "rho": 0.0
+    },
+    {
+      "id": 2,
+      "name": "",
+      "type": "Truss",
+      "nodes": [
+        2,
+        3
+      ],
+      "area": 1.0,
+      "material_id": 1,
+      "rho": 0.0
+    }
+  ],
+  "mp_constraints": [],
+  "time_series": [],
+  "load_patterns": [],
+  "spectra": [
+    {
+      "id": 1,
+      "name": "Flat",
+      "type": "ResponseSpectrum",
+      "periods": [
+        0.01,
+        10.0
+      ],
+      "accelerations": [
+        3.0,
+        3.0
+      ],
+      "damping_ratio": 0.05
+    }
+  ],
+  "ground_motions": [],
+  "target_spectra": [],
+  "analyses": [
+    {
+      "id": 1,
+      "name": "Modal",
+      "type": "Modal",
+      "n_modes": 2,
+      "solver": "auto"
+    },
+    {
+      "id": 2,
+      "name": "SRSS",
+      "type": "ResponseSpectrum",
+      "modal_case_id": 1,
+      "spectrum_id": 1,
+      "direction": 1,
+      "combination": "SRSS",
+      "damping_ratio": 0.05,
+      "closely_spaced_ratio": 0.9
+    },
+    {
+      "id": 3,
+      "name": "CQC",
+      "type": "ResponseSpectrum",
+      "modal_case_id": 1,
+      "spectrum_id": 1,
+      "direction": 1,
+      "combination": "CQC",
+      "damping_ratio": 0.05,
+      "closely_spaced_ratio": 0.9
+    }
+  ]
+}

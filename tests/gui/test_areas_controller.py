@@ -25,6 +25,7 @@ pytestmark = pytest.mark.gui
 #: Command id -> the name the ribbon, the icons and the help table know it by.
 ON_ELEMENTS = {
     "assign.shell_formulation": "_act_shell_formulation",
+    "assign.wall_labels": "_act_wall_labels",
     "assign.area_springs": "_act_assign_area_springs",
     "assign.edge_springs": "_act_assign_edge_springs",
     "assign.line_springs": "_act_assign_line_springs",

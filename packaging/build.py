@@ -247,13 +247,27 @@ def make_windows_resources() -> None:
     print(f"[build] Windows version resource: {version} ({WIN_VERSION_INFO})")
 
 
-def _run_cli(exe: Path, out_dir: Path, engine_dir: Path | None) -> subprocess.CompletedProcess[str]:
+def _run_cli(
+    exe: Path, engine_dir: Path | None, arguments: list[str]
+) -> subprocess.CompletedProcess[str]:
     env = {k: v for k, v in os.environ.items() if k != "OPENSEES_STUDIO_ENGINE_PATH"}
     if engine_dir is not None:
         env["OPENSEES_STUDIO_ENGINE_PATH"] = str(engine_dir)
-    cmd = [
-        str(exe),
-        CLI_FLAG,
+    cmd = [str(exe), CLI_FLAG, *arguments]
+    print(f"[smoke] {' '.join(cmd)}" + (f"  (engine: {engine_dir})" if engine_dir else ""))
+    return subprocess.run(
+        cmd,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        timeout=600,
+        env=env,
+    )
+
+
+def _solve_example(out_dir: Path) -> list[str]:
+    return [
         "--project",
         str(SMOKE_PROJECT),
         "--cases",
@@ -261,8 +275,23 @@ def _run_cli(exe: Path, out_dir: Path, engine_dir: Path | None) -> subprocess.Co
         "--out",
         str(out_dir),
     ]
-    print(f"[smoke] {' '.join(cmd)}" + (f"  (engine: {engine_dir})" if engine_dir else ""))
-    return subprocess.run(cmd, capture_output=True, text=True, timeout=600, env=env)
+
+
+def _smoke_verification(exe: Path, engine_dir: Path) -> None:
+    """Help → Verify Calculations in the bundle: every case of the manual passes."""
+    from opensees_studio.services.verification.record import CaseRecord
+
+    proc = _run_cli(exe, engine_dir, ["--verify"])
+    if proc.returncode != 0:
+        raise SystemExit(f"[smoke] --verify exited with {proc.returncode}\n{_tail(proc)}")
+    start, *lines = [json.loads(line) for line in proc.stdout.splitlines()]
+    records = [CaseRecord.from_dict(line["record"]) for line in lines]
+    failed = [f"{r.key} {r.error or 'out of tolerance'}" for r in records if not r.passed]
+    if failed or len(records) != start["total"]:
+        raise SystemExit(
+            f"[smoke] {len(records)} of {start['total']} verification cases ran; failed: {failed}"
+        )
+    print(f"[smoke] ok: {len(records)} verification cases pass")
 
 
 def _tail(proc: subprocess.CompletedProcess[str]) -> str:
@@ -297,7 +326,7 @@ def smoke_test(engine_dir: Path | None = None, exe: Path | None = None) -> None:
     with tempfile.TemporaryDirectory(prefix="osstudio-smoke-") as tmp_name:
         tmp = Path(tmp_name)
 
-        refused = _run_cli(exe, tmp / "no-solver", None)
+        refused = _run_cli(exe, None, _solve_example(tmp / "no-solver"))
         if refused.returncode != 2 or "Options" not in (refused.stdout or ""):
             raise SystemExit(
                 "[smoke] without a solver the frozen CLI should exit 2 and point to "
@@ -306,7 +335,8 @@ def smoke_test(engine_dir: Path | None = None, exe: Path | None = None) -> None:
         print("[smoke] ok: without a solver the CLI refuses and points to Options > Solver")
 
         out_dir = tmp / "out"
-        proc = _run_cli(exe, out_dir, _engine_folder(tmp, engine_dir))
+        engine = _engine_folder(tmp, engine_dir)
+        proc = _run_cli(exe, engine, _solve_example(out_dir))
         if proc.returncode != 0:
             raise SystemExit(f"[smoke] the frozen CLI exited with {proc.returncode}\n{_tail(proc)}")
         manifest = out_dir / "manifest.json"
@@ -320,6 +350,7 @@ def smoke_test(engine_dir: Path | None = None, exe: Path | None = None) -> None:
             f"[smoke] ok: case {entry['case_id']} ({entry['case_name']}) -> "
             f"{', '.join(f.name for f in results)}"
         )
+        _smoke_verification(exe, engine)
 
 
 def _stop(proc: subprocess.Popen[str]) -> None:

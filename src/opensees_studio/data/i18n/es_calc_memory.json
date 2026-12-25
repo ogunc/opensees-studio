@@ -1,6 +1,6 @@
 {
  "title": "Memoria de cálculo",
- "subtitle": "Verificación de barras de acero AISC 360-16",
+ "subtitle": "Verificación de barras de acero AISC 360-22",
  "project": "Proyecto",
  "author": "Autor",
  "company": "Empresa",
@@ -152,5 +152,12 @@
  "panel_weight": "W",
  "damping": "Amortiguamiento",
  "ap_g": "ap/g [%]",
- "ao_g": "ao/g [%]"
+ "ao_g": "ao/g [%]",
+ "live_load_reduction": "Reducción de carga viva",
+ "live_case": "Caso de carga viva",
+ "members": "Barras",
+ "floors": "Pisos",
+ "steel_joints": "Placas de ala, gussets y nudos HSS (AISC 360-22 capítulos J y K)",
+ "unbraced_z": "Longitud entre arriostramientos al giro",
+ "bracing_offset": "Excentricidad de los arriostramientos del eje menor"
 }

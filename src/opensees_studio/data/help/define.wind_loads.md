@@ -2,7 +2,7 @@
 title: Define → Wind Loads (Storey Forces)
 group: Define
 summary: Wind of RNC-07 or ASCE 7-16 on any building, as storey forces in load cases.
-see_also: define.seismic_loads, define.storeys, assign.diaphragm, define.load_combinations, define.warehouse
+see_also: define.surface_wind, define.seismic_loads, define.storeys, assign.diaphragm, define.load_combinations, define.warehouse
 order: 2175
 ---
 
@@ -56,9 +56,9 @@ the same height gives the same pressure in both.
 - ASCE 7: the preview warns when the net wall pressure is below the 0.77 kN/m²
   minimum of 27.1.5.
 
-Not included yet: the roof uplift, the pressures on cladding (shells or facade
-members with their own Cp), components and cladding, and Cases 3 and 4 of
-Figure 27.3-8.
+The uplift of the roof and the pressures on purlins, girts, facade members or
+shells are Define → Wind on Roof and Cladding. Cases 3 and 4 of Figure 27.3-8
+are not included.
 
 Define → Load Combinations reads `WIND` as the wind load (W) and takes each case
 with both signs, which for these forces is the wind from the other side.

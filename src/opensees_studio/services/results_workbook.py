@@ -11,10 +11,12 @@ pivot table compares them:
   **Element forces**: the final step of a static case, the peaks of a response
   spectrum case, the value or the maximum and minimum (and what governs them)
   of a combination, as the Results panel shows them;
-* **Storeys**, **Section cuts**, **Modal periods**, **Spectrum modes**,
+* **Storeys**, **Section cuts**, **Pier and spandrel forces**, **Modal periods**, **Spectrum modes**,
   **Pushover curves** when the model has them;
 * **Quantities**, **By material** and **Floor areas**
-  (:mod:`services.material_quantities`), with or without results.
+  (:mod:`services.material_quantities`), with or without results;
+* **Bar bending schedule** and **Reinforcing steel** when concrete was designed
+  (:mod:`services.bar_schedule`).
 
 A transient case is left out (its histories are the HDF5 file of the run). The
 writer is :mod:`services.workbook`. No Qt.
@@ -28,10 +30,12 @@ from typing import Any
 
 from opensees_studio import __version__
 from opensees_studio.core.units import UnitSystem, unit_system_label
-from opensees_studio.services.reaction_totals import reaction_totals
+from opensees_studio.services.bar_schedule_tables import bar_tables
+from opensees_studio.services.reaction_totals import reaction_totals, support_joints
 from opensees_studio.services.result_tables import (
     Cell,
     ResultTable,
+    accidental_torsion_table,
     combination_tables,
     modal_tables,
     pushover_tables,
@@ -49,6 +53,7 @@ from opensees_studio.services.results import (
     TransientResults,
 )
 from opensees_studio.services.summary_tables import quantity_tables, totals_table
+from opensees_studio.services.wall_forces import wall_force_table
 from opensees_studio.services.workbook import Sheet
 
 NAME_COLUMN = "Case or combination"
@@ -60,8 +65,10 @@ SHEET_TITLES = {
     "force": ("Element forces", "Element forces"),
     "storey": ("Storeys", "Storey response"),
     "cut": ("Section cuts", "Section cut forces"),
+    "wall": ("Pier and spandrel forces", "Pier and spandrel forces"),
     "modal": ("Modal periods", "Modal periods and frequencies"),
     "modes": ("Spectrum modes", "Response spectrum modal contributions"),
+    "torsion": ("Accidental torsion", "Accidental torsion of the response spectra"),
     "curve": ("Pushover curves", "Pushover curves"),
 }
 
@@ -93,13 +100,6 @@ def stack(title: str, parts: Sequence[tuple[str, ResultTable]]) -> ResultTable:
         notes += [f"{name}: {n}" for n in table.notes if f"{name}: {n}" not in notes]
     out.notes = notes
     return out
-
-
-def _supports(project: Any) -> set[int]:
-    from opensees_studio.core.support_springs import nodal_springs
-
-    ids = {n.id for n in project.nodes if any(n.restraint) or any(k > 0 for k in n.spring)}
-    return ids | {s.node_id for s in nodal_springs(project)}
 
 
 def _supports_only(table: ResultTable, supports: set[int]) -> ResultTable:
@@ -137,6 +137,9 @@ def _tables_of(project: Any, results: Any, supports: set[int]) -> dict[str, Resu
                 out["reaction"] = _supports_only(table, supports)
             else:
                 out["force"] = table
+        torsion = accidental_torsion_table(results, project)
+        if torsion is not None:
+            out["torsion"] = torsion
     elif isinstance(results, ModalResults):
         out["modal"] = modal_tables(results)[0]
     elif isinstance(results, PushoverResults):
@@ -145,8 +148,9 @@ def _tables_of(project: Any, results: Any, supports: set[int]) -> dict[str, Resu
     for key, extra in (
         ("storey", storey_table(results, project)),
         ("cut", section_cut_table(results, project)),
+        ("wall", wall_force_table(results, project)),
     ):
-        if extra is not None and not isinstance(results, CombinationResults):
+        if extra is not None and (key == "wall" or not isinstance(results, CombinationResults)):
             out[key] = extra
     return out
 
@@ -246,7 +250,7 @@ def workbook_sheets(
             if row.source == "case" or any(c.combination_name == row.name for c in combinations)
         ]
         sheets.append(Sheet("Reaction totals", totals_table(project, totals)))
-    supports = _supports(project)
+    supports = support_joints(project)
     parts: dict[str, list[tuple[str, ResultTable]]] = {key: [] for key in SHEET_TITLES}
     for r in everything:
         for key, table in _tables_of(project, r, supports).items():
@@ -256,4 +260,5 @@ def workbook_sheets(
             sheets.append(Sheet(sheet, stack(title, parts[key])))
     if quantities:
         sheets += [Sheet(name, table) for name, table in quantity_tables(project)]
+        sheets += [Sheet(name, table) for name, table in bar_tables(project)]
     return sheets

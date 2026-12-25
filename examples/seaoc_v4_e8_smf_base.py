@@ -52,7 +52,7 @@ from opensees_studio.core import (
 )
 from opensees_studio.core.aisc import get_shape, shape_to_elastic_section
 from opensees_studio.core.design.base_plate import BasePlateDesign
-from opensees_studio.core.design.settings import DesignLoadSet, DesignSettings
+from opensees_studio.core.design.settings import ConcreteDesign, DesignLoadSet, DesignSettings
 from opensees_studio.services import load_project, save_project
 
 HEIGHT = 144.0  # in
@@ -149,6 +149,7 @@ def build_column_base(spec: ColumnBaseSpec) -> Project:
         load_patterns=patterns,
         analyses=cases,
         design=DesignSettings(
+            concrete=ConcreteDesign(code="ACI 318-19"),
             fy=50.0,
             fu=65.0,
             load_sets=[DesignLoadSet(source="case", ref_id=c.id) for c in cases],

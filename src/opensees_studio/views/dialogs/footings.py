@@ -174,10 +174,14 @@ class FootingsDialog(FittedDialog):
         self._project = project
         self._results = results
         self._base_settings = project.design or DesignSettings()
-        self.setWindowTitle("Footings (ACI 318-19, soil)")
+        self.setWindowTitle("Footings (ACI 318, soil)")
         self.setProperty(TOPIC_PROPERTY, "design.footings")
         units = project.meta.units
-        self._supports: list[FootingSupport] = footing_supports(project, self._base_settings)
+        # A support on a pile cap (Design → Pile Caps) has no spread footing.
+        on_piles = {c.node_id for c in self._base_settings.pile_caps}
+        self._supports: list[FootingSupport] = [
+            s for s in footing_supports(project, self._base_settings) if s.node_id not in on_piles
+        ]
         saved = {d.node_id: d for d in self._base_settings.footings}
         self._designs: dict[int, FootingDesign] = {
             s.node_id: saved.get(s.node_id) or default_footing(s, units, self._base_settings)
@@ -195,7 +199,7 @@ class FootingsDialog(FittedDialog):
         intro = QLabel(
             "An isolated footing under each support restrained in Uz, or a combined footing "
             "under two or more. The soil is checked with the service (ASD) load sets, the "
-            "concrete with the strength (LRFD) ones, after ACI 318-19. A steel column's base "
+            "concrete with the strength (LRFD) ones, after ACI 318. A steel column's base "
             "plate stays in Design → Base Plates; with a footing its A2 comes from here."
         )
         intro.setWordWrap(True)

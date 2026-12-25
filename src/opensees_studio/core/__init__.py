@@ -17,6 +17,7 @@ from opensees_studio.core.analysis import (
     ModalCase,
     PushoverCase,
     ResponseSpectrumCase,
+    SpectrumDirection,
     StagedCase,
     StaticCase,
     TransientCase,
@@ -777,6 +778,7 @@ __all__ = [  # noqa: RUF022 - grouped by domain under section comments, not alph
     "StagedCase",
     "PushoverCase",
     "ResponseSpectrumCase",
+    "SpectrumDirection",
     # Load combinations
     "COMBINATION_LABELS",
     "COMBINATION_TYPES",

@@ -7,9 +7,8 @@ import pytest
 pytest.importorskip("PySide6")
 pytest.importorskip("openseespy")
 
-from tools.verification_manual import aci_beam_project
-
 from opensees_studio.services.opensees_runner import OpenSeesRunner
+from opensees_studio.services.verification.design_concrete import aci_beam_project
 
 
 @pytest.mark.gui
@@ -63,3 +62,19 @@ def test_the_frame_system_is_kept_with_the_settings(qtbot) -> None:  # type: ign
     assert check._system.currentData() == "special"
     kept = check.settings().concrete
     assert kept is not None and kept.frame_system == "special"
+
+
+def test_the_cells_of_side_bars_and_of_a_round_column() -> None:
+    from opensees_studio.core.design.rc_detail_model import BarGroup, RcBeamDetail, RcColumnDetail
+    from opensees_studio.views.dialogs.concrete_reinforcement import detail_cells
+
+    three = [BarGroup(n=3, bar="φ20")] * 3
+    beam = RcBeamDetail(
+        element_id=1, top=three, bottom=three, cover=0.05, stirrup="φ10", spacing_end=0.1,
+        spacing_middle=0.2, end_length=1.2, side=BarGroup(n=1, bar="φ12"),
+    )  # fmt: skip
+    assert detail_cells(beam, 1.0)[1].endswith("+ 2 × 1 φ12")
+    column = RcColumnDetail(
+        element_id=2, bar="φ25", n_top=2, n_side=0, n_round=8, cover=0.05, tie="φ10", spacing=0.1
+    )
+    assert detail_cells(column, 1.0) == ("8 φ25", "", "φ10 @ 0.1")

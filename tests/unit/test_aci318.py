@@ -60,6 +60,22 @@ def test_beam_flexure_by_hand() -> None:
     assert capacity == pytest.approx(0.9 * 3 * BAR * FY * (H - 0.06 - a / 2), rel=1e-9)
 
 
+@pytest.mark.parametrize("area", [4e-4, 7e-4, 1e-3, 1.4e-3, 2e-3, 3e-3])
+def test_a_t_beam_with_steel_in_one_face_only(area: float) -> None:
+    """Both senses of curvature give moments of one sign here: the larger one counts."""
+    # Fibres fine enough for the shallow block of the wide flange (a few mm): with the
+    # exact capacity a coarse fibre entering the block makes φPn jump over zero.
+    n, bf, hf, h, d = 30000, 2.0, 0.15, 0.7, 0.64
+    y = h / 2 - (np.arange(n) + 0.5) * h / n
+    concrete = np.column_stack((y, 0.0 * y, np.where(y > h / 2 - hf, bf, B) * h / n))
+    section = RcSection(concrete, np.array([[h / 2 - d, 0.0, area]]), fc=FC, fy=FY, es=200e9)
+    curve = interaction_curve(section, "y")
+    capacity, phi = design_moment_capacity(curve, 0.0, section, 1.0)
+    a = area * FY / (0.85 * FC * bf)
+    assert phi == 0.9
+    assert capacity == pytest.approx(0.9 * area * FY * (d - a / 2), rel=5e-3)
+
+
 def test_column_squash_load_and_maximum() -> None:
     section = _section([(y, z) for y in (-0.19, 0.19) for z in (-0.09, 0.09)])
     p0 = 0.85 * FC * (B * H - 4 * BAR) + FY * 4 * BAR

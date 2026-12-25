@@ -38,6 +38,8 @@ class ChapterJCheck(BaseModel):
         "weld_leg",
         "weld_length",
         "weld_both_sides",
+        "weld_angle",
+        "weld_hss_end",
         "filler_thickness",
         "filler_transfers_force",
         "fn",
@@ -86,9 +88,19 @@ class ChapterJCheck(BaseModel):
     weld_leg: PositiveFloat | None = None
     weld_length: PositiveFloat | None = None
     weld_both_sides: bool = True
+    weld_angle: float = Field(
+        default=0.0,
+        ge=0.0,
+        le=90.0,
+        description="Angle between the load and the weld axis, degrees (kds, J2-5).",
+    )
+    weld_hss_end: bool = Field(
+        default=False,
+        description="Weld to the end of a rectangular HSS in tension: kds = 1.0 (360-22 J2.4).",
+    )
     filler_thickness: PositiveFloat | None = None
     filler_transfers_force: bool = False
-    # J3.1 / J3.6 bolts
+    # J3.7 / J3.11 bolts
     fn: PositiveFloat | None = Field(default=None, description="Nominal bolt stress Fnv or Fnt.")
     bolt_diameter: PositiveFloat | None = None
     bolt_count: PositiveInt | None = None
@@ -103,7 +115,7 @@ class ChapterJCheck(BaseModel):
     deformation: bool = Field(
         default=True, description="Deformation at the bolt hole is a design consideration."
     )
-    # J3.4 slip-critical
+    # J3.9 slip-critical
     mu: PositiveFloat | None = Field(default=None, description="Slip coefficient.")
     tb: PositiveFloat | None = Field(default=None, description="Bolt pretension Tb.")
     slip_planes: PositiveInt | None = None

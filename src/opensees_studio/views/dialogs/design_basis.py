@@ -39,7 +39,12 @@ from PySide6.QtWidgets import (
 )
 
 from opensees_studio.core.analysis import ResponseSpectrumCase, StaticCase
-from opensees_studio.core.combinations import LOAD_ROLE_LABELS, LOAD_ROLES, guess_load_role
+from opensees_studio.core.combinations import (
+    LOAD_ROLE_LABELS,
+    LOAD_ROLES,
+    LoadCombination,
+    guess_load_role,
+)
 from opensees_studio.core.design.direct_analysis import (
     DRIFT_RATIO_LIMIT,
     DriftRatio,
@@ -94,7 +99,7 @@ class DesignBasisDialog(FittedDialog):
 
         code = QGroupBox("Code and method")
         form = QFormLayout(code)
-        form.addRow("Code:", QLabel("AISC 360-16, AISC 341-22, ASCE 7-16/22 combinations"))
+        form.addRow("Code:", QLabel("AISC 360-22, AISC 341-22, ASCE 7-16/22 combinations"))
         self._method = QComboBox()
         self._method.addItems(["LRFD", "ASD"])
         self._method.setCurrentText(self._base.method)
@@ -304,6 +309,10 @@ class DirectAnalysisDialog(FittedDialog):
         kept = [c.id for c in self._project.analyses if not is_direct_analysis_case(c)]
         return max(kept, default=0) + 1
 
+    def _first_combination_id(self) -> int:
+        kept = [c.id for c in self._project.combinations if c.direct_analysis is None]
+        return max(kept, default=0) + 1
+
     def _update_preview(self) -> None:
         ok = self._buttons.button(QDialogButtonBox.StandardButton.Ok)
         try:
@@ -312,6 +321,7 @@ class DirectAnalysisDialog(FittedDialog):
                 self._base,
                 self.roles(),
                 first_id=self._first_id(),
+                first_combination_id=self._first_combination_id(),
                 notional_everywhere=self._everywhere.isChecked(),
             )
         except ValueError as exc:
@@ -321,6 +331,9 @@ class DirectAnalysisDialog(FittedDialog):
             return
         lines = [f"{len(self._generated.cases)} case(s):"]
         for case in self._generated.cases:
+            if not isinstance(case, StaticCase):
+                lines.append(f"  {case.name}")
+                continue
             factors = " ".join(
                 f"{f:+g}×{pid}"
                 for pid, f in zip(case.pattern_ids, case.pattern_factors, strict=True)
@@ -329,12 +342,19 @@ class DirectAnalysisDialog(FittedDialog):
                 f"  {case.name}  [patterns {factors}; notional {case.notional_ratio:g} Yi "
                 f"{case.notional_direction}]"
             )
+        if self._generated.combinations:
+            lines += ["", f"{len(self._generated.combinations)} combination(s):"]
+            lines += [f"  {c.name}" for c in self._generated.combinations]
         lines += ["", *self._generated.notes]
         self._preview.setPlainText("\n".join(lines))
         ok.setEnabled(bool(self._generated.cases))
 
-    def cases(self) -> list[StaticCase]:
+    def cases(self) -> list[Any]:
         return list(self._generated.cases) if self._generated else []
+
+    def combinations(self) -> list[LoadCombination]:
+        """The combinations with a response spectrum the method made."""
+        return list(self._generated.combinations) if self._generated else []
 
     def settings(self) -> DesignSettings:
         """The design basis with the direct analysis method and its cases as the load sets."""

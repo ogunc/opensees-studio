@@ -16,9 +16,9 @@ A beam end whose major-axis moment is released is a **simple** (shear)
 connection; otherwise it is a **moment** connection. The suggested connection
 follows the topology, simple or moment, and the seismic system of the design
 basis (AISC 341 / 358): a shear tab for a simple beam end; the reduced beam
-section (RBS) for an SMF or IMF moment end, a fully restrained moment
-connection otherwise; a gusset plate for a brace; a splice for a column; a base
-plate for a column base.
+section (RBS) for an SMF or IMF moment end, flange plates for another moment end
+at a column flange; a gusset plate for a brace (the SCBF one in that system); a
+splice for a column; a base plate for a column base.
 
 No Qt, no OpenSees.
 """
@@ -50,7 +50,11 @@ Topology = Literal[
 SHEAR_TAB = "Single-plate shear connection (shear tab)"
 RBS = "Reduced beam section, AISC 358 Ch. 5 (Design → Steel Connections → Connections)"
 FR_MOMENT = "Fully restrained moment connection (not checked here)"
-GUSSET = "Gusset plate (Design → Steel Connections → Gussets for SCBF)"
+FLANGE_PLATES = "Flange plates (Design → Steel Connections → Flange Plates, Gussets and HSS Joints)"
+GUSSET_SCBF = "Gusset plate (Design → Steel Connections → Gussets for SCBF)"
+GUSSET = (
+    "Gusset plate or HSS joint (Design → Steel Connections → Flange Plates, Gussets and HSS Joints)"
+)
 SPLICE = "Column splice (Design → Steel Connections → Column Splices for SCBF)"
 BASE = "Base plate (Design → Steel Connections → Base Plates)"
 
@@ -77,7 +81,7 @@ class Connection:
         return self.element_id, self.end
 
 
-def _major_moment(project: Project, element: Any) -> str:
+def major_moment(project: Project, element: Any) -> str:
     """``M3`` or ``M2``: the moment the section is stiffer for (2D: ``M3``)."""
     if project.ndm == 2:
         return "M3"
@@ -89,14 +93,14 @@ def _major_moment(project: Project, element: Any) -> str:
     return "M2" if iy > iz else "M3"
 
 
-def _released(project: Project, element: Any, end: str) -> bool:
+def end_released(project: Project, element: Any, end: str) -> bool:
     releases = getattr(element, "releases", None)
     if releases is None:
         return False
-    return _major_moment(project, element) in releases.end(end).released
+    return major_moment(project, element) in releases.end(end).released
 
 
-def _web_direction(project: Project, element: Any, coords: dict[int, np.ndarray]) -> np.ndarray:
+def web_direction(project: Project, element: Any, coords: dict[int, np.ndarray]) -> np.ndarray:
     """Global direction of the column's depth d (its web), from its local axes."""
     axes = frame_local_axes(
         project.ndm,
@@ -107,7 +111,7 @@ def _web_direction(project: Project, element: Any, coords: dict[int, np.ndarray]
     if axes is None:
         return np.array([1.0, 0.0, 0.0])
     # M3 bends towards local y: a section stiffer for M3 has its depth along y.
-    return axes[1] if _major_moment(project, element) == "M3" else axes[2]
+    return axes[1] if major_moment(project, element) == "M3" else axes[2]
 
 
 def joint_connections(project: Project, settings: DesignSettings | None = None) -> list[Connection]:
@@ -145,7 +149,7 @@ def joint_connections(project: Project, settings: DesignSettings | None = None) 
             continue  # a free tip (a cantilever's end) connects to nothing
         for member, element_id, end in ends:
             element = elements[element_id]
-            simple = _released(project, element, end)
+            simple = end_released(project, element, end)
             support: int | None = None
             topology: Topology = "other"
             if member.role == "beam":
@@ -153,7 +157,7 @@ def joint_connections(project: Project, settings: DesignSettings | None = None) 
                 if column:
                     support_member = column[0]
                     support = support_member.element_ids[0]
-                    web = _web_direction(project, elements[support], coords)
+                    web = web_direction(project, elements[support], coords)
                     other = next(
                         n for n in (member.node_ids[1], member.node_ids[-2]) if n != node_id
                     )
@@ -204,9 +208,9 @@ def _suggest(topology: Topology, simple: bool, seismic: str) -> str:
             return SHEAR_TAB
         if topology == "beam to column flange" and seismic in ("SMF", "IMF"):
             return RBS
-        return FR_MOMENT
+        return FLANGE_PLATES if topology == "beam to column flange" else FR_MOMENT
     if topology == "brace":
-        return GUSSET
+        return GUSSET_SCBF if seismic == "SCBF" else GUSSET
     if topology == "column splice":
         return SPLICE
     if topology == "column base":

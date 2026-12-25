@@ -59,11 +59,17 @@ def sqrt_fc(fc: float) -> float:
 
 
 def punching_vc(
-    fc: float, d: float, b0: float, beta: float, alpha_s: float, lam: float = 1.0
+    fc: float,
+    d: float,
+    b0: float,
+    beta: float,
+    alpha_s: float,
+    lam: float = 1.0,
+    lam_s: float | None = None,
 ) -> float:
-    """``vc`` of Table 22.6.5.2, MPa (no shear reinforcement)."""
+    """``vc`` of Table 22.6.5.2, MPa (no shear reinforcement); ``lam_s`` None = ``λs`` of ``d``."""
     vc = min(0.33, 0.17 * (1.0 + 2.0 / beta), 0.083 * (2.0 + alpha_s * d / b0))
-    return vc * size_effect(d) * lam * sqrt_fc(fc)
+    return vc * (size_effect(d) if lam_s is None else lam_s) * lam * sqrt_fc(fc)
 
 
 def gamma_v(b1: float, b2: float) -> float:

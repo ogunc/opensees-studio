@@ -5,8 +5,9 @@ A composite beam (Design → Composite Beams) and an SJI joist or joist girder
 check writes the note of the check that owns them and, at the end, attaches
 that check's report to its own (``DesignReport.composite``, ``.joists``).
 The reports of the AISC 341 elements checked on their own (buckling-restrained
-braces, SPSW web plates) and of the deck diaphragms are attached the same way
-(``.brbf``, ``.spsw``, ``.diaphragms``).
+braces, SPSW web plates), of the deck diaphragms and of the flange plates, gussets and
+HSS joints are attached the same way (``.brbf``, ``.spsw``, ``.diaphragms``,
+``.steel_joints``).
 """
 
 from __future__ import annotations
@@ -50,6 +51,10 @@ def attach_special_reports(
         from opensees_studio.services.diaphragm_check import diaphragm_check
 
         report.diaphragms = diaphragm_check(project, results, settings)
+    if settings.steel_joints:
+        from opensees_studio.services.steel_joints_check import steel_joints_check
+
+        report.steel_joints = steel_joints_check(project, results, settings)
 
 
 __all__ = ["attach_special_reports", "special_member_notes"]

@@ -15,10 +15,13 @@ from typing import Any
 
 import numpy as np
 
-from opensees_studio.core.design.rc_design import Bar, RectGeometry, column_bars
+from opensees_studio.core.design.rc_design import Bar, column_bars
+from opensees_studio.core.design.rc_round import round_bars
+from opensees_studio.core.design.rc_shapes import CircGeometry, RectGeometry
 from opensees_studio.core.drawings.general_notes import title_block
 from opensees_studio.core.i18n import resource
 from opensees_studio.core.units import UnitSystem, length_scale
+from opensees_studio.services.bar_schedule import bar_schedule
 from opensees_studio.services.drawings import template as t
 from opensees_studio.services.drawings.concrete_common import (
     NOTES_WIDTH,
@@ -56,6 +59,13 @@ def _section(msp: Any, ctype: ColumnType, drawing: ConcreteDrawing, ox: float, o
     dev = drawing.developments
     d = dev[detail.bar].diameter
     tie = _tie_diameter(detail.tie, drawing)
+    if detail.n_round is not None:
+        circle = CircGeometry(b, 0.0, 0.0, cover)
+        for radius, layer in ((b / 2, "S-COLS"), (b / 2 - cover + tie / 2, LAYER_BAR)):
+            msp.add_circle((ox, oy), radius, dxfattribs={"layer": layer})
+        for y, z, _area in round_bars(circle, Bar(detail.bar, d, bar_area(d)), detail.n_round):
+            dot(msp, (ox + z, oy + y), d, LAYER_BAR)
+        return
     rect(msp, ox - b / 2, oy - h / 2, ox + b / 2, oy + h / 2, "S-COLS")
     inset = cover - tie / 2.0
     rect(
@@ -112,6 +122,10 @@ def describe(ctype: ColumnType, drawing: ConcreteDrawing) -> list[str]:
         f"{detail.bar_count} {detail.bar}",
         f"AROS {detail.tie} ({len(along_z)} x {len(along_y)} RAMAS)",
     ]
+    if detail.n_round is not None:
+        lines[0] = f"{ctype.section}: D = {mm_text(ctype.b)}"
+        kind = "ESPIRAL" if detail.spiral else "AROS CIRCULARES"
+        lines[2] = f"{kind} {detail.tie}"
     if detail.spacing_end is not None and detail.end_length is not None:
         lo = detail.end_length / mm
         lines.append(
@@ -150,6 +164,7 @@ def column_sheet(project: Any, drawing: ConcreteDrawing, sheet: str, size: str) 
     cell_w = room_w / COLUMNS
     rows = math.ceil(PER_SHEET / COLUMNS)
     cell_h = (y1 - y0 - 12.0) / rows
+    schedule = bar_schedule(project, drawing=drawing)
     largest = max(max(c.b, c.h) for c in types)
     for esc in SCALES:
         if largest / esc + 10.0 <= min(cell_w - 8.0, cell_h - TEXT_BAND - 14.0):
@@ -180,7 +195,8 @@ def column_sheet(project: Any, drawing: ConcreteDrawing, sheet: str, size: str) 
             alin=t.TA.MIDDLE_CENTER,
         )
         y = centre[1] - hgt / 2.0 - 5.0
-        for line in describe(ctype, drawing):
+        marks = ", ".join(r.mark for r in schedule.rows if r.member == ctype.mark)
+        for line in [*describe(ctype, drawing), f"PLANILLA DE DOBLADO: {marks}"]:
             for part in wrap(line, cell_w - 6.0, 2.5):
                 t.texto(
                     psp, part, (cx - cell_w / 2.0 + 3.0, y), h=2.5, capa="S-ANNO-NOTE", mayus=False

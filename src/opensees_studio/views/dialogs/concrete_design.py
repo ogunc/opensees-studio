@@ -1,4 +1,4 @@
-"""Design → Concrete Frame Check (ACI 318-19): settings, a run, and the member table.
+"""Design → Concrete Frame Check (ACI 318): settings, a run, and the member table.
 
 The window reads the case results the session has and runs nothing itself; the
 check is :func:`services.concrete_design.concrete_frame_check`. OK stores the
@@ -43,6 +43,33 @@ def frame_system_combo(current: str) -> QComboBox:
     return combo
 
 
+def torsion_combo(current: str) -> QComboBox:
+    """Whether the torsion of the analysis is designed whole or may drop to φTcr."""
+    combo = QComboBox()
+    combo.addItem(tr("Equilibrium: the whole Tu (22.7.3.1)"), "equilibrium")
+    combo.addItem(tr("Compatibility: Tu up to φTcr (22.7.3.2)"), "compatibility")
+    combo.setCurrentIndex(max(0, combo.findData(current)))
+    combo.setToolTip(
+        "Compatibility torsion comes from the member twisting with the floor it holds: after "
+        "cracking it sheds to the rest of the structure. Torsion the structure needs to stand "
+        "(a canopy hanging from one beam) is equilibrium torsion."
+    )
+    return combo
+
+
+def slenderness_combo(current: str) -> QComboBox:
+    """Whether the columns get their second-order moments."""
+    combo = QComboBox()
+    combo.addItem(tr("Magnify the column moments (6.6.4)"), "magnified")
+    combo.addItem(tr("Neglect"), "neglected")
+    combo.setCurrentIndex(max(0, combo.findData(current)))
+    combo.setToolTip(
+        "Magnified: the loads that sway a storey by 1 / (1 - Q), and each slender column along "
+        "its length. Cases with P-Delta already carry the sway."
+    )
+    return combo
+
+
 class ConcreteDesignDialog(FittedDialog):
     """Stirrups, λ and the transverse type; Check fills the table."""
 
@@ -68,7 +95,7 @@ class ConcreteDesignDialog(FittedDialog):
             "Every frame member whose section is a fibre section of concrete and bars (or the "
             "elastic twin the Concrete Section Wizard made) is checked at 25 stations over the "
             "load sets of Design → Steel Frame Check: axial force and bending by strain "
-            "compatibility, biaxial bending, shear, the torsion threshold, minimum steel and "
+            "compatibility, biaxial bending, shear, torsion, slenderness, minimum steel and "
             "the tension-controlled limit of beams."
         )
         intro.setWordWrap(True)
@@ -78,8 +105,9 @@ class ConcreteDesignDialog(FittedDialog):
         self._code.addItems(["ACI 318-19", "ACI 318-25"])
         self._code.setCurrentText(stored.code)
         self._code.setToolTip(
-            "Edition of ACI 318 the report cites. Every provision this check uses has the "
-            "same values in 318-19 and 318-25."
+            "Edition of ACI 318 for all the concrete design of the project. 318-25 lowers φ of "
+            "members with axial force below the balanced point, and asks for wider beams in a "
+            "special moment frame."
         )
         form.addRow("Edition:", self._code)
         self._av = self._field(stored.stirrup_area or 157.0 * mm * mm)
@@ -98,6 +126,17 @@ class ConcreteDesignDialog(FittedDialog):
         form.addRow("Transverse reinforcement:", self._transverse)
         self._system = frame_system_combo(stored.frame_system)
         form.addRow("Frame system:", self._system)
+        self._torsion = torsion_combo(stored.torsion)
+        form.addRow("Torsion:", self._torsion)
+        self._slenderness = slenderness_combo(stored.slenderness)
+        form.addRow("Slenderness:", self._slenderness)
+        self._sustained = self._field(stored.sustained_ratio)
+        self._sustained.setRange(0.0, 1.0)
+        self._sustained.setToolTip(
+            "Sustained over total factored axial force: it lowers the stiffness of a slender "
+            "column. 0.6 is the value ACI 318 suggests (R6.6.4.4.4)."
+        )
+        form.addRow("Sustained load ratio βdns:", self._sustained)
         layout.addLayout(form)
         self._shown = {id(f): f.value() for f in (self._av, self._s, self._fyt)}
         run = QPushButton("Check")
@@ -144,16 +183,20 @@ class ConcreteDesignDialog(FittedDialog):
             unchanged = field.value() == self._shown[id(field)]
             return None if stored is None and unchanged else field.value()
 
-        concrete = ConcreteDesign(
-            code="ACI 318-25" if self._code.currentText() == "ACI 318-25" else "ACI 318-19",
-            stirrup_area=kept(self._av, self._stored.stirrup_area),
-            stirrup_spacing=kept(self._s, self._stored.stirrup_spacing),
-            fyt=kept(self._fyt, self._stored.fyt),
-            lam=self._lam.value(),
-            transverse=self._transverse.currentData(),
-            members=base.concrete.members if base.concrete else [],
-            frame_system=self._system.currentData(),
-            walls=base.concrete.walls if base.concrete else [],
+        # What other windows keep here (bars, walls, coupling beams, piles) stays.
+        concrete = (base.concrete or ConcreteDesign()).model_copy(
+            update={
+                "code": "ACI 318-25" if self._code.currentText() == "ACI 318-25" else "ACI 318-19",
+                "stirrup_area": kept(self._av, self._stored.stirrup_area),
+                "stirrup_spacing": kept(self._s, self._stored.stirrup_spacing),
+                "fyt": kept(self._fyt, self._stored.fyt),
+                "lam": self._lam.value(),
+                "transverse": self._transverse.currentData(),
+                "frame_system": self._system.currentData(),
+                "torsion": self._torsion.currentData(),
+                "slenderness": self._slenderness.currentData(),
+                "sustained_ratio": self._sustained.value(),
+            }
         )
         if base.concrete is None and concrete == ConcreteDesign():
             return base

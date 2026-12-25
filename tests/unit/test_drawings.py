@@ -27,7 +27,7 @@ def text_of(notes) -> str:  # type: ignore[no-untyped-def]
 def test_notes_say_what_the_project_holds_and_nothing_else(warehouse) -> None:  # type: ignore[no-untyped-def]
     notes = general_notes(warehouse)
     text = text_of(notes)
-    assert "ACERO: AISC 360-16 (LRFD)" in text
+    assert "ACERO: AISC 360-22 (LRFD)" in text
     assert "AISI S100-16" in text  # cold-formed purlins
     # Steel grades of the members, with their Fy in MPa.
     assert "FY = 344.738 MPa" in text

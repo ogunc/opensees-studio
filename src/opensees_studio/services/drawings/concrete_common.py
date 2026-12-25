@@ -74,7 +74,7 @@ def material_lines(drawing: ConcreteDrawing) -> list[str]:
         "DIMENSIONES EN mm.",
     ]
     if drawing.special:
-        lines.append(_TEXT["special_frame_hoops"])
+        lines.append(_TEXT["special_frame_hoops"].format(code=drawing.code))
     return lines
 
 
@@ -137,8 +137,15 @@ def notes_column(
     t.texto(psp, "LONGITUDES DE DESARROLLO Y TRASLAPE (mm)", (x, y), capa="S-ANNO-NOTE")
     y = table(psp, development_rows(drawing), x, y - 2.5, NOTES_WIDTH) - 5.0
     general = [
-        _TEXT["development_length"],
-        _TEXT["hook_development"] + ("18.8.5.1." if drawing.special else "25.4.3.1 (ψr = 1.6)."),
+        _TEXT["development_length"].format(code=drawing.code),
+        _TEXT["hook_development"]
+        + (
+            "18.8.5.1."
+            if drawing.special
+            else "25.4.3.1 (ψcc = ψr = 1.0)."
+            if drawing.code == "ACI 318-25"
+            else "25.4.3.1 (ψr = 1.6)."
+        ),
         *extra,
     ]
     for line in general:

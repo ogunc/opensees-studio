@@ -276,7 +276,7 @@ class BoltedConnectionDialog(FittedDialog):
             (f"Py [{F}]:", self._py),
             (f"Load at x [{L}]:", self._ex),
             (f"Load at y [{L}]:", self._ey),
-            (f"Bolt available shear (min of J3.6, J3.10) [{F}]:", self._bolt_v),
+            (f"Bolt available shear (min of J3.7, J3.11) [{F}]:", self._bolt_v),
         ):
             group.addRow(label, widget)
             widget.valueChanged.connect(self._refresh)

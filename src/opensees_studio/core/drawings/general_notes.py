@@ -143,7 +143,7 @@ def general_notes(project: Any) -> GeneralNotes:
         codes.append(workspace_code)
     if steel:
         method = getattr(design, "method", "LRFD") if design is not None else "LRFD"
-        code = getattr(design, "code", "AISC 360-16") if design is not None else "AISC 360-16"
+        code = getattr(design, "code", "AISC 360-22") if design is not None else "AISC 360-22"
         codes.append(_TEXT["steel_code"].format(code, method))
         systems = {
             getattr(design, "seismic_system", "none"),
@@ -155,7 +155,8 @@ def general_notes(project: Any) -> GeneralNotes:
         if _cold_formed(project):
             codes.append(_TEXT["cold_formed_code"])
     if concrete or footings or (design is not None and design.concrete is not None):
-        codes.append("CONCRETO: ACI 318-19")
+        edition = getattr(design, "concrete_code", "ACI 318-25")
+        codes.append(f"CONCRETO: {edition}")
     if getattr(project, "masonry_walls", None):
         codes.append(notes.pending(_TEXT["masonry"]))
     basis = getattr(meta, "design_basis", None)

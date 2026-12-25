@@ -1,0 +1,11 @@
+{
+ "SPANISH_HINGES": {
+  "Hinges of concrete beams and columns at δt — ACI 369.1-22": "Rótulas de vigas y columnas de concreto en δt — ACI 369.1-22",
+  "Section": "Sección",
+  "4.2.2.2.2a (embedment)": "4.2.2.2.2a (anclaje en el nudo)",
+  "4.2.2.2.2a (splices)": "4.2.2.2.2a (empalmes)",
+  "4.2.2.2.2b (splices)": "4.2.2.2.2b (empalmes)",
+  "4.2.2.2.2c (splices)": "4.2.2.2.2c (empalmes)",
+  "ρt < 0.0005": "ρt < 0,0005: elástica"
+ }
+}

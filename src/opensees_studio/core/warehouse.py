@@ -1723,7 +1723,7 @@ class WarehouseLoads:
     """The combinations to make instead of the code's (the wizard's
     Combinations page); None makes the code's."""
     direct_analysis: bool = False
-    """AISC 360-16 Chapter C: every combination solved to second order, with the
+    """AISC 360 Chapter C: every combination solved to second order, with the
     reduced stiffness and the notional loads (``core.warehouse_direct``)."""
     seismic_system_x: str = "none"
     """The AISC 341 lateral system across the building, for the steel check

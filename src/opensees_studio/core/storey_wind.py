@@ -37,8 +37,8 @@ Each direction gives one load pattern and static case (``WIND X``, ``WIND
 Y``); the combination generators read ``WIND`` as the wind role and take each
 case with both signs, which for these forces is the wind from the other side.
 
-Not covered yet: the roof's uplift, the pressures on the cladding (shells or
-facade members with their own Cp), components and cladding, and the minimum
+The roof's uplift and the pressures on the cladding are
+:mod:`~opensees_studio.core.surface_wind`. Not covered: the minimum
 load of ASCE 7 27.1.5 (0.77 kN/m², 16 psf, on the walls), which the preview
 reports when the wall pressure is below it.
 

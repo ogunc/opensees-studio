@@ -25,6 +25,33 @@ NspSystem = Literal[
 ]
 
 
+class ConcreteHingeSettings(BaseModel):
+    """What the ACI 369.1-22 hinge tables need that the model does not say."""
+
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
+
+    nominal_strengths: bool = Field(
+        default=False,
+        description="The concrete, bars and stirrups are nominal: take them times 1.50, 1.25 "
+        "and 1.25 (Table 2.2.1.2). False: they are the expected strengths already.",
+    )
+    beams: Literal["flexure", "splice", "embedment"] = Field(
+        default="flexure",
+        description="What controls the beams (Table 4.2.2.2.2a): neither of the other two, "
+        "inadequate development or splices along the span, or embedment into the joint.",
+    )
+    columns_spliced: bool = Field(
+        default=False,
+        description="Columns controlled by inadequate development or splices (Table 4.2.2.2.2b).",
+    )
+    ties_anchored: bool = Field(
+        default=True, description="Ties anchored in the core (135° hooks): larger ρt limit."
+    )
+    serialize_without_defaults = omit_when_default(
+        "nominal_strengths", "beams", "columns_spliced", "ties_anchored"
+    )
+
+
 class NspSettings(BaseModel):
     """What Eq. 7-29 needs beyond the pushover curve."""
 
@@ -48,6 +75,7 @@ class NspSettings(BaseModel):
     weight: PositiveFloat | None = Field(
         default=None, description="Effective seismic weight W; None = g × mass along the push."
     )
+    concrete_hinges: ConcreteHingeSettings = Field(default_factory=ConcreteHingeSettings)
     serialize_without_defaults = omit_when_default(
         "ti",
         "c0",
@@ -59,4 +87,5 @@ class NspSettings(BaseModel):
         "near_field",
         "alpha_pdelta",
         "weight",
+        "concrete_hinges",
     )

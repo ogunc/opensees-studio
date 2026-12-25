@@ -2,7 +2,7 @@
 title: File → Export → Drawings (DXF / PDF)
 group: File
 summary: The structural drawing sheets as DXF (AutoCAD 2013) and PDF, with the title block of File → Project Information.
-see_also: file.project_info, file.export_report, file.calc_memory
+see_also: design.bar_schedule, file.project_info, file.export_report, file.calc_memory
 order: 315
 ---
 
@@ -16,7 +16,7 @@ on the sheets is Spanish (`data/i18n/es_drawings.json`).
 # Sheets
 - **S-001, general notes and symbols**: project data, design codes, loads,
   materials, welding, foundations, paint and erection, and the symbols used on
-  the sheets. The code editions are those of the program's checks (AISC 360-16,
+  the sheets. The code editions are those of the program's checks (AISC 360-22,
   AISC 341-22 when a seismic system is set, AISI S100-16 for cold-formed
   members, ACI 318-19 for concrete and footings, AASHTO LRFD 9th ed. for a
   bridge, AWWA D100-21 for a tank). Materials are those the members use, with
@@ -94,10 +94,11 @@ and columns of a 3D model):
   share a mark `V-1`, `V-2`… and the sheet lists every line and level where
   each goes. Each type is an elevation at 1:50 (1:100, 1:200 if it does not
   fit): the column stubs and grid bubbles, the continuous bars of each face
-  (the fewest of its three zones) hooked at 90° into the end columns, the added
-  bars of each zone with count, size and length (over a support from the joint
-  to L/4 + max(d, 12 db), in the middle from L/4 − that to 3L/4 + that, ACI
-  318-19 9.7.3.3), every stirrup (the first at 50 mm from the face, closer over
+  (the fewest of its three zones) hooked at 90° into the end columns and lapped
+  where they are longer than a commercial bar, the added bars of each zone (over
+  a support, one piece to L/4 + max(d, 12 db) of each span; in the middle from
+  L/4 − that to 3L/4 + that, ACI 318-19 9.7.3.3), each with its count, size,
+  mark and cut length, every stirrup (the first at 50 mm from the face, closer over
   2 h from each face) with the counts, the axis-to-axis spans, and the sections
   A-A (end zone) and B-B (middle) of the first span at twice the scale.
 - **S-401, S-402…, column schedule**: eight column types per sheet, each as
@@ -112,9 +113,19 @@ Both carry a notes column: f'c and fy, the special frame's hook and splice
 rules, and a table of development and splice lengths per bar size: ld of the
 simplified expressions of 25.4.2.3 (clear spacing and cover at least db,
 minimum stirrups; top bars ψt = 1.3), ldh of a standard 90° hook by 25.4.3.1
-(ψr = 1.6) or 18.8.5.1 in a special frame, and class B lap splices of 1.3 ld,
-rounded up to 50 mm. Check the conditions on site; the slab, the joints'
-details and the bar bending schedule are not drawn.
+(ψr = 1.6; with ACI 318-25 its own expression, ψcc = ψr = 1.0) or 18.8.5.1 in a special frame, and class B lap splices of 1.3 ld,
+rounded up to 50 mm. Check the conditions on site; the slab and the joints'
+details are not drawn.
+
+When there are designed beams, columns or footings:
+
+- **S-603, S-604… Planilla de doblado**: the bar bending schedule of
+  Design → Bar Bending Schedule, 27 marks per sheet (each fits on an A3): member, mark,
+  size, sketch of the shape with its out-to-out dimensions, number of bars, cut
+  length, mass and place. The marks are those of the beam, column and footing
+  sheets.
+- **Reinforcing steel summary**, the last one: length and mass per bar size
+  and the commercial bars to order.
 
 # POR DEFINIR
 A value the model or a calculation does not give is never invented: it reads

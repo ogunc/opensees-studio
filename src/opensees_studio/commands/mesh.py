@@ -43,8 +43,13 @@ class MeshCommand(ProjectCommand):
         return self._plan
 
     def redo(self) -> None:
+        self._before = snapshot_project(self.project)
+        self._replace()
+        self._notify()
+
+    def _replace(self) -> None:
+        """Put the plan into the project; what hung from a replaced element follows."""
         project = self.project
-        self._before = snapshot_project(project)
         removed = set(self._plan.removed_element_ids)
 
         for pattern in project.load_patterns:
@@ -136,7 +141,6 @@ class MeshCommand(ProjectCommand):
                 parents,
                 {n.id: np.asarray(n.coords, dtype=float) for n in self._plan.new_nodes},
             )
-        self._notify()
 
     def _shell_parents(
         self, project: Any, removed: set[int]

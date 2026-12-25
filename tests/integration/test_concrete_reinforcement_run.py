@@ -9,14 +9,6 @@ import pytest
 
 pytest.importorskip("openseespy")
 
-from tools.verification_manual import ACI_B as B
-from tools.verification_manual import ACI_FC as FC
-from tools.verification_manual import ACI_FY as FY
-from tools.verification_manual import ACI_H as H
-from tools.verification_manual import ACI_SPAN as SPAN
-from tools.verification_manual import ACI_W as W
-from tools.verification_manual import aci_beam_project
-
 from opensees_studio.core.design.rc_detail_model import RcBeamDetail, RcColumnDetail
 from opensees_studio.core.design.settings import DesignLoadSet, DesignSettings
 from opensees_studio.services import load_project
@@ -24,6 +16,13 @@ from opensees_studio.services.concrete_design import concrete_frame_check
 from opensees_studio.services.concrete_reinforcement import apply_design, design_reinforcement
 from opensees_studio.services.opensees_runner import OpenSeesRunner
 from opensees_studio.services.rc_detail_sections import bar
+from opensees_studio.services.verification.design_concrete import ACI_B as B
+from opensees_studio.services.verification.design_concrete import ACI_FC as FC
+from opensees_studio.services.verification.design_concrete import ACI_FY as FY
+from opensees_studio.services.verification.design_concrete import ACI_H as H
+from opensees_studio.services.verification.design_concrete import ACI_SPAN as SPAN
+from opensees_studio.services.verification.design_concrete import ACI_W as W
+from opensees_studio.services.verification.design_concrete import aci_beam_project
 
 EXAMPLES = Path(__file__).resolve().parents[2] / "examples"
 
@@ -80,10 +79,10 @@ def test_the_report_prints_the_designed_bars_in_both_languages() -> None:
     results = {1: OpenSeesRunner(project).run(project.analyses[0])}
     designed = apply_design(DesignSettings(), design_reinforcement(project, results))
     page = build_report(project.model_copy(update={"design": designed}), results)
-    assert "Concrete frame members — ACI 318-19" in page
+    assert "Concrete frame members — ACI 318-25" in page
     assert "Designed" in page and "(designed bars)" not in page
     spanish = translate_html(page, "es")
-    assert "Elementos de pórtico de concreto — ACI 318-19" in spanish
+    assert "Elementos de pórtico de concreto — ACI 318-25" in spanish
     assert "Flexión M3 con carga axial" in spanish or "Cortante V2" in spanish
 
 

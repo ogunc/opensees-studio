@@ -351,7 +351,7 @@ def test_a_concrete_members_sheet_lists_its_ratios() -> None:
         ratios={"Axial-flexure": 0.71, "Shear V2": 0.32},
     )
     page = member_sheet(_project(), member, language="en")
-    assert "ACI 318-19" in page and "Element E3 - C40x40" in page
+    assert "ACI 318-25" in page and "Element E3 - C40x40" in page
     assert "Shear V2" in page and "22.4" in page
     with pytest.raises(ValueError):
         member_sheet(_project(), member, language="fr")  # type: ignore[arg-type]

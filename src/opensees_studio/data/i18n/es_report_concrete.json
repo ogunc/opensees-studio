@@ -48,6 +48,27 @@
   "SMF column: hx ≤ 350 mm": "Columna PEM: hx ≤ 350 mm",
   "SMF column: least dimension ≥ 300 mm": "Columna PEM: dimensión menor ≥ 300 mm",
   "SMF column: ρ ≤ 0.06": "Columna PEM: ρ ≤ 0.06",
-  "SMF column: ρ ≥ 0.01": "Columna PEM: ρ ≥ 0.01"
+  "SMF column: ρ ≥ 0.01": "Columna PEM: ρ ≥ 0.01",
+  "Shear (resultant)": "Cortante (resultante)",
+  "Flexure (resultant) with axial force": "Flexión (resultante) con carga axial",
+  "Shear and torsion: section size": "Cortante y torsión: tamaño de la sección",
+  "Shear and torsion: stirrups": "Cortante y torsión: estribos",
+  "Torsion: longitudinal steel": "Torsión: acero longitudinal",
+  "Torsion: stirrup spacing": "Torsión: separación de estribos",
+  "Torsion: closed stirrups": "Torsión: estribos cerrados",
+  "Torsion over the threshold (22.7) needs closed stirrups with 135° hooks (25.7.1.6); it was taken whole, as equilibrium torsion (22.7.3.1).": "La torsión sobre el umbral (22.7) necesita estribos cerrados con ganchos de 135° (25.7.1.6); se tomó completa, como torsión de equilibrio (22.7.3.1).",
+  "Torsion over the threshold (22.7) needs closed stirrups with 135° hooks (25.7.1.6); it was reduced to φTcr where larger, as compatibility torsion (22.7.3.2).": "La torsión sobre el umbral (22.7) necesita estribos cerrados con ganchos de 135° (25.7.1.6); se redujo a φTcr donde era mayor, como torsión de compatibilidad (22.7.3.2).",
+  "The confinement and capacity shear of Chapter 18 are not checked in circular columns.": "En las columnas circulares no se verifican el confinamiento ni el cortante por capacidad del capítulo 18.",
+  "In the bottom bars, + 2 × n are the torsion bars on the two side faces, along the whole beam.": "En las barras inferiores, + 2 × n son las barras de torsión de las dos caras laterales, a lo largo de toda la viga.",
+  "The slenderness of columns (6.6.4) is not in these results.": "La esbeltez de las columnas (6.6.4) no está en estos resultados.",
+  "Slender columns by moment magnification (6.6.4): k = 1 along the length, and δs = 1 / (1 - Q) on the loads that sway a storey.": "Columnas esbeltas por magnificación de momentos (6.6.4): k = 1 a lo largo de la columna, y δs = 1 / (1 - Q) en las cargas que desplazan el piso.",
+  "The sway of the storeys takes the stiffness of the analysis: it should be the cracked one (6.6.3.1.1). Cases with P-Delta already carry it and are not magnified for sway.": "El desplazamiento de los pisos usa la rigidez del análisis: debe ser la fisurada (6.6.3.1.1). Los casos con P-Delta ya lo incluyen y no se magnifican por él.",
+  "Storey sway X": "Desplazamiento lateral del piso X",
+  "Storey sway Y": "Desplazamiento lateral del piso Y",
+  "Slenderness M3: critical load": "Esbeltez M3: carga crítica",
+  "Slenderness M2: critical load": "Esbeltez M2: carga crítica",
+  "Slenderness M3: second-order moment": "Esbeltez M3: momento de segundo orden",
+  "Slenderness M2: second-order moment": "Esbeltez M2: momento de segundo orden",
+  "SMF column: hx": "Columna PEM: hx"
  }
 }

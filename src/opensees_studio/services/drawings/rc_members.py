@@ -16,7 +16,8 @@ The development lengths are those of ACI 318-19: straight bars by the simplified
 expressions of 25.4.2.3 (clear spacing at least db, stirrups at least the
 minimum, ψe = 1, ψg by fy, ψt = 1.3 for top bars), standard 90° hooks by
 25.4.3.1 (ψe = ψo = 1, ψr = 1.6 as without confining ties, ψc by f'c), or by
-18.8.5.1 in a special moment frame. Lap splices are class B, 1.3 ld (25.5.2).
+18.8.5.1 in a special moment frame. With ACI 318-25 the hook of 25.4.3.1 is that of
+:func:`core.design.footing.hooked_development_length`. Lap splices are class B, 1.3 ld (25.5.2).
 """
 
 from __future__ import annotations
@@ -27,7 +28,9 @@ from typing import Any
 
 import numpy as np
 
+from opensees_studio.core.design.footing import hooked_development_length
 from opensees_studio.core.design.rc_detail_model import RcBeamDetail, RcColumnDetail
+from opensees_studio.core.design.rc_shapes import RectGeometry
 from opensees_studio.core.design.settings import ConcreteDesign
 from opensees_studio.core.drawings.framing import plan_levels, plan_system
 from opensees_studio.core.grid_view import default_window
@@ -69,7 +72,12 @@ class Development:
 
 
 def development(
-    name: str, diameter: float, fc_mpa: float, fy_mpa: float, special: bool
+    name: str,
+    diameter: float,
+    fc_mpa: float,
+    fy_mpa: float,
+    special: bool,
+    code: str = "ACI 318-19",
 ) -> Development:
     """ld (25.4.2.3, simplified), ldh (25.4.3.1 or 18.8.5.1) of a bar of ``diameter`` mm."""
     root = math.sqrt(min(fc_mpa, 70.0))  # 25.4.1.4: √f'c ≤ 8.3 MPa
@@ -80,6 +88,8 @@ def development(
     ld_top = round_up(max(1.3 * ld, 300.0))
     if special:
         ldh = fy_mpa * diameter / (5.4 * root)
+    elif code == "ACI 318-25":
+        ldh = hooked_development_length(diameter, fc_mpa, fy_mpa, code=code)
     else:
         psi_c = min(1.0, fc_mpa / 105.0 + 0.6)
         ldh = fy_mpa * psi_c * 1.6 / (23.0 * root) * diameter**1.5
@@ -107,6 +117,8 @@ class Span:
     spacing_end: float
     spacing_middle: float
     end_length: float
+    side: tuple[int, str] | None = None
+    """Torsion bars on each side face."""
 
     def signature(self) -> tuple[Any, ...]:
         return (
@@ -120,6 +132,7 @@ class Span:
             round(self.spacing_end),
             round(self.spacing_middle),
             round(self.end_length),
+            self.side,
         )
 
 
@@ -139,12 +152,19 @@ class BeamRun:
     """The grid line at each joint ('' where none)."""
     mark: str = ""
     places: list[str] = field(default_factory=list)
+    hf: float = 0.0
+    """Flange thickness of a T or an L, mm (0: a rectangle)."""
+    overhangs: tuple[float, float] = (0.0, 0.0)
+    flange_on_top: bool = True
 
     def signature(self) -> tuple[Any, ...]:
         return (
             round(self.b),
             round(self.h),
             round(self.cover),
+            round(self.hf),
+            tuple(round(o) for o in self.overhangs),
+            self.flange_on_top,
             tuple(s.signature() for s in self.spans),
         )
 
@@ -182,6 +202,8 @@ class ColumnType:
     levels: list[str] = field(default_factory=list)
     clear_height: float = 0.0
     """The smallest clear height of its columns, mm."""
+    elements: list[int] = field(default_factory=list)
+    """Every column of this type."""
 
     def legs(self, drawing: ConcreteDrawing) -> tuple[list[int], list[int]]:
         """Bars with a tie leg on a ±y face (along z) and on a ±z face (along y, corners in).
@@ -189,6 +211,8 @@ class ColumnType:
         The design's legs, raised where 25.7.2.3 needs more support.
         """
         detail = self.detail
+        if detail.n_round is not None:
+            return [0, 1], [0, 1]  # a circular tie crosses any diameter twice
         d = drawing.developments[detail.bar].diameter
         inner_b = self.b - 2.0 * self.cover - d
         inner_h = self.h - 2.0 * self.cover - d
@@ -224,6 +248,8 @@ class ConcreteDrawing:
     special: bool
     developments: dict[str, Development]
     units: UnitSystem
+    frame: RcFrame
+    code: str = "ACI 318-19"
 
 
 def _concrete(project: Any) -> ConcreteDesign | None:
@@ -344,6 +370,7 @@ def _run(
                 detail.spacing_end / mm,
                 detail.spacing_middle / mm,
                 detail.end_length / mm,
+                (detail.side.n, detail.side.bar) if detail.side is not None else None,
             )
         )
         lines = xs if direction == "X" else ys
@@ -354,16 +381,25 @@ def _run(
     line = _name(ys if direction == "X" else xs, coords[1 if direction == "X" else 0], window)
     level = _level(levels, coords[2], window)
     detail0: RcBeamDetail = details[chain[0]]
+    geometry = first.geometry
+    flange: dict[str, Any] = {}
+    if isinstance(geometry, RectGeometry) and geometry.flanged:
+        flange = {
+            "hf": geometry.hf / mm,
+            "overhangs": (geometry.overhangs[0] / mm, geometry.overhangs[1] / mm),
+            "flange_on_top": (geometry.flange_side > 0) == detail0.top_is_positive_y,
+        }
     return BeamRun(
         direction,
         line,
         level,
-        first.geometry.b / mm,
-        first.geometry.h / mm,
+        geometry.b / mm,
+        geometry.h / mm,
         detail0.cover / mm,
         first.name.split(" (")[0],
         spans,
         axes,
+        **flange,
     )
 
 
@@ -393,6 +429,7 @@ def _columns(project: Any, frame: RcFrame, details: dict[int, Any], mm: float) -
                 clear_height=math.inf,
             )
         ctype = types[key]
+        ctype.elements.append(eid)
         bottom, top = frame.column_ends(eid)
         x, y, _z = project.node(bottom).coords
         place = (_name(xs, x, window) + _name(ys, y, window)) or f"({x:g}, {y:g})"
@@ -439,13 +476,19 @@ def concrete_drawing(project: Any) -> ConcreteDrawing | None:
     for run in beams:
         for span in run.spans:
             sizes |= {b for _n, b in (*span.top, *span.bottom) if _n}
+            if span.side is not None:
+                sizes.add(span.side[1])
     for ctype in columns:
         sizes.add(ctype.detail.bar)
     developments = {
-        name: development(name, bar(name, units).diameter / mm, fc_mpa, fy_mpa, special)
+        name: development(
+            name, bar(name, units).diameter / mm, fc_mpa, fy_mpa, special, concrete.code
+        )
         for name in sorted(sizes, key=lambda n: bar(n, units).diameter)
     }
-    return ConcreteDrawing(beams, columns, fc_mpa, fy_mpa, special, developments, units)
+    return ConcreteDrawing(
+        beams, columns, fc_mpa, fy_mpa, special, developments, units, frame, concrete.code
+    )
 
 
 __all__ = [

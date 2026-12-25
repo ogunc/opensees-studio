@@ -1,15 +1,16 @@
 ---
-title: Design → Footings (ACI 318-19, Soil)
+title: Design → Footings (ACI 318, Soil)
 group: Design
 summary: An isolated spread footing under every support: the soil and the concrete.
-see_also: design.footing_pressures, design.base_plates, design.concrete_check
+see_also: design.footing_pressures, design.pile_caps, design.mats, design.base_plates, design.concrete_check
 order: 430
 ---
 
 One row per **support restrained in Uz**. Tick the first column to give the
 support a footing (every support starts ticked the first time). AISC stops at
 the base plate (Design → Steel Connections → Base Plates); the footing under it
-is reinforced concrete and is checked after **ACI 318-19**.
+is reinforced concrete and is checked after **ACI 318-19**, or ACI 318-25 when it is the
+**Edition** of Design → Concrete Frame Check.
 
 # Geometry and materials
 - **L** along global X, **B** along global Y, thickness **h**. The support sits
@@ -86,8 +87,15 @@ developed in tension with a 90° hook (25.4.3.1). The soil carries only the
 balance 0.9 W − T while 0.9 × the weight of the slab and the fill presses on
 the slab, so the slab hangs from the column: **Flexure (top bars)** checks the
 hogging moment at the column face, each direction, against the top bars
-(13.2.7.1; NG without them), with their spacing (7.7.2.3). Combined footings, strip footings, mats and piles are
-not covered.
+(13.2.7.1; NG without them), with their spacing (7.7.2.3). Strip footings are not covered. A mat is
+Design → Mat Foundations; a support on piles goes to Design → Pile Caps and gets
+no footing here.
+
+**ACI 318-25** changes three things here. One-way shear is `Vc = 0.17 λ √f'c b d` and
+punching has `λs = 1`, both allowed to a footing on soil designed as rigid, as these are
+(13.2.6.2). The 90° hook of a column bar (25.4.3.1) is `fy ψs db / (4.15 λ √f'c)`, with ψs
+from 1.0 (No. 9 or smaller) to 1.5 (No. 18), and no reduction for cover or ties. The SI
+edition prints 21 in the place of 4.15; it is a misprint, and the inch-pound value is used.
 
 # Combined footings
 Select two or more supports and press **Combine the selected supports**: one

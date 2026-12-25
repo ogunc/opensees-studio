@@ -22,7 +22,8 @@ defining materials, sections, loads, and analysis cases.
 | `steel_mrf_leaning_column.osmodel` | 33 | 32 | Modal, Static, Transient EQ | Solved from the example by Amir Hossein Namadchi, after Kolay and Ricles (2016): a two-storey steel frame of displacement-based fibre members (WFSection2d layout) with a P-Delta leaning column tied to it, Rayleigh damping on the initial stiffness and three times the 1994 Northridge record (RSN960) after the gravity; compared with the original script at every step (see below) |
 | `double_layer_dome.osmodel` | 390 | 1410 | Modal, Transient | Solved from the example by Amir Hossein Namadchi, after Namadchi, Fattahi and Alamatian (2017): a shallow steel dome of two layers, 1410 corotational bars with consistent mass, six modes and 800 steps of a harmonic load on the 180 joints of the top layer; equal to the original script (see below) |
 | `rc_frame_3d.osmodel` | 8 | 8 | Static, Modal, Pushover × 2, Transient EQ × 2 | Solved from the example by Amir Hossein Namadchi, after the model of Fernando Gutierrez Urzua: a one-storey reinforced concrete frame in 3D with force-based fibre members (confined core, trapezoidal cover as quadrilateral patches, Concrete02 and Steel02), gravity, three modes, pushovers in X and Y to 0.1 m and the record in X and in Y after the gravity; compared with the original script case by case (see below) |
-| `steel_frame_design.osmodel` | 9 | 10 | Static × 3, combinations × 3 | Design → Steel Frame Check (AISC 360-16) on W shapes from the Section Library, member overrides (Lb = 2 m on the beams), storeys for the drift check; walked through in [Tutorial 1](../docs/tutorials/01-steel-frame-design.md) |
+| `steel_frame_design.osmodel` | 9 | 10 | Static × 3, combinations × 3 | Design → Steel Frame Check (AISC 360) on W shapes from the Section Library, member overrides (Lb = 2 m on the beams), storeys for the drift check; walked through in [Tutorial 1](../docs/tutorials/01-steel-frame-design.md) |
+| `coupled_shell_wall.osmodel` | 495 | 420 | Static × 3, Modal, Response spectrum (CQC), combinations × 8 | A five-storey concrete wall of shells with a door per storey, its shells labelled as piers P1 and P2 and spandrel S1 (Assign → Area → Pier and Spandrel Labels): the Piers and spandrels results tab gives the axial force, shear and moment of each one in every storey, and Design → Concrete Walls checks them as special walls (ACI 318-19 18.10) |
 | `seaoc_v3_e1_wall.osmodel` | 9 | 8 | Static × 3, combinations × 4 | SEAOC 2012 IBC SSDM Vol. 3 Design Example 1, an eight-storey special reinforced concrete wall as a stack of frame members with the forces of the manual, and the wall (end bars, curtains, ties) saved for the special wall check (ACI 318-19 18.10); the comparison is in [docs/validation/seaoc.md](../docs/validation/seaoc.md) |
 | `seaoc_v3_e2_coupled_wall.osmodel` | 52 | 58 | Static × 1 | SEAOC 2012 IBC SSDM Vol. 3 Design Example 2, a six-storey wall of three piers joined by nine diagonally reinforced coupling beams as a wide-column frame (cracked stiffness, floors tying the piers), the lateral forces of the manual and the coupling beams saved for the coupling beam check (ACI 318-19 18.10.7); the comparison is in [docs/validation/seaoc.md](../docs/validation/seaoc.md) |
 | `seaoc_v4_e1_smf.osmodel`, `seaoc_v4_e1_smf_line1.osmodel` | 188 / 28 | 216 / 42 | Static × 10 / 3, Modal, combinations × 17 / 5 | SEAOC 2012 IBC SSDM Vol. 4 Design Example 1, a six-storey steel SMF with RBS connections, rebuilt to compare the manual's numbers with the program's (each script lists the data it takes from the manual, with page numbers, and what it assumes; the comparison is in [docs/validation/seaoc.md](../docs/validation/seaoc.md)) |
@@ -92,6 +93,15 @@ defining materials, sections, loads, and analysis cases.
 | `seaoc_v1_e36_p_delta.osmodel` | 16 | 15 | Static × 5 (one P-delta with gravity preload) | SEAOC Vol. 1 Example 36: fifteen-storey SMF stick; θ = 0.103, θmax = 0.1136 and the P-delta drift 4.415 in |
 | `seaoc_v1_e37_rs_scaling.osmodel` | 2 | 1 | Static × 2, Modal, Response spectrum × 2 | SEAOC Vol. 1 Example 37: one storey with W = 86,050 kips, Tx = 0.95 s, Ty = 0.70 s, ELF and response spectrum cases on Table 37-1, for the spectrum scale check |
 | `seaoc_v1_e44_drift_limit.osmodel` | 5 | 4 | Static | SEAOC Vol. 1 Example 44: four-storey SMF stick with the example's δxe; drifts against Δa / ρ = 0.0192 h |
+
+## Verification models
+
+[`verification/`](verification) holds the models of the
+[Verification Manual](../docs/verification-manual.md), one file per model, named
+by its case (`V-01_…`, `V-25a_…` when a case has several). Open one, press Run and
+compare with the manual: the case says where to read each quantity, and the same
+text is in File → Project Information. They are written by
+`python tools/verification_manual.py --write`, not by a script of this folder.
 
 ## Quick tour
 

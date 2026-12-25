@@ -127,11 +127,8 @@ class ImportsController(QObject):
         The whole model is replaced, so this asks about unsaved changes like Open
         does. What the file has and the import cannot carry is written to the log.
         """
-        from opensees_studio.services.sap2000_text import (
-            Sap2000TextError,
-            import_s2k,
-            read_s2k,
-        )
+        from opensees_studio.services.sap2000_text import import_s2k, read_s2k
+        from opensees_studio.services.sap2000_units import Sap2000TextError
 
         if not self._confirm_discard("Importing a SAP2000 text file"):
             return
@@ -181,7 +178,7 @@ class ImportsController(QObject):
         storeys come across, floors and walls are reported as not imported.
         """
         from opensees_studio.services.etabs_text import EtabsTextError, import_e2k
-        from opensees_studio.services.sap2000_text import Sap2000TextError
+        from opensees_studio.services.sap2000_units import Sap2000TextError
 
         if not self._confirm_discard("Importing an ETABS text file"):
             return

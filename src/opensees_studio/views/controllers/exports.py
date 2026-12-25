@@ -126,7 +126,8 @@ class ExportsController(QObject):
 
     def s2k(self) -> None:
         """File → Export → SAP2000 Text: the frame model as SAP2000 text tables."""
-        from opensees_studio.services.sap2000_text import Sap2000TextError, export_s2k
+        from opensees_studio.services.sap2000_text import export_s2k
+        from opensees_studio.services.sap2000_units import Sap2000TextError
 
         if self._vm.project is None:
             QMessageBox.information(
