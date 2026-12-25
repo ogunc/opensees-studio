@@ -158,13 +158,13 @@ def fingerprint(result: Any) -> Fingerprint:
 
 
 # ─────────────────────────── running ───────────────────────────
-def run_project(path: Path) -> dict[str, Fingerprint]:
-    """Every case of the project at ``path``, through the CLI: case id → fingerprint."""
+def run_project(path: Path, cases: list[int] | None = None) -> dict[str, Fingerprint]:
+    """Every case (or ``cases``) of the project at ``path``, through the CLI: id → fingerprint."""
     from opensees_studio.services import load_project
     from opensees_studio.services.result_store import load_manifest, load_results
 
     project = load_project(path)
-    ids = [str(case.id) for case in project.analyses]
+    ids = [str(case.id) for case in project.analyses if cases is None or case.id in cases]
     if not ids:
         return {}
     with tempfile.TemporaryDirectory(prefix="snapshot_") as tmp:

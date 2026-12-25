@@ -12,19 +12,25 @@ from collections.abc import Iterator
 import pytest
 
 from tests.examples_guard import changes, snapshot
-from tests.sharding import assign, load_weights, parse_shard
+from tests.sharding import assign, load_weights, parse_shard, unit_of, unit_weights
 
 
 @pytest.hookimpl(tryfirst=True)
 def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item]) -> None:
-    """Keep this CI shard's files (``PYTEST_SHARD``) and what must run in one process together."""
+    """Keep this CI shard's tests (``PYTEST_SHARD``) and what must run in one process together."""
     wanted = os.environ.get("PYTEST_SHARD")
     if wanted:
         number, total = parse_shard(wanted)
-        files = {item: item.nodeid.partition("::")[0] for item in items}
-        shards = assign(files.values(), total, load_weights())
-        config.hook.pytest_deselected(items=[i for i in items if shards[files[i]] != number])
-        items[:] = [i for i in items if shards[files[i]] == number]
+        weights = load_weights()
+        units = {i: unit_of(i.nodeid, weights, shares_a_fixture(i)) for i in items}
+        weights = unit_weights({i.nodeid: unit for i, unit in units.items()}, weights)
+        shards = assign(units.values(), total, weights)
+        config.hook.pytest_deselected(items=[i for i in items if shards[units[i]] != number])
+        items[:] = [i for i in items if shards[units[i]] == number]
+        if config.getoption("numprocesses", None) or hasattr(config, "workerinput"):
+            # The slowest first (CI passes --no-loadscope-reorder), so that no
+            # process is still on a long test when the others have finished.
+            items.sort(key=lambda i: -weights.get(units[i], 0.0))
     if config.pluginmanager.hasplugin("xdist"):
         for item in items:  # with --dist loadgroup, a module's shared fixture is built once
             if shares_a_fixture(item):

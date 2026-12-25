@@ -1195,8 +1195,10 @@ are wanted, and they enter whole, in one merge, not by cutting the history.
 1. One integration branch, `intake/fork`, on origin; all intake work happens there.
 2. `main` is frozen except for urgent fixes, and stays clean and releasable.
 3. At the start of every session `main` is merged into `intake/fork`.
-4. Every session ends pushed, with the full CI workflow run on the branch
-   (Actions → CI → Run workflow, branch `intake/fork`).
+4. Every session ends pushed, with the CI workflow run on the branch (Actions → CI →
+   Run workflow, branch `intake/fork`): the Linux suites, about 5 minutes. Windows is
+   left for the end (owner's ruling, 2026-12-25): it runs once, on GitHub's machines,
+   in slice I8 (the `full` box). No slice asks for a test run on the owner's computer.
 5. One pull request to `main` at the end (slice I8), when every check and audit is green.
 
 ### Notes to the contributor
@@ -1275,8 +1277,7 @@ In order, one box each, each small enough for one session (I6 may take more).
   tip and of every bundle; the English guard green (about 350 source strings and 31 help
   lines on his `main`): Spanish strings moved to data files, code citations (RNC-07) kept
   as citations.
-- ⬜ **I5. Suites**: unit, integration and GUI green on Linux, then on Windows, on the
-  branch's CI.
+- ⬜ **I5. Suites**: unit, integration and GUI green on Linux, on the branch's CI.
 - ⬜ **I6. Core audits** green and extended to the new items, before the merge:
   - ⬜ Inputs
   - ⬜ Command forms
@@ -1298,7 +1299,8 @@ In order, one box each, each small enough for one session (I6 may take more).
   design module is either in the verified list or carries the mark. A new edition or
   option inside a check that is already verified (AISC 360-22, ACI 318-25, EN 1993-1-1)
   is registered like a module.
-- ⬜ **I8. Pull request to `main`** with the full CI workflow green, merged with a merge
+- ⬜ **I8. Windows, then the pull request to `main`**: the CI workflow with its `full` box
+  on the branch, what fails on Windows fixed, and all of it green; then merged with a merge
   commit; a release with `main`'s next version number; the fork's CHANGELOG entries
   placed under that version.
 

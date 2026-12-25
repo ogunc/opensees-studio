@@ -4,9 +4,14 @@ name: CI
 # integration, tools and GUI tests on Linux with Python 3.12, split into shards
 # (tests/sharding.py) that run side by side. `test (ubuntu-latest, 3.12)` waits
 # for them, puts their coverage together and is green only if all of them are.
-# The rest of the matrix (Windows, Python 3.13/3.14) and `headless` run on
-# every push to main, on the weekly schedule and on demand (Actions -> CI -> Run
-# workflow).
+# It should answer within 5 minutes (the owner's ruling, 2026-12-25): when it does
+# not, refresh the weights (tools/shard_weights.py), then split the slowest test,
+# then add a shard. No test is skipped to get there. A pull request takes 15 of the
+# 20 jobs GitHub runs at once for a free account.
+# The rest of the matrix (Windows, Python 3.13/3.14) and `headless` run on every
+# push to main and on the weekly schedule. Run workflow (Actions -> CI) runs what a
+# pull request does, plus the rest of the matrix when its `full` box is ticked, and
+# always on main: a release needs a full green run there (release.yml).
 # macOS runs only when asked for, by the `macos` box of Run workflow: its hosted
 # runners are often not available, and nothing waits for it.
 # Branch protection requires `lint` and `test (ubuntu-latest, 3.12)`: keep the
@@ -19,6 +24,10 @@ on:
     branches: [main]
   workflow_dispatch:
     inputs:
+      full:
+        description: "Also run Windows, Python 3.13 and 3.14, headless and the one-process GUI suite"
+        type: boolean
+        default: false
       macos:
         description: "Also run the suites on macOS (required by nothing)"
         type: boolean
@@ -48,16 +57,13 @@ jobs:
       # different (meaningless) number of errors.
 
   checks:
-    needs: lint
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
-          cache: pip
-          cache-dependency-path: pyproject.toml
-      - run: pip install --retries 5 -e ".[gui,dev]"
+      - run: pip install uv==0.14.0 && uv pip install --system -e ".[gui,dev]"
       - name: Type check (ratchet)
         # mypy is pinned here, in the job that runs it: tools/mypy-budget.txt is
         # an exact error count, and a new mypy release could move it for reasons
@@ -73,8 +79,7 @@ jobs:
 
   suite:
     # tests/unit, tests/integration and tests/tools, a shard per job and a
-    # process per core in it.
-    needs: lint
+    # process per core in it. Nothing waits for `lint`: it costs a quarter of a minute.
     timeout-minutes: 60
     strategy:
       fail-fast: false
@@ -83,17 +88,23 @@ jobs:
         # python312.dll, so it cannot load on 3.13+. Linux/macOS wheels are
         # not tied to one interpreter: the full run checks the newer Pythons
         # there.
-        include: ${{ fromJSON(github.event_name == 'pull_request'
-          && '[{"os":"ubuntu-latest","python-version":"3.12","shard":"1/5"},
-          {"os":"ubuntu-latest","python-version":"3.12","shard":"2/5"},
-          {"os":"ubuntu-latest","python-version":"3.12","shard":"3/5"},
-          {"os":"ubuntu-latest","python-version":"3.12","shard":"4/5"},
-          {"os":"ubuntu-latest","python-version":"3.12","shard":"5/5"}]'
-          || '[{"os":"ubuntu-latest","python-version":"3.12","shard":"1/5"},
-          {"os":"ubuntu-latest","python-version":"3.12","shard":"2/5"},
-          {"os":"ubuntu-latest","python-version":"3.12","shard":"3/5"},
-          {"os":"ubuntu-latest","python-version":"3.12","shard":"4/5"},
-          {"os":"ubuntu-latest","python-version":"3.12","shard":"5/5"},
+        include: ${{ fromJSON((github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && !inputs.full && github.ref != 'refs/heads/main'))
+          && '[{"os":"ubuntu-latest","python-version":"3.12","shard":"1/8"},
+          {"os":"ubuntu-latest","python-version":"3.12","shard":"2/8"},
+          {"os":"ubuntu-latest","python-version":"3.12","shard":"3/8"},
+          {"os":"ubuntu-latest","python-version":"3.12","shard":"4/8"},
+          {"os":"ubuntu-latest","python-version":"3.12","shard":"5/8"},
+          {"os":"ubuntu-latest","python-version":"3.12","shard":"6/8"},
+          {"os":"ubuntu-latest","python-version":"3.12","shard":"7/8"},
+          {"os":"ubuntu-latest","python-version":"3.12","shard":"8/8"}]'
+          || '[{"os":"ubuntu-latest","python-version":"3.12","shard":"1/8"},
+          {"os":"ubuntu-latest","python-version":"3.12","shard":"2/8"},
+          {"os":"ubuntu-latest","python-version":"3.12","shard":"3/8"},
+          {"os":"ubuntu-latest","python-version":"3.12","shard":"4/8"},
+          {"os":"ubuntu-latest","python-version":"3.12","shard":"5/8"},
+          {"os":"ubuntu-latest","python-version":"3.12","shard":"6/8"},
+          {"os":"ubuntu-latest","python-version":"3.12","shard":"7/8"},
+          {"os":"ubuntu-latest","python-version":"3.12","shard":"8/8"},
           {"os":"windows-latest","python-version":"3.12","shard":"1/3"},
           {"os":"windows-latest","python-version":"3.12","shard":"2/3"},
           {"os":"windows-latest","python-version":"3.12","shard":"3/3"},
@@ -113,8 +124,6 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python-version }}
-          cache: pip
-          cache-dependency-path: pyproject.toml
       - name: Install Linux Qt deps
         if: runner.os == 'Linux'
         run: |
@@ -127,7 +136,7 @@ jobs:
       - name: Software OpenGL on Windows
         if: runner.os == 'Windows'
         uses: ./.github/actions/windows-opengl
-      - run: pip install --retries 5 -e ".[gui,dev]"
+      - run: pip install uv==0.14.0 && uv pip install --system -e ".[gui,dev]"
       - name: Shard name for the artifacts
         if: always()
         shell: bash
@@ -141,7 +150,7 @@ jobs:
           COVERAGE_FILE: coverage-data.${{ strategy.job-index }}
         run: >-
           pytest tests/unit tests/integration tests/tools
-          -n auto --dist loadgroup --junitxml=junit.xml
+          -n logical --dist loadgroup --no-loadscope-reorder --junitxml=junit.xml
           ${{ matrix.os == 'ubuntu-latest' && matrix.python-version == '3.12' && '--cov --cov-report=' || '' }}
       - name: Keep the test times
         if: always()
@@ -165,7 +174,7 @@ jobs:
     # skips itself with pytest.importorskip.
     needs: lint
     # Not a required check: full runs only (see the note at the top).
-    if: github.event_name != 'pull_request'
+    if: github.event_name != 'pull_request' && (github.event_name != 'workflow_dispatch' || inputs.full || github.ref == 'refs/heads/main')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -179,23 +188,26 @@ jobs:
         run: pytest tests/unit -q
 
   gui:
-    # One process per shard: the tests share the clipboard and the window focus.
-    needs: lint
+    # The tests share the clipboard and the window focus, so there is one process per
+    # shard and X display: on Linux a job runs two shards, each on a display and in a
+    # home folder of its own (its settings).
     # A hang must fail in well under an hour, not hold a runner for GitHub's
     # six-hour default.
     timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
-        include: ${{ fromJSON(github.event_name == 'pull_request'
-          && '[{"os":"ubuntu-latest","shard":"1/4"},
-          {"os":"ubuntu-latest","shard":"2/4"},
-          {"os":"ubuntu-latest","shard":"3/4"},
-          {"os":"ubuntu-latest","shard":"4/4"}]'
-          || '[{"os":"ubuntu-latest","shard":"1/4"},
-          {"os":"ubuntu-latest","shard":"2/4"},
-          {"os":"ubuntu-latest","shard":"3/4"},
-          {"os":"ubuntu-latest","shard":"4/4"},
+        include: ${{ fromJSON((github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && !inputs.full && github.ref != 'refs/heads/main'))
+          && '[{"os":"ubuntu-latest","shard":"1/10","second":"2/10"},
+          {"os":"ubuntu-latest","shard":"3/10","second":"4/10"},
+          {"os":"ubuntu-latest","shard":"5/10","second":"6/10"},
+          {"os":"ubuntu-latest","shard":"7/10","second":"8/10"},
+          {"os":"ubuntu-latest","shard":"9/10","second":"10/10"}]'
+          || '[{"os":"ubuntu-latest","shard":"1/10","second":"2/10"},
+          {"os":"ubuntu-latest","shard":"3/10","second":"4/10"},
+          {"os":"ubuntu-latest","shard":"5/10","second":"6/10"},
+          {"os":"ubuntu-latest","shard":"7/10","second":"8/10"},
+          {"os":"ubuntu-latest","shard":"9/10","second":"10/10"},
           {"os":"windows-latest","shard":"1/3"},
           {"os":"windows-latest","shard":"2/3"},
           {"os":"windows-latest","shard":"3/3"}]') }}
@@ -208,8 +220,6 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
-          cache: pip
-          cache-dependency-path: pyproject.toml
       - name: Install Linux Qt deps
         if: runner.os == 'Linux'
         run: |
@@ -222,14 +232,29 @@ jobs:
       - name: Software OpenGL on Windows
         if: runner.os == 'Windows'
         uses: ./.github/actions/windows-opengl
-      - run: pip install --retries 5 -e ".[gui,dev]"
+      - run: pip install uv==0.14.0 && uv pip install --system -e ".[gui,dev]"
       - name: Shard name for the artifacts
         if: always()
         shell: bash
         run: echo "SHARD_NAME=${PYTEST_SHARD//\//-of-}" >> "$GITHUB_ENV"
       - name: Run GUI tests (Linux, headless)
         if: runner.os == 'Linux'
-        run: xvfb-run -a pytest tests/gui --junitxml=junit.xml
+        env:
+          SECOND_SHARD: ${{ matrix.second }}
+        run: |
+          run_shard() {  # shard, name of its files
+            mkdir -p "$RUNNER_TEMP/home-$2"
+            HOME="$RUNNER_TEMP/home-$2" XDG_CONFIG_HOME="$RUNNER_TEMP/home-$2/.config" \
+              PYTEST_SHARD="$1" \
+              xvfb-run -a pytest tests/gui -p no:cacheprovider --junitxml="junit-$2.xml"
+          }
+          run_shard "$SECOND_SHARD" second > second.log 2>&1 &
+          second=$!
+          status=0
+          run_shard "$PYTEST_SHARD" first || status=$?
+          wait "$second" || status=$?
+          echo "::group::Shard $SECOND_SHARD"; cat second.log; echo "::endgroup::"
+          exit "$status"
       - name: Run GUI tests (Windows)
         if: runner.os == 'Windows'
         run: pytest tests/gui --junitxml=junit.xml
@@ -238,7 +263,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: junit-${{ matrix.os }}-3.12-gui-${{ env.SHARD_NAME }}
-          path: junit.xml
+          path: junit*.xml
           if-no-files-found: warn
 
   test:
@@ -300,9 +325,7 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
-          cache: pip
-          cache-dependency-path: pyproject.toml
-      - run: pip install --retries 5 -e ".[gui,dev]"
+      - run: pip install uv==0.14.0 && uv pip install --system -e ".[gui,dev]"
       - run: ${{ matrix.command }}
 
   gui-one-process:
@@ -310,7 +333,7 @@ jobs:
     # shows a crash that needs many windows to build up. For such a crash, rerun
     # it one process per file to find the failing file (see CLAUDE.md).
     needs: lint
-    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'schedule' || inputs.full
     timeout-minutes: 60
     runs-on: windows-latest
     steps:
@@ -318,9 +341,7 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
-          cache: pip
-          cache-dependency-path: pyproject.toml
       - name: Software OpenGL on Windows
         uses: ./.github/actions/windows-opengl
-      - run: pip install --retries 5 -e ".[gui,dev]"
+      - run: pip install uv==0.14.0 && uv pip install --system -e ".[gui,dev]"
       - run: pytest tests/gui

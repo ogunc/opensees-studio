@@ -39,6 +39,7 @@ from opensees_studio.services import load_project
 from opensees_studio.services.opensees_runner import OpenSeesRunner
 from opensees_studio.services.opensees_script import _CallRecorder, export_script
 from opensees_studio.services.result_store import load_manifest, load_results
+from tests.integration._case_params import example_params
 
 pytestmark = pytest.mark.slow
 
@@ -185,10 +186,12 @@ def _heated_members(project: Any, case: Any) -> set[int]:
 
 
 @pytest.mark.parametrize(
-    "example", sorted(p.stem for p in EXAMPLES.glob("*.osmodel")), ids=lambda s: s
+    ("example", "only"), example_params(p.stem for p in EXAMPLES.glob("*.osmodel"))
 )
-def test_every_case_script_gives_the_stored_results(example: str, tmp_path: Path) -> None:
-    _every_case_script_gives_the_stored_results(EXAMPLES / f"{example}.osmodel", tmp_path)
+def test_every_case_script_gives_the_stored_results(
+    example: str, only: int | None, tmp_path: Path
+) -> None:
+    _every_case_script_gives_the_stored_results(EXAMPLES / f"{example}.osmodel", tmp_path, only)
 
 
 def test_a_heated_members_script_gives_the_end_forces_the_application_reports(
@@ -211,9 +214,12 @@ def test_a_heated_members_script_gives_the_end_forces_the_application_reports(
     _every_case_script_gives_the_stored_results(path, tmp_path)
 
 
-def _every_case_script_gives_the_stored_results(path: Path, tmp_path: Path) -> None:
+def _every_case_script_gives_the_stored_results(
+    path: Path, tmp_path: Path, only: int | None = None
+) -> None:
     project = load_project(path)
-    if not project.analyses:
+    cases = [c for c in project.analyses if only in (None, c.id)]
+    if not cases:
         pytest.skip("no analysis case")
     out = tmp_path / "stored"
     cli = subprocess.run(
@@ -225,7 +231,7 @@ def _every_case_script_gives_the_stored_results(path: Path, tmp_path: Path) -> N
             "--project",
             str(path),
             "--cases",
-            *(str(c.id) for c in project.analyses),
+            *(str(c.id) for c in cases),
             "--out",
             str(out),
         ],
@@ -238,7 +244,7 @@ def _every_case_script_gives_the_stored_results(path: Path, tmp_path: Path) -> N
     stored = {int(e["case_id"]): load_results(e, out) for e in load_manifest(out)["cases"]}
 
     failures = []
-    for case in project.analyses:
+    for case in cases:
         script = tmp_path / f"case_{case.id}.py"
         script.write_text(
             export_script(project, case, version="test", filename=script.name), encoding="utf-8"
