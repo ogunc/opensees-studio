@@ -33,13 +33,14 @@ from PySide6.QtWidgets import (
 from opensees_studio.core.aisc import SOURCE_UNITS
 from opensees_studio.core.design.settings import DesignSettings
 from opensees_studio.core.design.spsw_model import SpswPanel, SpswSettings
-from opensees_studio.core.number_format import format_number
+from opensees_studio.core.number_format import shown_number
 from opensees_studio.core.units import labels_for, length_scale
 from opensees_studio.services.design_i18n import translate_design
 from opensees_studio.services.spsw_check import SpswReport, spsw_check
 from opensees_studio.views.float_field import FloatField
 from opensees_studio.views.i18n import current_language, tr
 from opensees_studio.views.screen_fit import FittedDialog
+from opensees_studio.views.table_copy import table_item
 
 _FAIL = QColor("#f8d7da")
 _PANEL_HEADERS = ("Panel", "Strips", "tw", "Fy", "Ry", "α", "Hole D", "Sdiag")
@@ -230,7 +231,7 @@ class SpswPanelsDialog(FittedDialog):
         language = current_language()
         self.summary.setText(translate_design(report.summary(), language) if report.rows else "")
         self.table.setRowCount(len(report.rows))
-        f = format_number
+        f = shown_number
         for r, row in enumerate(report.rows):
             values = (
                 row.name,
@@ -247,7 +248,7 @@ class SpswPanelsDialog(FittedDialog):
                 tr(row.status),
             )
             for c, text in enumerate(values):
-                item = QTableWidgetItem(text)
+                item = table_item(text)
                 if row.status == "NG":
                     item.setBackground(_FAIL)
                 self.table.setItem(r, c, item)
@@ -266,7 +267,7 @@ class SpswPanelsDialog(FittedDialog):
         def t(text: str) -> str:
             return translate_design(text, language)
 
-        f = format_number
+        f = shown_number
         lines = [
             f"<b>{row.name}</b> VBE {', '.join(row.vbe)}; HBE {row.hbe_bottom} / {row.hbe_top}"
         ]

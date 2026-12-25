@@ -10,7 +10,8 @@ step.
 
 from __future__ import annotations
 
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
+from functools import partial
 from typing import Any
 
 from PySide6.QtGui import QBrush, QColor
@@ -24,7 +25,6 @@ from PySide6.QtWidgets import (
     QLineEdit,
     QPushButton,
     QTableWidget,
-    QTableWidgetItem,
     QTabWidget,
     QVBoxLayout,
     QWidget,
@@ -35,7 +35,7 @@ from opensees_studio.core.design.settings import DesignSettings
 from opensees_studio.core.design.slab_model import SlabStripSpec
 from opensees_studio.core.help import TOPIC_PROPERTY
 from opensees_studio.core.labels import node_label
-from opensees_studio.core.number_format import format_number
+from opensees_studio.core.number_format import format_number, with_copy_text
 from opensees_studio.core.units import UnitSystem, labels_for, length_scale
 from opensees_studio.services.mat_design import (
     PUNCHING_HEADERS,
@@ -58,6 +58,7 @@ from opensees_studio.views.dialogs.design_basis import _ok_cancel
 from opensees_studio.views.float_field import FloatField, format_float
 from opensees_studio.views.i18n import current_language, tr
 from opensees_studio.views.screen_fit import FittedDialog
+from opensees_studio.views.table_copy import table_item
 from opensees_studio.views.theme import tone
 
 _LENGTH, _STRESS = "length", "stress"
@@ -83,6 +84,11 @@ def _say(text: str) -> str:
 def _number(table: QTableWidget, row: int, column: int) -> float:
     item = table.item(row, column)
     return float(item.text()) if item is not None and item.text().strip() else 0.0
+
+
+def _copied(rows: Callable[..., list[list[str]]], *args: Any) -> list[list[str]]:
+    """``rows(*args)``, each text with what Copy writes for it."""
+    return with_copy_text(partial(rows, *args))
 
 
 class MatsDialog(FittedDialog):
@@ -275,7 +281,7 @@ class MatsDialog(FittedDialog):
         row = table.rowCount()
         table.insertRow(row)
         for column, text in enumerate(texts):
-            table.setItem(row, column, QTableWidgetItem(text))
+            table.setItem(row, column, table_item(text))
 
     def _add_empty_strip(self) -> None:
         self._add_row(self._strips, [f"S{self._strips.rowCount() + 1}", *["0"] * 6])
@@ -351,10 +357,10 @@ class MatsDialog(FittedDialog):
         self._reports[self._shown] = report
         units = self._project.meta.units
         for table, rows, headers in (
-            (self.soil_table, soil_rows(report, units), SOIL_HEADERS),
-            (self.strip_table, strip_rows(report, units), STRIP_HEADERS),
-            (self.shear_table, shear_rows(report, units), SHEAR_HEADERS),
-            (self.punching_table, punching_rows(report, units), PUNCHING_HEADERS),
+            (self.soil_table, _copied(soil_rows, report, units), SOIL_HEADERS),
+            (self.strip_table, _copied(strip_rows, report, units), STRIP_HEADERS),
+            (self.shear_table, _copied(shear_rows, report, units), SHEAR_HEADERS),
+            (self.punching_table, _copied(punching_rows, report, units), PUNCHING_HEADERS),
         ):
             table.setRowCount(0)
             ratio = headers.index("Ratio")

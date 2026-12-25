@@ -41,13 +41,14 @@ from opensees_studio.core.design.members import design_members
 from opensees_studio.core.design.settings import DesignLoadSet, DesignSettings
 from opensees_studio.core.geometry.elements import FRAME_ELEMENT_CLASSES
 from opensees_studio.core.labels import label_of
-from opensees_studio.core.number_format import format_number
+from opensees_studio.core.number_format import format_number, shown_number
 from opensees_studio.services.design_i18n import translate_design
 from opensees_studio.services.joist_catalog import from_csv, merge, parse_pages, read_pdf, to_csv
 from opensees_studio.services.joist_check import JoistReport, joist_check
 from opensees_studio.views.float_field import FloatField
 from opensees_studio.views.i18n import current_language, tr
 from opensees_studio.views.screen_fit import FittedDialog
+from opensees_studio.views.table_copy import table_item
 
 _FAIL = QColor("#f8d7da")
 _CATALOG_HEADERS = ("Designation", "Method", "Depth [in]", "Weight [lb/ft]", "Spans [ft]")
@@ -147,12 +148,12 @@ class SteelJoistsDialog(FittedDialog):
             values = (
                 entry.designation,
                 entry.method,
-                format_number(entry.depth),
-                format_number(entry.weight),
+                shown_number(entry.depth),
+                shown_number(entry.weight),
                 spans,
             )
             for c, text in enumerate(values):
-                self.catalog_table.setItem(r, c, QTableWidgetItem(text))
+                self.catalog_table.setItem(r, c, table_item(text))
         self.catalog_table.resizeColumnsToContents()
 
     def add_entries(self, entries: list[JoistCatalogEntry]) -> None:
@@ -357,12 +358,12 @@ class SteelJoistsDialog(FittedDialog):
             values = (
                 row.label,
                 row.designation,
-                format_number(row.span),
-                format_number(row.ratio) if row.result else "",
+                shown_number(row.span),
+                shown_number(row.ratio) if row.result else "",
                 tr(row.status),
             )
             for c, text in enumerate(values):
-                item = QTableWidgetItem(text)
+                item = table_item(text)
                 if row.status == "NG":
                     item.setBackground(_FAIL)
                 self.table.setItem(r, c, item)

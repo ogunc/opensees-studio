@@ -28,7 +28,6 @@ from PySide6.QtWidgets import (
     QSpinBox,
     QSplitter,
     QTableWidget,
-    QTableWidgetItem,
     QTabWidget,
     QTextBrowser,
     QVBoxLayout,
@@ -39,7 +38,7 @@ from opensees_studio.core import FRAME_ELEMENT_CLASSES
 from opensees_studio.core.design.settings import ConcreteDesign, DesignSettings
 from opensees_studio.core.design.wall_model import BarLine, WallPier, WallSection
 from opensees_studio.core.labels import label_of
-from opensees_studio.core.number_format import format_number
+from opensees_studio.core.number_format import format_number, shown_number
 from opensees_studio.core.units import labels_for, metres_per_unit, newtons_per_unit
 from opensees_studio.core.wall_segments import WallSegment, wall_segments
 from opensees_studio.services.concrete_walls import WallReport, concrete_wall_check
@@ -49,6 +48,7 @@ from opensees_studio.views.dialogs.parametric_wizard import number_field
 from opensees_studio.views.float_field import FloatField
 from opensees_studio.views.i18n import current_language, tr
 from opensees_studio.views.screen_fit import FittedDialog
+from opensees_studio.views.table_copy import table_item
 
 _FAIL = QColor("#f8d7da")
 
@@ -611,15 +611,15 @@ class ConcreteWallsDialog(FittedDialog):
             values = (
                 wall.name,
                 str(len(wall.members)),
-                format_number(wall.hw / wall.lw) if wall.lw else "",
-                format_number(wall.omega_v) if wall.category == "special" else "",
-                format_number(wall.omega_dyn) if wall.category == "special" else "",
+                shown_number(wall.hw / wall.lw) if wall.lw else "",
+                shown_number(wall.omega_v) if wall.category == "special" else "",
+                shown_number(wall.omega_dyn) if wall.category == "special" else "",
                 boundary if wall.category == "special" else tr("Ordinary wall"),
-                format_number(wall.ratio),
+                shown_number(wall.ratio),
                 tr(wall.status),
             )
             for c, text in enumerate(values):
-                item = QTableWidgetItem(text)
+                item = table_item(text)
                 if wall.status == "NG":
                     item.setBackground(_FAIL)
                 self.table.setItem(r, c, item)
@@ -637,17 +637,17 @@ class ConcreteWallsDialog(FittedDialog):
         for r, beam in enumerate(rows):
             values = (
                 beam.name,
-                format_number(beam.ln / beam.h) if beam.h else "",
-                format_number(beam.vu),
+                shown_number(beam.ln / beam.h) if beam.h else "",
+                shown_number(beam.vu),
                 tr("Yes") if beam.diagonals_required else tr("No"),
-                format_number(beam.alpha) if beam.alpha else "",
-                format_number(beam.phi_vn),
-                format_number(beam.ratio),
+                shown_number(beam.alpha) if beam.alpha else "",
+                shown_number(beam.phi_vn),
+                shown_number(beam.ratio),
                 translate_design(beam.governing, language),
                 tr(beam.status),
             )
             for c, text in enumerate(values):
-                item = QTableWidgetItem(text)
+                item = table_item(text)
                 if beam.status == "NG":
                     item.setBackground(_FAIL)
                 if beam.notes:
@@ -668,24 +668,24 @@ class ConcreteWallsDialog(FittedDialog):
         for i, m in enumerate(wall.members):
             values = (
                 m.label,
-                format_number(m.bottom),
-                format_number(m.top),
-                format_number(m.pu),
-                format_number(m.mu),
-                format_number(m.phi_mn),
-                format_number(m.flexure),
-                format_number(m.vu),
-                format_number(m.ve),
-                format_number(m.phi_vn),
-                format_number(m.shear),
-                format_number(m.rho_l),
-                format_number(m.rho_t),
-                format_number(m.rho_t_required),
+                shown_number(m.bottom),
+                shown_number(m.top),
+                shown_number(m.pu),
+                shown_number(m.mu),
+                shown_number(m.phi_mn),
+                shown_number(m.flexure),
+                shown_number(m.vu),
+                shown_number(m.ve),
+                shown_number(m.phi_vn),
+                shown_number(m.shear),
+                shown_number(m.rho_l),
+                shown_number(m.rho_t),
+                shown_number(m.rho_t_required),
                 t(m.boundary),
                 t(m.load_set),
             )
             for c, text in enumerate(values):
-                item = QTableWidgetItem(text)
+                item = table_item(text)
                 if max(m.flexure, m.shear) > self._design.ratio_limit:
                     item.setBackground(_FAIL)
                 self.member_table.setItem(i, c, item)

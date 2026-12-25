@@ -25,7 +25,6 @@ from PySide6.QtWidgets import (
     QPushButton,
     QSplitter,
     QTableWidget,
-    QTableWidgetItem,
     QTextBrowser,
     QVBoxLayout,
     QWidget,
@@ -35,7 +34,7 @@ from opensees_studio.core.design.composite_model import CompositeSettings
 from opensees_studio.core.design.floor_vibration import LIVE_LOAD_PSF
 from opensees_studio.core.design.settings import DesignSettings
 from opensees_studio.core.design.vibration_model import FloorBay
-from opensees_studio.core.number_format import format_number
+from opensees_studio.core.number_format import format_number, shown_number
 from opensees_studio.core.units import UnitSystem, labels_for, length_scale, stress_scale
 from opensees_studio.services.design_i18n import translate_design
 from opensees_studio.services.floor_vibration import (
@@ -46,6 +45,7 @@ from opensees_studio.services.floor_vibration import (
 from opensees_studio.views.float_field import FloatField
 from opensees_studio.views.i18n import current_language, tr
 from opensees_studio.views.screen_fit import FittedDialog
+from opensees_studio.views.table_copy import table_item
 
 _FAIL = QColor("#f8d7da")
 _OCCUPANCIES = (
@@ -409,16 +409,16 @@ class FloorVibrationDialog(FittedDialog):
             girder = result.girder if result is not None else None
             values = (
                 row.bay.name,
-                format_number(result.beam.frequency) if result else "",
-                format_number(girder.frequency) if girder else "",
-                format_number(result.fn) if result else "",
-                format_number(result.weight) if result else "",
-                format_number(100.0 * result.acceleration) if result else "",
-                format_number(100.0 * result.limit) if result else "",
+                shown_number(result.beam.frequency) if result else "",
+                shown_number(girder.frequency) if girder else "",
+                shown_number(result.fn) if result else "",
+                shown_number(result.weight) if result else "",
+                shown_number(100.0 * result.acceleration) if result else "",
+                shown_number(100.0 * result.limit) if result else "",
                 tr(row.status),
             )
             for c, text in enumerate(values):
-                item = QTableWidgetItem(text)
+                item = table_item(text)
                 if row.status == "NG":
                     item.setBackground(_FAIL)
                 self.table.setItem(r, c, item)

@@ -16,7 +16,8 @@ refused instead of silently downgraded).
 ### Fixed
 
 - **Hiding every joint no longer raises an error.** View → Invert Visible with nothing hidden (or Hide Selected with everything selected) failed while drawing, and so did every redraw until something was shown again.
-- **The Live Load Reduction table copies every digit** of its areas, loads and factors; it copied the rounded numbers it shows.
+- **Every table of every dialog copies all the digits** of the numbers it shows short. About 25 dialogs that came from the fork copied the rounded text.
+- **Double Angles and Storey Checks keep the values they open with.** A gap, a connector spacing or a gravity factor with more than six digits was rounded in the project when the dialog was accepted.
 
 Entries after this repository's own come from marcel1983's fork, its releases 0.0.86 to 0.0.95 and what followed (fork PRs #343–#524); the fork numbers its releases on its own.
 

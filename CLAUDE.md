@@ -150,7 +150,10 @@ These are non-obvious things that are easy to break if you don't know:
   memory or a report) goes through `core.number_format.format_number`: at most
   three decimals, or scientific notation. Never `f"{x:.4g}"` or `.6g` for
   display; text that is parsed back (an editable table, an export, a script)
-  keeps the full value (`format_float`, `repr`).
+  keeps the full value (`format_float`, `repr`). A table cell is `table_item` of a
+  `Shown` text (`shown_number`, `rounded`, `with_copy_text`), so Copy writes every digit;
+  `FittedDialog` and `ParametricWizard` attach that Copy, so a dialog derives from one of
+  them (`tests/unit/test_table_cells_keep_every_digit.py`).
 - Unsaved-changes prompt. `MainWindow.closeEvent` confirms only a
   *user-initiated* close: one the window manager sent (`event.spontaneous()`)
   or `File → Quit`, which goes through `_on_quit`. A programmatic `close()`

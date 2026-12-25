@@ -28,7 +28,7 @@ from PySide6.QtWidgets import (
 
 from opensees_studio import __version__
 from opensees_studio.core.help import TOPIC_PROPERTY
-from opensees_studio.core.number_format import format_number
+from opensees_studio.core.number_format import shown_number
 from opensees_studio.services.report_layout import RunningText
 from opensees_studio.services.verification import record as rec
 from opensees_studio.services.verification.manual import SECTIONS
@@ -36,6 +36,7 @@ from opensees_studio.services.verification.spanish import named
 from opensees_studio.viewmodels.verification_runner import VerificationRunner
 from opensees_studio.views.i18n import current_language, tr
 from opensees_studio.views.screen_fit import FittedDialog, MessageArea
+from opensees_studio.views.table_copy import set_copy_text
 
 _GOOD, _BAD = QColor("#15803d"), QColor("#b91c1c")
 _RESULT = 5
@@ -166,11 +167,12 @@ class VerificationDialog(FittedDialog):
                 [
                     name if check.unit == "-" else f"{name} [{check.unit}]",
                     rec.value_text(check.computed, check),
-                    format_number(check.reference),
+                    shown_number(check.reference),
                     rec.error_text(check),
                     rec.tolerance_text(check),
                 ],
             )
+            set_copy_text(row, shown_number(check.reference), 2)
             self._align(row)
             self._mark(row, check.passed, self._verdict(check.passed))
         if not case.passed:

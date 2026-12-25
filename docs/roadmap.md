@@ -1229,20 +1229,20 @@ still to be proven on `intake/fork`.
 
 Owner rulings (slices I2 to I4):
 
-- ⬜ No link to a contributor's personal website.
-- ⬜ Repository links and Discussions point to `ogunc/opensees-studio`.
-- ⬜ The macOS bundle id is `io.github.ogunc.opensees-studio`.
-- ⬜ CODEOWNERS lists the owner only.
+- ✅ No link to a contributor's personal website.
+- ✅ Repository links and Discussions point to `ogunc/opensees-studio`.
+- ✅ The macOS bundle id is `io.github.ogunc.opensees-studio`.
+- ✅ CODEOWNERS lists the owner only.
 - ⬜ The interface is English unless the user chooses a language; Spanish text only in
   data files.
-- ⬜ The Masonry menu stands before Help.
+- ✅ The Masonry menu stands before Help.
 - ⬜ Axial force is tension positive in everything shown, exported and fed to design
   checks.
-- ⬜ Tables copy and store full precision.
-- ⬜ ACI limits by the SI formulas in every unit system.
+- ✅ Tables copy and store full precision.
+- ✅ ACI limits by the SI formulas in every unit system.
 - ⬜ No SAP2000 or ETABS model file is tracked (`.s2k`, `.$2k`, `.sdb`, `.e2k`); tests
   build such input at run time.
-- ⬜ `main`'s version numbers and CHANGELOG convention. His 0.0.86 to 0.0.93 are other
+- ✅ `main`'s version numbers and CHANGELOG convention. His 0.0.86 to 0.0.93 are other
   releases than ours of the same numbers.
 - ⬜ No attribution lines in commits and pull request descriptions.
 
@@ -1282,8 +1282,17 @@ In order, one box each, each small enough for one session (I6 may take more).
     `gravity()` of the kip systems is compared to 1e-7 where `main` asked for equality,
     and the ft-kip check is gone; an old file's fingerprint is matched by
     `fingerprint_matches`, no longer by equality; code spectra run on to 4 TL.
-- ⬜ **I2. Owner rulings restored**: the first group of the checklist, each with a test
+- ✅ **I2. Owner rulings restored**: the first group of the checklist, each with a test
   that fails without it (the axial sign is I3; model files and Spanish strings are I4).
+  - Held already on his merge branch: links, bundle id, CODEOWNERS, menu order, version,
+    SI formulas of ACI 318. `tests/unit/test_owner_rulings.py` reads each from the files.
+  - Broken: about 25 of the fork's dialogs copied the rounded numbers their tables show,
+    none had the full-precision Copy, and the Double Angles and Storey Checks dialogs gave
+    a value back rounded to six digits. The Copy is attached by `FittedDialog` and
+    `ParametricWizard` now, and `tests/unit/test_table_cells_keep_every_digit.py` reads
+    every table of the views.
+  - ACI 350 and 369 are written in inch-pound units in the code itself; the fork
+    evaluates them so in every unit system, which keeps the ruling's purpose.
 - ⬜ **I3. Axial sign**: every design check and report of the fork reads tension positive.
   A check that reads it as compression positive merges without a conflict and gives wrong
   results. Known on his `main`: concrete piles (`services/concrete_piles.py`), column
@@ -1298,7 +1307,7 @@ In order, one box each, each small enough for one session (I6 may take more).
   tip and of every bundle; the English guard green (about 350 source strings and 31 help
   lines on his `main`): Spanish strings moved to data files, code citations (RNC-07) kept
   as citations.
-- 🟡 **I5. Suites**: unit, integration and GUI green on Linux, on the branch's CI. Taken
+- ✅ **I5. Suites**: unit, integration and GUI green on Linux, on the branch's CI. Taken
   before I2 (owner's choice, 2026-12-25).
   - The first run had 30 failures. One was a defect of the application (the Live Load
     Reduction table copied rounded numbers); the others were tests and audit lists that did

@@ -23,7 +23,6 @@ from PySide6.QtWidgets import (
     QStackedWidget,
     QTableView,
     QTableWidget,
-    QTableWidgetItem,
     QVBoxLayout,
     QWidget,
 )
@@ -49,6 +48,7 @@ from opensees_studio.views.docks.results_panel import ResultTableModel
 from opensees_studio.views.float_field import FloatField
 from opensees_studio.views.i18n import tr
 from opensees_studio.views.screen_fit import FittedDialog
+from opensees_studio.views.table_copy import table_item
 
 Connection = EndPlateConnection | WufWConnection
 
@@ -308,7 +308,7 @@ class MomentConnectionsDialog(FittedDialog):
                 labels.get(item.column_element_id, str(item.column_element_id)),
             )
             for column, value in enumerate(values):
-                self._table.setItem(row, column, QTableWidgetItem(value))
+                self._table.setItem(row, column, table_item(value))
 
     def _load_selected(self) -> None:
         row = self._table.currentRow()

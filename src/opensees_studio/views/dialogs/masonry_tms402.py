@@ -40,13 +40,14 @@ from opensees_studio.core.masonry.simplified import (
 from opensees_studio.core.masonry.tms402_check import Tms402Check, Tms402Error, tms402_check
 from opensees_studio.core.masonry.tms402_model import Tms402Settings, WallReinforcement
 from opensees_studio.core.masonry.tms402_report import build_tms402_report
-from opensees_studio.core.number_format import format_number
+from opensees_studio.core.number_format import format_number, shown_number
 from opensees_studio.core.seismic_codes import ElfError
 from opensees_studio.core.units import labels_for
 from opensees_studio.views.dialogs.masonry_simplified import REPORT_FILTERS, REPORT_SUFFIXES
 from opensees_studio.views.float_field import FloatField, format_float, parse_float
 from opensees_studio.views.i18n import current_language, tr
 from opensees_studio.views.screen_fit import FittedDialog, MessageArea
+from opensees_studio.views.table_copy import table_item
 
 #: Columns of the bars table, after the wall's name: the WallReinforcement fields.
 BAR_FIELDS = (
@@ -236,18 +237,18 @@ class ReinforcedWallsDialog(FittedDialog):
                 w.name,
                 str(w.storey),
                 "XY"[w.direction],
-                format_number(w.pu_min),
-                format_number(w.mu),
-                format_number(w.phi_mn),
+                shown_number(w.pu_min),
+                shown_number(w.mu),
+                shown_number(w.phi_mn),
                 _ratio(w.ratio_flexure),
                 _ratio(w.ratio_axial),
-                format_number(w.vu_design),
-                format_number(w.phi_vn),
+                shown_number(w.vu_design),
+                shown_number(w.phi_vn),
                 _ratio(w.ratio_shear),
                 tr("Met") if w.passes else tr("Not met"),
             ]
             for c, text in enumerate(cells):
-                item = QTableWidgetItem(text)
+                item = table_item(text)
                 if c == 11:
                     item.setForeground(QColor("#2ca02c" if w.passes else "#d62728"))
                 self.results.setItem(r, c, item)

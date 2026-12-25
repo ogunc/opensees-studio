@@ -9,7 +9,6 @@ from PySide6.QtCore import QModelIndex, QPersistentModelIndex, QPointF, QRectF, 
 from PySide6.QtGui import QIcon, QPainter, QPalette, QPen, QPixmap, QPolygonF
 from PySide6.QtWidgets import (
     QApplication,
-    QDialog,
     QDialogButtonBox,
     QHBoxLayout,
     QHeaderView,
@@ -37,6 +36,7 @@ from opensees_studio.services.result_tables import ResultTable
 from opensees_studio.views.docks.results_panel import ResultTableModel
 from opensees_studio.views.float_field import FloatField
 from opensees_studio.views.i18n import tr
+from opensees_studio.views.screen_fit import FittedDialog
 
 ICON = QSize(80, 32)
 """Logical size of a shape's sketch."""
@@ -92,7 +92,7 @@ class _BendingModel(ResultTableModel):
         return super().data(index, role)
 
 
-class BarScheduleDialog(QDialog):
+class BarScheduleDialog(FittedDialog):
     """The bending schedule and the steel by size; OK keeps the commercial bar length.
 
     ``export`` writes the two tables it is given to a spreadsheet.

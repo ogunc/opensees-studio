@@ -6,7 +6,6 @@ from collections.abc import Callable
 from typing import Any
 
 from PySide6.QtWidgets import (
-    QDialog,
     QDialogButtonBox,
     QHeaderView,
     QLabel,
@@ -21,9 +20,10 @@ from opensees_studio.core.help import TOPIC_PROPERTY
 from opensees_studio.services.result_tables import ResultTable
 from opensees_studio.views.docks.results_panel import ResultTableModel
 from opensees_studio.views.i18n import tr
+from opensees_studio.views.screen_fit import FittedDialog
 
 
-class MaterialQuantitiesDialog(QDialog):
+class MaterialQuantitiesDialog(FittedDialog):
     """One tab per table of :func:`services.summary_tables.quantity_tables`.
 
     ``export`` is called by the Export button: the window's File → Export →

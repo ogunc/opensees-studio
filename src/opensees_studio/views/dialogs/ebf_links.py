@@ -36,13 +36,14 @@ from opensees_studio.core import StaticCase
 from opensees_studio.core.design.ebf_model import EbfLink, EbfSettings
 from opensees_studio.core.design.settings import DesignSettings
 from opensees_studio.core.labels import element_label
-from opensees_studio.core.number_format import format_number
+from opensees_studio.core.number_format import shown_number
 from opensees_studio.core.units import labels_for
 from opensees_studio.services.design_i18n import translate_design
 from opensees_studio.services.ebf_check import EbfReport, ebf_check
 from opensees_studio.views.float_field import FloatField
 from opensees_studio.views.i18n import current_language, tr
 from opensees_studio.views.screen_fit import FittedDialog
+from opensees_studio.views.table_copy import table_item
 
 _FAIL = QColor("#f8d7da")
 _LINK_HEADERS = ("Link", "Link length e", "Beam length L", "Fy")
@@ -264,7 +265,7 @@ class EbfLinksDialog(FittedDialog):
         self.summary.setText(translate_design(report.summary(), language) if report.rows else "")
         self.select_failing.setEnabled(bool(report.failing))
         self.table.setRowCount(len(report.rows))
-        f = format_number
+        f = shown_number
         for r, row in enumerate(report.rows):
             rotation, stiff = row.rotation, row.stiffeners
             values = (
@@ -282,7 +283,7 @@ class EbfLinksDialog(FittedDialog):
                 tr(row.status),
             )
             for c, text in enumerate(values):
-                item = QTableWidgetItem(text)
+                item = table_item(text)
                 if row.status == "NG":
                     item.setBackground(_FAIL)
                 self.table.setItem(r, c, item)
@@ -301,7 +302,7 @@ class EbfLinksDialog(FittedDialog):
         def t(text: str) -> str:
             return translate_design(text, language)
 
-        f = format_number
+        f = shown_number
         lines = [f"<b>{row.label}</b> {row.shape}"]
         s = row.strength
         if s is not None:

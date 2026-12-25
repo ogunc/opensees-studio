@@ -8,22 +8,22 @@ from typing import Any
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QColor
 from PySide6.QtWidgets import (
-    QDialog,
     QDialogButtonBox,
     QLabel,
     QPushButton,
     QTableWidget,
-    QTableWidgetItem,
     QVBoxLayout,
     QWidget,
 )
 
 from opensees_studio.core import Project
 from opensees_studio.core.labels import label_of
-from opensees_studio.core.number_format import format_number
+from opensees_studio.core.number_format import format_number, shown_number
 from opensees_studio.core.tanks.check import TankCheckReport
 from opensees_studio.services.tank_check import tank_check
 from opensees_studio.views.i18n import tr
+from opensees_studio.views.screen_fit import FittedDialog
+from opensees_studio.views.table_copy import table_item
 
 _HEADERS = (
     "Member",
@@ -45,7 +45,7 @@ _ROLES = {"column": "Column", "strut": "Strut", "rod": "Rod"}
 _FAIL = QColor("#f8d7da")
 
 
-class TankCheckDialog(QDialog):
+class TankCheckDialog(FittedDialog):
     """Checks the tank's columns, struts and rods over the results in memory."""
 
     def __init__(
@@ -116,18 +116,18 @@ class TankCheckDialog(QDialog):
                 label_of(self._project, "element", m.element_id),
                 tr(_ROLES.get(m.role, m.role)),
                 m.section,
-                format_number(m.length),
-                "" if rod else format_number(m.klr),
-                "" if rod else format_number(m.limit),
-                format_number(m.fa * mpa),
-                format_number(m.allowable_axial * mpa),
-                "" if rod else format_number(m.fb * mpa),
-                "" if rod else format_number(m.allowable_bending * mpa),
-                format_number(m.ratio),
+                shown_number(m.length),
+                "" if rod else shown_number(m.klr),
+                "" if rod else shown_number(m.limit),
+                shown_number(m.fa * mpa),
+                shown_number(m.allowable_axial * mpa),
+                "" if rod else shown_number(m.fb * mpa),
+                "" if rod else shown_number(m.allowable_bending * mpa),
+                shown_number(m.ratio),
                 m.governing,
             )
             for c, text in enumerate(values):
-                item = QTableWidgetItem(text)
+                item = table_item(text)
                 if 3 <= c <= 10:
                     item.setTextAlignment(
                         Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter

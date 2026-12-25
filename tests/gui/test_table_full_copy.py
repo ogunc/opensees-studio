@@ -664,3 +664,73 @@ def test_ctrl_c_in_a_docked_table_copies_the_table_not_the_model(qtbot, monkeypa
     qtbot.waitExposed(panel._table)
     assert press_copy(panel._table, 0, 1) == "1.23456789"
     assert not copied_model
+
+
+def test_every_dialog_with_a_table_copies_every_digit(qtbot, monkeypatch) -> None:  # type: ignore[no-untyped-def]
+    """The base classes attach the full Copy when a dialog shows, so a new one has it."""
+    from PySide6.QtGui import QShowEvent
+    from PySide6.QtWidgets import QAbstractItemView, QDialog, QTableView, QTreeView
+
+    from opensees_studio.views.table_copy import _CopyFilter
+    from tests.gui.interface_probe import build_every_widget
+
+    built, _failed = build_every_widget()
+    missing: dict[str, int] = {}
+    seen = 0
+    try:
+        for widget in built:
+            if not isinstance(widget, QDialog):
+                continue
+            views: list[QAbstractItemView] = [
+                *widget.findChildren(QTableView),
+                *widget.findChildren(QTreeView),
+            ]
+            if not views:
+                continue
+            seen += 1
+            widget.showEvent(QShowEvent())  # what showing it does, without a window
+            without = [
+                v for v in views if not any(isinstance(c, _CopyFilter) for c in v.children())
+            ]
+            if without:
+                missing[type(widget).__name__] = len(without)
+    finally:
+        for widget in built:
+            widget.deleteLater()
+    assert seen > 40
+    assert not missing
+
+
+def test_a_result_table_model_copies_a_shown_text_in_full(qtbot) -> None:  # type: ignore[no-untyped-def]
+    from opensees_studio.core.number_format import shown_number
+    from opensees_studio.services.result_tables import ResultTable
+    from opensees_studio.views.docks.results_panel import ResultTableModel
+    from opensees_studio.views.table_copy import COPY_ROLE
+
+    model = ResultTableModel(ResultTable("T", ["Demand"], [[shown_number(1234.56789)]]))
+    assert model.data(model.index(0, 0)) == "1234.568"
+    assert model.data(model.index(0, 0), COPY_ROLE) == "1234.56789"
+
+
+def test_editable_cells_read_back_every_digit(qtbot) -> None:  # type: ignore[no-untyped-def]
+    """Opened and accepted, these rounded the project's own values to six digits."""
+    from opensees_studio.core import Project
+    from opensees_studio.core.design.double_angle_model import DoubleAngle
+    from opensees_studio.core.design.settings import DesignSettings
+    from opensees_studio.views.dialogs.double_angles import DoubleAnglesDialog
+    from opensees_studio.views.dialogs.ground_tank import GroundTankDialog
+
+    tank = GroundTankDialog()
+    qtbot.addWidget(tank)
+    tank._courses.setRowCount(0)
+    tank._set_courses(1, ((2.4381234567, 6.3501234567),))
+    assert tank._course_row(0) == (2.4381234567, 6.3501234567)
+
+    pair = DoubleAngle(
+        name="2L", angle="L4X4X1/4", gap=0.0095251234567, connector_spacing=0.61234567
+    )
+    project = Project(ndm=3, ndf=6, design=DesignSettings(double_angles=[pair]))
+    angles = DoubleAnglesDialog(project)
+    qtbot.addWidget(angles)
+    assert angles.pair_at(0).gap == pair.gap
+    assert angles.pair_at(0).connector_spacing == pair.connector_spacing

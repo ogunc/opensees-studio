@@ -17,13 +17,11 @@ from PySide6.QtGui import QColor
 from PySide6.QtWidgets import (
     QCheckBox,
     QComboBox,
-    QDialog,
     QDialogButtonBox,
     QFormLayout,
     QLabel,
     QPushButton,
     QTableWidget,
-    QTableWidgetItem,
     QTabWidget,
     QVBoxLayout,
     QWidget,
@@ -32,7 +30,7 @@ from PySide6.QtWidgets import (
 from opensees_studio.core import Project
 from opensees_studio.core.design.aci350 import INCH
 from opensees_studio.core.labels import label_of
-from opensees_studio.core.number_format import format_number
+from opensees_studio.core.number_format import format_number, shown_number
 from opensees_studio.core.units import UnitSystem, length_scale
 from opensees_studio.services.concrete_tank_design import (
     TankDesignReport,
@@ -45,6 +43,8 @@ from opensees_studio.services.tank_soil import SoilReport, soil_pressures
 from opensees_studio.views.dialogs.parametric_wizard import number_field
 from opensees_studio.views.dialogs.tank_beam_tab import TankBeamTab
 from opensees_studio.views.i18n import tr
+from opensees_studio.views.screen_fit import FittedDialog
+from opensees_studio.views.table_copy import table_item
 
 _HEADERS = (
     "Section",
@@ -80,7 +80,7 @@ _GOVERNS = {"strength": "Strength", "durability": "Durability", "minimum": "Mini
 _FAIL = QColor("#f8d7da")
 
 
-class ConcreteTankDesignDialog(QDialog):
+class ConcreteTankDesignDialog(FittedDialog):
     """Designs the walls and slabs of a concrete tank over the results in memory."""
 
     def __init__(
@@ -215,14 +215,14 @@ class ConcreteTankDesignDialog(QDialog):
             values = (
                 row.combination,
                 tr("Yes") if row.service else tr("No"),
-                format_number(row.max_pressure),
+                shown_number(row.max_pressure),
                 label_of(self._project, "element", row.element_id),
-                format_number(row.lifted_area),
-                format_number(100.0 * row.lifted_fraction),
+                shown_number(row.lifted_area),
+                shown_number(100.0 * row.lifted_fraction),
             )
             bad = soil.exceeds(row) or row.lifted_area > 0.0
             for c, text in enumerate(values):
-                item = QTableWidgetItem(text)
+                item = table_item(text)
                 if c in (2, 4, 5):
                     item.setTextAlignment(
                         Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter
@@ -271,15 +271,15 @@ class ConcreteTankDesignDialog(QDialog):
                 row.section,
                 tr(face) if face else row.face,
                 tr(_DIRECTIONS.get(row.direction, row.direction)),
-                format_number(worst.required * mm2),
-                format_number(worst.provided * mm2),
-                format_number(worst.ratio),
+                shown_number(worst.required * mm2),
+                shown_number(worst.provided * mm2),
+                shown_number(worst.ratio),
                 tr(_GOVERNS.get(worst.governs, worst.governs)),
                 label_of(self._project, "element", worst.element_id),
                 worst.combination,
             )
             for c, text in enumerate(values):
-                item = QTableWidgetItem(text)
+                item = table_item(text)
                 if 3 <= c <= 5:
                     item.setTextAlignment(
                         Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter

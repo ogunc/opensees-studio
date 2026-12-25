@@ -571,7 +571,7 @@ class FootingsDialog(FittedDialog):
                 format_float(column.pedestal_height),
             ]
             for col, text in enumerate(values):
-                item = QTableWidgetItem(text)
+                item = table_item(text)
                 if col == 0:
                     item.setFlags(item.flags() & ~Qt.ItemFlag.ItemIsEditable)
                 self._columns_table.setItem(row, col, item)

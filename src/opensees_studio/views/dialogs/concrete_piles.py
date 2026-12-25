@@ -25,7 +25,6 @@ from PySide6.QtWidgets import (
     QPushButton,
     QSpinBox,
     QTableWidget,
-    QTableWidgetItem,
     QTabWidget,
     QTextBrowser,
     QVBoxLayout,
@@ -36,7 +35,7 @@ from opensees_studio.core import FRAME_ELEMENT_CLASSES
 from opensees_studio.core.design.settings import ConcreteDesign, DesignSettings
 from opensees_studio.core.design.wall_model import PileDesign
 from opensees_studio.core.labels import label_of
-from opensees_studio.core.number_format import format_number
+from opensees_studio.core.number_format import format_number, shown_number
 from opensees_studio.core.units import labels_for, metres_per_unit, newtons_per_unit
 from opensees_studio.services.concrete_piles import PileReport, concrete_pile_check
 from opensees_studio.services.design_i18n import translate_design
@@ -44,6 +43,7 @@ from opensees_studio.views.dialogs.parametric_wizard import number_field
 from opensees_studio.views.float_field import FloatField
 from opensees_studio.views.i18n import current_language, tr
 from opensees_studio.views.screen_fit import FittedDialog
+from opensees_studio.views.table_copy import table_item
 
 _FAIL = QColor("#f8d7da")
 _HEADERS = (
@@ -375,21 +375,21 @@ class ConcretePilesDialog(FittedDialog):
         for r, pile in enumerate(report.piles):
             values = (
                 pile.name,
-                format_number(pile.length),
-                format_number(pile.pu),
-                format_number(pile.mu),
-                format_number(pile.phi_mn),
-                format_number(pile.depth),
-                format_number(pile.vu),
-                format_number(pile.phi_vn),
-                format_number(pile.flexural_length),
-                format_number(pile.required_length),
-                format_number(pile.ratio),
+                shown_number(pile.length),
+                shown_number(pile.pu),
+                shown_number(pile.mu),
+                shown_number(pile.phi_mn),
+                shown_number(pile.depth),
+                shown_number(pile.vu),
+                shown_number(pile.phi_vn),
+                shown_number(pile.flexural_length),
+                shown_number(pile.required_length),
+                shown_number(pile.ratio),
                 translate_design(pile.governing, language),
                 tr(pile.status),
             )
             for c, text in enumerate(values):
-                item = QTableWidgetItem(text)
+                item = table_item(text)
                 if pile.status == "NG":
                     item.setBackground(_FAIL)
                 self.table.setItem(r, c, item)

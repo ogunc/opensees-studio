@@ -43,7 +43,7 @@ from opensees_studio.core.design.pile_cap_model import PileCapDesign
 from opensees_studio.core.design.settings import DesignSettings
 from opensees_studio.core.help import TOPIC_PROPERTY
 from opensees_studio.core.labels import node_label
-from opensees_studio.core.number_format import format_number
+from opensees_studio.core.number_format import format_number, shown_number
 from opensees_studio.core.units import labels_for
 from opensees_studio.services.footings import STATUS_REQUIRES_VERIFICATION
 from opensees_studio.services.pile_caps import (
@@ -58,6 +58,7 @@ from opensees_studio.views.dialogs.design_basis import _ok_cancel
 from opensees_studio.views.float_field import FloatField, format_float
 from opensees_studio.views.i18n import current_language, tr
 from opensees_studio.views.screen_fit import FittedDialog
+from opensees_studio.views.table_copy import rounded, table_item
 from opensees_studio.views.theme import tone
 
 _COLUMNS = ("Cap", "Joint", "Piles", "Thickness", "Ratio", "Governing", "Load set")
@@ -454,13 +455,13 @@ class PileCapsDialog(FittedDialog):
                 "",
                 node_label(self._project.node(support.node_id)),
                 str(len(design.piles)) if report else "-",
-                format_number(design.thickness) if report else "-",
-                f"{report.ratio:.3f}" if report and report.governing else "-",
+                shown_number(design.thickness) if report else "-",
+                rounded("{:.3f}", report.ratio) if report and report.governing else "-",
                 _say(report.governing or report.status) if report else "",
                 report.load_set if report else "",
             ]
             for column, text in enumerate(values):
-                item = QTableWidgetItem(text)
+                item = table_item(text)
                 item.setFlags(item.flags() & ~Qt.ItemFlag.ItemIsEditable)
                 if column == 0:
                     item.setFlags(item.flags() | Qt.ItemFlag.ItemIsUserCheckable)

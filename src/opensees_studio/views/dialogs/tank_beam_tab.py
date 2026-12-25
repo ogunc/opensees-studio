@@ -12,13 +12,12 @@ from PySide6.QtWidgets import (
     QLabel,
     QSpinBox,
     QTableWidget,
-    QTableWidgetItem,
     QVBoxLayout,
     QWidget,
 )
 
 from opensees_studio.core import Project
-from opensees_studio.core.number_format import format_number
+from opensees_studio.core.number_format import format_number, shown_number
 from opensees_studio.services.tank_beam_design import (
     BeamReport,
     BeamRow,
@@ -27,6 +26,7 @@ from opensees_studio.services.tank_beam_design import (
 )
 from opensees_studio.views.dialogs.parametric_wizard import number_field
 from opensees_studio.views.i18n import tr
+from opensees_studio.views.table_copy import table_item
 
 _HEADERS = (
     "Beam line",
@@ -124,7 +124,7 @@ class TankBeamTab(QWidget):
         self.table.setRowCount(len(rows))
         for r, row in enumerate(rows):
             for c, text in enumerate(self._values(row, settings)):
-                item = QTableWidgetItem(text)
+                item = table_item(text)
                 if c in (2, 3, 5, 6, 8, 9):
                     item.setTextAlignment(
                         Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter
@@ -145,14 +145,14 @@ class TankBeamTab(QWidget):
                 axis=row.axis, across=across, at=format_number(row.position)
             ),
             row.section,
-            format_number(row.bottom * 1e6),
+            shown_number(row.bottom * 1e6),
             bars.format(n=row.bars(row.bottom, db), d=mm),
             tr(_GOVERNS.get(row.bottom_governs, row.bottom_governs)),
-            format_number(row.top * 1e6),
+            shown_number(row.top * 1e6),
             bars.format(n=row.bars(row.top, db), d=mm),
             tr(_GOVERNS.get(row.top_governs, row.top_governs)),
-            format_number(row.shear / 1000.0),
-            format_number(row.stirrup_spacing * 1000.0),
+            shown_number(row.shear / 1000.0),
+            shown_number(row.stirrup_spacing * 1000.0),
             "; ".join(row.errors),
         )
 

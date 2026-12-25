@@ -14,7 +14,6 @@ from PySide6.QtWidgets import (
     QPlainTextEdit,
     QPushButton,
     QTableWidget,
-    QTableWidgetItem,
     QVBoxLayout,
     QWidget,
 )
@@ -22,6 +21,7 @@ from PySide6.QtWidgets import (
 from opensees_studio.core.help import TOPIC_PROPERTY
 from opensees_studio.core.project import DesignBasis, ProjectMeta, Revision
 from opensees_studio.views.screen_fit import FittedDialog
+from opensees_studio.views.table_copy import table_item
 
 
 class ProjectInfoDialog(FittedDialog):
@@ -115,7 +115,7 @@ class ProjectInfoDialog(FittedDialog):
             revision.description if revision else "",
         )
         for column, value in enumerate(values):
-            self._revisions.setItem(row, column, QTableWidgetItem(value))
+            self._revisions.setItem(row, column, table_item(value))
 
     def _add_revision(self) -> None:
         self._append()

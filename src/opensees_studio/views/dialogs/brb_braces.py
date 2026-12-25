@@ -36,7 +36,7 @@ from opensees_studio.core import ResponseSpectrumCase, StaticCase
 from opensees_studio.core.design.brbf_model import BrbBrace, BrbfSettings
 from opensees_studio.core.design.settings import DesignSettings
 from opensees_studio.core.labels import element_label
-from opensees_studio.core.number_format import format_number
+from opensees_studio.core.number_format import format_number, shown_number
 from opensees_studio.core.units import labels_for
 from opensees_studio.services.brbf_check import BrbfReport, brbf_check
 from opensees_studio.services.design_i18n import translate_design
@@ -44,6 +44,7 @@ from opensees_studio.services.member_steel import project_steel
 from opensees_studio.views.float_field import FloatField
 from opensees_studio.views.i18n import current_language, tr
 from opensees_studio.views.screen_fit import FittedDialog
+from opensees_studio.views.table_copy import rounded, table_item
 
 _FAIL = QColor("#f8d7da")
 _BRACE_HEADERS = (
@@ -324,17 +325,17 @@ class BrbBracesDialog(FittedDialog):
             d = row.deformation
             values = (
                 row.label,
-                format_number(row.pu),
-                format_number(row.strength),
-                format_number(row.ratio),
-                format_number(row.tension),
-                format_number(row.compression),
-                format_number(d.two_delta_bm) if d else "",
-                f"{100.0 * d.strain:.2f}" if d else "",
+                shown_number(row.pu),
+                shown_number(row.strength),
+                shown_number(row.ratio),
+                shown_number(row.tension),
+                shown_number(row.compression),
+                shown_number(d.two_delta_bm) if d else "",
+                rounded("{:.2f}", 100.0 * d.strain) if d else "",
                 tr(row.status),
             )
             for c, text in enumerate(values):
-                item = QTableWidgetItem(text)
+                item = table_item(text)
                 if row.status == "NG":
                     item.setBackground(_FAIL)
                 self.table.setItem(r, c, item)

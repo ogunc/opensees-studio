@@ -9,13 +9,11 @@ from PySide6.QtCore import Qt
 from PySide6.QtGui import QColor
 from PySide6.QtWidgets import (
     QComboBox,
-    QDialog,
     QDialogButtonBox,
     QFormLayout,
     QLabel,
     QPushButton,
     QTableWidget,
-    QTableWidgetItem,
     QVBoxLayout,
     QWidget,
 )
@@ -24,11 +22,13 @@ from opensees_studio.core import Project
 from opensees_studio.core.bridges.check import BridgeCheckReport, TensionOptions
 from opensees_studio.core.design import aashto6
 from opensees_studio.core.labels import label_of
-from opensees_studio.core.number_format import format_number
+from opensees_studio.core.number_format import format_number, shown_number
 from opensees_studio.core.units import labels_for
 from opensees_studio.services.bridge_check import bridge_check
 from opensees_studio.views.dialogs.parametric_wizard import number_field
 from opensees_studio.views.i18n import tr
+from opensees_studio.views.screen_fit import FittedDialog
+from opensees_studio.views.table_copy import table_item
 
 _HEADERS = (
     "Member",
@@ -49,7 +49,7 @@ _CLASSES = {"primary": "Primary", "secondary": "Secondary"}
 _FAIL = QColor("#f8d7da")
 
 
-class BridgeCheckDialog(QDialog):
+class BridgeCheckDialog(FittedDialog):
     """Checks chords, posts, verticals, diagonals and bracing over the results in memory."""
 
     def __init__(
@@ -166,19 +166,19 @@ class BridgeCheckDialog(QDialog):
                 label_of(self._project, "element", c.element_id),
                 tr(_CLASSES.get(c.member_class, c.member_class)),
                 c.section,
-                format_number(c.length),
-                format_number(c.klr),
-                format_number(c.lr),
-                format_number(d.compression),
-                format_number(c.compression_resistance),
-                format_number(d.tension),
-                format_number(c.tension_resistance),
-                format_number(c.ratio),
+                shown_number(c.length),
+                shown_number(c.klr),
+                shown_number(c.lr),
+                shown_number(d.compression),
+                shown_number(c.compression_resistance),
+                shown_number(d.tension),
+                shown_number(c.tension_resistance),
+                shown_number(c.ratio),
                 c.equation,
                 governing,
             )
             for col, text in enumerate(values):
-                item = QTableWidgetItem(text)
+                item = table_item(text)
                 if 3 <= col <= 10:
                     item.setTextAlignment(
                         Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter

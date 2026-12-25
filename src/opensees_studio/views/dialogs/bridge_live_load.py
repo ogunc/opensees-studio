@@ -14,13 +14,11 @@ from PySide6.QtWidgets import (
     QApplication,
     QCheckBox,
     QComboBox,
-    QDialog,
     QDialogButtonBox,
     QFormLayout,
     QLabel,
     QPushButton,
     QTableWidget,
-    QTableWidgetItem,
     QVBoxLayout,
     QWidget,
 )
@@ -28,7 +26,7 @@ from PySide6.QtWidgets import (
 from opensees_studio.core.analysis import InfluenceLineCase
 from opensees_studio.core.bridges.pedestrian import MAINTENANCE_VEHICLES
 from opensees_studio.core.labels import label_of
-from opensees_studio.core.number_format import format_number
+from opensees_studio.core.number_format import format_number, shown_number
 from opensees_studio.core.units import newtons_per_unit
 from opensees_studio.services.bridge_live_load import (
     BridgeLiveLoadError,
@@ -40,6 +38,8 @@ from opensees_studio.services.bridge_live_load import (
 )
 from opensees_studio.views.float_field import FloatField
 from opensees_studio.views.i18n import tr
+from opensees_studio.views.screen_fit import FittedDialog
+from opensees_studio.views.table_copy import table_item
 
 _HEADERS = (
     "Member",
@@ -59,7 +59,7 @@ _HEADERS = (
 _VEHICLES = {"truck": "Truck", "tandem": "Tandem", "dual trucks": "Two trucks"}
 
 
-class BridgeLiveLoadDialog(QDialog):
+class BridgeLiveLoadDialog(FittedDialog):
     """Axial forces of every member under HL-93 lanes placed across the deck."""
 
     def __init__(
@@ -223,16 +223,16 @@ class BridgeLiveLoadDialog(QDialog):
             values = (
                 label_of(self._project, "element", m.element_id),
                 m.group,
-                *(format_number(v * kn) for v in (m.dc, m.dw, m.ll_max, m.ll_min)),
+                *(shown_number(v * kn) for v in (m.dc, m.dw, m.ll_max, m.ll_min)),
                 str(lanes),
                 tr(_VEHICLES.get(governs, governs)),
                 *(
-                    format_number(v * kn)
+                    shown_number(v * kn)
                     for v in (m.strength_max, m.strength_min, m.service_max, m.service_min)
                 ),
             )
             for c, text in enumerate(values):
-                item = QTableWidgetItem(text)
+                item = table_item(text)
                 if c >= 2 and c != 7:
                     item.setTextAlignment(
                         Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter

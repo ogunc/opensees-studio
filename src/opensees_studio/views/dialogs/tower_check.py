@@ -10,23 +10,23 @@ from PySide6.QtGui import QColor
 from PySide6.QtWidgets import (
     QCheckBox,
     QComboBox,
-    QDialog,
     QDialogButtonBox,
     QHBoxLayout,
     QLabel,
     QPushButton,
     QTableWidget,
-    QTableWidgetItem,
     QVBoxLayout,
     QWidget,
 )
 
 from opensees_studio.core import Project
 from opensees_studio.core.labels import label_of
-from opensees_studio.core.number_format import format_number
+from opensees_studio.core.number_format import format_number, shown_number
 from opensees_studio.core.towers.check import STANDARDS, TowerCheckReport
 from opensees_studio.services.tower_check import tower_check
 from opensees_studio.views.i18n import tr
+from opensees_studio.views.screen_fit import FittedDialog
+from opensees_studio.views.table_copy import table_item
 
 _HEADERS = (
     "Member",
@@ -66,7 +66,7 @@ _ROLES = {"leg": "Leg", "diagonal": "Diagonal", "horizontal": "Horizontal"}
 _FAIL = QColor("#f8d7da")
 
 
-class TowerCheckDialog(QDialog):
+class TowerCheckDialog(FittedDialog):
     """Checks the tower's members over the results in memory and lists the ratios."""
 
     def __init__(
@@ -168,18 +168,18 @@ class TowerCheckDialog(QDialog):
                 label_of(self._project, "element", m.element_id),
                 tr(_ROLES.get(m.role, m.role)),
                 m.section,
-                format_number(m.length),
-                format_number(m.klr),
-                format_number(m.limit),
-                format_number(m.compression),
-                format_number(m.compression_strength),
-                format_number(m.tension),
-                format_number(m.tension_strength),
-                format_number(m.ratio),
+                shown_number(m.length),
+                shown_number(m.klr),
+                shown_number(m.limit),
+                shown_number(m.compression),
+                shown_number(m.compression_strength),
+                shown_number(m.tension),
+                shown_number(m.tension_strength),
+                shown_number(m.ratio),
                 m.governing,
             )
             for c, text in enumerate(values):
-                item = QTableWidgetItem(text)
+                item = table_item(text)
                 if c >= 3 and c <= 10:
                     item.setTextAlignment(
                         Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter
@@ -201,21 +201,21 @@ class TowerCheckDialog(QDialog):
                 label_of(self._project, "element", pole.element_id),
                 pole.section,
                 str(pole.shape.sides) if pole.shape.sides else tr("Round"),
-                format_number(pole.shape.d),
-                format_number(pole.shape.t),
-                format_number(max(f.axial, 0.0)),
-                format_number(s.axial),
-                format_number(f.moment),
-                format_number(s.flexure),
-                format_number(f.shear),
-                format_number(s.shear),
-                format_number(f.torque),
-                format_number(s.torsion),
-                format_number(pole.ratio),
+                shown_number(pole.shape.d),
+                shown_number(pole.shape.t),
+                shown_number(max(f.axial, 0.0)),
+                shown_number(s.axial),
+                shown_number(f.moment),
+                shown_number(s.flexure),
+                shown_number(f.shear),
+                shown_number(s.shear),
+                shown_number(f.torque),
+                shown_number(s.torsion),
+                shown_number(pole.ratio),
                 f.load_set,
             )
             for c, text in enumerate(values):
-                item = QTableWidgetItem(text)
+                item = table_item(text)
                 if 3 <= c <= 13:
                     item.setTextAlignment(
                         Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter

@@ -50,6 +50,7 @@ from opensees_studio.views.dialogs.section_preview import SectionPreview
 from opensees_studio.views.float_field import FloatField, format_float
 from opensees_studio.views.i18n import tr
 from opensees_studio.views.screen_fit import FittedDialog, MessageArea, scroll_area
+from opensees_studio.views.table_copy import table_item
 
 _FORMULATIONS = ("ShellMITC4", "ShellDKGQ", "ShellNLDKGQ")
 _RECTANGLE, _CIRCLE, _POLYGON = "rectangle", "circle", "polygon"
@@ -293,7 +294,7 @@ class SlabOutlineDialog(FittedDialog):
         for column, value in enumerate(numbers, start=2):
             # Read back from joints: 1.6, not 1.5999999999999999.
             text = format_float(float(f"{value:.12g}"))
-            self.parts.setItem(row, column, QTableWidgetItem(text))
+            self.parts.setItem(row, column, table_item(text))
         self.parts.setItem(row, 6, QTableWidgetItem(_points_text(points)))
         self.parts.resizeColumnsToContents()
         self._loading = loading

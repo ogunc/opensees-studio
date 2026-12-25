@@ -21,13 +21,12 @@ from PySide6.QtWidgets import (
     QHeaderView,
     QLabel,
     QTableWidget,
-    QTableWidgetItem,
     QVBoxLayout,
     QWidget,
 )
 
 from opensees_studio.core.area_loads import AreaLoadError
-from opensees_studio.core.number_format import format_number
+from opensees_studio.core.number_format import fill, format_number, shown_number
 from opensees_studio.core.surface_wind import (
     CLADDING,
     MAIN,
@@ -47,6 +46,7 @@ from opensees_studio.views.dialogs.warehouse_wizard import WIND_OPENINGS
 from opensees_studio.views.dialogs.wind_code_fields import WindCodeFields, wind_field
 from opensees_studio.views.i18n import tr
 from opensees_studio.views.screen_fit import FittedDialog, MessageArea
+from opensees_studio.views.table_copy import table_item
 
 _SELECTED, _ALL = "selected", "all"
 
@@ -220,14 +220,12 @@ class SurfaceWindDialog(FittedDialog):
                 if low is None or high is None:
                     cells.append("—")
                 elif format_number(low) == format_number(high):
-                    cells.append(format_number(low))
+                    cells.append(shown_number(low))
                 else:
-                    cells.append(
-                        tr("{a} to {b}").format(a=format_number(low), b=format_number(high))
-                    )
-            cells += [format_number(f) for f in case.resultant]
+                    cells.append(fill(tr("{a} to {b}"), a=shown_number(low), b=shown_number(high)))
+            cells += [shown_number(f) for f in case.resultant]
             for col, text in enumerate(cells):
-                self.table.setItem(row, col, QTableWidgetItem(text))
+                self.table.setItem(row, col, table_item(text))
         lines = [tr(text).format(**values) for text, values in found.notes]
         lines.append(
             tr(

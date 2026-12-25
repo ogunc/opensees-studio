@@ -33,12 +33,13 @@ from opensees_studio.core.towers import mop74
 from opensees_studio.views.dialogs.parametric_wizard import check_text, number_field
 from opensees_studio.views.float_field import format_float
 from opensees_studio.views.i18n import tr
+from opensees_studio.views.screen_fit import FittedDialog
 
 WIRE_COLUMNS = ("Attachment", "Diameter [mm]", "Weight [N/m]", "Tension H [kN]", "Hardware [kN]")
 AZIMUTHS = ("0", "45", "90")
 
 
-class ConductorLoadsDialog(QDialog):
+class ConductorLoadsDialog(FittedDialog):
     """One hypothesis of factored (1.0) wire loads from conductor data, MOP 74."""
 
     TITLE = "Wire Loads From Conductors (MOP 74)"

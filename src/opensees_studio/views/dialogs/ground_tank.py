@@ -40,6 +40,7 @@ from opensees_studio.core.tanks.ground import (
     ground_tank_report,
 )
 from opensees_studio.views.dialogs.parametric_wizard import number_field
+from opensees_studio.views.float_field import format_float
 from opensees_studio.views.i18n import tr
 from opensees_studio.views.screen_fit import FittedDialog, scroll_area
 
@@ -319,7 +320,7 @@ class GroundTankDialog(FittedDialog):
             height, thickness = values[min(row, len(values) - 1)]
             for col, value in enumerate((height, thickness)):
                 if self._courses.item(row, col) is None:
-                    self._courses.setItem(row, col, QTableWidgetItem(format_number(value)))
+                    self._courses.setItem(row, col, QTableWidgetItem(format_float(value)))
         self._courses.blockSignals(False)
 
     def _on_course_count(self, count: int) -> None:

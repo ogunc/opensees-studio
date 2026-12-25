@@ -44,13 +44,14 @@ from opensees_studio.core.design.members import design_members
 from opensees_studio.core.design.settings import DesignLoadSet, DesignSettings
 from opensees_studio.core.geometry.elements import FRAME_ELEMENT_CLASSES
 from opensees_studio.core.labels import label_of
-from opensees_studio.core.number_format import format_number
+from opensees_studio.core.number_format import format_number, shown_number
 from opensees_studio.core.units import labels_for
 from opensees_studio.services.composite_beams import CompositeReport, composite_beam_check
 from opensees_studio.services.design_i18n import translate_design
 from opensees_studio.views.float_field import FloatField
 from opensees_studio.views.i18n import current_language, tr
 from opensees_studio.views.screen_fit import FittedDialog
+from opensees_studio.views.table_copy import rounded, table_item
 
 _FAIL = QColor("#f8d7da")
 _ORIENTATIONS = (
@@ -459,15 +460,15 @@ class CompositeBeamsDialog(FittedDialog):
             values = (
                 row.label,
                 row.shape,
-                format_number(result.b) if result else "",
+                shown_number(result.b) if result else "",
                 str(result.studs_per_half) if result else "",
-                f"{100.0 * result.composite:.0f} %" if result else "",
-                format_number(result.phi_mn) if result else "",
-                format_number(row.ratio) if result else "",
+                rounded("{:.0f} %", 100.0 * result.composite) if result else "",
+                shown_number(result.phi_mn) if result else "",
+                shown_number(row.ratio) if result else "",
                 tr(row.status),
             )
             for c, text in enumerate(values):
-                item = QTableWidgetItem(text)
+                item = table_item(text)
                 if row.status == "NG":
                     item.setBackground(_FAIL)
                 self.table.setItem(r, c, item)

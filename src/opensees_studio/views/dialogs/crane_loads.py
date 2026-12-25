@@ -10,7 +10,8 @@ empty, which a run and a design skip.
 
 from __future__ import annotations
 
-from collections.abc import Iterable
+from collections.abc import Iterable, Sequence
+from functools import partial
 
 from PySide6.QtWidgets import (
     QCheckBox,
@@ -23,7 +24,6 @@ from PySide6.QtWidgets import (
     QLineEdit,
     QSpinBox,
     QTableWidget,
-    QTableWidgetItem,
     QVBoxLayout,
     QWidget,
 )
@@ -40,15 +40,21 @@ from opensees_studio.core.crane_loads import (
     crane_envelopes,
     crane_loads,
 )
-from opensees_studio.core.number_format import format_number
+from opensees_studio.core.number_format import format_number, shown_number, with_copy_text
 from opensees_studio.core.units import labels_for
 from opensees_studio.viewmodels import ProjectViewModel
 from opensees_studio.views.dialogs.lateral_patterns import write_patterns
 from opensees_studio.views.float_field import FloatField
 from opensees_studio.views.i18n import tr
 from opensees_studio.views.screen_fit import FittedDialog, MessageArea
+from opensees_studio.views.table_copy import table_item
 
 _NO_LOADS: dict[str, list[object]] = {"nodal_loads": [], "point_loads": []}
+
+
+def _offsets(wheels: Sequence[float], start: float) -> str:
+    """Where the wheels stand along the runway."""
+    return ", ".join(format_number(s - start) for s in wheels)
 
 
 class CraneLoadsDialog(FittedDialog):
@@ -220,9 +226,9 @@ class CraneLoadsDialog(FittedDialog):
         self.table.setRowCount(len(found.cases))
         for row, case in enumerate(found.cases):
             wheels = found.places[row // per_place].wheels
-            at = ", ".join(format_number(s - found.runway.start) for s in wheels)
-            for col, text in enumerate([case.name, at, *map(format_number, case.resultant)]):
-                self.table.setItem(row, col, QTableWidgetItem(text))
+            at = with_copy_text(partial(_offsets, wheels, found.runway.start))
+            for col, text in enumerate([case.name, at, *map(shown_number, case.resultant)]):
+                self.table.setItem(row, col, table_item(text))
         lines = [tr(text).format(**values) for text, values in found.notes]
         lines.append(tr("{n} load cases and one envelope.").format(n=len(found.cases)))
         self.summary.setText("\n".join(lines))

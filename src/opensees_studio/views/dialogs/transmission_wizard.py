@@ -29,7 +29,6 @@ from PySide6.QtWidgets import (
     QPushButton,
     QSpinBox,
     QTableWidget,
-    QTableWidgetItem,
     QVBoxLayout,
     QWidget,
 )
@@ -79,6 +78,7 @@ from opensees_studio.views.dialogs.wizard_sections import (
 )
 from opensees_studio.views.float_field import format_float
 from opensees_studio.views.i18n import tr
+from opensees_studio.views.table_copy import table_item
 
 #: What plans the tower the fields describe: ``(spec, arms, sections, loads)``.
 Planner = Callable[
@@ -124,7 +124,7 @@ class RowTable(QWidget):
         self.table.blockSignals(True)
         self.table.insertRow(row)
         for column, text in enumerate(values):
-            self.table.setItem(row, column, QTableWidgetItem(text))
+            self.table.setItem(row, column, table_item(text))
         self.table.blockSignals(False)
         self.changed.emit()
 

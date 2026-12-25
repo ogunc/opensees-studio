@@ -19,7 +19,6 @@ from PySide6.QtWidgets import (
     QPushButton,
     QScrollArea,
     QTableWidget,
-    QTableWidgetItem,
     QTabWidget,
     QTextBrowser,
     QVBoxLayout,
@@ -35,6 +34,7 @@ from opensees_studio.views.dialogs.parametric_wizard import number_field
 from opensees_studio.views.float_field import FloatField
 from opensees_studio.views.i18n import tr
 from opensees_studio.views.screen_fit import FittedDialog
+from opensees_studio.views.table_copy import table_item
 
 _LEVEL_HEADERS = (
     "Level",
@@ -191,7 +191,7 @@ class DampedStructureDialog(FittedDialog):
         r = t.rowCount()
         t.insertRow(r)
         for c, text in enumerate(values):
-            t.setItem(r, c, QTableWidgetItem(text))
+            t.setItem(r, c, table_item(text))
         t.setCurrentCell(r, 0)
 
     def _remove_row(self) -> None:

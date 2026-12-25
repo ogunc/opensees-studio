@@ -25,7 +25,7 @@ from PySide6.QtWidgets import (
 )
 
 from opensees_studio.core.design.slab_model import RibbedSlab
-from opensees_studio.core.number_format import format_number
+from opensees_studio.core.number_format import format_number, shown_number
 from opensees_studio.core.ribbed_slab import (
     RibbedMaterial,
     build_ribbed_model,
@@ -308,22 +308,22 @@ class RibbedSlabDialog(FittedDialog):
         across = tr("Across the ribs") if slab.across is None else tr("Along the other ribs")
         rows = [
             ("", tr("Along the ribs"), across),
-            (f"EA [{force}/{length}]", format_number(p.EA_strong), format_number(p.EA_weak)),
+            (f"EA [{force}/{length}]", shown_number(p.EA_strong), shown_number(p.EA_weak)),
             (
                 f"EI [{force}·{length}²/{length}]",
-                format_number(p.EI_strong),
-                format_number(p.EI_weak),
+                shown_number(p.EI_strong),
+                shown_number(p.EI_weak),
             ),
             (
                 f"{tr('Equivalent bending thickness')} [{length}]",
-                format_number(p.bending_thickness_strong),
-                format_number(p.bending_thickness_weak),
+                shown_number(p.bending_thickness_strong),
+                shown_number(p.bending_thickness_weak),
             ),
         ]
         cells = ("".join(f"<td>{cell}</td>" for cell in row) for row in rows)
         table = "".join(f"<tr>{row}</tr>" for row in cells)
         totals = tr("Concrete: {volume}. Self weight: {weight}. Total depth: {depth}.").format(
-            volume=f"{format_number(p.concrete_area)} {length}³/{length}²",
+            volume=f"{shown_number(p.concrete_area)} {length}³/{length}²",
             weight=f"{format_number(weight)} {force}/{length}²",
             depth=f"{format_number(slab.depth)} {length}",
         )

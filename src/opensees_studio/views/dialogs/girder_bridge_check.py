@@ -8,18 +8,16 @@ from typing import Any
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QColor
 from PySide6.QtWidgets import (
-    QDialog,
     QDialogButtonBox,
     QLabel,
     QPushButton,
     QTableWidget,
-    QTableWidgetItem,
     QVBoxLayout,
     QWidget,
 )
 
 from opensees_studio.core import Project
-from opensees_studio.core.number_format import format_number
+from opensees_studio.core.number_format import format_number, shown_number
 from opensees_studio.core.units import labels_for
 from opensees_studio.services.girder_bridge_check import (
     GirderBridgeCheckError,
@@ -27,6 +25,8 @@ from opensees_studio.services.girder_bridge_check import (
     girder_bridge_check,
 )
 from opensees_studio.views.i18n import tr
+from opensees_studio.views.screen_fit import FittedDialog
+from opensees_studio.views.table_copy import table_item
 
 _HEADERS = (
     "Girder",
@@ -53,7 +53,7 @@ _GOVERNS = {
 _FAIL = QColor("#f8d7da")
 
 
-class GirderBridgeCheckDialog(QDialog):
+class GirderBridgeCheckDialog(FittedDialog):
     """The interior and exterior girder at every station of the girder line."""
 
     def __init__(
@@ -163,20 +163,20 @@ class GirderBridgeCheckDialog(QDialog):
             values = (
                 tr(_GIRDERS[s.girder]),
                 str(s.span),
-                format_number(s.location),
+                shown_number(s.location),
                 number(s.mu_max),
                 number(s.positive_resistance),
                 number(s.mu_min),
                 number(s.negative_resistance),
-                format_number(c.cb) if c.method_negative else "-",
-                format_number(s.vu),
-                format_number(s.shear_resistance),
-                format_number(c.service),
-                format_number(s.ratio),
+                shown_number(c.cb) if c.method_negative else "-",
+                shown_number(s.vu),
+                shown_number(s.shear_resistance),
+                shown_number(c.service),
+                shown_number(s.ratio),
                 tr(_GOVERNS[c.governing]),
             )
             for col, text in enumerate(values):
-                item = QTableWidgetItem(text)
+                item = table_item(text)
                 if 1 <= col <= 11:
                     item.setTextAlignment(
                         Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter

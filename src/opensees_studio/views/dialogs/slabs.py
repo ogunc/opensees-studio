@@ -12,7 +12,8 @@ controller stores them in one undo step.
 from __future__ import annotations
 
 from collections import Counter
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
+from functools import partial
 from typing import Any
 
 from PySide6.QtGui import QColor
@@ -33,7 +34,7 @@ from PySide6.QtWidgets import (
 from opensees_studio.core.design.settings import DesignSettings
 from opensees_studio.core.design.settings_base import DesignLoadSet
 from opensees_studio.core.design.slab_model import SlabColumnSpec, SlabDesign, SlabStripSpec
-from opensees_studio.core.number_format import format_number
+from opensees_studio.core.number_format import format_number, with_copy_text
 from opensees_studio.core.ribbed_slab import ribbed_of
 from opensees_studio.core.units import UnitSystem, labels_for, length_scale, stress_scale
 from opensees_studio.services.slab_design import (
@@ -53,6 +54,7 @@ from opensees_studio.services.slab_opening_checks import OPENING_HEADERS, openin
 from opensees_studio.views.float_field import FloatField, format_float
 from opensees_studio.views.i18n import tr
 from opensees_studio.views.screen_fit import FittedDialog
+from opensees_studio.views.table_copy import table_item
 
 _FAIL = QColor("#f8d7da")
 _STRIP_HEADERS = ("Name", "X start", "Y start", "X end", "Y end", "Width left", "Width right")
@@ -79,7 +81,7 @@ def _field(value: float, low: float = 0.0) -> FloatField:
 
 
 def _cell(text: str) -> QTableWidgetItem:
-    return QTableWidgetItem(text)
+    return table_item(text)
 
 
 def _float(table: QTableWidget, row: int, column: int) -> float:
@@ -113,6 +115,11 @@ def default_slab(project: Any) -> SlabDesign:
         fc=28.0 * mpa,
         fy=420.0 * mpa,
     )
+
+
+def _copied(rows: Callable[..., list[list[str]]], *args: Any) -> list[list[str]]:
+    """``rows(*args)``, each text with what Copy writes for it."""
+    return with_copy_text(partial(rows, *args))
 
 
 class SlabsDialog(FittedDialog):
@@ -392,10 +399,10 @@ class SlabsDialog(FittedDialog):
         self._report = check_slab(self._project, self._results, slab)
         units = self._project.meta.units
         for table, rows in (
-            (self.strip_table, strip_rows(self._report, units)),
-            (self.punching_table, punching_rows(self._report, units)),
-            (self.deflection_table, deflection_rows(self._report, units)),
-            (self.rib_table, rib_shear_rows(self._report, units)),
+            (self.strip_table, _copied(strip_rows, self._report, units)),
+            (self.punching_table, _copied(punching_rows, self._report, units)),
+            (self.deflection_table, _copied(deflection_rows, self._report, units)),
+            (self.rib_table, _copied(rib_shear_rows, self._report, units)),
         ):
             table.setRowCount(len(rows))
             ratio_column = table.columnCount() - (2 if table is not self.deflection_table else 1)
@@ -410,7 +417,7 @@ class SlabsDialog(FittedDialog):
                         if cell is not None:
                             cell.setBackground(_FAIL)
             table.resizeColumnsToContents()
-        openings = opening_table(self._report.openings)
+        openings = _copied(opening_table, self._report.openings)
         self.opening_table.setRowCount(len(openings))
         for r, values in enumerate(openings):
             for c, text in enumerate(values):

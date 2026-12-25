@@ -46,7 +46,7 @@ from opensees_studio.services.storey_checks import (
 )
 from opensees_studio.views.docks.results_panel import ResultTableModel
 from opensees_studio.views.docks.storey_checks_view import StoreyChecksView
-from opensees_studio.views.float_field import FloatField
+from opensees_studio.views.float_field import FloatField, format_float
 from opensees_studio.views.i18n import tr
 from opensees_studio.views.screen_fit import FittedDialog, MessageArea
 
@@ -141,7 +141,7 @@ class StoreyChecksDialog(FittedDialog):
             item.setFlags(Qt.ItemFlag.ItemIsUserCheckable | Qt.ItemFlag.ItemIsEnabled)
             item.setCheckState(Qt.CheckState.Checked if name in chosen else Qt.CheckState.Unchecked)
             self.gravity.setItem(row, 0, item)
-            self.gravity.setItem(row, 1, QTableWidgetItem(f"{chosen.get(name, 1.0):g}"))
+            self.gravity.setItem(row, 1, QTableWidgetItem(format_float(chosen.get(name, 1.0))))
         self.gravity.setMaximumHeight(140)
         layout.addWidget(self.gravity)
         check = QPushButton("Check")

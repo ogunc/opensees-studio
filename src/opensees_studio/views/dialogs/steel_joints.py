@@ -9,8 +9,9 @@ the form from the members (:mod:`services.steel_joints_defaults`) and **Check** 
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
+from functools import partial
 from typing import Any
 
 from PySide6.QtCore import Qt
@@ -30,7 +31,6 @@ from PySide6.QtWidgets import (
     QStackedWidget,
     QTableView,
     QTableWidget,
-    QTableWidgetItem,
     QVBoxLayout,
     QWidget,
 )
@@ -48,6 +48,7 @@ from opensees_studio.core.design.steel_joint_model import (
 from opensees_studio.core.geometry.elements import FRAME_ELEMENT_CLASSES
 from opensees_studio.core.help import TOPIC_PROPERTY
 from opensees_studio.core.labels import element_label, node_label
+from opensees_studio.core.number_format import with_copy_text
 from opensees_studio.core.units import labels_for
 from opensees_studio.services.result_tables import ResultTable
 from opensees_studio.services.steel_joints_check import (
@@ -72,6 +73,7 @@ from opensees_studio.views.docks.results_panel import ResultTableModel
 from opensees_studio.views.float_field import FloatField
 from opensees_studio.views.i18n import current_language, tr
 from opensees_studio.views.screen_fit import FittedDialog
+from opensees_studio.views.table_copy import table_item
 
 MODELS: dict[str, type[FlangePlateJoint] | type[GussetJoint] | type[HssJoint]] = {
     "flange_plate": FlangePlateJoint,
@@ -542,13 +544,13 @@ class SteelJointsDialog(FittedDialog):
         if select >= 0:
             self._table.selectRow(select)
 
-    def _fill(self, rows: list[list[Any]]) -> None:
+    def _fill(self, rows: Sequence[Sequence[Any]]) -> None:
         current = self._table.currentRow()
         self._table.blockSignals(True)
         self._table.setRowCount(len(rows))
         for r, row in enumerate(rows):
             for c, value in enumerate(row):
-                self._table.setItem(r, c, QTableWidgetItem(_phrase(str(value))))
+                self._table.setItem(r, c, table_item(_phrase(value)))
         if 0 <= current < len(rows):
             self._table.selectRow(current)
         self._table.blockSignals(False)
@@ -567,7 +569,7 @@ class SteelJointsDialog(FittedDialog):
     def check(self) -> SteelJointsReport:
         """Run the checks over the table as it stands."""
         self._report = steel_joints_check(self._project, self._results, self.settings())
-        self._fill(summary_rows(self._report))
+        self._fill(with_copy_text(partial(summary_rows, self._report)))
         self._show_detail(max(self._table.currentRow(), 0))
         return self._report
 
@@ -577,7 +579,7 @@ class SteelJointsDialog(FittedDialog):
         result = self._report.rows[row]
         rows = [
             [_phrase(cell) if isinstance(cell, str) else cell for cell in line]
-            for line in detail_rows(result)
+            for line in with_copy_text(partial(detail_rows, result))
         ]
         table = ResultTable(result.label, [_phrase(h) for h in DETAIL_HEADERS], rows)
         self._detail.setModel(ResultTableModel(table))

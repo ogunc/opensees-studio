@@ -20,7 +20,6 @@ from PySide6.QtWidgets import (
     QLabel,
     QPushButton,
     QTableWidget,
-    QTableWidgetItem,
     QTabWidget,
     QTextBrowser,
     QVBoxLayout,
@@ -41,6 +40,7 @@ from opensees_studio.views.dialogs.parametric_wizard import number_field
 from opensees_studio.views.float_field import FloatField
 from opensees_studio.views.i18n import tr
 from opensees_studio.views.screen_fit import FittedDialog
+from opensees_studio.views.table_copy import table_item
 
 _ISOLATOR_HEADERS = ("Name", "Count", "Qd", "K2", "Dy", "λQd max", "λQd min", "λK2 max", "λK2 min")
 _STOREY_HEADERS = ("Level", "Weight", "Height")
@@ -228,7 +228,7 @@ class IsolationSystemDialog(FittedDialog):
         r = table.rowCount()
         table.insertRow(r)
         for c, text in enumerate(values):
-            table.setItem(r, c, QTableWidgetItem(text))
+            table.setItem(r, c, table_item(text))
         table.setCurrentCell(r, 0)
 
     def _remove_row(self, table: QTableWidget) -> None:

@@ -8,31 +8,31 @@ from typing import Any
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
     QCheckBox,
-    QDialog,
     QDialogButtonBox,
     QFormLayout,
     QLabel,
     QPushButton,
     QSpinBox,
     QTableWidget,
-    QTableWidgetItem,
     QVBoxLayout,
     QWidget,
 )
 
 from opensees_studio.core import Project
 from opensees_studio.core.labels import label_of
-from opensees_studio.core.number_format import format_number
+from opensees_studio.core.number_format import format_number, shown_number
 from opensees_studio.core.units import labels_for
 from opensees_studio.services.u_frames import UFrameError, UFrameReport, u_frame_report
 from opensees_studio.views.float_field import FloatField
 from opensees_studio.views.i18n import tr
+from opensees_studio.views.screen_fit import FittedDialog
+from opensees_studio.views.table_copy import table_item
 
 _HEADERS = ("Member", "C", "K", "Pavg", "Combination", "Hf", "h", "Hf h")
 _POST_HEADERS = ("End post", "Pu", "Combination", "0.01 Pu", "Moment")
 
 
-class UFramesDialog(QDialog):
+class UFramesDialog(FittedDialog):
     """The lateral forces at the top of the verticals and end posts of a half-through truss."""
 
     def __init__(
@@ -141,23 +141,23 @@ class UFramesDialog(QDialog):
         for r, v in enumerate(report.verticals):
             values: tuple[str, ...] = (
                 label_of(self._project, "element", v.element_id),
-                format_number(v.stiffness),
-                format_number(v.k),
-                format_number(v.average_compression),
+                shown_number(v.stiffness),
+                shown_number(v.k),
+                shown_number(v.average_compression),
                 v.combination,
-                format_number(v.force),
-                format_number(v.height),
-                format_number(v.moment),
+                shown_number(v.force),
+                shown_number(v.height),
+                shown_number(v.moment),
             )
             self._row(self.table, r, values, text_columns=(0, 4))
         self.posts.setRowCount(len(report.end_posts))
         for r, p in enumerate(report.end_posts):
             values = (
                 label_of(self._project, "element", p.element_id),
-                format_number(p.compression),
+                shown_number(p.compression),
                 p.combination,
-                format_number(p.force),
-                format_number(p.moment),
+                shown_number(p.force),
+                shown_number(p.moment),
             )
             self._row(self.posts, r, values, text_columns=(0, 2))
         self.table.resizeColumnsToContents()
@@ -168,7 +168,7 @@ class UFramesDialog(QDialog):
         table: QTableWidget, r: int, values: tuple[str, ...], text_columns: tuple[int, ...]
     ) -> None:
         for c, text in enumerate(values):
-            item = QTableWidgetItem(text)
+            item = table_item(text)
             if c not in text_columns:
                 item.setTextAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
             table.setItem(r, c, item)

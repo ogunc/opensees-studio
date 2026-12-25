@@ -30,7 +30,7 @@ from opensees_studio.core import (
     TrussElement,
 )
 from opensees_studio.core.labels import element_label, label_of
-from opensees_studio.core.number_format import DECIMALS, format_number
+from opensees_studio.core.number_format import DECIMALS, Shown, format_number
 from opensees_studio.core.plane import dof_indices
 from opensees_studio.core.reactions import supports_only
 from opensees_studio.core.section_cuts import cut_geometry
@@ -887,7 +887,7 @@ def full_text(value: Cell) -> str:
     """A cell as exported: the shortest text that reads back to the same double."""
     if isinstance(value, float):
         return repr(value)
-    return str(value)
+    return value.full if isinstance(value, Shown) else str(value)
 
 
 def write_csv(table: ResultTable, path: Path | str) -> Path:
