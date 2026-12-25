@@ -24,7 +24,8 @@ from PySide6.QtWidgets import (
 from opensees_studio.core.design.settings import ConcreteDesign, DesignSettings
 from opensees_studio.core.help import TOPIC_PROPERTY
 from opensees_studio.core.units import UnitSystem, labels_for, length_scale, stress_scale
-from opensees_studio.services.concrete_design import ConcreteReport, concrete_frame_check
+from opensees_studio.services.concrete_design import ConcreteReport
+from opensees_studio.services.design_cache import concrete_frame_report
 from opensees_studio.views.column_fit import fit_to_contents
 from opensees_studio.views.float_field import FloatField
 from opensees_studio.views.i18n import tr
@@ -207,7 +208,7 @@ class ConcreteDesignDialog(FittedDialog):
 
     def run(self) -> None:
         settings = self.settings()
-        self._report = report = concrete_frame_check(self._project, self._results, settings)
+        self._report = report = concrete_frame_report(self._project, self._results, settings)
         designed = [m for m in report.members if m.status != "not designed"]
         self._table.setRowCount(len(report.members))
         enable_full_copy(self._table)

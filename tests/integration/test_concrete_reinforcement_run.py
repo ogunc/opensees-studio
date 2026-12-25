@@ -88,6 +88,7 @@ def test_the_report_prints_the_designed_bars_in_both_languages() -> None:
 
 def test_the_nscm_example_is_designed_as_a_special_moment_frame() -> None:
     """SDC D: Chapter 18 bars and hoops, then every member and joint passes its check."""
+    from opensees_studio.services.design_cache import concrete_frame_report
     from opensees_studio.services.report import build_report
     from opensees_studio.services.report_i18n import translate_html
 
@@ -114,7 +115,7 @@ def test_the_nscm_example_is_designed_as_a_special_moment_frame() -> None:
     assert all(b.spacing_end <= 0.15 + 1e-9 for b in beams)
     designed = apply_design(settings, report)
     model = project.model_copy(update={"design": designed})
-    check = concrete_frame_check(model, results, designed)
+    check = concrete_frame_report(model, results, designed)
     assert all(m.status == "OK" for m in check.members)
     assert check.joints and all(j.status == "OK" for j in check.joints)
     assert any(name.startswith("SMF") for m in check.members for name in m.ratios)

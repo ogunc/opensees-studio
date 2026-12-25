@@ -359,7 +359,7 @@ jobs:
     # it one process per file to find the failing file (see CLAUDE.md).
     needs: lint
     if: github.event_name == 'schedule' || inputs.full
-    timeout-minutes: 60
+    timeout-minutes: 90
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v7

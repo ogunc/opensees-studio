@@ -87,3 +87,27 @@ def test_the_screened_check_is_the_station_by_station_check(solved, monkeypatch)
             patch.setattr(steel_design, "screen", lambda setup, plan: None)
             plain = steel_frame_check(project, results, chosen)
         assert repr(screened) == repr(plain)
+
+
+def test_the_report_reads_the_concrete_check_already_made(monkeypatch: pytest.MonkeyPatch) -> None:
+    from opensees_studio.services import concrete_design
+    from opensees_studio.services.report import build_report
+    from opensees_studio.services.verification.design_concrete import aci_beam_project
+
+    project = aci_beam_project()
+    project.design = DesignSettings()
+    results = {1: OpenSeesRunner(project).run(project.analyses[0])}
+    made = []
+    check = concrete_design.concrete_frame_check
+    monkeypatch.setattr(
+        design_cache, "concrete_frame_check", lambda *a: made.append(1) or check(*a)
+    )
+    design_cache.forget()
+    first = design_cache.concrete_frame_report(project, results, project.design)
+    assert repr(first) == repr(check(project, results, project.design))
+    assert "Concrete frame members" in build_report(project, results)
+    assert made == [1]
+    other = project.design.model_copy(update={"ratio_limit": 0.5})
+    assert design_cache.concrete_frame_report(project, results, other) is not first
+    design_cache.forget()
+    assert design_cache.concrete_frame_report(project, results, project.design) is not first

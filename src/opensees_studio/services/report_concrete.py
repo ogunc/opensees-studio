@@ -17,7 +17,7 @@ from opensees_studio.core.design.settings import ConcreteDesign, DesignSettings
 from opensees_studio.core.i18n import resource
 from opensees_studio.core.number_format import format_number
 from opensees_studio.core.units import UnitSystem, length_scale
-from opensees_studio.services.concrete_design import concrete_frame_check
+from opensees_studio.services.design_cache import concrete_frame_report
 from opensees_studio.services.memory_tables import Ids
 
 _TEXTS = resource("es_report_concrete")
@@ -64,7 +64,7 @@ def concrete_section(
     project: Any, results: Mapping[int, Any], settings: DesignSettings, table: Table
 ) -> str:
     """The chapter, or nothing when no member is reinforced concrete."""
-    report = concrete_frame_check(project, results, settings)
+    report = concrete_frame_report(project, results, settings)
     if not report.members:
         return ""
     concrete = settings.concrete or ConcreteDesign()

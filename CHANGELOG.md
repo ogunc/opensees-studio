@@ -28,6 +28,7 @@ refused instead of silently downgraded).
 
 ### Fixed
 
+- **The report reuses the Concrete Frame Check already made** for the same model, results and settings, as it does the steel one; it ran it again.
 - **Hiding every joint no longer raises an error.** View → Invert Visible with nothing hidden (or Hide Selected with everything selected) failed while drawing, and so did every redraw until something was shown again.
 - **Every table of every dialog copies all the digits** of the numbers it shows short. About 25 dialogs that came from the fork copied the rounded text.
 - **Double Angles and Storey Checks keep the values they open with.** A gap, a connector spacing or a gravity factor with more than six digits was rounded in the project when the dialog was accepted.
