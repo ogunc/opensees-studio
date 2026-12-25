@@ -111,6 +111,11 @@ MAKES: dict[str, str] = {
     "design.direct_analysis": "the direct analysis cases",
     "design.notional_loads": "the notional load patterns",
     "design.footings": "a footing under every support",
+    "design.live_load_reduction": "the reduction it proposes for the live cases",
+    "define.pattern_live_load": "the patterned live cases it proposes",
+    "define.surface_wind": "the wind patterns on the surfaces it proposes",
+    "define.ribbed_slab": "the ribbed slab it proposes: its section and material",
+    "define.slab_outline": "the shells of the slab it proposes",
     "design.slabs": "the slab it proposes at the lowest floor",
     "design.target_displacement": "the NSP inputs it shows (Ti among them), kept for the report",
     "define.wind_loads": "the storey wind load patterns it computes",
@@ -682,12 +687,12 @@ def _enabled_with(
 
 
 def walk(
-    window: Any, config: Config, trace: Trace, caplog: Any, mode: str, part: str | None = None
+    window: Any, config: Config, trace: Trace, caplog: Any, mode: str, part: str
 ) -> list[Outcome]:
     """Drive every command of the window once on ``config``'s model.
 
-    ``part`` is a key of :data:`PARTS`: only the commands of its menus, in their
-    order (Paste is enabled by the Copy before it).
+    ``part`` drives only the commands :func:`in_part` gives it, in their order (Paste
+    is enabled by the Copy before it).
     """
     outcomes = []
     window.statusBar().messageChanged.connect(lambda text: text and trace.status.append(text))
@@ -696,7 +701,7 @@ def walk(
     stale = True
     menus = command_menus(window)
     for key, action in command_actions(window).items():
-        if part is not None and PART_OF_MENU.get(menus[key], LAST_PART) != part:
+        if not in_part(key, menus[key], part):
             continue
         if key in NOT_DRIVEN or (only and key not in only.split(",")):
             continue
@@ -775,21 +780,39 @@ def _remove_translators() -> None:
 
 CONFIGS = ["empty", "building_office", f"{SOLVED} solved", f"{SECOND} solved"]
 
-#: ``building_office`` accepted is by far the longest walk: it is cut by menus, whole
-#: ones since a command can enable a later one of its menu, so that CI can run the
-#: parts side by side. A menu named in none (a new one, the ribbon) is in the last.
-PARTS = {
-    "file, edit, view": ("File", "Edit", "View"),
-    "define": ("Define",),
-    "the rest": (),
-}
-LAST_PART = "the rest"
-PART_OF_MENU = {menu: part for part, menus in PARTS.items() for menu in menus}
+#: The walks are cut in parts that CI can run side by side. The wizards of Define are
+#: most of the time and need nothing from another command, so they go apart, in halves;
+#: the menus of ``building_office``, the longest walk, are cut too, whole menus since a
+#: command can enable a later one of its menu.
+WIZARDS = ("wizards 1", "wizards 2")
+NO_WIZARD = "no wizard"
+OFFICE_MENUS = {"file, edit, view": ("File", "Edit", "View"), "define": ("Define",)}
+#: The menus named in none of :data:`OFFICE_MENUS` (a new one, the ribbon).
+OTHER_MENUS = "other menus"
 OK_WALKS = [
     (model, part)
     for model in CONFIGS
-    for part in (PARTS if model == "building_office" else (None,))
+    for part in (
+        *((*OFFICE_MENUS, OTHER_MENUS) if model == "building_office" else (NO_WIZARD,)),
+        *WIZARDS,
+    )
 ]
+
+
+def is_wizard(key: str) -> bool:
+    return key.startswith("define.") and key.endswith("_wizard")
+
+
+def in_part(key: str, menu: str, part: str) -> bool:
+    """Whether a walk of ``part`` drives the command ``key`` of ``menu``: every command is
+    driven by exactly one part of a model's walk."""
+    if is_wizard(key):
+        return part == WIZARDS[sum(key.encode()) % 2]
+    if part == NO_WIZARD:
+        return True
+    if part == OTHER_MENUS:
+        return not any(menu in menus for menus in OFFICE_MENUS.values())
+    return menu in OFFICE_MENUS.get(part, ())
 
 
 def _config(model: str, folder: Path, request: pytest.FixtureRequest) -> Config:
@@ -847,7 +870,7 @@ def test_every_menu_command_accepted_leaves_the_model_unchanged(  # type: ignore
     caplog.set_level(logging.INFO)
     config = _config(model, tmp_path, request)
     outcomes = walk(audited_window, config, trace, caplog, "ok", part)
-    _check_walk(outcomes, "ok", f"{model} {part or ''}".strip().replace(" ", "_"))
+    _check_walk(outcomes, "ok", f"{model} {part}".replace(" ", "_"))
 
 
 @dataclass
@@ -872,18 +895,37 @@ def test_every_menu_command_cancelled_leaves_the_model_unchanged(  # type: ignor
     answer["mode"] = "cancel"
     caplog.set_level(logging.INFO)
     config = _config(model, tmp_path, request)
-    outcomes = walk(audited_window, config, trace, caplog, "cancel")
+    outcomes = walk(audited_window, config, trace, caplog, "cancel", NO_WIZARD)
     driven.seen.update(command_actions(audited_window))
     driven.enabled[model] = {o.key for o in outcomes if o.enabled}
     _check_walk(outcomes, "cancel", model.replace(" ", "_"))
 
 
+@pytest.mark.parametrize("part", WIZARDS)
+@pytest.mark.parametrize("model", CONFIGS)
+def test_every_wizard_cancelled_leaves_the_model_unchanged(  # type: ignore[no-untyped-def]
+    audited_window, caplog, answers, tmp_path, request, model, part
+) -> None:
+    trace, answer = answers
+    answer["mode"] = "cancel"
+    caplog.set_level(logging.INFO)
+    config = _config(model, tmp_path, request)
+    outcomes = walk(audited_window, config, trace, caplog, "cancel", part)
+    # The coverage test below leaves the wizards to this one: each is enabled here.
+    assert outcomes and all(o.enabled for o in outcomes)
+    _check_walk(outcomes, "cancel", f"{model} {part}".replace(" ", "_"))
+
+
 def test_every_command_was_driven(driven: Driven) -> None:
-    """Each command was enabled, and so driven, in at least one configuration."""
+    """Each command was enabled, and so driven, in at least one configuration.
+
+    The wizards are driven by a test of their own, which asks the same of them.
+    """
     if set(driven.enabled) != set(CONFIGS) or os.environ.get("AUDIT_ONLY"):
         pytest.skip("runs after the whole cancelled walk")
     enabled = set().union(*driven.enabled.values())
-    never = sorted(driven.seen - enabled - set(NOT_DRIVEN) - set(NEVER_ENABLED))
+    seen = {key for key in driven.seen if not is_wizard(key)}
+    never = sorted(seen - enabled - set(NOT_DRIVEN) - set(NEVER_ENABLED))
     assert not never, f"never enabled, so never driven: {never}"
     stale = sorted(set(NEVER_ENABLED) & enabled)
     assert not stale, f"listed in NEVER_ENABLED but driven: {stale}"

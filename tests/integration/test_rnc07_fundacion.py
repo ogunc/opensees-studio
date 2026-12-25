@@ -77,12 +77,7 @@ def test_designed_members_pass_and_no_footing_lifts(solved) -> None:  # type: ig
     project, results = solved
     check = concrete_frame_check(project, results, project.design)
     checked = [m for m in check.members if m.status != "not designed"]
-    assert len(checked) == 105  # 84 + 12 tie beams + 9 pedestals
-    # Only torsion fails: columns in net tension under 0.9D +- E lower the threshold
-    # (ACI 318-19 Table 22.7.4.1(a)), and the check asks for the closed stirrups and
-    # longitudinal torsion steel, which it does not design itself.
-    assert check.failing and all(m.check == "Torsion threshold" for m in check.failing)
-    assert all(m.ratios["Biaxial bending"] <= 1.0 for m in check.failing)
+    assert len(checked) == 105 and not check.failing  # 84 + 12 tie beams + 9 pedestals
     reports = check_footings(project, results, project.design)
     assert len(reports) == 9
     names = {n.id: n.name for n in project.nodes}

@@ -16,6 +16,7 @@ refused instead of silently downgraded).
 ### Fixed
 
 - **Hiding every joint no longer raises an error.** View → Invert Visible with nothing hidden (or Hide Selected with everything selected) failed while drawing, and so did every redraw until something was shown again.
+- **The Live Load Reduction table copies every digit** of its areas, loads and factors; it copied the rounded numbers it shows.
 
 Entries after this repository's own come from marcel1983's fork, its releases 0.0.86 to 0.0.95 and what followed (fork PRs #343–#524); the fork numbers its releases on its own.
 

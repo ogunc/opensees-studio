@@ -228,9 +228,8 @@ def test_drift_check_table(qtbot) -> None:  # type: ignore[no-untyped-def]
 # ──────────────────────── concrete design ────────────────────────
 def test_concrete_design_table(qtbot) -> None:  # type: ignore[no-untyped-def]
     pytest.importorskip("openseespy")
-    from tools.verification_manual import aci_beam_project
-
     from opensees_studio.services.opensees_runner import OpenSeesRunner
+    from opensees_studio.services.verification.design_concrete import aci_beam_project
     from opensees_studio.views.dialogs.concrete_design import ConcreteDesignDialog
 
     project = aci_beam_project()

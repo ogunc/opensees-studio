@@ -40,7 +40,7 @@ import itertools
 import math
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field, replace
-from typing import Literal
+from typing import Any, Literal, NamedTuple
 
 import numpy as np
 
@@ -57,6 +57,17 @@ SI_FORMULAS_NOTE = (
     "result never depends on the unit system; the inch-pound formulas of the code give "
     "values that differ by a percent or two."
 )
+
+
+class SectionSide(NamedTuple):
+    """The geometry of a section bent with one face in compression."""
+
+    top: float
+    centroid: float
+    depths: np.ndarray
+    """Of each bar from the compressed face."""
+    arms: np.ndarray
+    """Of each bar from the centroid, positive towards the compressed face."""
 
 
 @dataclass(frozen=True)
@@ -104,11 +115,11 @@ class RcSection:
         conc = self.concrete
         return float((conc[:, column] * conc[:, 2]).sum()) / self.gross_area
 
-    @property
+    @functools.cached_property
     def steel_area(self) -> float:
         return float(self.bars[:, 2].sum())
 
-    @property
+    @functools.cached_property
     def beta1(self) -> float:
         """β1 of ACI 318-19 22.2.2.4.3."""
         fc = self.fc / self.mpa
@@ -123,11 +134,25 @@ class RcSection:
     def phi_compression(self) -> float:
         return 0.75 if self.transverse == "spiral" else 0.65
 
-    @property
+    @functools.cached_property
     def pn_max(self) -> float:
         """``φPn,max`` (22.4.2.1)."""
         factor = 0.85 if self.transverse == "spiral" else 0.80
         return factor * self.phi_compression * self.p0
+
+    @functools.cached_property
+    def _sides(self) -> dict[tuple[int, float], SectionSide]:
+        return {}
+
+    def side(self, column: int, sign: float) -> SectionSide:
+        """What :func:`nominal_point` needs of one compressed face, worked out once."""
+        found = self._sides.get((column, sign))
+        if found is None:
+            top, centroid = self.top(column, sign), self.centroid(column)
+            along = self.bars[:, column]
+            found = SectionSide(top, centroid, top - sign * along, sign * (along - centroid))
+            self._sides[column, sign] = found
+        return found
 
     def phi(self, eps_t: float) -> float:
         """Strength reduction of Table 21.2.2 for the net tensile strain ``eps_t``."""
@@ -200,9 +225,7 @@ def nominal_point(
     """
     column = 0 if axis == "y" else 1
     bars = section.bars
-    centroid = section.centroid(column)
-    top = section.top(column, sign)
-    depth_s = top - sign * bars[:, column]
+    top, centroid, depth_s, arm_s = section.side(column, sign)
     a = section.beta1 * c
     if section.outline is not None:
         area, first = section.outline.profile(column, sign).above(a)
@@ -216,12 +239,11 @@ def nominal_point(
         block = float(forces.sum())
         block_moment = float((forces * sign * (conc[:, column] - centroid)).sum())
     strain = EPS_CU * (c - depth_s) / c
-    stress = np.clip(strain * section.es, -section.fy, section.fy)
+    stress = np.minimum(np.maximum(strain * section.es, -section.fy), section.fy)
     # Displaced concrete: a bar in the compression block replaces concrete.
     displaced = 0.85 * section.fc * bars[:, 2] * (depth_s <= a)
     steel_force = stress * bars[:, 2] - displaced
     pn = float(block + steel_force.sum())
-    arm_s = sign * (bars[:, column] - centroid)
     mn = sign * float(block_moment + (steel_force * arm_s).sum())
     eps_t = float(-strain.min()) if strain.size else 0.0
     phi = section.phi(eps_t)
@@ -412,6 +434,29 @@ def _sweeps(curve: list[CurvePoint]) -> list[CurvePoint]:
     return sweeps
 
 
+#: ``φPn`` and the sense of each point of :func:`_sweeps`, by (id of the curve,
+#: φPn,max). Each entry holds its curve, so the id cannot be reused while it is there.
+_SWEEP_AXIAL: dict[tuple[int, float], tuple[list[CurvePoint], np.ndarray, np.ndarray]] = {}
+
+
+def _crossings(curve: list[CurvePoint], section: RcSection, pu: float) -> list[int]:
+    """The indices ``k`` where ``φPn`` passes ``pu`` between points ``k`` and ``k + 1`` of
+    one sweep of :func:`_sweeps`."""
+    key = (id(curve), section.pn_max)
+    found = _SWEEP_AXIAL.get(key)
+    if found is None or found[0] is not curve:
+        sweeps = _sweeps(curve)
+        axial = np.array([_design_axial(p, section) for p in sweeps])
+        found = (curve, axial, np.array([p.sign for p in sweeps]))
+        if len(_SWEEP_AXIAL) >= 512:
+            _SWEEP_AXIAL.clear()
+        _SWEEP_AXIAL[key] = found
+    _curve, axial, signs = found
+    first, second = axial[:-1], axial[1:]
+    passes = ~((first - pu) * (second - pu) > 0.0) & (first != second)
+    return [int(k) for k in np.flatnonzero(passes & (signs[:-1] == signs[1:]))]
+
+
 def point_at_axial_force(
     section: RcSection, axis: Literal["y", "z"], sign: float, pn: float
 ) -> CurvePoint:
@@ -430,6 +475,29 @@ def point_at_axial_force(
     return nominal_point(section, axis, sign, 0.5 * (low + high))
 
 
+def _once[**P, R](function: Callable[P, R]) -> Callable[P, R]:
+    """Keep the last strengths of ``function(curve, value, section, …)``: a station is
+    checked with both signs of one moment, and the other axis then asks the same again.
+
+    Each entry holds its curve and section, so their ids cannot be reused while it is there.
+    """
+    kept: dict[Any, tuple[Any, R]] = {}
+
+    @functools.wraps(function)
+    def wrapper(*args: P.args, **kwargs: P.kwargs) -> R:
+        curve, value, section, *rest = args
+        key = (id(curve), value, id(section), *rest, *sorted(kwargs.items()))
+        found = kept.get(key)
+        if found is None:
+            if len(kept) >= 512:
+                kept.clear()
+            found = kept[key] = ((curve, section), function(*args, **kwargs))
+        return found[1]
+
+    return wrapper
+
+
+@_once
 def design_moment_capacity(
     curve: list[CurvePoint], pu: float, section: RcSection, sign: float, *, fast: bool = False
 ) -> tuple[float, float]:
@@ -445,16 +513,11 @@ def design_moment_capacity(
     best: tuple[float, float] = (0.0, section.phi_compression)
     sweeps = [] if fast else _sweeps(curve)
     if sweeps:
-        for p1, p2 in itertools.pairwise(sweeps):
-            if p1.sign != p2.sign:
-                continue
-            d1, d2 = _design_axial(p1, section), _design_axial(p2, section)
-            if (d1 - pu) * (d2 - pu) > 0.0 or d1 == d2:
-                continue
+        for k in _crossings(curve, section, pu):
             point = _refine(
                 section,
-                p1,
-                p2,
+                sweeps[k],
+                sweeps[k + 1],
                 lambda p: _design_axial(p, section),
                 pu,
                 lambda p: p.phi * abs(p.mn),
@@ -485,6 +548,7 @@ def design_moment_capacity(
     return float(moments[index]), float(phi[crossed][index])
 
 
+@_once
 def axial_capacity_at(
     curve: list[CurvePoint], eccentricity: float, section: RcSection, *, fast: bool = False
 ) -> float:

@@ -135,6 +135,7 @@ def _class_arguments(project: Any) -> dict[str, dict[str, Any]]:
     from opensees_studio.core.model_tables import joint_table
     from opensees_studio.core.number_format import with_copy_text
     from opensees_studio.core.object_info import node_info
+    from opensees_studio.core.slab_outline import SlabOutline, rectangle
     from opensees_studio.core.units import UnitSystem
     from opensees_studio.core.view_settings import ViewSettings
     from opensees_studio.services.engines import SolverSettings
@@ -195,9 +196,16 @@ def _class_arguments(project: Any) -> dict[str, dict[str, Any]]:
         "RunStatusWidget": {"runner": runner},
         "SolverSettingsDialog": {"settings": SolverSettings()},
         "SpreadsheetTable": {"table": joint_table(project)},
+        "SlabOutlineDialog": {
+            "slab": SlabOutline(0.0, tuple(rectangle((3.0, 3.0), 6.0, 6.0)), 1, 1.0)
+        },
         "StartPage": {"recent": RecentFiles()},
         "SupportSpringDialog": {"kind": "area"},
+        "VerificationDialog": {"log": lambda _text: None},
         "ViewColorsDialog": {"settings": ViewSettings()},
+        "WallLabelsDialog": {"shells": [], "labels": {"pier": ["P1"], "spandrel": ["S1"]}},
+        "_DirectionRow": {"direction": 2},
+        "_Form": {"kind": "flange_plate"},
     }
 
 

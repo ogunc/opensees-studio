@@ -66,7 +66,7 @@ so (⚠️): D-44.
 | [V-14](#v-14) | Simply supported square plate, uniform pressure | Shells | 7.3e-04 | ✅ pass |
 | [V-18](#v-18) | Simply supported plate with DKGQ and DKGT shells | Shells | 2.4e-03 | ✅ pass |
 | [V-19](#v-19) | Scordelis-Lo roof | Shells | 3.6e-02 | ✅ pass |
-| [V-20](#v-20) | Column built storey by storey | Staged construction | 2.3e-05 | ✅ pass |
+| [V-20](#v-20) | Column built storey by storey | Staged construction | < 1e-06 | ✅ pass |
 | [V-23](#v-23) | Three static cases in a chain | Static, chained cases | < 1e-06 | ✅ pass |
 | [V-24](#v-24) | Factored combination and reduced stiffness | Static, combinations | < 1e-06 | ✅ pass |
 
@@ -344,8 +344,8 @@ so (⚠️): D-44.
 | Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
 |---|---|---|---|---|---|---|
 | Shortening of level 1 since it was built (k (N - k + 1) P h / EA) | m | 0.0001875 | 0.0001875 | < 1e-06 | 1e-03 | ✅ |
-| Shortening of level 2 since it was built (k (N - k + 1) P h / EA) | m | 0.000281252 | 0.00028125 | 7.8e-06 | 1e-03 | ✅ |
-| Shortening of level 4 since it was built (k (N - k + 1) P h / EA) | m | 0.000187504 | 0.0001875 | 2.3e-05 | 1e-03 | ✅ |
+| Shortening of level 2 since it was built (k (N - k + 1) P h / EA) | m | 0.00028125 | 0.00028125 | < 1e-06 | 1e-03 | ✅ |
+| Shortening of level 4 since it was built (k (N - k + 1) P h / EA) | m | 0.0001875 | 0.0001875 | < 1e-06 | 1e-03 | ✅ |
 
 <a id="v-23"></a>
 
@@ -589,10 +589,10 @@ so (⚠️): D-44.
 |---|---|---|---|---|
 | [V-10](#v-10) | SDOF period | Dynamics, modal | < 1e-06 | ✅ pass |
 | [V-11](#v-11) | Cantilever natural frequencies | Dynamics, modal | 2.1e-06 | ✅ pass |
-| [V-12](#v-12) | SDOF under a step load | Dynamics, time history | 2.7e-05 | ✅ pass |
+| [V-12](#v-12) | SDOF under a step load | Dynamics, time history | 3.1e-05 | ✅ pass |
 | [V-13](#v-13) | Response spectrum of an SDOF | Dynamics, response spectrum | < 1e-06 | ✅ pass |
-| [V-30](#v-30) | Damped free vibration | Dynamics, time history | 5.1e-05 | ✅ pass |
-| [V-31](#v-31) | Harmonic load and resonance | Dynamics, time history | 5.7e-05 | ✅ pass |
+| [V-30](#v-30) | Damped free vibration | Dynamics, time history | 5.0e-05 | ✅ pass |
+| [V-31](#v-31) | Harmonic load and resonance | Dynamics, time history | 5.8e-05 | ✅ pass |
 | [V-32](#v-32) | Two-storey shear building: modes, SRSS and CQC | Dynamics, response spectrum | < 1e-06 | ✅ pass |
 | [V-38](#v-38) | Rigid floor: accidental torsion and two directions | Dynamics, response spectrum | < 1e-06 | ✅ pass |
 | [V-33](#v-33) | Elastic oscillator under a ground motion | Dynamics, time history | 3.6e-04 | ✅ pass |
@@ -650,7 +650,7 @@ so (⚠️): D-44.
 
 | Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
 |---|---|---|---|---|---|---|
-| Peak displacement (2 F / k) | m | 0.0112497 | 0.01125 | 2.7e-05 | 1e-03 | ✅ |
+| Peak displacement (2 F / k) | m | 0.0112497 | 0.01125 | 3.1e-05 | 1e-03 | ✅ |
 | Static offset (mean of one cycle) | m | 0.00562512 | 0.005625 | 2.1e-05 | 1e-02 | ✅ |
 
 <a id="v-13"></a>
@@ -688,8 +688,8 @@ so (⚠️): D-44.
 
 | Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
 |---|---|---|---|---|---|---|
-| Peak after one cycle, u0 e^(-δ) | m | 0.00410669 | 0.0041069 | 5.1e-05 | 1e-03 | ✅ |
-| Logarithmic decrement over cycles 1 to 5 | - | 0.314541 | 0.314553 | 3.7e-05 | 1e-03 | ✅ |
+| Peak after one cycle, u0 e^(-δ) | m | 0.00410669 | 0.0041069 | 5.0e-05 | 1e-03 | ✅ |
+| Logarithmic decrement over cycles 1 to 5 | - | 0.314541 | 0.314553 | 3.8e-05 | 1e-03 | ✅ |
 
 <a id="v-31"></a>
 
@@ -707,9 +707,9 @@ so (⚠️): D-44.
 
 | Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
 |---|---|---|---|---|---|---|
-| Steady amplitude at half the natural frequency | m | 0.00748344 | 0.00748339 | 6.9e-06 | 2e-03 | ✅ |
-| Steady amplitude at resonance | m | 0.0562487 | 0.05625 | 2.3e-05 | 2e-03 | ✅ |
-| Steady amplitude at twice | m | 0.00187074 | 0.00187085 | 5.7e-05 | 2e-03 | ✅ |
+| Steady amplitude at half the natural frequency | m | 0.00748344 | 0.00748339 | 6.6e-06 | 2e-03 | ✅ |
+| Steady amplitude at resonance | m | 0.0562487 | 0.05625 | 2.4e-05 | 2e-03 | ✅ |
+| Steady amplitude at twice | m | 0.00187074 | 0.00187085 | 5.8e-05 | 2e-03 | ✅ |
 
 <a id="v-32"></a>
 
@@ -769,8 +769,8 @@ so (⚠️): D-44.
 
 | Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
 |---|---|---|---|---|---|---|
-| Peak relative displacement | m | 0.0470465 | 0.0470469 | 8.3e-06 | 2e-03 | ✅ |
-| Peak relative velocity | m/s | 0.531211 | 0.531171 | 7.6e-05 | 2e-03 | ✅ |
+| Peak relative displacement | m | 0.0470465 | 0.0470469 | 7.8e-06 | 2e-03 | ✅ |
+| Peak relative velocity | m/s | 0.531211 | 0.531171 | 7.5e-05 | 2e-03 | ✅ |
 | Displacement at the end of the record | m | 0.000869383 | 0.000869068 | 3.6e-04 | 1e-02 | ✅ |
 
 <a id="section-a4"></a>
@@ -779,7 +779,7 @@ so (⚠️): D-44.
 
 | Case | Title | Group | Max. error | Verdict |
 |---|---|---|---|---|
-| [V-34](#v-34) | Elastoplastic oscillator under a sudden load | Nonlinear dynamics, material | 1.8e-06 | ✅ pass |
+| [V-34](#v-34) | Elastoplastic oscillator under a sudden load | Nonlinear dynamics, material | 1.2e-06 | ✅ pass |
 | [V-35](#v-35) | Free vibration with Coulomb friction | Nonlinear dynamics, friction | 1.2e-04 | ✅ pass |
 | [V-36](#v-36) | Pendulum released from the horizontal | Nonlinear dynamics, geometry | 1.5e-04 | ✅ pass |
 | [V-37](#v-37) | Elastoplastic oscillator under a ground motion | Nonlinear dynamics, material | 7.3e-04 | ✅ pass |
@@ -801,7 +801,7 @@ so (⚠️): D-44.
 | Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
 |---|---|---|---|---|---|---|
 | Ductility, 1 / (2 (1 - F/Fy)) | - | 2 | 2 | < 1e-06 | 1e-03 | ✅ |
-| Lowest point of the later swing | m | 0.0506605 | 0.0506606 | 1.8e-06 | 1e-03 | ✅ |
+| Lowest point of the later swing | m | 0.0506605 | 0.0506606 | 1.2e-06 | 1e-03 | ✅ |
 
 <a id="v-35"></a>
 
@@ -820,7 +820,7 @@ so (⚠️): D-44.
 | Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
 |---|---|---|---|---|---|---|
 | Peak of cycle 1, u0 - 4 Ff / k | m | 0.0797369 | 0.0797358 | 1.4e-05 | 2e-03 | ✅ |
-| Peak of cycle 2, u0 - 8 Ff / k | m | 0.0594741 | 0.0594715 | 4.3e-05 | 2e-03 | ✅ |
+| Peak of cycle 2, u0 - 8 Ff / k | m | 0.0594741 | 0.0594715 | 4.4e-05 | 2e-03 | ✅ |
 | Peak of cycle 3, u0 - 12 Ff / k | m | 0.039212 | 0.0392073 | 1.2e-04 | 2e-03 | ✅ |
 
 <a id="v-36"></a>
@@ -1317,20 +1317,20 @@ so (⚠️): D-44.
 
 | Case | Title | Group | Max. error | Verdict |
 |---|---|---|---|---|
-| [D-15](#d-15) | ACI 318: reinforced concrete beam and column | Design, ACI 318-19 | 9.2e-05 | ✅ pass |
+| [D-15](#d-15) | ACI 318: reinforced concrete beam and column | Design, ACI 318-19 | < 1e-06 | ✅ pass |
 | [D-19](#d-19) | Special structural wall | Design, ACI 318-19 | 9.4e-03 | ✅ pass |
 | [D-20](#d-20) | Coupling beams with diagonal bars | Design, ACI 318-19 | 1.7e-03 | ✅ pass |
 | [D-21](#d-21) | Two-way flat plate: direct design and punching | Design, ACI 318 | 6.5e-03 | ✅ pass |
 | [D-42](#d-42) | Beam with equilibrium torsion | Design, ACI 318 | 6.5e-03 | ✅ pass |
 | [D-48](#d-48) | Beams of the ACI handbook: flanges and torsion | Design, ACI 318-19 | 2.4e-02 | ✅ pass |
-| [D-49](#d-49) | Columns of the ACI handbook, special moment frame | Design, ACI 318-19 | 6.4e-03 | ✅ pass |
+| [D-49](#d-49) | Columns of the ACI handbook, special moment frame | Design, ACI 318-19 | 4.7e-03 | ✅ pass |
 | [D-44](#d-44) | Joist slab and column beside an opening | Design, ACI 318-19 | < 1e-06 | ✅ pass |
 | [D-58](#d-58) | Column, hook and footing to ACI 318-25 | Design, ACI 318-25 | 4.2e-04 | ✅ pass |
 | [D-43](#d-43) | Slender column in a sway frame | Design, ACI 318-19 | 8.1e-03 | ✅ pass |
 | [D-57](#d-57) | Hinges of concrete columns: plastic rotations | Design, ACI 369.1-22 | 4.8e-02 | ✅ pass |
-| [D-39](#d-39) | Special wall of shells, by its pier label | Design, ACI 318-19 | 9.6e-03 | ✅ pass |
+| [D-39](#d-39) | Special wall of shells, by its pier label | Design, ACI 318-19 | 9.4e-03 | ✅ pass |
 | [D-40](#d-40) | Ordinary wall of shells | Design, ACI 318-19 | < 1e-06 | ✅ pass |
-| [D-41](#d-41) | T wall of shells | Design, ACI 318-19 | 3.1e-04 | ✅ pass |
+| [D-41](#d-41) | T wall of shells | Design, ACI 318-19 | 1.1e-04 | ✅ pass |
 | [D-50](#d-50) | Shear of special walls to ACI 318-25 | Design, ACI 318-25 | < 1e-06 | ✅ pass |
 
 <a id="d-15"></a>
@@ -1349,7 +1349,7 @@ so (⚠️): D-44.
 
 | Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
 |---|---|---|---|---|---|---|
-| Beam flexure ratio Mu / φMn | - | 1.83844 | 1.83827 | 9.2e-05 | 1e-02 | ✅ |
+| Beam flexure ratio Mu / φMn | - | 1.83827 | 1.83827 | < 1e-06 | 1e-02 | ✅ |
 | Beam shear ratio Vu / φVn | - | 0.768823 | 0.768823 | < 1e-06 | 2e-02 | ✅ |
 | Column P0 | N | 4.06788e+06 | 4.06788e+06 | < 1e-06 | 1e-09 | ✅ |
 | Column balanced Pb | N | 1.55585e+06 | 1.55585e+06 | < 1e-06 | 1e-03 | ✅ |
@@ -1482,10 +1482,10 @@ so (⚠️): D-44.
 
 | Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
 |---|---|---|---|---|---|---|
-| Mn, 8 #8, Pn = 2530 kip | kip·in | 2659.21 | 2664 | 1.8e-03 | 1e-02 | ✅ |
+| Mn, 8 #8, Pn = 2530 kip | kip·in | 2674.51 | 2664 | 3.9e-03 | 1e-02 | ✅ |
 | Mn, 8 #8, Pn = 848 kip | kip·in | 9346.2 | 9373 | 2.9e-03 | 1e-02 | ✅ |
-| Mn, 12 #7, Pn = 872 kip | kip·in | 9670.87 | 9720 | 5.1e-03 | 1e-02 | ✅ |
-| Mpr, 12 #7, Pn = 872 kip | kip·in | 10217.9 | 10284 | 6.4e-03 | 1e-02 | ✅ |
+| Mn, 12 #7, Pn = 872 kip | kip·in | 9679.11 | 9720 | 4.2e-03 | 1e-02 | ✅ |
+| Mpr, 12 #7, Pn = 872 kip | kip·in | 10235.5 | 10284 | 4.7e-03 | 1e-02 | ✅ |
 | lo | in | 31 | 31 | < 1e-06 | 5e-03 | ✅ |
 | so | in | 5.25 | 5.25 | < 1e-06 | 5e-03 | ✅ |
 | Ash / (s bc) |  | 0.0079093 | 0.0079 | 1.2e-03 | 5e-03 | ✅ |
@@ -1604,7 +1604,7 @@ so (⚠️): D-44.
 | Pu at the base, 0.686 PD | kip | 1056.44 | 1060 | 3.4e-03 | 5e-03 | ✅ |
 | Mu at the base | kip·ft | 73340 | 73000 | 4.7e-03 | 1e-02 | ✅ |
 | Vu at the base | kip | 1420 | 1420 | < 1e-06 | 1e-03 | ✅ |
-| φMn at the base | kip·ft | 77148.3 | 77900 | 9.6e-03 | 1e-02 | ✅ |
+| φMn at the base | kip·ft | 77163.9 | 77900 | 9.4e-03 | 1e-02 | ✅ |
 | ωv, eight storeys | - | 1.56709 | 1.57 | 1.9e-03 | 5e-03 | ✅ |
 | Web steel ratio ρl | - | 0.00877778 | 0.0088 | 2.5e-03 | 5e-03 | ✅ |
 
@@ -1652,8 +1652,8 @@ so (⚠️): D-44.
 | Area of the T | m2 | 1.71875 | 1.71875 | < 1e-06 | 1e-09 | ✅ |
 | Mu along the web, about the centroid | N·m | 2.055e+06 | 2.055e+06 | < 1e-06 | 1e-06 | ✅ |
 | Mu across the web | N·m | 420000 | 420000 | < 1e-06 | 1e-06 | ✅ |
-| φMn, flange in compression | N·m | 7.03588e+06 | 7.03653e+06 | 9.3e-05 | 1e-02 | ✅ |
-| φMn, flange in tension | N·m | 1.17353e+07 | 1.1739e+07 | 3.1e-04 | 1e-02 | ✅ |
+| φMn, flange in compression | N·m | 7.03574e+06 | 7.03653e+06 | 1.1e-04 | 1e-02 | ✅ |
+| φMn, flange in tension | N·m | 1.17398e+07 | 1.1739e+07 | 6.7e-05 | 1e-02 | ✅ |
 
 <a id="d-50"></a>
 
@@ -1828,9 +1828,9 @@ so (⚠️): D-44.
 
 **Model.** Two storeys of 2.5 m, 9 x 7 m in plan, in Managua (zone C, soil II, group B), with the weights of the example: 43.16 and 40.64 ton.
 
-**Reference.** Reduced coefficient of Tabla 3, base shear c W and Ec. 11 for the storey forces.
+**Reference.** Reduced coefficient of Table 3, base shear c W and Eq. 11 for the storey forces.
 
-**Source.** *Reglamento Nacional de la Construcción*, RNC-07, Nicaragua, 2007, Anexo D, Ejemplo I, p. 131 to 132. *Read in the publication.*
+**Source.** *Reglamento Nacional de la Construcción*, RNC-07, Nicaragua, 2007, Annex D, Example I, p. 131 to 132. *Read in the publication.*
 
 | Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
 |---|---|---|---|---|---|---|
@@ -2000,11 +2000,11 @@ so (⚠️): D-44.
 |---|---|---|---|---|---|---|
 | Small moment: eccentricity e | in | 2.5 | 2.5 | < 1e-06 | 5e-03 | ✅ |
 | Small moment: bearing length Y | in | 14 | 14 | < 1e-06 | 5e-03 | ✅ |
-| Small moment: plate thickness | in | 1.36405 | 1.36 | 3.0e-03 | 5e-03 | ✅ |
+| Small moment: plate thickness | in | 1.3647 | 1.36 | 3.5e-03 | 5e-03 | ✅ |
 | Large moment: eccentricity e | in | 9.57447 | 9.57 | 4.7e-04 | 5e-03 | ✅ |
 | Large moment: bearing length Y | in | 9.3095 | 9.3 | 1.0e-03 | 5e-03 | ✅ |
 | Large moment: rod tension Tu | kip | 76.6277 | 76 | 8.3e-03 | 2e-02 | ✅ |
-| Large moment: plate thickness | in | 2.25935 | 2.26 | 2.9e-04 | 5e-03 | ✅ |
+| Large moment: plate thickness | in | 2.26042 | 2.26 | 1.9e-04 | 5e-03 | ✅ |
 
 <a id="d-36"></a>
 

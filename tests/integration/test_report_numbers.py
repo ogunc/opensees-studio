@@ -298,11 +298,15 @@ REPORT_ALLOWED: list[tuple[re.Pattern[str], str]] = [
     (re.compile(r"^\dD, \d DOF per joint \(Z up\)$"), "the model's dimension and DOF count"),
     (re.compile(r"^\d+\xa0\xa0|^\d+\.\d+\xa0\xa0"), "a heading number of the contents"),
     (
-        re.compile(r"^(Soil|Concrete) .*ACI 318-19"),
+        re.compile(r"^(Soil|Concrete) .*ACI 318-\d\d"),
         "the code's edition in a heading",
     ),
-    (re.compile(r"^Footings — ACI 318-19 and the soil$"), "the code's edition in a heading"),
-    (re.compile(r"^Steel frame check — AISC 360-16$"), "the code's edition in a heading"),
+    (re.compile(r"^Footings — ACI 318-25 and the soil$"), "the code's edition in a heading"),
+    (re.compile(r"^Steel frame check — AISC 360-22$"), "the code's edition in a heading"),
+    (
+        re.compile(r"^No load set carries second-order effects: AISC 360 Chapter C \(C1\)"),
+        "the code's edition and appendix in a note",
+    ),
     (
         re.compile(r"^\d+ member\(s\) not checked: their section's material is"),
         "how many members are not of steel (services.member_steel)",
@@ -315,6 +319,7 @@ OWN_TESTS: dict[str, str] = {
     "Reaction totals (about the origin)": "test_reaction_totals.py, test_reaction_totals_run.py",
     "Seismic storey checks": "test_storey_checks.py, test_storey_checks_run.py",
     "Material quantities": "test_material_quantities.py",
+    "Bar bending schedule": "test_bar_schedule.py",
 }
 
 
@@ -820,7 +825,7 @@ class ReportCheck:
             self.cell(b, r, 3, ratio_text(m.capacity_ratio) if m.capacity_ratio else "-")
             self.cell(b, r, 5, m.check, where + " check")
             self.cell(b, r, 6, m.equation, where + " equation")
-            self.ledger.allow(b, r, 6, row[6], "an equation number of AISC 360-16")
+            self.ledger.allow(b, r, 6, row[6], "an equation number of AISC 360")
             self.cell(b, r, 7, m.load_set, where + " load set")
             self.cell(b, r, 8, f"{m.station:.2f}", where + " station")
 
@@ -913,7 +918,7 @@ class ReportCheck:
             self.cell(b, r, 0, check.name)
             self.cell(b, r, 1, ratio_text(check.ratio), f"footing {label} {check.name}")
             self.cell(b, r, 4, check.load, f"footing {label} {check.name} load set")
-            self.ledger.allow(b, r, 3, row[3], "a clause of ACI 318-19 or a required factor")
+            self.ledger.allow(b, r, 3, row[3], "a clause of ACI 318 or a required factor")
             self.ledger.allow(
                 b,
                 r,
@@ -1052,6 +1057,8 @@ def test_the_calculation_memory_traces_to_the_steel_check(root: Path) -> None:
         cells = (
             [c.strip() for c in line.strip("|").split(" | ")] if line.startswith("|") else [line]
         )
+        if len(cells) == 7 and re.fullmatch(r"[01]\.\d\d", cells[6]):
+            cells.pop()  # the station of a limit state (x/L to two decimals), its last column
         for cell in cells:
             fixed = [m.group(0) for pattern, _ in MEMORY_FIXED for m in pattern.finditer(cell)]
             exempt = Counter(n for text in fixed for n in numbers(text))

@@ -63,6 +63,8 @@ from opensees_studio.commands import nodes as nd
 from opensees_studio.commands import sections as sc
 from opensees_studio.commands import series_and_patterns as sp
 from opensees_studio.commands.base import ProjectCommand
+from opensees_studio.commands.pattern_live_load import SetPatternLiveLoadCommand
+from opensees_studio.commands.slab_outline import BuildSlabCommand
 from opensees_studio.core import (
     ElasticBeamColumn,
     LinearTimeSeries,
@@ -81,6 +83,7 @@ from opensees_studio.core.design.chapter_j_model import ChapterJCheck
 from opensees_studio.core.design.column_splice_model import ColumnSplice
 from opensees_studio.core.design.connections import RbsConnection
 from opensees_studio.core.design.gusset_model import Gusset
+from opensees_studio.core.design.live_load_model import PatternLiveLoad
 from opensees_studio.core.design.moment_connections import WufWConnection
 from opensees_studio.core.design.settings import DesignSettings
 from opensees_studio.core.friction import CoulombFriction
@@ -94,7 +97,10 @@ from opensees_studio.core.masonry.walls import MasonryWall
 from opensees_studio.core.mass_source import MassSource
 from opensees_studio.core.materials import ElasticUniaxial
 from opensees_studio.core.mesh import auto_mesh
+from opensees_studio.core.pattern_live_load import guessed_pattern_cases, plan_pattern_live_load
 from opensees_studio.core.section_cuts import SectionCut
+from opensees_studio.core.sections import ElasticMembranePlateSection
+from opensees_studio.core.slab_outline import SlabOutline, plan_slab, rectangle
 from opensees_studio.core.storeys import Storey
 from opensees_studio.core.support_springs import LineSpring
 from opensees_studio.core.target_spectrum import TargetSpectrum
@@ -109,6 +115,7 @@ JOIN_NODES = (1001, 1002, 1003)
 JOIN_ELEMENTS = (1001, 1002)
 DUPLICATE_NODE = 1004
 TRUSS = 1003
+PLATE = 50
 
 
 # ───────────────────────────── the inventory ─────────────────────────────
@@ -145,6 +152,7 @@ def populated_project() -> Any:
     project.ground_motions.append(record.model_copy(update={"id": 2, "name": "Unused"}))
     project.time_series.append(LinearTimeSeries(id=9))
     project.friction_models.append(CoulombFriction(id=1, mu=0.05))
+    project.sections.append(ElasticMembranePlateSection(id=PLATE, E=25e9, nu=0.2, h=0.2))
     project.materials += [ElasticUniaxial(id=10, E=2e11), ElasticUniaxial(id=11, E=1e11)]
     project.spectra.append(
         ResponseSpectrum(id=1, name="S", periods=[0.1, 1.0], accelerations=[5.0, 2.0])
@@ -376,6 +384,11 @@ CASES: dict[str, Factory] = {
     "MeshCommand": lambda vm, p: mesh.MeshCommand(
         vm, auto_mesh(p, set(JOIN_ELEMENTS), target_size=1.0)
     ),
+    "BuildSlabCommand": lambda vm, p: BuildSlabCommand(
+        vm,
+        plan_slab(p, SlabOutline(20.0, tuple(rectangle((3.0, 3.0), 6.0, 6.0)), PLATE, 2.0)),
+        group_name="New slab",
+    ),
     "SetAutoMeshFramesCommand": lambda vm, p: mesh.SetAutoMeshFramesCommand(
         vm, not p.auto_mesh_frames
     ),
@@ -405,8 +418,16 @@ CASES: dict[str, Factory] = {
     "AddLoadPatternCommand": lambda vm, p: sp.AddLoadPatternCommand(
         vm, PlainLoadPattern(id=40, name="NEW", time_series_id=1)
     ),
-    "SetPatternNodalLoadsCommand": lambda vm, p: sp.SetPatternNodalLoadsCommand(
-        vm, 4, [NodalLoad(node_id=18, forces=(1.0, 0.0, 0.0, 0.0, 0.0, 0.0))]
+    "SetPatternLoadsCommand": lambda vm, p: sp.SetPatternLoadsCommand(
+        vm,
+        4,
+        {
+            "nodal_loads": [NodalLoad(node_id=18, forces=(1.0, 0.0, 0.0, 0.0, 0.0, 0.0))],
+            "element_loads": [],
+        },
+    ),
+    "SetPatternLiveLoadCommand": lambda vm, p: SetPatternLiveLoadCommand(
+        vm, plan_pattern_live_load(p, PatternLiveLoad(case_ids=guessed_pattern_cases(p)))
     ),
     "AddNotionalLoadsCommand": lambda vm, p: stability.AddNotionalLoadsCommand(
         vm,

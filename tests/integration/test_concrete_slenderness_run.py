@@ -164,7 +164,8 @@ def test_the_designed_columns_pass_the_check_and_neglecting_needs_less() -> None
     stocky = next(
         m for m in concrete_frame_check(project, results, plain).members if m.element_id == 1
     )
-    assert stocky.ratio < column.ratio
+    # The minimum steel (10.6.1.1) governs both: what the slenderness adds is in the bending.
+    assert stocky.ratios["Biaxial bending"] < column.ratios["Biaxial bending"]
 
 
 def test_an_unstable_column_is_not_designed() -> None:

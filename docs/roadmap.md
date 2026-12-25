@@ -1298,7 +1298,14 @@ In order, one box each, each small enough for one session (I6 may take more).
   tip and of every bundle; the English guard green (about 350 source strings and 31 help
   lines on his `main`): Spanish strings moved to data files, code citations (RNC-07) kept
   as citations.
-- ⬜ **I5. Suites**: unit, integration and GUI green on Linux, on the branch's CI.
+- 🟡 **I5. Suites**: unit, integration and GUI green on Linux, on the branch's CI. Taken
+  before I2 (owner's choice, 2026-12-25).
+  - The first run had 30 failures. One was a defect of the application (the Live Load
+    Reduction table copied rounded numbers); the others were tests and audit lists that did
+    not know the other side's change.
+  - The exact section capacity of `main` made the fork's concrete design six times slower
+    (14 s to 90 s on `rnc07_ejemplo_iii_fundacion`); it is back at 21 s with the same
+    results to the last bit.
 - ⬜ **I6. Core audits** green and extended to the new items, before the merge:
   - ⬜ Inputs
   - ⬜ Command forms

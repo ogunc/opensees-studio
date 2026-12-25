@@ -60,6 +60,7 @@ NEEDS_A_MODEL = {
 ACCEPT_MAKES = {
     "SeismicLoadsDialog": "the equivalent lateral load patterns it computes",
     "WindLoadsDialog": "the storey wind load patterns it computes",
+    "SurfaceWindDialog": "the wind patterns on the surfaces it proposes",
 }
 
 #: The results windows: each shows a solved case and is given no project or view

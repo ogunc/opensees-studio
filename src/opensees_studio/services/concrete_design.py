@@ -158,7 +158,7 @@ def design_fibre_section(project: Any, section: Any) -> FiberSection | None:
 
 def rc_section(project: Any, fibre: FiberSection, settings: ConcreteDesign) -> RcSection | None:
     """The fibres of ``fibre`` split into concrete and bars, or None if it is not RC."""
-    materials = {m.id: m for m in project.materials}
+    materials = {m.id: (_steel(m), _concrete_fc(m)) for m in project.materials}
     rows = expand_fibres_with_materials(fibre)
     concrete, bars = [], []
     fc_values, steel_values = [], []
@@ -166,12 +166,11 @@ def rc_section(project: Any, fibre: FiberSection, settings: ConcreteDesign) -> R
         material = materials.get(int(mid))
         if material is None:
             continue
-        steel = _steel(material)
+        steel, fc = material
         if steel is not None:
             bars.append((y, z, area))
             steel_values.append(steel)
             continue
-        fc = _concrete_fc(material)
         if fc is not None:
             concrete.append((y, z, area))
             fc_values.append(fc)
@@ -179,7 +178,7 @@ def rc_section(project: Any, fibre: FiberSection, settings: ConcreteDesign) -> R
         return None
     mpa = stress_scale(UnitSystem.SI_MM_N, project.meta.units)
     concrete_ids = {
-        m.id for m in project.materials if _steel(m) is None and _concrete_fc(m) is not None
+        mid for mid, (steel, fc) in materials.items() if steel is None and fc is not None
     }
     return RcSection(
         concrete=np.asarray(concrete, dtype=float),
