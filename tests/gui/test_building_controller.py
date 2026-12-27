@@ -19,6 +19,9 @@ DECLARED = {
     "define.storeys": "_act_storeys",
     "define.mass_source": "_act_mass_source",
     "define.seismic_loads": "_act_seismic_loads",
+    "define.wind_loads": "_act_wind_loads",
+    "define.surface_wind": "_act_surface_wind",
+    "define.crane_loads": "_act_crane_loads",
     "assign.diaphragm": "_act_assign_diaphragm",
     "assign.rigid_link": "_act_assign_rigid_link",
     "assign.remove_constraints": "_act_remove_constraints",
@@ -60,7 +63,15 @@ def test_the_commands_follow_the_project_and_the_selected_joints(window) -> None
         window._refresh_action_enablement()
         return {i for i in DECLARED if window.action(i).isEnabled()}
 
-    always = {"define.storeys", "define.mass_source", "define.seismic_loads", "assign.diaphragm"}
+    always = {
+        "define.storeys",
+        "define.mass_source",
+        "define.seismic_loads",
+        "define.wind_loads",
+        "define.surface_wind",
+        "define.crane_loads",
+        "assign.diaphragm",
+    }
     window._canvas.selection.clear()
     assert enabled() == always
     window._canvas.selection.set_selection({1}, set())

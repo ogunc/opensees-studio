@@ -76,6 +76,7 @@ RIBBON_LAYOUT: tuple[tuple[str, str, tuple[tuple[str, tuple[str, ...]], ...]], .
                     "*_act_section_library",
                     "_act_concrete_section",
                     "_act_steel_deck",
+                    "_act_ribbed_slab",
                     "_act_section_designer",
                 ),
             ),
@@ -88,6 +89,10 @@ RIBBON_LAYOUT: tuple[tuple[str, str, tuple[tuple[str, tuple[str, ...]], ...]], .
                     "_act_add_uniform_excitation",
                     "_act_add_multi_support",
                     "_act_seismic_loads",
+                    "_act_wind_loads",
+                    "_act_surface_wind",
+                    "_act_crane_loads",
+                    "_act_pattern_live_load",
                 ),
             ),
             ("Cases", ("*_act_case_manager", "_act_load_combinations", "_act_mass_source")),
@@ -124,10 +129,21 @@ RIBBON_LAYOUT: tuple[tuple[str, str, tuple[tuple[str, tuple[str, ...]], ...]], .
                 (
                     "_act_add_node",
                     "_act_create_shell",
+                    "_act_slab_outline",
                     "_act_frame_wizard",
                     "_act_truss_wizard",
                     "_act_warehouse_wizard",
                     "_act_building_wizard",
+                    "_act_sign_wizard",
+                    "_act_stair_wizard",
+                    "_act_tower_wizard",
+                    "_act_monopole_wizard",
+                    "_act_guyed_wizard",
+                    "_act_transmission_wizard",
+                    "_act_elevated_tank_wizard",
+                    "_act_truss_bridge_wizard",
+                    "_act_footbridge_wizard",
+                    "_act_girder_bridge_wizard",
                 ),
             ),
             (
@@ -253,6 +269,7 @@ RIBBON_LAYOUT: tuple[tuple[str, str, tuple[tuple[str, tuple[str, ...]], ...]], .
                 "Area",
                 (
                     "_act_shell_formulation",
+                    "_act_wall_labels",
                     "_act_assign_area_springs",
                     "_act_assign_edge_springs",
                 ),
@@ -344,12 +361,26 @@ RIBBON_LAYOUT: tuple[tuple[str, str, tuple[tuple[str, tuple[str, ...]], ...]], .
                     "_act_direct_analysis",
                     "_act_notional_loads",
                     "_act_member_classification",
+                    "_act_live_load_reduction",
                     "_act_built_up",
+                    "_act_double_angles",
                 ),
             ),
             (
                 "Steel Check",
-                ("*_act_steel_check", "_act_steel_ratios", "_act_auto_select", "_act_drift_check"),
+                (
+                    "*_act_steel_check",
+                    "_act_steel_ratios",
+                    "_act_auto_select",
+                    "_act_drift_check",
+                    "_act_composite_beams",
+                    "_act_floor_vibration",
+                    "_act_steel_joists",
+                    "_act_brb_braces",
+                    "_act_ebf_links",
+                    "_act_spsw_panels",
+                    "_act_deck_diaphragms",
+                ),
             ),
             (
                 "Connections",
@@ -359,7 +390,22 @@ RIBBON_LAYOUT: tuple[tuple[str, str, tuple[tuple[str, tuple[str, ...]], ...]], .
                     "menu:Design/Connection Calculators",
                 ),
             ),
-            ("Concrete", ("*_act_concrete_check", "_act_footings", "_act_footing_pressures")),
+            (
+                "Concrete",
+                (
+                    "*_act_concrete_check",
+                    "_act_concrete_design",
+                    "_act_bar_schedule",
+                    "_act_concrete_walls",
+                    "_act_concrete_piles",
+                    "_act_slabs",
+                    "_act_concrete_tank",
+                    "_act_footings",
+                    "_act_pile_caps",
+                    "_act_mats",
+                    "_act_footing_pressures",
+                ),
+            ),
         ),
     ),
     (
@@ -367,7 +413,15 @@ RIBBON_LAYOUT: tuple[tuple[str, str, tuple[tuple[str, tuple[str, ...]], ...]], .
         "Report",
         (
             ("Settings", ("*_act_report_settings", "_act_preview_report")),
-            ("Export", ("*_act_export_report", "*_act_calc_memory")),
+            (
+                "Export",
+                (
+                    "*_act_export_report",
+                    "*_act_calc_memory",
+                    "_act_material_quantities",
+                    "_act_export_results_workbook",
+                ),
+            ),
         ),
     ),
     (
@@ -429,7 +483,7 @@ RIBBON_LAYOUT: tuple[tuple[str, str, tuple[tuple[str, tuple[str, ...]], ...]], .
         (
             ("Draw", ("*_act_tool_draw_wall", "*_act_tool_select_walls")),
             ("Walls", ("*_act_masonry_walls",)),
-            ("Check", ("*_act_simplified_check",)),
+            ("Check", ("*_act_simplified_check", "*_act_reinforced_walls")),
             ("Selection", ("_act_select_all_walls", "_act_clear_wall_selection")),
             ("Edit", ("_act_move_walls", "_act_replicate_walls", "_act_delete_walls")),
             ("Display", ("_act_vis_walls", "_act_vis_wall_labels")),
@@ -441,8 +495,201 @@ RIBBON_LAYOUT: tuple[tuple[str, str, tuple[tuple[str, tuple[str, ...]], ...]], .
         (
             (
                 "Help",
-                ("*_act_help_contents", "_act_shortcuts", "_act_performance", "_act_about"),
+                (
+                    "*_act_help_contents",
+                    "_act_shortcuts",
+                    "*_act_verify_calculations",
+                    "_act_performance",
+                    "_act_about",
+                ),
             ),
+        ),
+    ),
+)
+
+#: Contextual tabs: (workspace key, tab id, tab label, groups), shown next to
+#: Home only while the project's workspace (``core.workspaces``) is that key.
+#: They repeat commands of the general tabs on purpose: a contextual tab
+#: gathers what one kind of structure needs, and the general tabs stay whole.
+CONTEXTUAL_TABS: tuple[tuple[str, str, str, tuple[tuple[str, tuple[str, ...]], ...]], ...] = (
+    (
+        "warehouse",
+        "ws_warehouse",
+        "Warehouse",
+        (
+            ("Warehouse", ("*_act_warehouse_wizard",)),
+            ("Cases", ("*_act_case_manager", "_act_load_combinations", "_act_seismic_loads")),
+            ("Analyze", ("*_act_run", "_act_run_all", "_act_check_model")),
+            (
+                "Steel Check",
+                (
+                    "*_act_design_basis",
+                    "*_act_steel_check",
+                    "_act_steel_ratios",
+                    "_act_auto_select",
+                    "_act_drift_check",
+                ),
+            ),
+            ("Report", ("*_act_calc_memory", "_act_export_report")),
+        ),
+    ),
+    (
+        "building",
+        "ws_building",
+        "Building",
+        (
+            ("Building", ("*_act_building_wizard", "_act_storeys", "_act_mass_source")),
+            (
+                "Storeys",
+                (
+                    "_act_seismic_loads",
+                    "_act_wind_loads",
+                    "_act_surface_wind",
+                    "_act_crane_loads",
+                    "_act_live_load_reduction",
+                    "_act_assign_diaphragm",
+                    "_act_assign_rigid_link",
+                ),
+            ),
+            ("Analyze", ("*_act_run", "_act_run_all", "_act_check_model")),
+            (
+                "Check",
+                (
+                    "*_act_steel_check",
+                    "_act_concrete_check",
+                    "_act_drift_check",
+                    "_act_storey_checks",
+                    "_act_record_suite",
+                    "_act_isolation_system",
+                    "_act_target_displacement",
+                    "_act_damped_structure",
+                    "_act_footings",
+                ),
+            ),
+            ("Report", ("*_act_calc_memory", "_act_export_report")),
+        ),
+    ),
+    (
+        "sign",
+        "ws_sign",
+        "Sign",
+        (
+            ("Sign", ("*_act_sign_wizard",)),
+            ("Cases", ("*_act_case_manager", "_act_load_combinations")),
+            ("Analyze", ("*_act_run", "_act_run_all", "_act_check_model")),
+            (
+                "Steel Check",
+                (
+                    "*_act_design_basis",
+                    "*_act_steel_check",
+                    "_act_steel_ratios",
+                    "_act_auto_select",
+                ),
+            ),
+            ("Report", ("*_act_calc_memory", "_act_export_report")),
+        ),
+    ),
+    (
+        "stair",
+        "ws_stair",
+        "Stair",
+        (
+            ("Stair", ("*_act_stair_wizard",)),
+            ("Cases", ("*_act_case_manager", "_act_load_combinations")),
+            ("Analyze", ("*_act_run", "_act_run_all", "_act_check_model")),
+            (
+                "Steel Check",
+                (
+                    "*_act_design_basis",
+                    "*_act_steel_check",
+                    "_act_steel_ratios",
+                    "_act_auto_select",
+                ),
+            ),
+            ("Report", ("*_act_calc_memory", "_act_export_report")),
+        ),
+    ),
+    (
+        "tower",
+        "ws_tower",
+        "Tower",
+        (
+            (
+                "Tower",
+                (
+                    "*_act_tower_wizard",
+                    "*_act_monopole_wizard",
+                    "*_act_guyed_wizard",
+                    "*_act_transmission_wizard",
+                ),
+            ),
+            ("Cases", ("*_act_case_manager", "_act_load_combinations")),
+            ("Analyze", ("*_act_run", "_act_run_all", "_act_check_model")),
+            (
+                "Steel Check",
+                (
+                    "*_act_tower_check",
+                    "*_act_design_basis",
+                    "*_act_steel_check",
+                    "_act_steel_ratios",
+                    "_act_auto_select",
+                ),
+            ),
+            ("Report", ("*_act_calc_memory", "_act_export_report")),
+        ),
+    ),
+    (
+        "tank",
+        "ws_tank",
+        "Tank",
+        (
+            (
+                "Tank",
+                ("*_act_elevated_tank_wizard", "*_act_ground_tank", "*_act_concrete_tank_wizard"),
+            ),
+            ("Cases", ("*_act_case_manager", "_act_load_combinations")),
+            ("Analyze", ("*_act_run", "_act_run_all", "_act_check_model")),
+            ("Concrete", ("*_act_concrete_tank", "_act_shell_contours")),
+            (
+                "Steel Check",
+                (
+                    "*_act_tank_check",
+                    "*_act_design_basis",
+                    "*_act_steel_check",
+                    "_act_steel_ratios",
+                    "_act_auto_select",
+                ),
+            ),
+            ("Report", ("*_act_calc_memory", "_act_export_report")),
+        ),
+    ),
+    (
+        "bridge",
+        "ws_bridge",
+        "Bridge",
+        (
+            (
+                "Bridge",
+                (
+                    "*_act_truss_bridge_wizard",
+                    "*_act_footbridge_wizard",
+                    "*_act_girder_bridge_wizard",
+                ),
+            ),
+            ("Cases", ("*_act_case_manager", "_act_load_combinations")),
+            ("Analyze", ("*_act_run", "_act_run_all", "_act_check_model")),
+            ("Live Load", ("*_act_bridge_live_load", "*_act_influence_line")),
+            ("Members", ("*_act_bridge_check", "*_act_girder_check", "*_act_u_frames")),
+            (
+                "Steel Check",
+                (
+                    "*_act_design_basis",
+                    "*_act_steel_check",
+                    "_act_steel_ratios",
+                    "_act_auto_select",
+                ),
+            ),
+            ("Report", ("*_act_calc_memory", "_act_export_report")),
         ),
     ),
 )

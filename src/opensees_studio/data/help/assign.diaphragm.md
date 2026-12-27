@@ -2,7 +2,7 @@
 title: Assign → Joint → Diaphragm
 group: Assign — joints
 summary: A floor rigid in its own plane (OpenSees rigidDiaphragm).
-see_also: define.storeys, define.mass_source, mechanics.constraints, assign.remove_constraints
+see_also: define.storeys, define.mass_source, mechanics.constraints, assign.remove_constraints, analyze.auto_mesh
 order: 2190
 ---
 
@@ -17,6 +17,12 @@ DOF stay free, so slabs still bend and columns still shorten.
 - **Perpendicular axis** — Z for a floor; X or Y for a vertical rigid plane.
 - **Retained node** — a new node at the centre of mass of the joints (their
   effective mass, the mass source included), or an existing selected node.
+- **Behaviour** — *Rigid* ties the joints with `rigidDiaphragm`. *Semirigid*
+  ties nothing: the slab's own shells carry the floor in its plane (mesh them
+  with Assign → Frame → Auto Mesh…), and the diaphragm
+  only names the floor. Its mass stays at the joints, the seismic storey force
+  is spread over the floor's joints by their mass, and a retained node that no
+  element touches is fixed in all six DOF.
 
 # Mechanics
 A retained node that no element touches has no stiffness out of its plane: the

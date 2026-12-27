@@ -60,8 +60,8 @@ def test_a_saved_project_gets_its_copy_beside_it_and_save_removes_it(window, tmp
     assert not run_snapshot_path(path).exists()
 
 
-def test_a_never_saved_project_is_offered_on_the_start_page(window, qtbot) -> None:
-    from opensees_studio.services import run_snapshot_path
+def test_a_never_saved_project_is_offered_on_the_start_page(window, qtbot, monkeypatch) -> None:
+    from opensees_studio.services import persistence, run_snapshot_path
 
     window._vm.new_project()
     _add_node(window)
@@ -71,6 +71,19 @@ def test_a_never_saved_project_is_offered_on_the_start_page(window, qtbot) -> No
 
     from opensees_studio.views.main_window import MainWindow
 
+    # A copy this instance wrote belongs to a window still open: not offered.
+    again = MainWindow()
+    qtbot.addWidget(again)
+    try:
+        assert again._start_page._recover.isHidden()
+    finally:
+        again._autosave_timer.stop()
+        again._help_controller.uninstall()
+
+    # The same copy left by an instance that is gone (a crash) is offered.
+    crashed = snapshot.with_name(f"untitled-999999{persistence.RUN_SNAPSHOT_SUFFIX}")
+    snapshot.replace(crashed)
+    monkeypatch.setattr(persistence, "process_alive", lambda pid: False)
     again = MainWindow()
     qtbot.addWidget(again)
     try:
@@ -80,6 +93,7 @@ def test_a_never_saved_project_is_offered_on_the_start_page(window, qtbot) -> No
         assert again._vm.project is not None
         assert len(again._vm.project.nodes) == 1
         assert again._vm.is_dirty and again._vm.path is None
+        assert not crashed.exists() and run_snapshot_path(None).is_file()
     finally:
         again._autosave_timer.stop()
         again._help_controller.uninstall()

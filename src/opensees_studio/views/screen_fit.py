@@ -22,6 +22,9 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from opensees_studio.views.table_copy import enable_full_copy_in
+from opensees_studio.views.unverified_mark import add_mark
+
 SCREEN_FRACTION = 0.9
 """Largest share of the available screen area a dialog takes when it opens."""
 
@@ -58,12 +61,15 @@ def fit_to_available_screen(widget: QWidget, fraction: float = SCREEN_FRACTION) 
 
 
 class FittedDialog(QDialog):
-    """A resizable dialog that opens inside the available area of its screen."""
+    """A resizable dialog that opens inside the available area of its screen, and whose
+    tables copy every digit of a number they show short (``views/table_copy.py``)."""
 
     def showEvent(self, event: QShowEvent) -> None:
         super().showEvent(event)
         if not event.spontaneous():
+            add_mark(self)
             fit_to_available_screen(self)
+            enable_full_copy_in(self)
 
 
 def scroll_area(content: QWidget, *, vertical_only: bool = False) -> QScrollArea:

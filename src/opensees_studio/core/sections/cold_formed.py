@@ -85,7 +85,7 @@ _CHORDS_PER_QUARTER = 6
 class ColdFormedShape(BaseModel):
     """A cold-formed profile by its out-to-out dimensions (a section's drawing hint)."""
 
-    model_config = ConfigDict(extra="forbid", validate_assignment=True)
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False, validate_assignment=True)
     serialize_without_defaults = omit_when_default("assembly")
     kind: Literal["cold_formed"] = "cold_formed"
     profile: ColdFormedProfile
@@ -175,9 +175,12 @@ def _corners(shape: ColdFormedShape) -> list[tuple[float, float]]:
         lip_end = shape.d / 2.0 - shape.lip
         return [(tip, lip_end), (tip, h), (web, h), (web, -h), (tip, -h), (tip, -lip_end)]
     if shape.profile == "ZS":
-        tip = shape.bf - t  # web midline at x = 0, flanges out-to-out from -t/2
         angle = math.radians(shape.lip_angle)
-        reach = shape.lip - t / 2.0
+        # bf and the lip are measured to the outside corner, where the outer faces
+        # of flange and lip meet: t/2 tan(angle/2) beyond the midlines' corner.
+        corner = t / 2.0 * math.tan(angle / 2.0)
+        tip = shape.bf - t / 2.0 - corner  # web midline at x = 0, its face at -t/2
+        reach = shape.lip - corner
         dx, dy = reach * math.cos(angle), reach * math.sin(angle)
         return [
             (tip + dx, h - dy),

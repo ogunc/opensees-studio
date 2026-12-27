@@ -19,8 +19,6 @@ from __future__ import annotations
 from collections.abc import Callable, Mapping
 from typing import Any
 
-from PySide6.QtCore import Qt
-from PySide6.QtGui import QShowEvent
 from PySide6.QtWidgets import (
     QCheckBox,
     QComboBox,
@@ -28,10 +26,8 @@ from PySide6.QtWidgets import (
     QHBoxLayout,
     QLabel,
     QLineEdit,
-    QSizePolicy,
     QSpinBox,
     QWidget,
-    QWizard,
     QWizardPage,
 )
 
@@ -56,17 +52,22 @@ from opensees_studio.core.building import (
     occupancy_loads,
 )
 from opensees_studio.core.code_combinations import CODES
-from opensees_studio.core.help import TOPIC_PROPERTY
 from opensees_studio.core.number_format import format_number
 from opensees_studio.core.rnc07 import RNC07_REGULARITY_LABELS
-from opensees_studio.core.units import UnitSystem, labels_for
+from opensees_studio.core.units import UnitSystem
 from opensees_studio.core.warehouse import (
     CODE_PRESETS,
     SEISMIC_DIRECTIONS,
-    length_from_m,
-    pressure_from_kpa,
 )
-from opensees_studio.views.dialogs.frame_wizard import SUPPORT_CHOICES, _CompletablePage, _field
+from opensees_studio.views.dialogs.frame_wizard import SUPPORT_CHOICES
+from opensees_studio.views.dialogs.parametric_wizard import (
+    CompletablePage,
+    ParametricWizard,
+    cannot_text,
+    check_text,
+    closing_note,
+    number_field,
+)
 from opensees_studio.views.dialogs.warehouse_wizard import (
     DEFAULT_A0,
     DEFAULT_CLASS,
@@ -83,7 +84,6 @@ from opensees_studio.views.dialogs.wizard_sections import (
     new_section_combo,
 )
 from opensees_studio.views.i18n import tr
-from opensees_studio.views.screen_fit import fit_to_available_screen
 
 #: What plans the building the fields describe: ``(spec, sections, loads)``.
 Planner = Callable[[BuildingSpec, Mapping[str, int | None], BuildingLoads], BuildingPlan]
@@ -150,19 +150,6 @@ DEFAULT_REDUCTION: dict[tuple[str, str], float] = {
 }
 
 
-def _closing_note(note: QLabel) -> QLabel:
-    """``note`` as the last row of a page: wrapped, and given the height left below it.
-
-    A wrapped label in a form is measured at the width it would like, not the
-    one it gets, and loses its last line when the text runs longer in another
-    language.
-    """
-    note.setWordWrap(True)
-    note.setAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignTop)
-    note.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.MinimumExpanding)
-    return note
-
-
 class BuildingPreview(WireframePreview):
     """An isometric wireframe of the building: columns and the beams each way."""
 
@@ -180,7 +167,7 @@ class BuildingPreview(WireframePreview):
         )
 
 
-class BuildingWizard(QWizard):
+class BuildingWizard(ParametricWizard):
     """Collects a building's geometry, sections, floor loads and earthquake."""
 
     def __init__(
@@ -192,60 +179,38 @@ class BuildingWizard(QWizard):
         define_sections: DefineSections | None = None,
         parent: QWidget | None = None,
     ) -> None:
-        super().__init__(parent)
+        preview = BuildingPreview()
+        super().__init__(
+            title="Building Wizard",
+            topic="define.building",
+            units=units,
+            preview=preview,
+            parent=parent,
+        )
+        self._preview = preview
         self._sections = sections
         self._define_sections = define_sections
-        self._units = units
         self._planner = planner
-        labels = labels_for(units)
-        self._unit = labels.length
-        self._force = labels.force
-        self._pressure = f"{labels.force}/{labels.length}²"
         self._error = ""
         self._loads_error = ""
         self._seismic_error = ""
         self._plan_error = ""
-        self.setWindowTitle("Building Wizard")
-        self.setProperty(TOPIC_PROPERTY, "define.building")
-        self.setWizardStyle(QWizard.WizardStyle.ModernStyle)
-        self.setOption(QWizard.WizardOption.NoBackButtonOnStartPage, True)
-
-        self._preview = BuildingPreview()
-        self.setSideWidget(self._preview)
 
         self._build_geometry_page()
         self._build_sections_page()
         self._build_loads_page()
         self._build_seismic_page()
-        for index, page in enumerate(
+        self.add_pages(
             (self._page_geometry, self._page_sections, self._page_loads, self._page_seismic)
-        ):
-            self.setPage(index, page)
+        )
         self._on_code_changed()
         self._refresh()
         self.currentIdChanged.connect(self._on_page_changed)
         self.resize(880, 680)
 
-    def showEvent(self, event: QShowEvent) -> None:
-        super().showEvent(event)
-        if not event.spontaneous():
-            fit_to_available_screen(self)
-
-    def _length(self, metres: float) -> Any:
-        return _field(
-            length_from_m(metres, self._units),
-            minimum=0.0, maximum=1e9, step=length_from_m(0.5, self._units), suffix=self._unit,
-        )  # fmt: skip
-
-    def _load(self, kpa: float) -> Any:
-        return _field(
-            pressure_from_kpa(kpa, self._units),
-            minimum=0.0, maximum=1e12, step=0.0, suffix=self._pressure,
-        )  # fmt: skip
-
     # ── pages ───────────────────────────────────────────────────────
     def _build_geometry_page(self) -> None:
-        page = _CompletablePage()
+        page = CompletablePage()
         page.complete_check = lambda: not self._error
         page.setTitle("Geometry")
         page.setSubTitle("Bays each way, storeys, and how the floors are built.")
@@ -254,12 +219,12 @@ class BuildingWizard(QWizard):
         self._bays_x = QSpinBox()
         self._bays_x.setRange(1, 60)
         self._bays_x.setValue(3)
-        self._bay_x = self._length(6.0)
+        self._bay_x = self.length_field(6.0)
         self._widths_x = QLineEdit()
         self._bays_y = QSpinBox()
         self._bays_y.setRange(1, 60)
         self._bays_y.setValue(3)
-        self._bay_y = self._length(5.0)
+        self._bay_y = self.length_field(5.0)
         self._widths_y = QLineEdit()
         for edit in (self._widths_x, self._widths_y):
             edit.setPlaceholderText("Equal bays")
@@ -270,8 +235,8 @@ class BuildingWizard(QWizard):
         self._storeys = QSpinBox()
         self._storeys.setRange(1, 100)
         self._storeys.setValue(3)
-        self._storey_height = self._length(3.0)
-        self._first_height = self._length(3.0)
+        self._storey_height = self.length_field(3.0)
+        self._first_height = self.length_field(3.0)
         self._first_height.setToolTip(
             "Height of the first storey, from the base to the first floor. The other "
             "storeys take the storey height."
@@ -359,12 +324,12 @@ class BuildingWizard(QWizard):
             "rectangles with their gross stiffness for a concrete one. They are a starting "
             "point, not a design.</i>"
         )
-        form.addRow(_closing_note(note))
+        form.addRow(closing_note(note))
         self._page_sections = page
         self._name_default_sections()
 
     def _build_loads_page(self) -> None:
-        page = _CompletablePage()
+        page = CompletablePage()
         page.complete_check = lambda: not self._loads_error
         page.setTitle("Floor loads and design code")
         page.setSubTitle("What the floors and the roof carry, and the code that combines it.")
@@ -378,22 +343,22 @@ class BuildingWizard(QWizard):
             self._use.addItem(tr(OCCUPANCY_LABELS[key]), userData=key)
         self._use.setCurrentIndex(self._use.findData(DEFAULT_OCCUPANCY))
         self._use.setToolTip("The use of the floors: it sets their live load by the design code.")
-        self._floor_dead = self._load(DEFAULT_FLOOR_DEAD_KPA)
+        self._floor_dead = self.pressure_field(DEFAULT_FLOOR_DEAD_KPA)
         self._floor_dead.setToolTip(
             "Slab, finishes, ceilings and partitions per area of floor. The self weight "
             "of the beams and columns is already in the dead load case."
         )
-        self._roof_dead = self._load(DEFAULT_ROOF_DEAD_KPA)
+        self._roof_dead = self.pressure_field(DEFAULT_ROOF_DEAD_KPA)
         self._roof_dead.setToolTip("The same on the roof slab.")
-        self._floor_live = self._load(0.0)
-        self._roof_live = self._load(0.0)
-        self._floor_live_seismic = self._load(0.0)
+        self._floor_live = self.pressure_field(0.0)
+        self._roof_live = self.pressure_field(0.0)
+        self._floor_live_seismic = self.pressure_field(0.0)
         self._floor_live_seismic.setToolTip(
             "The part of the floor live load that counts as seismic weight: the CVR of "
             "RNC-07 Table 1, 0.15 CV by NSCM 9.6 a, none by ASCE 7-16 12.7.2 outside "
             "storage."
         )
-        self._roof_live_seismic = self._load(0.0)
+        self._roof_live_seismic = self.pressure_field(0.0)
         self._roof_live_seismic.setToolTip("The same part of the roof live load.")
         self._combinations = QCheckBox("Generate the load combinations of the code")
         self._combinations.setChecked(True)
@@ -418,7 +383,7 @@ class BuildingWizard(QWizard):
             "load to the beams. The mass of each floor is the dead load case plus this "
             "part of the live load (Define → Mass Source).</i>"
         )
-        form.addRow(_closing_note(note))
+        form.addRow(closing_note(note))
         self._code.currentIndexChanged.connect(self._on_code_changed)
         self._use.currentIndexChanged.connect(self._on_use_changed)
         for field in (
@@ -433,7 +398,7 @@ class BuildingWizard(QWizard):
         self._page_loads = page
 
     def _build_seismic_page(self) -> None:
-        page = _CompletablePage()
+        page = CompletablePage()
         page.complete_check = lambda: not (self._seismic_error or self._plan_error)
         page.setTitle("Earthquake")
         page.setSubTitle("The equivalent lateral force of the code, at every floor.")
@@ -444,7 +409,7 @@ class BuildingWizard(QWizard):
         self._seismic_method = QComboBox()
         for key, label in BUILDING_SEISMIC_METHODS.items():
             self._seismic_method.addItem(tr(label), userData=key)
-        self._seismic_a0 = _field(0.3, minimum=0.0, maximum=2.0, step=0.05, suffix="g")
+        self._seismic_a0 = number_field(0.3, minimum=0.0, maximum=2.0, step=0.05, suffix="g")
         self._seismic_a0.setToolTip(
             "Peak ground acceleration a0. RNC-07 Art. 24: zone A 0.1, B 0.2, C 0.3 g, or the "
             "value of the map of Annex C. NSCM Table 14.2 per municipality: Managua 0.36667 g."
@@ -459,7 +424,7 @@ class BuildingWizard(QWizard):
             "RNC-07 Art. 20: group A (essential, forces times 1.5), B or C. NSCM Table 5.2.1: "
             "risk category I to IV."
         )
-        self._seismic_reduction = _field(2.0, minimum=0.01, maximum=20.0, step=0.5)
+        self._seismic_reduction = number_field(2.0, minimum=0.01, maximum=20.0, step=0.5)
         self._seismic_reduction.setToolTip(
             "Q of RNC-07 Art. 21, Ro of NSCM Table 5.5.1 or R of ASCE 7-16 Table 12.2-1. "
             "It starts at the value of an ordinary moment frame; raise it only for a "
@@ -468,23 +433,23 @@ class BuildingWizard(QWizard):
         self._seismic_regularity = QComboBox()
         for key, label in RNC07_REGULARITY_LABELS.items():
             self._seismic_regularity.addItem(tr(label), userData=key)
-        self._seismic_sds = _field(1.0, minimum=0.0, maximum=10.0, step=0.1, suffix="g")
+        self._seismic_sds = number_field(1.0, minimum=0.0, maximum=10.0, step=0.1, suffix="g")
         self._seismic_sds.setToolTip(
             "ASCE 7-16 11.4.5: design spectral acceleration at short periods, SDS."
         )
-        self._seismic_sd1 = _field(0.6, minimum=0.0, maximum=10.0, step=0.1, suffix="g")
+        self._seismic_sd1 = number_field(0.6, minimum=0.0, maximum=10.0, step=0.1, suffix="g")
         self._seismic_sd1.setToolTip("ASCE 7-16 11.4.5: design spectral acceleration at 1 s, SD1.")
-        self._seismic_ie = _field(1.0, minimum=0.01, maximum=10.0, step=0.25)
+        self._seismic_ie = number_field(1.0, minimum=0.01, maximum=10.0, step=0.25)
         self._seismic_ie.setToolTip("ASCE 7-16 Table 1.5-2: importance factor Ie.")
-        self._period_x = _field(0.0, minimum=0.0, maximum=100.0, step=0.1, suffix="s")
-        self._period_y = _field(0.0, minimum=0.0, maximum=100.0, step=0.1, suffix="s")
+        self._period_x = number_field(0.0, minimum=0.0, maximum=100.0, step=0.1, suffix="s")
+        self._period_y = number_field(0.0, minimum=0.0, maximum=100.0, step=0.1, suffix="s")
         for field in (self._period_x, self._period_y):
             field.setToolTip(
                 "Fundamental period in this direction, for example from a modal case. "
                 "0 takes the empirical period of the code (NSCM and ASCE 7) or the plateau "
                 "of the spectrum (RNC-07, which has no empirical period)."
             )
-        self._eccentricity = _field(0.1, minimum=0.0, maximum=0.5, step=0.05)
+        self._eccentricity = number_field(0.1, minimum=0.0, maximum=0.5, step=0.05)
         self._eccentricity.setToolTip(
             "Accidental eccentricity as a fraction of the floor's dimension across the "
             "earthquake: 0.1 by RNC-07 Art. 32 d, 0.05 by NSCM 9.8 and ASCE 7-16 12.8.4.2. "
@@ -530,7 +495,7 @@ class BuildingWizard(QWizard):
             "diaphragm's node. The stiffness is the gross one: reduce it as your code "
             "asks before you read drifts.</i>"
         )
-        form.addRow(_closing_note(note))
+        form.addRow(closing_note(note))
 
         self._seismic_on.toggled.connect(self._refresh_seismic)
         self._seismic_method.currentIndexChanged.connect(self._on_seismic_method_changed)
@@ -601,7 +566,7 @@ class BuildingWizard(QWizard):
             self._gravity_loads()
         except BuildingError as exc:
             self._loads_error = str(exc)
-            text = "<b>" + tr("Check the numbers:") + f"</b> {tr(self._loads_error)}"
+            text = check_text(self._loads_error)
         self._loads_summary.setText(text)
         self._loads_summary.setVisible(bool(text))
         self._page_loads.completeChanged.emit()
@@ -646,9 +611,7 @@ class BuildingWizard(QWizard):
             )
         except BuildingError as exc:
             self._error = str(exc)
-            self._geometry_summary.setText(
-                "<b>" + tr("Check the numbers:") + f"</b> {tr(self._error)}"
-            )
+            self._geometry_summary.setText(check_text(self._error))
             self._preview.set_building(None)
         else:
             self._error = ""
@@ -721,7 +684,7 @@ class BuildingWizard(QWizard):
         self._plan_error = ""
         text = ""
         if self._seismic_error:
-            text = "<b>" + tr("Check the numbers:") + f"</b> {tr(self._seismic_error)}"
+            text = check_text(self._seismic_error)
         elif (
             self._planner is not None
             and not self._error
@@ -731,7 +694,7 @@ class BuildingWizard(QWizard):
                 plan = self._planner(self.spec(), self.section_choice(), self.loads())
             except ValueError as exc:  # BuildingError, or a plan that does not fit
                 self._plan_error = str(exc)
-                text = "<b>" + tr("Cannot create the building:") + f"</b> {tr(self._plan_error)}"
+                text = cannot_text("Cannot create the building:", self._plan_error)
             else:
                 text = self._plan_summary(plan)
         self._seismic_summary.setText(text)

@@ -183,7 +183,11 @@ def test_a_span_load_of_the_case_adds_to_the_preload() -> None:
 
 @pytest.mark.parametrize("constant_live", [False, True], ids=["linear", "constant"])
 def test_two_preloads_ramp_until_the_last_one_is_done(constant_live: bool) -> None:
-    """Patterns of the first preload keep ramping through the second one, as OpenSees runs it."""
+    """Each preload is frozen before the next one runs, as the runner runs them.
+
+    The first preload ends at pseudo-time 1 and is held there; the second one
+    ramps its own pattern to 0.5 (a constant series is 1 at any time).
+    """
     project = _frame(
         _gravity(pattern_ids=[DEAD], pattern_factors=[], n_steps=2, load_factor_increment=0.5),
         _gravity(2, pattern_ids=[LIVE], pattern_factors=[], n_steps=1, load_factor_increment=0.5),
@@ -191,7 +195,7 @@ def test_two_preloads_ramp_until_the_last_one_is_done(constant_live: bool) -> No
         constant_live=constant_live,
     )
     results = _run(project)
-    w = 1.5 * W_DEAD + (1.0 if constant_live else 1.5) * W_LIVE
+    w = W_DEAD + (1.0 if constant_live else 0.5) * W_LIVE
     _assert_beam(project, results, w, results.element_forces[3][-1])
 
 

@@ -131,11 +131,75 @@ def menu_icon_name(title: str) -> str:
     return "menu_" + "_".join(clean.split())
 
 
+#: Icons of the ribbon's own controls (display modes, Quick Access bar, groups)
+#: and of the entries of the drop-down lists, which are not ``_act_*`` commands.
+INTERFACE_ICONS = frozenset(
+    {
+        "ribbon_full",
+        "ribbon_compact",
+        "ribbon_icons",
+        "ribbon_tabs",
+        "ribbon_restore",
+        "ribbon_options",
+        "ribbon_customize",
+        "ribbon_new_tab",
+        "ribbon_new_group",
+        "ribbon_rename",
+        "ribbon_remove",
+        "ribbon_move_up",
+        "ribbon_move_down",
+        "ribbon_add_command",
+        "ribbon_remove_command",
+        "ribbon_import",
+        "ribbon_export",
+        "quick_access_add",
+        "quick_access_remove",
+        "hide_group",
+        "show_groups",
+        "recent_file",
+        "recent_empty",
+        "clear_recent",
+        "language_en",
+        "language_es",
+        "autosave_off",
+        "autosave_2",
+        "autosave_5",
+        "autosave_10",
+        "shortcuts_default",
+        "shortcuts_sap2000",
+        "panel_modelExplorerDock",
+        "panel_propertiesDock",
+        "panel_consoleDock",
+        "panel_resultsDock",
+        "panel_reactionsDock",
+    }
+)
+
+
+def _entry_icons(window: object) -> list[tuple[object, str]]:
+    """The entries of Options → Language, Autosave and Keyboard Shortcuts and of
+    View → Panels, with the icon each one shows."""
+    entries: list[tuple[object, str]] = []
+    for code, action in getattr(window, "_language_actions", {}).items():
+        entries.append((action, f"language_{code}"))
+    for minutes, action in getattr(window, "_autosave_actions", {}).items():
+        entries.append((action, f"autosave_{minutes}" if minutes else "autosave_off"))
+    for profile, action in getattr(window, "_shortcut_profile_actions", {}).items():
+        entries.append((action, f"shortcuts_{profile}"))
+    for dock in getattr(window, "_layout_docks", ()):
+        entries.append((dock.toggleViewAction(), f"panel_{dock.objectName()}"))
+    return entries
+
+
 def apply_command_icons(window: object, color: str = INK) -> None:
     """Give every ``_act_*`` action of ``window`` its SVG icon.
 
-    The menus and the toolbars then show the same picture as the ribbon.
+    The menus and the toolbars then show the same picture as the ribbon, and
+    the fixed entries of the drop-down lists get theirs too.
     """
+    for action, name in _entry_icons(window):
+        if has_icon(name):
+            action.setIcon(icon_for(name, color))  # type: ignore[attr-defined]
     for attribute, value in vars(window).items():
         if not attribute.startswith("_act_") or not hasattr(value, "setIcon"):
             continue

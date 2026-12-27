@@ -115,3 +115,51 @@ def test_pynite_refuses_a_direct_analysis_case() -> None:
     case = StaticCase(id=9, pattern_ids=[1], p_delta=True, stiffness_factor=0.8)
     with pytest.raises(PyNiteUnsupportedError, match="P-Delta in every frame"):
         PyNiteRunner(project).run(case)
+
+
+def _portal_with_spectrum():  # type: ignore[no-untyped-def]
+    from opensees_studio.core import ModalCase, ResponseSpectrum, ResponseSpectrumCase
+
+    project = _portal()
+    mass = P_DEAD / 386.1
+    project.nodes = [
+        n.model_copy(update={"mass": (mass, 0.0, mass, 0.0, 0.0, 0.0)}) if n.id in (3, 4) else n
+        for n in project.nodes
+    ]
+    project.spectra = [
+        ResponseSpectrum(id=1, name="flat", periods=[0.01, 100.0], accelerations=[154.0, 154.0])
+    ]
+    project.analyses += [
+        ModalCase(id=4, name="Modal", n_modes=2),
+        ResponseSpectrumCase(id=5, name="RSX", modal_case_id=4, spectrum_id=1, direction=1),
+    ]
+    return project
+
+
+def test_a_spectrum_combination_carries_the_p_delta_of_its_gravity_load() -> None:
+    project = _portal_with_spectrum()
+    settings = DesignSettings(stability_method="direct")
+    roles = {"D": [1], "L": [2], "E": [5]}
+    out = direct_analysis_cases(project, settings, roles, first_id=10)
+    project.analyses += out.cases
+    project.combinations += out.combinations
+    plain = OpenSeesRunner(project).run(project.analyses[4])
+    combination = next(c for c in out.combinations if c.name.startswith("DAM 1.2D"))
+    gravity_id, spectrum_id = (t.ref_id for t in combination.terms)
+    spectrum_case = next(c for c in out.cases if c.id == spectrum_id)
+    on_gravity = OpenSeesRunner(project).run(spectrum_case)
+    # Stiffness x0.8 and the gravity's P-Delta: a longer period, a larger sway moment.
+    assert on_gravity.modes[0].period > plain.modes[0].period / 0.8**0.5
+    moment = max(abs(f[2]) for f in plain.element_forces.values())
+    assert max(abs(f[2]) for f in on_gravity.element_forces.values()) > moment
+    # The member check designs the combination, not its gravity part alone.
+    sets = default_load_sets(project)
+    assert ("combination", combination.id) in {(s.source, s.ref_id) for s in sets}
+    assert gravity_id not in {s.ref_id for s in sets if s.source == "case"}
+    results = {
+        c.id: OpenSeesRunner(project).run(c)
+        for c in out.cases
+        if c.id in {t.ref_id for k in out.combinations for t in k.terms}
+    }
+    report = steel_frame_check(project, results, settings)
+    assert report.members and all(m.ratio > 0.0 for m in report.members if m.element_id in (1, 2))

@@ -73,4 +73,5 @@
 # The Windows-only and POSIX-only calls of `services/opensees_io.py` sit behind
 # `sys.platform`, which mypy narrows on (`os.name` it does not), so Linux, Windows and
 # macOS now report the same count: 151 -> 148.
-148
+# Merging marcel1983's fork (2026-12-25, mypy 2.4.0): the fork's code fixes more errors than it adds: 148 -> 145.
+145

@@ -164,9 +164,12 @@ def _download(
             while chunk := response.read(_CHUNK):
                 if cancelled():
                     raise InstallCancelledError("The download was cancelled.")
+                size += len(chunk)
+                if size > wheel.size:
+                    # Not the published file: stop before it fills the disk.
+                    break
                 out.write(chunk)
                 digest.update(chunk)
-                size += len(chunk)
                 progress(len(chunk))
     except InstallError:
         raise
@@ -232,8 +235,19 @@ def install_opensees(
                 _unpack(target, partial)
         if not (partial / "openseespy" / "__init__.py").is_file():
             raise InstallError("The downloaded files hold no openseespy package.")
-        shutil.rmtree(final, ignore_errors=True)
-        partial.rename(final)
+        # Swap in two renames, so a failure (an antivirus holding a file)
+        # leaves the previous installation in place instead of none.
+        previous = final.with_name(final.name + ".old")
+        shutil.rmtree(previous, ignore_errors=True)
+        if final.exists():
+            final.rename(previous)
+        try:
+            partial.rename(final)
+        except OSError:
+            if previous.exists() and not final.exists():
+                previous.rename(final)
+            raise
+        shutil.rmtree(previous, ignore_errors=True)
     except BaseException:
         shutil.rmtree(partial, ignore_errors=True)
         raise

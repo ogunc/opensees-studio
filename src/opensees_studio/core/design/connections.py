@@ -27,7 +27,7 @@ from opensees_studio.core.number_format import format_number
 class RbsConnection(BaseModel):
     """A reduced-beam-section connection of AISC 358-22 Chapter 5."""
 
-    model_config = ConfigDict(extra="forbid", validate_assignment=True)
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False, validate_assignment=True)
     serialize_without_defaults = omit_when_default(
         "name",
         "web_connection_type",

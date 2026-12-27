@@ -123,14 +123,15 @@ def test_the_screen_gives_what_the_station_loop_gives() -> None:
     ]
     found = screen(setup, plan)
     assert found is not None
-    largest: dict[str, float] = {}
+    largest: dict[str, tuple[float, int, int]] = {}
     worst: tuple[float, int, int] | None = None
     for alternative, (values, cb) in enumerate(plan):
         rows = {name: array.tolist() for name, array in values.items()}
         for k in range(25):
             check = station_check(setup, station_demand(setup, rows, k, cb), records=False)
             for name, value in check.ratios.items():
-                largest[name] = max(largest.get(name, 0.0), value)
+                if name not in largest or value > largest[name][0]:
+                    largest[name] = (value, alternative, k)
             ratio = max(check.ratios.values())
             if worst is None or ratio > worst[0]:
                 worst = (ratio, alternative, k)

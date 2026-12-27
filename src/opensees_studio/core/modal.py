@@ -35,7 +35,12 @@ from typing import TYPE_CHECKING
 import numpy as np
 
 from opensees_studio.core import plane
-from opensees_studio.core.diaphragms import IN_PLANE_SLOTS, auto_fixed_slots, constrained_node_ids
+from opensees_studio.core.diaphragms import (
+    IN_PLANE_SLOTS,
+    auto_fixed_slots,
+    constrained_node_ids,
+    rigid_diaphragms,
+)
 
 if TYPE_CHECKING:
     from opensees_studio.core.project import Project
@@ -89,7 +94,7 @@ def free_dof_count(project: Project) -> int:
     if project.diaphragms and project.ndf == 6:
         for nid, slots in auto_fixed_slots(project).items():
             removed.setdefault(nid, set()).update(slots)
-        for diaphragm in project.diaphragms:
+        for diaphragm in rigid_diaphragms(project):
             for nid in constrained_node_ids(project, diaphragm):
                 removed.setdefault(nid, set()).update(IN_PLANE_SLOTS[diaphragm.perp_dirn])
     return sum(len(idx) - len(removed.get(node.id, set()) & set(idx)) for node in project.nodes)

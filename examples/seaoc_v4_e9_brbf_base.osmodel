@@ -1,0 +1,286 @@
+{
+  "schema_version": 3,
+  "meta": {
+    "name": "SEAOC 2012 IBC SSDM Vol. 4, Example 9: BRBF column base plate",
+    "description": "The column base of SEAOC Vol. 4 Design Example 9: BRBF column base plate.",
+    "author": "",
+    "location": "San Francisco, CA",
+    "units": "US (in, kip, kip·s²/in, s, ksi)"
+  },
+  "ndm": 2,
+  "ndf": 3,
+  "coord_systems": [
+    {
+      "name": "Global",
+      "coord": {
+        "origin": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "grid": {
+        "x_grid_lines": [
+          {
+            "id": "1",
+            "ordinate": 0.0,
+            "line_type": "Primary",
+            "visible": true,
+            "bubble_loc": "End",
+            "color": "#808080"
+          }
+        ],
+        "y_grid_lines": [],
+        "z_grid_lines": [
+          {
+            "id": "Z1",
+            "ordinate": 0.0,
+            "line_type": "Primary",
+            "visible": true,
+            "bubble_loc": "End",
+            "color": "#808080"
+          },
+          {
+            "id": "Z2",
+            "ordinate": 144.0,
+            "line_type": "Primary",
+            "visible": true,
+            "bubble_loc": "End",
+            "color": "#808080"
+          }
+        ],
+        "visible": true,
+        "is_general": false,
+        "hide_all": false,
+        "glue_to_grid": false,
+        "bubble_size": 20
+      }
+    }
+  ],
+  "nodes": [
+    {
+      "id": 1,
+      "name": "Base",
+      "coords": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        true,
+        false,
+        true,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Top",
+      "coords": [
+        0.0,
+        0.0,
+        144.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        true,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    }
+  ],
+  "materials": [],
+  "sections": [
+    {
+      "id": 1,
+      "name": "W14X211",
+      "type": "ElasticSection",
+      "E": 29000.0,
+      "A": 62.0,
+      "Iz": 2660.0,
+      "Iy": 1030.0,
+      "G": 11200.0,
+      "J": 44.6,
+      "shape": {
+        "kind": "ishape",
+        "d": 15.7,
+        "bf": 15.8,
+        "tw": 0.98,
+        "tf": 1.56
+      }
+    }
+  ],
+  "friction_models": [],
+  "elements": [
+    {
+      "id": 1,
+      "name": "C",
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        1,
+        2
+      ],
+      "section_id": 1,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    }
+  ],
+  "mp_constraints": [],
+  "time_series": [
+    {
+      "id": 1,
+      "name": "Ramp",
+      "type": "Linear",
+      "factor": 1.0
+    }
+  ],
+  "load_patterns": [
+    {
+      "id": 1,
+      "name": "0.7D - E",
+      "type": "Plain",
+      "time_series_id": 1,
+      "nodal_loads": [
+        {
+          "node_id": 2,
+          "forces": [
+            0.0,
+            0.0,
+            802.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "element_loads": []
+    },
+    {
+      "id": 2,
+      "name": "1.4D + 0.5L + E",
+      "type": "Plain",
+      "time_series_id": 1,
+      "nodal_loads": [
+        {
+          "node_id": 2,
+          "forces": [
+            0.0,
+            0.0,
+            -1656.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "element_loads": []
+    }
+  ],
+  "spectra": [],
+  "ground_motions": [],
+  "target_spectra": [],
+  "analyses": [
+    {
+      "id": 1,
+      "name": "0.7D - E",
+      "type": "Static",
+      "pattern_ids": [
+        1
+      ],
+      "n_steps": 1,
+      "load_factor_increment": 1.0,
+      "system": "BandGeneral",
+      "constraints": "Plain",
+      "integrator": "LoadControl",
+      "algorithm": "Linear",
+      "test": "NormDispIncr",
+      "tolerance": 1e-08,
+      "max_iter": 25
+    },
+    {
+      "id": 2,
+      "name": "1.4D + 0.5L + E",
+      "type": "Static",
+      "pattern_ids": [
+        2
+      ],
+      "n_steps": 1,
+      "load_factor_increment": 1.0,
+      "system": "BandGeneral",
+      "constraints": "Plain",
+      "integrator": "LoadControl",
+      "algorithm": "Linear",
+      "test": "NormDispIncr",
+      "tolerance": 1e-08,
+      "max_iter": 25
+    }
+  ],
+  "design": {
+    "code": "AISC 360-22",
+    "concrete": {
+      "code": "ACI 318-19",
+      "stirrup_area": null,
+      "stirrup_spacing": null,
+      "fyt": null,
+      "lam": 1.0,
+      "transverse": "tied"
+    },
+    "fy": 50.0,
+    "fu": 65.0,
+    "load_sets": [
+      {
+        "source": "case",
+        "ref_id": 1
+      },
+      {
+        "source": "case",
+        "ref_id": 2
+      }
+    ],
+    "base_plates": [
+      {
+        "node_id": 1,
+        "n_length": 28.0,
+        "b_width": 22.0,
+        "tp": 2.5,
+        "plate_grade": "A572-50",
+        "fc": 4.0,
+        "a2_ratio": 4.0,
+        "rod_diameter": 1.5,
+        "rod_grade": "F1554-105",
+        "rods_total": 6,
+        "rods_tension": 3,
+        "rod_offset": 10.0,
+        "rod_spacing": 7.0,
+        "edge_distance": 60.0,
+        "embedment": 30.0
+      }
+    ]
+  }
+}

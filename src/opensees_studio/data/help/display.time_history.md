@@ -11,6 +11,10 @@ curve on the same axes so they can be compared.
 
 - Node displacement, velocity and acceleration, and element forces are available
   as far as the recorders saved them.
+- **Energy balance** replaces the curves with the input, kinetic, deformation,
+  damping and error energy of the run, when the case recorded it (Record the
+  energy balance in the transient case); the line above the plot gives the
+  largest error as a percentage of the input.
 - The plot is interactive (zoom, pan) and the axes are labelled in the project's
   display units.
 - Peak values are easier to read off the tables (Display → Results panel, with a

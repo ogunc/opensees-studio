@@ -16,6 +16,8 @@ from __future__ import annotations
 import re
 
 from opensees_studio.core.i18n import resource
+from opensees_studio.services.steel_joints_i18n import joint_phrase
+from opensees_studio.services.wall_i18n import wall_phrase
 
 _TEXTS = resource("es_design")
 
@@ -52,6 +54,12 @@ def translate_design(text: str, language: str = "en") -> str:
         return text
     if text in SPANISH_DESIGN:
         return SPANISH_DESIGN[text]
+    wall = wall_phrase(text)
+    if wall is not None:
+        return wall
+    joint = joint_phrase(text)
+    if joint is not None:
+        return joint
     for pattern, repl in _PATTERNS:
         if pattern.match(text):
             return pattern.sub(repl, text)

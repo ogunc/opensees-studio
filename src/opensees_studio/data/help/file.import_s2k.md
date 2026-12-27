@@ -93,8 +93,12 @@ names both systems.
   `U1..R3` direction and `ConstDamp`, with the tabulated function
   (`FUNCTION - RESPONSE SPECTRUM - USER`) as a project spectrum; `TransAccSF`
   takes its ordinates to the project units, and a `T = 0` point is read as
-  `1e-6 s`. `ABS` and "10 Percent" combinations, more than one direction, a
-  non-zero angle, accidental eccentricity and a second scale factor are counted
+  `1e-6 s`. `EccenRatio` becomes the case's accidental eccentricity. Several
+  directions stay in one case, joined by SRSS or ABS as `DirCombo` says; CQC3
+  comes as SRSS, which is what it gives when both horizontal spectra are equal,
+  and is counted in the report when they are not. An angle of a multiple of 90
+  degrees is the other axis. `ABS` and "10 Percent" modal combinations, any other
+  angle, two spectra along one direction and a second scale factor are counted
   in the report.
 - **Combinations**: linear add, envelope, absolute add and SRSS, of cases and
   of other combinations.
@@ -130,9 +134,9 @@ never dropped silently:
 - links, tendons, cables, solids and area types other than four-node shells;
 - nonlinear/staged cases (`NonStatic`), buckling (`LinBuckling`), modal and
   direct history (`LinModHist`), steady state and moving loads;
-- `ABS` and "10 Percent" spectrum combinations, a second direction/angle or
-  accidental eccentricity on a spectrum case, and a non-static initial
-  condition;
+- `ABS` and "10 Percent" modal combinations, a spectrum at an angle other than a
+  multiple of 90 degrees, eccentricity overrides per diaphragm, and a non-static
+  initial condition;
 - frame end offsets, length offsets, insertion points, P-Delta/Corotational
   transformations, axial/shear releases and curved frames (imported straight);
 - an exact local-axis angle: the SAP2000 angle maps the section orientation and

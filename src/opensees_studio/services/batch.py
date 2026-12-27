@@ -31,7 +31,7 @@ from pathlib import Path
 from typing import Any
 
 from opensees_studio.child_cli import ALLOW_CUSTOM_COMMANDS_FLAG, analysis_cli_command
-from opensees_studio.core.combinations import model_fingerprint
+from opensees_studio.core.combinations import fingerprint_matches, model_fingerprint
 from opensees_studio.core.custom_commands import enabled_blocks, untrusted_blocks_message
 from opensees_studio.services.persistence import (
     PROJECT_FILE_SUFFIX,
@@ -360,7 +360,7 @@ def stored_results(project_path: str | Path | None, project: Any) -> StoredResul
         entries = list(load_manifest(out_dir).get("cases", []))
     except (OSError, ValueError, AttributeError):
         return None
-    if not entries or marker.get("fingerprint") != model_fingerprint(project):
+    if not entries or not fingerprint_matches(project, marker.get("fingerprint")):
         return None
     return StoredResults(
         out_dir=out_dir, entries=entries, finished_at=str(marker.get("finished_at", ""))

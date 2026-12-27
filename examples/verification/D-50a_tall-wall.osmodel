@@ -1,0 +1,6397 @@
+{
+  "schema_version": 3,
+  "meta": {
+    "name": "D-50 Shear of special walls to ACI 318-25: tall wall",
+    "description": "Verification Manual, case D-50 (tall wall).\nModel: The wall of D-39, and the T of D-41 as a special wall with φ16 at 0.15 m horizontally and its forces twice, as permanent load and as earthquake.\nReference: Table 18.10.3.3.3 and Eq. (18.10.4.4) by hand: Ωv = 1.5 and ωv = 0.8 + 0.09 hn^(1/3) (hn in feet) for the tall wall; for the T, Ωv between 1.0 and 1.5 on the earthquake's half of the shear, and the limit of Vn times αsh = 1.2.\nSource: ACI CODE-318-25, Building Code for Structural Concrete, Sections 18.10.3.3, 18.10.4 and 21.2.4.1, p. 352, 354 and 435.\nWhere to read it: Design → Concrete Walls, tab Check: walls P1 and T1, member Story1.",
+    "author": "",
+    "units": "US (in, kip, kip·s²/in, s, ksi)"
+  },
+  "ndm": 3,
+  "ndf": 6,
+  "coord_systems": [
+    {
+      "name": "Global",
+      "coord": {
+        "origin": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "grid": {
+        "x_grid_lines": [],
+        "y_grid_lines": [],
+        "z_grid_lines": [],
+        "visible": true,
+        "is_general": false,
+        "hide_all": false,
+        "glue_to_grid": false,
+        "bubble_size": 20
+      }
+    }
+  ],
+  "storeys": [
+    {
+      "id": 1,
+      "name": "Story1",
+      "elevation": 214.8
+    },
+    {
+      "id": 2,
+      "name": "Story2",
+      "elevation": 347.64
+    },
+    {
+      "id": 3,
+      "name": "Story3",
+      "elevation": 480.48
+    },
+    {
+      "id": 4,
+      "name": "Story4",
+      "elevation": 613.32
+    },
+    {
+      "id": 5,
+      "name": "Story5",
+      "elevation": 746.16
+    },
+    {
+      "id": 6,
+      "name": "Story6",
+      "elevation": 879.0
+    },
+    {
+      "id": 7,
+      "name": "Story7",
+      "elevation": 1011.84
+    },
+    {
+      "id": 8,
+      "name": "Story8",
+      "elevation": 1144.68
+    }
+  ],
+  "nodes": [
+    {
+      "id": 1,
+      "name": "",
+      "coords": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "id": 2,
+      "name": "",
+      "coords": [
+        61.0,
+        0.0,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "id": 3,
+      "name": "",
+      "coords": [
+        122.0,
+        0.0,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "id": 4,
+      "name": "",
+      "coords": [
+        183.0,
+        0.0,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "id": 5,
+      "name": "",
+      "coords": [
+        244.0,
+        0.0,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "id": 6,
+      "name": "",
+      "coords": [
+        305.0,
+        0.0,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "id": 7,
+      "name": "",
+      "coords": [
+        366.0,
+        0.0,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "id": 8,
+      "name": "",
+      "coords": [
+        0.0,
+        0.0,
+        107.4
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        true,
+        false,
+        true,
+        false,
+        true
+      ]
+    },
+    {
+      "id": 9,
+      "name": "",
+      "coords": [
+        61.0,
+        0.0,
+        107.4
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        true,
+        false,
+        true,
+        false,
+        true
+      ]
+    },
+    {
+      "id": 10,
+      "name": "",
+      "coords": [
+        122.0,
+        0.0,
+        107.4
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        true,
+        false,
+        true,
+        false,
+        true
+      ]
+    },
+    {
+      "id": 11,
+      "name": "",
+      "coords": [
+        183.0,
+        0.0,
+        107.4
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        true,
+        false,
+        true,
+        false,
+        true
+      ]
+    },
+    {
+      "id": 12,
+      "name": "",
+      "coords": [
+        244.0,
+        0.0,
+        107.4
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        true,
+        false,
+        true,
+        false,
+        true
+      ]
+    },
+    {
+      "id": 13,
+      "name": "",
+      "coords": [
+        305.0,
+        0.0,
+        107.4
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        true,
+        false,
+        true,
+        false,
+        true
+      ]
+    },
+    {
+      "id": 14,
+      "name": "",
+      "coords": [
+        366.0,
+        0.0,
+        107.4
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        true,
+        false,
+        true,
+        false,
+        true
+      ]
+    },
+    {
+      "id": 15,
+      "name": "",
+      "coords": [
+        0.0,
+        0.0,
+        214.8
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        true,
+        false,
+        true,
+        false,
+        true
+      ]
+    },
+    {
+      "id": 16,
+      "name": "",
+      "coords": [
+        61.0,
+        0.0,
+        214.8
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        true,
+        false,
+        true,
+        false,
+        true
+      ]
+    },
+    {
+      "id": 17,
+      "name": "",
+      "coords": [
+        122.0,
+        0.0,
+        214.8
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        true,
+        false,
+        true,
+        false,
+        true
+      ]
+    },
+    {
+      "id": 18,
+      "name": "",
+      "coords": [
+        183.0,
+        0.0,
+        214.8
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        true,
+        false,
+        true,
+        false,
+        true
+      ]
+    },
+    {
+      "id": 19,
+      "name": "",
+      "coords": [
+        244.0,
+        0.0,
+        214.8
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        true,
+        false,
+        true,
+        false,
+        true
+      ]
+    },
+    {
+      "id": 20,
+      "name": "",
+      "coords": [
+        305.0,
+        0.0,
+        214.8
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        true,
+        false,
+        true,
+        false,
+        true
+      ]
+    },
+    {
+      "id": 21,
+      "name": "",
+      "coords": [
+        366.0,
+        0.0,
+        214.8
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        true,
+        false,
+        true,
+        false,
+        true
+      ]
+    },
+    {
+      "id": 22,
+      "name": "",
+      "coords": [
+        0.0,
+        0.0,
+        281.22
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        true,
+        false,
+        true,
+        false,
+        true
+      ]
+    },
+    {
+      "id": 23,
+      "name": "",
+      "coords": [
+        61.0,
+        0.0,
+        281.22
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        true,
+        false,
+        true,
+        false,
+        true
+      ]
+    },
+    {
+      "id": 24,
+      "name": "",
+      "coords": [
+        122.0,
+        0.0,
+        281.22
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        true,
+        false,
+        true,
+        false,
+        true
+      ]
+    },
+    {
+      "id": 25,
+      "name": "",
+      "coords": [
+        183.0,
+        0.0,
+        281.22
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        true,
+        false,
+        true,
+        false,
+        true
+      ]
+    },
+    {
+      "id": 26,
+      "name": "",
+      "coords": [
+        244.0,
+        0.0,
+        281.22
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        true,
+        false,
+        true,
+        false,
+        true
+      ]
+    },
+    {
+      "id": 27,
+      "name": "",
+      "coords": [
+        305.0,
+        0.0,
+        281.22
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        true,
+        false,
+        true,
+        false,
+        true
+      ]
+    },
+    {
+      "id": 28,
+      "name": "",
+      "coords": [
+        366.0,
+        0.0,
+        281.22
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        true,
+        false,
+        true,
+        false,
+        true
+      ]
+    },
+    {
+      "id": 29,
+      "name": "",
+      "coords": [
+        0.0,
+        0.0,
+        347.64
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        true,
+        false,
+        true,
+        false,
+        true
+      ]
+    },
+    {
+      "id": 30,
+      "name": "",
+      "coords": [
+        61.0,
+        0.0,
+        347.64
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        true,
+        false,
+        true,
+        false,
+        true
+      ]
+    },
+    {
+      "id": 31,
+      "name": "",
+      "coords": [
+        122.0,
+        0.0,
+        347.64
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        true,
+        false,
+        true,
+        false,
+        true
+      ]
+    },
+    {
+      "id": 32,
+      "name": "",
+      "coords": [
+        183.0,
+        0.0,
+        347.64
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        true,
+        false,
+        true,
+        false,
+        true
+      ]
+    },
+    {
+      "id": 33,
+      "name": "",
+      "coords": [
+        244.0,
+        0.0,
+        347.64
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        true,
+        false,
+        true,
+        false,
+        true
+      ]
+    },
+    {
+      "id": 34,
+      "name": "",
+      "coords": [
+        305.0,
+        0.0,
+        347.64
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        true,
+        false,
+        true,
+        false,
+        true
+      ]
+    },
+    {
+      "id": 35,
+      "name": "",
+      "coords": [
+        366.0,
+        0.0,
+        347.64
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        true,
+        false,
+        true,
+        false,
+        true
+      ]
+    },
+    {
+      "id": 36,
+      "name": "",
+      "coords": [
+        0.0,
+        0.0,
+        414.06
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        true,
+        false,
+        true,
+        false,
+        true
+      ]
+    },
+    {
+      "id": 37,
+      "name": "",
+      "coords": [
+        61.0,
+        0.0,
+        414.06
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        true,
+        false,
+        true,
+        false,
+        true
+      ]
+    },
+    {
+      "id": 38,
+      "name": "",
+      "coords": [
+        122.0,
+        0.0,
+        414.06
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        true,
+        false,
+        true,
+        false,
+        true
+      ]
+    },
+    {
+      "id": 39,
+      "name": "",
+      "coords": [
+        183.0,
+        0.0,
+        414.06
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        true,
+        false,
+        true,
+        false,
+        true
+      ]
+    },
+    {
+      "id": 40,
+      "name": "",
+      "coords": [
+        244.0,
+        0.0,
+        414.06
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        true,
+        false,
+        true,
+        false,
+        true
+      ]
+    },
+    {
+      "id": 41,
+      "name": "",
+      "coords": [
+        305.0,
+        0.0,
+        414.06
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        true,
+        false,
+        true,
+        false,
+        true
+      ]
+    },
+    {
+      "id": 42,
+      "name": "",
+      "coords": [
+        366.0,
+        0.0,
+        414.06
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        true,
+        false,
+        true,
+        false,
+        true
+      ]
+    },
+    {
+      "id": 43,
+      "name": "",
+      "coords": [
+        0.0,
+        0.0,
+        480.48
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        true,
+        false,
+        true,
+        false,
+        true
+      ]
+    },
+    {
+      "id": 44,
+      "name": "",
+      "coords": [
+        61.0,
+        0.0,
+        480.48
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        true,
+        false,
+        true,
+        false,
+        true
+      ]
+    },
+    {
+      "id": 45,
+      "name": "",
+      "coords": [
+        122.0,
+        0.0,
+        480.48
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        true,
+        false,
+        true,
+        false,
+        true
+      ]
+    },
+    {
+      "id": 46,
+      "name": "",
+      "coords": [
+        183.0,
+        0.0,
+        480.48
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        true,
+        false,
+        true,
+        false,
+        true
+      ]
+    },
+    {
+      "id": 47,
+      "name": "",
+      "coords": [
+        244.0,
+        0.0,
+        480.48
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        true,
+        false,
+        true,
+        false,
+        true
+      ]
+    },
+    {
+      "id": 48,
+      "name": "",
+      "coords": [
+        305.0,
+        0.0,
+        480.48
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        true,
+        false,
+        true,
+        false,
+        true
+      ]
+    },
+    {
+      "id": 49,
+      "name": "",
+      "coords": [
+        366.0,
+        0.0,
+        480.48
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        true,
+        false,
+        true,
+        false,
+        true
+      ]
+    },
+    {
+      "id": 50,
+      "name": "",
+      "coords": [
+        0.0,
+        0.0,
+        546.9
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        true,
+        false,
+        true,
+        false,
+        true
+      ]
+    },
+    {
+      "id": 51,
+      "name": "",
+      "coords": [
+        61.0,
+        0.0,
+        546.9
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        true,
+        false,
+        true,
+        false,
+        true
+      ]
+    },
+    {
+      "id": 52,
+      "name": "",
+      "coords": [
+        122.0,
+        0.0,
+        546.9
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        true,
+        false,
+        true,
+        false,
+        true
+      ]
+    },
+    {
+      "id": 53,
+      "name": "",
+      "coords": [
+        183.0,
+        0.0,
+        546.9
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        true,
+        false,
+        true,
+        false,
+        true
+      ]
+    },
+    {
+      "id": 54,
+      "name": "",
+      "coords": [
+        244.0,
+        0.0,
+        546.9
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        true,
+        false,
+        true,
+        false,
+        true
+      ]
+    },
+    {
+      "id": 55,
+      "name": "",
+      "coords": [
+        305.0,
+        0.0,
+        546.9
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        true,
+        false,
+        true,
+        false,
+        true
+      ]
+    },
+    {
+      "id": 56,
+      "name": "",
+      "coords": [
+        366.0,
+        0.0,
+        546.9
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        true,
+        false,
+        true,
+        false,
+        true
+      ]
+    },
+    {
+      "id": 57,
+      "name": "",
+      "coords": [
+        0.0,
+        0.0,
+        613.32
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        true,
+        false,
+        true,
+        false,
+        true
+      ]
+    },
+    {
+      "id": 58,
+      "name": "",
+      "coords": [
+        61.0,
+        0.0,
+        613.32
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        true,
+        false,
+        true,
+        false,
+        true
+      ]
+    },
+    {
+      "id": 59,
+      "name": "",
+      "coords": [
+        122.0,
+        0.0,
+        613.32
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        true,
+        false,
+        true,
+        false,
+        true
+      ]
+    },
+    {
+      "id": 60,
+      "name": "",
+      "coords": [
+        183.0,
+        0.0,
+        613.32
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        true,
+        false,
+        true,
+        false,
+        true
+      ]
+    },
+    {
+      "id": 61,
+      "name": "",
+      "coords": [
+        244.0,
+        0.0,
+        613.32
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        true,
+        false,
+        true,
+        false,
+        true
+      ]
+    },
+    {
+      "id": 62,
+      "name": "",
+      "coords": [
+        305.0,
+        0.0,
+        613.32
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        true,
+        false,
+        true,
+        false,
+        true
+      ]
+    },
+    {
+      "id": 63,
+      "name": "",
+      "coords": [
+        366.0,
+        0.0,
+        613.32
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        true,
+        false,
+        true,
+        false,
+        true
+      ]
+    },
+    {
+      "id": 64,
+      "name": "",
+      "coords": [
+        0.0,
+        0.0,
+        679.74
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        true,
+        false,
+        true,
+        false,
+        true
+      ]
+    },
+    {
+      "id": 65,
+      "name": "",
+      "coords": [
+        61.0,
+        0.0,
+        679.74
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        true,
+        false,
+        true,
+        false,
+        true
+      ]
+    },
+    {
+      "id": 66,
+      "name": "",
+      "coords": [
+        122.0,
+        0.0,
+        679.74
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        true,
+        false,
+        true,
+        false,
+        true
+      ]
+    },
+    {
+      "id": 67,
+      "name": "",
+      "coords": [
+        183.0,
+        0.0,
+        679.74
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        true,
+        false,
+        true,
+        false,
+        true
+      ]
+    },
+    {
+      "id": 68,
+      "name": "",
+      "coords": [
+        244.0,
+        0.0,
+        679.74
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        true,
+        false,
+        true,
+        false,
+        true
+      ]
+    },
+    {
+      "id": 69,
+      "name": "",
+      "coords": [
+        305.0,
+        0.0,
+        679.74
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        true,
+        false,
+        true,
+        false,
+        true
+      ]
+    },
+    {
+      "id": 70,
+      "name": "",
+      "coords": [
+        366.0,
+        0.0,
+        679.74
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        true,
+        false,
+        true,
+        false,
+        true
+      ]
+    },
+    {
+      "id": 71,
+      "name": "",
+      "coords": [
+        0.0,
+        0.0,
+        746.16
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        true,
+        false,
+        true,
+        false,
+        true
+      ]
+    },
+    {
+      "id": 72,
+      "name": "",
+      "coords": [
+        61.0,
+        0.0,
+        746.16
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        true,
+        false,
+        true,
+        false,
+        true
+      ]
+    },
+    {
+      "id": 73,
+      "name": "",
+      "coords": [
+        122.0,
+        0.0,
+        746.16
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        true,
+        false,
+        true,
+        false,
+        true
+      ]
+    },
+    {
+      "id": 74,
+      "name": "",
+      "coords": [
+        183.0,
+        0.0,
+        746.16
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        true,
+        false,
+        true,
+        false,
+        true
+      ]
+    },
+    {
+      "id": 75,
+      "name": "",
+      "coords": [
+        244.0,
+        0.0,
+        746.16
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        true,
+        false,
+        true,
+        false,
+        true
+      ]
+    },
+    {
+      "id": 76,
+      "name": "",
+      "coords": [
+        305.0,
+        0.0,
+        746.16
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        true,
+        false,
+        true,
+        false,
+        true
+      ]
+    },
+    {
+      "id": 77,
+      "name": "",
+      "coords": [
+        366.0,
+        0.0,
+        746.16
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        true,
+        false,
+        true,
+        false,
+        true
+      ]
+    },
+    {
+      "id": 78,
+      "name": "",
+      "coords": [
+        0.0,
+        0.0,
+        812.58
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        true,
+        false,
+        true,
+        false,
+        true
+      ]
+    },
+    {
+      "id": 79,
+      "name": "",
+      "coords": [
+        61.0,
+        0.0,
+        812.58
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        true,
+        false,
+        true,
+        false,
+        true
+      ]
+    },
+    {
+      "id": 80,
+      "name": "",
+      "coords": [
+        122.0,
+        0.0,
+        812.58
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        true,
+        false,
+        true,
+        false,
+        true
+      ]
+    },
+    {
+      "id": 81,
+      "name": "",
+      "coords": [
+        183.0,
+        0.0,
+        812.58
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        true,
+        false,
+        true,
+        false,
+        true
+      ]
+    },
+    {
+      "id": 82,
+      "name": "",
+      "coords": [
+        244.0,
+        0.0,
+        812.58
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        true,
+        false,
+        true,
+        false,
+        true
+      ]
+    },
+    {
+      "id": 83,
+      "name": "",
+      "coords": [
+        305.0,
+        0.0,
+        812.58
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        true,
+        false,
+        true,
+        false,
+        true
+      ]
+    },
+    {
+      "id": 84,
+      "name": "",
+      "coords": [
+        366.0,
+        0.0,
+        812.58
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        true,
+        false,
+        true,
+        false,
+        true
+      ]
+    },
+    {
+      "id": 85,
+      "name": "",
+      "coords": [
+        0.0,
+        0.0,
+        879.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        true,
+        false,
+        true,
+        false,
+        true
+      ]
+    },
+    {
+      "id": 86,
+      "name": "",
+      "coords": [
+        61.0,
+        0.0,
+        879.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        true,
+        false,
+        true,
+        false,
+        true
+      ]
+    },
+    {
+      "id": 87,
+      "name": "",
+      "coords": [
+        122.0,
+        0.0,
+        879.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        true,
+        false,
+        true,
+        false,
+        true
+      ]
+    },
+    {
+      "id": 88,
+      "name": "",
+      "coords": [
+        183.0,
+        0.0,
+        879.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        true,
+        false,
+        true,
+        false,
+        true
+      ]
+    },
+    {
+      "id": 89,
+      "name": "",
+      "coords": [
+        244.0,
+        0.0,
+        879.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        true,
+        false,
+        true,
+        false,
+        true
+      ]
+    },
+    {
+      "id": 90,
+      "name": "",
+      "coords": [
+        305.0,
+        0.0,
+        879.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        true,
+        false,
+        true,
+        false,
+        true
+      ]
+    },
+    {
+      "id": 91,
+      "name": "",
+      "coords": [
+        366.0,
+        0.0,
+        879.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        true,
+        false,
+        true,
+        false,
+        true
+      ]
+    },
+    {
+      "id": 92,
+      "name": "",
+      "coords": [
+        0.0,
+        0.0,
+        945.42
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        true,
+        false,
+        true,
+        false,
+        true
+      ]
+    },
+    {
+      "id": 93,
+      "name": "",
+      "coords": [
+        61.0,
+        0.0,
+        945.42
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        true,
+        false,
+        true,
+        false,
+        true
+      ]
+    },
+    {
+      "id": 94,
+      "name": "",
+      "coords": [
+        122.0,
+        0.0,
+        945.42
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        true,
+        false,
+        true,
+        false,
+        true
+      ]
+    },
+    {
+      "id": 95,
+      "name": "",
+      "coords": [
+        183.0,
+        0.0,
+        945.42
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        true,
+        false,
+        true,
+        false,
+        true
+      ]
+    },
+    {
+      "id": 96,
+      "name": "",
+      "coords": [
+        244.0,
+        0.0,
+        945.42
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        true,
+        false,
+        true,
+        false,
+        true
+      ]
+    },
+    {
+      "id": 97,
+      "name": "",
+      "coords": [
+        305.0,
+        0.0,
+        945.42
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        true,
+        false,
+        true,
+        false,
+        true
+      ]
+    },
+    {
+      "id": 98,
+      "name": "",
+      "coords": [
+        366.0,
+        0.0,
+        945.42
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        true,
+        false,
+        true,
+        false,
+        true
+      ]
+    },
+    {
+      "id": 99,
+      "name": "",
+      "coords": [
+        0.0,
+        0.0,
+        1011.84
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        true,
+        false,
+        true,
+        false,
+        true
+      ]
+    },
+    {
+      "id": 100,
+      "name": "",
+      "coords": [
+        61.0,
+        0.0,
+        1011.84
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        true,
+        false,
+        true,
+        false,
+        true
+      ]
+    },
+    {
+      "id": 101,
+      "name": "",
+      "coords": [
+        122.0,
+        0.0,
+        1011.84
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        true,
+        false,
+        true,
+        false,
+        true
+      ]
+    },
+    {
+      "id": 102,
+      "name": "",
+      "coords": [
+        183.0,
+        0.0,
+        1011.84
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        true,
+        false,
+        true,
+        false,
+        true
+      ]
+    },
+    {
+      "id": 103,
+      "name": "",
+      "coords": [
+        244.0,
+        0.0,
+        1011.84
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        true,
+        false,
+        true,
+        false,
+        true
+      ]
+    },
+    {
+      "id": 104,
+      "name": "",
+      "coords": [
+        305.0,
+        0.0,
+        1011.84
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        true,
+        false,
+        true,
+        false,
+        true
+      ]
+    },
+    {
+      "id": 105,
+      "name": "",
+      "coords": [
+        366.0,
+        0.0,
+        1011.84
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        true,
+        false,
+        true,
+        false,
+        true
+      ]
+    },
+    {
+      "id": 106,
+      "name": "",
+      "coords": [
+        0.0,
+        0.0,
+        1078.26
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        true,
+        false,
+        true,
+        false,
+        true
+      ]
+    },
+    {
+      "id": 107,
+      "name": "",
+      "coords": [
+        61.0,
+        0.0,
+        1078.26
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        true,
+        false,
+        true,
+        false,
+        true
+      ]
+    },
+    {
+      "id": 108,
+      "name": "",
+      "coords": [
+        122.0,
+        0.0,
+        1078.26
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        true,
+        false,
+        true,
+        false,
+        true
+      ]
+    },
+    {
+      "id": 109,
+      "name": "",
+      "coords": [
+        183.0,
+        0.0,
+        1078.26
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        true,
+        false,
+        true,
+        false,
+        true
+      ]
+    },
+    {
+      "id": 110,
+      "name": "",
+      "coords": [
+        244.0,
+        0.0,
+        1078.26
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        true,
+        false,
+        true,
+        false,
+        true
+      ]
+    },
+    {
+      "id": 111,
+      "name": "",
+      "coords": [
+        305.0,
+        0.0,
+        1078.26
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        true,
+        false,
+        true,
+        false,
+        true
+      ]
+    },
+    {
+      "id": 112,
+      "name": "",
+      "coords": [
+        366.0,
+        0.0,
+        1078.26
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        true,
+        false,
+        true,
+        false,
+        true
+      ]
+    },
+    {
+      "id": 113,
+      "name": "",
+      "coords": [
+        0.0,
+        0.0,
+        1144.68
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        true,
+        false,
+        true,
+        false,
+        true
+      ]
+    },
+    {
+      "id": 114,
+      "name": "",
+      "coords": [
+        61.0,
+        0.0,
+        1144.68
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        true,
+        false,
+        true,
+        false,
+        true
+      ]
+    },
+    {
+      "id": 115,
+      "name": "",
+      "coords": [
+        122.0,
+        0.0,
+        1144.68
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        true,
+        false,
+        true,
+        false,
+        true
+      ]
+    },
+    {
+      "id": 116,
+      "name": "",
+      "coords": [
+        183.0,
+        0.0,
+        1144.68
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        true,
+        false,
+        true,
+        false,
+        true
+      ]
+    },
+    {
+      "id": 117,
+      "name": "",
+      "coords": [
+        244.0,
+        0.0,
+        1144.68
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        true,
+        false,
+        true,
+        false,
+        true
+      ]
+    },
+    {
+      "id": 118,
+      "name": "",
+      "coords": [
+        305.0,
+        0.0,
+        1144.68
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        true,
+        false,
+        true,
+        false,
+        true
+      ]
+    },
+    {
+      "id": 119,
+      "name": "",
+      "coords": [
+        366.0,
+        0.0,
+        1144.68
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        true,
+        false,
+        true,
+        false,
+        true
+      ]
+    }
+  ],
+  "materials": [],
+  "sections": [
+    {
+      "id": 1,
+      "name": "Wall",
+      "type": "ElasticMembranePlateSection",
+      "E": 4030.0,
+      "nu": 0.2,
+      "h": 20.0,
+      "rho": 0.0
+    }
+  ],
+  "friction_models": [],
+  "elements": [
+    {
+      "id": 1,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        1,
+        2,
+        9,
+        8
+      ],
+      "section_id": 1,
+      "pier": "P1"
+    },
+    {
+      "id": 2,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        2,
+        3,
+        10,
+        9
+      ],
+      "section_id": 1,
+      "pier": "P1"
+    },
+    {
+      "id": 3,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        3,
+        4,
+        11,
+        10
+      ],
+      "section_id": 1,
+      "pier": "P1"
+    },
+    {
+      "id": 4,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        4,
+        5,
+        12,
+        11
+      ],
+      "section_id": 1,
+      "pier": "P1"
+    },
+    {
+      "id": 5,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        5,
+        6,
+        13,
+        12
+      ],
+      "section_id": 1,
+      "pier": "P1"
+    },
+    {
+      "id": 6,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        6,
+        7,
+        14,
+        13
+      ],
+      "section_id": 1,
+      "pier": "P1"
+    },
+    {
+      "id": 7,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        8,
+        9,
+        16,
+        15
+      ],
+      "section_id": 1,
+      "pier": "P1"
+    },
+    {
+      "id": 8,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        9,
+        10,
+        17,
+        16
+      ],
+      "section_id": 1,
+      "pier": "P1"
+    },
+    {
+      "id": 9,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        10,
+        11,
+        18,
+        17
+      ],
+      "section_id": 1,
+      "pier": "P1"
+    },
+    {
+      "id": 10,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        11,
+        12,
+        19,
+        18
+      ],
+      "section_id": 1,
+      "pier": "P1"
+    },
+    {
+      "id": 11,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        12,
+        13,
+        20,
+        19
+      ],
+      "section_id": 1,
+      "pier": "P1"
+    },
+    {
+      "id": 12,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        13,
+        14,
+        21,
+        20
+      ],
+      "section_id": 1,
+      "pier": "P1"
+    },
+    {
+      "id": 13,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        15,
+        16,
+        23,
+        22
+      ],
+      "section_id": 1,
+      "pier": "P1"
+    },
+    {
+      "id": 14,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        16,
+        17,
+        24,
+        23
+      ],
+      "section_id": 1,
+      "pier": "P1"
+    },
+    {
+      "id": 15,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        17,
+        18,
+        25,
+        24
+      ],
+      "section_id": 1,
+      "pier": "P1"
+    },
+    {
+      "id": 16,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        18,
+        19,
+        26,
+        25
+      ],
+      "section_id": 1,
+      "pier": "P1"
+    },
+    {
+      "id": 17,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        19,
+        20,
+        27,
+        26
+      ],
+      "section_id": 1,
+      "pier": "P1"
+    },
+    {
+      "id": 18,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        20,
+        21,
+        28,
+        27
+      ],
+      "section_id": 1,
+      "pier": "P1"
+    },
+    {
+      "id": 19,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        22,
+        23,
+        30,
+        29
+      ],
+      "section_id": 1,
+      "pier": "P1"
+    },
+    {
+      "id": 20,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        23,
+        24,
+        31,
+        30
+      ],
+      "section_id": 1,
+      "pier": "P1"
+    },
+    {
+      "id": 21,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        24,
+        25,
+        32,
+        31
+      ],
+      "section_id": 1,
+      "pier": "P1"
+    },
+    {
+      "id": 22,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        25,
+        26,
+        33,
+        32
+      ],
+      "section_id": 1,
+      "pier": "P1"
+    },
+    {
+      "id": 23,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        26,
+        27,
+        34,
+        33
+      ],
+      "section_id": 1,
+      "pier": "P1"
+    },
+    {
+      "id": 24,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        27,
+        28,
+        35,
+        34
+      ],
+      "section_id": 1,
+      "pier": "P1"
+    },
+    {
+      "id": 25,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        29,
+        30,
+        37,
+        36
+      ],
+      "section_id": 1,
+      "pier": "P1"
+    },
+    {
+      "id": 26,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        30,
+        31,
+        38,
+        37
+      ],
+      "section_id": 1,
+      "pier": "P1"
+    },
+    {
+      "id": 27,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        31,
+        32,
+        39,
+        38
+      ],
+      "section_id": 1,
+      "pier": "P1"
+    },
+    {
+      "id": 28,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        32,
+        33,
+        40,
+        39
+      ],
+      "section_id": 1,
+      "pier": "P1"
+    },
+    {
+      "id": 29,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        33,
+        34,
+        41,
+        40
+      ],
+      "section_id": 1,
+      "pier": "P1"
+    },
+    {
+      "id": 30,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        34,
+        35,
+        42,
+        41
+      ],
+      "section_id": 1,
+      "pier": "P1"
+    },
+    {
+      "id": 31,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        36,
+        37,
+        44,
+        43
+      ],
+      "section_id": 1,
+      "pier": "P1"
+    },
+    {
+      "id": 32,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        37,
+        38,
+        45,
+        44
+      ],
+      "section_id": 1,
+      "pier": "P1"
+    },
+    {
+      "id": 33,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        38,
+        39,
+        46,
+        45
+      ],
+      "section_id": 1,
+      "pier": "P1"
+    },
+    {
+      "id": 34,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        39,
+        40,
+        47,
+        46
+      ],
+      "section_id": 1,
+      "pier": "P1"
+    },
+    {
+      "id": 35,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        40,
+        41,
+        48,
+        47
+      ],
+      "section_id": 1,
+      "pier": "P1"
+    },
+    {
+      "id": 36,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        41,
+        42,
+        49,
+        48
+      ],
+      "section_id": 1,
+      "pier": "P1"
+    },
+    {
+      "id": 37,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        43,
+        44,
+        51,
+        50
+      ],
+      "section_id": 1,
+      "pier": "P1"
+    },
+    {
+      "id": 38,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        44,
+        45,
+        52,
+        51
+      ],
+      "section_id": 1,
+      "pier": "P1"
+    },
+    {
+      "id": 39,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        45,
+        46,
+        53,
+        52
+      ],
+      "section_id": 1,
+      "pier": "P1"
+    },
+    {
+      "id": 40,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        46,
+        47,
+        54,
+        53
+      ],
+      "section_id": 1,
+      "pier": "P1"
+    },
+    {
+      "id": 41,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        47,
+        48,
+        55,
+        54
+      ],
+      "section_id": 1,
+      "pier": "P1"
+    },
+    {
+      "id": 42,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        48,
+        49,
+        56,
+        55
+      ],
+      "section_id": 1,
+      "pier": "P1"
+    },
+    {
+      "id": 43,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        50,
+        51,
+        58,
+        57
+      ],
+      "section_id": 1,
+      "pier": "P1"
+    },
+    {
+      "id": 44,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        51,
+        52,
+        59,
+        58
+      ],
+      "section_id": 1,
+      "pier": "P1"
+    },
+    {
+      "id": 45,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        52,
+        53,
+        60,
+        59
+      ],
+      "section_id": 1,
+      "pier": "P1"
+    },
+    {
+      "id": 46,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        53,
+        54,
+        61,
+        60
+      ],
+      "section_id": 1,
+      "pier": "P1"
+    },
+    {
+      "id": 47,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        54,
+        55,
+        62,
+        61
+      ],
+      "section_id": 1,
+      "pier": "P1"
+    },
+    {
+      "id": 48,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        55,
+        56,
+        63,
+        62
+      ],
+      "section_id": 1,
+      "pier": "P1"
+    },
+    {
+      "id": 49,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        57,
+        58,
+        65,
+        64
+      ],
+      "section_id": 1,
+      "pier": "P1"
+    },
+    {
+      "id": 50,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        58,
+        59,
+        66,
+        65
+      ],
+      "section_id": 1,
+      "pier": "P1"
+    },
+    {
+      "id": 51,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        59,
+        60,
+        67,
+        66
+      ],
+      "section_id": 1,
+      "pier": "P1"
+    },
+    {
+      "id": 52,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        60,
+        61,
+        68,
+        67
+      ],
+      "section_id": 1,
+      "pier": "P1"
+    },
+    {
+      "id": 53,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        61,
+        62,
+        69,
+        68
+      ],
+      "section_id": 1,
+      "pier": "P1"
+    },
+    {
+      "id": 54,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        62,
+        63,
+        70,
+        69
+      ],
+      "section_id": 1,
+      "pier": "P1"
+    },
+    {
+      "id": 55,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        64,
+        65,
+        72,
+        71
+      ],
+      "section_id": 1,
+      "pier": "P1"
+    },
+    {
+      "id": 56,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        65,
+        66,
+        73,
+        72
+      ],
+      "section_id": 1,
+      "pier": "P1"
+    },
+    {
+      "id": 57,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        66,
+        67,
+        74,
+        73
+      ],
+      "section_id": 1,
+      "pier": "P1"
+    },
+    {
+      "id": 58,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        67,
+        68,
+        75,
+        74
+      ],
+      "section_id": 1,
+      "pier": "P1"
+    },
+    {
+      "id": 59,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        68,
+        69,
+        76,
+        75
+      ],
+      "section_id": 1,
+      "pier": "P1"
+    },
+    {
+      "id": 60,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        69,
+        70,
+        77,
+        76
+      ],
+      "section_id": 1,
+      "pier": "P1"
+    },
+    {
+      "id": 61,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        71,
+        72,
+        79,
+        78
+      ],
+      "section_id": 1,
+      "pier": "P1"
+    },
+    {
+      "id": 62,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        72,
+        73,
+        80,
+        79
+      ],
+      "section_id": 1,
+      "pier": "P1"
+    },
+    {
+      "id": 63,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        73,
+        74,
+        81,
+        80
+      ],
+      "section_id": 1,
+      "pier": "P1"
+    },
+    {
+      "id": 64,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        74,
+        75,
+        82,
+        81
+      ],
+      "section_id": 1,
+      "pier": "P1"
+    },
+    {
+      "id": 65,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        75,
+        76,
+        83,
+        82
+      ],
+      "section_id": 1,
+      "pier": "P1"
+    },
+    {
+      "id": 66,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        76,
+        77,
+        84,
+        83
+      ],
+      "section_id": 1,
+      "pier": "P1"
+    },
+    {
+      "id": 67,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        78,
+        79,
+        86,
+        85
+      ],
+      "section_id": 1,
+      "pier": "P1"
+    },
+    {
+      "id": 68,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        79,
+        80,
+        87,
+        86
+      ],
+      "section_id": 1,
+      "pier": "P1"
+    },
+    {
+      "id": 69,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        80,
+        81,
+        88,
+        87
+      ],
+      "section_id": 1,
+      "pier": "P1"
+    },
+    {
+      "id": 70,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        81,
+        82,
+        89,
+        88
+      ],
+      "section_id": 1,
+      "pier": "P1"
+    },
+    {
+      "id": 71,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        82,
+        83,
+        90,
+        89
+      ],
+      "section_id": 1,
+      "pier": "P1"
+    },
+    {
+      "id": 72,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        83,
+        84,
+        91,
+        90
+      ],
+      "section_id": 1,
+      "pier": "P1"
+    },
+    {
+      "id": 73,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        85,
+        86,
+        93,
+        92
+      ],
+      "section_id": 1,
+      "pier": "P1"
+    },
+    {
+      "id": 74,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        86,
+        87,
+        94,
+        93
+      ],
+      "section_id": 1,
+      "pier": "P1"
+    },
+    {
+      "id": 75,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        87,
+        88,
+        95,
+        94
+      ],
+      "section_id": 1,
+      "pier": "P1"
+    },
+    {
+      "id": 76,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        88,
+        89,
+        96,
+        95
+      ],
+      "section_id": 1,
+      "pier": "P1"
+    },
+    {
+      "id": 77,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        89,
+        90,
+        97,
+        96
+      ],
+      "section_id": 1,
+      "pier": "P1"
+    },
+    {
+      "id": 78,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        90,
+        91,
+        98,
+        97
+      ],
+      "section_id": 1,
+      "pier": "P1"
+    },
+    {
+      "id": 79,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        92,
+        93,
+        100,
+        99
+      ],
+      "section_id": 1,
+      "pier": "P1"
+    },
+    {
+      "id": 80,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        93,
+        94,
+        101,
+        100
+      ],
+      "section_id": 1,
+      "pier": "P1"
+    },
+    {
+      "id": 81,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        94,
+        95,
+        102,
+        101
+      ],
+      "section_id": 1,
+      "pier": "P1"
+    },
+    {
+      "id": 82,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        95,
+        96,
+        103,
+        102
+      ],
+      "section_id": 1,
+      "pier": "P1"
+    },
+    {
+      "id": 83,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        96,
+        97,
+        104,
+        103
+      ],
+      "section_id": 1,
+      "pier": "P1"
+    },
+    {
+      "id": 84,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        97,
+        98,
+        105,
+        104
+      ],
+      "section_id": 1,
+      "pier": "P1"
+    },
+    {
+      "id": 85,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        99,
+        100,
+        107,
+        106
+      ],
+      "section_id": 1,
+      "pier": "P1"
+    },
+    {
+      "id": 86,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        100,
+        101,
+        108,
+        107
+      ],
+      "section_id": 1,
+      "pier": "P1"
+    },
+    {
+      "id": 87,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        101,
+        102,
+        109,
+        108
+      ],
+      "section_id": 1,
+      "pier": "P1"
+    },
+    {
+      "id": 88,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        102,
+        103,
+        110,
+        109
+      ],
+      "section_id": 1,
+      "pier": "P1"
+    },
+    {
+      "id": 89,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        103,
+        104,
+        111,
+        110
+      ],
+      "section_id": 1,
+      "pier": "P1"
+    },
+    {
+      "id": 90,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        104,
+        105,
+        112,
+        111
+      ],
+      "section_id": 1,
+      "pier": "P1"
+    },
+    {
+      "id": 91,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        106,
+        107,
+        114,
+        113
+      ],
+      "section_id": 1,
+      "pier": "P1"
+    },
+    {
+      "id": 92,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        107,
+        108,
+        115,
+        114
+      ],
+      "section_id": 1,
+      "pier": "P1"
+    },
+    {
+      "id": 93,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        108,
+        109,
+        116,
+        115
+      ],
+      "section_id": 1,
+      "pier": "P1"
+    },
+    {
+      "id": 94,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        109,
+        110,
+        117,
+        116
+      ],
+      "section_id": 1,
+      "pier": "P1"
+    },
+    {
+      "id": 95,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        110,
+        111,
+        118,
+        117
+      ],
+      "section_id": 1,
+      "pier": "P1"
+    },
+    {
+      "id": 96,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        111,
+        112,
+        119,
+        118
+      ],
+      "section_id": 1,
+      "pier": "P1"
+    }
+  ],
+  "mp_constraints": [],
+  "time_series": [
+    {
+      "id": 1,
+      "name": "Linear",
+      "type": "Linear",
+      "factor": 1.0
+    }
+  ],
+  "load_patterns": [
+    {
+      "id": 1,
+      "name": "DEAD",
+      "type": "Plain",
+      "time_series_id": 1,
+      "nodal_loads": [
+        {
+          "node_id": 15,
+          "forces": [
+            0.0,
+            0.0,
+            -19.166666666666664,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 16,
+          "forces": [
+            0.0,
+            0.0,
+            -38.33333333333333,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 17,
+          "forces": [
+            0.0,
+            0.0,
+            -38.33333333333333,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 18,
+          "forces": [
+            0.0,
+            0.0,
+            -38.33333333333333,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 19,
+          "forces": [
+            0.0,
+            0.0,
+            -38.33333333333333,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 20,
+          "forces": [
+            0.0,
+            0.0,
+            -38.33333333333333,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 21,
+          "forces": [
+            0.0,
+            0.0,
+            -19.166666666666664,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 29,
+          "forces": [
+            0.0,
+            0.0,
+            -15.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 30,
+          "forces": [
+            0.0,
+            0.0,
+            -30.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 31,
+          "forces": [
+            0.0,
+            0.0,
+            -30.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 32,
+          "forces": [
+            0.0,
+            0.0,
+            -30.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 33,
+          "forces": [
+            0.0,
+            0.0,
+            -30.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 34,
+          "forces": [
+            0.0,
+            0.0,
+            -30.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 35,
+          "forces": [
+            0.0,
+            0.0,
+            -15.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 43,
+          "forces": [
+            0.0,
+            0.0,
+            -15.416666666666666,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 44,
+          "forces": [
+            0.0,
+            0.0,
+            -30.833333333333332,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 45,
+          "forces": [
+            0.0,
+            0.0,
+            -30.833333333333332,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 46,
+          "forces": [
+            0.0,
+            0.0,
+            -30.833333333333332,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 47,
+          "forces": [
+            0.0,
+            0.0,
+            -30.833333333333332,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 48,
+          "forces": [
+            0.0,
+            0.0,
+            -30.833333333333332,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 49,
+          "forces": [
+            0.0,
+            0.0,
+            -15.416666666666666,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 57,
+          "forces": [
+            0.0,
+            0.0,
+            -15.583333333333332,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 58,
+          "forces": [
+            0.0,
+            0.0,
+            -31.166666666666664,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 59,
+          "forces": [
+            0.0,
+            0.0,
+            -31.166666666666664,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 60,
+          "forces": [
+            0.0,
+            0.0,
+            -31.166666666666664,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 61,
+          "forces": [
+            0.0,
+            0.0,
+            -31.166666666666664,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 62,
+          "forces": [
+            0.0,
+            0.0,
+            -31.166666666666664,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 63,
+          "forces": [
+            0.0,
+            0.0,
+            -15.583333333333332,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 71,
+          "forces": [
+            0.0,
+            0.0,
+            -15.416666666666666,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 72,
+          "forces": [
+            0.0,
+            0.0,
+            -30.833333333333332,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 73,
+          "forces": [
+            0.0,
+            0.0,
+            -30.833333333333332,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 74,
+          "forces": [
+            0.0,
+            0.0,
+            -30.833333333333332,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 75,
+          "forces": [
+            0.0,
+            0.0,
+            -30.833333333333332,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 76,
+          "forces": [
+            0.0,
+            0.0,
+            -30.833333333333332,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 77,
+          "forces": [
+            0.0,
+            0.0,
+            -15.416666666666666,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 85,
+          "forces": [
+            0.0,
+            0.0,
+            -15.416666666666666,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 86,
+          "forces": [
+            0.0,
+            0.0,
+            -30.833333333333332,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 87,
+          "forces": [
+            0.0,
+            0.0,
+            -30.833333333333332,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 88,
+          "forces": [
+            0.0,
+            0.0,
+            -30.833333333333332,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 89,
+          "forces": [
+            0.0,
+            0.0,
+            -30.833333333333332,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 90,
+          "forces": [
+            0.0,
+            0.0,
+            -30.833333333333332,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 91,
+          "forces": [
+            0.0,
+            0.0,
+            -15.416666666666666,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 99,
+          "forces": [
+            0.0,
+            0.0,
+            -16.25,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 100,
+          "forces": [
+            0.0,
+            0.0,
+            -32.5,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 101,
+          "forces": [
+            0.0,
+            0.0,
+            -32.5,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 102,
+          "forces": [
+            0.0,
+            0.0,
+            -32.5,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 103,
+          "forces": [
+            0.0,
+            0.0,
+            -32.5,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 104,
+          "forces": [
+            0.0,
+            0.0,
+            -32.5,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 105,
+          "forces": [
+            0.0,
+            0.0,
+            -16.25,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 113,
+          "forces": [
+            0.0,
+            0.0,
+            -16.083333333333332,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 114,
+          "forces": [
+            0.0,
+            0.0,
+            -32.166666666666664,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 115,
+          "forces": [
+            0.0,
+            0.0,
+            -32.166666666666664,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 116,
+          "forces": [
+            0.0,
+            0.0,
+            -32.166666666666664,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 117,
+          "forces": [
+            0.0,
+            0.0,
+            -32.166666666666664,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 118,
+          "forces": [
+            0.0,
+            0.0,
+            -32.166666666666664,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 119,
+          "forces": [
+            0.0,
+            0.0,
+            -16.083333333333332,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "element_loads": []
+    },
+    {
+      "id": 2,
+      "name": "LIVE",
+      "type": "Plain",
+      "time_series_id": 1,
+      "nodal_loads": [
+        {
+          "node_id": 15,
+          "forces": [
+            0.0,
+            0.0,
+            -3.083333333333333,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 16,
+          "forces": [
+            0.0,
+            0.0,
+            -6.166666666666666,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 17,
+          "forces": [
+            0.0,
+            0.0,
+            -6.166666666666666,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 18,
+          "forces": [
+            0.0,
+            0.0,
+            -6.166666666666666,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 19,
+          "forces": [
+            0.0,
+            0.0,
+            -6.166666666666666,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 20,
+          "forces": [
+            0.0,
+            0.0,
+            -6.166666666666666,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 21,
+          "forces": [
+            0.0,
+            0.0,
+            -3.083333333333333,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 29,
+          "forces": [
+            0.0,
+            0.0,
+            -3.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 30,
+          "forces": [
+            0.0,
+            0.0,
+            -6.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 31,
+          "forces": [
+            0.0,
+            0.0,
+            -6.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 32,
+          "forces": [
+            0.0,
+            0.0,
+            -6.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 33,
+          "forces": [
+            0.0,
+            0.0,
+            -6.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 34,
+          "forces": [
+            0.0,
+            0.0,
+            -6.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 35,
+          "forces": [
+            0.0,
+            0.0,
+            -3.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 43,
+          "forces": [
+            0.0,
+            0.0,
+            -3.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 44,
+          "forces": [
+            0.0,
+            0.0,
+            -6.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 45,
+          "forces": [
+            0.0,
+            0.0,
+            -6.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 46,
+          "forces": [
+            0.0,
+            0.0,
+            -6.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 47,
+          "forces": [
+            0.0,
+            0.0,
+            -6.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 48,
+          "forces": [
+            0.0,
+            0.0,
+            -6.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 49,
+          "forces": [
+            0.0,
+            0.0,
+            -3.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 57,
+          "forces": [
+            0.0,
+            0.0,
+            -3.083333333333333,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 58,
+          "forces": [
+            0.0,
+            0.0,
+            -6.166666666666666,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 59,
+          "forces": [
+            0.0,
+            0.0,
+            -6.166666666666666,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 60,
+          "forces": [
+            0.0,
+            0.0,
+            -6.166666666666666,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 61,
+          "forces": [
+            0.0,
+            0.0,
+            -6.166666666666666,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 62,
+          "forces": [
+            0.0,
+            0.0,
+            -6.166666666666666,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 63,
+          "forces": [
+            0.0,
+            0.0,
+            -3.083333333333333,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 71,
+          "forces": [
+            0.0,
+            0.0,
+            -3.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 72,
+          "forces": [
+            0.0,
+            0.0,
+            -6.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 73,
+          "forces": [
+            0.0,
+            0.0,
+            -6.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 74,
+          "forces": [
+            0.0,
+            0.0,
+            -6.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 75,
+          "forces": [
+            0.0,
+            0.0,
+            -6.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 76,
+          "forces": [
+            0.0,
+            0.0,
+            -6.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 77,
+          "forces": [
+            0.0,
+            0.0,
+            -3.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 85,
+          "forces": [
+            0.0,
+            0.0,
+            -3.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 86,
+          "forces": [
+            0.0,
+            0.0,
+            -6.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 87,
+          "forces": [
+            0.0,
+            0.0,
+            -6.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 88,
+          "forces": [
+            0.0,
+            0.0,
+            -6.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 89,
+          "forces": [
+            0.0,
+            0.0,
+            -6.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 90,
+          "forces": [
+            0.0,
+            0.0,
+            -6.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 91,
+          "forces": [
+            0.0,
+            0.0,
+            -3.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 99,
+          "forces": [
+            0.0,
+            0.0,
+            -2.9166666666666665,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 100,
+          "forces": [
+            0.0,
+            0.0,
+            -5.833333333333333,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 101,
+          "forces": [
+            0.0,
+            0.0,
+            -5.833333333333333,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 102,
+          "forces": [
+            0.0,
+            0.0,
+            -5.833333333333333,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 103,
+          "forces": [
+            0.0,
+            0.0,
+            -5.833333333333333,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 104,
+          "forces": [
+            0.0,
+            0.0,
+            -5.833333333333333,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 105,
+          "forces": [
+            0.0,
+            0.0,
+            -2.9166666666666665,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 113,
+          "forces": [
+            0.0,
+            0.0,
+            -3.083333333333333,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 114,
+          "forces": [
+            0.0,
+            0.0,
+            -6.166666666666666,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 115,
+          "forces": [
+            0.0,
+            0.0,
+            -6.166666666666666,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 116,
+          "forces": [
+            0.0,
+            0.0,
+            -6.166666666666666,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 117,
+          "forces": [
+            0.0,
+            0.0,
+            -6.166666666666666,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 118,
+          "forces": [
+            0.0,
+            0.0,
+            -6.166666666666666,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 119,
+          "forces": [
+            0.0,
+            0.0,
+            -3.083333333333333,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "element_loads": []
+    },
+    {
+      "id": 3,
+      "name": "EQ X",
+      "type": "Plain",
+      "time_series_id": 1,
+      "nodal_loads": [
+        {
+          "node_id": 15,
+          "forces": [
+            16.666666666666664,
+            0.0,
+            -0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 16,
+          "forces": [
+            33.33333333333333,
+            0.0,
+            -0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 17,
+          "forces": [
+            33.33333333333333,
+            0.0,
+            -0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 18,
+          "forces": [
+            33.33333333333333,
+            0.0,
+            -0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 19,
+          "forces": [
+            33.33333333333333,
+            0.0,
+            -0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 20,
+          "forces": [
+            33.33333333333333,
+            0.0,
+            -0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 21,
+          "forces": [
+            16.666666666666664,
+            0.0,
+            -0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 29,
+          "forces": [
+            19.416666666666664,
+            0.0,
+            -0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 30,
+          "forces": [
+            38.83333333333333,
+            0.0,
+            -0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 31,
+          "forces": [
+            38.83333333333333,
+            0.0,
+            -0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 32,
+          "forces": [
+            38.83333333333333,
+            0.0,
+            -0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 33,
+          "forces": [
+            38.83333333333333,
+            0.0,
+            -0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 34,
+          "forces": [
+            38.83333333333333,
+            0.0,
+            -0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 35,
+          "forces": [
+            19.416666666666664,
+            0.0,
+            -0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 43,
+          "forces": [
+            16.833333333333332,
+            0.0,
+            -0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 44,
+          "forces": [
+            33.666666666666664,
+            0.0,
+            -0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 45,
+          "forces": [
+            33.666666666666664,
+            0.0,
+            -0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 46,
+          "forces": [
+            33.666666666666664,
+            0.0,
+            -0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 47,
+          "forces": [
+            33.666666666666664,
+            0.0,
+            -0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 48,
+          "forces": [
+            33.666666666666664,
+            0.0,
+            -0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 49,
+          "forces": [
+            16.833333333333332,
+            0.0,
+            -0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 57,
+          "forces": [
+            15.833333333333332,
+            0.0,
+            -0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 58,
+          "forces": [
+            31.666666666666664,
+            0.0,
+            -0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 59,
+          "forces": [
+            31.666666666666664,
+            0.0,
+            -0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 60,
+          "forces": [
+            31.666666666666664,
+            0.0,
+            -0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 61,
+          "forces": [
+            31.666666666666664,
+            0.0,
+            -0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 62,
+          "forces": [
+            31.666666666666664,
+            0.0,
+            -0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 63,
+          "forces": [
+            15.833333333333332,
+            0.0,
+            -0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 71,
+          "forces": [
+            15.083333333333332,
+            0.0,
+            -0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 72,
+          "forces": [
+            30.166666666666664,
+            0.0,
+            -0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 73,
+          "forces": [
+            30.166666666666664,
+            0.0,
+            -0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 74,
+          "forces": [
+            30.166666666666664,
+            0.0,
+            -0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 75,
+          "forces": [
+            30.166666666666664,
+            0.0,
+            -0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 76,
+          "forces": [
+            30.166666666666664,
+            0.0,
+            -0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 77,
+          "forces": [
+            15.083333333333332,
+            0.0,
+            -0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 85,
+          "forces": [
+            14.166666666666666,
+            0.0,
+            -0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 86,
+          "forces": [
+            28.333333333333332,
+            0.0,
+            -0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 87,
+          "forces": [
+            28.333333333333332,
+            0.0,
+            -0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 88,
+          "forces": [
+            28.333333333333332,
+            0.0,
+            -0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 89,
+          "forces": [
+            28.333333333333332,
+            0.0,
+            -0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 90,
+          "forces": [
+            28.333333333333332,
+            0.0,
+            -0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 91,
+          "forces": [
+            14.166666666666666,
+            0.0,
+            -0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 99,
+          "forces": [
+            13.333333333333332,
+            0.0,
+            -0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 100,
+          "forces": [
+            26.666666666666664,
+            0.0,
+            -0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 101,
+          "forces": [
+            26.666666666666664,
+            0.0,
+            -0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 102,
+          "forces": [
+            26.666666666666664,
+            0.0,
+            -0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 103,
+          "forces": [
+            26.666666666666664,
+            0.0,
+            -0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 104,
+          "forces": [
+            26.666666666666664,
+            0.0,
+            -0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 105,
+          "forces": [
+            13.333333333333332,
+            0.0,
+            -0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 113,
+          "forces": [
+            7.0,
+            0.0,
+            -0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 114,
+          "forces": [
+            14.0,
+            0.0,
+            -0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 115,
+          "forces": [
+            14.0,
+            0.0,
+            -0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 116,
+          "forces": [
+            14.0,
+            0.0,
+            -0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 117,
+          "forces": [
+            14.0,
+            0.0,
+            -0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 118,
+          "forces": [
+            14.0,
+            0.0,
+            -0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "node_id": 119,
+          "forces": [
+            7.0,
+            0.0,
+            -0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "element_loads": []
+    }
+  ],
+  "spectra": [],
+  "ground_motions": [],
+  "target_spectra": [],
+  "analyses": [
+    {
+      "id": 1,
+      "name": "DEAD",
+      "type": "Static",
+      "pattern_ids": [
+        1
+      ],
+      "n_steps": 1,
+      "load_factor_increment": 1.0,
+      "system": "BandGeneral",
+      "constraints": "Plain",
+      "integrator": "LoadControl",
+      "algorithm": "Linear",
+      "test": "NormDispIncr",
+      "tolerance": 1e-08,
+      "max_iter": 25
+    },
+    {
+      "id": 2,
+      "name": "LIVE",
+      "type": "Static",
+      "pattern_ids": [
+        2
+      ],
+      "n_steps": 1,
+      "load_factor_increment": 1.0,
+      "system": "BandGeneral",
+      "constraints": "Plain",
+      "integrator": "LoadControl",
+      "algorithm": "Linear",
+      "test": "NormDispIncr",
+      "tolerance": 1e-08,
+      "max_iter": 25
+    },
+    {
+      "id": 3,
+      "name": "EQ X",
+      "type": "Static",
+      "pattern_ids": [
+        3
+      ],
+      "n_steps": 1,
+      "load_factor_increment": 1.0,
+      "system": "BandGeneral",
+      "constraints": "Plain",
+      "integrator": "LoadControl",
+      "algorithm": "Linear",
+      "test": "NormDispIncr",
+      "tolerance": 1e-08,
+      "max_iter": 25
+    }
+  ],
+  "combinations": [
+    {
+      "id": 1,
+      "name": "1.41D + 0.5L + E",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 1,
+          "factor": 1.41
+        },
+        {
+          "ref_id": 2,
+          "factor": 0.5
+        },
+        {
+          "ref_id": 3,
+          "factor": 1.0
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "1.41D + 0.5L - E",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 1,
+          "factor": 1.41
+        },
+        {
+          "ref_id": 2,
+          "factor": 0.5
+        },
+        {
+          "ref_id": 3,
+          "factor": -1.0
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "name": "0.686D + E",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 1,
+          "factor": 0.686
+        },
+        {
+          "ref_id": 3,
+          "factor": 1.0
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "name": "0.686D - E",
+      "combination_type": "LinearAdd",
+      "terms": [
+        {
+          "ref_id": 1,
+          "factor": 0.686
+        },
+        {
+          "ref_id": 3,
+          "factor": -1.0
+        }
+      ]
+    }
+  ],
+  "design": {
+    "code": "AISC 360-22",
+    "concrete": {
+      "code": "ACI 318-25",
+      "stirrup_area": null,
+      "stirrup_spacing": null,
+      "fyt": null,
+      "lam": 1.0,
+      "transverse": "tied",
+      "walls": [
+        {
+          "name": "P1",
+          "pier_label": "P1",
+          "section": {
+            "length": 366.0,
+            "thickness": 20.0,
+            "cover": 3.0,
+            "boundary_bar": "#11",
+            "boundary_lines": [
+              {
+                "distance": 3.0,
+                "bars": 3
+              },
+              {
+                "distance": 12.0,
+                "bars": 2
+              },
+              {
+                "distance": 21.0,
+                "bars": 2
+              },
+              {
+                "distance": 30.0,
+                "bars": 2
+              },
+              {
+                "distance": 39.0,
+                "bars": 2
+              },
+              {
+                "distance": 48.0,
+                "bars": 2
+              },
+              {
+                "distance": 57.0,
+                "bars": 2
+              }
+            ],
+            "web_bar": "#8",
+            "web_spacing": 9.0,
+            "curtains": 2,
+            "horizontal_bar": "#7",
+            "horizontal_spacing": 6.0,
+            "tie": "#4",
+            "tie_spacing": 6.0,
+            "tie_legs_long": 7,
+            "tie_legs_thick": 3
+          },
+          "fc": 5.0,
+          "fy": 60.0,
+          "delta_u": 7.75
+        }
+      ]
+    }
+  }
+}

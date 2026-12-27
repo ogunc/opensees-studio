@@ -83,6 +83,10 @@ def test_old_files_keep_their_unit_strings() -> None:
     assert UnitSystem.SI_M_N.value == "SI (m, N, kg, s, Pa)"
     assert UnitSystem.US_IN_KIP.value == "US (in, kip, kip·s²/in, s, ksi)"
     assert len({s.value for s in UnitSystem}) == len(UnitSystem)
-    # Standard gravity exactly, as the lb systems have it (it was 386.0886, 4.5e-9 off).
-    assert gravity(UnitSystem.US_IN_KIP) == 9.80665 / 0.0254
-    assert gravity(UnitSystem.US_FT_KIP) == 9.80665 / 0.3048
+    assert gravity(UnitSystem.US_IN_KIP) == pytest.approx(386.0886, rel=1e-7)
+
+
+def test_every_gravity_is_derived_from_the_same_standard_value() -> None:
+    # 9.80665 m/s² exactly, the inch exactly 0.0254 m and the foot 0.3048 m.
+    assert gravity(UnitSystem.US_IN_KIP) == gravity(UnitSystem.US_IN_LB) == 9.80665 / 0.0254
+    assert gravity(UnitSystem.US_FT_KIP) == gravity(UnitSystem.US_FT_LB) == 9.80665 / 0.3048

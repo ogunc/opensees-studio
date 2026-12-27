@@ -1,7 +1,7 @@
 ---
 title: Design → Display Steel Ratios on Model
 group: Design
-summary: Paint every frame member by its governing AISC 360-16 or AISI S100-16 ratio.
+summary: Paint every frame member by its governing AISC 360 or AISI S100-16 ratio.
 see_also: design.steel_check, design.concrete_check, file.calc_memory, file.export_report
 order: 500
 ---

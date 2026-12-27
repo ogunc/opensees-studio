@@ -100,7 +100,7 @@ Cada mutación es un comando con $\mathrm{redo}: S_k \to S_{k+1}$ y $\mathrm{und
 
 ### 7. Unidades visibles
 
-El proyecto declara un sistema de unidades —SI (m, N, kg, s, Pa), SI (mm, N, t, s, MPa), US (ft, kip, slug, s, ksf), US (in, kip, kip·s²/in, s, ksi)— y ese sistema **etiqueta**, no convierte: OpenSees es agnóstico a las unidades y resuelve los números tal como se escribieron. Factores entre sistemas (adimensionales), con $L$ longitud, $F$ fuerza, $A$ área, $I$ inercia, $\sigma$ tensión y $M$ momento:
+El proyecto declara un sistema de unidades —SI (m, N, kg, s, Pa), SI (mm, N, t, s, MPa), US (ft, kip, kip·s²/ft, s, ksf) (guardado como "US (ft, kip, slug, s, ksf)": la masa coherente es kip·s²/ft = 1000 slug), US (in, kip, kip·s²/in, s, ksi)— y ese sistema **etiqueta**, no convierte: OpenSees es agnóstico a las unidades y resuelve los números tal como se escribieron. Factores entre sistemas (adimensionales), con $L$ longitud, $F$ fuerza, $A$ área, $I$ inercia, $\sigma$ tensión y $M$ momento:
 
 $$s = \frac{L_{origen}}{L_{destino}}, \qquad f = \frac{F_{origen}}{F_{destino}}, \qquad s_A = s^2, \quad s_I = s^4, \quad s_{\sigma} = \frac{f}{s^2}, \quad s_M = f\,s$$
 

@@ -1,4 +1,4 @@
-"""AISC 360-16 available strengths of channels, tees, angles and HSS.
+"""AISC 360-22 and 360-16 available strengths of channels, tees, angles and HSS.
 
 Each class carries the properties of one family, in one consistent unit system
 (the caller scales the AISC table once), and the limit states that apply to it,
@@ -9,7 +9,8 @@ so :func:`core.design.aisc360.check_member` works on any of them:
   the web and G6 along the flanges (full flange width).
 * :class:`Tee` (WT, MT, ST): E3, E4 flexural-torsional buckling, E7 with the stem
   as an unstiffened element; F9 (yielding, lateral-torsional buckling, flange and
-  stem local buckling); G3 along the stem (``Cv2`` with ``kv = 1.2``). The demand's
+  stem local buckling); G3 along the stem (``Cv2`` with ``kv = 1.2``) and G6 along the
+  flange. The demand's
   sign is not known, so the major-axis strength is the smaller of the stem in
   tension and the stem in compression.
 * :class:`EqualLegAngle` (L with equal legs): E3 about the minor principal axis,
@@ -40,6 +41,7 @@ import math
 from dataclasses import dataclass
 
 from opensees_studio.core.design.aisc360 import (
+    EDITION_16,
     TORSION_NOTE,
     Method,
     Steel,
@@ -49,6 +51,7 @@ from opensees_studio.core.design.aisc360 import (
     _effective_width,
     flexure_major,
     flexure_minor,
+    minor_flange_factor,
     tension,
 )
 from opensees_studio.core.design.calc import CalcStep
@@ -472,7 +475,8 @@ class Tee:
             mn = mp - (mp - 0.7 * fy * self.Sy) * (lam - lpf) / (lrf - lpf)
             candidates.append((mn, "F6-2 flange local buckling"))
         elif lam > lrf:
-            candidates.append((0.69 * e / lam**2 * self.Sy, "F6-3 flange local buckling"))
+            fcr = minor_flange_factor(steel) * e / lam**2
+            candidates.append((fcr * self.Sy, "F6-3 flange local buckling"))
         nominal, equation = min(candidates)
         return Strength(
             nominal,
@@ -497,7 +501,7 @@ class Tee:
             _steps(
                 ("Stem area", "Aw = d tw", self.d * self.tw),
                 ("Shear coefficient", "Cv2 from G2-9 to G2-11", cv2),
-                ("G3-1", "Vn = 0.6 Fy d tw Cv2", nominal),
+                ("G3-1", "Vn = 0.6 Fy Aw Cv2", nominal),
             ),
         )
 
@@ -779,7 +783,13 @@ class RectHSS:
         notes: list[str] = []
         lam_f = flange_flat / self.t
         if 1.12 * root < lam_f <= 1.40 * root:
-            mn = mp - (mp - fy * s) * (3.57 * lam_f * math.sqrt(fy / e) - 4.0)
+            # F7-2: 360-22 writes the interpolation between the limits, 360-16 rounds it.
+            step = (
+                3.57 * lam_f * math.sqrt(fy / e) - 4.0
+                if steel.edition == "AISC 360-16"
+                else (lam_f / root - 1.12) / (1.40 - 1.12)
+            )
+            mn = mp - (mp - fy * s) * step
             candidates.append((min(mn, mp), "F7-2 flange local buckling"))
         elif lam_f > 1.40 * root:
             b_eff = min(flange_flat, 1.92 * self.t * root * (1.0 - 0.38 / lam_f * root))
@@ -787,7 +797,12 @@ class RectHSS:
             candidates.append((fy * se, "F7-3 flange local buckling"))
         lam_w = web_flat / self.t
         if 2.42 * root < lam_w <= 5.70 * root:
-            mn = mp - (mp - fy * s) * (0.305 * lam_w * math.sqrt(fy / e) - 0.738)
+            step = (  # F7-6, as F7-2 above
+                0.305 * lam_w * math.sqrt(fy / e) - 0.738
+                if steel.edition == "AISC 360-16"
+                else (lam_w / root - 2.42) / (5.70 - 2.42)
+            )
+            mn = mp - (mp - fy * s) * step
             candidates.append((min(mn, mp), "F7-6 web local buckling"))
         elif lam_w > 5.70 * root:
             notes.append(
@@ -868,7 +883,9 @@ class RectHSS:
         )
 
     def shear_major(self, steel: Steel, method: Method, *, length: float) -> Strength:
-        return _with_note(self._shear(steel, method, self.h_flat), TORSION_NOTE)
+        strength = self._shear(steel, method, self.h_flat)
+        # 360-22 checks the torsion of an HSS (H3, ``check_member``); 360-16 does not here.
+        return _with_note(strength, TORSION_NOTE) if steel.edition == EDITION_16 else strength
 
     def shear_minor(self, steel: Steel, method: Method, *, length: float) -> Strength:
         return self._shear(steel, method, self.b_flat)
@@ -982,7 +999,9 @@ class RoundHSS:
         )
 
     def shear_major(self, steel: Steel, method: Method, *, length: float) -> Strength:
-        return _with_note(self._shear(steel, method, length), TORSION_NOTE)
+        strength = self._shear(steel, method, length)
+        # 360-22 checks the torsion of an HSS (H3, ``check_member``); 360-16 does not here.
+        return _with_note(strength, TORSION_NOTE) if steel.edition == EDITION_16 else strength
 
     def shear_minor(self, steel: Steel, method: Method, *, length: float) -> Strength:
         return self._shear(steel, method, length)

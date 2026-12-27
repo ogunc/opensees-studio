@@ -23,6 +23,7 @@ from PySide6.QtWidgets import (
 )
 
 from opensees_studio.core.default_materials import DEFAULT_MATERIALS, build_material
+from opensees_studio.core.design.composite_model import CompositeDeck, deck_rib_width
 from opensees_studio.core.materials import ElasticIsotropic
 from opensees_studio.core.number_format import format_number
 from opensees_studio.core.sections.geometry import PolygonRegion
@@ -36,7 +37,7 @@ from opensees_studio.core.steel_deck import (
     mm_in_units,
     profile_in_units,
 )
-from opensees_studio.core.units import UnitSystem, labels_for
+from opensees_studio.core.units import UnitSystem, gravity, labels_for, length_scale, stress_scale
 from opensees_studio.views.dialogs.section_preview import SectionPreview
 from opensees_studio.views.float_field import FloatField
 from opensees_studio.views.screen_fit import FittedDialog, MessageArea, scroll_area
@@ -83,6 +84,7 @@ class SteelDeckDialog(FittedDialog):
         self._on_profile()
         self._on_gauge()
         self._topping.setValue(mm_in_units(DEFAULT_TOPPING_MM, self._units))
+        self._estimate_fc()
         self._refresh()
 
     # ── UI ──────────────────────────────────────────────────────────
@@ -146,6 +148,14 @@ class SteelDeckDialog(FittedDialog):
         f.addRow(f"Concrete above the ribs tc [{length}]:", self._topping)
         self._concrete = self._material_combo(DEFAULT_CONCRETE)
         f.addRow("Concrete:", self._concrete)
+        self._fc = FloatField()
+        self._fc.setRange(0.0, 1e15)
+        self._fc.setToolTip(
+            "Specified compressive strength of the concrete, for the composite beams that "
+            "carry this slab (Design → Composite Beams). It starts from the material's E."
+        )
+        f.addRow(f"Concrete f'c (composite beams) [{labels_for(self._units).stress}]:", self._fc)
+        self._concrete.currentIndexChanged.connect(self._estimate_fc)
         self._steel = self._material_combo(DEFAULT_SHEET_STEEL)
         f.addRow("Deck steel:", self._steel)
         self._ribs_along = QComboBox()
@@ -205,6 +215,31 @@ class SteelDeckDialog(FittedDialog):
         self._t.setValue(mm_in_units(thickness, self._units))
         self._t.blockSignals(False)
         self._refresh()
+
+    def _estimate_fc(self) -> None:
+        """f'c from the concrete's E and unit weight: ``Ec = wc^1.5 √f'c`` (ksi, pcf) inverted."""
+        concrete: ElasticIsotropic = self._concrete.currentData()
+        ksi = stress_scale(UnitSystem.US_IN_KIP, self._units)
+        inch = 1.0 / length_scale(self._units, UnitSystem.US_IN_KIP)
+        pcf = 0.001 * ksi * inch**2 / (12.0 * inch) ** 3
+        w_pcf = concrete.rho * gravity(self._units) / pcf if concrete.rho > 0.0 else 145.0
+        fc_ksi = (concrete.E / ksi / w_pcf**1.5) ** 2
+        self._fc.setValue(round(fc_ksi * 10.0) / 10.0 * ksi)
+
+    def composite_deck(self) -> CompositeDeck | None:
+        """The slab the composite beams under it take (None while the inputs are invalid)."""
+        if self._result is None or self._fc.value() <= 0.0:
+            return None
+        deck = self.deck_input()
+        return CompositeDeck(
+            name=self.section_name(),
+            hr=deck.rib_height,
+            wr=deck_rib_width(deck.rib_bottom, deck.rib_top),
+            pitch=deck.pitch,
+            tc=deck.topping,
+            fc=self._fc.value(),
+            wc=deck.rho_c * gravity(self._units),
+        )
 
     def _mark_custom_profile(self) -> None:
         self._profile.blockSignals(True)

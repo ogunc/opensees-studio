@@ -31,6 +31,16 @@ MASONRY_ACTIONS: tuple[ActionSpec, ...] = (
         ),
     ),
     ActionSpec(
+        "masonry.reinforced_walls",
+        "&Reinforced Walls (TMS 402)…",
+        "masonry.reinforced_walls",
+        needs=Needs.PROJECT,
+        tooltip=(
+            "Strength design of the reinforced masonry walls with TMS 402: flexure "
+            "and axial load, shear, and the reinforcement limits."
+        ),
+    ),
+    ActionSpec(
         "masonry.select_all_walls", "Select &All Walls", "masonry.select_all", needs=Needs.PROJECT
     ),
     ActionSpec(

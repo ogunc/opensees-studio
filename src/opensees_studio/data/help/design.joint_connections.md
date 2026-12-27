@@ -24,10 +24,11 @@ A free cantilever tip and a column top under a roof beam are not connections.
   tab), checked here.
 - A moment beam end at a column flange in an **SMF or IMF** (Design → Design
   Basis): the **reduced beam section** of AISC 358 Ch. 5, designed in Design →
-  Connections. Other moment ends: a fully restrained moment connection, not
-  checked here.
-- A brace: a gusset plate (Design → Steel Connections → Gussets for SCBF). A
-  column splice: Design → Steel Connections → Column Splices for SCBF. A column
+  Connections. Another moment end at a column flange: flange plates (Design →
+  Steel Connections → Flange Plates, Gussets and HSS Joints). A moment end at a
+  column web or a girder: not checked.
+- A brace: a gusset plate or a HSS joint, in the same dialog; in an SCBF, Design
+  → Steel Connections → Gussets for SCBF. A column splice: Design → Steel Connections → Column Splices for SCBF. A column
   base: Design → Steel Connections → Base Plates.
 
 # The shear tab

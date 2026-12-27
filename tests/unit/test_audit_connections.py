@@ -51,7 +51,7 @@ from opensees_studio.core.design.scbf_joints import column_splice_demand, scbf_b
 from opensees_studio.core.design.shear_tab import ShearTabDesign, check_shear_tab
 from opensees_studio.core.units import UnitSystem, force_scale, length_scale, stress_scale
 from opensees_studio.services.base_plates import ColumnBase, plate_for
-from opensees_studio.services.steel_design import _chapter_j_strength
+from opensees_studio.services.chapter_j_check import chapter_j_strength as _chapter_j_strength
 
 FAMILIES = (
     UnitSystem.US_IN_KIP,

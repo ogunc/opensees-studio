@@ -136,3 +136,44 @@ def test_through_the_analysis_cli(tmp_path: Path) -> None:
     np.testing.assert_allclose(
         influence_line(project, results, "reaction", 3, "Uz"), results.distances / 10.0, atol=1e-12
     )
+
+
+def test_hl93_on_a_100_ft_simple_span() -> None:
+    # AASHTO LRFD 3.6.1.3.1: midspan moment 1.33 · 1,520 + 800 kip-ft; the
+    # project is in N and m, so the result comes back in N·m.
+    from opensees_studio.core.bridges.aashto_lrfd import FOOT, KIP
+    from opensees_studio.services.influence import hl93_envelope
+
+    span = 100.0 * FOOT
+    project = _beam({1: PIN, 3: ROLLER}, [0.0, span / 2, span])
+    results = _run(project, InfluenceLineCase(id=1, name="IL", path=[1, 2], stations=20))
+    moment = np.abs(influence_line(project, results, "force", 1, "M3", end="j"))
+    one, factor = hl93_envelope(project, results, moment, lanes=2)
+    assert one.maximum == pytest.approx((1.33 * 1520.0 + 800.0) * KIP * FOOT, rel=1e-6)
+    assert factor == pytest.approx(2.0)
+    upward = InfluenceLineResults(
+        case_id=9,
+        case_name="up",
+        distances=results.distances,
+        element_ids=results.element_ids,
+        fractions=results.fractions,
+        load=1.0,
+    )
+    with pytest.raises(ValueError):
+        hl93_envelope(project, upward, moment)
+
+
+def test_h10_maintenance_vehicle_on_a_100_ft_simple_span() -> None:
+    # Pedestrian Guide Art. 3.2: H10 = 4 + 16 kip, 14 ft apart, no IM. Midspan
+    # moment with the rear axle at midspan: 16 · 25 + 4 · 18 = 472 kip-ft.
+    from opensees_studio.core.bridges.aashto_lrfd import FOOT, KIP
+    from opensees_studio.services.influence import maintenance_vehicle_envelope
+
+    span = 100.0 * FOOT
+    project = _beam({1: PIN, 3: ROLLER}, [0.0, span / 2, span])
+    results = _run(project, InfluenceLineCase(id=1, name="IL", path=[1, 2], stations=20))
+    moment = np.abs(influence_line(project, results, "force", 1, "M3", end="j"))
+    found = maintenance_vehicle_envelope(project, results, moment, "H10")
+    assert found.maximum == pytest.approx(472.0 * KIP * FOOT, rel=1e-6)
+    h5 = maintenance_vehicle_envelope(project, results, moment, "H5")
+    assert h5.maximum == pytest.approx(found.maximum / 2.0, rel=1e-9)

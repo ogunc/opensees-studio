@@ -39,9 +39,9 @@ def asce7_period(system: str, height_m: float) -> float:
 
 def asce7_cs(p: ElfParameters) -> tuple[float, str]:
     """ASCE 7-16 seismic response coefficient Cs and the clause that governs it."""
-    ri = p.r / p.importance
     if p.r <= 0.0 or p.importance <= 0.0:
         raise ElfError("R and Ie must be positive.")
+    ri = p.r / p.importance
     cs = p.sds / ri
     why = "Eq. 12.8-2 (SDS / (R/Ie))"
     if p.period > 0.0:

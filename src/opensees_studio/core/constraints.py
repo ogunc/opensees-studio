@@ -6,13 +6,13 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, PositiveInt, model_validator
 
-from opensees_studio.core._base import Entity
+from opensees_studio.core._base import Entity, omit_when_default
 
 
 class EqualDOFConstraint(BaseModel):
     """``equalDOF`` - slave node follows the retained node in chosen DOFs."""
 
-    model_config = ConfigDict(extra="forbid", validate_assignment=True)
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False, validate_assignment=True)
 
     retained_node: PositiveInt = Field(..., description="Master / retained node tag.")
     constrained_node: PositiveInt = Field(..., description="Slave / constrained node tag.")
@@ -36,8 +36,18 @@ class RigidDiaphragm(Entity):
     mass of the floor and connected to no element, whose out-of-plane DOFs
     the runner then fixes (it has no stiffness there), or an existing joint.
     See :mod:`core.diaphragms`.
+
+    ``kind="semirigid"`` keeps the floor as a storey group (its seismic
+    loads, its drifts) but ties nothing: the slab's own shells carry the
+    floor in its plane, and a floating retained node is fixed whole.
     """
 
+    serialize_without_defaults = omit_when_default("kind")
+
+    kind: Literal["rigid", "semirigid"] = Field(
+        default="rigid",
+        description="rigid: rigidDiaphragm constraint; semirigid: the slab shells carry the floor.",
+    )
     perp_dirn: Literal[1, 2, 3] = Field(
         default=3, description="Axis perpendicular to the plane (3 = Z, a horizontal floor)."
     )
@@ -65,7 +75,7 @@ class RigidDiaphragm(Entity):
 class RigidLink(BaseModel):
     """``rigidLink`` - a rigid ``beam`` (all DOFs, with the lever arm) or ``bar`` (translations)."""
 
-    model_config = ConfigDict(extra="forbid", validate_assignment=True)
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False, validate_assignment=True)
 
     kind: Literal["beam", "bar"] = "beam"
     retained_node: PositiveInt = Field(..., description="Master / retained node tag.")

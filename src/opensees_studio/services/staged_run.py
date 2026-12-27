@@ -22,7 +22,7 @@ from opensees_studio.core import (
     TrussElement,
 )
 from opensees_studio.core.analysis import test_args
-from opensees_studio.core.diaphragms import constrained_node_ids
+from opensees_studio.core.diaphragms import constrained_node_ids, rigid_diaphragms
 from opensees_studio.core.staging import late_joints, stage_plan
 from opensees_studio.services.results import StaticResults
 
@@ -47,7 +47,7 @@ def run_staged(runner: Any, case: StagedCase) -> StaticResults:
     tied: set[int] = set()
     for mp in runner.project.mp_constraints:
         tied |= {mp.retained_node, mp.constrained_node}
-    for diaphragm in runner.project.diaphragms:
+    for diaphragm in rigid_diaphragms(runner.project):
         tied |= {diaphragm.retained_node, *constrained_node_ids(runner.project, diaphragm)}
     for link in runner.project.rigid_links:
         tied |= {link.retained_node, link.constrained_node}

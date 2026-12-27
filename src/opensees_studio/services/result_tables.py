@@ -29,16 +29,14 @@ from opensees_studio.core import (
     Project,
     TrussElement,
 )
-from opensees_studio.core.labels import label_of
-from opensees_studio.core.mass_source import effective_nodal_masses
-from opensees_studio.core.number_format import DECIMALS, format_number
+from opensees_studio.core.labels import element_label, label_of
+from opensees_studio.core.number_format import DECIMALS, Shown, format_number
 from opensees_studio.core.plane import dof_indices
 from opensees_studio.core.reactions import supports_only
 from opensees_studio.core.section_cuts import cut_geometry
 from opensees_studio.core.storey_results import (
     BASE_NAME,
     base_shear_from_reactions,
-    combine_storey_response,
     storey_profile,
 )
 from opensees_studio.core.storeys import (
@@ -50,7 +48,9 @@ from opensees_studio.core.storeys import (
 from opensees_studio.core.units import UnitConverter, UnitLabels, UnitSystem
 from opensees_studio.services.element_forces import AXIAL_SIGN, axial_indices
 from opensees_studio.services.results import (
+    BucklingResults,
     CombinationResults,
+    IdaResults,
     InfluenceLineResults,
     ModalResults,
     PushoverResults,
@@ -58,6 +58,7 @@ from opensees_studio.services.results import (
     StaticResults,
     TransientResults,
 )
+from opensees_studio.services.spectrum import storey_response
 
 Cell = int | float | str
 
@@ -456,6 +457,84 @@ def modal_tables(r: ModalResults) -> list[ResultTable]:
     return [table]
 
 
+def buckling_tables(r: BucklingResults, project: Project | None = None) -> list[ResultTable]:
+    """The load factor of each mode, and each member's axial force and mode-1 critical force."""
+    modes = ResultTable("Buckling load factors", ["Mode", "Load factor λ [-]"], notes=r.warnings)
+    for i, factor in enumerate(r.load_factors):
+        modes.rows.append([i + 1, float(factor)])
+    layout = Layout.of(project)
+    force = layout.labels.force
+    scale = layout.converter.factor("force")
+    members = ResultTable(
+        "Member axial forces",
+        ["Element", f"N reference [{force}]", f"N critical, mode 1 [{force}]"],
+    )
+    first = float(r.load_factors[0]) if r.load_factors.size else None
+    elements = {el.id: el for el in project.elements} if project is not None else {}
+    for element_id in sorted(r.axial_forces):
+        n_force = r.axial_forces[element_id]
+        element = elements.get(element_id)
+        label = element_label(element) if element is not None else str(element_id)
+        critical = first * n_force * scale if first is not None and n_force < 0.0 else ""
+        members.rows.append([label, n_force * scale, critical])
+    return [modes, members]
+
+
+def ida_table(r: IdaResults) -> ResultTable:
+    """The IM-EDP points of an IDA, sorted by intensity."""
+    table = ResultTable(
+        "IDA curve",
+        ["Scale factor [-]", f"IM: {r.im_label}", "Peak storey drift ratio [-]", "Collapse"],
+        notes=list(r.warnings),
+    )
+    order = np.argsort(r.im, kind="stable")
+    for i in order:
+        edp: float | str = float(r.edp[i]) if np.isfinite(r.edp[i]) else "not converged"
+        table.rows.append(
+            [float(r.scale_factors[i]), float(r.im[i]), edp, "yes" if r.collapsed[i] else "no"]
+        )
+    collapse = r.collapse_im()
+    if collapse is not None:
+        table.notes.append(f"Collapse from IM = {format_number(collapse)}.")
+    return table
+
+
+#: Row label of each term of :class:`services.energy.EnergyBalance`.
+ENERGY_LABELS = {
+    "input": "Input energy",
+    "kinetic": "Kinetic energy",
+    "deformation": "Deformation energy (strain + hysteretic)",
+    "damping": "Damping energy",
+    "error": "Balance error",
+}
+
+
+def energy_table(r: TransientResults, project: Project | None = None) -> ResultTable | None:
+    """The energy terms at the end of the run and at their peak, or None when not recorded."""
+    energy = r.energy()
+    if energy is None:
+        return None
+    layout = Layout.of(project)
+    unit = layout.labels.moment
+    scale = layout.converter.factor("moment")
+    notes = []
+    if energy.damping_from_balance:
+        notes.append("Modal damping: the damping energy is what closes the balance.")
+    if energy.skipped_elements:
+        notes.append(f"Elements without global forces, left out: {len(energy.skipped_elements)}.")
+    table = ResultTable(
+        "Energy balance",
+        ["Energy", f"End of run [{unit}]", f"Largest [{unit}]"],
+        notes=notes,
+    )
+    for name, label in ENERGY_LABELS.items():
+        values = getattr(energy, name)
+        peak = float(values[np.argmax(np.abs(values))]) if values.size else 0.0
+        table.rows.append([label, float(values[-1]) * scale, peak * scale])
+    table.rows.append(["Balance error / largest input [%]", 100.0 * energy.relative_error(), ""])
+    return table
+
+
 def response_spectrum_tables(
     r: ResponseSpectrumResults, project: Project | None = None
 ) -> list[ResultTable]:
@@ -470,22 +549,34 @@ def response_spectrum_tables(
         combined.rows.append(
             [nid, *(float(v) * converter.length for v in r.combined_disp[nid][:3])],
         )
+    parts = r.parts()
+    several = len(parts) > 1
     modes = ResultTable(
         "Modal contributions",
-        ["Mode", "T [s]", "f [Hz]", "Γ [-]", "Mass ratio [-]", f"Sa(T) [{length}/s²]"],
+        [
+            *(["Direction"] if several else []),
+            "Mode",
+            "T [s]",
+            "f [Hz]",
+            "Γ [-]",
+            "Mass ratio [-]",
+            f"Sa(T) [{length}/s²]",
+        ],
         notes=list(r.warnings),
     )
-    for m in r.modes:
-        modes.rows.append(
-            [
-                m.mode_number,
-                float(m.period),
-                float(m.frequency),
-                float(m.participation_factor),
-                float(m.mass_ratio),
-                float(m.sa_at_period) * converter.length,
-            ]
-        )
+    for part in parts:
+        for m in part.modes:
+            modes.rows.append(
+                [
+                    *([direction_name(part.direction)] if several else []),
+                    m.mode_number,
+                    float(m.period),
+                    float(m.frequency),
+                    float(m.participation_factor),
+                    float(m.mass_ratio),
+                    float(m.sa_at_period) * converter.length,
+                ]
+            )
     tables = [combined]
     reactions = _supports(project, r.node_reaction)
     ndf = next(iter(r.node_reaction.values())).shape[-1] if r.node_reaction else None
@@ -510,6 +601,51 @@ def response_spectrum_tables(
         )
     tables.append(modes)
     return tables
+
+
+def direction_name(dof: int) -> str:
+    """``X`` … ``RZ`` of a DOF number 1..6."""
+    return ("X", "Y", "Z", "RX", "RY", "RZ")[dof - 1]
+
+
+def accidental_torsion_table(
+    r: ResponseSpectrumResults, project: Project | None = None
+) -> ResultTable | None:
+    """The torque each floor took per direction; ``None`` without accidental torsion."""
+    if not any(part.torques for part in r.parts()):
+        return None
+    layout = Layout.of(project)
+    labels = layout.labels
+    force, length = layout.converter.factor("force"), layout.converter.factor("length")
+    table = ResultTable(
+        "Accidental torsion",
+        [
+            "Direction",
+            "Storey",
+            f"Elevation [{labels.length}]",
+            f"Force [{labels.force}]",
+            f"Eccentricity [{labels.length}]",
+            f"Torque [{labels.force}·{labels.length}]",
+        ],
+        notes=[
+            "Each floor's peak force along the excitation, combined over the modes, times the "
+            "accidental eccentricity, applied as a static torque; the absolute response is "
+            "added to the spectrum's peaks."
+        ],
+    )
+    for part in r.parts():
+        for t in reversed(part.torques):
+            table.rows.append(
+                [
+                    direction_name(part.direction),
+                    t.floor,
+                    t.elevation * length,
+                    t.force * force,
+                    t.eccentricity * length,
+                    t.torque * force * length,
+                ]
+            )
+    return table
 
 
 # ─────────────────────────── storeys ───────────────────────────
@@ -645,15 +781,7 @@ def storey_table(results: object, project: Project | None) -> ResultTable | None
             )
         return table
     if isinstance(results, ResponseSpectrumResults):
-        modes = [m for m in results.modes if m.modal_peak_disp]
-        combined = combine_storey_response(
-            project,
-            [m.modal_peak_disp for m in modes],
-            [m.angular_frequency for m in modes],
-            effective_nodal_masses(project),
-            method=results.combination,
-            damping=results.damping_ratio,
-        )
+        combined = storey_response(project, results)
         table = ResultTable(
             f"Storey response ({results.combination} peaks)",
             _storey_columns(layout, leading=[]),
@@ -759,7 +887,7 @@ def full_text(value: Cell) -> str:
     """A cell as exported: the shortest text that reads back to the same double."""
     if isinstance(value, float):
         return repr(value)
-    return str(value)
+    return value.full if isinstance(value, Shown) else str(value)
 
 
 def write_csv(table: ResultTable, path: Path | str) -> Path:

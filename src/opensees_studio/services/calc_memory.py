@@ -13,7 +13,7 @@ import html
 import io
 import zipfile
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any, Literal
 
 from opensees_studio import __version__
@@ -23,6 +23,7 @@ from opensees_studio.core.i18n import resource
 from opensees_studio.core.labels import label_of
 from opensees_studio.core.sections.cold_formed import ColdFormedShape
 from opensees_studio.core.units import labels_for
+from opensees_studio.core.unverified import modules_of_chapter, modules_of_memory, notice
 from opensees_studio.services.design_i18n import translate_design
 from opensees_studio.services.memory_tables import Column, Raw, Table, memory_tables
 from opensees_studio.services.memory_tables import fmt as _fmt
@@ -34,7 +35,18 @@ Format = Literal["html", "markdown", "latex"]
 _LABELS: dict[Language, dict[str, str]] = {
     "en": {
         "title": "Calculation Memory",
-        "subtitle": "AISC 360-16 steel member checks",
+        "quantities": "Material quantities",
+        "live_load_reduction": "Live load reduction",
+        "live_case": "Live case",
+        "members": "Members",
+        "floors": "Floors",
+        "material": "Material",
+        "count": "Count",
+        "length_m": "Length [m]",
+        "area_m2": "Area [m²]",
+        "volume_m3": "Volume [m³]",
+        "mass_kg": "Mass [kg]",
+        "subtitle": "AISC 360-22 steel member checks",
         "project": "Project",
         "author": "Author",
         "company": "Company",
@@ -73,7 +85,7 @@ _LABELS: dict[Language, dict[str, str]] = {
         "bottom_column": "Bottom column",
         "clear_height": "Hc",
         "required_shear": "Required shear",
-        "capacity_design": "SCBF capacity design (AISC 341-22 F2.3)",
+        "capacity_design": "Capacity design of braced frames (AISC 341-22 F2.3, F3.3, F4.3)",
         "state": "State",
         "analysis_force": "Analysis force",
         "expected_strength": "Expected strength",
@@ -91,6 +103,44 @@ _LABELS: dict[Language, dict[str, str]] = {
         "web_status": "Web status",
         "web_connection": "Web connection (AISC 358-22 5.5)",
         "chapter_j": "Connection checks (AISC 360 Chapter J)",
+        "brbf_braces": "Buckling-restrained braces (AISC 341-22 F4)",
+        "scale_factor": "Scale",
+        "core_strain": "Core strain",
+        "drift_case": "Drift case",
+        "ebf_links": "Links of eccentrically braced frames (AISC 341-22 F3)",
+        "spsw_panels": "Web plates of special plate shear walls (AISC 341-22 F5)",
+        "spsw_panel": "Panel",
+        "deck_diaphragms": "Steel deck diaphragms (ASCE 7-16 12.10, SDI DDM4)",
+        "steel_joints": "Flange plates, gussets and HSS joints (AISC 360-22 Chapters J and K)",
+        "diaphragm": "Diaphragm",
+        "chord": "Chord force",
+        "link": "Link",
+        "stiffener_spacing": "Stiffener spacing",
+        "composite_beams": "Composite beams (AISC 360-22 Chapter I)",
+        "composite_beam": "Composite beam",
+        "slab": "Slab",
+        "effective_width": "Effective width b",
+        "studs_half": "Studs per half span",
+        "composite_pct": "Composite action",
+        "composite_inertia": "I for deflection",
+        "camber": "Camber",
+        "floor_vibration": "Floor walking vibration (AISC Design Guide 11, Chapter 4)",
+        "sji_joists": "Steel joists and joist girders (SJI 100-2020 load tables)",
+        "joist": "Joist",
+        "member": "Member",
+        "designation": "Designation",
+        "span_ft": "Span [ft]",
+        "joist_inertia": "I [in⁴]",
+        "floor_bay": "Floor bay",
+        "bay": "Bay",
+        "girder": "Girder",
+        "fj": "fj [Hz]",
+        "fg": "fg [Hz]",
+        "fn": "fn [Hz]",
+        "panel_weight": "W",
+        "damping": "Damping",
+        "ap_g": "ap/g [%]",
+        "ao_g": "ao/g [%]",
         "name": "Name",
         "type": "Type",
         "nominal": "Nominal",
@@ -141,6 +191,8 @@ _LABELS: dict[Language, dict[str, str]] = {
         "unbraced_x": "Unbraced length, major axis",
         "unbraced_y": "Unbraced length, minor axis",
         "unbraced_b": "Unbraced length of the compression flange",
+        "unbraced_z": "Length between twist braces",
+        "bracing_offset": "Offset of the minor-axis braces",
         "k_x": "Effective length factor, major axis",
         "k_y": "Effective length factor, minor axis",
         "kl_x": "Effective length, major axis",
@@ -226,6 +278,13 @@ def _length_rows(
         [labels["unbraced_x"], "Lx", "", _fmt(lx), unit],
         [labels["unbraced_y"], "Ly", "", _fmt(ly), unit],
         [labels["unbraced_b"], "Lb", "", _fmt(lb), unit],
+    ]
+    twist = getattr(member, "twist", None)
+    if twist is not None:
+        rows.append([labels["unbraced_z"], "Lcz", "", _fmt(twist.length), unit])
+        if twist.offset > 0.0:
+            rows.append([labels["bracing_offset"], "ya", "", _fmt(twist.offset), unit])
+    rows += [
         [labels["k_x"], "Kx", "", _fmt(kx), "-"],
         [labels["k_y"], "Ky", "", _fmt(ky), "-"],
         [labels["kl_x"], "Kx Lx", f"{_fmt(kx)} × {_fmt(lx)}", _fmt(kx * lx), unit],
@@ -270,10 +329,24 @@ def _governing_parts(member: Any, labels: dict[str, str]) -> tuple[str, str, str
     return _tr(labels, member.check), _tr(labels, member.equation), rest
 
 
+def _place(member: Any, check: Any, labels: dict[str, str]) -> tuple[str, str]:
+    """The load set and the station where the ratio of a limit state is largest."""
+    load_set, station = member.places.get(check.name, (member.load_set, member.station))
+    return _tr(labels, load_set), f"{station:.2f}"
+
+
 def _member_shape(project: Any, shape_name: str, element_id: int = 0) -> object | None:
     """The AISC shape of that name, or the cold-formed profile of the element's section."""
+    design = getattr(project, "design", None)
     try:
-        return shape_in_units(shape_name, project.meta.units)
+        if design is None:
+            return shape_in_units(shape_name, project.meta.units)
+        return shape_in_units(
+            shape_name,
+            project.meta.units,
+            design.built_up_by_name(),
+            design.double_angles_by_name(),
+        )
     except (KeyError, ValueError):
         pass
     element = next((e for e in project.elements if e.id == element_id), None)
@@ -373,6 +446,8 @@ def _member_blocks(project: Any, member: Any, labels: dict[str, str]) -> list[_B
                     labels["demand"],
                     labels["capacity"],
                     labels["ratio"],
+                    labels["load_set"],
+                    labels["station"],
                 ),
                 rows=tuple(
                     (
@@ -381,6 +456,7 @@ def _member_blocks(project: Any, member: Any, labels: dict[str, str]) -> list[_B
                         _fmt(c.demand),
                         _fmt(c.capacity),
                         _fmt(c.ratio),
+                        *_place(member, c, labels),
                     )
                     for c in member.checks
                 ),
@@ -547,6 +623,16 @@ def _header(column: Column, labels: dict[str, str]) -> str:
     return column.text if isinstance(column, Raw) else labels[column]
 
 
+def _tables(report: Any, project: Any, labels: dict[str, str]) -> list[Table]:
+    """The design check tables, the ones with the checks' own words in the memory's language."""
+    return [
+        replace(t, rows=[[_tr(labels, cell) for cell in row] for row in t.rows])
+        if t.translated
+        else t
+        for t in memory_tables(report, project)
+    ]
+
+
 def _html_table(table: Table, labels: dict[str, str]) -> str:
     level = table.level
     return (
@@ -601,7 +687,7 @@ def _html(project: Any, report: Any, labels: dict[str, str]) -> str:
         f"<h2>{labels['index']}</h2><table><tr>"
         f"<th>{labels['element']}</th><th>{labels['shape']}</th>"
         f"<th>{labels['ratio']}</th><th>{labels['status']}</th></tr>{index}</table>"
-        + "".join(_html_table(table, labels) for table in memory_tables(report, project))
+        + "".join(_html_table(table, labels) for table in _tables(report, project, labels))
         + "".join(members)
         + f"<p class='note'>{_e(labels['disclaimer'])}</p></body></html>"
     )
@@ -646,12 +732,32 @@ def _markdown(project: Any, report: Any, labels: dict[str, str]) -> str:
         "|---|---|---|---|",
     ]
     lines += ["| " + " | ".join(row) + " |" for row in _index_rows(project, report, labels)]
-    for table in memory_tables(report, project):
+    for table in _tables(report, project, labels):
         lines += _markdown_table(table, labels)
     for member in sorted(report.members, key=lambda item: item.element_id):
         lines += _member_markdown(project, member, labels)
     lines += ["", "---", labels["disclaimer"], ""]
     return "\n".join(lines)
+
+
+def _edition(labels: dict[str, str] | None, project: Any) -> dict[str, str] | None:
+    """``labels`` with the subtitles naming the project's AISC 360 and ACI 318 editions, and
+    what in them is not yet verified (:mod:`core.unverified`)."""
+    design = getattr(project, "design", None)
+    code = getattr(design, "code", "AISC 360-22")
+    concrete = getattr(design, "concrete_code", "ACI 318-25")
+    if labels is None:
+        return labels
+    language = labels["language"]
+    marks = notice(modules_of_memory(project), language)
+    rc_marks = notice(modules_of_chapter("Concrete frame members", project), language)
+    subtitle = labels["subtitle"].replace("AISC 360-22", code)
+    rc_subtitle = labels["rc_subtitle"].replace("ACI 318-19", concrete)
+    return {
+        **labels,
+        "subtitle": f"{subtitle}. {marks}" if marks else subtitle,
+        "rc_subtitle": f"{rc_subtitle}. {rc_marks}" if rc_marks else rc_subtitle,
+    }
 
 
 def build_member_memory(
@@ -662,7 +768,7 @@ def build_member_memory(
     fmt: Format = "html",
 ) -> str:
     """The member calculation memory as HTML, Markdown or LaTeX."""
-    labels = _LABELS.get(language)
+    labels = _edition(_LABELS.get(language), project)
     if labels is None:
         raise ValueError(f"Unknown language {language!r}: use 'en' or 'es'.")
     if fmt == "html":
@@ -721,7 +827,7 @@ def member_sheet(project: Any, member: Any, *, language: Language = "en") -> str
     heading of its own instead of the cover and the index: ``member`` is a
     steel ``MemberResult`` (AISC 360 or AISI S100) or a concrete ``RcMemberResult``.
     """
-    labels = _LABELS.get(language)
+    labels = _edition(_LABELS.get(language), project)
     if labels is None:
         raise ValueError(f"Unknown language {language!r}: use 'en' or 'es'.")
     concrete = hasattr(member, "clause")
@@ -822,7 +928,7 @@ def _latex(project: Any, report: Any, labels: dict[str, str]) -> str:
         for row in _index_rows(project, report, labels)
     ]
     lines.append(r"\end{longtable}")
-    for table in memory_tables(report, project):
+    for table in _tables(report, project, labels):
         lines += _latex_table(table, labels)
     for member in sorted(report.members, key=lambda item: item.element_id):
         lines += _member_latex(project, member, labels)
@@ -855,7 +961,7 @@ def _odt_table(table: Table, labels: dict[str, str]) -> list[str]:
 
 def odt_bytes(project: Any, report: Any, *, language: Language = "en") -> bytes:
     """The member memory as an OpenDocument text package (a zip)."""
-    labels = _LABELS.get(language)
+    labels = _edition(_LABELS.get(language), project)
     if labels is None:
         raise ValueError(f"Unknown language {language!r}: use 'en' or 'es'.")
     body: list[str] = [
@@ -895,7 +1001,7 @@ def odt_bytes(project: Any, report: Any, *, language: Language = "en") -> bytes:
             + "</table:table-row>"
         )
     body.append("</table:table>")
-    for table in memory_tables(report, project):
+    for table in _tables(report, project, labels):
         body += _odt_table(table, labels)
     for member in sorted(report.members, key=lambda item: item.element_id):
         body += _member_odt(project, member, labels)

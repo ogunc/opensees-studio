@@ -17,6 +17,21 @@ last static analysis.
   (force per unit length).
 - **Bending** — `M11`, `M22`, `M12` and `M1`, `M2` (moment per unit length).
 - **Shear** — `V13`, `V23` and their magnitude `V`.
+- **Design** — the Wood-Armer design moments `M1*` and `M2*` of each face
+  (see below), zero or positive.
+
+# Wood-Armer design moments
+Reinforcement runs along the element's local 1 and 2 axes, in a layer near
+each face. `M1*` and `M2*` are the moments per unit length that layer has to
+resist so that it provides at least the moment acting in every direction
+(Wood 1968, Armer 1968): `m11 + |m12|` and `m22 + |m12|`, and when one of them
+comes out negative it is zero and the other is `m + m12² / |m'|`. The **+3
+face** is the side the element's normal points to (the right-hand turn of its
+nodes); a positive `M11` or `M22` puts it in tension. The **-3 face** takes the
+same rule on the opposite moments. No code factor is applied: these are the
+moments of the case or combination shown, to be compared with the strength of
+the bars. In a tank built by Define → Create Concrete Tank, the normal of a
+wall points along +X or +Y, and that of a slab up.
 
 # Principal values and directions
 `N1`/`N2` and `M1`/`M2` are the eigenvalues of the symmetric 2×2 membrane and

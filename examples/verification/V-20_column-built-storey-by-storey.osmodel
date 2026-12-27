@@ -1,0 +1,435 @@
+{
+  "schema_version": 3,
+  "meta": {
+    "name": "V-20 Column built storey by storey",
+    "description": "Verification Manual, case V-20.\nModel: Four storeys of 3 m, EA = 200 GPa × 0.16 m², 500 kN applied at each level as it is finished; one stage per storey. The 1e-3 tolerance covers each storey being cast h + Δ long to meet its design level.\nReference: Each level is built at its design position after the storeys below have shortened; it then shortens only under the loads applied after it exists: Δk = k (N - k + 1) P h / EA, largest at mid-height (a one-shot analysis puts the largest at the top).\nSource: closed form, derived in the reference.\nWhere to read it: case Storey by storey, last stage: displacement Uz of joints N2 to N5, measured since each level was built.",
+    "author": "",
+    "units": "SI (m, N, kg, s, Pa)"
+  },
+  "ndm": 2,
+  "ndf": 3,
+  "coord_systems": [
+    {
+      "name": "Global",
+      "coord": {
+        "origin": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "grid": {
+        "x_grid_lines": [],
+        "y_grid_lines": [],
+        "z_grid_lines": [],
+        "visible": true,
+        "is_general": false,
+        "hide_all": false,
+        "glue_to_grid": false,
+        "bubble_size": 20
+      }
+    }
+  ],
+  "nodes": [
+    {
+      "id": 1,
+      "name": "",
+      "coords": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "id": 2,
+      "name": "",
+      "coords": [
+        0.0,
+        0.0,
+        3.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 3,
+      "name": "",
+      "coords": [
+        0.0,
+        0.0,
+        6.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 4,
+      "name": "",
+      "coords": [
+        0.0,
+        0.0,
+        9.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 5,
+      "name": "",
+      "coords": [
+        0.0,
+        0.0,
+        12.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    }
+  ],
+  "materials": [],
+  "sections": [
+    {
+      "id": 1,
+      "name": "",
+      "type": "ElasticSection",
+      "E": 200000000000.0,
+      "A": 0.16,
+      "Iz": 0.001,
+      "Iy": 0.001,
+      "G": 76923076923.07692,
+      "J": 0.001,
+      "shape": null
+    }
+  ],
+  "friction_models": [],
+  "elements": [
+    {
+      "id": 1,
+      "name": "",
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        1,
+        2
+      ],
+      "section_id": 1,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 2,
+      "name": "",
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        2,
+        3
+      ],
+      "section_id": 1,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 3,
+      "name": "",
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        3,
+        4
+      ],
+      "section_id": 1,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 4,
+      "name": "",
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        4,
+        5
+      ],
+      "section_id": 1,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    }
+  ],
+  "mp_constraints": [],
+  "time_series": [
+    {
+      "id": 1,
+      "name": "Ramp",
+      "type": "Linear",
+      "factor": 1.0
+    }
+  ],
+  "load_patterns": [
+    {
+      "id": 1,
+      "name": "Level 1",
+      "type": "Plain",
+      "time_series_id": 1,
+      "nodal_loads": [
+        {
+          "node_id": 2,
+          "forces": [
+            0.0,
+            0.0,
+            -500000.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "element_loads": []
+    },
+    {
+      "id": 2,
+      "name": "Level 2",
+      "type": "Plain",
+      "time_series_id": 1,
+      "nodal_loads": [
+        {
+          "node_id": 3,
+          "forces": [
+            0.0,
+            0.0,
+            -500000.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "element_loads": []
+    },
+    {
+      "id": 3,
+      "name": "Level 3",
+      "type": "Plain",
+      "time_series_id": 1,
+      "nodal_loads": [
+        {
+          "node_id": 4,
+          "forces": [
+            0.0,
+            0.0,
+            -500000.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "element_loads": []
+    },
+    {
+      "id": 4,
+      "name": "Level 4",
+      "type": "Plain",
+      "time_series_id": 1,
+      "nodal_loads": [
+        {
+          "node_id": 5,
+          "forces": [
+            0.0,
+            0.0,
+            -500000.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "element_loads": []
+    }
+  ],
+  "spectra": [],
+  "ground_motions": [],
+  "target_spectra": [],
+  "analyses": [
+    {
+      "id": 1,
+      "name": "Storey by storey",
+      "type": "Staged",
+      "stages": [
+        {
+          "name": "Storey 1",
+          "add_group_ids": [
+            1
+          ],
+          "remove_group_ids": [],
+          "pattern_ids": [
+            1
+          ],
+          "n_steps": 1,
+          "duration": 0.0,
+          "time_steps": 20
+        },
+        {
+          "name": "Storey 2",
+          "add_group_ids": [
+            2
+          ],
+          "remove_group_ids": [],
+          "pattern_ids": [
+            2
+          ],
+          "n_steps": 1,
+          "duration": 0.0,
+          "time_steps": 20
+        },
+        {
+          "name": "Storey 3",
+          "add_group_ids": [
+            3
+          ],
+          "remove_group_ids": [],
+          "pattern_ids": [
+            3
+          ],
+          "n_steps": 1,
+          "duration": 0.0,
+          "time_steps": 20
+        },
+        {
+          "name": "Storey 4",
+          "add_group_ids": [
+            4
+          ],
+          "remove_group_ids": [],
+          "pattern_ids": [
+            4
+          ],
+          "n_steps": 1,
+          "duration": 0.0,
+          "time_steps": 20
+        }
+      ],
+      "system": "BandGeneral",
+      "constraints": "Plain",
+      "integrator": "LoadControl",
+      "algorithm": "Linear",
+      "test": "NormDispIncr",
+      "tolerance": 1e-08,
+      "max_iter": 25
+    }
+  ],
+  "groups": [
+    {
+      "id": 1,
+      "name": "Storey 1",
+      "node_ids": [],
+      "element_ids": [
+        1
+      ],
+      "colour": "#4363d8"
+    },
+    {
+      "id": 2,
+      "name": "Storey 2",
+      "node_ids": [],
+      "element_ids": [
+        2
+      ],
+      "colour": "#4363d8"
+    },
+    {
+      "id": 3,
+      "name": "Storey 3",
+      "node_ids": [],
+      "element_ids": [
+        3
+      ],
+      "colour": "#4363d8"
+    },
+    {
+      "id": 4,
+      "name": "Storey 4",
+      "node_ids": [],
+      "element_ids": [
+        4
+      ],
+      "colour": "#4363d8"
+    }
+  ]
+}

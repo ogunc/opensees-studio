@@ -230,3 +230,41 @@ def test_the_database_sits_beside_the_project(tmp_path: Path) -> None:
 
     unsaved = database_path(None)
     assert unsaved.name == "untitled_results.sqlite"
+
+
+def test_a_node_without_history_is_named_in_the_debug_log(
+    tmp_path: Path, caplog: pytest.LogCaptureFixture
+) -> None:
+    class _FakeTransient(TransientResults):
+        def steps_summary(self) -> str:
+            return "2 steps"
+
+        def node_disp_history(self, node_id: int) -> np.ndarray:
+            if node_id == 2:
+                raise KeyError("No 'disp' history recorded for node 2.")
+            return np.zeros((2, 6))
+
+    class _Node:
+        def __init__(self, node_id: int) -> None:
+            self.id = node_id
+
+    class _Project:
+        def __init__(self) -> None:
+            self.nodes = [_Node(1), _Node(2)]
+
+    results = _FakeTransient(
+        case_id=7,
+        case_name="TH",
+        h5_path=tmp_path / "c.h5",
+        n_steps=2,
+        dt=0.01,
+        n_steps_requested=2,
+    )
+    with caplog.at_level("DEBUG", logger="opensees_studio.services.results_db"):
+        record_results(results, db_path=tmp_path / "r.sqlite", project=_Project())
+    assert any(
+        "no displacement history" in r.getMessage() and ": 2" in r.getMessage()
+        for r in caplog.records
+    )
+    with sqlite3.connect(tmp_path / "r.sqlite") as con:
+        assert con.execute("SELECT COUNT(*) FROM node_disp").fetchone()[0] == 2

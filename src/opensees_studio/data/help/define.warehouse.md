@@ -164,7 +164,9 @@ bays, so the whole roof can be braced and only two bays of each wall.
   columns, each on the nearest purlin line. Each takes the place of the purlin
   on its line, and its load. A stiffening truss has that beam as its top chord,
   a bottom chord **Stiffening truss depth** below it, a vertical at every frame
-  and one diagonal per bay (only on a roof with rafters). With stiffeners the
+  and one diagonal per bay (only on a roof with rafters). The diagonals are
+  pinned; each vertical is pinned in the plane of the truss and framed into
+  the rafter in the plane of the frame, which holds the bottom chord sideways. With stiffeners the
   roof X braces are cut at their lines: each X lies within a space between two
   of them, and **X panels per roof slope** then counts the panels of each space.
 - **Bracing of a braced bay** of the side walls — one **X from the base to the
@@ -233,7 +235,8 @@ code** the combinations of the gravity, wind and earthquake cases the wizard
 creates are added with their envelope; the **Load combinations** page, the
 last one, shows them before Finish.
 
-**Direct analysis method (AISC 360 Chapter C)** — ticked, every combination
+**Direct analysis method (AISC 360 Chapter C)** — ticked by default with an
+LRFD code (AISC 360 C1 asks for the second-order effects): every combination
 (the code's, or those of the Load combinations page) is solved to second
 order under its factored loads together, since a P-Delta analysis does not
 superpose: P-Delta in every frame and Newton iteration in 10 steps, the

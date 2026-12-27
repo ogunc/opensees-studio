@@ -1,0 +1,438 @@
+{
+  "schema_version": 3,
+  "meta": {
+    "name": "V-38 Rigid floor: accidental torsion and two directions",
+    "description": "Verification Manual, case V-38.\nModel: A rigid 8 × 6 m floor of 40 t on four equal corner columns 3 m tall, hinged to the floor out of its plane; flat spectrum Sa = 3 m/s².\nReference: Base shear V = m Sa, accidental torque T = V 0.05 L (L across the earthquake), shared by k = 3EI/h³ and Kθ = Σk(x² + y²) + ΣGJ/h; the directions by SRSS and by 100 % + 30 %.\nSource: closed form, derived in the reference.\nWhere to read it: cases X, XY SRSS and XY 100+30: reaction Fx of joint N1; Results, Reaction totals: ΣMz.",
+    "author": "",
+    "units": "SI (m, N, kg, s, Pa)"
+  },
+  "ndm": 3,
+  "ndf": 6,
+  "coord_systems": [
+    {
+      "name": "Global",
+      "coord": {
+        "origin": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "grid": {
+        "x_grid_lines": [],
+        "y_grid_lines": [],
+        "z_grid_lines": [],
+        "visible": true,
+        "is_general": false,
+        "hide_all": false,
+        "glue_to_grid": false,
+        "bubble_size": 20
+      }
+    }
+  ],
+  "storeys": [
+    {
+      "id": 1,
+      "name": "Floor",
+      "elevation": 3.0
+    }
+  ],
+  "nodes": [
+    {
+      "id": 1,
+      "name": "",
+      "coords": [
+        -4.0,
+        -3.0,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "id": 2,
+      "name": "",
+      "coords": [
+        4.0,
+        -3.0,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "id": 3,
+      "name": "",
+      "coords": [
+        4.0,
+        3.0,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "id": 4,
+      "name": "",
+      "coords": [
+        -4.0,
+        3.0,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "id": 5,
+      "name": "",
+      "coords": [
+        -4.0,
+        -3.0,
+        3.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 6,
+      "name": "",
+      "coords": [
+        4.0,
+        -3.0,
+        3.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 7,
+      "name": "",
+      "coords": [
+        4.0,
+        3.0,
+        3.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 8,
+      "name": "",
+      "coords": [
+        -4.0,
+        3.0,
+        3.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 9,
+      "name": "",
+      "coords": [
+        0.0,
+        0.0,
+        3.0
+      ],
+      "mass": [
+        40000.0,
+        40000.0,
+        0.0,
+        0.0,
+        0.0,
+        333333.3333333333
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    }
+  ],
+  "materials": [],
+  "sections": [
+    {
+      "id": 1,
+      "name": "col",
+      "type": "ElasticSection",
+      "E": 25000000000.0,
+      "A": 0.09,
+      "Iz": 0.000675,
+      "Iy": 0.000675,
+      "G": 10000000000.0,
+      "J": 0.0011,
+      "shape": null
+    }
+  ],
+  "friction_models": [],
+  "elements": [
+    {
+      "id": 1,
+      "name": "",
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        1,
+        5
+      ],
+      "section_id": 1,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 2,
+      "name": "",
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        2,
+        6
+      ],
+      "section_id": 1,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 3,
+      "name": "",
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        3,
+        7
+      ],
+      "section_id": 1,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 4,
+      "name": "",
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        4,
+        8
+      ],
+      "section_id": 1,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    }
+  ],
+  "mp_constraints": [],
+  "diaphragms": [
+    {
+      "id": 1,
+      "name": "",
+      "perp_dirn": 3,
+      "retained_node": 9,
+      "constrained_nodes": [
+        5,
+        6,
+        7,
+        8
+      ],
+      "storey_id": null
+    }
+  ],
+  "time_series": [],
+  "load_patterns": [],
+  "spectra": [
+    {
+      "id": 1,
+      "name": "Flat",
+      "type": "ResponseSpectrum",
+      "periods": [
+        0.01,
+        10.0
+      ],
+      "accelerations": [
+        3.0,
+        3.0
+      ],
+      "damping_ratio": 0.05
+    }
+  ],
+  "ground_motions": [],
+  "target_spectra": [],
+  "analyses": [
+    {
+      "id": 1,
+      "name": "Modal",
+      "type": "Modal",
+      "n_modes": 3,
+      "solver": "auto"
+    },
+    {
+      "id": 2,
+      "name": "X",
+      "type": "ResponseSpectrum",
+      "modal_case_id": 1,
+      "spectrum_id": 1,
+      "direction": 1,
+      "combination": "CQC",
+      "damping_ratio": null,
+      "closely_spaced_ratio": 0.9,
+      "accidental_eccentricity": 0.05
+    },
+    {
+      "id": 3,
+      "name": "XY SRSS",
+      "type": "ResponseSpectrum",
+      "modal_case_id": 1,
+      "spectrum_id": 1,
+      "direction": 1,
+      "combination": "CQC",
+      "damping_ratio": null,
+      "closely_spaced_ratio": 0.9,
+      "accidental_eccentricity": 0.05,
+      "other_directions": [
+        {
+          "direction": 2,
+          "spectrum_id": 1,
+          "scale_factor": 1.0
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "name": "XY 100+30",
+      "type": "ResponseSpectrum",
+      "modal_case_id": 1,
+      "spectrum_id": 1,
+      "direction": 1,
+      "combination": "CQC",
+      "damping_ratio": null,
+      "closely_spaced_ratio": 0.9,
+      "accidental_eccentricity": 0.05,
+      "other_directions": [
+        {
+          "direction": 2,
+          "spectrum_id": 1,
+          "scale_factor": 1.0
+        }
+      ],
+      "directional_combination": "ABS"
+    }
+  ]
+}

@@ -1,0 +1,454 @@
+{
+  "schema_version": 3,
+  "meta": {
+    "name": "V-27 Plastic collapse of a portal frame",
+    "description": "Verification Manual, case V-27.\nModel: Fixed-base portal, h = 3 m, L = 6 m, a hinge of Mp = 200 kN·m at both ends of each column, pushed to 200 mm (drift 6.7 %).\nReference: Sway mechanism with four hinges: H h = 4 Mp. Elastic stiffness by slope-deflection, axial strains neglected (hence 2 %).\nSource: closed form, derived in the reference.\nWhere to read it: case Push: base shear against the displacement Ux of joint N2.",
+    "author": "",
+    "units": "SI (m, N, kg, s, Pa)"
+  },
+  "ndm": 2,
+  "ndf": 3,
+  "coord_systems": [
+    {
+      "name": "Global",
+      "coord": {
+        "origin": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "grid": {
+        "x_grid_lines": [],
+        "y_grid_lines": [],
+        "z_grid_lines": [],
+        "visible": true,
+        "is_general": false,
+        "hide_all": false,
+        "glue_to_grid": false,
+        "bubble_size": 20
+      }
+    }
+  ],
+  "nodes": [
+    {
+      "id": 1,
+      "name": "",
+      "coords": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        true,
+        false,
+        true,
+        false,
+        true,
+        false
+      ]
+    },
+    {
+      "id": 2,
+      "name": "",
+      "coords": [
+        0.0,
+        0.0,
+        3.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 3,
+      "name": "",
+      "coords": [
+        6.0,
+        0.0,
+        3.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 4,
+      "name": "",
+      "coords": [
+        6.0,
+        0.0,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        true,
+        false,
+        true,
+        false,
+        true,
+        false
+      ]
+    },
+    {
+      "id": 5,
+      "name": "",
+      "coords": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 6,
+      "name": "",
+      "coords": [
+        6.0,
+        0.0,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 7,
+      "name": "",
+      "coords": [
+        0.0,
+        0.0,
+        3.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 8,
+      "name": "",
+      "coords": [
+        6.0,
+        0.0,
+        3.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    }
+  ],
+  "materials": [
+    {
+      "id": 1,
+      "name": "Rigid",
+      "type": "Elastic",
+      "E": 100000000000.0,
+      "eta": 0.0,
+      "Eneg": null
+    },
+    {
+      "id": 2,
+      "name": "Hinge",
+      "type": "Steel01",
+      "Fy": 200000.0,
+      "E0": 100000000000.0,
+      "b": 1e-09,
+      "a1": null,
+      "a2": null,
+      "a3": null,
+      "a4": null
+    }
+  ],
+  "sections": [
+    {
+      "id": 1,
+      "name": "S",
+      "type": "ElasticSection",
+      "E": 200000000000.0,
+      "A": 0.02,
+      "Iz": 0.0002,
+      "Iy": null,
+      "G": null,
+      "J": null,
+      "shape": null
+    }
+  ],
+  "friction_models": [],
+  "elements": [
+    {
+      "id": 1,
+      "name": "",
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        5,
+        7
+      ],
+      "section_id": 1,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 2,
+      "name": "",
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        6,
+        8
+      ],
+      "section_id": 1,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 3,
+      "name": "",
+      "type": "ElasticBeamColumn",
+      "nodes": [
+        2,
+        3
+      ],
+      "section_id": 1,
+      "geom_transf": "Linear",
+      "rho": 0.0,
+      "consistent_mass": false
+    },
+    {
+      "id": 4,
+      "name": "",
+      "type": "ZeroLength",
+      "nodes": [
+        1,
+        5
+      ],
+      "material_ids": [
+        1,
+        1,
+        2
+      ],
+      "dofs": [
+        1,
+        2,
+        3
+      ],
+      "do_rayleigh": false
+    },
+    {
+      "id": 5,
+      "name": "",
+      "type": "ZeroLength",
+      "nodes": [
+        4,
+        6
+      ],
+      "material_ids": [
+        1,
+        1,
+        2
+      ],
+      "dofs": [
+        1,
+        2,
+        3
+      ],
+      "do_rayleigh": false
+    },
+    {
+      "id": 6,
+      "name": "",
+      "type": "ZeroLength",
+      "nodes": [
+        7,
+        2
+      ],
+      "material_ids": [
+        1,
+        1,
+        2
+      ],
+      "dofs": [
+        1,
+        2,
+        3
+      ],
+      "do_rayleigh": false
+    },
+    {
+      "id": 7,
+      "name": "",
+      "type": "ZeroLength",
+      "nodes": [
+        8,
+        3
+      ],
+      "material_ids": [
+        1,
+        1,
+        2
+      ],
+      "dofs": [
+        1,
+        2,
+        3
+      ],
+      "do_rayleigh": false
+    }
+  ],
+  "mp_constraints": [],
+  "time_series": [
+    {
+      "id": 1,
+      "name": "Ramp",
+      "type": "Linear",
+      "factor": 1.0
+    }
+  ],
+  "load_patterns": [
+    {
+      "id": 1,
+      "name": "H",
+      "type": "Plain",
+      "time_series_id": 1,
+      "nodal_loads": [
+        {
+          "node_id": 2,
+          "forces": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "element_loads": []
+    }
+  ],
+  "spectra": [],
+  "ground_motions": [],
+  "target_spectra": [],
+  "analyses": [
+    {
+      "id": 1,
+      "name": "Push",
+      "type": "Pushover",
+      "pattern_ids": [
+        1
+      ],
+      "control_node": 2,
+      "control_dof": 1,
+      "target_disp": 0.2,
+      "step_size": 0.001,
+      "base_nodes": [],
+      "system": "BandGeneral",
+      "constraints": "Plain",
+      "algorithm": "Newton",
+      "test": "NormDispIncr",
+      "tolerance": 1e-09,
+      "max_iter": 100,
+      "preload_case_ids": []
+    }
+  ]
+}

@@ -7,6 +7,7 @@ becomes every other character a NUL and nothing in it is recognised. No Qt.
 from __future__ import annotations
 
 import codecs
+import re
 
 #: Byte order marks, longest first (a UTF-32 LE mark starts with the UTF-16 LE one).
 _BOMS = (
@@ -28,3 +29,17 @@ def decode_text(raw: bytes, fallback: str = "latin-1") -> str:
         return raw.decode("utf-8")
     except UnicodeDecodeError:
         return raw.decode(fallback, errors="replace")
+
+
+_DECIMAL_COMMA = re.compile(r"^[-+]?\d+,\d+(?:[eE][-+]?\d+)?$")
+
+
+def decimal_comma_problem(line: str) -> str | None:
+    """What is wrong with a line of words holding a number such as ``0,25``, else None."""
+    word = next((w for w in line.split() if _DECIMAL_COMMA.match(w)), None)
+    if word is None:
+        return None
+    return (
+        f"{word} is written with a decimal comma. Export the file again with the decimal "
+        "point in the Windows region settings."
+    )

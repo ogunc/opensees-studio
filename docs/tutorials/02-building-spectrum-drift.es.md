@@ -71,7 +71,9 @@ diafragmas, fuente de masa, modos, CQC y un límite de deriva, todo en un modelo
 - **Design → Steel Frame Check** funciona igual en un edificio de acero
   ([Tutorial 1](01-steel-frame-design.es.md)).
 - **Define → Seismic Loads (Equivalent Lateral Force)…** construye el patrón
-  sísmico estático de ASCE 7 con los mismos pisos y masas.
+  sísmico estático de ASCE 7 con los mismos pisos y masas, y **Define → Wind
+  Loads (Storey Forces)…** el viento de ASCE 7-16 o del RNC-07 sobre los mismos
+  pisos.
 - El [Manual de Verificación](../verification-manual.md) muestra los casos de un
   grado de libertad y del voladizo que fijan los solvers modal y de espectro a la
   solución cerrada.

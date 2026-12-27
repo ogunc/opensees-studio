@@ -15,6 +15,7 @@ No Qt, no OpenSees.
 
 from __future__ import annotations
 
+import math
 from collections.abc import Sequence
 from dataclasses import dataclass
 
@@ -67,9 +68,12 @@ class _Reader:
         if not text and default is not None:
             return default
         try:
-            return float(text.replace(",", "."))
+            value = float(text.replace(",", "."))
         except ValueError:
             raise ValueError(f"{self._where(r, c)}: {text!r} is not a number.") from None
+        if not math.isfinite(value):
+            raise ValueError(f"{self._where(r, c)}: {text!r} is not a finite number.")
+        return value
 
     def whole(self, r: int, c: int) -> int:
         text = self.text(r, c)

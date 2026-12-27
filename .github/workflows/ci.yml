@@ -45,6 +45,9 @@ env:
   # numpy opens a thread per core in every test process, and side by side they starve
   # each other: one test of the cold-formed check took 39 s instead of 3.
   OPENBLAS_NUM_THREADS: "1"
+  # A pull request and the same run by hand count lines, the full runs branches too
+  # (.github/coverage-lines.ini). The two floors ask for the same tests.
+  QUICK: ${{ (github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && !inputs.full && github.ref != 'refs/heads/main')) && 'yes' || '' }}
 
 jobs:
   lint:
@@ -161,10 +164,11 @@ jobs:
         shell: bash
         env:
           COVERAGE_FILE: coverage-data.${{ strategy.job-index }}
+          COVERAGE_CORE: ${{ env.QUICK && 'sysmon' || 'ctrace' }}
         run: >-
           pytest tests/unit tests/integration tests/tools
           -n logical --dist loadgroup --no-loadscope-reorder --junitxml=junit.xml
-          ${{ matrix.os == 'ubuntu-latest' && matrix.python-version == '3.12' && '--cov --cov-report=' || '' }}
+          ${{ matrix.os == 'ubuntu-latest' && matrix.python-version == '3.12' && (env.QUICK && '--cov --cov-config=.github/coverage-lines.ini --cov-report=' || '--cov --cov-report=') || '' }}
       - name: Keep the test times
         if: always()
         uses: actions/upload-artifact@v7
@@ -202,7 +206,7 @@ jobs:
 
   gui:
     # The tests share the clipboard and the window focus, so there is one process per
-    # shard and X display: on Linux a job runs two shards, each on a display and in a
+    # shard and X display: on Linux a job runs three shards, each on a display and in a
     # home folder of its own (its settings).
     # A hang must fail in well under an hour, not hold a runner for GitHub's
     # six-hour default.
@@ -211,16 +215,16 @@ jobs:
       fail-fast: false
       matrix:
         include: ${{ fromJSON((github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && !inputs.full && github.ref != 'refs/heads/main'))
-          && '[{"os":"ubuntu-latest","shard":"1/10","second":"2/10"},
-          {"os":"ubuntu-latest","shard":"3/10","second":"4/10"},
-          {"os":"ubuntu-latest","shard":"5/10","second":"6/10"},
-          {"os":"ubuntu-latest","shard":"7/10","second":"8/10"},
-          {"os":"ubuntu-latest","shard":"9/10","second":"10/10"}]'
-          || '[{"os":"ubuntu-latest","shard":"1/10","second":"2/10"},
-          {"os":"ubuntu-latest","shard":"3/10","second":"4/10"},
-          {"os":"ubuntu-latest","shard":"5/10","second":"6/10"},
-          {"os":"ubuntu-latest","shard":"7/10","second":"8/10"},
-          {"os":"ubuntu-latest","shard":"9/10","second":"10/10"},
+          && '[{"os":"ubuntu-latest","shard":"1/15","second":"2/15","third":"3/15"},
+          {"os":"ubuntu-latest","shard":"4/15","second":"5/15","third":"6/15"},
+          {"os":"ubuntu-latest","shard":"7/15","second":"8/15","third":"9/15"},
+          {"os":"ubuntu-latest","shard":"10/15","second":"11/15","third":"12/15"},
+          {"os":"ubuntu-latest","shard":"13/15","second":"14/15","third":"15/15"}]'
+          || '[{"os":"ubuntu-latest","shard":"1/15","second":"2/15","third":"3/15"},
+          {"os":"ubuntu-latest","shard":"4/15","second":"5/15","third":"6/15"},
+          {"os":"ubuntu-latest","shard":"7/15","second":"8/15","third":"9/15"},
+          {"os":"ubuntu-latest","shard":"10/15","second":"11/15","third":"12/15"},
+          {"os":"ubuntu-latest","shard":"13/15","second":"14/15","third":"15/15"},
           {"os":"windows-latest","shard":"1/3"},
           {"os":"windows-latest","shard":"2/3"},
           {"os":"windows-latest","shard":"3/3"}]') }}
@@ -254,6 +258,7 @@ jobs:
         if: runner.os == 'Linux'
         env:
           SECOND_SHARD: ${{ matrix.second }}
+          THIRD_SHARD: ${{ matrix.third }}
         run: |
           run_shard() {  # shard, name of its files
             mkdir -p "$RUNNER_TEMP/home-$2"
@@ -263,10 +268,14 @@ jobs:
           }
           run_shard "$SECOND_SHARD" second > second.log 2>&1 &
           second=$!
+          run_shard "$THIRD_SHARD" third > third.log 2>&1 &
+          third=$!
           status=0
           run_shard "$PYTEST_SHARD" first || status=$?
           wait "$second" || status=$?
+          wait "$third" || status=$?
           echo "::group::Shard $SECOND_SHARD"; cat second.log; echo "::endgroup::"
+          echo "::group::Shard $THIRD_SHARD"; cat third.log; echo "::endgroup::"
           exit "$status"
       - name: Run GUI tests (Windows)
         if: runner.os == 'Windows'
@@ -304,11 +313,14 @@ jobs:
           pattern: coverage-data-*
           merge-multiple: true
       - name: Coverage of all shards together
+        env:
+          COVERAGE_RCFILE: ${{ env.QUICK && '.github/coverage-lines.ini' || 'pyproject.toml' }}
+          FLOOR: ${{ env.QUICK && '78' || '75' }}
         run: |
           pip install coverage
           coverage combine coverage-data.*
           coverage xml
-          coverage report --fail-under=75
+          coverage report --fail-under="$FLOOR"
       - name: Keep the coverage report
         uses: actions/upload-artifact@v7
         with:
@@ -347,7 +359,7 @@ jobs:
     # it one process per file to find the failing file (see CLAUDE.md).
     needs: lint
     if: github.event_name == 'schedule' || inputs.full
-    timeout-minutes: 60
+    timeout-minutes: 90
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v7

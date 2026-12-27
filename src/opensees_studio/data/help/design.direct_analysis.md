@@ -22,11 +22,22 @@ applies its patterns with their factors and is solved with:
 
 The model itself is never changed: the case applies all of it when it runs.
 
+**Combinations with a response spectrum.** A spectrum is a peak of linear modes,
+so it cannot be one second-order analysis with the rest. It is linearised about
+the combination's gravity load, as a program with a P-Delta preset does: the
+gravity part (with its notional loads, along the spectrum) is a second-order
+case as above; a **modal case** starts from it with the stiffness x0.8, so its
+modes are those of the reduced structure under that gravity load; the
+**spectrum** runs again on that modal case, so its forces carry the P-Delta of
+the gravity load; and a **load combination** `DAM <combination>` adds the two.
+That combination is the load set of the Steel Frame Check. Combinations with the
+same gravity part share its cases. They have no Δ2/Δ1 on the Second-order check
+tab.
+
 # Steps
 1. Give each load case its **role** (dead, live, roof live, snow, rain, wind,
-   earthquake). Names such as DEAD, LIVE, WX or EQ are recognised. Response
-   spectrum cases cannot enter a second-order analysis; use an equivalent
-   lateral force case.
+   earthquake). Names such as DEAD, LIVE, WX or EQ are recognised. A response
+   spectrum case can take the earthquake role too (see below).
 2. **OK** replaces the cases made here before, sets the stability design to the
    Direct Analysis Method and makes these cases the load sets of the Steel Frame
    Check. Every lateral combination also gets a **first-order twin**.

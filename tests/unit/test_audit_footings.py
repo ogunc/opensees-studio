@@ -43,7 +43,7 @@ from opensees_studio.core.design.footing import (
     check_footing,
     soil_pressure,
 )
-from opensees_studio.core.design.settings import DesignLoadSet, DesignSettings
+from opensees_studio.core.design.settings import ConcreteDesign, DesignLoadSet, DesignSettings
 from opensees_studio.core.units import force_scale, length_scale, stress_scale
 from opensees_studio.services.footings import check_combined_footings, check_footings
 from opensees_studio.services.results import StaticResults
@@ -538,7 +538,12 @@ def _project(units: UnitSystem, row: tuple[float, ...], x2: float = 0.0):  # typ
         )
     }
     sets = [DesignLoadSet(source="case", ref_id=101)]
-    settings = DesignSettings(footing_service_sets=sets, footing_strength_sets=sets)
+    # The references below are the core checks of ACI 318-19 (Footing's default edition).
+    settings = DesignSettings(
+        footing_service_sets=sets,
+        footing_strength_sets=sets,
+        concrete=ConcreteDesign(code="ACI 318-19"),
+    )
     return project, results, settings
 
 

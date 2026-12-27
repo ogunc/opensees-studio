@@ -80,8 +80,14 @@ def test_the_menu_adds_materials_and_the_section_in_one_undo_step(qtbot, monkeyp
     assert len(project.materials) == before + 4
     assert isinstance(project.sections[-1], LayeredShellSection)
     assert "Steel deck slab: added 4 material(s)" in mw._console.toPlainText()
+    # The slab is offered to Design → Composite Beams, f'c from the concrete's E.
+    assert project.design is not None and project.design.composite is not None
+    (deck,) = project.design.composite.decks
+    assert deck.name == project.sections[-1].name
+    assert deck.fc == pytest.approx(4000.0 * 6894.757, rel=0.03)
     mw._vm.undo_stack.undo()
     assert len(project.materials) == before and not project.sections
+    assert project.design is None or project.design.composite is None
 
 
 @pytest.mark.gui

@@ -49,7 +49,9 @@ from opensees_studio.core.design.base_plate import (
     ColumnKind,
     check_base_plate,
 )
+from opensees_studio.core.design.footing import FootingDesign
 from opensees_studio.core.design.members import direction_role
+from opensees_studio.core.design.pile_cap_model import PileCapDesign
 from opensees_studio.core.design.settings import DesignSettings
 from opensees_studio.core.design.steel_grades import grade_stresses
 from opensees_studio.core.geometry.elements import FRAME_ELEMENT_CLASSES
@@ -231,8 +233,13 @@ def default_design(base: ColumnBase, units: UnitSystem) -> BasePlateDesign:
     )
 
 
-def plate_for(base: ColumnBase, design: BasePlateDesign, units: UnitSystem) -> BasePlate:
-    """The DG1 plate of ``design`` on ``base``'s column, in the project's units."""
+def plate_for(
+    base: ColumnBase, design: BasePlateDesign, units: UnitSystem, code: str = "ACI 318-19"
+) -> BasePlate:
+    """The DG1 plate of ``design`` on ``base``'s column, in the project's units.
+
+    ``code``: the edition of ACI 318 for the rods.
+    """
     fy, _fu = grade_stresses(design.plate_grade, "W", units)
     futa = ROD_GRADES[design.rod_grade][1] * stress_scale(SOURCE_UNITS, units)
     return BasePlate(
@@ -257,6 +264,9 @@ def plate_for(base: ColumnBase, design: BasePlateDesign, units: UnitSystem) -> B
         newton=force_scale(UnitSystem.SI_MM_N, units),
         kind=base.kind,
         tf=base.tf,
+        code=code,
+        redundant=design.redundant,
+        supplementary_reinforcement=design.supplementary_reinforcement,
     )
 
 
@@ -299,9 +309,11 @@ def check_bases(
     """
     settings = settings or DesignSettings()
     units = project.meta.units
+    code = settings.concrete_code
     bases = column_bases(project, settings)
     plates = {**_designs(project, settings, bases), **(designs or {})}
-    footings = {f.node_id: f for f in settings.footings}
+    footings: dict[int, FootingDesign | PileCapDesign] = {f.node_id: f for f in settings.footings}
+    footings.update({c.node_id: c for c in settings.pile_caps})
     alternatives: list[tuple[str, dict[int, float]]] = []
     skipped: list[str] = []
     for load_set in settings.load_sets or default_load_sets(project):
@@ -329,7 +341,7 @@ def check_bases(
         if not alternatives:
             result.notes.append("No load set with static results: run the cases first.")
             continue
-        plate = plate_for(base, plates[base.node_id], units)
+        plate = plate_for(base, plates[base.node_id], units, code)
         footing = footings.get(base.node_id)
         if footing is not None:
             a1 = plate.n_length * plate.b_width

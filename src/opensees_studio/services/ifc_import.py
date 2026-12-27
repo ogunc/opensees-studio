@@ -2336,8 +2336,6 @@ def _build_physical(reader: _Reader, path: Path) -> Project:
             reader.dropped["slab or wall that collapsed onto fewer than four nodes"] += 1
             continue
         material = reader.material(material_ifc)
-        if material.kind != "concrete" and material.defaulted and not material.studio:
-            pass
         elements.append(
             ShellMITC4Element(
                 id=len(elements) + 1,

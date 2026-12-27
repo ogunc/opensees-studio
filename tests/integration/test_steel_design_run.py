@@ -34,8 +34,8 @@ from opensees_studio.services.opensees_runner import OpenSeesRunner
 from opensees_studio.services.steel_design import (
     ishape_in_units,
     steel_frame_check,
-    storey_drift_check,
 )
+from opensees_studio.services.steel_drift import storey_drift_check
 
 KIP_IN = UnitSystem.US_IN_KIP
 E, G = 29000.0, 11200.0
@@ -291,12 +291,13 @@ def test_a_brace_at_midspan_halves_the_unbraced_length() -> None:
     assert lx == pytest.approx(SPAN)
 
 
-def test_unequal_angle_is_reported_not_designed() -> None:
+def test_unequal_angle_is_designed_with_h2() -> None:
     project = _beam(2, section_name="L4X3X1_2", shape="L4X3X1_2")
     report = steel_frame_check(project, _results(project), DesignSettings())
     member = report.members[0]
-    assert member.status == "not designed"
-    assert "unequal legs" in member.notes[0]
+    assert member.status != "not designed"
+    interaction = next(c for c in member.checks if c.name == "P-M interaction")
+    assert interaction.equation == "H2-1"
 
 
 def test_p_delta_lifts_the_ratio_of_a_beam_column() -> None:
@@ -411,6 +412,26 @@ def test_the_member_result_carries_the_limit_state_records() -> None:
     names = {check.name for check in member.checks}
     assert "Major flexure" in names and "P-M interaction" in names
     assert all(check.capacity >= 0.0 for check in member.checks)
+
+
+def test_each_limit_state_is_recorded_where_its_ratio_is_largest() -> None:
+    project = _beam()
+    results = {c.id: OpenSeesRunner(project).run(c) for c in project.analyses}
+    member = steel_frame_check(project, results, DesignSettings()).members[0]
+    # Every ratio has its record, and the record is the maximum, not the one
+    # of the station that governs.
+    assert {c.name: c.ratio for c in member.checks} == member.ratios
+    # B1 is the first quarter of the span: it governs in bending at its inner
+    # end, and its shear is largest at the support.
+    load_set, station = member.places["Major shear"]
+    assert member.check != "Major shear"
+    assert (member.station, station) == (1.0, 0.0)
+    assert load_set == member.load_set
+    shear = next(c for c in member.checks if c.name == "Major shear")
+    inner = member.places["Major flexure"]
+    assert inner == (member.load_set, 1.0)
+    assert shear.steps
+    assert shear.demand > 0.0
 
 
 def test_the_seismic_checks_reach_the_member_records() -> None:
@@ -645,14 +666,29 @@ def test_a_column_splice_reports_f2_6d() -> None:
     assert splice.status == "checked"
 
 
-def test_ocbf_brace_slenderness_uses_f1_1() -> None:
+def test_ocbf_brace_slenderness_is_for_v_braces_only() -> None:
+    """F1.5b: a single diagonal is not in a V configuration and takes no F1-1 limit."""
     project = _portal()
     project.elements.append(ElasticBeamColumn(id=5, nodes=(1, 3), section_id=2))
     report = steel_frame_check(project, _results(project), DesignSettings(seismic_system="OCBF"))
     brace = next(member for member in report.members if member.element_id == 5)
+    assert "OCBF brace slenderness (F1.5b)" not in brace.ratios
+    assert any("not this brace" in note for note in brace.notes)
+
+
+def test_ocbf_brace_slenderness_uses_f1_1() -> None:
+    """An inverted V: both braces meet the beam at mid-span, from below."""
+    project = _portal()
+    project.nodes.append(Node(id=5, coords=(120.0, 0.0, 144.0)))
+    project.elements[1] = ElasticBeamColumn(id=2, nodes=(2, 5), section_id=2)
+    project.elements.append(ElasticBeamColumn(id=6, nodes=(5, 3), section_id=2))
+    project.elements.append(ElasticBeamColumn(id=5, nodes=(1, 5), section_id=2))
+    project.elements.append(ElasticBeamColumn(id=7, nodes=(4, 5), section_id=2))
+    report = steel_frame_check(project, _results(project), DesignSettings(seismic_system="OCBF"))
+    brace = next(member for member in report.members if member.element_id == 5)
     limit = 4.0 * math.sqrt(29000.0 / 50.0)
     brace_shape = ishape_in_units("W18X50", project.meta.units)
-    brace_length = math.sqrt(240.0**2 + 144.0**2)
+    brace_length = math.sqrt(120.0**2 + 144.0**2)
     assert brace.ratios["OCBF brace slenderness (F1.5b)"] == pytest.approx(
         (brace_length / min(brace_shape.rx, brace_shape.ry)) / limit
     )
@@ -991,3 +1027,62 @@ def test_gravity_compresses_the_flange_on_the_positive_side_of_the_bending_axis(
     assert "the sheeting is on the tension flange" not in notes["+"]
     assert "the sheeting braces the compression flange" not in notes["-"]
     assert "I6.2.1" in notes["-"]
+
+
+def test_360_22_checks_the_torsion_of_an_hss() -> None:
+    """A torque at the free-to-twist end: H3 under 360-22, nothing under 360-16."""
+    from opensees_studio.core.design import aisc360_torsion
+
+    project = _beam(3, section_name="HSS12X6X1_2", shape="HSS12X6X1_2")
+    torque = 150.0  # kip-in, about the member axis at the roller
+    dead = project.load_patterns[0]
+    project.load_patterns[0] = dead.model_copy(
+        update={"nodal_loads": [NodalLoad(node_id=5, forces=(0.0, 0.0, 0.0, torque, 0.0, 0.0))]}
+    )
+    results = _results(project)
+    old = steel_frame_check(project, results, DesignSettings(code="AISC 360-16"))
+    new = steel_frame_check(project, results, DesignSettings(code="AISC 360-22"))
+    middle_old = next(m for m in old.members if m.element_id == 2)
+    middle_new = next(m for m in new.members if m.element_id == 2)
+    assert "Torsion" not in middle_old.ratios
+    from opensees_studio.services.steel_design import shape_in_units
+
+    hss = shape_in_units("HSS12X6X1_2", KIP_IN)
+    _, tc, _, _ = aisc360_torsion.torsional_strength(hss, 50.0, E, SPAN / 4, "LRFD")
+    assert middle_new.ratios["Torsion"] == pytest.approx(1.4 * torque / tc, rel=1e-6)
+    # The other ratios are those of the 360-16 check.
+    assert middle_new.ratios["Major flexure"] == pytest.approx(middle_old.ratios["Major flexure"])
+
+
+def test_en_1993_checks_a_rolled_beam_with_the_eurocode() -> None:
+    """EN 1993-1-1:2022: Mpl with gamma_M0 = 1 is AISC's yielding without the 0.9, and the
+    lateral-torsional buckling of the unbraced span governs, as in AISC."""
+    from opensees_studio.core.design import ec3
+
+    project = _beam(3)
+    results = _results(project)
+    braced = [SteelMemberDesign(element_id=e.id, length_ltb=1.0) for e in project.elements]
+    aisc = steel_frame_check(project, results, DesignSettings(members=braced))
+    eurocode = steel_frame_check(project, results, DesignSettings(code=ec3.EDITION))
+    middle_aisc = next(m for m in aisc.members if m.element_id == 2)
+    middle_ec3 = next(m for m in eurocode.members if m.element_id == 2)
+    bending = middle_ec3.ratios["Bending My (8.2.5)"]
+    assert bending == pytest.approx(0.9 * middle_aisc.ratios["Major flexure"], rel=1e-9)
+    assert middle_ec3.check == "Lateral-torsional buckling (8.3.2)"
+    assert middle_ec3.ratio > bending
+    assert "Section class 1" in " ".join(middle_ec3.notes)
+    # Gamma_M1 scales the buckling resistance.
+    strict = steel_frame_check(
+        project, results, DesignSettings(code=ec3.EDITION, gamma_m=(1.0, 1.1, 1.25))
+    )
+    middle_strict = next(m for m in strict.members if m.element_id == 2)
+    assert middle_strict.ratio == pytest.approx(1.1 * middle_ec3.ratio, rel=1e-9)
+
+
+def test_en_1993_leaves_out_the_shapes_it_does_not_cover() -> None:
+    from opensees_studio.core.design import ec3
+
+    project = _beam(3, section_name="L4X4X1_2", shape="L4X4X1_2")
+    report = steel_frame_check(project, _results(project), DesignSettings(code=ec3.EDITION))
+    assert all(m.status == "not designed" for m in report.members)
+    assert all(ec3.EDITION in " ".join(m.notes) for m in report.members)

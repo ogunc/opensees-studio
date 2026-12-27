@@ -42,6 +42,7 @@ import openseespy.opensees as real
 from opensees_studio.core import (
     AggregatorDOF,
     BeamWithHingesElement,
+    BrickElement,
     CircularPatch,
     Concrete01,
     CorotTrussElement,
@@ -97,6 +98,7 @@ from opensees_studio.core import (
     TendonLoad,
     TransientCase,
     TrapezoidalElementLoad,
+    Tri31Element,
     TripleFrictionPendulumElement,
     TrussElement,
     TwoNodeLinkElement,
@@ -930,6 +932,43 @@ def _quad(variant: str, behaviour: str) -> Project:
     )
 
 
+def _tri31() -> Project:
+    project = _quad("quad", "PlaneStrain2D")
+    project.elements = [
+        Tri31Element(id=1, nodes=(1, 2, 3), thickness=0.2, material_id=1),
+        Tri31Element(id=2, nodes=(1, 3, 4), thickness=0.2, material_id=1),
+    ]
+    return project
+
+
+def _brick(variant: str) -> Project:
+    corners = [(x, y, z) for z in (0.0, 1.0) for y in (0.0, 1.0) for x in (0.0, 1.0)]
+    order = (1, 2, 4, 3, 5, 6, 8, 7)
+    return Project(
+        ndm=3,
+        ndf=3,
+        nodes=[
+            Node(id=k + 1, coords=c, restraint=FIXED if c[2] == 0.0 else (False,) * 6)
+            for k, c in enumerate(corners)
+        ],
+        materials=[ElasticIsotropic(id=1, E=2e7, nu=0.2)],
+        elements=[
+            BrickElement(id=1, nodes=order, material_id=1, variant=variant)  # type: ignore[arg-type]
+        ],
+        time_series=[LinearTimeSeries(id=1)],
+        load_patterns=[
+            PlainLoadPattern(
+                id=1,
+                time_series_id=1,
+                nodal_loads=[
+                    NodalLoad(node_id=n, forces=(5.0, 0.0, -1.0, 0.0, 0.0, 0.0))
+                    for n in (5, 6, 7, 8)
+                ],
+            )
+        ],
+    )
+
+
 def _wall() -> Project:
     widths, ratios = wall_fibres(1.0, 4, web_ratio=0.003)
     return _column(
@@ -969,6 +1008,9 @@ def _all_models() -> dict[str, Model]:
                 v, b
             )
     models["MVLEM-2D"] = _wall
+    models["Tri31-PlaneStrain2D"] = _tri31
+    for variant in ("stdBrick", "bbarBrick", "SSPbrick"):
+        models[f"Brick-{variant}"] = lambda v=variant: _brick(v)
     return models
 
 

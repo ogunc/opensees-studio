@@ -154,3 +154,12 @@ then:
 - **Calculation memory**: the member, joint, connection, gusset, splice and
   Chapter J records shipped.
 - **Still out of scope**: torsion and automatic member sizing.
+
+## 8. Status update (2026-12-23): AISC 360-22
+
+AISC 360-22 is the edition of new projects (`DesignSettings.code`); a project saved
+with 360-16 keeps it. The edition travels in `Steel.edition`, so a strength reads it
+where the two texts differ: F6-4, F7-2 and F7-6, E4-10 and H3. Both texts were
+compared clause by clause for Chapters B to H and J; what 360-22 adds and the check
+does not cover is the end panel tension field (G2.3), bracing offset along the major
+axis (E4-12) and tearout of bolts through an HSS (J3-6g to J3-6i).

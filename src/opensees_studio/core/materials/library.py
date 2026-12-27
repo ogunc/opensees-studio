@@ -644,8 +644,7 @@ def materials_in_emission_order(materials: list[Any]) -> list[Any]:
     def visit(m: Any, path: frozenset[int]) -> None:
         if m.id in done or m.id in path:
             return
-        refs = m.referenced_material_ids() if isinstance(m, SignatureMaterial) else []
-        for ref in refs:
+        for ref in _references(m, materials):
             if ref in by_id:
                 visit(by_id[ref], path | {m.id})
         done.add(m.id)
@@ -656,11 +655,34 @@ def materials_in_emission_order(materials: list[Any]) -> list[Any]:
     return out
 
 
+def _references(material: Any, materials: list[Any]) -> list[int]:
+    """The ids ``material`` wraps: a Studio wrapper's, or a catalog wrapper's by name."""
+    if isinstance(material, SignatureMaterial):
+        return material.referenced_material_ids()
+    if getattr(material, "type", "") == "Catalog":
+        from opensees_studio.core.catalog_conversion import referenced_material_ids
+
+        return referenced_material_ids(material, materials)
+    return []
+
+
 def material_reference_problems(materials: list[Any]) -> list[str]:
     """Wrappers naming a missing material, or themselves."""
     ids = {m.id for m in materials}
     problems = []
     for m in materials:
+        if getattr(m, "type", "") == "Catalog":
+            from opensees_studio.core.catalog_conversion import referenced_material_names
+
+            names = {str(x.id) for x in materials if x.id != m.id}
+            names |= {x.name for x in materials if x.id != m.id}
+            problems += [
+                f"Material {m.id} ({m.gid_name}) wraps {ref!r}, which is not another "
+                "material of this project."
+                for ref in referenced_material_names(m)
+                if ref not in names
+            ]
+            continue
         if not isinstance(m, SignatureMaterial):
             continue
         for ref in m.referenced_material_ids():

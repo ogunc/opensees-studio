@@ -48,7 +48,13 @@ from typing import Any
 import numpy as np
 
 from opensees_studio.core import PathTimeSeries, Project, TransientCase
+from opensees_studio.core._base import non_finite_paths
 from opensees_studio.core.analysis import transient_case_problem
+from opensees_studio.core.design.settings import (
+    LEGACY_CONCRETE_CODE,
+    NEW_CONCRETE_CODE,
+    name_concrete_edition,
+)
 from opensees_studio.core.ground_motion import (
     content_hash_of_bytes,
     content_hash_of_file,
@@ -60,6 +66,7 @@ from opensees_studio.core.ground_motion import (
 )
 from opensees_studio.core.plane import migrate_2d_payload_to_xz
 from opensees_studio.diagnostics.performance import perf
+from opensees_studio.services.process_alive import process_alive
 
 PROJECT_FILE_SUFFIX = ".osmodel"
 
@@ -417,7 +424,12 @@ def _write_text_atomic(target: Path, text: str) -> None:
     target.parent.mkdir(parents=True, exist_ok=True)
     tmp = target.with_name(f"{target.name}.{os.getpid()}.tmp")
     try:
-        tmp.write_text(text, encoding="utf-8")
+        with tmp.open("w", encoding="utf-8") as handle:
+            handle.write(text)
+            handle.flush()
+            # On the disk before the rename, or a power cut can leave the
+            # renamed file empty on some file systems.
+            os.fsync(handle.fileno())
         os.replace(tmp, target)
     except BaseException:
         with contextlib.suppress(OSError):
@@ -479,9 +491,23 @@ def _project_json(project: Project) -> str:
     Record-backed series whose catalog entry is ``ok`` drop their values
     (they are re-read from the record file on load); ``pending_sidecar``
     entries keep theirs embedded.
+
+    Raises:
+        ValueError: a field holds NaN or an infinity (one that reached the model
+            without validation, such as an in-place list edit). JSON would write
+            it as ``null`` and the file would not load again, so nothing is written.
     """
+    bad = non_finite_paths(project.model_dump(by_alias=True))
+    if bad:
+        listed = ", ".join(bad[:5]) + (f" and {len(bad) - 5} more" if len(bad) > 5 else "")
+        raise ValueError(
+            f"The project holds a value that is not a finite number ({listed}). It was "
+            "not written: JSON stores NaN and infinity as null, and the file would no "
+            "longer open. Correct those values and save again."
+        )
     payload = project.model_dump(mode="json", by_alias=True)
     payload["schema_version"] = SCHEMA_VERSION
+    name_concrete_edition(payload.get("design"), NEW_CONCRETE_CODE)
 
     gm_status = {gm.id: gm.status for gm in project.ground_motions}
     for ts in _path_series(payload):
@@ -497,7 +523,11 @@ RUN_SNAPSHOT_SUFFIX = ".run-snapshot" + PROJECT_FILE_SUFFIX
 """``<stem>.run-snapshot.osmodel`` next to the project file."""
 
 UNTITLED_SNAPSHOT_STEM = "untitled"
-"""Stem of the snapshot of a never-saved project (kept in the app data directory)."""
+"""Stem of the snapshot of a never-saved project (kept in the app data directory).
+
+Each running instance writes its own, ``untitled-<pid>``; ``untitled`` alone is
+the shared name of earlier builds, still offered for recovery.
+"""
 
 DATA_DIR_ENV = "OPENSEES_STUDIO_DATA_DIR"
 """Environment override for the app data directory (tests point it at a temp dir)."""
@@ -527,11 +557,12 @@ def run_snapshot_path(project_path: str | Path | None) -> Path:
 
     Next to the project file as ``<stem>.run-snapshot.osmodel`` so relative
     record paths resolve exactly as they do for the project itself; for a
-    never-saved project, ``untitled.run-snapshot.osmodel`` in the app data
-    directory.
+    never-saved project, ``untitled-<pid>.run-snapshot.osmodel`` in the app
+    data directory, one per running instance so two windows never overwrite
+    each other's copy.
     """
     if project_path is None:
-        return app_data_dir() / f"{UNTITLED_SNAPSHOT_STEM}{RUN_SNAPSHOT_SUFFIX}"
+        return app_data_dir() / f"{UNTITLED_SNAPSHOT_STEM}-{os.getpid()}{RUN_SNAPSHOT_SUFFIX}"
     target = Path(project_path)
     return target.parent / f"{target.stem}{RUN_SNAPSHOT_SUFFIX}"
 
@@ -559,6 +590,40 @@ def newer_run_snapshot(project_path: str | Path) -> Path | None:
     if src.is_file() and snapshot.stat().st_mtime <= src.stat().st_mtime:
         return None
     return snapshot
+
+
+def orphaned_untitled_snapshots() -> list[Path]:
+    """Autosaves of never-saved projects whose window is gone, newest first.
+
+    The snapshot of another instance that is still running is not offered: it
+    is that window's to keep or delete. The shared ``untitled`` snapshot of an
+    older build has no owner and is always offered.
+    """
+    folder = app_data_dir()
+    if not folder.is_dir():
+        return []
+    found: list[Path] = []
+    for path in folder.glob(f"{UNTITLED_SNAPSHOT_STEM}*{RUN_SNAPSHOT_SUFFIX}"):
+        owner = path.name[: -len(RUN_SNAPSHOT_SUFFIX)][len(UNTITLED_SNAPSHOT_STEM) :]
+        if owner == "":
+            found.append(path)
+        elif owner.startswith("-") and owner[1:].isdigit():
+            pid = int(owner[1:])
+            if pid != os.getpid() and not process_alive(pid):
+                found.append(path)
+    return sorted(found, key=lambda p: p.stat().st_mtime, reverse=True)
+
+
+def adopt_untitled_snapshot(snapshot: Path) -> Path:
+    """Make an orphaned autosave this instance's own, so it follows its lifecycle.
+
+    The recovered project is unsaved, so its copy must survive until it is
+    saved or replaced, exactly as if this window had written it.
+    """
+    own = run_snapshot_path(None)
+    if snapshot != own:
+        os.replace(snapshot, own)
+    return own
 
 
 def discard_run_snapshot(project_path: str | Path | None) -> bool:
@@ -634,10 +699,11 @@ def load_project(path: str | Path, on_notice: Notice | None = None) -> Project:
         FileNotFoundError: if the path does not exist.
         pydantic.ValidationError: if the file is structurally invalid.
         ValueError: re-raised from upstream invariants (ndm/ndf, duplicate
-            ids), a ground-motion migration conflict (dt disagreement,
-            record referencing a non-existent catalog entry), a file
-            whose ``schema_version`` is newer than this build supports, or a
-            file that holds no project (empty, cut short, not JSON, not text).
+            ids; a reference to something missing is a notice, not an error), a
+            ground-motion migration conflict (dt disagreement, record referencing a
+            non-existent catalog entry), a file whose ``schema_version`` is newer
+            than this build supports, or a file that holds no project (empty, cut
+            short, not JSON, not text).
     """
     src = Path(path)
     if not src.exists():
@@ -657,6 +723,7 @@ def load_project(path: str | Path, on_notice: Notice | None = None) -> Project:
         if legacy_records:
             _migrate_embedded_records(payload, src.parent, src.stem, on_notice)
         _hydrate_record_backed_series(payload, src.parent, on_notice)
+        name_concrete_edition(payload.get("design"), LEGACY_CONCRETE_CODE)
         # Migrated: the project in memory is in the current layout, whatever version
         # the file gave (a 3D file of schema 1 or 2 has nothing else to move). A
         # version that is not a number is left for validation to refuse.
@@ -674,6 +741,17 @@ def load_project(path: str | Path, on_notice: Notice | None = None) -> Project:
             on_notice(str(w.message))
         else:
             warnings.warn(w.message, w.category, stacklevel=2)
+    # A file edited by hand or written by a faulty build may point at a node,
+    # section or pattern it does not hold. It still opens, so it can be
+    # repaired, but say so now rather than fail later at a drawing or a run.
+    try:
+        project.validate_references()
+    except ValueError as exc:
+        message = f"{src.name} refers to objects it does not hold. {exc}"
+        if on_notice is not None:
+            on_notice(message)
+        else:
+            warnings.warn(message, UserWarning, stacklevel=2)
     # A case that loads but cannot run as stored (an HHT α out of its range) is
     # named now, not only when Run stops on it.
     for case in project.analyses:

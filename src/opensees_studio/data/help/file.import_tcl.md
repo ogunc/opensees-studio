@@ -13,6 +13,11 @@ Tcl is interpreted, never executed: only the model commands, variables,
 recorders and terminal output are counted and left out; define the cases in
 the GUI instead.
 
+`expr` follows Tcl's arithmetic: `7/2` is 3 (two integers divide to an
+integer), `7.0/2` is 3.5, `^` is a bitwise XOR and `**` the power, and
+`int`, `double`, `round`, `ceil`, `floor`, `fmod`, `hypot`, `pow` and the
+trigonometric functions are evaluated.
+
 # What comes across
 - `model` (the -ndm/-ndf pair: 2D frame or truss, 3D frame or truss) and
   `node`, `fix`, `mass`, `equalDOF`, `rigidLink`, `rigidDiaphragm`.

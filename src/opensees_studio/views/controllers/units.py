@@ -8,6 +8,7 @@ from PySide6.QtCore import QObject
 from PySide6.QtWidgets import QComboBox, QInputDialog, QMessageBox
 
 from opensees_studio.core import UnitConverter, UnitSystem
+from opensees_studio.core.units import unit_system_label
 from opensees_studio.views.controllers.shell import Shell
 
 
@@ -37,7 +38,7 @@ class UnitsController(QObject):
             "system. The model keeps the units its values were entered in."
         )
         for u in UnitSystem:
-            self.combo.addItem(u.value, u)
+            self.combo.addItem(unit_system_label(u), u)
         self.combo.currentIndexChanged.connect(self._on_combo_changed)
 
     def current(self) -> UnitSystem:
@@ -62,9 +63,9 @@ class UnitsController(QObject):
                 "Open or create a project first.",
             )
             return
-        choices = [u.value for u in UnitSystem]
-        current_value = self.current().value
-        current_idx = choices.index(current_value)
+        systems = list(UnitSystem)
+        choices = [unit_system_label(u) for u in systems]
+        current_idx = systems.index(self.current())
         choice, ok = QInputDialog.getItem(
             self._window,
             "Set Display Units",
@@ -75,7 +76,7 @@ class UnitsController(QObject):
         )
         if not ok:
             return
-        new_units = next(u for u in UnitSystem if u.value == choice)
+        new_units = systems[choices.index(choice)]
         if new_units is self.current():
             return
         self.set_display(new_units)
@@ -106,7 +107,7 @@ class UnitsController(QObject):
         self._vm.project.meta.display_units = chosen
         self._vm.mark_dirty()
         self.sync_combo()
-        self._shell.log(f"Display units set to {chosen.value}.")
+        self._shell.log(f"Display units set to {unit_system_label(chosen)}.")
         self.apply()
 
     def apply(self) -> None:

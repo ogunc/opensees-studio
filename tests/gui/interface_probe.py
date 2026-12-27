@@ -26,6 +26,7 @@ from PySide6.QtWidgets import (
     QMenu,
     QPlainTextEdit,
     QTabBar,
+    QTableView,
     QTableWidget,
     QTabWidget,
     QTextEdit,
@@ -47,6 +48,17 @@ NEEDS_RESULTS = {
     "ExportAnimationDialog": "TransientShapes, the deformed shapes of a transient run",
     "InfluenceLineDialog": "InfluenceLineResults, a solved influence line case",
 }
+
+
+#: What the probe cannot make up: each needs the window's ribbon (its own tests are
+#: ``tests/gui/test_ribbon_customize.py`` and ``test_ribbon.py``).
+NEEDS_THE_RIBBON = {
+    "CustomizeRibbonDialog": "the ribbon's tabs, items and preferences",
+    "_Popup": "the ribbon whose collapsed tab it shows",
+}
+
+#: Everything the walk does not build, with why.
+NOT_BUILDABLE = {**NEEDS_RESULTS, **NEEDS_THE_RIBBON}
 
 
 def sample_project() -> Any:
@@ -106,6 +118,10 @@ def _arguments(project: Any) -> dict[str, Any]:
         "show_node_labels": True,
         "show_element_labels": True,
         "frequencies_hz": [1.0, 2.0],
+        # The design dialogs of the fork open on the results of the cases run so
+        # far: none here, so each says what to run first.
+        "case_results": {},
+        "tables": [],
         "parent": None,
     }
 
@@ -119,6 +135,7 @@ def _class_arguments(project: Any) -> dict[str, dict[str, Any]]:
     from opensees_studio.core.model_tables import joint_table
     from opensees_studio.core.number_format import with_copy_text
     from opensees_studio.core.object_info import node_info
+    from opensees_studio.core.slab_outline import SlabOutline, rectangle
     from opensees_studio.core.units import UnitSystem
     from opensees_studio.core.view_settings import ViewSettings
     from opensees_studio.services.engines import SolverSettings
@@ -133,7 +150,26 @@ def _class_arguments(project: Any) -> dict[str, dict[str, Any]]:
     named = [(p.id, p.name or f"Pattern {p.id}") for p in project.load_patterns]
     runner = AnalysisRunner()
     return {
+        "AreaMeshDialog": {"current": None, "default": 1.0},
+        "AppurtenanceEditor": {"elevation": 10.0},
         "CombinationsPage": {"preview": lambda: None},
+        "ConductorLoadsDialog": {"heights": {"Conductor": 20.0}},
+        "CouplingBeamsTab": {
+            "beams": [],
+            "selected": [],
+            "defaults": {},
+            "length": "m",
+            "stress": "Pa",
+        },
+        "DrawingsExportDialog": {"sheets": lambda _language: [("S-001", "Plan")]},
+        "RowTable": {"columns": ["Name", "Value"], "add_text": "Add", "blank": ["", "0"]},
+        "SagTensionDialog": {"diameter": 0.02, "weight": 10.0, "pressure": 500.0, "ice": 0.0},
+        "TankBeamTab": {"common": lambda: (28e6, 420e6, "normal")},
+        "StoreyChecksView": {
+            "table_view": lambda _table: QTableView(),
+            "updates": {},
+            "apply": None,
+        },
         "ExtrudeDialog": {
             "sections": [(s.id, s.name or f"Section {s.id}") for s in project.sections]
         },
@@ -160,9 +196,16 @@ def _class_arguments(project: Any) -> dict[str, dict[str, Any]]:
         "RunStatusWidget": {"runner": runner},
         "SolverSettingsDialog": {"settings": SolverSettings()},
         "SpreadsheetTable": {"table": joint_table(project)},
+        "SlabOutlineDialog": {
+            "slab": SlabOutline(0.0, tuple(rectangle((3.0, 3.0), 6.0, 6.0)), 1, 1.0)
+        },
         "StartPage": {"recent": RecentFiles()},
         "SupportSpringDialog": {"kind": "area"},
+        "VerificationDialog": {"log": lambda _text: None},
         "ViewColorsDialog": {"settings": ViewSettings()},
+        "WallLabelsDialog": {"shells": [], "labels": {"pier": ["P1"], "spandrel": ["S1"]}},
+        "_DirectionRow": {"direction": 2},
+        "_Form": {"kind": "flange_plate"},
     }
 
 

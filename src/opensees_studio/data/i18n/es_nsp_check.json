@@ -1,0 +1,17 @@
+{
+  "SPANISH_NSP": {
+    "Target displacement — ASCE 41-23 Nonlinear Static Procedure": "Desplazamiento objetivo — procedimiento estático no lineal de ASCE 41-23",
+    "Quantity": "Magnitud",
+    "Value": "Valor",
+    "Elastic period Ti": "Período elástico Ti",
+    "Elastic stiffness Ki": "Rigidez elástica Ki",
+    "Effective stiffness Ke": "Rigidez efectiva Ke",
+    "Effective yield strength Vy": "Resistencia de fluencia efectiva Vy",
+    "Yield displacement Δy": "Desplazamiento de fluencia Δy",
+    "Post-yield slope α1": "Pendiente posfluencia α1",
+    "Negative slope α2": "Pendiente negativa α2",
+    "Effective period Te": "Período efectivo Te",
+    "Effective seismic weight W": "Peso sísmico efectivo W",
+    "Target displacement δt": "Desplazamiento objetivo δt"
+  }
+}

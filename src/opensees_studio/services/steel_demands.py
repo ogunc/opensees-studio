@@ -90,7 +90,7 @@ def alternative_demands(
 ) -> tuple[dict[str, np.ndarray], float]:
     """One load alternative's demands on ``element`` at the stations, and its ``Cb``."""
     values: dict[str, np.ndarray] = {}
-    for component in ("N", "V2", "V3", "M2", "M3"):
+    for component in ("N", "V2", "V3", "T", "M2", "M3"):
         total = np.zeros(STATIONS)
         for cid, factor in alt.items():
             per_case = fields[cid].get(component, {}).get(element.id)

@@ -312,6 +312,73 @@ class QuadElement(Entity):
     )
 
 
+class Tri31Element(Entity):
+    """Three-node 2D triangle (plane stress or plane strain) — ``element tri31``.
+
+    The constant-strain triangle of OpenSees, for meshes of soil or of a 2D
+    continuum that quadrilaterals do not fit. Requires ``ndm=2, ndf=2``; the
+    nodes go counter-clockwise. ``rho`` overrides the material's density and
+    ``b1``, ``b2`` are body forces per unit volume (global X and Z, the
+    model's plane).
+    """
+
+    type: Literal["Tri31"] = "Tri31"
+    nodes: tuple[PositiveInt, PositiveInt, PositiveInt]
+    thickness: PositiveFloat = Field(..., description="Out-of-plane thickness.")
+    material_id: PositiveInt
+    behaviour: Literal["PlaneStress2D", "PlaneStrain2D"] = "PlaneStrain2D"
+    pressure: float = Field(default=0.0, description="Surface pressure on the element.")
+    rho: float = Field(default=0.0, ge=0.0, description="Mass density override (0: material).")
+    b1: float = Field(default=0.0, description="Body force per unit volume in global X.")
+    b2: float = Field(default=0.0, description="Body force per unit volume in global Z.")
+
+    serialize_without_defaults = omit_when_default("behaviour", "pressure", "rho", "b1", "b2")
+
+
+class BrickElement(Entity):
+    """Eight-node 3D solid — ``element stdBrick``, ``bbarBrick`` or ``SSPbrick``.
+
+    A hexahedron of an ``nDMaterial`` (ElasticIsotropic, J2Plasticity, the
+    multi-yield soils): ``stdBrick`` is the trilinear isoparametric brick,
+    ``bbarBrick`` its B-bar form for nearly incompressible materials, and
+    ``SSPbrick`` the stabilized single-point brick (one integration point,
+    cheap and free of locking). Requires ``ndm=3, ndf=3``. Nodes 1 to 4 are one
+    face counter-clockwise seen from the inside, 5 to 8 the opposite face in
+    the same order. ``b1`` to ``b3`` are body forces per unit volume (global
+    X, Y, Z); the self weight of a soil is ``b3 = -ρ g``.
+    """
+
+    type: Literal["Brick"] = "Brick"
+    variant: Literal["stdBrick", "bbarBrick", "SSPbrick"] = "stdBrick"
+    nodes: tuple[
+        PositiveInt,
+        PositiveInt,
+        PositiveInt,
+        PositiveInt,
+        PositiveInt,
+        PositiveInt,
+        PositiveInt,
+        PositiveInt,
+    ]
+    material_id: PositiveInt
+    b1: float = Field(default=0.0, description="Body force per unit volume in global X.")
+    b2: float = Field(default=0.0, description="Body force per unit volume in global Y.")
+    b3: float = Field(default=0.0, description="Body force per unit volume in global Z.")
+
+    serialize_without_defaults = omit_when_default("variant", "b1", "b2", "b3")
+
+
+#: The faces of a brick, as indices into its nodes, each seen from outside.
+BRICK_FACES: tuple[tuple[int, int, int, int], ...] = (
+    (0, 3, 2, 1),
+    (4, 5, 6, 7),
+    (0, 1, 5, 4),
+    (1, 2, 6, 5),
+    (2, 3, 7, 6),
+    (3, 0, 4, 7),
+)
+
+
 class ShellMITC4Element(Entity):
     """Four-node shell — ``element ShellMITC4``.
 
@@ -325,9 +392,25 @@ class ShellMITC4Element(Entity):
     :class:`~opensees_studio.core.sections.ElasticMembranePlateSection`.
     """
 
+    serialize_without_defaults = omit_when_default("mesh_size", "pier", "spandrel")
+
     type: Literal["ShellMITC4"] = "ShellMITC4"
     nodes: tuple[PositiveInt, PositiveInt, PositiveInt, PositiveInt]
     section_id: PositiveInt
+    mesh_size: PositiveFloat | None = Field(
+        default=None,
+        description="An area object: Run meshes it into shells no larger than this (core.area_mesh).",
+    )
+    pier: str | None = Field(
+        default=None,
+        max_length=64,
+        description="Pier label: the shells of one storey with it are one wall pier.",
+    )
+    spandrel: str | None = Field(
+        default=None,
+        max_length=64,
+        description="Spandrel label: the connected shells with it are one spandrel.",
+    )
 
     @model_validator(mode="after")
     def _distinct_nodes(self) -> ShellMITC4Element:
@@ -371,9 +454,21 @@ class ShellDKGTElement(Entity):
     Requires ``ndm=3``.
     """
 
+    serialize_without_defaults = omit_when_default("pier", "spandrel")
+
     type: Literal["ShellDKGT"] = "ShellDKGT"
     nodes: tuple[PositiveInt, PositiveInt, PositiveInt]
     section_id: PositiveInt
+    pier: str | None = Field(
+        default=None,
+        max_length=64,
+        description="Pier label: the shells of one storey with it are one wall pier.",
+    )
+    spandrel: str | None = Field(
+        default=None,
+        max_length=64,
+        description="Spandrel label: the connected shells with it are one spandrel.",
+    )
 
     @model_validator(mode="after")
     def _distinct_nodes(self) -> ShellDKGTElement:
@@ -415,6 +510,8 @@ Element = Annotated[
     | ZeroLengthSectionElement
     | BeamWithHingesElement
     | QuadElement
+    | Tri31Element
+    | BrickElement
     | ShellMITC4Element
     | ShellDKGQElement
     | ShellNLDKGQElement

@@ -249,3 +249,30 @@ def test_the_recovery_copy_waits_for_unsaved_changes_and_for_the_run_to_end(
     rig.files.autosave()
     assert snapshot.is_file()
     assert target.is_file() and rig.vm.is_dirty  # the project file is not touched
+
+
+def test_recover_takes_a_crashed_windows_copy_and_leaves_an_open_ones(
+    qtbot, tmp_path, monkeypatch
+) -> None:  # type: ignore[no-untyped-def]
+    from opensees_studio.core import Project
+    from opensees_studio.services import persistence
+
+    data = tmp_path / "data"
+    data.mkdir()
+    monkeypatch.setenv("OPENSEES_STUDIO_DATA_DIR", str(data))
+    suffix = persistence.RUN_SNAPSHOT_SUFFIX
+    project = Project(nodes=[Node(id=7, coords=(1.0, 2.0, 3.0))])
+    (data / f"untitled-111{suffix}").write_text(persistence._project_json(Project()))
+    (data / f"untitled-222{suffix}").write_text(persistence._project_json(project))
+    monkeypatch.setattr(persistence, "process_alive", lambda pid: pid == 111)
+
+    rig = _Rig(qtbot, tmp_path)
+    assert rig.files.recoverable_untitled() == data / f"untitled-222{suffix}"
+    rig.files.recover_untitled()
+    assert rig.vm.project is not None and [n.id for n in rig.vm.project.nodes] == [7]
+    assert rig.vm.is_dirty and rig.vm.path is None
+    # The crashed window's copy is this window's now; the open window keeps its own.
+    assert rig.vm.run_snapshot_path.is_file()
+    assert not (data / f"untitled-222{suffix}").exists()
+    assert (data / f"untitled-111{suffix}").is_file()
+    assert rig.files.recoverable_untitled() is None

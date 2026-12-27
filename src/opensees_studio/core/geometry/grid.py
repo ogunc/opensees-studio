@@ -48,7 +48,7 @@ class GridLine(BaseModel):
     - ``color``:     hex colour string ("#RRGGBB")
     """
 
-    model_config = ConfigDict(extra="forbid", validate_assignment=True)
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False, validate_assignment=True)
 
     id: str = Field(..., min_length=1)
     ordinate: float
@@ -78,7 +78,7 @@ class GridSystem(BaseModel):
     Lines whose ``visible`` is off are left out of all of them.
     """
 
-    model_config = ConfigDict(extra="forbid", validate_assignment=True)
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False, validate_assignment=True)
     serialize_without_defaults = omit_when_default(
         "system_type", "show_labels", "label_content", "label_size", "label_color"
     )
@@ -445,7 +445,7 @@ class CoordinateSystem(BaseModel):
     form). All angles default to 0 → identity orientation.
     """
 
-    model_config = ConfigDict(extra="forbid", validate_assignment=True)
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False, validate_assignment=True)
 
     origin: tuple[float, float, float] = (0.0, 0.0, 0.0)
     rotation_deg: tuple[float, float, float] = (0.0, 0.0, 0.0)
@@ -491,7 +491,7 @@ class CoordinateSystem(BaseModel):
 class CoordinateGridSystem(BaseModel):
     """A named (coordinate system + grid system) pair — SAP2000 equivalent."""
 
-    model_config = ConfigDict(extra="forbid", validate_assignment=True)
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False, validate_assignment=True)
 
     name: str = Field(..., min_length=1)
     coord: CoordinateSystem = Field(default_factory=CoordinateSystem)

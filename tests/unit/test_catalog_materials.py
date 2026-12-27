@@ -94,19 +94,18 @@ def test_a_wired_type_emits_its_command_exactly() -> None:
     ops.uniaxialMaterial.assert_called_once_with("Elastic", 7, 30000.0)
 
 
-def test_an_unwired_type_fails_loudly() -> None:
-    """The catalog promises 58 materials; only what is verified may be emitted."""
+def test_a_type_this_build_cannot_run_fails_loudly() -> None:
+    """Every catalog material is wired, or refused with the reason."""
     ops = MagicMock()
-    material = CatalogMaterial(id=1, gid_name="Viscous", parameters={"damping_coefficient_c": 1.0})
+    material = CatalogMaterial(id=1, gid_name="Damage2p")
 
     with pytest.raises(NotImplementedError) as excinfo:
         emit_catalog_material(material, ops)
 
     message = str(excinfo.value)
-    assert "Viscous" in message
-    assert "no emitter yet" in message
-    assert "Elastic" in message  # says what *is* wired
-    ops.uniaxialMaterial.assert_not_called()
+    assert "Damage2p" in message
+    assert "cannot be analysed" in message
+    ops.nDMaterial.assert_not_called()
 
 
 def test_a_missing_parameter_names_itself() -> None:
@@ -117,8 +116,9 @@ def test_a_missing_parameter_names_itself() -> None:
         emit_catalog_material(material, ops)
 
 
-def test_the_wired_set_is_small_and_named() -> None:
-    assert wired_names() == ["Elastic"]
+def test_the_wired_set_is_named() -> None:
+    names = wired_names()
+    assert "Elastic" in names and "Steel02" in names and "Damage2p" not in names
 
 
 def test_the_specs_are_loaded_lazily() -> None:

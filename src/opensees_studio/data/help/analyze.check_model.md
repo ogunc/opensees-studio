@@ -19,6 +19,9 @@ It never changes the model. **Run** performs the same check on its way in.
 - **Broken members** — an element that refers to a node that no longer exists,
   lists the same node twice, or has zero length (two nodes at the same point). A
   zero-length element or bearing whose nodes are *apart* is a warning.
+- **Joints out of order**: a quad or a triangle takes its joints counter-clockwise (X to
+  the right, Z up), a brick its bottom face counter-clockwise from above and then the top
+  one. The other way round it would deform against its loads: Run refuses it.
 - **Separate parts** — a part with no support is a rigid body (*error*). Several
   supported parts are a *warning*; when two nodes of different parts sit at the
   same point the message names them, because that is nearly always a node that

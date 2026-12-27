@@ -61,7 +61,7 @@ Sections are what frame, shell and zero-length-section elements point at.
   yields and cracks where the material does, and needs a non-linear case.
 - **Section aggregator** — several responses (axial, bending, shear, torsion)
   combined into one section, each with its own material or section.
-- **Plate section** (shell) — E, ν, thickness h and density ρ.
+- **Plate section** (shell) — E, ν (below 0.5), thickness h and density ρ.
 - **LayeredShell** (shell) — a table of layers, each a plate material and a
   thickness, from one face to the other: concrete layers (`PlateFromPlaneStress`
   of `PlasticDamageConcretePlaneStress`, or `PlateFiber`) and rebar layers

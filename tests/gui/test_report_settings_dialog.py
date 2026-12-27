@@ -139,6 +139,7 @@ def test_the_report_tab_and_menu_hold_the_report_commands(qtbot) -> None:  # typ
         mw._act_preview_report,
         mw._act_export_report,
         mw._act_calc_memory,
+        mw._act_export_results_workbook,
     ]
     mw._ribbon.setCurrentTab("report")
     assert mw._act_report_settings.isEnabled()

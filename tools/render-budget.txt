@@ -11,8 +11,9 @@
 # margin and only catches an order-of-magnitude regression.
 #
 # model                     actors   build_ms
-grid-6x6x3                       6         40
-grid-6x6x3-supported             7         45
-grid-6x6x3-loaded                8        150
-grid-10x10x5-supported           7         90
-grid-14x14x8-supported           7        210
+grid-6x6x3                       5         40
+grid-6x6x3-supported             6         45
+grid-6x6x3-loaded                7        150
+grid-10x10x5-supported           6         90
+grid-14x14x8-supported           6        210
+grid-22x22x21-supported          6       1000

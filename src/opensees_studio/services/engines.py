@@ -57,7 +57,17 @@ OPENSEES_PY = "openseespy"
 
 #: Case types the OpenSeesPy engine runs (``AnalysisCase.type``).
 OPENSEES_CASE_TYPES = frozenset(
-    {"Static", "Staged", "Modal", "Transient", "Pushover", "ResponseSpectrum", "InfluenceLine"}
+    {
+        "Static",
+        "Staged",
+        "Modal",
+        "Transient",
+        "Pushover",
+        "ResponseSpectrum",
+        "InfluenceLine",
+        "Buckling",
+        "IDA",
+    }
 )
 
 #: The only Python the Windows OpenSeesPy 3.8.0.0 wheel loads on (its

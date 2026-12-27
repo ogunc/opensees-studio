@@ -1,0 +1,21 @@
+{
+ "SPANISH_HINGES": {
+  "Hinges of steel beams and columns at δt — AISC 342-22": "Rótulas de vigas y columnas de acero en δt — AISC 342-22",
+  "Member": "Barra",
+  "End": "Extremo",
+  "Role": "Función",
+  "Shape": "Perfil",
+  "Level met": "Nivel alcanzado",
+  "Beam": "Viga",
+  "Column": "Columna",
+  "C2.2 line 1": "C2.2 línea 1",
+  "C2.2 line 2": "C2.2 línea 2",
+  "C2.2 line 3 (interpolated)": "C2.2 línea 3 (interpolada)",
+  "C3.6 line 1": "C3.6 línea 1",
+  "C3.6 line 2": "C3.6 línea 2",
+  "C3.6 line 3 (interpolated)": "C3.6 línea 3 (interpolada)",
+  "C3.6 tension line 1": "C3.6 tracción línea 1",
+  "C3.6 tension line 2": "C3.6 tracción línea 2",
+  "C3.6 (PG/Pye > 0.6)": "C3.6 (PG/Pye > 0,6: elástica)"
+ }
+}

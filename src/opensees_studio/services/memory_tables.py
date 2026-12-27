@@ -2,7 +2,8 @@
 
 Each design check that adds tables to the memory (the AISC 341 joints, the
 AISC 358 RBS connections, the SCBF gussets, joints and splices, the Chapter J
-connection checks, the SCBF capacity design) is a function here that returns its
+connection checks, the SCBF, BRBF and EBF capacity design, the BRB braces, and the material quantities of
+the model) is a function here that returns its
 :class:`Table` objects for a report, registered in :data:`MEMORY_SECTIONS` in
 the order the memory prints them. ``services/calc_memory.py`` renders the same
 tables as HTML, Markdown, LaTeX and OpenDocument, so a new check is one function
@@ -15,11 +16,13 @@ cells are text already: no format escapes them differently from another.
 
 from __future__ import annotations
 
+import math
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any, Literal
 
 from opensees_studio.core.number_format import format_number
+from opensees_studio.core.units import labels_for
 
 #: How a heading part is written: a label of the language, text from the model
 #: (escaped by every format), or plain characters (separators, ids).
@@ -46,6 +49,8 @@ class Table:
     odt_name: str
     level: int = 2
     """2 for a section of the memory, 3 for the detail of one item of it."""
+    translated: bool = False
+    """The cells carry the checks' own words: the memory writes them in its language."""
 
 
 def fmt(value: float) -> str:
@@ -62,6 +67,7 @@ class Ids:
     def __init__(self, project: Any = None) -> None:
         from opensees_studio.core.labels import label_maps
 
+        self.project = project
         self._nodes, self._elements = label_maps(project) if project is not None else ({}, {})
 
     def node(self, node_id: int) -> str:
@@ -79,7 +85,7 @@ def _section(key: str, odt_name: str, columns: tuple[Column, ...], rows: list[li
 def _joint_rows(report: Any, ids: Ids) -> list[list[str]]:
     return [
         [
-            ids.node(j.node_id),
+            ids.node(j.node_id) + (f" ({j.direction})" if j.direction else ""),
             fmt(j.ratio),
             j.status,
             fmt(j.panel_ratio),
@@ -429,7 +435,438 @@ def _capacity_design(report: Any, ids: Ids) -> list[Table]:
     return [_section("capacity_design", "Capacity", columns, _capacity_rows(report, ids))]
 
 
+def _composite_beams(report: Any, ids: Ids) -> list[Table]:
+    """Design → Composite Beams (AISC 360-22 Chapter I): a summary and each beam's checks."""
+    composite = getattr(report, "composite", None)
+    if composite is None or not composite.rows:
+        return []
+    rows: list[list[str]] = []
+    details: list[Table] = []
+    for row in composite.rows:
+        result = row.result
+        if result is None:
+            rows.append([row.label, row.shape, row.deck, fmt(row.span), *["-"] * 6, "not checked"])
+            continue
+        rows.append(
+            [
+                row.label,
+                row.shape,
+                row.deck,
+                fmt(row.span),
+                fmt(result.b),
+                str(result.studs_per_half),
+                f"{100.0 * result.composite:.0f} %",
+                fmt(result.inertia),
+                fmt(result.camber) if result.camber > 0.0 else "-",
+                fmt(result.ratio),
+                row.status,
+            ]
+        )
+        heading: tuple[tuple[PartKind, str], ...] = (
+            ("label", "composite_beam"),
+            ("plain", " "),
+            ("text", f"{row.label} - {row.shape}"),
+        )
+        lines = [
+            [check.name, check.equation, fmt(check.demand), fmt(check.capacity), fmt(check.ratio)]
+            for check in result.checks
+        ]
+        lines += [[name, text, "", "", "OK" if met else "NG"] for name, met, text in result.details]
+        lines += [[note, "", "", "", ""] for note in row.notes]
+        check_columns = ("check", "equation", "demand", "capacity", "ratio")
+        details.append(Table(heading, check_columns, lines, "CompositeBeam", level=3))
+    columns = (
+        "beam",
+        "shape",
+        "slab",
+        "span",
+        "effective_width",
+        "studs_half",
+        "composite_pct",
+        "composite_inertia",
+        "camber",
+        "ratio",
+        "status",
+    )
+    return [_section("composite_beams", "CompositeBeams", columns, rows), *details]
+
+
+def _brbf_braces(report: Any, ids: Ids) -> list[Table]:
+    """Design → BRB Braces (AISC 341-22 F4): strength, adjusted strengths and core strain."""
+    brbf = getattr(report, "brbf", None)
+    if brbf is None or not brbf.rows:
+        return []
+    rows: list[list[str]] = []
+    for row in brbf.rows:
+        d = row.deformation
+        deformation = (
+            [fmt(d.delta_b), f"{100.0 * d.drift_ratio:.2f} %", fmt(d.scale), fmt(d.two_delta_bm)]
+            if d is not None
+            else ["-"] * 4
+        )
+        strain = f"{100.0 * d.strain:.2f} %" if d is not None else "-"
+        if d is not None and row.tested_strain is not None:
+            sign = "≤" if row.strain_ok else ">"
+            strain += f" {sign} {100.0 * row.tested_strain:.2f} %"
+        rows.append(
+            [
+                ids.element(row.element_id),
+                fmt(row.asc),
+                fmt(row.lysc),
+                fmt(row.pu),
+                fmt(row.strength),
+                fmt(row.ratio),
+                fmt(row.tension),
+                fmt(row.compression),
+                *deformation,
+                strain,
+                row.status,
+            ]
+        )
+    strength = Raw("Pysc/Ω" if getattr(brbf, "method", "LRFD") == "ASD" else "φPysc")
+    columns: tuple[Column, ...] = (
+        "brace",
+        Raw("Asc"),
+        Raw("Lysc"),
+        Raw("Pu"),
+        strength,
+        "ratio",
+        Raw("ωRyPysc"),
+        Raw("βωRyPysc"),
+        Raw("Δb"),
+        Raw("2Cdδxe/(Ie h)"),
+        "scale_factor",
+        Raw("2Δbm"),
+        "core_strain",
+        "status",
+    )
+    return [_section("brbf_braces", "BrbBraces", columns, rows)]
+
+
+def _ebf_links(report: Any, ids: Ids) -> list[Table]:
+    """Design → EBF Links (AISC 341-22 F3): shear, rotation, stiffeners, adjusted shear."""
+    ebf = getattr(report, "ebf", None)
+    if ebf is None or not ebf.rows:
+        return []
+    rows: list[list[str]] = []
+    for row in ebf.rows:
+        s, rotation, stiff = row.strength, row.rotation, row.stiffeners
+        spacing = "-"
+        if stiff is not None and stiff.spacing is not None:
+            spacing = fmt(stiff.spacing)
+        elif stiff is not None and stiff.at_ends:
+            spacing = f"1.5bf = {fmt(stiff.end_offset)}"
+        rows.append(
+            [
+                ids.element(row.element_id),
+                row.shape or "-",
+                fmt(row.e),
+                fmt(s.vp) if s else "-",
+                fmt(s.mp) if s else "-",
+                fmt(row.length_ratio) if s else "-",
+                fmt(row.vr),
+                fmt(row.available),
+                fmt(row.ratio),
+                fmt(rotation.gamma_p) if rotation else "-",
+                fmt(row.rotation_limit) if s else "-",
+                spacing,
+                fmt(row.adjusted),
+                fmt(row.alpha) if row.alpha is not None else "-",
+                row.status,
+            ]
+        )
+    strength = Raw("Vn/Ω" if getattr(ebf, "method", "LRFD") == "ASD" else "φVn")
+    columns: tuple[Column, ...] = (
+        "link",
+        "shape",
+        Raw("e"),
+        Raw("Vp"),
+        Raw("Mp"),
+        Raw("e/(Mp/Vp)"),
+        Raw("Vu"),
+        strength,
+        "ratio",
+        Raw("γp"),
+        Raw("γp,max"),
+        "stiffener_spacing",
+        Raw("1.25RyVn"),
+        Raw("α"),
+        "status",
+    )
+    return [_section("ebf_links", "EbfLinks", columns, rows)]
+
+
+def _spsw_panels(report: Any, ids: Ids) -> list[Table]:
+    """Design → SPSW Panels (AISC 341-22 F5): web shear, stiffness and HBE demands."""
+    spsw = getattr(report, "spsw", None)
+    if spsw is None or not spsw.rows:
+        return []
+    rows: list[list[str]] = []
+    for row in spsw.rows:
+        rows.append(
+            [
+                row.name,
+                fmt(row.tw),
+                fmt(row.lcf),
+                fmt(row.height),
+                fmt(math.degrees(row.alpha)),
+                fmt(row.vu),
+                fmt(row.available),
+                fmt(row.ratio),
+                fmt(row.vbe_inertia_min),
+                fmt(row.hbe_w),
+                fmt(row.hbe_ratio),
+                row.status,
+            ]
+        )
+    strength = Raw("Vn/Ω" if getattr(spsw, "method", "LRFD") == "ASD" else "φVn")
+    columns: tuple[Column, ...] = (
+        "spsw_panel",
+        Raw("tw"),
+        Raw("Lcf"),
+        Raw("h"),
+        Raw("α"),
+        Raw("Vu"),
+        strength,
+        "ratio",
+        Raw("Ic,min"),
+        Raw("wu HBE"),
+        Raw("2Ms/φMp"),
+        "status",
+    )
+    return [_section("spsw_panels", "SpswPanels", columns, rows)]
+
+
+def _deck_diaphragms(report: Any, ids: Ids) -> list[Table]:
+    """Design → Deck Diaphragms: Fpx (ASCE 7 12.10), chord, collector and the SDI deck shear."""
+    found = getattr(report, "diaphragms", None)
+    if found is None or not found.rows:
+        return []
+    rows = [
+        [
+            row.name,
+            fmt(row.force),
+            fmt(row.weight),
+            fmt(row.fpx),
+            fmt(row.unit_shear),
+            fmt(row.chord),
+            fmt(row.collector),
+            fmt(row.v_deck),
+            fmt(row.available),
+            fmt(row.ratio),
+            fmt(row.g_prime),
+            row.status,
+        ]
+        for row in found.rows
+    ]
+    strength = Raw("Sn/Ω [kip/ft]" if getattr(found, "method", "LRFD") == "ASD" else "φSn [kip/ft]")
+    columns: tuple[Column, ...] = (
+        "diaphragm",
+        Raw("Fx"),
+        Raw("wpx"),
+        Raw("Fpx"),
+        Raw("v"),
+        "chord",
+        Raw("Fc/Fpx v Lc"),
+        Raw("v [kip/ft]"),
+        strength,
+        "ratio",
+        Raw("G' [kip/in]"),
+        "status",
+    )
+    return [_section("deck_diaphragms", "DeckDiaphragms", columns, rows)]
+
+
+def _steel_joints(report: Any, ids: Ids) -> list[Table]:
+    """Design → Flange Plates, Gussets and HSS Joints: the limit state that governs each."""
+    found = getattr(report, "steel_joints", None)
+    if found is None or not found.rows:
+        return []
+    rows = []
+    for row in found.rows:
+        worst = row.governing
+        rows.append(
+            [
+                row.label,
+                row.members,
+                worst.check.name if worst is not None else "",
+                worst.check.clause if worst is not None else "",
+                fmt(worst.check.demand) if worst is not None else "",
+                fmt(worst.check.capacity) if worst is not None else "",
+                fmt(row.ratio) if worst is not None else "",
+                worst.load_set if worst is not None else "",
+                row.status,
+            ]
+        )
+    columns: tuple[Column, ...] = (
+        "joint",
+        "members",
+        "governing",
+        "clause",
+        "demand",
+        "capacity",
+        "ratio",
+        "load_set",
+        "status",
+    )
+    table = _section("steel_joints", "SteelJoints", columns, rows)
+    return [replace(table, translated=True)]
+
+
+def _joists(report: Any, ids: Ids) -> list[Table]:
+    """Design → Steel Joists (SJI 100-2020): a summary and each member's checks."""
+    joists = getattr(report, "joists", None)
+    if joists is None or not joists.rows:
+        return []
+    rows: list[list[str]] = []
+    details: list[Table] = []
+    for row in joists.rows:
+        result = row.result
+        if result is None or not result.checks:
+            rows.append([row.label, row.designation, fmt(row.span), "-", "-", "not checked"])
+            continue
+        rows.append(
+            [
+                row.label,
+                row.designation,
+                fmt(row.span),
+                fmt(result.inertia) if result.inertia > 0.0 else "-",
+                fmt(result.ratio),
+                row.status,
+            ]
+        )
+        heading: tuple[tuple[PartKind, str], ...] = (
+            ("label", "joist"),
+            ("plain", " "),
+            ("text", f"{row.label} - {row.designation}"),
+        )
+        lines = [
+            [check.name, check.equation, fmt(check.demand), fmt(check.capacity), fmt(check.ratio)]
+            for check in result.checks
+        ]
+        lines += [[note, "", "", "", ""] for note in row.notes]
+        check_columns = ("check", "equation", "demand", "capacity", "ratio")
+        details.append(Table(heading, check_columns, lines, "Joist", level=3))
+    columns = ("member", "designation", "span_ft", "joist_inertia", "ratio", "status")
+    return [_section("sji_joists", "SjiJoists", columns, rows), *details]
+
+
+def _floor_vibration(report: Any, ids: Ids) -> list[Table]:
+    """Design → Floor Vibration (AISC DG11 Chapter 4): a summary and each bay's steps."""
+    project = ids.project
+    composite = getattr(getattr(project, "design", None), "composite", None)
+    if project is None or composite is None or not composite.floor_bays:
+        return []
+    from opensees_studio.services.floor_vibration import floor_vibration_check
+
+    rows: list[list[str]] = []
+    details: list[Table] = []
+    for row in floor_vibration_check(project).rows:
+        bay, result = row.bay, row.result
+        beam = bay.beam_shape if bay.beam_kind == "rolled" else "joist"
+        if result is None:
+            rows.append([bay.name, beam, bay.girder_shape or "-", *["-"] * 7, "not checked"])
+            continue
+        girder = result.girder
+        rows.append(
+            [
+                bay.name,
+                beam,
+                bay.girder_shape or "-",
+                fmt(result.beam.frequency),
+                fmt(girder.frequency) if girder is not None else "-",
+                fmt(result.fn),
+                fmt(result.weight),
+                fmt(bay.damping),
+                fmt(100.0 * result.acceleration),
+                fmt(100.0 * result.limit),
+                row.status,
+            ]
+        )
+        heading: tuple[tuple[PartKind, str], ...] = (
+            ("label", "floor_bay"),
+            ("plain", " "),
+            ("text", bay.name),
+        )
+        steps = [*result.beam.steps, *(girder.steps if girder is not None else []), *result.steps]
+        lines = [
+            [s.label, s.formula, s.substitution, "" if s.value is None else fmt(s.value)]
+            for s in steps
+        ]
+        lines += [[note, "", "", ""] for note in [*row.notes, *result.notes]]
+        step_columns = ("label", "formula", "substitution", "value")
+        details.append(Table(heading, step_columns, lines, "FloorBay", level=3))
+    columns = (
+        "bay",
+        "beam",
+        "girder",
+        "fj",
+        "fg",
+        "fn",
+        "panel_weight",
+        "damping",
+        "ap_g",
+        "ao_g",
+        "status",
+    )
+    return [_section("floor_vibration", "FloorVibration", columns, rows), *details]
+
+
 #: Every design check's tables, in the order the memory prints them.
+def _quantities(report: Any, ids: Ids) -> list[Table]:
+    """The steel, concrete and reinforcement of the model, by material and section (SI)."""
+    if ids.project is None:
+        return []
+    from opensees_studio.services.material_quantities import material_quantities
+
+    quantities = material_quantities(ids.project)
+    rows = [
+        [
+            row.material,
+            row.section,
+            str(row.count),
+            fmt(row.length) if row.length else "-",
+            fmt(row.area) if row.area else "-",
+            fmt(row.volume),
+            "-" if row.mass is None else fmt(row.mass),
+        ]
+        for row in quantities.rows
+    ]
+    if not rows:
+        return []
+    columns = ("material", "section", "count", "length_m", "area_m2", "volume_m3", "mass_kg")
+    return [_section("quantities", "Quantities", columns, rows)]
+
+
+def _live_load_reduction(report: Any, ids: Ids) -> list[Table]:
+    """The live load factor of every beam span and column (Design → Live Load Reduction)."""
+    if ids.project is None:
+        return []
+    from opensees_studio.services.report_live_load import project_reductions, reduction_row
+
+    found = project_reductions(ids.project)
+    if found is None:
+        return []
+    units = labels_for(ids.project.meta.units)
+    columns = (
+        "members",
+        "live_case",
+        Raw(f"AT [{units.length}²]"),
+        Raw("KLL"),
+        "floors",
+        Raw(f"L0 [{units.stress}]"),
+        "factor",
+        "clause",
+    )
+    names = {eid: ids.element(eid) for m in found.members for eid in m.element_ids}
+    rows = []
+    for member in found.members:
+        row = reduction_row(member, names)
+        # The report prints the type of member; here the KLL column tells it.
+        rows.append([*row[:2], *row[3:-1], member.clause or "-"])
+    return [_section("live_load_reduction", "LiveLoadReduction", columns, rows)]
+
+
 MEMORY_SECTIONS: list[tuple[str, Callable[[Any, Ids], list[Table]]]] = [
     ("aisc341_joints", _joints),
     ("aisc358_rbs", _rbs_connections),
@@ -439,6 +876,16 @@ MEMORY_SECTIONS: list[tuple[str, Callable[[Any, Ids], list[Table]]]] = [
     ("scbf_column_splices", _column_splices),
     ("aisc360_chapter_j", _chapter_j),
     ("scbf_capacity_design", _capacity_design),
+    ("aisc360_composite_beams", _composite_beams),
+    ("aisc341_brbf_braces", _brbf_braces),
+    ("aisc341_ebf_links", _ebf_links),
+    ("aisc341_spsw_panels", _spsw_panels),
+    ("deck_diaphragms", _deck_diaphragms),
+    ("steel_joints", _steel_joints),
+    ("dg11_floor_vibration", _floor_vibration),
+    ("sji_joists", _joists),
+    ("material_quantities", _quantities),
+    ("live_load_reduction", _live_load_reduction),
 ]
 
 

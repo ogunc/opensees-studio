@@ -232,13 +232,13 @@ script o un notebook de Jupyter: la interfaz es una forma de usarlo, no la únic
   colineales de una misma sección), su rol y las longitudes no arriostradas Lx,
   Ly y Lb según sus puntos de arriostramiento; la verificación usa esas
   longitudes, así un miembro mallado conserva las reales.
-- **Diseño**: Design → Steel Frame Check verifica según **AISC 360-16** (LRFD o
+- **Diseño**: Design → Steel Frame Check verifica según **AISC 360-22** (o 360-16; LRFD o
   ASD) los miembros de perfiles W, M, S y HP —y canales, tees, ángulos de alas
   iguales, HSS rectangulares y circulares y tubos—: tracción (D2), compresión
   (E3, E4, E7), flexión (F2–F10), corte (G2–G6) e interacción H1, sobre las
   combinaciones ya corridas, en 25 estaciones, con `Cb` del diagrama y ajustes
   por miembro de K, Lb, Cb, área neta y retraso; una **amplificación opcional
-  B1 de P-δ** (AISC 360-16 C2.1b) cubre la curvatura que un análisis de primer
+  B1 de P-δ** (AISC 360, Apéndice 8) cubre la curvatura que un análisis de primer
   orden deja fuera. Una barra con sección **formada en frío** (canal con o sin
   labios, zeta con labios) se verifica en cambio por **AISI S100-16** con el
   **Método de Resistencia Directa**: las cargas de pandeo local y distorsional
@@ -264,6 +264,10 @@ script o un notebook de Jupyter: la interfaz es una forma de usarlo, no la únic
   amplificadas con ASCE 7, NCh433, Eurocódigo 8, RNC-07 o NSCM Managua. El reporte y la memoria de
   cálculo imprimen los chequeos de miembros, juntas, conexiones, placas,
   empalmes y Capítulo J. Los ajustes se guardan con el proyecto.
+- **Planilla de doblado de barras** (Diseño → Planilla de doblado de barras):
+  marca, forma, largo de corte y masa de todas las barras de las vigas, columnas
+  y zapatas diseñadas, y las varillas a comprar; sale también en los planos
+  (S-603 en adelante), en el reporte y en el libro de resultados.
 - **Importar y exportar**: dibujos DXF, modelos de
   [PORTICO](https://github.com/jpreyes/portico-core) (`.s3d`, escalados a las
   unidades que elijas), archivos de texto de SAP2000 (`.s2k` / `.$2k`, en ambos
@@ -284,15 +288,43 @@ aproximaciones y lo que no soporta están en
 
 ## Verificación
 
-El [Manual de Verificación](docs/verification-manual.md) compara OpenSees Studio
-con soluciones cerradas y publicadas —vigas Euler-Bernoulli y Timoshenko, 2D y
-3D, reticulados, asentamientos, P-Δ, frecuencias, tiempo-historia, espectro, una
-placa de cáscaras (también con `ShellDKGQ`/`ShellDKGT`), la cubierta de
-Scordelis-Lo, una columna construida piso a piso, la fluencia y retracción de una
-columna a 10 000 días, un voladizo curvado en un cuarto de círculo por un momento
-en la punta (grandes rotaciones), una viga y una columna de ACI 318-19, el momento plástico de una sección de fibras y los ejemplos de
-diseño de AISC— con su error relativo y su tolerancia. Se genera a partir de
-corridas reales (`tools/verification_manual.py`), y la integración continua falla
+El [Manual de Verificación](docs/verification-manual.md) es el control de calidad
+del programa: modelos pequeños con respuesta conocida, resueltos por el mismo
+motor que usa la aplicación, y cada cantidad junto a una referencia cerrada,
+publicada o calculada de forma independiente, con su error relativo y su
+tolerancia. Empieza con una tabla de cobertura que dice qué está verificado y qué
+no tiene caso todavía:
+
+- **Análisis**: estático lineal (vigas, cerchas, cáscaras, temperatura,
+  construcción por etapas, casos encadenados, combinaciones), estático no lineal
+  (P-Δ, columnas de Euler, pandeo por salto, colapso plástico, arriostres solo a
+  tracción, fluencia lenta), dinámico lineal (modos, amortiguamiento, resonancia,
+  sismo, SRSS y CQC) y dinámico no lineal (plastificación, fricción de Coulomb, un
+  péndulo a 90°, un oscilador elastoplástico bajo un sismo con su balance de
+  energía).
+- **Diseño**, por material: acero estructural (AISC 360, AISC 341, placas
+  extremas), hormigón armado (elementos, muros, vigas de acople y losa plana de
+  ACI 318), acero conformado en frío (AISI S100, diafragmas de lámina),
+  mampostería (TMS 402, RNC-07), entrepisos compuestos (AISC 360 capítulo I,
+  vibración, joists) y fundaciones (placas base, zapatas, pilotes), contra
+  ejemplos resueltos publicados.
+- **Reportes**: los números impresos en el reporte, la memoria de cálculo y el
+  libro de Excel, leídos de los archivos y comparados con soluciones exactas y
+  con los resultados, en cada sistema de unidades, formato e idioma.
+
+Cada caso de análisis trae su modelo en
+[`examples/verification/`](examples/verification): se abre el archivo, se corre y
+se compara con el manual, que dice dónde leer cada cantidad. Cada caso cita su
+fuente (obra, edición, ejemplo o ecuación, página) y dice cómo se confirmó la
+cita; la que nadie comparó todavía con la publicación queda marcada.
+
+**Ayuda → Verificar cálculos** resuelve esos mismos casos en su propia
+computadora, con su motor de cálculo, en unos segundos; muestra cada cantidad junto
+a su referencia y guarda una constancia en PDF con la versión, el motor, el sistema
+y la fecha (en español o inglés).
+
+Se genera a partir de corridas reales (`tools/verification_manual.py`; los casos
+están en `opensees_studio.services.verification`), y la integración continua falla
 si un caso se sale de su tolerancia o si el archivo quedó desactualizado.
 
 **Ningún cambio de resultados pasa en silencio.** Cada caso de cada proyecto de
@@ -309,7 +341,7 @@ de versión lo anuncian en **Results changed**.
 
 Recorridos paso a paso, en español e inglés: [docs/tutorials](docs/tutorials/README.es.md).
 
-1. Diseño de un marco de acero según AISC 360-16.
+1. Diseño de un marco de acero según AISC 360-22.
 2. Un edificio con losas rígidas: modos, espectro de respuesta y derivas.
 3. Traer un modelo de PORTICO a OpenSees Studio.
 

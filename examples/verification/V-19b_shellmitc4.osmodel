@@ -1,0 +1,11675 @@
+{
+  "schema_version": 3,
+  "meta": {
+    "name": "V-19 Scordelis-Lo roof: ShellMITC4",
+    "description": "Verification Manual, case V-19 (ShellMITC4).\nModel: Any consistent units: cylindrical roof R = 25, L = 50, 80° arc, t = 0.25, E = 4.32e8, ν = 0, weight 90 per unit area; rigid diaphragms at both ends, free straight edges; 16 × 16 shells, ShellDKGQ (2 %) and ShellMITC4 (5 %).\nReference: MacNeal & Harder (1985), A proposed standard set of problems to test finite element accuracy: vertical deflection 0.3024 at the midspan of the free edge.\nSource: R. H. MacNeal and R. L. Harder, A proposed standard set of problems to test finite element accuracy, Finite Elements in Analysis and Design 1 (1985) 3-20, Scordelis-Lo roof.\nWhere to read it: case Weight: displacement Uz of joint N9, the middle of a free edge.",
+    "author": "",
+    "units": "SI (m, N, kg, s, Pa)"
+  },
+  "ndm": 3,
+  "ndf": 6,
+  "coord_systems": [
+    {
+      "name": "Global",
+      "coord": {
+        "origin": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "grid": {
+        "x_grid_lines": [],
+        "y_grid_lines": [],
+        "z_grid_lines": [],
+        "visible": true,
+        "is_general": false,
+        "hide_all": false,
+        "glue_to_grid": false,
+        "bubble_size": 20
+      }
+    }
+  ],
+  "nodes": [
+    {
+      "id": 1,
+      "name": "",
+      "coords": [
+        0.0,
+        -16.06969024216348,
+        19.151111077974452
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        true,
+        true,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 2,
+      "name": "",
+      "coords": [
+        3.125,
+        -16.06969024216348,
+        19.151111077974452
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 3,
+      "name": "",
+      "coords": [
+        6.25,
+        -16.06969024216348,
+        19.151111077974452
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 4,
+      "name": "",
+      "coords": [
+        9.375,
+        -16.06969024216348,
+        19.151111077974452
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 5,
+      "name": "",
+      "coords": [
+        12.5,
+        -16.06969024216348,
+        19.151111077974452
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 6,
+      "name": "",
+      "coords": [
+        15.625,
+        -16.06969024216348,
+        19.151111077974452
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 7,
+      "name": "",
+      "coords": [
+        18.75,
+        -16.06969024216348,
+        19.151111077974452
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 8,
+      "name": "",
+      "coords": [
+        21.875,
+        -16.06969024216348,
+        19.151111077974452
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 9,
+      "name": "",
+      "coords": [
+        25.0,
+        -16.06969024216348,
+        19.151111077974452
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 10,
+      "name": "",
+      "coords": [
+        28.125,
+        -16.06969024216348,
+        19.151111077974452
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 11,
+      "name": "",
+      "coords": [
+        31.25,
+        -16.06969024216348,
+        19.151111077974452
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 12,
+      "name": "",
+      "coords": [
+        34.375,
+        -16.06969024216348,
+        19.151111077974452
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 13,
+      "name": "",
+      "coords": [
+        37.5,
+        -16.06969024216348,
+        19.151111077974452
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 14,
+      "name": "",
+      "coords": [
+        40.625,
+        -16.06969024216348,
+        19.151111077974452
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 15,
+      "name": "",
+      "coords": [
+        43.75,
+        -16.06969024216348,
+        19.151111077974452
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 16,
+      "name": "",
+      "coords": [
+        46.875,
+        -16.06969024216348,
+        19.151111077974452
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 17,
+      "name": "",
+      "coords": [
+        50.0,
+        -16.06969024216348,
+        19.151111077974452
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        true,
+        true,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 18,
+      "name": "",
+      "coords": [
+        0.0,
+        -14.339410908776152,
+        20.478801107224793
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        true,
+        true,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 19,
+      "name": "",
+      "coords": [
+        3.125,
+        -14.339410908776152,
+        20.478801107224793
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 20,
+      "name": "",
+      "coords": [
+        6.25,
+        -14.339410908776152,
+        20.478801107224793
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 21,
+      "name": "",
+      "coords": [
+        9.375,
+        -14.339410908776152,
+        20.478801107224793
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 22,
+      "name": "",
+      "coords": [
+        12.5,
+        -14.339410908776152,
+        20.478801107224793
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 23,
+      "name": "",
+      "coords": [
+        15.625,
+        -14.339410908776152,
+        20.478801107224793
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 24,
+      "name": "",
+      "coords": [
+        18.75,
+        -14.339410908776152,
+        20.478801107224793
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 25,
+      "name": "",
+      "coords": [
+        21.875,
+        -14.339410908776152,
+        20.478801107224793
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 26,
+      "name": "",
+      "coords": [
+        25.0,
+        -14.339410908776152,
+        20.478801107224793
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 27,
+      "name": "",
+      "coords": [
+        28.125,
+        -14.339410908776152,
+        20.478801107224793
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 28,
+      "name": "",
+      "coords": [
+        31.25,
+        -14.339410908776152,
+        20.478801107224793
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 29,
+      "name": "",
+      "coords": [
+        34.375,
+        -14.339410908776152,
+        20.478801107224793
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 30,
+      "name": "",
+      "coords": [
+        37.5,
+        -14.339410908776152,
+        20.478801107224793
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 31,
+      "name": "",
+      "coords": [
+        40.625,
+        -14.339410908776152,
+        20.478801107224793
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 32,
+      "name": "",
+      "coords": [
+        43.75,
+        -14.339410908776152,
+        20.478801107224793
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 33,
+      "name": "",
+      "coords": [
+        46.875,
+        -14.339410908776152,
+        20.478801107224793
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 34,
+      "name": "",
+      "coords": [
+        50.0,
+        -14.339410908776152,
+        20.478801107224793
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        true,
+        true,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 35,
+      "name": "",
+      "coords": [
+        0.0,
+        -12.499999999999998,
+        21.65063509461097
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        true,
+        true,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 36,
+      "name": "",
+      "coords": [
+        3.125,
+        -12.499999999999998,
+        21.65063509461097
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 37,
+      "name": "",
+      "coords": [
+        6.25,
+        -12.499999999999998,
+        21.65063509461097
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 38,
+      "name": "",
+      "coords": [
+        9.375,
+        -12.499999999999998,
+        21.65063509461097
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 39,
+      "name": "",
+      "coords": [
+        12.5,
+        -12.499999999999998,
+        21.65063509461097
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 40,
+      "name": "",
+      "coords": [
+        15.625,
+        -12.499999999999998,
+        21.65063509461097
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 41,
+      "name": "",
+      "coords": [
+        18.75,
+        -12.499999999999998,
+        21.65063509461097
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 42,
+      "name": "",
+      "coords": [
+        21.875,
+        -12.499999999999998,
+        21.65063509461097
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 43,
+      "name": "",
+      "coords": [
+        25.0,
+        -12.499999999999998,
+        21.65063509461097
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 44,
+      "name": "",
+      "coords": [
+        28.125,
+        -12.499999999999998,
+        21.65063509461097
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 45,
+      "name": "",
+      "coords": [
+        31.25,
+        -12.499999999999998,
+        21.65063509461097
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 46,
+      "name": "",
+      "coords": [
+        34.375,
+        -12.499999999999998,
+        21.65063509461097
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 47,
+      "name": "",
+      "coords": [
+        37.5,
+        -12.499999999999998,
+        21.65063509461097
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 48,
+      "name": "",
+      "coords": [
+        40.625,
+        -12.499999999999998,
+        21.65063509461097
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 49,
+      "name": "",
+      "coords": [
+        43.75,
+        -12.499999999999998,
+        21.65063509461097
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 50,
+      "name": "",
+      "coords": [
+        46.875,
+        -12.499999999999998,
+        21.65063509461097
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 51,
+      "name": "",
+      "coords": [
+        50.0,
+        -12.499999999999998,
+        21.65063509461097
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        true,
+        true,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 52,
+      "name": "",
+      "coords": [
+        0.0,
+        -10.565456543517486,
+        22.657694675916247
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        true,
+        true,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 53,
+      "name": "",
+      "coords": [
+        3.125,
+        -10.565456543517486,
+        22.657694675916247
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 54,
+      "name": "",
+      "coords": [
+        6.25,
+        -10.565456543517486,
+        22.657694675916247
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 55,
+      "name": "",
+      "coords": [
+        9.375,
+        -10.565456543517486,
+        22.657694675916247
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 56,
+      "name": "",
+      "coords": [
+        12.5,
+        -10.565456543517486,
+        22.657694675916247
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 57,
+      "name": "",
+      "coords": [
+        15.625,
+        -10.565456543517486,
+        22.657694675916247
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 58,
+      "name": "",
+      "coords": [
+        18.75,
+        -10.565456543517486,
+        22.657694675916247
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 59,
+      "name": "",
+      "coords": [
+        21.875,
+        -10.565456543517486,
+        22.657694675916247
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 60,
+      "name": "",
+      "coords": [
+        25.0,
+        -10.565456543517486,
+        22.657694675916247
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 61,
+      "name": "",
+      "coords": [
+        28.125,
+        -10.565456543517486,
+        22.657694675916247
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 62,
+      "name": "",
+      "coords": [
+        31.25,
+        -10.565456543517486,
+        22.657694675916247
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 63,
+      "name": "",
+      "coords": [
+        34.375,
+        -10.565456543517486,
+        22.657694675916247
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 64,
+      "name": "",
+      "coords": [
+        37.5,
+        -10.565456543517486,
+        22.657694675916247
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 65,
+      "name": "",
+      "coords": [
+        40.625,
+        -10.565456543517486,
+        22.657694675916247
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 66,
+      "name": "",
+      "coords": [
+        43.75,
+        -10.565456543517486,
+        22.657694675916247
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 67,
+      "name": "",
+      "coords": [
+        46.875,
+        -10.565456543517486,
+        22.657694675916247
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 68,
+      "name": "",
+      "coords": [
+        50.0,
+        -10.565456543517486,
+        22.657694675916247
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        true,
+        true,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 69,
+      "name": "",
+      "coords": [
+        0.0,
+        -8.550503583141717,
+        23.49231551964771
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        true,
+        true,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 70,
+      "name": "",
+      "coords": [
+        3.125,
+        -8.550503583141717,
+        23.49231551964771
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 71,
+      "name": "",
+      "coords": [
+        6.25,
+        -8.550503583141717,
+        23.49231551964771
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 72,
+      "name": "",
+      "coords": [
+        9.375,
+        -8.550503583141717,
+        23.49231551964771
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 73,
+      "name": "",
+      "coords": [
+        12.5,
+        -8.550503583141717,
+        23.49231551964771
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 74,
+      "name": "",
+      "coords": [
+        15.625,
+        -8.550503583141717,
+        23.49231551964771
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 75,
+      "name": "",
+      "coords": [
+        18.75,
+        -8.550503583141717,
+        23.49231551964771
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 76,
+      "name": "",
+      "coords": [
+        21.875,
+        -8.550503583141717,
+        23.49231551964771
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 77,
+      "name": "",
+      "coords": [
+        25.0,
+        -8.550503583141717,
+        23.49231551964771
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 78,
+      "name": "",
+      "coords": [
+        28.125,
+        -8.550503583141717,
+        23.49231551964771
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 79,
+      "name": "",
+      "coords": [
+        31.25,
+        -8.550503583141717,
+        23.49231551964771
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 80,
+      "name": "",
+      "coords": [
+        34.375,
+        -8.550503583141717,
+        23.49231551964771
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 81,
+      "name": "",
+      "coords": [
+        37.5,
+        -8.550503583141717,
+        23.49231551964771
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 82,
+      "name": "",
+      "coords": [
+        40.625,
+        -8.550503583141717,
+        23.49231551964771
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 83,
+      "name": "",
+      "coords": [
+        43.75,
+        -8.550503583141717,
+        23.49231551964771
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 84,
+      "name": "",
+      "coords": [
+        46.875,
+        -8.550503583141717,
+        23.49231551964771
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 85,
+      "name": "",
+      "coords": [
+        50.0,
+        -8.550503583141717,
+        23.49231551964771
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        true,
+        true,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 86,
+      "name": "",
+      "coords": [
+        0.0,
+        -6.4704761275630185,
+        24.148145657226706
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        true,
+        true,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 87,
+      "name": "",
+      "coords": [
+        3.125,
+        -6.4704761275630185,
+        24.148145657226706
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 88,
+      "name": "",
+      "coords": [
+        6.25,
+        -6.4704761275630185,
+        24.148145657226706
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 89,
+      "name": "",
+      "coords": [
+        9.375,
+        -6.4704761275630185,
+        24.148145657226706
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 90,
+      "name": "",
+      "coords": [
+        12.5,
+        -6.4704761275630185,
+        24.148145657226706
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 91,
+      "name": "",
+      "coords": [
+        15.625,
+        -6.4704761275630185,
+        24.148145657226706
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 92,
+      "name": "",
+      "coords": [
+        18.75,
+        -6.4704761275630185,
+        24.148145657226706
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 93,
+      "name": "",
+      "coords": [
+        21.875,
+        -6.4704761275630185,
+        24.148145657226706
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 94,
+      "name": "",
+      "coords": [
+        25.0,
+        -6.4704761275630185,
+        24.148145657226706
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 95,
+      "name": "",
+      "coords": [
+        28.125,
+        -6.4704761275630185,
+        24.148145657226706
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 96,
+      "name": "",
+      "coords": [
+        31.25,
+        -6.4704761275630185,
+        24.148145657226706
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 97,
+      "name": "",
+      "coords": [
+        34.375,
+        -6.4704761275630185,
+        24.148145657226706
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 98,
+      "name": "",
+      "coords": [
+        37.5,
+        -6.4704761275630185,
+        24.148145657226706
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 99,
+      "name": "",
+      "coords": [
+        40.625,
+        -6.4704761275630185,
+        24.148145657226706
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 100,
+      "name": "",
+      "coords": [
+        43.75,
+        -6.4704761275630185,
+        24.148145657226706
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 101,
+      "name": "",
+      "coords": [
+        46.875,
+        -6.4704761275630185,
+        24.148145657226706
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 102,
+      "name": "",
+      "coords": [
+        50.0,
+        -6.4704761275630185,
+        24.148145657226706
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        true,
+        true,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 103,
+      "name": "",
+      "coords": [
+        0.0,
+        -4.341204441673259,
+        24.6201938253052
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        true,
+        true,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 104,
+      "name": "",
+      "coords": [
+        3.125,
+        -4.341204441673259,
+        24.6201938253052
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 105,
+      "name": "",
+      "coords": [
+        6.25,
+        -4.341204441673259,
+        24.6201938253052
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 106,
+      "name": "",
+      "coords": [
+        9.375,
+        -4.341204441673259,
+        24.6201938253052
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 107,
+      "name": "",
+      "coords": [
+        12.5,
+        -4.341204441673259,
+        24.6201938253052
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 108,
+      "name": "",
+      "coords": [
+        15.625,
+        -4.341204441673259,
+        24.6201938253052
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 109,
+      "name": "",
+      "coords": [
+        18.75,
+        -4.341204441673259,
+        24.6201938253052
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 110,
+      "name": "",
+      "coords": [
+        21.875,
+        -4.341204441673259,
+        24.6201938253052
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 111,
+      "name": "",
+      "coords": [
+        25.0,
+        -4.341204441673259,
+        24.6201938253052
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 112,
+      "name": "",
+      "coords": [
+        28.125,
+        -4.341204441673259,
+        24.6201938253052
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 113,
+      "name": "",
+      "coords": [
+        31.25,
+        -4.341204441673259,
+        24.6201938253052
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 114,
+      "name": "",
+      "coords": [
+        34.375,
+        -4.341204441673259,
+        24.6201938253052
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 115,
+      "name": "",
+      "coords": [
+        37.5,
+        -4.341204441673259,
+        24.6201938253052
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 116,
+      "name": "",
+      "coords": [
+        40.625,
+        -4.341204441673259,
+        24.6201938253052
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 117,
+      "name": "",
+      "coords": [
+        43.75,
+        -4.341204441673259,
+        24.6201938253052
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 118,
+      "name": "",
+      "coords": [
+        46.875,
+        -4.341204441673259,
+        24.6201938253052
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 119,
+      "name": "",
+      "coords": [
+        50.0,
+        -4.341204441673259,
+        24.6201938253052
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        true,
+        true,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 120,
+      "name": "",
+      "coords": [
+        0.0,
+        -2.1788935686914543,
+        24.90486745229364
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        true,
+        true,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 121,
+      "name": "",
+      "coords": [
+        3.125,
+        -2.1788935686914543,
+        24.90486745229364
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 122,
+      "name": "",
+      "coords": [
+        6.25,
+        -2.1788935686914543,
+        24.90486745229364
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 123,
+      "name": "",
+      "coords": [
+        9.375,
+        -2.1788935686914543,
+        24.90486745229364
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 124,
+      "name": "",
+      "coords": [
+        12.5,
+        -2.1788935686914543,
+        24.90486745229364
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 125,
+      "name": "",
+      "coords": [
+        15.625,
+        -2.1788935686914543,
+        24.90486745229364
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 126,
+      "name": "",
+      "coords": [
+        18.75,
+        -2.1788935686914543,
+        24.90486745229364
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 127,
+      "name": "",
+      "coords": [
+        21.875,
+        -2.1788935686914543,
+        24.90486745229364
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 128,
+      "name": "",
+      "coords": [
+        25.0,
+        -2.1788935686914543,
+        24.90486745229364
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 129,
+      "name": "",
+      "coords": [
+        28.125,
+        -2.1788935686914543,
+        24.90486745229364
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 130,
+      "name": "",
+      "coords": [
+        31.25,
+        -2.1788935686914543,
+        24.90486745229364
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 131,
+      "name": "",
+      "coords": [
+        34.375,
+        -2.1788935686914543,
+        24.90486745229364
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 132,
+      "name": "",
+      "coords": [
+        37.5,
+        -2.1788935686914543,
+        24.90486745229364
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 133,
+      "name": "",
+      "coords": [
+        40.625,
+        -2.1788935686914543,
+        24.90486745229364
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 134,
+      "name": "",
+      "coords": [
+        43.75,
+        -2.1788935686914543,
+        24.90486745229364
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 135,
+      "name": "",
+      "coords": [
+        46.875,
+        -2.1788935686914543,
+        24.90486745229364
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 136,
+      "name": "",
+      "coords": [
+        50.0,
+        -2.1788935686914543,
+        24.90486745229364
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        true,
+        true,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 137,
+      "name": "",
+      "coords": [
+        0.0,
+        0.0,
+        25.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        true,
+        true,
+        true,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 138,
+      "name": "",
+      "coords": [
+        3.125,
+        0.0,
+        25.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 139,
+      "name": "",
+      "coords": [
+        6.25,
+        0.0,
+        25.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 140,
+      "name": "",
+      "coords": [
+        9.375,
+        0.0,
+        25.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 141,
+      "name": "",
+      "coords": [
+        12.5,
+        0.0,
+        25.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 142,
+      "name": "",
+      "coords": [
+        15.625,
+        0.0,
+        25.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 143,
+      "name": "",
+      "coords": [
+        18.75,
+        0.0,
+        25.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 144,
+      "name": "",
+      "coords": [
+        21.875,
+        0.0,
+        25.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 145,
+      "name": "",
+      "coords": [
+        25.0,
+        0.0,
+        25.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 146,
+      "name": "",
+      "coords": [
+        28.125,
+        0.0,
+        25.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 147,
+      "name": "",
+      "coords": [
+        31.25,
+        0.0,
+        25.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 148,
+      "name": "",
+      "coords": [
+        34.375,
+        0.0,
+        25.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 149,
+      "name": "",
+      "coords": [
+        37.5,
+        0.0,
+        25.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 150,
+      "name": "",
+      "coords": [
+        40.625,
+        0.0,
+        25.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 151,
+      "name": "",
+      "coords": [
+        43.75,
+        0.0,
+        25.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 152,
+      "name": "",
+      "coords": [
+        46.875,
+        0.0,
+        25.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 153,
+      "name": "",
+      "coords": [
+        50.0,
+        0.0,
+        25.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        true,
+        true,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 154,
+      "name": "",
+      "coords": [
+        0.0,
+        2.1788935686914543,
+        24.90486745229364
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        true,
+        true,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 155,
+      "name": "",
+      "coords": [
+        3.125,
+        2.1788935686914543,
+        24.90486745229364
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 156,
+      "name": "",
+      "coords": [
+        6.25,
+        2.1788935686914543,
+        24.90486745229364
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 157,
+      "name": "",
+      "coords": [
+        9.375,
+        2.1788935686914543,
+        24.90486745229364
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 158,
+      "name": "",
+      "coords": [
+        12.5,
+        2.1788935686914543,
+        24.90486745229364
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 159,
+      "name": "",
+      "coords": [
+        15.625,
+        2.1788935686914543,
+        24.90486745229364
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 160,
+      "name": "",
+      "coords": [
+        18.75,
+        2.1788935686914543,
+        24.90486745229364
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 161,
+      "name": "",
+      "coords": [
+        21.875,
+        2.1788935686914543,
+        24.90486745229364
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 162,
+      "name": "",
+      "coords": [
+        25.0,
+        2.1788935686914543,
+        24.90486745229364
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 163,
+      "name": "",
+      "coords": [
+        28.125,
+        2.1788935686914543,
+        24.90486745229364
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 164,
+      "name": "",
+      "coords": [
+        31.25,
+        2.1788935686914543,
+        24.90486745229364
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 165,
+      "name": "",
+      "coords": [
+        34.375,
+        2.1788935686914543,
+        24.90486745229364
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 166,
+      "name": "",
+      "coords": [
+        37.5,
+        2.1788935686914543,
+        24.90486745229364
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 167,
+      "name": "",
+      "coords": [
+        40.625,
+        2.1788935686914543,
+        24.90486745229364
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 168,
+      "name": "",
+      "coords": [
+        43.75,
+        2.1788935686914543,
+        24.90486745229364
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 169,
+      "name": "",
+      "coords": [
+        46.875,
+        2.1788935686914543,
+        24.90486745229364
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 170,
+      "name": "",
+      "coords": [
+        50.0,
+        2.1788935686914543,
+        24.90486745229364
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        true,
+        true,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 171,
+      "name": "",
+      "coords": [
+        0.0,
+        4.341204441673259,
+        24.6201938253052
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        true,
+        true,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 172,
+      "name": "",
+      "coords": [
+        3.125,
+        4.341204441673259,
+        24.6201938253052
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 173,
+      "name": "",
+      "coords": [
+        6.25,
+        4.341204441673259,
+        24.6201938253052
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 174,
+      "name": "",
+      "coords": [
+        9.375,
+        4.341204441673259,
+        24.6201938253052
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 175,
+      "name": "",
+      "coords": [
+        12.5,
+        4.341204441673259,
+        24.6201938253052
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 176,
+      "name": "",
+      "coords": [
+        15.625,
+        4.341204441673259,
+        24.6201938253052
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 177,
+      "name": "",
+      "coords": [
+        18.75,
+        4.341204441673259,
+        24.6201938253052
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 178,
+      "name": "",
+      "coords": [
+        21.875,
+        4.341204441673259,
+        24.6201938253052
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 179,
+      "name": "",
+      "coords": [
+        25.0,
+        4.341204441673259,
+        24.6201938253052
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 180,
+      "name": "",
+      "coords": [
+        28.125,
+        4.341204441673259,
+        24.6201938253052
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 181,
+      "name": "",
+      "coords": [
+        31.25,
+        4.341204441673259,
+        24.6201938253052
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 182,
+      "name": "",
+      "coords": [
+        34.375,
+        4.341204441673259,
+        24.6201938253052
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 183,
+      "name": "",
+      "coords": [
+        37.5,
+        4.341204441673259,
+        24.6201938253052
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 184,
+      "name": "",
+      "coords": [
+        40.625,
+        4.341204441673259,
+        24.6201938253052
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 185,
+      "name": "",
+      "coords": [
+        43.75,
+        4.341204441673259,
+        24.6201938253052
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 186,
+      "name": "",
+      "coords": [
+        46.875,
+        4.341204441673259,
+        24.6201938253052
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 187,
+      "name": "",
+      "coords": [
+        50.0,
+        4.341204441673259,
+        24.6201938253052
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        true,
+        true,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 188,
+      "name": "",
+      "coords": [
+        0.0,
+        6.47047612756302,
+        24.148145657226706
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        true,
+        true,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 189,
+      "name": "",
+      "coords": [
+        3.125,
+        6.47047612756302,
+        24.148145657226706
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 190,
+      "name": "",
+      "coords": [
+        6.25,
+        6.47047612756302,
+        24.148145657226706
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 191,
+      "name": "",
+      "coords": [
+        9.375,
+        6.47047612756302,
+        24.148145657226706
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 192,
+      "name": "",
+      "coords": [
+        12.5,
+        6.47047612756302,
+        24.148145657226706
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 193,
+      "name": "",
+      "coords": [
+        15.625,
+        6.47047612756302,
+        24.148145657226706
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 194,
+      "name": "",
+      "coords": [
+        18.75,
+        6.47047612756302,
+        24.148145657226706
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 195,
+      "name": "",
+      "coords": [
+        21.875,
+        6.47047612756302,
+        24.148145657226706
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 196,
+      "name": "",
+      "coords": [
+        25.0,
+        6.47047612756302,
+        24.148145657226706
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 197,
+      "name": "",
+      "coords": [
+        28.125,
+        6.47047612756302,
+        24.148145657226706
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 198,
+      "name": "",
+      "coords": [
+        31.25,
+        6.47047612756302,
+        24.148145657226706
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 199,
+      "name": "",
+      "coords": [
+        34.375,
+        6.47047612756302,
+        24.148145657226706
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 200,
+      "name": "",
+      "coords": [
+        37.5,
+        6.47047612756302,
+        24.148145657226706
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 201,
+      "name": "",
+      "coords": [
+        40.625,
+        6.47047612756302,
+        24.148145657226706
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 202,
+      "name": "",
+      "coords": [
+        43.75,
+        6.47047612756302,
+        24.148145657226706
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 203,
+      "name": "",
+      "coords": [
+        46.875,
+        6.47047612756302,
+        24.148145657226706
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 204,
+      "name": "",
+      "coords": [
+        50.0,
+        6.47047612756302,
+        24.148145657226706
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        true,
+        true,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 205,
+      "name": "",
+      "coords": [
+        0.0,
+        8.550503583141717,
+        23.49231551964771
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        true,
+        true,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 206,
+      "name": "",
+      "coords": [
+        3.125,
+        8.550503583141717,
+        23.49231551964771
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 207,
+      "name": "",
+      "coords": [
+        6.25,
+        8.550503583141717,
+        23.49231551964771
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 208,
+      "name": "",
+      "coords": [
+        9.375,
+        8.550503583141717,
+        23.49231551964771
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 209,
+      "name": "",
+      "coords": [
+        12.5,
+        8.550503583141717,
+        23.49231551964771
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 210,
+      "name": "",
+      "coords": [
+        15.625,
+        8.550503583141717,
+        23.49231551964771
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 211,
+      "name": "",
+      "coords": [
+        18.75,
+        8.550503583141717,
+        23.49231551964771
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 212,
+      "name": "",
+      "coords": [
+        21.875,
+        8.550503583141717,
+        23.49231551964771
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 213,
+      "name": "",
+      "coords": [
+        25.0,
+        8.550503583141717,
+        23.49231551964771
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 214,
+      "name": "",
+      "coords": [
+        28.125,
+        8.550503583141717,
+        23.49231551964771
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 215,
+      "name": "",
+      "coords": [
+        31.25,
+        8.550503583141717,
+        23.49231551964771
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 216,
+      "name": "",
+      "coords": [
+        34.375,
+        8.550503583141717,
+        23.49231551964771
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 217,
+      "name": "",
+      "coords": [
+        37.5,
+        8.550503583141717,
+        23.49231551964771
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 218,
+      "name": "",
+      "coords": [
+        40.625,
+        8.550503583141717,
+        23.49231551964771
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 219,
+      "name": "",
+      "coords": [
+        43.75,
+        8.550503583141717,
+        23.49231551964771
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 220,
+      "name": "",
+      "coords": [
+        46.875,
+        8.550503583141717,
+        23.49231551964771
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 221,
+      "name": "",
+      "coords": [
+        50.0,
+        8.550503583141717,
+        23.49231551964771
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        true,
+        true,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 222,
+      "name": "",
+      "coords": [
+        0.0,
+        10.565456543517488,
+        22.657694675916247
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        true,
+        true,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 223,
+      "name": "",
+      "coords": [
+        3.125,
+        10.565456543517488,
+        22.657694675916247
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 224,
+      "name": "",
+      "coords": [
+        6.25,
+        10.565456543517488,
+        22.657694675916247
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 225,
+      "name": "",
+      "coords": [
+        9.375,
+        10.565456543517488,
+        22.657694675916247
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 226,
+      "name": "",
+      "coords": [
+        12.5,
+        10.565456543517488,
+        22.657694675916247
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 227,
+      "name": "",
+      "coords": [
+        15.625,
+        10.565456543517488,
+        22.657694675916247
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 228,
+      "name": "",
+      "coords": [
+        18.75,
+        10.565456543517488,
+        22.657694675916247
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 229,
+      "name": "",
+      "coords": [
+        21.875,
+        10.565456543517488,
+        22.657694675916247
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 230,
+      "name": "",
+      "coords": [
+        25.0,
+        10.565456543517488,
+        22.657694675916247
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 231,
+      "name": "",
+      "coords": [
+        28.125,
+        10.565456543517488,
+        22.657694675916247
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 232,
+      "name": "",
+      "coords": [
+        31.25,
+        10.565456543517488,
+        22.657694675916247
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 233,
+      "name": "",
+      "coords": [
+        34.375,
+        10.565456543517488,
+        22.657694675916247
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 234,
+      "name": "",
+      "coords": [
+        37.5,
+        10.565456543517488,
+        22.657694675916247
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 235,
+      "name": "",
+      "coords": [
+        40.625,
+        10.565456543517488,
+        22.657694675916247
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 236,
+      "name": "",
+      "coords": [
+        43.75,
+        10.565456543517488,
+        22.657694675916247
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 237,
+      "name": "",
+      "coords": [
+        46.875,
+        10.565456543517488,
+        22.657694675916247
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 238,
+      "name": "",
+      "coords": [
+        50.0,
+        10.565456543517488,
+        22.657694675916247
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        true,
+        true,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 239,
+      "name": "",
+      "coords": [
+        0.0,
+        12.499999999999998,
+        21.65063509461097
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        true,
+        true,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 240,
+      "name": "",
+      "coords": [
+        3.125,
+        12.499999999999998,
+        21.65063509461097
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 241,
+      "name": "",
+      "coords": [
+        6.25,
+        12.499999999999998,
+        21.65063509461097
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 242,
+      "name": "",
+      "coords": [
+        9.375,
+        12.499999999999998,
+        21.65063509461097
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 243,
+      "name": "",
+      "coords": [
+        12.5,
+        12.499999999999998,
+        21.65063509461097
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 244,
+      "name": "",
+      "coords": [
+        15.625,
+        12.499999999999998,
+        21.65063509461097
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 245,
+      "name": "",
+      "coords": [
+        18.75,
+        12.499999999999998,
+        21.65063509461097
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 246,
+      "name": "",
+      "coords": [
+        21.875,
+        12.499999999999998,
+        21.65063509461097
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 247,
+      "name": "",
+      "coords": [
+        25.0,
+        12.499999999999998,
+        21.65063509461097
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 248,
+      "name": "",
+      "coords": [
+        28.125,
+        12.499999999999998,
+        21.65063509461097
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 249,
+      "name": "",
+      "coords": [
+        31.25,
+        12.499999999999998,
+        21.65063509461097
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 250,
+      "name": "",
+      "coords": [
+        34.375,
+        12.499999999999998,
+        21.65063509461097
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 251,
+      "name": "",
+      "coords": [
+        37.5,
+        12.499999999999998,
+        21.65063509461097
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 252,
+      "name": "",
+      "coords": [
+        40.625,
+        12.499999999999998,
+        21.65063509461097
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 253,
+      "name": "",
+      "coords": [
+        43.75,
+        12.499999999999998,
+        21.65063509461097
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 254,
+      "name": "",
+      "coords": [
+        46.875,
+        12.499999999999998,
+        21.65063509461097
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 255,
+      "name": "",
+      "coords": [
+        50.0,
+        12.499999999999998,
+        21.65063509461097
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        true,
+        true,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 256,
+      "name": "",
+      "coords": [
+        0.0,
+        14.339410908776154,
+        20.478801107224793
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        true,
+        true,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 257,
+      "name": "",
+      "coords": [
+        3.125,
+        14.339410908776154,
+        20.478801107224793
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 258,
+      "name": "",
+      "coords": [
+        6.25,
+        14.339410908776154,
+        20.478801107224793
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 259,
+      "name": "",
+      "coords": [
+        9.375,
+        14.339410908776154,
+        20.478801107224793
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 260,
+      "name": "",
+      "coords": [
+        12.5,
+        14.339410908776154,
+        20.478801107224793
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 261,
+      "name": "",
+      "coords": [
+        15.625,
+        14.339410908776154,
+        20.478801107224793
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 262,
+      "name": "",
+      "coords": [
+        18.75,
+        14.339410908776154,
+        20.478801107224793
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 263,
+      "name": "",
+      "coords": [
+        21.875,
+        14.339410908776154,
+        20.478801107224793
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 264,
+      "name": "",
+      "coords": [
+        25.0,
+        14.339410908776154,
+        20.478801107224793
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 265,
+      "name": "",
+      "coords": [
+        28.125,
+        14.339410908776154,
+        20.478801107224793
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 266,
+      "name": "",
+      "coords": [
+        31.25,
+        14.339410908776154,
+        20.478801107224793
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 267,
+      "name": "",
+      "coords": [
+        34.375,
+        14.339410908776154,
+        20.478801107224793
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 268,
+      "name": "",
+      "coords": [
+        37.5,
+        14.339410908776154,
+        20.478801107224793
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 269,
+      "name": "",
+      "coords": [
+        40.625,
+        14.339410908776154,
+        20.478801107224793
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 270,
+      "name": "",
+      "coords": [
+        43.75,
+        14.339410908776154,
+        20.478801107224793
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 271,
+      "name": "",
+      "coords": [
+        46.875,
+        14.339410908776154,
+        20.478801107224793
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 272,
+      "name": "",
+      "coords": [
+        50.0,
+        14.339410908776154,
+        20.478801107224793
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        true,
+        true,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 273,
+      "name": "",
+      "coords": [
+        0.0,
+        16.06969024216348,
+        19.151111077974452
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        true,
+        true,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 274,
+      "name": "",
+      "coords": [
+        3.125,
+        16.06969024216348,
+        19.151111077974452
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 275,
+      "name": "",
+      "coords": [
+        6.25,
+        16.06969024216348,
+        19.151111077974452
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 276,
+      "name": "",
+      "coords": [
+        9.375,
+        16.06969024216348,
+        19.151111077974452
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 277,
+      "name": "",
+      "coords": [
+        12.5,
+        16.06969024216348,
+        19.151111077974452
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 278,
+      "name": "",
+      "coords": [
+        15.625,
+        16.06969024216348,
+        19.151111077974452
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 279,
+      "name": "",
+      "coords": [
+        18.75,
+        16.06969024216348,
+        19.151111077974452
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 280,
+      "name": "",
+      "coords": [
+        21.875,
+        16.06969024216348,
+        19.151111077974452
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 281,
+      "name": "",
+      "coords": [
+        25.0,
+        16.06969024216348,
+        19.151111077974452
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 282,
+      "name": "",
+      "coords": [
+        28.125,
+        16.06969024216348,
+        19.151111077974452
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 283,
+      "name": "",
+      "coords": [
+        31.25,
+        16.06969024216348,
+        19.151111077974452
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 284,
+      "name": "",
+      "coords": [
+        34.375,
+        16.06969024216348,
+        19.151111077974452
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 285,
+      "name": "",
+      "coords": [
+        37.5,
+        16.06969024216348,
+        19.151111077974452
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 286,
+      "name": "",
+      "coords": [
+        40.625,
+        16.06969024216348,
+        19.151111077974452
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 287,
+      "name": "",
+      "coords": [
+        43.75,
+        16.06969024216348,
+        19.151111077974452
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 288,
+      "name": "",
+      "coords": [
+        46.875,
+        16.06969024216348,
+        19.151111077974452
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": 289,
+      "name": "",
+      "coords": [
+        50.0,
+        16.06969024216348,
+        19.151111077974452
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        true,
+        true,
+        false,
+        false,
+        false
+      ]
+    }
+  ],
+  "materials": [],
+  "sections": [
+    {
+      "id": 1,
+      "name": "Roof",
+      "type": "ElasticMembranePlateSection",
+      "E": 432000000.0,
+      "nu": 0.0,
+      "h": 0.25,
+      "rho": 0.0
+    }
+  ],
+  "friction_models": [],
+  "elements": [
+    {
+      "id": 1,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        1,
+        2,
+        19,
+        18
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 2,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        2,
+        3,
+        20,
+        19
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 3,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        3,
+        4,
+        21,
+        20
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 4,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        4,
+        5,
+        22,
+        21
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 5,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        5,
+        6,
+        23,
+        22
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 6,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        6,
+        7,
+        24,
+        23
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 7,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        7,
+        8,
+        25,
+        24
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 8,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        8,
+        9,
+        26,
+        25
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 9,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        9,
+        10,
+        27,
+        26
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 10,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        10,
+        11,
+        28,
+        27
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 11,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        11,
+        12,
+        29,
+        28
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 12,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        12,
+        13,
+        30,
+        29
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 13,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        13,
+        14,
+        31,
+        30
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 14,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        14,
+        15,
+        32,
+        31
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 15,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        15,
+        16,
+        33,
+        32
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 16,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        16,
+        17,
+        34,
+        33
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 17,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        18,
+        19,
+        36,
+        35
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 18,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        19,
+        20,
+        37,
+        36
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 19,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        20,
+        21,
+        38,
+        37
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 20,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        21,
+        22,
+        39,
+        38
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 21,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        22,
+        23,
+        40,
+        39
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 22,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        23,
+        24,
+        41,
+        40
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 23,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        24,
+        25,
+        42,
+        41
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 24,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        25,
+        26,
+        43,
+        42
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 25,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        26,
+        27,
+        44,
+        43
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 26,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        27,
+        28,
+        45,
+        44
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 27,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        28,
+        29,
+        46,
+        45
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 28,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        29,
+        30,
+        47,
+        46
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 29,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        30,
+        31,
+        48,
+        47
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 30,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        31,
+        32,
+        49,
+        48
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 31,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        32,
+        33,
+        50,
+        49
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 32,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        33,
+        34,
+        51,
+        50
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 33,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        35,
+        36,
+        53,
+        52
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 34,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        36,
+        37,
+        54,
+        53
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 35,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        37,
+        38,
+        55,
+        54
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 36,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        38,
+        39,
+        56,
+        55
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 37,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        39,
+        40,
+        57,
+        56
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 38,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        40,
+        41,
+        58,
+        57
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 39,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        41,
+        42,
+        59,
+        58
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 40,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        42,
+        43,
+        60,
+        59
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 41,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        43,
+        44,
+        61,
+        60
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 42,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        44,
+        45,
+        62,
+        61
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 43,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        45,
+        46,
+        63,
+        62
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 44,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        46,
+        47,
+        64,
+        63
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 45,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        47,
+        48,
+        65,
+        64
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 46,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        48,
+        49,
+        66,
+        65
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 47,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        49,
+        50,
+        67,
+        66
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 48,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        50,
+        51,
+        68,
+        67
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 49,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        52,
+        53,
+        70,
+        69
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 50,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        53,
+        54,
+        71,
+        70
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 51,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        54,
+        55,
+        72,
+        71
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 52,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        55,
+        56,
+        73,
+        72
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 53,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        56,
+        57,
+        74,
+        73
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 54,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        57,
+        58,
+        75,
+        74
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 55,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        58,
+        59,
+        76,
+        75
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 56,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        59,
+        60,
+        77,
+        76
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 57,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        60,
+        61,
+        78,
+        77
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 58,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        61,
+        62,
+        79,
+        78
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 59,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        62,
+        63,
+        80,
+        79
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 60,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        63,
+        64,
+        81,
+        80
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 61,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        64,
+        65,
+        82,
+        81
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 62,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        65,
+        66,
+        83,
+        82
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 63,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        66,
+        67,
+        84,
+        83
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 64,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        67,
+        68,
+        85,
+        84
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 65,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        69,
+        70,
+        87,
+        86
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 66,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        70,
+        71,
+        88,
+        87
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 67,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        71,
+        72,
+        89,
+        88
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 68,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        72,
+        73,
+        90,
+        89
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 69,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        73,
+        74,
+        91,
+        90
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 70,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        74,
+        75,
+        92,
+        91
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 71,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        75,
+        76,
+        93,
+        92
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 72,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        76,
+        77,
+        94,
+        93
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 73,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        77,
+        78,
+        95,
+        94
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 74,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        78,
+        79,
+        96,
+        95
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 75,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        79,
+        80,
+        97,
+        96
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 76,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        80,
+        81,
+        98,
+        97
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 77,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        81,
+        82,
+        99,
+        98
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 78,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        82,
+        83,
+        100,
+        99
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 79,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        83,
+        84,
+        101,
+        100
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 80,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        84,
+        85,
+        102,
+        101
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 81,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        86,
+        87,
+        104,
+        103
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 82,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        87,
+        88,
+        105,
+        104
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 83,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        88,
+        89,
+        106,
+        105
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 84,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        89,
+        90,
+        107,
+        106
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 85,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        90,
+        91,
+        108,
+        107
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 86,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        91,
+        92,
+        109,
+        108
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 87,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        92,
+        93,
+        110,
+        109
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 88,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        93,
+        94,
+        111,
+        110
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 89,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        94,
+        95,
+        112,
+        111
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 90,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        95,
+        96,
+        113,
+        112
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 91,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        96,
+        97,
+        114,
+        113
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 92,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        97,
+        98,
+        115,
+        114
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 93,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        98,
+        99,
+        116,
+        115
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 94,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        99,
+        100,
+        117,
+        116
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 95,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        100,
+        101,
+        118,
+        117
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 96,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        101,
+        102,
+        119,
+        118
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 97,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        103,
+        104,
+        121,
+        120
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 98,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        104,
+        105,
+        122,
+        121
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 99,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        105,
+        106,
+        123,
+        122
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 100,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        106,
+        107,
+        124,
+        123
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 101,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        107,
+        108,
+        125,
+        124
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 102,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        108,
+        109,
+        126,
+        125
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 103,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        109,
+        110,
+        127,
+        126
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 104,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        110,
+        111,
+        128,
+        127
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 105,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        111,
+        112,
+        129,
+        128
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 106,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        112,
+        113,
+        130,
+        129
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 107,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        113,
+        114,
+        131,
+        130
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 108,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        114,
+        115,
+        132,
+        131
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 109,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        115,
+        116,
+        133,
+        132
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 110,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        116,
+        117,
+        134,
+        133
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 111,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        117,
+        118,
+        135,
+        134
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 112,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        118,
+        119,
+        136,
+        135
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 113,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        120,
+        121,
+        138,
+        137
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 114,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        121,
+        122,
+        139,
+        138
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 115,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        122,
+        123,
+        140,
+        139
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 116,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        123,
+        124,
+        141,
+        140
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 117,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        124,
+        125,
+        142,
+        141
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 118,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        125,
+        126,
+        143,
+        142
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 119,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        126,
+        127,
+        144,
+        143
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 120,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        127,
+        128,
+        145,
+        144
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 121,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        128,
+        129,
+        146,
+        145
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 122,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        129,
+        130,
+        147,
+        146
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 123,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        130,
+        131,
+        148,
+        147
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 124,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        131,
+        132,
+        149,
+        148
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 125,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        132,
+        133,
+        150,
+        149
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 126,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        133,
+        134,
+        151,
+        150
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 127,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        134,
+        135,
+        152,
+        151
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 128,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        135,
+        136,
+        153,
+        152
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 129,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        137,
+        138,
+        155,
+        154
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 130,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        138,
+        139,
+        156,
+        155
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 131,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        139,
+        140,
+        157,
+        156
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 132,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        140,
+        141,
+        158,
+        157
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 133,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        141,
+        142,
+        159,
+        158
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 134,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        142,
+        143,
+        160,
+        159
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 135,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        143,
+        144,
+        161,
+        160
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 136,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        144,
+        145,
+        162,
+        161
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 137,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        145,
+        146,
+        163,
+        162
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 138,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        146,
+        147,
+        164,
+        163
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 139,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        147,
+        148,
+        165,
+        164
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 140,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        148,
+        149,
+        166,
+        165
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 141,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        149,
+        150,
+        167,
+        166
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 142,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        150,
+        151,
+        168,
+        167
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 143,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        151,
+        152,
+        169,
+        168
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 144,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        152,
+        153,
+        170,
+        169
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 145,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        154,
+        155,
+        172,
+        171
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 146,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        155,
+        156,
+        173,
+        172
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 147,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        156,
+        157,
+        174,
+        173
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 148,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        157,
+        158,
+        175,
+        174
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 149,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        158,
+        159,
+        176,
+        175
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 150,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        159,
+        160,
+        177,
+        176
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 151,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        160,
+        161,
+        178,
+        177
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 152,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        161,
+        162,
+        179,
+        178
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 153,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        162,
+        163,
+        180,
+        179
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 154,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        163,
+        164,
+        181,
+        180
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 155,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        164,
+        165,
+        182,
+        181
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 156,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        165,
+        166,
+        183,
+        182
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 157,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        166,
+        167,
+        184,
+        183
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 158,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        167,
+        168,
+        185,
+        184
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 159,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        168,
+        169,
+        186,
+        185
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 160,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        169,
+        170,
+        187,
+        186
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 161,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        171,
+        172,
+        189,
+        188
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 162,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        172,
+        173,
+        190,
+        189
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 163,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        173,
+        174,
+        191,
+        190
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 164,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        174,
+        175,
+        192,
+        191
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 165,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        175,
+        176,
+        193,
+        192
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 166,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        176,
+        177,
+        194,
+        193
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 167,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        177,
+        178,
+        195,
+        194
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 168,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        178,
+        179,
+        196,
+        195
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 169,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        179,
+        180,
+        197,
+        196
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 170,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        180,
+        181,
+        198,
+        197
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 171,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        181,
+        182,
+        199,
+        198
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 172,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        182,
+        183,
+        200,
+        199
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 173,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        183,
+        184,
+        201,
+        200
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 174,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        184,
+        185,
+        202,
+        201
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 175,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        185,
+        186,
+        203,
+        202
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 176,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        186,
+        187,
+        204,
+        203
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 177,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        188,
+        189,
+        206,
+        205
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 178,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        189,
+        190,
+        207,
+        206
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 179,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        190,
+        191,
+        208,
+        207
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 180,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        191,
+        192,
+        209,
+        208
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 181,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        192,
+        193,
+        210,
+        209
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 182,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        193,
+        194,
+        211,
+        210
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 183,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        194,
+        195,
+        212,
+        211
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 184,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        195,
+        196,
+        213,
+        212
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 185,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        196,
+        197,
+        214,
+        213
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 186,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        197,
+        198,
+        215,
+        214
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 187,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        198,
+        199,
+        216,
+        215
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 188,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        199,
+        200,
+        217,
+        216
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 189,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        200,
+        201,
+        218,
+        217
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 190,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        201,
+        202,
+        219,
+        218
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 191,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        202,
+        203,
+        220,
+        219
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 192,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        203,
+        204,
+        221,
+        220
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 193,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        205,
+        206,
+        223,
+        222
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 194,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        206,
+        207,
+        224,
+        223
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 195,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        207,
+        208,
+        225,
+        224
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 196,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        208,
+        209,
+        226,
+        225
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 197,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        209,
+        210,
+        227,
+        226
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 198,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        210,
+        211,
+        228,
+        227
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 199,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        211,
+        212,
+        229,
+        228
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 200,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        212,
+        213,
+        230,
+        229
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 201,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        213,
+        214,
+        231,
+        230
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 202,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        214,
+        215,
+        232,
+        231
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 203,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        215,
+        216,
+        233,
+        232
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 204,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        216,
+        217,
+        234,
+        233
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 205,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        217,
+        218,
+        235,
+        234
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 206,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        218,
+        219,
+        236,
+        235
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 207,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        219,
+        220,
+        237,
+        236
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 208,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        220,
+        221,
+        238,
+        237
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 209,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        222,
+        223,
+        240,
+        239
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 210,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        223,
+        224,
+        241,
+        240
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 211,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        224,
+        225,
+        242,
+        241
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 212,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        225,
+        226,
+        243,
+        242
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 213,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        226,
+        227,
+        244,
+        243
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 214,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        227,
+        228,
+        245,
+        244
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 215,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        228,
+        229,
+        246,
+        245
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 216,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        229,
+        230,
+        247,
+        246
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 217,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        230,
+        231,
+        248,
+        247
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 218,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        231,
+        232,
+        249,
+        248
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 219,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        232,
+        233,
+        250,
+        249
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 220,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        233,
+        234,
+        251,
+        250
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 221,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        234,
+        235,
+        252,
+        251
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 222,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        235,
+        236,
+        253,
+        252
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 223,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        236,
+        237,
+        254,
+        253
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 224,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        237,
+        238,
+        255,
+        254
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 225,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        239,
+        240,
+        257,
+        256
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 226,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        240,
+        241,
+        258,
+        257
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 227,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        241,
+        242,
+        259,
+        258
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 228,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        242,
+        243,
+        260,
+        259
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 229,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        243,
+        244,
+        261,
+        260
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 230,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        244,
+        245,
+        262,
+        261
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 231,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        245,
+        246,
+        263,
+        262
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 232,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        246,
+        247,
+        264,
+        263
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 233,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        247,
+        248,
+        265,
+        264
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 234,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        248,
+        249,
+        266,
+        265
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 235,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        249,
+        250,
+        267,
+        266
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 236,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        250,
+        251,
+        268,
+        267
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 237,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        251,
+        252,
+        269,
+        268
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 238,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        252,
+        253,
+        270,
+        269
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 239,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        253,
+        254,
+        271,
+        270
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 240,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        254,
+        255,
+        272,
+        271
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 241,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        256,
+        257,
+        274,
+        273
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 242,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        257,
+        258,
+        275,
+        274
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 243,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        258,
+        259,
+        276,
+        275
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 244,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        259,
+        260,
+        277,
+        276
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 245,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        260,
+        261,
+        278,
+        277
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 246,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        261,
+        262,
+        279,
+        278
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 247,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        262,
+        263,
+        280,
+        279
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 248,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        263,
+        264,
+        281,
+        280
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 249,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        264,
+        265,
+        282,
+        281
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 250,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        265,
+        266,
+        283,
+        282
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 251,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        266,
+        267,
+        284,
+        283
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 252,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        267,
+        268,
+        285,
+        284
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 253,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        268,
+        269,
+        286,
+        285
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 254,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        269,
+        270,
+        287,
+        286
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 255,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        270,
+        271,
+        288,
+        287
+      ],
+      "section_id": 1
+    },
+    {
+      "id": 256,
+      "name": "",
+      "type": "ShellMITC4",
+      "nodes": [
+        271,
+        272,
+        289,
+        288
+      ],
+      "section_id": 1
+    }
+  ],
+  "mp_constraints": [],
+  "time_series": [
+    {
+      "id": 1,
+      "name": "Ramp",
+      "type": "Linear",
+      "factor": 1.0
+    }
+  ],
+  "load_patterns": [
+    {
+      "id": 1,
+      "name": "Weight",
+      "type": "Plain",
+      "time_series_id": 1,
+      "nodal_loads": [],
+      "element_loads": [],
+      "surface_loads": [
+        {
+          "element_id": 1,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 2,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 3,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 4,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 5,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 6,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 7,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 8,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 9,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 10,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 11,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 12,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 13,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 14,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 15,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 16,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 17,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 18,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 19,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 20,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 21,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 22,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 23,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 24,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 25,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 26,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 27,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 28,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 29,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 30,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 31,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 32,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 33,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 34,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 35,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 36,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 37,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 38,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 39,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 40,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 41,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 42,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 43,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 44,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 45,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 46,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 47,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 48,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 49,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 50,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 51,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 52,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 53,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 54,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 55,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 56,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 57,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 58,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 59,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 60,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 61,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 62,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 63,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 64,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 65,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 66,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 67,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 68,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 69,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 70,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 71,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 72,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 73,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 74,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 75,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 76,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 77,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 78,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 79,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 80,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 81,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 82,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 83,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 84,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 85,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 86,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 87,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 88,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 89,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 90,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 91,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 92,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 93,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 94,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 95,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 96,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 97,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 98,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 99,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 100,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 101,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 102,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 103,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 104,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 105,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 106,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 107,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 108,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 109,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 110,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 111,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 112,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 113,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 114,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 115,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 116,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 117,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 118,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 119,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 120,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 121,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 122,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 123,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 124,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 125,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 126,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 127,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 128,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 129,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 130,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 131,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 132,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 133,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 134,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 135,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 136,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 137,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 138,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 139,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 140,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 141,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 142,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 143,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 144,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 145,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 146,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 147,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 148,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 149,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 150,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 151,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 152,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 153,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 154,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 155,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 156,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 157,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 158,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 159,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 160,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 161,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 162,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 163,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 164,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 165,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 166,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 167,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 168,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 169,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 170,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 171,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 172,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 173,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 174,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 175,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 176,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 177,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 178,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 179,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 180,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 181,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 182,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 183,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 184,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 185,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 186,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 187,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 188,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 189,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 190,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 191,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 192,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 193,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 194,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 195,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 196,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 197,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 198,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 199,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 200,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 201,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 202,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 203,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 204,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 205,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 206,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 207,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 208,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 209,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 210,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 211,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 212,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 213,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 214,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 215,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 216,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 217,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 218,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 219,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 220,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 221,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 222,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 223,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 224,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 225,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 226,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 227,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 228,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 229,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 230,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 231,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 232,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 233,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 234,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 235,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 236,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 237,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 238,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 239,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 240,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 241,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 242,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 243,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 244,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 245,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 246,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 247,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 248,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 249,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 250,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 251,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 252,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 253,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 254,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 255,
+          "value": -90.0,
+          "direction": "Z"
+        },
+        {
+          "element_id": 256,
+          "value": -90.0,
+          "direction": "Z"
+        }
+      ]
+    }
+  ],
+  "spectra": [],
+  "ground_motions": [],
+  "target_spectra": [],
+  "analyses": [
+    {
+      "id": 1,
+      "name": "Weight",
+      "type": "Static",
+      "pattern_ids": [
+        1
+      ],
+      "n_steps": 1,
+      "load_factor_increment": 1.0,
+      "system": "BandGeneral",
+      "constraints": "Plain",
+      "integrator": "LoadControl",
+      "algorithm": "Linear",
+      "test": "NormDispIncr",
+      "tolerance": 1e-08,
+      "max_iter": 25
+    }
+  ]
+}

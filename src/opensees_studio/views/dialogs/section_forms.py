@@ -32,6 +32,7 @@ from opensees_studio.core import (
     NonprismaticSegment,
     SectionAggregator,
 )
+from opensees_studio.core._base import NU_MAX
 from opensees_studio.core.default_materials import DEFAULT_MATERIAL_NAME
 from opensees_studio.core.section_materials import elastic_constants, linkable_materials, linked
 from opensees_studio.views.float_field import FloatField
@@ -307,7 +308,7 @@ class ElasticMembranePlateSectionForm(SectionFormBase):
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
         self._e = _spin(200e9, step=1e9)
-        self._nu = _spin(0.3, minimum=-1.0, maximum=0.5, step=0.05)
+        self._nu = _spin(0.3, minimum=-1.0, maximum=NU_MAX, step=0.05)
         self._h = _spin(0.2, minimum=1e-9, step=0.01)
         self._rho = _spin(7850.0, minimum=0.0, step=100.0)
         self._unit_weight = _spin(DEFAULT_UNIT_WEIGHT, minimum=0.0, step=1e3)

@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Any
 
 from opensees_studio.commands.base import ProjectCommand
+from opensees_studio.core.analysis import ResponseSpectrumCase, ScaleKey
 
 if TYPE_CHECKING:
     from opensees_studio.core.design.settings import DesignSettings
@@ -14,31 +15,48 @@ if TYPE_CHECKING:
 class ReplaceDirectAnalysisCasesCommand(ProjectCommand):
     """Swap the Direct Analysis Method cases for a new set and store the design basis.
 
-    Every case carrying a ``direct_analysis`` tag goes; ``cases`` are appended; the
-    design settings become ``settings``. One undo step restores all three.
+    Every case and combination carrying a ``direct_analysis`` tag goes; ``cases``
+    and ``combinations`` are appended; the design settings become ``settings``.
+    One undo step restores all of it.
     """
 
-    def __init__(self, vm: ProjectViewModel, cases: list[Any], settings: DesignSettings) -> None:
+    def __init__(
+        self,
+        vm: ProjectViewModel,
+        cases: list[Any],
+        settings: DesignSettings,
+        combinations: list[Any] | None = None,
+    ) -> None:
         super().__init__(vm, f"Generate {len(cases)} direct analysis case(s)")
         self._cases = list(cases)
+        self._combinations = list(combinations or [])
         self._settings = settings
         self._old_cases: list[Any] = []
+        self._old_combinations: list[Any] = []
         self._old_settings: DesignSettings | None = None
 
     def redo(self) -> None:
         self._old_cases = list(self.project.analyses)
+        self._old_combinations = list(self.project.combinations)
         self._old_settings = self.project.design
         kept = [c for c in self.project.analyses if getattr(c, "direct_analysis", None) is None]
         existing = {c.id for c in kept}
         clash = [c.id for c in self._cases if c.id in existing]
         if clash:
             raise ValueError(f"Analysis case id {clash[0]} already exists.")
+        combinations = [c for c in self.project.combinations if c.direct_analysis is None]
+        taken = {c.id for c in combinations}
+        clash = [c.id for c in self._combinations if c.id in taken]
+        if clash:
+            raise ValueError(f"Combination id {clash[0]} already exists.")
         self.project.analyses[:] = [*kept, *self._cases]
+        self.project.combinations[:] = [*combinations, *self._combinations]
         self.project.design = self._settings
         self._notify()
 
     def undo(self) -> None:
         self.project.analyses[:] = self._old_cases
+        self.project.combinations[:] = self._old_combinations
         self.project.design = self._old_settings
         self._notify()
 
@@ -135,4 +153,37 @@ class UpdateAnalysisCaseCommand(ProjectCommand):
     def undo(self) -> None:
         if self._old is not None and self._index is not None:
             self.project.analyses[self._index] = self._old
+        self._notify()
+
+
+class SetSpectrumScaleFactorsCommand(ProjectCommand):
+    """Set the scale factor of response spectrum cases as one undo step.
+
+    A key is a case id, or ``(case id, DOF)`` for another direction of the case.
+    """
+
+    def __init__(self, vm: ProjectViewModel, factors: dict[ScaleKey, float]) -> None:
+        cases = {key if isinstance(key, int) else key[0] for key in factors}
+        super().__init__(vm, f"Scale {len(cases)} response spectrum case(s)")
+        self._factors = dict(factors)
+        self._old: dict[int, Any] = {}
+
+    def redo(self) -> None:
+        self._old = {}
+        for i, case in enumerate(self.project.analyses):
+            if not isinstance(case, ResponseSpectrumCase):
+                continue
+            wanted = {
+                case.direction if isinstance(key, int) else key[1]: value
+                for key, value in self._factors.items()
+                if case.id == (key if isinstance(key, int) else key[0])
+            }
+            if wanted:
+                self._old[i] = case
+                self.project.analyses[i] = case.with_scale_factors(wanted)
+        self._notify()
+
+    def undo(self) -> None:
+        for i, case in self._old.items():
+            self.project.analyses[i] = case
         self._notify()

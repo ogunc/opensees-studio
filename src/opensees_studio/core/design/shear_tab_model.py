@@ -13,16 +13,18 @@ from pydantic import BaseModel, ConfigDict, Field, PositiveFloat, PositiveInt
 BOLT_GRADES: dict[str, tuple[str, float]] = {
     "A325-N": ("ASTM F3125 A325, threads included (N)", 54.0),
     "A325-X": ("ASTM F3125 A325, threads excluded (X)", 68.0),
+    "F3148-N": ("ASTM F3148 (Group 144), threads included (N)", 65.0),
+    "F3148-X": ("ASTM F3148 (Group 144), threads excluded (X)", 81.0),
     "A490-N": ("ASTM F3125 A490, threads included (N)", 68.0),
     "A490-X": ("ASTM F3125 A490, threads excluded (X)", 84.0),
 }
-"""Bolt grades: label and Fnv in ksi (AISC 360 Table J3.2)."""
+"""Bolt grades: label and Fnv in ksi (AISC 360-22 Table J3.2)."""
 
 
 class ShearTabDesign(BaseModel):
     """The shear tab at one end of one beam, as a project saves it (project units)."""
 
-    model_config = ConfigDict(extra="forbid", validate_assignment=True)
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False, validate_assignment=True)
 
     element_id: PositiveInt
     end: str = Field(pattern="^[ij]$", description="Which end of the beam: 'i' or 'j'.")

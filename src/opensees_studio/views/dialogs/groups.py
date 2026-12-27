@@ -31,6 +31,7 @@ from opensees_studio.core import Group, Project, SectionCut
 from opensees_studio.core.groups import colour_for
 from opensees_studio.views.i18n import tr
 from opensees_studio.views.screen_fit import FittedDialog, MessageArea
+from opensees_studio.views.table_copy import table_item
 
 
 def _buttons(dialog: FittedDialog) -> QDialogButtonBox:
@@ -297,7 +298,7 @@ class SectionCutsDialog(FittedDialog):
         self.table.setCellWidget(r, 1, combo)
         for k in range(3):
             text = "" if cut.centre is None else repr(float(cut.centre[k]))
-            self.table.setItem(r, 2 + k, QTableWidgetItem(text))
+            self.table.setItem(r, 2 + k, table_item(text))
         self._ids.append(cut.id)
 
     def _on_add(self) -> None:

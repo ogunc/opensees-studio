@@ -116,3 +116,4 @@ def test_the_pressure_plan_menu_and_the_footing_toggle(qtbot, monkeypatch) -> No
     assert mw._act_vis_footings.isChecked()
     mw._act_vis_footings.trigger()
     assert not mw._canvas.view_settings.show_footings
+    mw._act_vis_footings.trigger()  # the choice is remembered: the next window shows them again

@@ -13,7 +13,8 @@ Prefix      Kind    Element types
 ``B``       barra   beam-columns (elastic, force, displacement, hinges)
                     and trusses
 ``S``       shell   shells (MITC4, DKGQ, DKGT and their nonlinear forms)
-                    and plane quads
+                    and plane quads and triangles (tri31)
+``V``       solid   bricks (stdBrick, bbarBrick, SSPbrick)
 ``W``       wall    MVLEM walls
 ``L``       link    zero-length elements, two-node links and bearings
 ``E``       other   anything not listed above
@@ -39,8 +40,10 @@ BAR_TYPES = frozenset(
 )
 #: The element types whose label starts with ``S`` (shells and plane quads).
 SHELL_TYPES = frozenset(
-    {"ShellMITC4", "ShellDKGQ", "ShellNLDKGQ", "ShellDKGT", "ShellNLDKGT", "Quad"}
+    {"ShellMITC4", "ShellDKGQ", "ShellNLDKGQ", "ShellDKGT", "ShellNLDKGT", "Quad", "Tri31"}
 )
+#: The element types whose label starts with ``V``.
+SOLID_TYPES = frozenset({"Brick"})
 #: The element types whose label starts with ``W``.
 WALL_TYPES = frozenset({"MVLEM"})
 #: The element types whose label starts with ``L`` (zero-length, links, bearings).
@@ -70,6 +73,8 @@ def element_prefix(element_type: str) -> str:
         return "S"
     if element_type in WALL_TYPES:
         return "W"
+    if element_type in SOLID_TYPES:
+        return "V"
     if element_type in LINK_TYPES:
         return "L"
     return "E"

@@ -30,10 +30,10 @@ from opensees_studio.views.screen_fit import FittedDialog, scroll_area
 
 _TYPES = (
     ("Fillet weld (J2.4)", "fillet_weld"),
-    ("Bolt shear (J3.1)", "bolt_shear"),
-    ("Bolt tension (J3.1)", "bolt_tension"),
-    ("Bolt bearing/tearout (J3.6)", "bolt_bearing"),
-    ("Slip-critical (J3.4)", "slip_critical"),
+    ("Bolt shear (J3.7)", "bolt_shear"),
+    ("Bolt tension (J3.7)", "bolt_tension"),
+    ("Bolt bearing/tearout (J3.11)", "bolt_bearing"),
+    ("Slip-critical (J3.9)", "slip_critical"),
     ("Plate shear yielding (J4.3)", "plate_shear_yielding"),
     ("Plate shear rupture (J4.4)", "plate_shear_rupture"),
     ("Block shear (J4.5)", "block_shear"),
@@ -116,6 +116,16 @@ class ChapterJDialog(FittedDialog):
         self._weld_both = QCheckBox("Both sides")
         self._weld_both.setChecked(True)
         weld.addRow("Sides:", self._weld_both)
+        self._weld_angle = FloatField()
+        self._weld_angle.setRange(0.0, 90.0)
+        self._weld_angle.setToolTip(
+            "Angle θ between the load and the weld axis: kds = 1.0 + 0.50 sin^1.5 θ (J2-5). "
+            "0 for a longitudinal weld, 90 for a transverse one."
+        )
+        weld.addRow("Load angle θ [°]:", self._weld_angle)
+        self._weld_hss = QCheckBox("Welded to the end of a rectangular HSS in tension")
+        self._weld_hss.setToolTip("AISC 360-22 J2.4: kds = 1.0, whatever the angle.")
+        weld.addRow("HSS end:", self._weld_hss)
         self._filler_thickness = FloatField()
         self._filler_thickness.setRange(1e-9, 1e9)
         self._filler_thickness.setValue(0.0)
@@ -124,7 +134,7 @@ class ChapterJDialog(FittedDialog):
         weld.addRow("Filler:", self._filler_transfers)
         groups_layout.addWidget(self._weld_group)
 
-        self._bolt_group = QGroupBox("Bolts (J3.1 / J3.6)")
+        self._bolt_group = QGroupBox("Bolts (J3.7 / J3.11)")
         bolt = QFormLayout(self._bolt_group)
         self._fn = FloatField()
         self._fn.setRange(1e-6, 1e9)
@@ -163,7 +173,7 @@ class ChapterJDialog(FittedDialog):
         bolt.addRow("Filler thickness (J5.2):", self._bolt_filler)
         groups_layout.addWidget(self._bolt_group)
 
-        self._slip_group = QGroupBox("Slip-critical (J3.4)")
+        self._slip_group = QGroupBox("Slip-critical (J3.9)")
         slip = QFormLayout(self._slip_group)
         self._mu = FloatField()
         self._mu.setRange(1e-6, 1.0)
@@ -358,6 +368,8 @@ class ChapterJDialog(FittedDialog):
             weld_leg=self._weld_leg.value(),
             weld_length=self._weld_length.value(),
             weld_both_sides=self._weld_both.isChecked(),
+            weld_angle=self._weld_angle.value() if kind == "fillet_weld" else 0.0,
+            weld_hss_end=kind == "fillet_weld" and self._weld_hss.isChecked(),
             filler_thickness=filler or None,
             filler_transfers_force=self._filler_transfers.isChecked(),
             fn=self._fn.value(),
@@ -438,6 +450,8 @@ class ChapterJDialog(FittedDialog):
         self._weld_leg.setValue(item.weld_leg or 0.25 * self._unit_l)
         self._weld_length.setValue(item.weld_length or 10.0 * self._unit_l)
         self._weld_both.setChecked(item.weld_both_sides)
+        self._weld_angle.setValue(item.weld_angle)
+        self._weld_hss.setChecked(item.weld_hss_end)
         self._filler_thickness.setValue(item.filler_thickness or 0.0)
         self._filler_transfers.setChecked(item.filler_transfers_force)
         self._fn.setValue(item.fn or 54.0 * self._unit_s)

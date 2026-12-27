@@ -23,5 +23,11 @@ modal combination are computed by the application from those modes.
 The test suite runs the script of every case of every example on its own and
 compares it with the results the application stored for that case.
 
+What the case runs on comes with it: a static case with a stiffness factor or
+P-Delta writes the reduced or second-order model, and a case with preload cases
+runs them first and locks them (`loadConst -time 0.0`), a transient case
+included. A step that does not converge stops the script with an error; a
+transient step first tries the same fallback algorithms as the application.
+
 Use it to keep a model, hand it to someone without the GUI, or move it into
 another OpenSees workflow.

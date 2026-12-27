@@ -107,28 +107,26 @@ class AddLoadPatternCommand(ProjectCommand):
         self._notify()
 
 
-class SetPatternNodalLoadsCommand(ProjectCommand):
-    """Replace the nodal loads of a Plain pattern (undoable); the rest of it stays."""
+class SetPatternLoadsCommand(ProjectCommand):
+    """Replace some of the load lists of a Plain pattern (undoable); the rest of it stays."""
 
-    def __init__(self, vm: ProjectViewModel, pattern_id: int, nodal_loads: list[Any]) -> None:
-        super().__init__(vm, f"Set the nodal loads of pattern {pattern_id}")
+    def __init__(self, vm: ProjectViewModel, pattern_id: int, lists: dict[str, list[Any]]) -> None:
+        super().__init__(vm, f"Set the loads of pattern {pattern_id}")
         self._pattern_id = pattern_id
-        self._loads = list(nodal_loads)
-        self._old: list[Any] | None = None
+        self._lists = {name: list(loads) for name, loads in lists.items()}
+        self._old: dict[str, list[Any]] = {}
 
-    def _pattern(self) -> Any:
-        for pattern in self.project.load_patterns:
-            if pattern.id == self._pattern_id:
-                return pattern
-        raise ValueError(f"No load pattern with id {self._pattern_id}.")
+    def _write(self, lists: dict[str, list[Any]]) -> None:
+        pattern = next((p for p in self.project.load_patterns if p.id == self._pattern_id), None)
+        if pattern is None:
+            raise ValueError(f"No load pattern with id {self._pattern_id}.")
+        self._old = {name: list(getattr(pattern, name)) for name in lists}
+        for name, loads in lists.items():
+            setattr(pattern, name, list(loads))
+        self._notify()
 
     def redo(self) -> None:
-        pattern = self._pattern()
-        self._old = list(pattern.nodal_loads)
-        pattern.nodal_loads = list(self._loads)
-        self._notify()
+        self._write(self._lists)
 
     def undo(self) -> None:
-        assert self._old is not None
-        self._pattern().nodal_loads = list(self._old)
-        self._notify()
+        self._write(self._old)

@@ -20,19 +20,38 @@ ADD = "add"
 REPLACE = "replace"
 DELETE = "delete"
 
-#: The pattern chosen last in this session, offered first by the next dialog.
-_last_pattern_id: int | None = None
+
+class _PatternMemory:
+    """The pattern chosen last in this session, offered first by the next dialog.
+
+    Kept as its id *and* name: after New or Open, another project's pattern 1
+    is not the same load case, so it is offered only when both still match.
+    """
+
+    choice: tuple[int, str] | None = None
 
 
-def last_pattern_id() -> int | None:
-    """The pattern the last load dialog used, None before the first one."""
-    return _last_pattern_id
+_memory = _PatternMemory()
 
 
-def remember_pattern(pattern_id: int | None) -> None:
-    """Offer ``pattern_id`` first in the next load dialog."""
-    global _last_pattern_id
-    _last_pattern_id = pattern_id
+def last_pattern_id(patterns: list[tuple[int, str]] | None = None) -> int | None:
+    """The pattern the last load dialog used, if ``patterns`` still holds it.
+
+    ``patterns`` is the ``(id, name)`` list the dialog offers; ``None`` skips
+    the check. ``None`` comes back before the first choice, or when that
+    pattern is not in this project under the same name.
+    """
+    choice = _memory.choice
+    if choice is None:
+        return None
+    if patterns is not None and choice not in [(int(i), n or "") for i, n in patterns]:
+        return None
+    return choice[0]
+
+
+def remember_pattern(pattern_id: int | None, name: str = "") -> None:
+    """Offer ``pattern_id`` (called ``name``) first in the next load dialog."""
+    _memory.choice = None if pattern_id is None else (int(pattern_id), name or "")
 
 
 def plain_patterns(project: object) -> list[tuple[int, str]]:
@@ -62,14 +81,15 @@ class LoadTargetBox(QGroupBox):
     def __init__(self, patterns: list[tuple[int, str]], parent: QWidget | None = None) -> None:
         super().__init__("Load pattern", parent)
         form = QFormLayout(self)
+        self._names = {int(pid): name or "" for pid, name in patterns}
         self._pattern = QComboBox()
         for pid, name in patterns:
             self._pattern.addItem(name or f"#{pid}", pid)
         if not patterns:
             self._pattern.addItem(tr("(a default pattern is created)"), None)
             self._pattern.setEnabled(False)
-        elif _last_pattern_id is not None:
-            index = self._pattern.findData(_last_pattern_id)
+        elif (last := last_pattern_id(patterns)) is not None:
+            index = self._pattern.findData(last)
             if index >= 0:
                 self._pattern.setCurrentIndex(index)
         form.addRow("Pattern:", self._pattern)
@@ -126,5 +146,6 @@ class LoadTargetBox(QGroupBox):
 
     def remember(self) -> None:
         """Offer this pattern first in the next load dialog (call on OK)."""
-        if self.pattern_id() is not None:
-            remember_pattern(self.pattern_id())
+        pid = self.pattern_id()
+        if pid is not None:
+            remember_pattern(pid, self._names.get(pid, ""))

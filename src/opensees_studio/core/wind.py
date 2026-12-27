@@ -87,8 +87,9 @@ largest downward load), **C** the windward slope positive and the leeward one
 negative, **D** the opposite. A direction with one set of values has **A** and
 **B**, which differ in the internal pressure only.
 
-Not covered: components and cladding (ASCE 7 chapter 30, RNC-07 Art. 58,
-``cpe,1`` of EN 1991-1-4), the envelope procedure of chapter 28, open
+Components and cladding of ASCE 7 (chapter 30) and RNC-07 (Art. 58) are
+:mod:`~opensees_studio.core.cladding_wind`. Not covered: ``cpe,1`` of
+EN 1991-1-4, the envelope procedure of chapter 28, open
 buildings, the minimum design wind load of 27.1.5, torsional load cases,
 parapets, the structural factor ``cs cd`` (1 for a building under 15 m), the
 0.85 factor for the lack of correlation between the windward and leeward walls

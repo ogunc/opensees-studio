@@ -32,6 +32,13 @@ DISPLAY_ACTIONS: tuple[ActionSpec, ...] = (
     _view("show_response_spectrum", "Show &Response Spectrum…"),
     # Enabled while a view's dock is open.
     _view("back_to_model", "Back to &Model View", shortcut="Ctrl+Shift+B"),
+    ActionSpec(
+        "display.material_quantities",
+        "Material &Quantities…",
+        "exports.material_quantities",
+        needs=Needs.PROJECT,
+        tooltip="Steel, concrete and reinforcement of the model, by material and section.",
+    ),
     # A combination can be shown before anything ran: picking it says what to run.
     ActionSpec(
         "display.select_results",

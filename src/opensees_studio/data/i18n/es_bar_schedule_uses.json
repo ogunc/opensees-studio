@@ -1,0 +1,32 @@
+{
+ "USES": {},
+ "USES_by_constant": {
+  "TOP": "Superior corrida",
+  "BOTTOM": "Inferior corrida",
+  "TOP_ADDED": "Superior, bastón en apoyo",
+  "BOTTOM_ADDED": "Inferior, bastón en apoyo",
+  "TOP_MIDDLE": "Superior, adicional en el centro",
+  "BOTTOM_MIDDLE": "Inferior, adicional en el centro",
+  "SIDE": "Caras laterales (torsión)",
+  "STIRRUPS": "Estribos",
+  "LEGS": "Ramas de estribo",
+  "VERTICAL": "Longitudinal de columna",
+  "STARTER": "Longitudinal desde la zapata",
+  "TIES": "Aros de columna",
+  "TIE_LEGS": "Grapas",
+  "SPIRALS": "Espiral",
+  "MAT_X": "Parrilla inferior, en X",
+  "MAT_Y": "Parrilla inferior, en Y",
+  "TOP_X": "Parrilla superior, en X",
+  "TOP_Y": "Parrilla superior, en Y"
+ },
+ "NOTES_ES": {},
+ "NOTES_ES_by_constant": {
+  "BASIS": "Las dimensiones son exteriores y el largo de corte es por el eje de la barra, con los dobleces y ganchos de ACI 318 Tablas 25.3.1 y 25.3.2.",
+  "LEFT_OUT": "No se incluyen: muros, losas, losas de fundación, cabezales y tanques, la armadura de los pedestales que no son columnas del modelo, los aros dentro de las zapatas ni el desperdicio de obra.",
+  "WITHOUT_BASE": "Algunas columnas no tienen zapata diseñada: sus barras empiezan en el nivel de base, sin la parte dentro de la cimentación.",
+  "UNSPLICED": "Algunas columnas son muy cortas para un traslape en la mitad central de su altura libre (18.7.4.4): sus barras pasan sin traslape.",
+  "TIGHT_LAPS": "Algunos traslapes de viga no caben entre los 2 h de ambas caras de columna (18.6.3.3): usar ahí conectores mecánicos.",
+  "TOO_LONG": "Algunas barras son más largas que la varilla comercial: necesitan rollo o conector mecánico."
+ }
+}

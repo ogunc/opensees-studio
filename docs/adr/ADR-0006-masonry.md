@@ -91,7 +91,10 @@ request it proposes the minimum horizontal joint reinforcement of NTC-M
 strength from it) ·
 M4 generated analysis model (wide column by default, shells as an option) ·
 M5 confined masonry design · M6 out of plane · M7 steel roofs on walls ·
-M8 strip footings · M9 reinforced masonry · M10 drawings and the building
+M8 strip footings · **M9 reinforced masonry, first step** (Masonry →
+Reinforced Walls, `core.masonry.tms402_check`: TMS 402-16 strength design of
+each reinforced wall on the storey forces of the simplified check, bars per
+wall in `masonry_check.tms402`; issue #448) · M10 drawings and the building
 wizard · M11 Mexican seismic loads (optional).
 
 Decisions taken with the user (2026-11-28): wide column is the default model;

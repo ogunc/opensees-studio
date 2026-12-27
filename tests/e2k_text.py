@@ -1,0 +1,386 @@
+"""The hand-written ETABS text models the tests import, written at run time.
+
+No file ETABS saved enters the repository, and no ``.e2k`` file is tracked at
+all (``tests/unit/test_no_sap2000_files.py``): a test writes this text under its
+``tmp_path``. :data:`TWO_STOREY`: two storeys of four W14X90 columns, W18X35 beams, one HSS brace, a
+rigid diaphragm on Story1, and point, frame and area loads. :data:`WALLS_FLOORS`: walls, floors, a mass source,
+modal and spectrum cases. :data:`MAT_ON_SPRINGS`: a mat on an area spring bed.
+"""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+TWO_STOREY = """$ File two_storey.e2k: a hand-written test model (not saved by ETABS)
+
+$ PROGRAM INFORMATION
+  PROGRAM  "ETABS"  VERSION "hand-written"
+
+$ CONTROLS
+  UNITS  "KIP"  "IN"  "F"
+
+$ STORIES - IN SEQUENCE FROM TOP
+  STORY "Story2"  HEIGHT 144
+  STORY "Story1"  HEIGHT 168
+  STORY "Base"  ELEV 0
+
+$ GRIDS
+  GRIDSYSTEM "G1"  TYPE "CARTESIAN"
+  GRID "G1"  LABEL "A"  DIR "X"  COORD 0
+  GRID "G1"  LABEL "B"  DIR "X"  COORD 300
+  GRID "G1"  LABEL "1"  DIR "Y"  COORD 0
+  GRID "G1"  LABEL "2"  DIR "Y"  COORD 240
+
+$ DIAPHRAGM NAMES
+  DIAPHRAGM "D1"  TYPE RIGID
+
+$ MATERIAL PROPERTIES
+  MATERIAL  "A992Fy50"  TYPE "Steel"  WEIGHTPERVOLUME 0.000283
+  MATERIAL  "A992Fy50"  SYMTYPE "Isotropic"  E 29000  U 0.3  A 6.5E-06
+  MATERIAL  "A992Fy50"  FY 50  FU 65
+
+$ FRAME SECTIONS
+  FRAMESECTION  "W14X90"  MATERIAL "A992Fy50"  SHAPE "I/Wide Flange"  D 14.02  B 14.52  TF 0.71  TW 0.44
+  FRAMESECTION  "W18X35"  MATERIAL "A992Fy50"  SHAPE "I/Wide Flange"  D 17.7  B 6  TF 0.425  TW 0.3
+  FRAMESECTION  "HSS6X6"  MATERIAL "A992Fy50"  SHAPE "Box/Tube"  D 6  B 6  TF 0.349  TW 0.349
+
+$ POINT COORDINATES
+  POINT "1"  0  0
+  POINT "2"  300  0
+  POINT "3"  300  240
+  POINT "4"  0  240
+
+$ LINE CONNECTIVITIES
+  LINE  "C1"  COLUMN  "1"  "1"  1
+  LINE  "C2"  COLUMN  "2"  "2"  1
+  LINE  "C3"  COLUMN  "3"  "3"  1
+  LINE  "C4"  COLUMN  "4"  "4"  1
+  LINE  "B1"  BEAM  "1"  "2"  0
+  LINE  "B2"  BEAM  "2"  "3"  0
+  LINE  "B3"  BEAM  "3"  "4"  0
+  LINE  "B4"  BEAM  "4"  "1"  0
+  LINE  "D1"  BRACE  "1"  "2"  1
+
+$ AREA CONNECTIVITIES
+  AREA "F1"  FLOOR  4  "1"  "2"  "3"  "4"  0  0  0  0
+
+$ POINT ASSIGNS
+  POINTASSIGN  "1"  "Base"  RESTRAINT "UX UY UZ RX RY RZ"
+  POINTASSIGN  "2"  "Base"  RESTRAINT "UX UY UZ RX RY RZ"
+  POINTASSIGN  "3"  "Base"  RESTRAINT "UX UY UZ RX RY RZ"
+  POINTASSIGN  "4"  "Base"  RESTRAINT "UX UY UZ RX RY RZ"
+  POINTASSIGN  "1"  "Story1"  DIAPH "D1"
+  POINTASSIGN  "2"  "Story1"  DIAPH "D1"
+  POINTASSIGN  "3"  "Story1"  DIAPH "D1"
+  POINTASSIGN  "4"  "Story1"  DIAPH "D1"
+
+$ LINE ASSIGNS
+  LINEASSIGN  "C1"  "Story1"  SECTION "W14X90"
+  LINEASSIGN  "C2"  "Story1"  SECTION "W14X90"  ANG 90
+  LINEASSIGN  "C3"  "Story1"  SECTION "W14X90"
+  LINEASSIGN  "C4"  "Story1"  SECTION "W14X90"
+  LINEASSIGN  "C1"  "Story2"  SECTION "W14X90"
+  LINEASSIGN  "C2"  "Story2"  SECTION "W14X90"
+  LINEASSIGN  "C3"  "Story2"  SECTION "W14X90"
+  LINEASSIGN  "C4"  "Story2"  SECTION "W14X90"
+  LINEASSIGN  "B1"  "Story1"  SECTION "W18X35"
+  LINEASSIGN  "B2"  "Story1"  SECTION "W18X35"
+  LINEASSIGN  "B3"  "Story1"  SECTION "W18X35"
+  LINEASSIGN  "B4"  "Story1"  SECTION "W18X35"
+  LINEASSIGN  "B1"  "Story2"  SECTION "W18X35"
+  LINEASSIGN  "B2"  "Story2"  SECTION "W18X35"  RELEASE "M3I M3J"
+  LINEASSIGN  "B3"  "Story2"  SECTION "W18X35"
+  LINEASSIGN  "B4"  "Story2"  SECTION "W18X35"
+  LINEASSIGN  "D1"  "Story1"  SECTION "HSS6X6"  RELEASE "TI M2I M3I M2J M3J"
+
+$ AREA ASSIGNS
+  AREAASSIGN  "F1"  "Story1"
+
+$ LOAD PATTERNS
+  LOADPATTERN "Dead"  TYPE  "Dead"  SELFWEIGHT  0
+  LOADPATTERN "Live"  TYPE  "Live"  SELFWEIGHT  0
+  LOADPATTERN "EQX"  TYPE  "Seismic"  SELFWEIGHT  0
+
+$ POINT OBJECT LOADS
+  POINTLOAD  "3"  "Story2"  TYPE "FORCE"  LC "EQX"  FX 20
+  POINTLOAD  "3"  "Story1"  TYPE "FORCE"  LC "EQX"  FX 10
+  POINTLOAD  "1"  "Story2"  TYPE "FORCE"  LC "Dead"  FZ -5
+
+$ FRAME OBJECT LOADS
+  LINELOAD  "B1"  "Story1"  TYPE "UNIFF"  DIR "GRAV"  LC "Dead"  FVAL 0.1
+  LINELOAD  "B2"  "Story2"  TYPE "TRAPF"  DIR "GRAV"  LC "Live"  FSTART 0.05  FEND 0.15  RDSTART 0  RDEND 1
+  LINELOAD  "B3"  "Story1"  TYPE "POINTF"  DIR "GRAV"  LC "Live"  FVAL 12  RDIST 0.5
+
+$ SHELL OBJECT LOADS
+  SHELLUNIFORMLOAD "F1"  "Story1"  DIR "GRAV"  LC "Live"  FVAL 0.0003
+
+$ LOAD CASES
+  LOADCASE "Dead"  TYPE  "Linear Static"  INITCOND  "PRESET"
+  LOADCASE "Dead"  LOADPAT  "Dead"  SF  1
+  LOADCASE "Live"  TYPE  "Linear Static"  INITCOND  "PRESET"
+  LOADCASE "Live"  LOADPAT  "Live"  SF  1
+  LOADCASE "EQX"  TYPE  "Linear Static"  INITCOND  "PRESET"
+  LOADCASE "EQX"  LOADPAT  "EQX"  SF  1
+
+$ LOAD COMBINATIONS
+  COMBO "1.2D+1.6L"  TYPE "Linear Add"
+  COMBO "1.2D+1.6L"  LOADCASE "Dead"  SF 1.2
+  COMBO "1.2D+1.6L"  LOADCASE "Live"  SF 1.6
+
+  END
+"""
+
+
+def write_two_storey(directory: Path) -> Path:
+    """Write :data:`TWO_STOREY` as ``two_storey.e2k`` in ``directory``; its path."""
+    path = directory / "two_storey.e2k"
+    path.write_text(TWO_STOREY, encoding="utf-8")
+    return path
+
+
+WALLS_FLOORS = """$ File walls_floors.e2k: a hand-written test model (not saved by ETABS)
+
+$ PROGRAM INFORMATION
+  PROGRAM  "ETABS"  VERSION "hand-written"
+
+$ CONTROLS
+  UNITS  "KIP"  "IN"  "F"
+
+$ STORIES - IN SEQUENCE FROM TOP
+  STORY "Story2"  HEIGHT 144
+  STORY "Story1"  HEIGHT 168
+  STORY "Base"  ELEV 0
+
+$ DIAPHRAGM NAMES
+  DIAPHRAGM "D1"  TYPE RIGID
+
+$ MATERIAL PROPERTIES
+  MATERIAL  "4000Psi"  TYPE "Concrete"  WEIGHTPERVOLUME 8.68E-05
+  MATERIAL  "4000Psi"  SYMTYPE "Isotropic"  E 3605  U 0.2  A 5.5E-06  MASSPERVOLUME 2.248E-07
+
+$ FRAME SECTIONS
+  FRAMESECTION  "C20X20"  MATERIAL "4000Psi"  SHAPE "Concrete Rectangular"  D 20  B 20
+  FRAMESECTION  "B12X24"  MATERIAL "4000Psi"  SHAPE "Concrete Rectangular"  D 24  B 12
+
+$ SHELL PROPERTIES
+  SHELLPROP  "Wall10"  PROPTYPE "Wall"  MATERIAL "4000Psi"  MODELINGTYPE "ShellThin"  WALLTHICKNESS 10
+  SHELLPROP  "Slab6"  PROPTYPE "Slab"  MATERIAL "4000Psi"  MODELINGTYPE "Membrane"  SLABTYPE "Slab"  SLABTHICKNESS 6
+
+$ POINT COORDINATES
+  POINT "1"  0  0
+  POINT "2"  240  0
+  POINT "3"  480  0
+  POINT "4"  480  240
+  POINT "5"  240  240
+  POINT "6"  0  240
+
+$ LINE CONNECTIVITIES
+  LINE  "C1"  COLUMN  "1"  "1"  1
+  LINE  "C2"  COLUMN  "2"  "2"  1
+  LINE  "C3"  COLUMN  "3"  "3"  1
+  LINE  "C4"  COLUMN  "4"  "4"  1
+  LINE  "C5"  COLUMN  "5"  "5"  1
+  LINE  "C6"  COLUMN  "6"  "6"  1
+  LINE  "B1"  BEAM  "1"  "2"  0
+  LINE  "B2"  BEAM  "2"  "3"  0
+  LINE  "B3"  BEAM  "3"  "4"  0
+  LINE  "B4"  BEAM  "4"  "5"  0
+  LINE  "B5"  BEAM  "5"  "6"  0
+  LINE  "B6"  BEAM  "6"  "1"  0
+  LINE  "B7"  BEAM  "2"  "5"  0
+
+$ AREA CONNECTIVITIES
+  AREA "F1"  FLOOR  6  "1"  "2"  "3"  "4"  "5"  "6"  0  0  0  0  0  0
+  AREA "W1"  PANEL  4  "1"  "6"  "6"  "1"  1  1  0  0
+  AREA "N1"  NULL  4  "1"  "2"  "5"  "6"  0  0  0  0
+
+$ POINT ASSIGNS
+  POINTASSIGN  "1"  "Base"  RESTRAINT "UX UY UZ RX RY RZ"
+  POINTASSIGN  "2"  "Base"  RESTRAINT "UX UY UZ RX RY RZ"
+  POINTASSIGN  "3"  "Base"  RESTRAINT "UX UY UZ RX RY RZ"
+  POINTASSIGN  "4"  "Base"  RESTRAINT "UX UY UZ RX RY RZ"
+  POINTASSIGN  "5"  "Base"  RESTRAINT "UX UY UZ RX RY RZ"
+  POINTASSIGN  "6"  "Base"  RESTRAINT "UX UY UZ RX RY RZ"
+
+$ LINE ASSIGNS
+  LINEASSIGN  "C1"  "Story1"  SECTION "C20X20"
+  LINEASSIGN  "C2"  "Story1"  SECTION "C20X20"
+  LINEASSIGN  "C3"  "Story1"  SECTION "C20X20"
+  LINEASSIGN  "C4"  "Story1"  SECTION "C20X20"
+  LINEASSIGN  "C5"  "Story1"  SECTION "C20X20"
+  LINEASSIGN  "C6"  "Story1"  SECTION "C20X20"
+  LINEASSIGN  "C1"  "Story2"  SECTION "C20X20"
+  LINEASSIGN  "C2"  "Story2"  SECTION "C20X20"
+  LINEASSIGN  "C3"  "Story2"  SECTION "C20X20"
+  LINEASSIGN  "C4"  "Story2"  SECTION "C20X20"
+  LINEASSIGN  "C5"  "Story2"  SECTION "C20X20"
+  LINEASSIGN  "C6"  "Story2"  SECTION "C20X20"
+  LINEASSIGN  "B1"  "Story1"  SECTION "B12X24"
+  LINEASSIGN  "B2"  "Story1"  SECTION "B12X24"
+  LINEASSIGN  "B3"  "Story1"  SECTION "B12X24"
+  LINEASSIGN  "B4"  "Story1"  SECTION "B12X24"
+  LINEASSIGN  "B5"  "Story1"  SECTION "B12X24"
+  LINEASSIGN  "B6"  "Story1"  SECTION "B12X24"
+  LINEASSIGN  "B7"  "Story1"  SECTION "B12X24"
+  LINEASSIGN  "B1"  "Story2"  SECTION "B12X24"
+  LINEASSIGN  "B2"  "Story2"  SECTION "B12X24"
+  LINEASSIGN  "B3"  "Story2"  SECTION "B12X24"
+  LINEASSIGN  "B4"  "Story2"  SECTION "B12X24"
+  LINEASSIGN  "B5"  "Story2"  SECTION "B12X24"
+  LINEASSIGN  "B6"  "Story2"  SECTION "B12X24"
+  LINEASSIGN  "B7"  "Story2"  SECTION "B12X24"
+
+$ AREA ASSIGNS
+  AREAASSIGN  "F1"  "Story1"  SECTION "Slab6"  DIAPH "D1"
+  AREAASSIGN  "F1"  "Story2"  SECTION "Slab6"  DIAPH "D1"
+  AREAASSIGN  "W1"  "Story1"  SECTION "Wall10"  PIER "P1"
+  AREAASSIGN  "W1"  "Story2"  SECTION "Wall10"  PIER "P1"
+  AREAASSIGN  "N1"  "Story2"  SECTION "None"
+
+$ LOAD PATTERNS
+  LOADPATTERN "Dead"  TYPE  "Dead"  SELFWEIGHT  1
+  LOADPATTERN "SDead"  TYPE  "Super Dead"  SELFWEIGHT  0
+  LOADPATTERN "Live"  TYPE  "Live"  SELFWEIGHT  0
+  LOADPATTERN "Wind"  TYPE  "Wind"  SELFWEIGHT  0
+
+$ SHELL UNIFORM LOAD SETS
+  SHELLUNIFORMLOADSET "Finishes"  LOADPAT "SDead"  VALUE 0.0001
+
+$ SHELL OBJECT LOADS
+  AREALOAD  "F1"  "Story1"  TYPE "UNIFF"  DIR "GRAV"  LC "Live"  FVAL 0.0004
+  AREALOAD  "F1"  "Story2"  TYPE "UNIFF"  DIR "GRAV"  LC "Live"  FVAL 0.0004
+  AREALOAD  "F1"  "Story1"  TYPE "UNIFLOADSET"  "Finishes"
+  AREALOAD  "W1"  "Story1"  TYPE "UNIFF"  DIR "X"  LC "Wind"  FVAL 0.0002
+  AREALOAD  "W1"  "Story2"  TYPE "UNIFF"  DIR "X"  LC "Wind"  FVAL 0.0002
+
+$ MASS SOURCE
+  MASSSOURCE  "MsSrc1"  INCLUDEELEMENTS "Yes"  INCLUDEADDEDMASS "Yes"  INCLUDELOADS "Yes"  INCLUDELATERALMASS "Yes"  INCLUDEVERTICALMASS "No"  LUMPATSTORIES "Yes"  ISDEFAULT "Yes"
+  MASSSOURCELOAD  "MsSrc1"  "SDead"  1
+  MASSSOURCELOAD  "MsSrc1"  "Live"  0.25
+
+$ FUNCTIONS
+  FUNCTION "RS1"  FUNCTYPE "SPECTRUM"  DAMPRATIO 0.05  SPECTYPE "USER"
+  FUNCTION "RS1"  TIMEVAL "0  0.4  0.5  1"
+  FUNCTION "RS1"  TIMEVAL "1  0.6  3  0.2"
+  FUNCTION "ASCE"  FUNCTYPE "SPECTRUM"  SPECTYPE "ASCE 7-16"  SS 1.5  S1 0.6
+
+$ LOAD CASES
+  LOADCASE "Dead"  TYPE  "Linear Static"  INITCOND  "PRESET"
+  LOADCASE "Dead"  LOADPAT  "Dead"  SF  1
+  LOADCASE "SDead"  TYPE  "Linear Static"  INITCOND  "PRESET"
+  LOADCASE "SDead"  LOADPAT  "SDead"  SF  1
+  LOADCASE "Live"  TYPE  "Linear Static"  INITCOND  "PRESET"
+  LOADCASE "Live"  LOADPAT  "Live"  SF  1
+  LOADCASE "Wind"  TYPE  "Linear Static"  INITCOND  "PRESET"
+  LOADCASE "Wind"  LOADPAT  "Wind"  SF  1
+  LOADCASE "1.4D"  TYPE  "Linear Static"  INITCOND  "PRESET"
+  LOADCASE "1.4D"  LOADPAT  "Dead"  SF  1.4
+  LOADCASE "1.4D"  LOADPAT  "Live"  SF  1.4
+  LOADCASE "Modal"  TYPE  "Modal - Eigen"  INITCOND  "PRESET"
+  LOADCASE "Modal"  MAXMODES  6  MINMODES  1
+  LOADCASE "SpecX"  TYPE  "Response Spectrum"  INITCOND  "PRESET"  MODALCASE  "Modal"  MODALCOMBO  "CQC"
+  LOADCASE "SpecX"  MODALDAMPTYPE  "Constant"  CONSTDAMP  0.05
+  LOADCASE "SpecX"  ACCEL  "U1"  FUNC  "RS1"  SF  386.09
+  LOADCASE "SpecY"  TYPE  "Response Spectrum"  INITCOND  "PRESET"  MODALCASE  "Modal"  MODALCOMBO  "SRSS"
+  LOADCASE "SpecY"  ACCEL  "U2"  FUNC  "RS1"  SF  386.09
+  LOADCASE "SpecCode"  TYPE  "Response Spectrum"  INITCOND  "PRESET"  MODALCASE  "Modal"
+  LOADCASE "SpecCode"  ACCEL  "U1"  FUNC  "ASCE"  SF  386.09
+
+$ LOAD COMBINATIONS
+  COMBO "1.2D+1.6L"  TYPE "Linear Add"
+  COMBO "1.2D+1.6L"  LOADCASE "Dead"  SF 1.2
+  COMBO "1.2D+1.6L"  LOADCASE "Live"  SF 1.6
+
+  END
+"""
+
+MAT_ON_SPRINGS = """$ File mat_on_springs.e2k: a hand-written test model (not saved by ETABS)
+
+$ PROGRAM INFORMATION
+  PROGRAM  "ETABS"  VERSION "hand-written"
+
+$ CONTROLS
+  UNITS  "KN"  "M"  "C"
+
+$ STORIES - IN SEQUENCE FROM TOP
+  STORY "Story1"  HEIGHT 3
+  STORY "Base"  ELEV 0
+
+$ MATERIAL PROPERTIES
+  MATERIAL  "C25"  TYPE "Concrete"  WEIGHTPERVOLUME 24
+  MATERIAL  "C25"  SYMTYPE "Isotropic"  E 25000000  U 0.2
+
+$ FRAME SECTIONS
+  FRAMESECTION  "C30"  MATERIAL "C25"  SHAPE "Concrete Rectangular"  D 0.3  B 0.3
+  FRAMESECTION  "V30"  MATERIAL "C25"  SHAPE "Concrete Rectangular"  D 0.4  B 0.3
+
+$ SLAB PROPERTIES
+  SHELLPROP  "Mat40"  PROPTYPE "Slab"  MATERIAL "C25"  MODELINGTYPE "ShellThin"  SLABTYPE "Slab"  SLABTHICKNESS 0.4
+
+$ AREA SPRING PROPERTIES
+  AREASPRING  "Soil"  U3 20000  NONLINEAROPT3 "Compression Only"
+
+$ POINT COORDINATES
+  POINT "1"  0  0
+  POINT "2"  4  0
+  POINT "3"  4  4
+  POINT "4"  0  4
+  POINT "5"  -1  -1
+  POINT "6"  -1  5
+  POINT "7"  5  5
+  POINT "8"  5  -1
+
+$ LINE CONNECTIVITIES
+  LINE  "C1"  COLUMN  "1"  "1"  1
+  LINE  "C2"  COLUMN  "2"  "2"  1
+  LINE  "C3"  COLUMN  "3"  "3"  1
+  LINE  "C4"  COLUMN  "4"  "4"  1
+  LINE  "B1"  BEAM  "1"  "2"  0
+  LINE  "B2"  BEAM  "2"  "3"  0
+  LINE  "B3"  BEAM  "3"  "4"  0
+  LINE  "B4"  BEAM  "4"  "1"  0
+
+$ AREA CONNECTIVITIES
+  AREA "M1"  FLOOR  4  "5"  "6"  "7"  "8"  0  0  0  0
+
+$ POINT ASSIGNS
+  POINTASSIGN  "5"  "Base"  RESTRAINT "UX UY"
+  POINTASSIGN  "6"  "Base"  RESTRAINT "UX UY"
+  POINTASSIGN  "7"  "Base"  RESTRAINT "UX UY"
+  POINTASSIGN  "8"  "Base"  RESTRAINT "UX UY"
+
+$ LINE ASSIGNS
+  LINEASSIGN  "C1"  "Story1"  SECTION "C30"
+  LINEASSIGN  "C2"  "Story1"  SECTION "C30"
+  LINEASSIGN  "C3"  "Story1"  SECTION "C30"
+  LINEASSIGN  "C4"  "Story1"  SECTION "C30"
+  LINEASSIGN  "B1"  "Story1"  SECTION "V30"
+  LINEASSIGN  "B2"  "Story1"  SECTION "V30"
+  LINEASSIGN  "B3"  "Story1"  SECTION "V30"
+  LINEASSIGN  "B4"  "Story1"  SECTION "V30"
+
+$ AREA ASSIGNS
+  AREAASSIGN  "M1"  "Base"  SECTION "Mat40"  SPRINGPROP "Soil"  OBJMESHTYPE "AUTOMESH"  MESHAT "BEAMS"  MESHAT "WALLS"  MAXMESHSIZE 1  ADDRESTRAINT "No"  CARDINALPOINT "TOP"
+
+$ LOAD PATTERNS
+  LOADPATTERN "Dead"  TYPE  "Dead"  SELFWEIGHT  1
+
+$ FRAME OBJECT LOADS
+  LINELOAD  "B1"  "Story1"  TYPE "UNIFF"  DIR "GRAV"  LC "Dead"  FVAL 10
+  LINELOAD  "B2"  "Story1"  TYPE "UNIFF"  DIR "GRAV"  LC "Dead"  FVAL 10
+  LINELOAD  "B3"  "Story1"  TYPE "UNIFF"  DIR "GRAV"  LC "Dead"  FVAL 10
+  LINELOAD  "B4"  "Story1"  TYPE "UNIFF"  DIR "GRAV"  LC "Dead"  FVAL 10
+
+$ LOAD CASES
+  LOADCASE "Dead"  TYPE  "Linear Static"  INITCOND  "PRESET"
+  LOADCASE "Dead"  LOADPAT  "Dead"  SF  1
+
+$ END OF MODEL FILE
+"""
+
+
+def write_e2k(directory: Path, name: str, text: str) -> Path:
+    """Write ``text`` as ``<name>.e2k`` in ``directory``; its path."""
+    path = directory / f"{name}.e2k"
+    path.write_text(text, encoding="utf-8")
+    return path

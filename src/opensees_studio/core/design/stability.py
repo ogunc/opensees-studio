@@ -5,7 +5,7 @@ not provide by itself:
 
 * **notional loads** - a lateral force of ``Ni = 0.002 alpha Yi`` at every
   storey, where ``Yi`` is the gravity load on that storey and ``alpha`` is 1.0
-  in LRFD and 1.6 in ASD (AISC 360-16 C2-1, C2.2b);
+  in LRFD and 1.6 in ASD (AISC 360 C2-1, C2.2b);
 * **stiffness reduction** - ``tau_b`` on the flexural stiffness of members whose
   required axial strength exceeds half their yield strength (C2.3);
 * **P-delta amplification** - ``B1`` on the moments of a member in compression
@@ -54,7 +54,7 @@ from opensees_studio.core.units import gravity
 if TYPE_CHECKING:
     from opensees_studio.core.project import Project
 
-#: AISC 360-16 C2-1: notional load as a fraction of the storey gravity load.
+#: AISC 360 C2-1: notional load as a fraction of the storey gravity load.
 NOTIONAL_FRACTION = 0.002
 #: C2-1: ``alpha`` for LRFD load combinations.
 ALPHA_LRFD = 1.0

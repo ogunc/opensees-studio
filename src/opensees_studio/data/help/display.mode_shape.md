@@ -1,7 +1,7 @@
 ---
 title: Display → Mode Shapes
 group: Display
-summary: Animate the modes of a modal case.
+summary: Animate the modes of a modal case or the buckled shapes of a buckling case.
 see_also: mechanics.modal, display.deformed
 order: 1590
 ---
@@ -20,3 +20,9 @@ reported so the mode can be identified.
   mode. The values are the stored eigenvector, so they compare with each other
   (which joint moves most, in which direction), not with a length. Members show
   no tooltip while a mode is on screen.
+
+# Buckled shapes
+With a **Buckling** case on screen the list shows each mode's load factor λ
+instead of its frequency, and the animator draws the buckled shape, scaled so
+its largest component is 1. A buckled shape has no period: the animation only
+swings it to show the direction of the buckling.

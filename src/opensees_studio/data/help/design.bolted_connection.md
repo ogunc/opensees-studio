@@ -21,5 +21,5 @@ that needs no prying for the demand T per bolt, √(4 T b' / (0.9 p Fu)) (α' = 
 Bolts at x,y (semicolon-separated pairs) and a force (Px, Py) at a point: each
 bolt takes P/n plus the torsion M·r/Ip about the group's centroid. The most
 loaded bolt is compared with the single-bolt strength you give (the smaller of
-J3.6 shear and J3.10 bearing, from Design → Steel Connections → Connection Checks). The elastic
+J3.7 shear and J3.11 bearing, from Design → Steel Connections → Connection Checks). The elastic
 method is conservative next to the instantaneous centre of rotation.

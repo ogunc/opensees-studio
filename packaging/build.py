@@ -59,6 +59,15 @@ APPDIR = BUILD / f"{APP_NAME}.AppDir"
 #: macOS: the application bundle the spec wraps the folder in.
 MAC_APP = DIST / f"{APP_NAME}.app"
 
+#: Windows: the version resource build.py writes before PyInstaller runs (the
+#: icon is ``data/branding/icon.ico``); the spec embeds both in ``OpenSeesStudio.exe``.
+#: An executable with no icon, no product name and no version is one of
+#: the things antivirus heuristics count against a PyInstaller build, and the
+#: product name and version are what SignPath requires of a signed binary.
+WIN_DIR = BUILD / "windows"
+WIN_VERSION_INFO = WIN_DIR / "version_info.txt"
+PRODUCT_NAME = "OpenSees Studio"
+
 #: Set by ``desktop.yml`` on a tag build to the tag (``v0.0.65``); it puts the
 #: version into every published file name.
 RELEASE_VERSION_ENV = "OPENSEES_STUDIO_RELEASE_VERSION"
@@ -147,18 +156,118 @@ def build(clean: bool) -> None:
     if clean:
         for target in (BUILD, DIST / APP_NAME, MAC_APP):
             shutil.rmtree(target, ignore_errors=True)
+    if sys.platform.startswith("win"):
+        make_windows_resources()
     cmd = [sys.executable, "-m", "PyInstaller", "--noconfirm", str(SPEC)]
     print(f"[build] {' '.join(cmd)}")
     subprocess.run(cmd, cwd=ROOT, check=True)
 
 
-def _run_cli(exe: Path, out_dir: Path, engine_dir: Path | None) -> subprocess.CompletedProcess[str]:
+def app_version() -> str:
+    """The version the bundle carries: the release tag's, else the package's."""
+    version = release_version()
+    if version:
+        return version
+    init = (ROOT / "src" / "opensees_studio" / "__init__.py").read_text(encoding="utf-8")
+    for line in init.splitlines():
+        if line.startswith("__version__"):
+            return line.split("=", 1)[1].strip().strip("\"'")
+    return "0.0.0"
+
+
+def version_tuple(version: str) -> tuple[int, int, int, int]:
+    """``"0.0.87"`` → ``(0, 0, 87, 0)``; a suffix such as ``rc1`` is dropped."""
+    parts: list[int] = []
+    for piece in version.split(".")[:4]:
+        digits = ""
+        for char in piece:
+            if not char.isdigit():
+                break
+            digits += char
+        parts.append(min(int(digits or 0), 65535))
+    parts += [0] * (4 - len(parts))
+    return (parts[0], parts[1], parts[2], parts[3])
+
+
+def windows_version_info(version: str) -> str:
+    """The ``VSVersionInfo`` text PyInstaller's ``EXE(version=...)`` reads.
+
+    It becomes the executable's Details tab in Explorer: product name,
+    description, version, copyright and original file name.
+    """
+    numbers = version_tuple(version)
+    dotted = ".".join(str(n) for n in numbers)
+    strings = {
+        "CompanyName": PRODUCT_NAME,
+        "FileDescription": PRODUCT_NAME,
+        "FileVersion": dotted,
+        "InternalName": APP_NAME,
+        "LegalCopyright": "OpenSees Studio contributors. GNU AGPL-3.0.",
+        "OriginalFilename": f"{APP_NAME}.exe",
+        "ProductName": PRODUCT_NAME,
+        "ProductVersion": version,
+    }
+    entries = ",\n".join(
+        f"          StringStruct({key!r}, {value!r})" for key, value in strings.items()
+    )
+    return f"""VSVersionInfo(
+  ffi=FixedFileInfo(
+    filevers={numbers},
+    prodvers={numbers},
+    mask=0x3f,
+    flags=0x0,
+    OS=0x40004,
+    fileType=0x1,
+    subtype=0x0,
+    date=(0, 0)
+  ),
+  kids=[
+    StringFileInfo([
+      StringTable(
+        '040904B0',
+        [
+{entries}
+        ])
+    ]),
+    VarFileInfo([VarStruct('Translation', [1033, 1200])])
+  ]
+)
+"""
+
+
+def make_windows_resources() -> None:
+    """Write the version resource the Windows executable embeds.
+
+    Product name, description, version and copyright: the executable's Details
+    tab in Explorer. The icon is the committed ``data/branding/icon.ico``.
+    """
+    WIN_DIR.mkdir(parents=True, exist_ok=True)
+    version = app_version()
+    WIN_VERSION_INFO.write_text(windows_version_info(version), encoding="utf-8")
+    print(f"[build] Windows version resource: {version} ({WIN_VERSION_INFO})")
+
+
+def _run_cli(
+    exe: Path, engine_dir: Path | None, arguments: list[str]
+) -> subprocess.CompletedProcess[str]:
     env = {k: v for k, v in os.environ.items() if k != "OPENSEES_STUDIO_ENGINE_PATH"}
     if engine_dir is not None:
         env["OPENSEES_STUDIO_ENGINE_PATH"] = str(engine_dir)
-    cmd = [
-        str(exe),
-        CLI_FLAG,
+    cmd = [str(exe), CLI_FLAG, *arguments]
+    print(f"[smoke] {' '.join(cmd)}" + (f"  (engine: {engine_dir})" if engine_dir else ""))
+    return subprocess.run(
+        cmd,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        timeout=600,
+        env=env,
+    )
+
+
+def _solve_example(out_dir: Path) -> list[str]:
+    return [
         "--project",
         str(SMOKE_PROJECT),
         "--cases",
@@ -166,8 +275,23 @@ def _run_cli(exe: Path, out_dir: Path, engine_dir: Path | None) -> subprocess.Co
         "--out",
         str(out_dir),
     ]
-    print(f"[smoke] {' '.join(cmd)}" + (f"  (engine: {engine_dir})" if engine_dir else ""))
-    return subprocess.run(cmd, capture_output=True, text=True, timeout=600, env=env)
+
+
+def _smoke_verification(exe: Path, engine_dir: Path) -> None:
+    """Help → Verify Calculations in the bundle: every case of the manual passes."""
+    from opensees_studio.services.verification.record import CaseRecord
+
+    proc = _run_cli(exe, engine_dir, ["--verify"])
+    if proc.returncode != 0:
+        raise SystemExit(f"[smoke] --verify exited with {proc.returncode}\n{_tail(proc)}")
+    start, *lines = [json.loads(line) for line in proc.stdout.splitlines()]
+    records = [CaseRecord.from_dict(line["record"]) for line in lines]
+    failed = [f"{r.key} {r.error or 'out of tolerance'}" for r in records if not r.passed]
+    if failed or len(records) != start["total"]:
+        raise SystemExit(
+            f"[smoke] {len(records)} of {start['total']} verification cases ran; failed: {failed}"
+        )
+    print(f"[smoke] ok: {len(records)} verification cases pass")
 
 
 def _tail(proc: subprocess.CompletedProcess[str]) -> str:
@@ -202,7 +326,7 @@ def smoke_test(engine_dir: Path | None = None, exe: Path | None = None) -> None:
     with tempfile.TemporaryDirectory(prefix="osstudio-smoke-") as tmp_name:
         tmp = Path(tmp_name)
 
-        refused = _run_cli(exe, tmp / "no-solver", None)
+        refused = _run_cli(exe, None, _solve_example(tmp / "no-solver"))
         if refused.returncode != 2 or "Options" not in (refused.stdout or ""):
             raise SystemExit(
                 "[smoke] without a solver the frozen CLI should exit 2 and point to "
@@ -211,7 +335,8 @@ def smoke_test(engine_dir: Path | None = None, exe: Path | None = None) -> None:
         print("[smoke] ok: without a solver the CLI refuses and points to Options > Solver")
 
         out_dir = tmp / "out"
-        proc = _run_cli(exe, out_dir, _engine_folder(tmp, engine_dir))
+        engine = _engine_folder(tmp, engine_dir)
+        proc = _run_cli(exe, engine, _solve_example(out_dir))
         if proc.returncode != 0:
             raise SystemExit(f"[smoke] the frozen CLI exited with {proc.returncode}\n{_tail(proc)}")
         manifest = out_dir / "manifest.json"
@@ -225,6 +350,7 @@ def smoke_test(engine_dir: Path | None = None, exe: Path | None = None) -> None:
             f"[smoke] ok: case {entry['case_id']} ({entry['case_name']}) -> "
             f"{', '.join(f.name for f in results)}"
         )
+        _smoke_verification(exe, engine)
 
 
 def _stop(proc: subprocess.Popen[str]) -> None:

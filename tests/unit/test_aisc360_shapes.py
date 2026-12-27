@@ -1,4 +1,4 @@
-"""AISC 360-16 strengths of channels, tees, angles and HSS, against hand calculations.
+"""AISC 360 strengths of channels, tees, angles and HSS, against hand calculations.
 
 Each test writes the Specification's equation out with the shape's tabulated
 values (kip and inch, Fy = 50 ksi, E = 29 000 ksi, G = 11 200 ksi), so a wrong
@@ -53,9 +53,12 @@ def test_each_family_gets_its_class() -> None:
         assert isinstance(shape_in_units(name, KIP_IN), kind), name
 
 
-def test_unequal_leg_angles_are_refused() -> None:
-    with pytest.raises(ValueError, match="unequal legs"):
-        shape_in_units("L4X3X1/2", KIP_IN)
+def test_unequal_leg_angles_are_their_own_class() -> None:
+    from opensees_studio.core.design.unequal_angle import UnequalLegAngle
+
+    angle = shape_in_units("L4X3X1/2", KIP_IN)
+    assert isinstance(angle, UnequalLegAngle)
+    assert (angle.long, angle.short, angle.t) == (4.0, 3.0, 0.5)
 
 
 def test_shapes_scale_to_si() -> None:

@@ -223,7 +223,7 @@ TimeSeries = Annotated[
 class NodalLoad(BaseModel):
     """A force/moment vector applied at a node — ``load <nodeTag> Fx Fy Fz Mx My Mz``."""
 
-    model_config = ConfigDict(extra="forbid", validate_assignment=True)
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False, validate_assignment=True)
 
     node_id: PositiveInt
     forces: tuple[float, float, float, float, float, float] = Field(
@@ -241,7 +241,7 @@ class UniformElementLoad(BaseModel):
     All values can be negative; gravity is typically wy = -q (q > 0).
     """
 
-    model_config = ConfigDict(extra="forbid", validate_assignment=True)
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False, validate_assignment=True)
 
     element_id: PositiveInt
     wy: float = 0.0
@@ -260,7 +260,7 @@ class PointElementLoad(BaseModel):
     Only beam-column elements take it (see ``FRAME_ELEMENT_CLASSES``).
     """
 
-    model_config = ConfigDict(extra="forbid", validate_assignment=True)
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False, validate_assignment=True)
 
     element_id: PositiveInt
     py: float = 0.0
@@ -285,7 +285,7 @@ class TrapezoidalElementLoad(BaseModel):
     Only beam-column elements take it (see ``FRAME_ELEMENT_CLASSES``).
     """
 
-    model_config = ConfigDict(extra="forbid", validate_assignment=True)
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False, validate_assignment=True)
 
     element_id: PositiveInt
     x_start: float = Field(default=0.0, ge=0.0, le=1.0, description="Relative start x/L.")
@@ -330,7 +330,7 @@ class SurfaceLoad(BaseModel):
     :mod:`opensees_studio.core.joint_patterns`).
     """
 
-    model_config = ConfigDict(extra="forbid", validate_assignment=True)
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False, validate_assignment=True)
     # A uniform load saves byte-identical to before joint patterns existed.
     serialize_without_defaults = omit_when_default("joint_pattern_id")
 
@@ -361,7 +361,7 @@ class FloorLoad(BaseModel):
     trapezoidal member loads (see :mod:`core.area_loads`).
     """
 
-    model_config = ConfigDict(extra="forbid", validate_assignment=True)
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False, validate_assignment=True)
 
     nodes: tuple[PositiveInt, PositiveInt, PositiveInt, PositiveInt]
     value: float
@@ -377,7 +377,7 @@ class ImposedDisplacement(BaseModel):
     node is held there for the cases that run this pattern.
     """
 
-    model_config = ConfigDict(extra="forbid", validate_assignment=True)
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False, validate_assignment=True)
 
     node_id: PositiveInt
     dof: int = Field(..., ge=1, le=6)
@@ -400,7 +400,7 @@ class TemperatureLoad(BaseModel):
     static cases only.
     """
 
-    model_config = ConfigDict(extra="forbid", validate_assignment=True)
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False, validate_assignment=True)
 
     element_id: PositiveInt
     alpha: PositiveFloat = Field(..., description="Coefficient of thermal expansion, 1/°.")
@@ -423,7 +423,7 @@ class TendonLoad(BaseModel):
     its curve (load balancing): see :mod:`core.prestress`.
     """
 
-    model_config = ConfigDict(extra="forbid", validate_assignment=True)
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False, validate_assignment=True)
 
     element_id: PositiveInt
     force: PositiveFloat = Field(..., description="Jacking force.")

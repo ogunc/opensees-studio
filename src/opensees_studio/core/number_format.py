@@ -91,6 +91,8 @@ def format_number(value: float, decimals: int = DECIMALS) -> str:
     if magnitude >= _FIXED_MAX:
         return _scientific(value, decimals)
     fixed = _strip(f"{value:.{decimals}f}")
+    if abs(float(fixed)) >= _FIXED_MAX:  # 999999.9996 rounds up to a million
+        return _scientific(value, decimals)
     # Half a unit of the next decimal: 0.05 % of the value for three decimals.
     close_enough = 5.0 * 10.0 ** -(decimals + 1)
     if magnitude >= _FIXED_MIN or abs(float(fixed) - value) <= close_enough * magnitude:

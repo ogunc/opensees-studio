@@ -67,6 +67,9 @@ source, modes, CQC and a drift limit, all on one model.
 - **Design → Steel Frame Check** works the same way on a steel building
   ([Tutorial 1](01-steel-frame-design.md)).
 - **Define → Seismic Loads (Equivalent Lateral Force)…** builds the static
-  seismic pattern of ASCE 7 from the same storeys and masses.
+  seismic pattern of ASCE 7 from the same storeys and masses, and **Define →
+  Wind Loads (Storey Forces)…** the wind of ASCE 7-16 or RNC-07 on the same
+  storeys. **Define → Wind on Roof and Cladding…** adds the uplift of the roof
+  and the pressures on purlins, girts or facade shells.
 - The [Verification Manual](../verification-manual.md) shows the SDOF and
   cantilever cases that pin the modal and spectrum solvers to closed form.

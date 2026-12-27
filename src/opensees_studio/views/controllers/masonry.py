@@ -8,6 +8,9 @@
 * Simplified Check (``simplified_check``) runs the quick check of the walls
   with the NTC-M 2023 simplified method (``core.masonry.simplified``) and
   keeps its data in ``Project.masonry_check``.
+* Reinforced Walls (``reinforced_walls``) designs the reinforced walls with
+  TMS 402 (``core.masonry.tms402_check``) and keeps its data in
+  ``Project.masonry_check.tms402``.
 * Move, Replicate and Delete Walls act on that selection, each in one undo
   step (``core.masonry.edit``). Edit → Delete (Del) deletes the selected
   walls too, with the joints and elements selected
@@ -31,6 +34,7 @@ from opensees_studio.core.units import labels_for
 from opensees_studio.views.controllers.shell import Shell
 from opensees_studio.views.dialogs.masonry_offset import WallOffsetDialog
 from opensees_studio.views.dialogs.masonry_simplified import SimplifiedCheckDialog
+from opensees_studio.views.dialogs.masonry_tms402 import ReinforcedWallsDialog
 from opensees_studio.views.dialogs.masonry_walls import MasonryWallsDialog
 from opensees_studio.views.i18n import tr
 from opensees_studio.views.tools import ToolController
@@ -75,6 +79,7 @@ class MasonryController(QObject):
         menu.addSeparator()
         menu.addAction(self._action("masonry.masonry_walls"))
         menu.addAction(self._action("masonry.simplified_check"))
+        menu.addAction(self._action("masonry.reinforced_walls"))
         menu.addSeparator()
         for name in ("select_all_walls", "clear_wall_selection"):
             menu.addAction(self._action(f"masonry.{name}"))
@@ -122,6 +127,33 @@ class MasonryController(QObject):
         try:
             self._vm.apply_command(SetMasonryCheckCommand(self._vm, settings))
             self._shell.log("Masonry simplified check data saved.")
+        except Exception as exc:
+            QMessageBox.critical(self._window, tr("Masonry"), str(exc))
+
+    def reinforced_walls(self) -> None:
+        """Masonry → Reinforced Walls: the TMS 402 design of the reinforced walls."""
+        project = self._vm.project
+        if project is None:
+            return
+        if not any(w.kind == "reinforced" for w in project.masonry_walls):
+            QMessageBox.information(
+                self._window,
+                tr("Masonry"),
+                tr("No wall is reinforced masonry: set the kind of a wall in Masonry Walls."),
+            )
+            return
+        dlg = ReinforcedWallsDialog(project, self._window)
+        if dlg.exec() != QDialog.DialogCode.Accepted:
+            return
+        try:
+            settings = dlg.settings()
+        except ValueError:
+            return
+        if settings == (project.masonry_check or type(settings)()):
+            return
+        try:
+            self._vm.apply_command(SetMasonryCheckCommand(self._vm, settings))
+            self._shell.log("Reinforced masonry wall data saved.")
         except Exception as exc:
             QMessageBox.critical(self._window, tr("Masonry"), str(exc))
 

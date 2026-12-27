@@ -29,6 +29,7 @@ from opensees_studio.core import (
 from opensees_studio.core.design.joints import (
     BASE,
     GUSSET,
+    GUSSET_SCBF,
     RBS,
     SHEAR_TAB,
     SPLICE,
@@ -175,6 +176,8 @@ def test_splices_girders_and_braces_are_recognised() -> None:
     assert found[(1, 1)][0] == "column base"
     assert found[(2, 6)] == ("brace", GUSSET)
     assert found[(7, 6)] == ("brace", GUSSET)
+    scbf = joint_connections(_frame3d(), DesignSettings(seismic_system="SCBF"))
+    assert {c.suggested for c in scbf if c.topology == "brace"} == {GUSSET_SCBF}
     # The column is stiffer about local z, so its depth runs along local y,
     # which is global Y for a vertical member: the beam along Y meets a
     # flange, the two along X meet the web.

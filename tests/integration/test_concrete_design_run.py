@@ -14,22 +14,21 @@ import pytest
 
 pytest.importorskip("openseespy")
 
-from tools.verification_manual import ACI_AS as AS
-from tools.verification_manual import ACI_B as B
-from tools.verification_manual import ACI_COVER as COVER
-from tools.verification_manual import ACI_FC as FC
-from tools.verification_manual import ACI_FY as FY
-from tools.verification_manual import ACI_H as H
-from tools.verification_manual import ACI_SPAN as SPAN
-from tools.verification_manual import ACI_W as W
-from tools.verification_manual import aci_beam_project as _beam
-
 from opensees_studio.core import (
     UniformElementLoad,
 )
 from opensees_studio.core.design.settings import DesignSettings
 from opensees_studio.services.concrete_design import concrete_frame_check
 from opensees_studio.services.opensees_runner import OpenSeesRunner
+from opensees_studio.services.verification.design_concrete import ACI_AS as AS
+from opensees_studio.services.verification.design_concrete import ACI_B as B
+from opensees_studio.services.verification.design_concrete import ACI_COVER as COVER
+from opensees_studio.services.verification.design_concrete import ACI_FC as FC
+from opensees_studio.services.verification.design_concrete import ACI_FY as FY
+from opensees_studio.services.verification.design_concrete import ACI_H as H
+from opensees_studio.services.verification.design_concrete import ACI_SPAN as SPAN
+from opensees_studio.services.verification.design_concrete import ACI_W as W
+from opensees_studio.services.verification.design_concrete import aci_beam_project as _beam
 
 
 def test_flexure_governs_at_midspan_with_the_hand_ratio() -> None:

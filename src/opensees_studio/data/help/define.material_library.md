@@ -60,9 +60,13 @@ Every form row shows the parameter's OpenSees name and meaning; each material is
 checked against the live solver, and the Material Tester runs any uniaxial one
 (a wrapper together with what it wraps).
 - A **catalog material** puts one of the gidopensees presets into the project
-  with its unit-carrying defaults read out of the schema; the ones whose
-  behaviour could not be verified against the solver refuse to be emitted rather
-  than guess.
+  with its unit-carrying defaults read out of the schema. One that is a Library
+  material (Steel02, Concrete01, Hysteretic, PySimple1, the wrappers…) runs as
+  that material, with the same command; a wrapper names what it wraps by the
+  material's name. Hyperbolic_Gap, BondSP01 (kip-in projects only), the
+  multi-yield soils (elastic stage, plane strain or 3D) and Contact have their
+  own command. Ramberg-Osgood steel, Damage2p and User_Material are not in this
+  OpenSees build and say so.
 
 # Values that matter most
 - `Steel02`: `Fy` (yield), `E0` (initial modulus), `b` (post-yield slope as a

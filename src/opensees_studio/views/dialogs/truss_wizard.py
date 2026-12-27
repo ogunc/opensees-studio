@@ -12,8 +12,6 @@ macro as the truss, so cancelling never leaves a material behind.
 
 from __future__ import annotations
 
-from collections.abc import Callable
-
 from PySide6.QtGui import QShowEvent
 from PySide6.QtWidgets import (
     QCheckBox,
@@ -29,7 +27,7 @@ from PySide6.QtWidgets import (
 from opensees_studio.core import DEFAULT_UNIT_WEIGHT, TRUSS_TYPE_LABELS, TrussError, TrussSpec
 from opensees_studio.core.help import TOPIC_PROPERTY
 from opensees_studio.core.number_format import format_number
-from opensees_studio.views.float_field import FloatField
+from opensees_studio.views.dialogs.parametric_wizard import CompletablePage, number_field
 from opensees_studio.views.i18n import tr
 from opensees_studio.views.screen_fit import fit_to_available_screen
 
@@ -47,27 +45,6 @@ PLANE_CHOICES: list[tuple[str, str]] = [
     ("XZ — front elevation (Z up)", "XZ"),
     ("YZ — side elevation (Z up)", "YZ"),
 ]
-
-
-class _CompletablePage(QWizardPage):
-    """A page whose Next button follows a callable (see ``frame_wizard``)."""
-
-    complete_check: Callable[[], bool] = staticmethod(lambda: True)
-
-    def isComplete(self) -> bool:
-        return self.complete_check()
-
-
-def _field(
-    value: float, *, minimum: float, maximum: float, step: float, suffix: str = ""
-) -> FloatField:
-    box = FloatField()
-    box.setRange(minimum, maximum)
-    box.setSingleStep(step)
-    box.setValue(value)
-    if suffix:
-        box.setSuffix(f" {suffix}")
-    return box
 
 
 class TrussWizard(QWizard):
@@ -107,7 +84,7 @@ class TrussWizard(QWizard):
 
     # ── pages ───────────────────────────────────────────────────────
     def _build_geometry_page(self) -> None:
-        page = _CompletablePage()
+        page = CompletablePage()
         page.complete_check = lambda: self._geometry_is_complete()
         page.setTitle("Geometry")
         page.setSubTitle("Web pattern, span, panels and depth.")
@@ -116,16 +93,16 @@ class TrussWizard(QWizard):
         self._type = QComboBox()
         for label, _ in TRUSS_TYPE_LABELS:
             self._type.addItem(tr(label))
-        self._span = _field(12.0, minimum=0.0, maximum=1e6, step=1.0, suffix=self._unit)
+        self._span = number_field(12.0, minimum=0.0, maximum=1e6, step=1.0, suffix=self._unit)
         self._panels = QSpinBox()
         self._panels.setRange(2, 100)
         self._panels.setValue(6)
-        self._depth = _field(1.5, minimum=0.0, maximum=1e6, step=0.25, suffix=self._unit)
+        self._depth = number_field(1.5, minimum=0.0, maximum=1e6, step=0.25, suffix=self._unit)
         self._depth.setToolTip("Depth at mid-span (the ridge for a pitched truss).")
         self._chords = QComboBox()
         for label, _, _ in CHORD_CHOICES:
             self._chords.addItem(tr(label))
-        self._end_depth = _field(0.5, minimum=0.0, maximum=1e6, step=0.25, suffix=self._unit)
+        self._end_depth = number_field(0.5, minimum=0.0, maximum=1e6, step=0.25, suffix=self._unit)
         self._end_depth.setToolTip("Depth at the supports, for a pitched top chord.")
 
         form.addRow("Type:", self._type)
@@ -163,16 +140,16 @@ class TrussWizard(QWizard):
             )
         if not self._materials:
             self._material.addItem(tr("Default steel (will be created)"), userData=CREATE_DEFAULT)
-        self._chord_area = _field(
+        self._chord_area = number_field(
             0.004, minimum=1e-12, maximum=1e6, step=0.001, suffix=f"{self._unit}²"
         )
-        self._web_area = _field(
+        self._web_area = number_field(
             0.002, minimum=1e-12, maximum=1e6, step=0.001, suffix=f"{self._unit}²"
         )
         form.addRow("Material:", self._material)
         form.addRow("Chord area:", self._chord_area)
         form.addRow("Web area:", self._web_area)
-        self._unit_weight = _field(DEFAULT_UNIT_WEIGHT, minimum=0.0, maximum=1e12, step=1e3)
+        self._unit_weight = number_field(DEFAULT_UNIT_WEIGHT, minimum=0.0, maximum=1e12, step=1e3)
         self._unit_weight.setToolTip(
             "Weight per unit volume of the bars (force / length³), for the self "
             "weight of the DEAD case. Steel by default; 0 = weightless."
@@ -202,7 +179,8 @@ class TrussWizard(QWizard):
             self._plane.setToolTip("A 2D project builds its trusses in the XZ plane.")
 
         self._origin = [
-            _field(0.0, minimum=-1e9, maximum=1e9, step=1.0, suffix=self._unit) for _ in range(3)
+            number_field(0.0, minimum=-1e9, maximum=1e9, step=1.0, suffix=self._unit)
+            for _ in range(3)
         ]
         origin_row = QWidget()
         origin_layout = QFormLayout(origin_row)

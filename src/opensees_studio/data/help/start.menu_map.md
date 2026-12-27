@@ -63,20 +63,20 @@ tables (storeys, section cuts) and exports them to CSV.
 In the order a steel design is done:
 - Design Basis (AISC), Direct Analysis Method, Generate Notional Loads (DAM);
 - Member Classification, Built-Up Shapes;
-- Steel Frame Check (AISC 360-16), Display Steel Ratios on Model, Storey Drift
+- Steel Frame Check (AISC 360), Display Steel Ratios on Model, Storey Drift
   Check;
 - **Steel Connections**: Connections by Joint, Base Plates (Column Bases),
   Connections (AISC 358-22), Gussets (AISC 341-22), Column Splices (AISC
   341-22), Connection Checks (AISC 360 J);
 - **Connection Calculators** for one connection at a time: Base Plate & Anchors
   (DG1, ACI 318), Bolted Connection (Prying, Bolt Group);
-- Concrete Frame Check (ACI 318-19).
+- Concrete Frame Check (ACI 318).
 
 # View, Options, Help
 - Zoom Extents, Isometric / Top / Front / Right, Parallel Projection, Extruded
 Sections, Show Grids, Show Grid Labels, Grid Line View, Hide Selected, Isolate
 Selected, Show All Objects; Set Display Units; Help Contents (F1), Keyboard
-Shortcuts, About.
+Shortcuts, Verify Calculations, About.
 - **Right-click** on the model view (without dragging: a right drag zooms): with
 something selected, what can be assigned or edited on it (joint, frame or area
 options, group, move, replicate, mirror, delete); with nothing selected, the

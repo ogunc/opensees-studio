@@ -7,9 +7,8 @@ import pytest
 pytest.importorskip("PySide6")
 pytest.importorskip("openseespy")
 
-from tools.verification_manual import aci_beam_project
-
 from opensees_studio.services.opensees_runner import OpenSeesRunner
+from opensees_studio.services.verification.design_concrete import aci_beam_project
 
 
 @pytest.mark.gui
@@ -29,6 +28,30 @@ def test_the_dialog_checks_the_beam(qtbot) -> None:  # type: ignore[no-untyped-d
     settings = dialog.settings()
     # Untouched, the defaults stay unset: the check reads them as the defaults.
     assert settings.concrete is None or settings.concrete.transverse == "tied"
+
+
+@pytest.mark.gui
+def test_the_edition_is_stored_cited_and_the_walls_are_kept(qtbot) -> None:  # type: ignore[no-untyped-def]
+    from opensees_studio.core.design.settings import ConcreteDesign, DesignSettings
+    from opensees_studio.core.design.wall_model import WallPier
+    from opensees_studio.views.dialogs.concrete_design import ConcreteDesignDialog
+
+    project = aci_beam_project()
+    pier = WallPier.model_construct(name="W1", element_ids=[1])  # carried as is
+    project.design = (project.design or DesignSettings()).model_copy(
+        update={"concrete": ConcreteDesign.model_construct(code="ACI 318-19", walls=[pier])}
+    )
+    results = {1: OpenSeesRunner(project).run(project.analyses[0])}
+    dialog = ConcreteDesignDialog(project, results)
+    qtbot.addWidget(dialog)
+    assert dialog._code.currentText() == "ACI 318-19"
+    dialog._code.setCurrentText("ACI 318-25")
+    dialog.run()
+    report = dialog.report()
+    assert report is not None and report.code == "ACI 318-25"
+    settings = dialog.settings()
+    assert settings.concrete is not None and settings.concrete.code == "ACI 318-25"
+    assert settings.concrete.walls == [pier]
 
 
 @pytest.mark.gui
@@ -65,3 +88,27 @@ def test_no_value_of_the_check_is_cut(qtbot) -> None:  # type: ignore[no-untyped
         assert header.sectionSize(column) >= max(
             table.sizeHintForColumn(column), header.sectionSizeHint(column)
         ), table.horizontalHeaderItem(column).text()
+
+
+@pytest.mark.gui
+def test_the_torsion_is_stored_and_the_rest_of_the_settings_is_kept(qtbot) -> None:  # type: ignore[no-untyped-def]
+    from opensees_studio.core.design.settings import ConcreteDesign, DesignSettings
+    from opensees_studio.views.dialogs.concrete_design import ConcreteDesignDialog
+
+    project = aci_beam_project()
+    kept = {"coupling_beams": [object()], "piles": [object()]}  # carried as they are
+    project.design = (project.design or DesignSettings()).model_copy(
+        update={"concrete": ConcreteDesign.model_construct(**kept)}
+    )
+    dialog = ConcreteDesignDialog(project, {})
+    qtbot.addWidget(dialog)
+    assert dialog._torsion.currentData() == "equilibrium"
+    dialog._torsion.setCurrentIndex(dialog._torsion.findData("compatibility"))
+    dialog._slenderness.setCurrentIndex(dialog._slenderness.findData("neglected"))
+    dialog._sustained.setValue(0.8)
+    concrete = dialog.settings().concrete
+    assert concrete is not None
+    assert (concrete.slenderness, concrete.sustained_ratio) == ("neglected", 0.8)
+    assert concrete is not None and concrete.torsion == "compatibility"
+    assert concrete.coupling_beams == kept["coupling_beams"]
+    assert concrete.piles == kept["piles"]

@@ -7,6 +7,7 @@ The concentric case is worked by hand below (N, mm, MPa): a 2.5 m square,
 from __future__ import annotations
 
 import math
+from dataclasses import replace
 
 import pytest
 
@@ -133,9 +134,13 @@ def test_uplift_of_the_whole_footing_fails() -> None:
     assert result.governing is not None and result.governing.ratio == math.inf
 
 
-def test_strength_uplift_requires_verification() -> None:
-    result = check_footing(_footing(), [], [FootingLoad((0.0, 0.0, -1.0e5))])
-    assert result.requires_verification
+def test_a_pull_over_09_of_the_weight_lifts_the_footing() -> None:
+    footing = _footing()
+    result = check_footing(footing, [], [FootingLoad((0.0, 0.0, -1.0e5))])
+    assert result.ratio("Uplift under strength loads") == pytest.approx(
+        1.0e5 / (0.9 * footing.weight())
+    )
+    assert result.ratio("Uplift under strength loads") > 1.0
 
 
 def test_rectangular_footing_checks_the_short_direction_band() -> None:
@@ -192,6 +197,122 @@ def test_plate_support_area() -> None:
     assert FootingDesign(**common).plate_support_area() == pytest.approx(3.0)  # type: ignore[arg-type]
     with_pedestal = FootingDesign(**common, pedestal_height=0.8)  # type: ignore[arg-type]
     assert with_pedestal.plate_support_area() == pytest.approx(0.3)
+
+
+def test_depth_is_kept_while_sizing() -> None:
+    """With Df the pedestal and the fill are Df - h whatever thickness is tried."""
+    start = _footing(length_x=1000.0, width_y=1000.0, depth=1500.0, pedestal_height=1000.0)
+    assert start.with_thickness(650.0).pedestal_height == pytest.approx(850.0)
+    assert start.with_thickness(650.0).soil_cover == pytest.approx(850.0)
+    strength = [FootingLoad((0.0, 0.0, 1.2e6), label="U")]
+    sized = size_footing(start, [FootingLoad((0.0, 0.0, 800e3), label="S")], strength)
+    assert sized is not None
+    assert sized.pedestal_height + sized.thickness == pytest.approx(1500.0)
+    assert sized.soil_cover + sized.thickness == pytest.approx(1500.0)
+
+
+def test_column_bars_are_developed_in_the_footing() -> None:
+    """In compression (16.3.5, 25.4.9.2) or, in a special frame, hooked in tension (18.13.2.2)."""
+    from opensees_studio.core.design.footing import (
+        compression_development_length,
+        hooked_development_length,
+    )
+
+    root = math.sqrt(28.0)
+    assert compression_development_length(25.0, 28.0, 420.0) == pytest.approx(
+        0.24 * 420.0 / root * 25.0
+    )
+    ldh = hooked_development_length(20.0, 28.0, 420.0)
+    assert ldh == pytest.approx(
+        420.0 * min(1.0, 28.0 / 105.0 + 0.6) * 1.6 / (23.0 * root) * 20.0**1.5
+    )
+    available = 600.0 - 75.0 - 16.0 - 16.0
+    plain = _check(
+        "Column bars into the footing", _footing(bar_x_diameter=16.0, column_bar=25.0, fc=28.0)
+    )
+    assert plain.ratio == pytest.approx(
+        compression_development_length(25.0, 28.0, 420.0) / available
+    )
+    hooked = _check(
+        "Column bars into the footing",
+        _footing(bar_x_diameter=16.0, column_bar=20.0, column_bar_tension=True, fc=28.0),
+    )
+    assert hooked.ratio == pytest.approx(ldh / available)
+    assert "18.13.2.2" in hooked.reference
+    names = {c.name for c in check_footing(_footing(), [], []).checks}
+    assert "Column bars into the footing" not in names  # no bar given, no check
+
+
+def test_a_large_base_moment_counts_the_factored_weight() -> None:
+    """The reaction alone falls outside the footing; with 0.9 × its weight it does not."""
+    footing = _footing(length_x=3000.0, width_y=3000.0, pedestal_height=900.0, soil_cover=900.0)
+    load = FootingLoad((0.0, 0.0, 200e3), (0.0, 400e6, 0.0), label="U")  # e = 2 m > L/2
+    result = check_footing(footing, [], [load])
+    assert math.isfinite(result.ratio("Flexure (X bars)"))
+    assert any("0.9 × the weight" in note for note in result.notes)
+    # Equilibrium of the plane: the soil carries the reaction and 0.9 × the weight.
+    pressure = soil_pressure(
+        3000.0,
+        3000.0,
+        200e3 + 0.9 * footing.weight(),
+        2e3 * 200e3 / (200e3 + 0.9 * footing.weight()),
+        0.0,
+    )
+    assert pressure is not None
+    assert pressure.force(-1500.0, 1500.0, -1500.0, 1500.0) == pytest.approx(
+        200e3 + 0.9 * footing.weight(), rel=1e-3
+    )
+
+
+def test_depth_is_left_out_of_old_files() -> None:
+    common = dict(
+        node_id=1, length_x=2.0, width_y=1.5, thickness=0.5, column_x=0.5, column_y=0.6,
+        fc=21e6, fy=420e6, cover=0.075, bar_x_diameter=0.016, bar_x_spacing=0.2,
+        bar_y_diameter=0.016, bar_y_spacing=0.2, concrete_weight=23.6e3, soil_weight=18e3,
+        bearing_allowable=150e3,
+    )  # fmt: skip
+    assert "depth" not in FootingDesign(**common).model_dump()  # type: ignore[arg-type]
+    assert "tied" not in FootingDesign(**common).model_dump()  # type: ignore[arg-type]
+    assert "top_bar_diameter" not in FootingDesign(**common).model_dump()  # type: ignore[arg-type]
+    assert FootingDesign(**common, depth=1.5).model_dump()["depth"] == 1.5  # type: ignore[arg-type]
+
+
+def test_a_tied_footing_is_not_checked_for_sliding_alone() -> None:
+    load = FootingLoad((300e3, 0.0, 500e3), label="S")  # H = 0.6 N: slides alone
+    alone = check_footing(_footing(), [load], [])
+    assert alone.ratio("Sliding") > 1.0
+    tied = check_footing(_footing(tied=True), [load], [])  # type: ignore[arg-type]
+    assert not [c for c in tied.checks if c.name == "Sliding"]
+
+
+def test_a_column_pulling_up_is_held_by_09_of_the_weight() -> None:
+    footing = _footing(pedestal_height=900.0, soil_cover=900.0)
+    pull = 0.5 * 0.9 * footing.weight()
+    result = check_footing(footing, [], [FootingLoad((0.0, 0.0, -pull), label="U")])
+    assert result.ratio("Uplift under strength loads") == pytest.approx(0.5)
+    # The slab hangs from the column: hogging at the face, no top bars yet.
+    assert result.ratio("Flexure (top bars)") == math.inf
+    assert not result.requires_verification
+
+
+def test_top_bars_take_the_hogging_moment_of_a_pulled_column() -> None:
+    footing = _footing(pedestal_height=900.0, soil_cover=900.0)
+    pull = 0.5 * 0.9 * footing.weight()
+    load = FootingLoad((0.0, 0.0, -pull), label="U")
+    # By hand: uniform soil (0.9 W - T) / A against 0.9 (W - pedestal) / A on the
+    # slab; the net load T - 0.9 Wpedestal over the cantilever from the face.
+    pedestal = 400.0 * 400.0 * 900.0 * footing.concrete_weight
+    net = (pull - 0.9 * pedestal) / footing.area
+    arm = (2500.0 - 400.0) / 2.0
+    mu = net * 2500.0 * arm**2 / 2.0
+    with_bars = replace(footing, top_bar_diameter=12.0, top_bar_spacing=200.0)
+    check = check_footing(with_bars, [], [load])
+    (found,) = [c for c in check.checks if c.name == "Flexure (top bars)"]
+    steel = math.pi * 36.0 * 2500.0 / 200.0
+    phi_mn, _phi = flexural_strength(steel, 2500.0, 600.0 - 75.0 - 18.0, 21.0, 420.0)
+    assert found.ratio == pytest.approx(mu / phi_mn, rel=1e-6)
+    sized = size_footing(footing, [], [load])
+    assert sized is not None and sized.top_bar_diameter > 0.0
 
 
 def test_a_grade_typed_in_another_unit_system_meets_the_limit_of_the_code() -> None:

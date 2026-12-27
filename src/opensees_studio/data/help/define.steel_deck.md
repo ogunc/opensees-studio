@@ -2,7 +2,7 @@
 title: Define → Steel Deck Slab Wizard
 group: Define
 summary: A concrete slab on a ribbed steel deck, as a shell stiffer along the ribs.
-see_also: tools.draw_shell, define.section_library, define.material_library
+see_also: design.composite_beams, tools.draw_shell, define.section_library, define.material_library
 order: 1020
 ---
 
@@ -50,6 +50,12 @@ calculation.
   plate, as an isotropic one, 1 / (1 - ν²) of them). νxy = ν √(Ex / Ey).
 - The section's unit weight and the layers' density give the real self weight
   and mass.
+- A slab of the same name in Design → Composite Beams: the rib height, the
+  average rib width (at most the width at the top of the rib, AISC 360-22
+  I3.2c), the pitch, the concrete above the deck, its unit weight and the
+  **Concrete f'c (composite beams)** of the wizard. That field starts from the
+  concrete's E and unit weight (`Ec = wc^1.5 √f'c`, ksi and pcf, inverted):
+  type the specified f'c.
 
 The stiffness is elastic and uncracked; for a cracked slab, scale the moduli in
 Define → Material Library. Edit or assign the section like any other plate

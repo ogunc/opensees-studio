@@ -68,11 +68,12 @@ from opensees_studio.core.analysis import (
     AnalysisCase,
     ModalCase,
     ResponseSpectrumCase,
+    SpectrumDirection,
     StaticCase,
 )
 from opensees_studio.core.combinations import CombinationTerm, CombinationType, LoadCombination
 from opensees_studio.core.constraints import RigidDiaphragm
-from opensees_studio.core.diaphragms import IN_PLANE_SLOTS, constrained_node_ids
+from opensees_studio.core.diaphragms import IN_PLANE_SLOTS, constrained_node_ids, rigid_diaphragms
 from opensees_studio.core.geometry.elements import ElasticBeamColumn, ShellMITC4Element
 from opensees_studio.core.geometry.frame_options import (
     EndRelease,
@@ -116,47 +117,24 @@ from opensees_studio.core.support_springs import AreaSpring, LineSpring
 from opensees_studio.core.units import (
     UnitSystem,
     gravity,
-    metres_per_unit,
-    newtons_per_unit,
-    system_of,
 )
 from opensees_studio.diagnostics.performance import perf
 from opensees_studio.services import sap2000_tapers as tapers
 from opensees_studio.services.nonprismatic import materialize_nonprismatic
 from opensees_studio.services.s3d_import import UnitScale
+from opensees_studio.services.sap2000_units import (
+    _ALIGNED,
+    Sap2000TextError,
+    _Orientation,
+    _orientation,
+    default_target,
+    reader_angle,
+    sap_local_axes,
+    temperature_unit,
+    unit_scale,
+    writer_angle,
+)
 from opensees_studio.services.text_files import decode_text
-
-_KIP_N = 4448.2216152605
-_LBF_N = 4.4482216152605
-_KGF_N = 9.80665
-
-#: Force unit of ``CurrUnits`` (lower case) → newtons.
-FORCE_UNITS: dict[str, float] = {
-    "lb": _LBF_N,
-    "kip": _KIP_N,
-    "n": 1.0,
-    "kn": 1e3,
-    "kgf": _KGF_N,
-    "tonf": 1e3 * _KGF_N,
-}
-
-#: Length unit of ``CurrUnits`` (lower case) → metres.
-LENGTH_UNITS: dict[str, float] = {
-    "in": 0.0254,
-    "ft": 0.3048,
-    "mm": 1e-3,
-    "cm": 1e-2,
-    "m": 1.0,
-}
-
-#: The project system a file opens in, by its length unit (US forces get the US systems).
-_DEFAULT_TARGET: dict[str, UnitSystem] = {
-    "in": UnitSystem.US_IN_KIP,
-    "ft": UnitSystem.US_FT_KIP,
-    "mm": UnitSystem.SI_MM_N,
-    "cm": UnitSystem.SI_M_N,
-    "m": UnitSystem.SI_M_N,
-}
 
 #: ``CurrUnits`` the writer declares for each project system.
 _WRITE_UNITS: dict[UnitSystem, str] = {
@@ -236,10 +214,6 @@ _SPRING_KEYS = ("U1", "U2", "U3", "R1", "R2", "R3")
 #: Storage slots a 2D (X-Z) model keeps: Ux, Uz, Ry (see core.plane).
 _SLOTS_2D = (0, 2, 4)
 
-#: Cosine above which two local axes count as the same direction (about 0.06°).
-_ALIGNED = 1.0 - 1e-6
-#: SAP2000 calls a member vertical when the sine of its angle to Z is below this.
-_VERTICAL_SINE = 1e-3
 
 _COMBO_TYPES = {
     "linear add": "LinearAdd",
@@ -254,63 +228,6 @@ _COMBO_NAMES = {
     "AbsoluteAdd": "Abs Add",
     "SRSS": "SRSS",
 }
-
-
-class Sap2000TextError(RuntimeError):
-    """The file cannot be read as SAP2000 text, or does not make a valid project."""
-
-
-# ──────────────────────────── units ────────────────────────────
-def parse_units(text: str) -> tuple[str, str]:
-    """``"KN, m, C"`` → ``("kn", "m")``.
-
-    Raises:
-        Sap2000TextError: on a force or length unit this module does not know.
-    """
-    parts = [p.strip().lower() for p in text.split(",")]
-    if len(parts) < 2 or parts[0] not in FORCE_UNITS or parts[1] not in LENGTH_UNITS:
-        raise Sap2000TextError(
-            f"Unknown units {text!r}: the force must be one of lb, Kip, N, KN, Kgf, Tonf and "
-            "the length one of in, ft, mm, cm, m."
-        )
-    return parts[0], parts[1]
-
-
-def temperature_unit(units: str) -> str | None:
-    """The temperature unit of ``CurrUnits`` (``"C"`` or ``"F"``), None when it has none.
-
-    Nothing is converted: a temperature load and the thermal expansion of its
-    material are both read in it, so the strain they make is the file's.
-    """
-    parts = [p.strip().upper() for p in units.split(",")]
-    return parts[2] if len(parts) > 2 and parts[2] in ("C", "F") else None
-
-
-def unit_scale(units: str, target: UnitSystem) -> UnitScale:
-    """Factors from the file's ``CurrUnits`` to the project system ``target``."""
-    force, length = parse_units(units)
-    return UnitScale(
-        length=LENGTH_UNITS[length] / metres_per_unit(target),
-        force=FORCE_UNITS[force] / newtons_per_unit(target),
-    )
-
-
-def default_target(units: str) -> UnitSystem:
-    """The project system with the file's force and length units, else the closest one.
-
-    ``"KN, m, C"`` opens in SI (m, kN): before 0.0.84 the system was chosen from
-    the length alone (SI m-N, every force a thousand times larger in number). A
-    pair no system has (kip and m, kN and in) keeps the rule it always had.
-    """
-    force, length = parse_units(units)
-    own = system_of(LENGTH_UNITS[length], FORCE_UNITS[force])
-    if own is not None:
-        return own
-    if length in ("m", "cm") and force in ("lb", "kip"):
-        return UnitSystem.US_FT_KIP
-    if length in ("in", "ft") and force not in ("lb", "kip"):
-        return UnitSystem.SI_M_N
-    return _DEFAULT_TARGET[length]
 
 
 # ──────────────────────────── reading ────────────────────────────
@@ -429,75 +346,6 @@ def read_s2k(path: str | Path) -> S2kFile:
         if not tables:
             raise Sap2000TextError(f"{source.name} has no SAP2000 table (no 'TABLE:' line).")
         return S2kFile(path=source, tables=tables, malformed=tuple(malformed))
-
-
-# ──────────────────────────── local axes ────────────────────────────
-def sap_local_axes(
-    p_i: np.ndarray, p_j: np.ndarray, angle: float = 0.0
-) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-    """SAP2000's frame triad ``(1, 2, 3)``: 2 up in the member's vertical plane, turned by ``angle``°.
-
-    A vertical member has 2 along global +X. The angle turns 2 and 3 about 1.
-    """
-    e1 = (p_j - p_i) / float(np.linalg.norm(p_j - p_i))
-    up = np.array([0.0, 0.0, 1.0])
-    if float(np.linalg.norm(np.cross(e1, up))) < _VERTICAL_SINE:
-        e2 = np.array([1.0, 0.0, 0.0])
-    else:
-        e2 = up - float(np.dot(up, e1)) * e1
-    e2 = e2 - float(np.dot(e2, e1)) * e1
-    e2 /= float(np.linalg.norm(e2))
-    e3 = np.cross(e1, e2)
-    if angle:
-        c, s = math.cos(math.radians(angle)), math.sin(math.radians(angle))
-        e2, e3 = c * e2 + s * e3, -s * e2 + c * e3
-    return e1, e2, e3
-
-
-@dataclass(frozen=True)
-class _Orientation:
-    """Where SAP2000's local 2 and 3 of one member land on OpenSees' y and z."""
-
-    two_on_y: bool
-    """SAP2000's 2 is (±) OpenSees' y: I33 → Iz, AS2 → As2, M3 → M3. Else 2 is on z."""
-    exact: bool
-    """The triads agree up to that swap and signs; False for any other turn."""
-
-
-def _orientation(
-    ndm: int, p_i: np.ndarray, p_j: np.ndarray, angle: float, turn: float = 0.0
-) -> _Orientation:
-    """Where SAP2000's 2 lands for a member whose own local-axis angle is ``turn``."""
-    ours = frame_local_axes(ndm, p_i.tolist(), p_j.tolist(), turn)
-    assert ours is not None  # zero-length members are refused before
-    _, e2, _ = sap_local_axes(p_i, p_j, angle)
-    on_y, on_z = abs(float(np.dot(e2, ours[1]))), abs(float(np.dot(e2, ours[2])))
-    return _Orientation(two_on_y=on_y > on_z, exact=max(on_y, on_z) >= _ALIGNED)
-
-
-def reader_angle(p_i: np.ndarray, p_j: np.ndarray, angle: float) -> float:
-    """The local-axis angle of a 3D member that puts OpenSees' z on SAP2000's 2 turned by
-    ``angle``: the inverse of :func:`writer_angle`, so a frame turned by any angle reads
-    back turned, not at the nearest quarter turn."""
-    base = writer_angle(3, p_i, p_j, 0.0)
-    step = writer_angle(3, p_i, p_j, 10.0) - base
-    sense = 1.0 if math.isclose(math.remainder(step, 360.0), 10.0, abs_tol=1e-6) else -1.0
-    turn = math.remainder(sense * (angle - base), 360.0)
-    rounded = round(turn, 9)
-    return 0.0 if rounded in (0.0, -0.0) else rounded
-
-
-def writer_angle(
-    ndm: int, p_i: np.ndarray, p_j: np.ndarray, local_axis_angle: float = 0.0
-) -> float:
-    """The local-axis angle (degrees) that puts SAP2000's 2 on OpenSees' z (y in 2D)."""
-    ours = frame_local_axes(ndm, p_i.tolist(), p_j.tolist(), local_axis_angle)
-    assert ours is not None
-    target = ours[1] if ndm == 2 else ours[2]
-    _, e2, e3 = sap_local_axes(p_i, p_j)
-    angle = math.degrees(math.atan2(float(np.dot(target, e3)), float(np.dot(target, e2))))
-    rounded = round(angle, 9)
-    return 0.0 if rounded in (0.0, -0.0) else rounded
 
 
 # ──────────────────────────── values ────────────────────────────
@@ -630,6 +478,8 @@ class Sap2000Import:
     unsupported_tables: dict[str, int] = field(default_factory=dict)
     assumed: list[str] = field(default_factory=list)
     """Units the file does not declare, and what was taken for them."""
+    #: Pattern id a case's scale factor made -> (id of the pattern it copies, factor).
+    scaled_patterns: dict[int, tuple[int, float]] = field(default_factory=dict)
 
     def summary(self) -> str:
         project = self.project
@@ -710,6 +560,8 @@ class _Translator:
         #: Per frame: the thermal expansion coefficient of its material and any added mass.
         self._frame_alpha: dict[str, float] = {}
         self._added_mass: dict[str, float] = {}
+        #: Pattern a case's factor made -> (the pattern it copies, the factor).
+        self.scaled_patterns: dict[int, tuple[int, float]] = {}
         self._added_mass_frames = 0
         #: Nonprismatic frames whose shear-area property modifiers are ignored.
         self._nonprismatic_shear_modifiers = 0
@@ -2217,6 +2069,7 @@ class _Translator:
                     clone = _scaled(used, factor, next_pattern)
                     next_pattern += 1
                     scaled[key] = clone.id
+                    self.scaled_patterns[clone.id] = (used.id, factor)
                     extra.append(clone)
                 pattern_ids.append(scaled[key])
             if not pattern_ids:
@@ -2285,33 +2138,42 @@ class _Translator:
         if combination is None:
             self.dropped[f"{rule or 'untyped'} modal combination"] += 1
             return None
-        if _number(general, "EccenRatio", 0.0, where=where):
-            self.dropped["spectrum case with accidental eccentricity"] += 1
-            return None
+        eccentricity = _number(general, "EccenRatio", 0.0, where=where)
+        if not 0.0 <= eccentricity <= 1.0:
+            raise Sap2000TextError(
+                f"{where}EccenRatio must be between 0 and 1, not {eccentricity:g}."
+            )
         if _number(general, "GMCf2", 0.0, where=where):
             self.dropped["spectrum case with a second scale factor"] += 1
             return None
 
         loads = "CASE - RESPONSE SPECTRUM 2 - LOAD ASSIGNMENTS"
         rows = [r for r in self.s2k.rows(loads) if r.get("Case", "") == name]
-        if len(rows) != 1:
-            self.dropped[
-                "spectrum case with no direction"
-                if not rows
-                else "spectrum case with more than one direction"
-            ] += 1
+        if not rows:
+            self.dropped["spectrum case with no direction"] += 1
             return None
-        load = rows[0]
-        load_where = f"Spectrum case {name} ({_at(loads, load)}): "
-        if load.get("CoordSys", "GLOBAL").strip().upper() != "GLOBAL":
-            self.dropped["spectrum in a user coordinate system"] += 1
-            return None
-        if _number(load, "Angle", 0.0, where=load_where):
-            self.dropped["spectrum at a non-zero angle"] += 1
-            return None
-        direction = _DIRECTIONS.get(load.get("LoadName", "").strip().upper())
-        if direction is None:
-            self.dropped[f"spectrum along {load.get('LoadName')!r}"] += 1
+        along: list[tuple[int, S2kRow, str]] = []
+        for load in rows:
+            load_where = f"Spectrum case {name} ({_at(loads, load)}): "
+            if load.get("CoordSys", "GLOBAL").strip().upper() != "GLOBAL":
+                self.dropped["spectrum in a user coordinate system"] += 1
+                return None
+            direction = _DIRECTIONS.get(load.get("LoadName", "").strip().upper())
+            if direction is None:
+                self.dropped[f"spectrum along {load.get('LoadName')!r}"] += 1
+                return None
+            quarters = _number(load, "Angle", 0.0, where=load_where) / 90.0
+            if direction != 3 and quarters != round(quarters):
+                self.dropped["spectrum at an angle that is not a multiple of 90 degrees"] += 1
+                return None
+            if direction != 3 and round(quarters) % 2:
+                direction = 3 - direction  # U1 turned a quarter is Y, U2 is X
+            if any(direction == other for other, _, _ in along):
+                self.dropped["spectrum case with two spectra along one direction"] += 1
+                return None
+            along.append((direction, load, load_where))
+        joined = self._directional_rule(general, along, where)
+        if joined is None:
             return None
 
         modal_name = general.get("ModalCase", "")
@@ -2321,9 +2183,12 @@ class _Translator:
         if modal is None:
             self.dropped["spectrum case without a modal case"] += 1
             return None
-        spectrum_id = self._spectrum(load, general, load_where)
-        if spectrum_id is None:
-            return None
+        directions: list[SpectrumDirection] = []
+        for direction, load, load_where in along:
+            spectrum_id = self._spectrum(load, general, load_where)
+            if spectrum_id is None:
+                return None
+            directions.append(SpectrumDirection(direction=direction, spectrum_id=spectrum_id))
         damping = _number(general, "ConstDamp", 0.0, where=where)
         if not 0.0 <= damping <= 1.0:
             raise Sap2000TextError(f"{where}ConstDamp must be between 0 and 1, not {damping:g}.")
@@ -2331,11 +2196,54 @@ class _Translator:
             id=case_id,
             name=name,
             modal_case_id=modal.id,
-            spectrum_id=spectrum_id,
-            direction=direction,
+            spectrum_id=directions[0].spectrum_id,
+            direction=directions[0].direction,
             combination=combination,
             damping_ratio=damping if damping > 0.0 else None,
+            accidental_eccentricity=eccentricity,
+            other_directions=directions[1:],
+            directional_combination=joined[0],
+            orthogonal_factor=joined[1],
         )
+
+    def _directional_rule(
+        self, general: S2kRow, along: list[tuple[int, S2kRow, str]], where: str
+    ) -> tuple[Literal["SRSS", "ABS"], float] | None:
+        """How the case joins its directions, and the ABS share of the other ones."""
+        if len(along) == 1:
+            return "SRSS", 0.3
+        name = general.get("DirCombo", "SRSS").strip().upper()
+        if name == "SRSS":
+            return "SRSS", 0.3
+        if name == "CQC3":
+            # With one spectrum in both horizontal directions CQC3 is the SRSS.
+            plan = {
+                (row.get("Function", ""), _number(row, "TransAccSF", 0.0, where=at))
+                for direction, row, at in along
+                if direction != 3
+            }
+            if len(plan) == 1:
+                return "SRSS", 0.3
+            self.dropped["CQC3 directional combination with unequal horizontal spectra"] += 1
+            return None
+        if name in ("ABS", "ABSOLUTE"):
+            # The field of the scale factor is spelled differently between versions.
+            key = next(
+                (k for k in general if "ABS" in k.upper() and k.upper().endswith(("SF", "FACTOR"))),
+                None,
+            )
+            if key is None:
+                self.notes.append(
+                    f"Spectrum case {general.get('Case', '')!r}: no scale factor for its ABS "
+                    "directional combination, so 1 is used (the sum of the directions)."
+                )
+                return "ABS", 1.0
+            factor = _number(general, key, 1.0, where=where)
+            if not 0.0 <= factor <= 1.0:
+                raise Sap2000TextError(f"{where}{key} must be between 0 and 1, not {factor:g}.")
+            return "ABS", factor
+        self.dropped[f"{name} directional combination"] += 1
+        return None
 
     def _spectrum(self, load: S2kRow, general: S2kRow, where: str) -> int | None:
         """The project spectrum a load assignment names, built once per function and scale."""
@@ -2498,6 +2406,8 @@ def _scaled(pattern: PlainLoadPattern, factor: float, new_id: int) -> PlainLoadP
                 times(d, ("wx_start", "wx_end", "wy_start", "wy_end", "wz_start", "wz_end"))
                 for d in pattern.distributed_loads
             ],
+            "surface_loads": [times(s, ("value",)) for s in pattern.surface_loads],
+            "floor_loads": [times(f, ("value",)) for f in pattern.floor_loads],
         },
         deep=True,
     )
@@ -2644,6 +2554,7 @@ def s2k_to_project(
         dropped=translator.dropped,
         unsupported_tables=s2k.unsupported(),
         assumed=assumed,
+        scaled_patterns=translator.scaled_patterns,
     )
 
 
@@ -2916,7 +2827,7 @@ class _Writer:
         diaphragm_rows: list[list[tuple[str, str]]] = []
         diaphragm_assignments: list[list[tuple[str, str]]] = []
         diaphragm_names = _Names()
-        for diaphragm in p.diaphragms:
+        for diaphragm in rigid_diaphragms(p):  # SAP2000's diaphragm is rigid
             constrained = constrained_node_ids(p, diaphragm)
             if not constrained:
                 self.report.skipped["empty rigid diaphragm"] += 1
@@ -3383,9 +3294,11 @@ class _Writer:
         for case in p.analyses:
             if isinstance(case, ResponseSpectrumCase):
                 name = case_of[case.id]
-                spectrum_name = spectrum_of.get(case.spectrum_id)
+                along = case.all_directions()
                 modal = by_id.get(case.modal_case_id)
-                if spectrum_name is None or not isinstance(modal, ModalCase):
+                if any(d.spectrum_id not in spectrum_of for d in along) or not isinstance(
+                    modal, ModalCase
+                ):
                     self.report.skipped[
                         "spectrum case on a spectrum or modal case not written"
                     ] += 1
@@ -3410,20 +3323,26 @@ class _Writer:
                         ("GMCf1", "1"),
                         ("GMCf2", "0"),
                         ("PerRigid", "SRSS"),
-                        ("DirCombo", "SRSS"),
+                        ("DirCombo", case.directional_combination),
+                        *(
+                            [("ABSSF", _fmt(case.orthogonal_factor))]
+                            if case.directional_combination == "ABS"
+                            else []
+                        ),
                         ("ConstDamp", _fmt(damping)),
-                        ("EccenRatio", "0"),
+                        ("EccenRatio", _fmt(case.accidental_eccentricity)),
                     ]
                 )
-                spectrum_loads.append(
+                spectrum_loads.extend(
                     [
                         ("Case", _quote(name)),
-                        ("LoadName", _DOF_KEYS[case.direction - 1]),
+                        ("LoadName", _DOF_KEYS[spec.direction - 1]),
                         ("CoordSys", "GLOBAL"),
-                        ("Function", _quote(spectrum_name)),
+                        ("Function", _quote(spectrum_of[spec.spectrum_id])),
                         ("Angle", "0"),
-                        ("TransAccSF", _fmt(gravity_value)),
+                        ("TransAccSF", _fmt(gravity_value * spec.scale_factor)),
                     ]
+                    for spec in along
                 )
                 continue
             if isinstance(case, ModalCase):

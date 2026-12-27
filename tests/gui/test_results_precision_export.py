@@ -207,6 +207,23 @@ def test_response_spectrum_panel_has_reaction_and_force_tabs_exported_in_full(  
 
 
 @pytest.mark.gui
+def test_the_totals_tab_sums_the_supports(qtbot) -> None:  # type: ignore[no-untyped-def]
+    project = _project()
+    project.nodes[0] = Node(
+        id=1, coords=(0, 0.0, 0), restraint=(True, False, True, False, True, False)
+    )
+    panel = _panel(qtbot)
+    panel.show_results(_static(), project)
+    names = [panel._tabs.tabText(i) for i in range(panel._tabs.count())]
+    assert "Totals" in names
+    panel._tabs.setCurrentIndex(names.index("Totals"))
+    table = panel.tables()[0]
+    assert table.columns[3:] == ["Fx [N]", "Fz [N]", "My [N·m]"]
+    # Only joint 1 has a restraint; the 2D reaction is (Fx, Fz, My) = (0.3, 0, 12345.678…).
+    assert table.rows[0][3] == pytest.approx(0.1 + 0.2)
+    assert table.rows[0][5] == pytest.approx(12345.678901234567)
+
+
 def test_copy_from_the_table_keeps_every_digit(qtbot) -> None:  # type: ignore[no-untyped-def]
     from PySide6.QtGui import QGuiApplication
 

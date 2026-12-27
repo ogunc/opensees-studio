@@ -28,6 +28,7 @@ from opensees_studio.core import Project
 from opensees_studio.core.model_tables import Table, apply_tables, model_tables
 from opensees_studio.views.i18n import tr
 from opensees_studio.views.screen_fit import FittedDialog, MessageArea
+from opensees_studio.views.table_copy import table_item
 from opensees_studio.views.theme import tone
 
 
@@ -45,7 +46,7 @@ class SpreadsheetTable(QTableWidget):
         self.resizeColumnsToContents()
 
     def _item(self, column: int, text: str) -> QTableWidgetItem:
-        item = QTableWidgetItem(text)
+        item = table_item(text)
         if not self.spec.editable[column]:
             item.setFlags(item.flags() & ~Qt.ItemFlag.ItemIsEditable)
             item.setForeground(QColor(tone("muted")))

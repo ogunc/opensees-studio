@@ -158,3 +158,14 @@ def test_uniform_excitation_dialog_builds_pattern(qtbot) -> None:  # type: ignor
     assert pat.direction == 1
     assert pat.accel_series_id == 7
     assert pat.factor == pytest.approx(1.0)
+
+
+@pytest.mark.gui
+def test_path_ts_dialog_starts_at_g_in_the_projects_units(qtbot) -> None:  # type: ignore[no-untyped-def]
+    from opensees_studio.core.units import UnitSystem, gravity
+    from opensees_studio.views.dialogs.path_time_series import PathTimeSeriesDialog
+
+    for units in (UnitSystem.SI_M_KN, UnitSystem.US_IN_KIP, UnitSystem.MKS_CM_KGF):
+        dlg = PathTimeSeriesDialog(next_ts_id=1, units=units)
+        qtbot.addWidget(dlg)
+        assert dlg._factor_spin.value() == gravity(units)

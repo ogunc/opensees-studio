@@ -19,7 +19,10 @@ and on the **Report** tab of the ribbon.
   is cut into several elements, the unbraced lengths Lx, Ly and Lb, the factors
   Kx and Ky, the effective lengths Kx Lx and Ky Ly with the numbers that give
   them, and the slenderness K L / r); every limit state with demand, capacity
-  and ratio; and the calculation steps (formula, substitution, value).
+  and ratio **where that ratio is largest**, and the load set and station (the
+  fraction of the length) it belongs to, so the shear of a simple beam is the one
+  at its support and not the zero of midspan; and the calculation steps of that
+  same station (formula, substitution, value).
 - **Labels**: joints, members and braces are named by their labels (N4, B12)
   everywhere in the memory, as in the viewport.
 - **Seismic joints and connections**: the SMF joint table (E3.4a, panel zone

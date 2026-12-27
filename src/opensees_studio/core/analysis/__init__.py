@@ -10,6 +10,7 @@ in Phase 6/8.
 from __future__ import annotations
 
 import warnings
+from collections.abc import Mapping
 from typing import Annotated, Literal, get_args
 
 from pydantic import (
@@ -318,8 +319,8 @@ NOTIONAL_DIRECTIONS: tuple[str, ...] = get_args(NotionalDirection)
 class DirectAnalysisTag(BaseModel):
     """Marks a static case made by Design → Direct Analysis Method, and what it stands for."""
 
-    model_config = ConfigDict(extra="forbid")
-    serialize_without_defaults = omit_when_default("order", "lateral", "overstrength")
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
+    serialize_without_defaults = omit_when_default("order", "lateral", "overstrength", "spectrum")
 
     combination: str = Field(..., description="The load combination, e.g. '1.2D+1.6L'.")
     order: Literal["second", "first"] = Field(
@@ -332,6 +333,13 @@ class DirectAnalysisTag(BaseModel):
     lateral: bool = Field(default=False, description="The combination has wind or earthquake.")
     overstrength: bool = Field(
         default=False, description="An ASCE 7 overstrength (Ω0) combination."
+    )
+    spectrum: bool = Field(
+        default=False,
+        description=(
+            "Part of a combination with a response spectrum (its gravity case, its "
+            "modal or spectrum case): designed through that combination, not alone."
+        ),
     )
 
 
@@ -370,6 +378,14 @@ class StaticCase(_SolverOptions):
             "Each applies its patterns and then locks the load with loadConst -time 0.0."
         ),
     )
+    exclude_preload: bool = Field(
+        default=False,
+        description=(
+            "Report this case's own loads only: the state the preloads leave is taken "
+            "off every step, so the case is the response of the preloaded structure "
+            "(with their P-Delta stiffness) and adds up with others in a combination."
+        ),
+    )
     p_delta: bool = Field(
         default=False,
         description="Run every frame with a Linear transformation as PDelta in this case.",
@@ -401,6 +417,7 @@ class StaticCase(_SolverOptions):
         "algorithm_args",
         "test_norm",
         "preload_case_ids",
+        "exclude_preload",
         "pattern_factors",
         "p_delta",
         "stiffness_factor",
@@ -431,11 +448,43 @@ class ModalCase(Entity):
     it), or one of the two solvers this build really runs. ``symmBandLapack``
     loads but is refused at run time (lumped mass leaves DOF massless). Any
     other stored name loads with a warning and runs with the default routing.
+    ``stiffness_factor`` scales the frames as a static case's does; periods
+    are normally computed with the full stiffness. ``preload_case_ids`` runs
+    static cases first, as a transient case does: a preload with ``p_delta``
+    gives the modes of the structure under its gravity load, as ETABS's modal
+    case with P-Delta stiffness does. A response spectrum case on this modal
+    case takes both: its modes, and the forces of each mode, are those of the
+    reduced and preloaded structure, and the preload's own forces are left out.
     """
 
     type: Literal["Modal"] = "Modal"
     n_modes: PositiveInt = 3
     solver: str = SOLVER_AUTO
+    stiffness_factor: float = Field(
+        default=1.0,
+        gt=0.0,
+        le=1.0,
+        description=(
+            "Factor on the elastic stiffness (E, G) of frame sections and elastic truss "
+            "materials in this case. 1 for periods; 0.8 reproduces a program that keeps "
+            "the AISC 360 C2.3 reduction in its modal analysis."
+        ),
+    )
+
+    preload_case_ids: list[PositiveInt] = Field(
+        default_factory=list,
+        description=(
+            "Static cases run first and locked (loadConst) before the eigen analysis, "
+            "oldest first. With P-Delta on a preload, the modes are those of the "
+            "structure under that load (its geometric stiffness)."
+        ),
+    )
+
+    direct_analysis: DirectAnalysisTag | None = None
+
+    serialize_without_defaults = omit_when_default(
+        "stiffness_factor", "preload_case_ids", "direct_analysis"
+    )
 
     @field_validator("solver", mode="before")
     @classmethod
@@ -529,6 +578,7 @@ class TransientCase(_SolverOptions):
         "test_norm",
         "modal_damping",
         "modal_damping_modes",
+        "energy_balance",
     )
     modal_damping: float | None = Field(
         default=None,
@@ -543,6 +593,14 @@ class TransientCase(_SolverOptions):
     modal_damping_modes: PositiveInt = Field(
         default=10,
         description="Number of modes the modal damping is applied to (capped at the free DOF).",
+    )
+    energy_balance: bool = Field(
+        default=False,
+        description=(
+            "Record the energy balance of the run (input, kinetic, deformation and "
+            "damping energy at every step, ``services.energy``). Off by default: it "
+            "reads every element's forces at every step."
+        ),
     )
     # Chained analysis — preload + pattern removal before the transient.
     preload_case_ids: list[PositiveInt] = Field(
@@ -620,6 +678,22 @@ class PushoverCase(_SolverOptions):
     )
 
 
+ScaleKey = int | tuple[int, int]
+"""Whose spectrum scale factor: a case id (its own direction) or ``(case id, DOF)``."""
+
+
+class SpectrumDirection(BaseModel):
+    """One more direction a response spectrum case acts in, with its own spectrum."""
+
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False, validate_assignment=True)
+
+    direction: int = Field(..., ge=1, le=6, description="DOF direction (1..6) of the excitation.")
+    spectrum_id: PositiveInt = Field(..., description="ID of the ResponseSpectrum along it.")
+    scale_factor: float = Field(
+        default=1.0, gt=0.0, description="Multiplies the ordinates of that spectrum."
+    )
+
+
 class ResponseSpectrumCase(Entity):
     """Modal response-spectrum analysis with SRSS or CQC combination.
 
@@ -634,6 +708,11 @@ class ResponseSpectrumCase(Entity):
        period; clamped at table ends).
     3. Compute the modal peak response u_i = Γ_i · φ_i · Sa(T_i) / ω_i².
     4. Combine across modes using SRSS or CQC.
+
+    With ``accidental_eccentricity`` the response of each direction gains the
+    absolute static response to the floors' accidental torques
+    (:mod:`core.accidental_torsion`). With ``other_directions`` steps 1 to 4 run
+    for every direction and ``directional_combination`` joins their peaks.
     """
 
     type: Literal["ResponseSpectrum"] = "ResponseSpectrum"
@@ -688,7 +767,68 @@ class ResponseSpectrumCase(Entity):
         ),
     )
 
-    serialize_without_defaults = omit_when_default("scale_factor")
+    accidental_eccentricity: float = Field(
+        default=0.0,
+        ge=0.0,
+        le=1.0,
+        description=(
+            "Accidental eccentricity as a fraction of each floor's dimension across the "
+            "excitation (0.05 in ASCE 7 §12.8.4.2 and NSCM 9.8, 0.1 in RNC-07 Art. 32 d). "
+            "3D models only; 0 leaves the accidental torsion out."
+        ),
+    )
+    other_directions: list[SpectrumDirection] = Field(
+        default_factory=list,
+        max_length=2,
+        description="Directions the case acts in besides ``direction``, each once.",
+    )
+    directional_combination: Literal["SRSS", "ABS"] = Field(
+        default="SRSS",
+        description=(
+            "How the peaks of the directions are joined: SRSS, or ABS, the largest over the "
+            "directions of 100 % of one plus ``orthogonal_factor`` of each other one."
+        ),
+    )
+    orthogonal_factor: float = Field(
+        default=0.3, ge=0.0, le=1.0, description="ABS only: the share of the other directions."
+    )
+
+    direct_analysis: DirectAnalysisTag | None = None
+
+    serialize_without_defaults = omit_when_default(
+        "scale_factor",
+        "accidental_eccentricity",
+        "other_directions",
+        "directional_combination",
+        "orthogonal_factor",
+        "direct_analysis",
+    )
+
+    @model_validator(mode="after")
+    def _each_direction_once(self) -> ResponseSpectrumCase:
+        directions = [self.direction, *(d.direction for d in self.other_directions)]
+        if len(set(directions)) != len(directions):
+            raise ValueError("A response spectrum case acts once in each direction.")
+        return self
+
+    def with_scale_factors(self, factors: Mapping[int, float]) -> ResponseSpectrumCase:
+        """A copy with the scale factor of each direction in ``factors`` (DOF → factor)."""
+        return self.model_copy(
+            update={
+                "scale_factor": factors.get(self.direction, self.scale_factor),
+                "other_directions": [
+                    d.model_copy(update={"scale_factor": factors.get(d.direction, d.scale_factor)})
+                    for d in self.other_directions
+                ],
+            }
+        )
+
+    def all_directions(self) -> list[SpectrumDirection]:
+        """The case's own direction, then the other ones."""
+        first = SpectrumDirection(
+            direction=self.direction, spectrum_id=self.spectrum_id, scale_factor=self.scale_factor
+        )
+        return [first, *self.other_directions]
 
     @field_validator("damping_ratio", mode="before")
     @classmethod
@@ -701,7 +841,7 @@ class ResponseSpectrumCase(Entity):
 class Axle(BaseModel):
     """One axle of a moving load: its force and its distance behind the front axle."""
 
-    model_config = ConfigDict(extra="forbid", validate_assignment=True)
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False, validate_assignment=True)
 
     load: float = Field(..., description="Axle force, along the case's load direction.")
     offset: float = Field(
@@ -751,7 +891,7 @@ class ConstructionStage(BaseModel):
     ``n_steps`` load steps and locked, so the next stage starts from this state.
     """
 
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
 
     name: str = ""
     add_group_ids: list[PositiveInt] = Field(default_factory=list)
@@ -820,6 +960,83 @@ class StagedCase(_SolverOptions):
         return out
 
 
+class BucklingCase(Entity):
+    """Linear buckling: the load factors at which the reference load makes the structure buckle.
+
+    The reference load is ``pattern_ids`` scaled by ``pattern_factors``, as in a
+    static case. A first-order solve gives each member's axial force; the case
+    then solves ``(K + λ KG) φ = 0`` for the ``n_modes`` smallest positive
+    factors λ, ``K`` being the elastic stiffness and ``KG`` the consistent
+    geometric stiffness of the frames and trusses under those forces. λ times the
+    reference load is the elastic critical load of mode φ.
+    """
+
+    type: Literal["Buckling"] = "Buckling"
+    pattern_ids: list[PositiveInt] = Field(..., min_length=1)
+    pattern_factors: list[float] = Field(
+        default_factory=list,
+        description="Factor of each pattern of pattern_ids, in order; empty = every one 1.0.",
+    )
+    n_modes: PositiveInt = Field(default=6, le=100)
+
+    serialize_without_defaults = omit_when_default("pattern_factors")
+
+    @model_validator(mode="after")
+    def _one_factor_per_pattern(self) -> BucklingCase:
+        if self.pattern_factors and len(self.pattern_factors) != len(self.pattern_ids):
+            raise ValueError(
+                f"Buckling case {self.id}: {len(self.pattern_factors)} pattern factors for "
+                f"{len(self.pattern_ids)} patterns; give one per pattern or none."
+            )
+        return self
+
+    def factor_of(self, index: int) -> float:
+        """The factor of the ``index``-th pattern of ``pattern_ids``."""
+        return float(self.pattern_factors[index]) if self.pattern_factors else 1.0
+
+
+#: Scale factors of a new IDA case: 0.2 to 3.0 times the record.
+DEFAULT_IDA_FACTORS = (0.2, 0.4, 0.6, 0.8, 1.0, 1.25, 1.5, 2.0, 2.5, 3.0)
+
+
+class IdaCase(Entity):
+    """Incremental dynamic analysis: one transient case run at growing record scales.
+
+    Each level runs the transient case ``transient_case_id`` with its ground
+    motion patterns (uniform excitation, imposed support motion) multiplied by
+    one of ``scale_factors``, in increasing order. The engineering demand
+    parameter (EDP) of a level is the largest peak storey drift ratio over the
+    storeys and directions; the intensity measure (IM) is the scale factor
+    times ``im_per_unit`` (for instance Sa(T1) of the record as applied, so
+    the IM is Sa(T1) of the scaled record). A level whose run stops early, or
+    whose EDP passes ``collapse_drift``, is a collapse: the factors above it
+    are not run, and ``refinements`` bisections between the last level that
+    stood and the first that collapsed find the collapse intensity closer
+    (Vamvatsikos and Cornell 2002, hunt and fill).
+    """
+
+    type: Literal["IDA"] = "IDA"
+    transient_case_id: PositiveInt
+    scale_factors: list[PositiveFloat] = Field(
+        default_factory=lambda: list(DEFAULT_IDA_FACTORS), min_length=1
+    )
+    collapse_drift: PositiveFloat = Field(
+        default=0.10, description="Peak storey drift ratio taken as collapse."
+    )
+    refinements: int = Field(default=3, ge=0, le=10)
+    im_per_unit: PositiveFloat = Field(
+        default=1.0,
+        description="IM of the record at scale factor 1 (1 = the IM is the scale factor).",
+    )
+    im_label: str = Field(default="Scale factor", description="Name of the IM, for the tables.")
+
+    @model_validator(mode="after")
+    def _increasing(self) -> IdaCase:
+        if any(b <= a for a, b in zip(self.scale_factors, self.scale_factors[1:], strict=False)):
+            raise ValueError(f"IDA case {self.id}: the scale factors must increase.")
+        return self
+
+
 AnalysisCase = Annotated[
     StagedCase
     | StaticCase
@@ -827,7 +1044,9 @@ AnalysisCase = Annotated[
     | TransientCase
     | PushoverCase
     | ResponseSpectrumCase
-    | InfluenceLineCase,
+    | InfluenceLineCase
+    | BucklingCase
+    | IdaCase,
     Field(discriminator="type"),
 ]
 

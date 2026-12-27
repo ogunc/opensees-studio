@@ -10,6 +10,8 @@ adding a possibly nonlinear case is applied with a warning.
 
 from __future__ import annotations
 
+from dataclasses import replace
+from types import SimpleNamespace
 from typing import Any
 
 from pydantic import ValidationError
@@ -50,9 +52,11 @@ from opensees_studio.core import (
     Project,
     make_load_cases,
 )
+from opensees_studio.core.analysis import ResponseSpectrumCase
 from opensees_studio.core.code_combinations import (
     CODES,
     DEFAULT_CODE,
+    EARTHQUAKE_DIRECTIONS,
     GeneratorOption,
     default_options,
     envelope_groups,
@@ -62,14 +66,17 @@ from opensees_studio.core.code_combinations import (
 )
 from opensees_studio.core.combination_pruning import prune, skip_reason
 from opensees_studio.core.combinations import (
+    ALL_DIRECTIONS,
     COMBINABLE_CASE_TYPES,
     LOAD_ROLE_LABELS,
     LOAD_ROLES,
     combination_problems,
     combinations_using_combination,
     guess_load_role,
+    is_one_signed_wind,
     superposition_warnings,
 )
+from opensees_studio.core.crane_loads import ENVELOPE_ID_BASE, crane_envelopes, with_envelopes
 from opensees_studio.viewmodels import ProjectViewModel
 from opensees_studio.views.float_field import FloatField
 from opensees_studio.views.i18n import tr
@@ -448,7 +455,14 @@ class LoadCombinationsDialog(FittedDialog):
         project = self._vm.project
         if project is None:
             return
-        cases = _combinable_cases(project)
+        # The cases of a crane never act together: its envelope stands for them.
+        cranes = crane_envelopes(project)
+        inside = {t.ref_id for c in cranes for t in c.terms if t.source == "case"}
+        cases = [c for c in _combinable_cases(project) if c.id not in inside]
+        cases += [
+            SimpleNamespace(id=ENVELOPE_ID_BASE + c.id, name=c.name, type="Envelope")
+            for c in cranes
+        ]
         dlg = CodeGeneratorDialog(cases, self, ndm=project.ndm)
         if dlg.exec() != QDialog.DialogCode.Accepted:
             return
@@ -517,11 +531,28 @@ class LoadCombinationsDialog(FittedDialog):
             for (role, name), case in zip(missing, cases, strict=True):
                 roles.setdefault(role, []).append(case.id)
                 created.append(name)
-        peaks = [c.id for c in project.analyses if c.type == "ResponseSpectrum"]
+        # One sign each: a spectrum is a peak, a wind of one direction has no opposite.
+        peaks = [
+            c.id
+            for c in project.analyses
+            if c.type == "ResponseSpectrum" or is_one_signed_wind(c.name)
+        ]
         names = {c.id: c.name or str(c.id) for c in project.analyses}
-        generated = generate_for_code(
-            code, roles, peak_cases=peaks, case_names=names, options=options
-        )
+        whole = {
+            c.id: ALL_DIRECTIONS
+            for c in project.analyses
+            if isinstance(c, ResponseSpectrumCase)
+            and {1, 2} <= {d.direction for d in c.all_directions()}
+        }
+        if whole:
+            options = {**(options or {}), EARTHQUAKE_DIRECTIONS: whole}
+        names |= {ENVELOPE_ID_BASE + c.id: c.name for c in crane_envelopes(project)}
+        generated = [
+            replace(c, terms=with_envelopes(c.terms))
+            for c in generate_for_code(
+                code, roles, peak_cases=peaks, case_names=names, options=options
+            )
+        ]
         if not generated:
             self._message.show_message(
                 f"Nothing generated: every {spec.label} combination needs a Dead case.",
@@ -620,7 +651,7 @@ class CodeGeneratorDialog(FittedDialog):
             box.addItem(tr("(not used)"), None)
             for role in LOAD_ROLES:
                 box.addItem(tr(LOAD_ROLE_LABELS[role]), role)
-            guess = guess_load_role(case.name)
+            guess = "L" if case.id > ENVELOPE_ID_BASE else guess_load_role(case.name)
             if guess is not None:
                 box.setCurrentIndex(box.findData(guess))
             form.addRow(f"{case.name or case.id} [{case.type}]:", box)

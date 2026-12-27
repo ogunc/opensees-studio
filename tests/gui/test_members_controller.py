@@ -263,3 +263,27 @@ def test_a_hinge_turns_the_member_into_a_beam_with_hinges(qtbot, monkeypatch) ->
     assert log == ["Converted 1 element(s) to BeamWithHinges."]
     vm.undo_stack.undo()
     assert vm.project.element(1).type == "ElasticBeamColumn"
+
+
+def test_auto_mesh_on_shells_sets_their_cell_size(qtbot, monkeypatch) -> None:  # type: ignore[no-untyped-def]
+    from opensees_studio.core.geometry.elements import ShellMITC4Element
+    from opensees_studio.views.dialogs.area_mesh import AreaMeshDialog
+
+    controller, vm, _log = _controller(qtbot, {3})
+    vm.project.nodes.append(Node(id=4, coords=(0, 0, 3)))
+    vm.project.elements.append(ShellMITC4Element(id=3, nodes=(1, 2, 3, 4), section_id=1))
+    seen: list[float] = []
+
+    def run(self):  # type: ignore[no-untyped-def]
+        seen.append(self.cell_size.value())  # a quarter of the area's largest extent
+        assert not self.enabled.isChecked()
+        self.enabled.setChecked(True)
+        self.cell_size.setValue(0.5)
+        return int(QDialog.DialogCode.Accepted)
+
+    monkeypatch.setattr(AreaMeshDialog, "exec", run)
+    controller.assign_auto_mesh()
+    assert seen == [1.0]
+    assert vm.project.element(3).mesh_size == 0.5
+    vm.undo_stack.undo()
+    assert "mesh_size" not in vm.project.element(3).model_dump()

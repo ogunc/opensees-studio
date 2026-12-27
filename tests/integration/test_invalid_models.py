@@ -300,3 +300,45 @@ def test_a_mechanism_has_a_mode_of_zero_frequency_and_says_so_in_check_model(
     entry = load_manifest(tmp_path / "out")["cases"][0]
     modal = load_results(entry, tmp_path / "out")
     assert abs(modal.eigenvalues[0]) <= 1e-10 * max(abs(modal.eigenvalues))
+
+
+# ── plane and solid elements with their joints out of order ──────────
+def _reordered(name: str, order: tuple[int, ...]) -> Project:
+    from tests.integration.test_every_command_form import _MODELS, _step_case
+
+    project = _MODELS[name]()
+    first = project.elements[0]
+    project.elements[0] = first.model_copy(update={"nodes": tuple(first.nodes[k] for k in order)})
+    project.analyses.append(_step_case())
+    return project
+
+
+ORDERS: dict[str, tuple[str, tuple[int, ...], str]] = {
+    "a quad clockwise": ("QuadElement-quad-PlaneStrain2D", (0, 3, 2, 1), "opposite order"),
+    "a quad that crosses itself": ("QuadElement-quad-PlaneStrain2D", (1, 0, 2, 3), "crosses"),
+    "a triangle clockwise": ("Tri31-PlaneStrain2D", (0, 2, 1), "opposite order"),
+    "a brick upside down": ("Brick-stdBrick", (4, 5, 6, 7, 0, 1, 2, 3), "opposite order"),
+    "a brick clockwise": ("Brick-SSPbrick", (0, 3, 2, 1, 4, 7, 6, 5), "opposite order"),
+    "a brick that crosses itself": ("Brick-bbarBrick", (1, 0, 2, 3, 4, 5, 6, 7), "crosses"),
+}
+
+
+@pytest.mark.parametrize("name", list(ORDERS))
+def test_joints_out_of_order_are_named_and_stop_the_run(name: str) -> None:
+    """OpenSees takes them: with a negative area it answers with every sign turned."""
+    from opensees_studio.services.opensees_runner import OpenSeesRunner
+
+    model, order, words = ORDERS[name]
+    project = _reordered(model, order)
+    (finding,) = [f for f in review_model(project).findings if f.code == "joint_order"]
+    assert finding.severity.value == "error" and words in finding.message
+    assert finding.element_ids == (1,) and "counter-clockwise" in finding.hint
+    with pytest.raises(ValueError, match=words):
+        OpenSeesRunner(project).run(project.analyses[-1])
+
+
+@pytest.mark.parametrize("name", sorted({model for model, _o, _w in ORDERS.values()}))
+def test_the_right_order_is_not_named(name: str) -> None:
+    from tests.integration.test_every_command_form import _MODELS
+
+    assert not [f for f in review_model(_MODELS[name]()).findings if f.code == "joint_order"]

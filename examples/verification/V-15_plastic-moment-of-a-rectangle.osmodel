@@ -1,0 +1,198 @@
+{
+  "schema_version": 3,
+  "meta": {
+    "name": "V-15 Plastic moment of a rectangle",
+    "description": "Verification Manual, case V-15.\nModel: 2D cantilever column, L = 3 m, one force-based element with a 60-fibre 0.3 × 0.5 m elastic-perfectly-plastic section, pushed to 8 yield displacements. Beyond about 10, the fully yielded section has no tangent stiffness and OpenSees' force-based element no longer converges its section state: give a perfectly plastic material a little hardening for large drifts.\nReference: Mp = fy·b·h²/4.\nSource: S. Timoshenko, Strength of Materials, Part II: Advanced Theory and Problems, 3rd ed., Van Nostrand, 1956, article 64, p. 349.\nWhere to read it: case Push, last step: base shear times the height of 3 m.",
+    "author": "",
+    "units": "SI (m, N, kg, s, Pa)"
+  },
+  "ndm": 2,
+  "ndf": 3,
+  "coord_systems": [
+    {
+      "name": "Global",
+      "coord": {
+        "origin": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "grid": {
+        "x_grid_lines": [],
+        "y_grid_lines": [],
+        "z_grid_lines": [],
+        "visible": true,
+        "is_general": false,
+        "hide_all": false,
+        "glue_to_grid": false,
+        "bubble_size": 20
+      }
+    }
+  ],
+  "nodes": [
+    {
+      "id": 1,
+      "name": "",
+      "coords": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        true,
+        false,
+        true,
+        false,
+        true,
+        false
+      ]
+    },
+    {
+      "id": 2,
+      "name": "",
+      "coords": [
+        0.0,
+        0.0,
+        3.0
+      ],
+      "mass": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restraint": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    }
+  ],
+  "materials": [
+    {
+      "id": 1,
+      "name": "EPP",
+      "type": "ElasticPP",
+      "E": 200000000000.0,
+      "epsy_pos": 0.00125,
+      "epsy_neg": null,
+      "eps0": 0.0
+    }
+  ],
+  "sections": [
+    {
+      "id": 1,
+      "name": "Rect",
+      "type": "FiberSection",
+      "GJ": null,
+      "patches": [
+        {
+          "kind": "rect",
+          "material_id": 1,
+          "n_fib_y": 60,
+          "n_fib_z": 1,
+          "y_i": -0.25,
+          "z_i": -0.15,
+          "y_j": 0.25,
+          "z_j": 0.15
+        }
+      ],
+      "layers": [],
+      "fibres": []
+    }
+  ],
+  "friction_models": [],
+  "elements": [
+    {
+      "id": 1,
+      "name": "",
+      "type": "ForceBeamColumn",
+      "nodes": [
+        1,
+        2
+      ],
+      "section_id": 1,
+      "integration_points": 5,
+      "geom_transf": "Linear",
+      "max_iter": 10,
+      "tolerance": 1e-12
+    }
+  ],
+  "mp_constraints": [],
+  "time_series": [
+    {
+      "id": 1,
+      "name": "Ramp",
+      "type": "Linear",
+      "factor": 1.0
+    }
+  ],
+  "load_patterns": [
+    {
+      "id": 1,
+      "name": "H",
+      "type": "Plain",
+      "time_series_id": 1,
+      "nodal_loads": [
+        {
+          "node_id": 2,
+          "forces": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "element_loads": []
+    }
+  ],
+  "spectra": [],
+  "ground_motions": [],
+  "target_spectra": [],
+  "analyses": [
+    {
+      "id": 1,
+      "name": "Push",
+      "type": "Pushover",
+      "pattern_ids": [
+        1
+      ],
+      "control_node": 2,
+      "control_dof": 1,
+      "target_disp": 0.12,
+      "step_size": 0.0015,
+      "base_nodes": [
+        1
+      ],
+      "system": "BandGeneral",
+      "constraints": "Plain",
+      "algorithm": "Newton",
+      "test": "NormDispIncr",
+      "tolerance": 1e-06,
+      "max_iter": 25,
+      "preload_case_ids": []
+    }
+  ]
+}

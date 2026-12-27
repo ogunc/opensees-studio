@@ -3,7 +3,7 @@
 Builds a :class:`PathTimeSeries` either from a PEER ``.at2``-style
 file (auto-reads ``dt`` + ``npts`` from header) or from a plain text
 number list where the user supplies ``dt``. A scale factor is applied
-at runtime (e.g. g = 386.4 for records in g-units).
+at runtime; it starts at g in the project's units, for a record in g.
 """
 
 from __future__ import annotations
@@ -24,11 +24,13 @@ from PySide6.QtWidgets import (
 
 from opensees_studio.core import PathTimeSeries
 from opensees_studio.core.number_format import format_number
+from opensees_studio.core.units import UnitSystem, gravity
 from opensees_studio.services.peer_record import (
     parse_peer_record,
     parse_plain_values,
 )
 from opensees_studio.views.float_field import FloatField
+from opensees_studio.views.i18n import tr
 from opensees_studio.views.screen_fit import FittedDialog
 from opensees_studio.views.theme import set_text_tone
 
@@ -36,8 +38,15 @@ from opensees_studio.views.theme import set_text_tone
 class PathTimeSeriesDialog(FittedDialog):
     """Modal dialog: import or build a PathTimeSeries from a file."""
 
-    def __init__(self, next_ts_id: int, parent: QWidget | None = None) -> None:
+    def __init__(
+        self,
+        next_ts_id: int,
+        parent: QWidget | None = None,
+        *,
+        units: UnitSystem = UnitSystem.US_IN_KIP,
+    ) -> None:
         super().__init__(parent)
+        self._g = gravity(units)
         self.setWindowTitle("Add Path TimeSeries")
         self.resize(520, 420)
         self._next_id = next_ts_id
@@ -67,11 +76,12 @@ class PathTimeSeriesDialog(FittedDialog):
         self._factor_spin = FloatField()
         self._factor_spin.setRange(-1e12, 1e12)
         self._factor_spin.setSingleStep(1.0)
-        self._factor_spin.setValue(386.4)  # default: convert g → in/s²
+        self._factor_spin.setValue(self._g)  # a record in g, to the project's units
         self._factor_spin.setToolTip(
-            "Multiplier applied to every value at runtime. Typical use: "
-            "386.4 for ground motion in g → in/s² (US_IN_KIP), 9.81 for "
-            "SI, 1.0 for data already in the project's unit system."
+            tr(
+                "Multiplier applied to every value at runtime: g in the project's units "
+                "({g}) for a record in g, 1.0 for data already in the project's units."
+            ).format(g=format_number(self._g))
         )
         form.addRow("Factor:", self._factor_spin)
         root.addLayout(form)

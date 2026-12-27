@@ -1,7 +1,7 @@
 ---
 title: View → Color By
 group: View
-summary: Paint frames and shells by section, by material or by group.
+summary: Paint frames and shells by section, material, group or wall label.
 see_also: view.colors
 order: 1950
 ---
@@ -22,6 +22,9 @@ written in full (at most 15 lines; the last one then counts the rest).
 - **By Group** — each group in its own colour (Define → Groups); an element in
   several groups takes the first one in the list, and one in none is "(no
   group)".
+- **By Pier and Spandrel** — each wall label in its own colour (Assign → Area →
+  Pier and Spandrel Labels), "P1 / S1" for a shell with both and "(no label)" for
+  the rest.
 
 The selection is still drawn in the selection colour on top of the categories.
 The choice is saved with the project, like the other display settings of the

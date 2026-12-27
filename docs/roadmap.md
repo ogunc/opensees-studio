@@ -141,9 +141,14 @@ Status legend: ✅ done · 🟡 partial · ⬜ planned · ✂️ deferred / out-
     `tests/tools/test_node_selection.py`.
   - ⬜ Incremental rebuild: an edit still tears down and rebuilds every category,
     not just the one that changed.
-  - ⬜ Reaching 10k / 20k at 30 fps needs, after those, GPU-side trimming
-    (fewer/lighter primitives) and a real-frame measurement, which the CPU-side
-    benchmark cannot give.
+  - ✅ Target-size model in the benchmark (10 164 nodes / 29 084 frames):
+    geometry 120 ms in 6 actors; `--gl` times a drawn frame. FXAA instead of
+    SSAA above 5 000 elements: 85 → about 40 ms a frame on software rendering
+    (about 25 fps without a GPU). Preparing the run of a 4 000-node model went
+    from 4.4 to 1.3 s (joint coordinates read once per member layout, a
+    plain cross product instead of `np.cross`).
+  - ⬜ 30 fps on a real GPU at the target size is still to be confirmed on a
+    desktop machine.
 
 ## Phase 8 — Earthquake Engineering 🟡
 - ✅ `HystereticMaterial`, `BeamWithHinges`, `FiberSection` → all
@@ -1224,35 +1229,35 @@ still to be proven on `intake/fork`.
 
 Owner rulings (slices I2 to I4):
 
-- ⬜ No link to a contributor's personal website.
-- ⬜ Repository links and Discussions point to `ogunc/opensees-studio`.
-- ⬜ The macOS bundle id is `io.github.ogunc.opensees-studio`.
-- ⬜ CODEOWNERS lists the owner only.
-- ⬜ The interface is English unless the user chooses a language; Spanish text only in
+- ✅ No link to a contributor's personal website.
+- ✅ Repository links and Discussions point to `ogunc/opensees-studio`.
+- ✅ The macOS bundle id is `io.github.ogunc.opensees-studio`.
+- ✅ CODEOWNERS lists the owner only.
+- ✅ The interface is English unless the user chooses a language; Spanish text only in
   data files.
-- ⬜ The Masonry menu stands before Help.
-- ⬜ Axial force is tension positive in everything shown, exported and fed to design
+- ✅ The Masonry menu stands before Help.
+- ✅ Axial force is tension positive in everything shown, exported and fed to design
   checks.
-- ⬜ Tables copy and store full precision.
-- ⬜ ACI limits by the SI formulas in every unit system.
-- ⬜ No SAP2000 or ETABS model file is tracked (`.s2k`, `.$2k`, `.sdb`, `.e2k`); tests
+- ✅ Tables copy and store full precision.
+- ✅ ACI limits by the SI formulas in every unit system.
+- ✅ No SAP2000 or ETABS model file is tracked (`.s2k`, `.$2k`, `.sdb`, `.e2k`); tests
   build such input at run time.
-- ⬜ `main`'s version numbers and CHANGELOG convention. His 0.0.86 to 0.0.93 are other
+- ✅ `main`'s version numbers and CHANGELOG convention. His 0.0.86 to 0.0.93 are other
   releases than ours of the same numbers.
 - ⬜ No attribution lines in commits and pull request descriptions.
 
 Defect phase (slices I1, I5 and I6):
 
-- ⬜ Every defect-phase fix of December keeps its behaviour and its test. A test of
+- ✅ Every defect-phase fix of December keeps its behaviour and its test. A test of
   `main` is never deleted or loosened to make the merge pass.
-- ⬜ Every permanent audit listed under "Defect phase" passes and covers the fork's new
+- ✅ Every permanent audit listed under "Defect phase" passes and covers the fork's new
   dialogs, commands, inputs, command forms and tables.
 
 ### Slices
 
 In order, one box each, each small enough for one session (I6 may take more).
 
-- ⬜ **I1. Build `intake/fork`**: `main` plus the contributor's merged branch, or his
+- ✅ **I1. Build `intake/fork`** (2026-12-25): `main` plus the contributor's merged branch, or his
   `main` head if his merge is not ready by the date above. Conflicts are resolved file by
   file with the table below: `main`'s rulings and defect fixes kept, his features fitted
   to them, and his own fixes kept where both sides fixed. Look also for what merges
@@ -1260,10 +1265,35 @@ In order, one box each, each small enough for one session (I6 may take more).
   imports. Done when the package imports, `ruff check` and `ruff format --check` pass,
   the type check is within its budget, import-linter and the file-size budget pass, and
   the test collection has no error.
-  - Resolutions (one line per file, written by I1): none yet.
-- ⬜ **I2. Owner rulings restored**: the first group of the checklist, each with a test
+  - Built from `main` at `f8d5dfaf` and the contributor's merge branch pinned at
+    `64c02e14`, which holds his `main` up to pull request 524 and ours up to 86. Not in
+    it: his pull requests 526 and 527 and whatever follows; they come in later as a
+    second merge or as his own pull requests.
+  - Resolutions: `CHANGELOG.md` was the only conflict; both sides' entries stay under
+    Unreleased, ours first. The other files he resolved himself on his branch.
+  - No test of `main` was lost without a replacement: 12 are gone by name (unequal angles
+    are designed now, catalog materials run, spectra take several directions and preloads,
+    two AISC examples follow the v15.1 numbers, footing uplift fails instead of asking for
+    a verification) and 53 changed.
+  - Changes of `main`'s tests to judge in the later slices: a chain of preloads freezes
+    each one before the next (`test_span_forces_preload`, results changed); new projects
+    default to AISC 360-22 and ACI 318-25; AISC 341-22 values of Table D1.1 (cases 2, 3
+    and 6); the stiffening truss's verticals release M3 where `main` keeps them framed;
+    `gravity()` of the kip systems is compared to 1e-7 where `main` asked for equality,
+    and the ft-kip check is gone; an old file's fingerprint is matched by
+    `fingerprint_matches`, no longer by equality; code spectra run on to 4 TL.
+- ✅ **I2. Owner rulings restored**: the first group of the checklist, each with a test
   that fails without it (the axial sign is I3; model files and Spanish strings are I4).
-- ⬜ **I3. Axial sign**: every design check and report of the fork reads tension positive.
+  - Held already on his merge branch: links, bundle id, CODEOWNERS, menu order, version,
+    SI formulas of ACI 318. `tests/unit/test_owner_rulings.py` reads each from the files.
+  - Broken: about 25 of the fork's dialogs copied the rounded numbers their tables show,
+    none had the full-precision Copy, and the Double Angles and Storey Checks dialogs gave
+    a value back rounded to six digits. The Copy is attached by `FittedDialog` and
+    `ParametricWizard` now, and `tests/unit/test_table_cells_keep_every_digit.py` reads
+    every table of the views.
+  - ACI 350 and 369 are written in inch-pound units in the code itself; the fork
+    evaluates them so in every unit system, which keeps the ruling's purpose.
+- ✅ **I3. Axial sign**: every design check and report of the fork reads tension positive.
   A check that reads it as compression positive merges without a conflict and gives wrong
   results. Known on his `main`: concrete piles (`services/concrete_piles.py`), column
   reinforcement (`concrete_reinforcement.py`), special frames (`concrete_special.py`),
@@ -1271,38 +1301,102 @@ In order, one box each, each small enough for one session (I6 may take more).
   rest: every read of the `"N"` diagram and of `localForce`, among them `brbf_check`,
   `brbf_capacity`, `scbf_capacity` and `spsw_check`. Each is proven by a test with a
   member in tension and one in compression.
-- ⬜ **I4. Model files and the English guard**: the fixtures
+  - `tests/integration/test_axial_sign_design.py` gives every check a pulled and a pushed
+    member, against hand calculations. Turning the sign of any of the 34 reads makes a
+    test fail; the sign of his five corrected checks is right.
+  - Wrong and fixed: the pier and spandrel table (P was compression positive), the ties
+    of a pulled concrete column (Vc did not drop), the strips of a plate shear wall
+    modelled both ways (pull and push cancelled out), and an error when a column is pulled
+    past its bars with both moments. `main` has this last one too, until I8.
+  - The concrete checks keep `Pu` compression positive, the convention of ACI 318, as the
+    base plates of `main` do.
+- ✅ **I4. Model files and the English guard**: the fixtures
   `tests/fixtures/e2k/two_storey.e2k`, `tests/fixtures/s2k/frame_3d.s2k` and
   `portal_2d.s2k` removed and built at run time under `tmp_path`, and kept out of the
   tip and of every bundle; the English guard green (about 350 source strings and 31 help
   lines on his `main`): Spanish strings moved to data files, code citations (RNC-07) kept
   as citations.
-- ⬜ **I5. Suites**: unit, integration and GUI green on Linux, on the branch's CI.
-- ⬜ **I6. Core audits** green and extended to the new items, before the merge:
-  - ⬜ Inputs
-  - ⬜ Command forms
-  - ⬜ Exported scripts
-  - ⬜ Equilibrium, with the steps out of balance
-  - ⬜ Round trips
-  - ⬜ Undo and redo
-  - ⬜ Dialogs
-  - ⬜ Save and load
-  - ⬜ Menu commands
-  - ⬜ Unit systems
-  - ⬜ Invalid models
-  - ⬜ Existing design checks
-  - ⬜ Report numbers
-  - ⬜ Canvas
-  - ⬜ Outside files
-- ⬜ **I7. "Not yet verified" mark**: a registry of the fork's new design modules; the
+  - No model file is tracked, by name or by content. The history keeps five hand-written
+    ones, without licence data; two of them are in `main`'s history already. The guard now
+    knows the ETABS extensions `.$et` and `.edb` and a text ETABS signed.
+  - The guard's list of Spanish words was short and missed about 60 texts, nearly all of the
+    drawing sheets, which came out in Spanish whatever the interface. The sheets have an
+    English text for every Spanish one and a Language list; the Spanish ones did not change
+    (534 sheets of 102 models compared, texts and lines). The guard now takes its words from
+    the Spanish texts themselves.
+- ✅ **I5. Suites**: unit, integration and GUI green on Linux, on the branch's CI. Taken
+  before I2 (owner's choice, 2026-12-25).
+  - The first run had 30 failures. One was a defect of the application (the Live Load
+    Reduction table copied rounded numbers); the others were tests and audit lists that did
+    not know the other side's change.
+  - The exact section capacity of `main` made the fork's concrete design six times slower
+    (14 s to 90 s on `rnc07_ejemplo_iii_fundacion`); it is back at 21 s with the same
+    results to the last bit.
+- ✅ **I6. Core audits** (2026-12-25) green and extended to the new items, before the merge:
+  - ✅ Inputs
+  - ✅ Command forms
+  - ✅ Exported scripts
+  - ✅ Equilibrium, with the steps out of balance
+  - ✅ Round trips
+  - ✅ Undo and redo
+  - ✅ Dialogs
+  - ✅ Save and load
+  - ✅ Menu commands
+  - ✅ Unit systems
+  - ✅ Invalid models
+  - ✅ Existing design checks
+  - ✅ Report numbers
+  - ✅ Canvas
+  - ✅ Outside files
+  - Inputs, command forms, exported scripts, round trips, undo, save and load find new
+    classes, commands and examples by themselves, so they cover the fork's.
+  - New: `test_design_menu_audit.py` (every Design window on 13 solved models),
+    `test_design_settings_kept.py` (accepting a window unedited keeps the project's bytes),
+    `test_fork_design_units.py` (the checks of 22 structures in four unit systems),
+    `test_fork_report_chapters.py` (8 design chapters in two unit systems, two languages and
+    Word; the numbers are not traced to the check object, as `test_report_numbers.py` does
+    for its three models), and every element class in the canvas audit.
+  - Found and fixed: about 13 windows changed stored values; an angle's minor axis strength
+    and the slenderness of a column depended on round-off; the shear of a girder at an axle;
+    mirrored or clockwise plane and solid elements solved with the wrong sign; three kinds of
+    link and bearing were not drawn; UTF-16 and decimal commas in ETABS files. No pinned
+    result changed. `main` has the angle's defect too, until I8.
+  - `main`'s own text of the 88 test files the fork changed was run on this tree and every
+    difference read (`test_menu_command_audit.py` did not finish in that form; its version
+    here passes). They are new code editions and defaults, moved functions, new menu items and
+    examples. One hid a defect: a skewed member with released ends between two fixed joints no
+    longer ran. It does again, and so does a beam between fixed joints, which `main` refuses.
+  - Defaults of the fork that differ from `main`'s, for the owner to know: AISC 360-22 and
+    ACI 318-25 in new projects, and the Warehouse Wizard's direct analysis ticked.
+  - Equilibrium: six examples of the fork whose resultant cancels are measured against their
+    forces instead, and the guyed mast is out of balance by up to 2e-3 of its load.
+- ✅ **I7. "Not yet verified" mark** (2026-12-25): a registry of the fork's new design modules; the
   mark shown in each module's dialog, results and report section; a test that every
   design module is either in the verified list or carries the mark. A new edition or
   option inside a check that is already verified (AISC 360-22, ACI 318-25, EN 1993-1-1)
   is registered like a module.
+  - The list is `core/unverified.py`: one entry per calculation, with its V box, files,
+    windows, report chapters, tables of the calculation memory and, for an edition or an
+    option, when a project uses it. Taking the mark away is deleting the entry and naming
+    its files in `VERIFIED` there.
+  - Shown at the top of each window (first and last page of a wizard), under the report
+    chapter's heading, in the calculation memory and the member sheet, in the caption of the
+    ratios and of a buckling or IDA case, in the title block of every drawing sheet, in the
+    masonry memory and in the log after an ETABS import. In Spanish too.
+  - `tests/unit/test_unverified.py` fails on a design file, a Design command, a window or a
+    memory table that is in no list. New projects use AISC 360-22 and ACI 318-25, so their
+    steel and concrete checks carry the mark until V4.
 - ⬜ **I8. Windows, then the pull request to `main`**: the CI workflow with its `full` box
   on the branch, what fails on Windows fixed, and all of it green; then merged with a merge
   commit; a release with `main`'s next version number; the fork's CHANGELOG entries
   placed under that version.
+  - 2026-12-25: the full run is green on `dd8cf5e0` (Linux on Python 3.12, 3.13 and 3.14,
+    Windows in shards and in one process, headless). Windows had one failure, in four
+    tests: with the fork's tabs a 900 px window needs the arrow Windows puts left of them.
+  - A pull request took 11 minutes with the fork's tests. Its coverage counts lines with
+    the interpreter's own monitoring (the full runs count branches too), a GUI job runs
+    three shards and the report no longer repeats the concrete check.
+  - Left: the owner's merge, then the release.
 
 After the merge, each new module is verified against independent calculations, one
 feature group per box, and its mark is removed when its verification is merged. The
@@ -1553,8 +1647,14 @@ a folder prefix of the repository are under `src/opensees_studio/`.
   of every pull request).
 
 ## Out-of-scope (for now)
-- ✂️ Code-checking (TBDY-2018, ASCE 41, Eurocode 8)
-- ✂️ Soil-structure interaction GUI
+- ✂️ Code-checking (TBDY-2018, Eurocode 8). ASCE 41-23 is in scope since #436: the
+  NSP target displacement (Design → Target Displacement) and the
+  IO/LS/CP acceptance of steel (AISC 342-22) and concrete (ACI 369.1-22) beams and
+  columns are in; joints, walls and slab-column connections are not.
+- ✂️ Soil-structure interaction GUI beyond the solids of #450 (File → New
+  Model → Soil Block: stdBrick, bbarBrick, SSPbrick and tri31 elements, the
+  multi-yield soils in their elastic stage). Staged plasticity
+  (updateMaterialStage) and u-p elements (QuadUP) are not in yet.
 - ✂️ Cloud / collaborative editing
 - ✂️ Native shell-element rendering / pre-processing (quads exist as a
   primitive, but a proper shell workflow is its own phase)

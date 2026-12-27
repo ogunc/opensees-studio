@@ -1,4 +1,4 @@
-"""The direct analysis method of AISC 360-16 Chapter C on a generated warehouse.
+"""The direct analysis method of AISC 360 Chapter C on a generated warehouse.
 
 A second-order analysis does not superpose, so every combination of the code
 (or of the wizard's Combinations page) is solved under its factored loads
@@ -143,7 +143,7 @@ def direct_analysis_combinations(
             combination.model_copy(update={"combination_type": "Envelope", "terms": own})
         )
     out.notes.append(
-        "AISC 360-16 Chapter C, direct analysis: each combination solved to second order "
+        "AISC 360 Chapter C, direct analysis: each combination solved to second order "
         "(P-Delta, Newton), stiffness x0.8 (C2.3), the notional load 0.001 alpha Yi of "
         "C2.3(c) in every combination and 0.002 alpha Yi (C2.2b) in each direction of the "
         "gravity-only ones. Valid while the second- to first-order drift ratio stays at or "

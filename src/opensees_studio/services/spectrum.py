@@ -13,7 +13,7 @@ peak nodal displacements and per-mode metadata.
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 import numpy as np
 
@@ -22,11 +22,21 @@ from opensees_studio.core.mass_source import effective_nodal_masses
 from opensees_studio.core.modal import dof_indices
 from opensees_studio.core.modal_combination import (
     combine_cqc,
+    combine_directions,
     combine_modal_fields,
     combine_srss,
     cqc_correlation,
 )
-from opensees_studio.services.results import ModalResults
+from opensees_studio.core.storey_results import (
+    CombinedStoreyResponse,
+    combine_storey_response,
+    storey_profile,
+)
+from opensees_studio.services.results import (
+    ModalResults,
+    ResponseSpectrumResults,
+    SpectrumDirectionResult,
+)
 
 
 @dataclass
@@ -164,6 +174,51 @@ def combine_modal_field(
     if method.upper() == "CQC":
         rho = cqc_correlation([m.angular_frequency for m in listed], damping)
     return combine_modal_fields([by_mode[m.mode_number] for m in listed], method, rho)
+
+
+def direction_storey_response(
+    project: Project, results: ResponseSpectrumResults, part: SpectrumDirectionResult
+) -> CombinedStoreyResponse:
+    """Storey displacement, drift and shear of one direction of a spectrum result.
+
+    The accidental torques move the floors (their absolute displacement and drift
+    are added) and shear no storey: they have no resultant force.
+    """
+    modes = [m for m in part.modes if m.modal_peak_disp]
+    out = combine_storey_response(
+        project,
+        [m.modal_peak_disp for m in modes],
+        [m.angular_frequency for m in modes],
+        effective_nodal_masses(project),
+        method=results.combination,
+        damping=part.damping_ratio,
+    )
+    if not part.torsion_disp:
+        return out
+    twist = storey_profile(project, part.torsion_disp)
+    return replace(out, disp=out.disp + np.abs(twist.disp), drift=out.drift + np.abs(twist.drift))
+
+
+def storey_response(project: Project, results: ResponseSpectrumResults) -> CombinedStoreyResponse:
+    """The storey response of a spectrum result, its directions joined by the case's rule."""
+    parts = [direction_storey_response(project, results, p) for p in results.parts()]
+    if len(parts) == 1:
+        return parts[0]
+
+    def join(name: str) -> np.ndarray:
+        return combine_directions(
+            [getattr(p, name) for p in parts],
+            results.directional_combination,
+            results.orthogonal_factor,
+        )
+
+    return replace(
+        parts[0],
+        disp=join("disp"),
+        drift=join("drift"),
+        shear=join("shear"),
+        base_shear=join("base_shear"),
+    )
 
 
 def interp_sa(spectrum: ResponseSpectrum, period: float) -> float:

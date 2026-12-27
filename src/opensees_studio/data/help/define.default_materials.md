@@ -31,6 +31,10 @@ elastic section and a shell need, and the strengths (Fy, Fu, f'c) are kept as
 design data that OpenSees never sees. For a nonlinear fibre section, take a
 Steel02 or Concrete01 from Define → Material Library.
 
+ν must be below 0.5: at 0.5 the material is incompressible and a solid or a
+plate has no finite stiffness. A file saved with ν = 0.5 by an earlier version
+opens with ν = 0.49999999, and the log says which material changed.
+
 A572Gr50 is the application's default material: a section or a drawn member
 with nothing else chosen gets it. A new 3D project also gets the slab section
 **Slab 20cm** (an elastic plate of 4000Psi, 20 cm thick), so Draw Shell works at

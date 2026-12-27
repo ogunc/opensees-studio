@@ -23,7 +23,7 @@ from __future__ import annotations
 
 import math
 from collections.abc import Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Literal
 
 from opensees_studio.core.design.aisc360 import IShape, Steel, SteelShape
@@ -34,6 +34,7 @@ from opensees_studio.core.design.aisc360_shapes import (
     RoundHSS,
     Tee,
 )
+from opensees_studio.core.design.double_angle import DoubleAngleShape
 from opensees_studio.core.design.expected import cpr
 
 Ductility = Literal["moderate", "high"]
@@ -41,12 +42,12 @@ Method = Literal["LRFD", "ASD"]
 Role = Literal["brace", "beam", "column"]
 
 #: Tables D1.1a and D1.1b: (highly ductile, moderately ductile) coefficients.
-#: The simple cases are ``coefficient * sqrt(E / (Ry Fy))``, except the round
-#: HSS walls of :data:`_LINEAR`, whose D/t limits are ``coefficient * E / (Ry Fy)``.
+#: The simple cases are ``coefficient * sqrt(E / (Ry Fy))``, except the walls of
+#: round HSS (:data:`_LINEAR`), whose limits are linear in ``E / (Ry Fy)``.
 _SIMPLE: dict[int, tuple[float, float]] = {
     1: (0.30, 0.38),
-    2: (0.55, 0.64),
-    3: (0.038, 0.044),
+    2: (0.65, 0.76),
+    3: (0.053, 0.062),
     4: (1.49, 1.49),
     5: (1.40, 2.26),
     6: (0.076, 0.15),
@@ -54,12 +55,12 @@ _SIMPLE: dict[int, tuple[float, float]] = {
     8: (0.47, 0.54),
     12: (0.55, 1.00),
     14: (0.55, 0.64),
-    15: (0.064, 1.67),
-    16: (0.038, 0.070),
+    15: (0.64, 1.67),
+    16: (0.038, 0.07),
     17: (1.40, 2.26),
     18: (0.076, 0.15),
 }
-#: Round HSS walls (D/t): the limit is the coefficient times ``E / (Ry Fy)`` itself.
+#: Walls of round HSS, unfilled (3, 16) and filled (6, 18): ``coefficient * E / (Ry Fy)``.
 _LINEAR = frozenset({3, 6, 16, 18})
 #: Cases that only have a moderately ductile limit (H-piles).
 _MODERATE_ONLY: dict[int, float] = {9: 0.45, 10: 1.50}
@@ -122,8 +123,8 @@ def limit(
     root = _root(e, ry, fy)
     if case in _SIMPLE:
         high, moderate = _SIMPLE[case]
-        scale = root * root if case in _LINEAR else root
-        return (high if ductility == "high" else moderate) * scale
+        coefficient = high if ductility == "high" else moderate
+        return coefficient * (root * root if case in _LINEAR else root)
     if case in _MODERATE_ONLY:
         if ductility == "high":
             raise ValueError(f"Case {case} has no highly ductile limit.")
@@ -199,7 +200,7 @@ def expected_brace_strength(
     """
     if ry <= 0.0 or steel.Fy <= 0.0 or shape.A <= 0.0:
         raise ValueError("Ry, Fy and Ag must be positive for the expected brace strength.")
-    expected_steel = Steel(Fy=ry * steel.Fy, E=steel.E, G=steel.G, Fu=steel.Fu)
+    expected_steel = replace(steel, Fy=ry * steel.Fy)
     tension = ry * steel.Fy * shape.A
     nominal = shape.compression(
         expected_steel,
@@ -292,6 +293,8 @@ def member_limits(
         add("Stem", 7, shape.stem_ratio)
     elif isinstance(shape, EqualLegAngle):
         add("Leg", 7, shape.leg_ratio)
+    elif isinstance(shape, DoubleAngleShape):
+        add("Leg", 7, max(shape.web_ratio, shape.out_ratio))
     elif isinstance(shape, RectHSS):
         case = 2 if role == "brace" else (13 if system in ("SCBF", "OCBF") else 12)
         add("Wall B", case, shape.b_flat / shape.t)
@@ -431,8 +434,8 @@ def panel_zone_demand(
 
     ``Vr = sum(Mf) / (db - tbf) - Vc``, not below zero. ``db`` is the beam
     depth, ``tbf`` its flange thickness and ``Vc`` the column shear at the
-    joint. The face moments come from the member end moments reduced by the
-    shear over half the column depth (the connection-face offset).
+    joint. AISC 341-22 E3.6e.1 takes the face moments projected from the
+    expected moments at the plastic hinges (``Mpr + Vh Sh``), not the analysis.
     """
     if db - tbf <= 0.0:
         raise ValueError("The beam's clear depth db - tbf must be positive.")
@@ -451,13 +454,15 @@ def panel_zone_strength(
     *,
     method: Method = "LRFD",
     inelastic: bool = True,
+    seismic: bool = False,
 ) -> float:
     """Available panel-zone shear strength, AISC 360 J10.6 (J10-9 to J10-12).
 
     ``inelastic=True`` is the case where the analysis accounts for inelastic
     panel-zone deformation, the one AISC 341 SMF uses (J10-11/J10-12, with the
     column-flange contribution). ``alpha`` is 1.0 in LRFD and 1.6 in ASD; the
-    resistance factor is 0.90 and the safety factor 1.67.
+    resistance factor is 0.90 and the safety factor 1.67, or with ``seismic``
+    those of AISC 341-22 E3.6e.1, ``phi_v = 1.00`` and ``Omega_v = 1.50``.
     """
     if min(dc, tw, bcf, tcf, db, fy, py) <= 0.0:
         raise ValueError("The panel-zone dimensions, Fy and Py must be positive.")
@@ -473,6 +478,8 @@ def panel_zone_strength(
         nominal = base
     else:
         nominal = base * max(0.0, 1.4 - alpha * pr / py)
+    if seismic:
+        return nominal * (1.0 if method == "LRFD" else 1.0 / 1.50)
     return nominal * (0.90 if method == "LRFD" else 1.0 / 1.67)
 
 

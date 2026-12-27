@@ -13,7 +13,7 @@ from pydantic import BaseModel, ConfigDict, Field, PositiveFloat, model_validato
 class BuiltUpShape(BaseModel):
     """A doubly symmetric I-shape welded from three plates, in project units."""
 
-    model_config = ConfigDict(extra="forbid", validate_assignment=True)
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False, validate_assignment=True)
 
     name: str = Field(min_length=1, description="The name sections and members refer to.")
     d: PositiveFloat = Field(description="Overall depth.")

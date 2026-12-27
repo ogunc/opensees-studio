@@ -25,6 +25,12 @@ the model keeps as few sections as it had. A section with *(none)* keeps its
 shape. A member whose overrides in the Steel Frame Check name another shape is
 left out, and so are cold-formed and fibre sections.
 
+A section named after a **double angle** (Design → Double Angles) is listed
+too. Its group tries the **angles (L)** of its list, each as a pair with the
+same gap, legs and connectors (`2L4X4X3/8 s=0.375`), lightest first by the
+weight of the two angles. Apply adds the pairs it uses to Design → Double
+Angles, with their analysis sections.
+
 # Deflection
 A shape must also keep each member's deflection within the limits of this tab.
 **Code** fills them:

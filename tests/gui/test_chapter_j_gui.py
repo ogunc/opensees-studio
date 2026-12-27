@@ -126,3 +126,19 @@ def test_the_dialog_loads_a_saved_sidesway_check(qtbot) -> None:  # type: ignore
     assert dialog._j10_mr.value() == pytest.approx(1000.0)
     assert dialog._j10_tw.value() == pytest.approx(1.0)
     assert dialog._j10_restrained.isChecked()
+
+
+@pytest.mark.gui
+def test_the_weld_angle_and_the_hss_end_round_trip(qtbot) -> None:  # type: ignore[no-untyped-def]
+    dialog = ChapterJDialog(_project())
+    qtbot.addWidget(dialog)
+    dialog._demand.setValue(10.0)
+    dialog._weld_angle.setValue(60.0)
+    dialog._weld_hss.setChecked(True)
+    dialog._add()
+    check = dialog.checks()[-1]
+    assert (check.weld_angle, check.weld_hss_end) == (60.0, True)
+    dialog._weld_angle.setValue(0.0)
+    dialog._weld_hss.setChecked(False)
+    dialog._table.selectRow(len(dialog.checks()) - 1)
+    assert dialog._weld_angle.value() == 60.0 and dialog._weld_hss.isChecked()

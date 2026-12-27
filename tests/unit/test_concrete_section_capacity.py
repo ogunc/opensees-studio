@@ -18,6 +18,7 @@ import pytest
 
 from opensees_studio.core import Project
 from opensees_studio.core.design.aci318 import (
+    check_station,
     design_moment_capacity,
     interaction_curve,
     point_at_axial_force,
@@ -40,7 +41,7 @@ SHAPES = {
 TOLERANCE = 1e-3
 
 
-def _section(kind: str, units: UnitSystem):  # type: ignore[no-untyped-def]
+def _section(kind: str, units: UnitSystem, code: str = "ACI 318-19"):  # type: ignore[no-untyped-def]
     metres = length_scale(UnitSystem.SI_M_N, units)
     pascal = stress_scale(UnitSystem.SI_M_N, units)
     fields = dict(SHAPES[kind])
@@ -64,7 +65,7 @@ def _section(kind: str, units: UnitSystem):  # type: ignore[no-untyped-def]
     fibre = built.fiber
     assert fibre is not None
     project = Project(ndm=3, ndf=6, meta=ProjectMeta(units=units), materials=built.materials)
-    rc = rc_section(project, fibre, ConcreteDesign())
+    rc = rc_section(project, fibre, ConcreteDesign(code=code))
     assert rc is not None
     return spec, rc
 
@@ -108,8 +109,15 @@ def _gross_centroid_y(spec: ConcreteSectionSpec) -> float:
     return (flange * (spec.h / 2 - spec.hf / 2) + web * (-spec.hf / 2)) / (flange + web)
 
 
-def _reference(spec: ConcreteSectionSpec, bars: np.ndarray, pu: float, sign: float) -> float:
-    """``φMn`` at ``φPn = pu`` (compression positive), bending about local z."""
+def _reference(
+    spec: ConcreteSectionSpec, bars: np.ndarray, pu: float, sign: float, *, limit_phi: bool = False
+) -> float:
+    """``φMn`` at ``φPn = pu`` (compression positive), bending about local z.
+
+    ``limit_phi``: ACI 318-25 21.2.2.3, φ at most the line from 0.90 at 0.1 f'c Ag to the
+    φ of compression at the balanced Pn (the bars farthest from the compression face at
+    εty when the concrete reaches 0.003).
+    """
     fc, fy, es = spec.fc, spec.fy, spec.Es
     fc_mpa = fc / stress_scale(UnitSystem.SI_MM_N, spec.units)
     beta1 = min(0.85, max(0.65, 0.85 - 0.05 * (fc_mpa - 28.0) / 7.0))
@@ -117,7 +125,9 @@ def _reference(spec: ConcreteSectionSpec, bars: np.ndarray, pu: float, sign: flo
     centroid = _gross_centroid_y(spec)
     phi_low = 0.65  # tied: ConcreteDesign's default, whatever the shape
 
-    def point(c: float) -> tuple[float, float, float]:
+    area_gross = _block(spec, spec.h, sign)[0]
+
+    def point(c: float, held: bool = True) -> tuple[float, float, float, float]:
         a = beta1 * c
         area, depth, _h = _block(spec, a, sign)
         depth_s = top - sign * bars[:, 0]
@@ -130,7 +140,12 @@ def _reference(spec: ConcreteSectionSpec, bars: np.ndarray, pu: float, sign: flo
         eps_t = -strain.min()
         ety = fy / es
         phi = phi_low + (0.9 - phi_low) * min(1.0, max(0.0, (eps_t - ety) / 0.003))
-        return phi * pn, phi * abs(mn), phi
+        if limit_phi and held:
+            start = 0.1 * fc * area_gross
+            pn_bal = point(0.003 / (0.003 + ety) * float(depth_s.max()), held=False)[3]
+            if start < pn <= pn_bal:
+                phi = min(phi, 0.9 + (phi_low - 0.9) * (pn - start) / (pn_bal - start))
+        return phi * pn, phi * abs(mn), phi, pn
 
     low, high = 1e-6 * spec.h, 50.0 * spec.h
     for _ in range(300):
@@ -146,10 +161,11 @@ def _reference(spec: ConcreteSectionSpec, bars: np.ndarray, pu: float, sign: flo
     return point(math.sqrt(low * high))[1]
 
 
+@pytest.mark.parametrize("code", ["ACI 318-19", "ACI 318-25"])
 @pytest.mark.parametrize("units", SYSTEMS, ids=lambda u: u.name)
 @pytest.mark.parametrize("kind", sorted(SHAPES))
-def test_the_design_moment_is_the_sections_own(kind: str, units: UnitSystem) -> None:
-    spec, rc = _section(kind, units)
+def test_the_design_moment_is_the_sections_own(kind: str, units: UnitSystem, code: str) -> None:
+    spec, rc = _section(kind, units, code)
     h, _d = section_depths(rc, "y", 1.0)
     assert h == pytest.approx(spec.h, rel=1e-6)  # the face, not the outermost fibre
     curve = interaction_curve(rc, "y")
@@ -157,7 +173,7 @@ def test_the_design_moment_is_the_sections_own(kind: str, units: UnitSystem) -> 
         pu = fraction * rc.pn_max
         for sign in (1.0, -1.0):
             got, _phi = design_moment_capacity(curve, pu, rc, sign)
-            expected = _reference(spec, rc.bars, pu, sign)
+            expected = _reference(spec, rc.bars, pu, sign, limit_phi=code == "ACI 318-25")
             assert got <= expected * (1.0 + TOLERANCE), (fraction, sign, got / expected)
             assert got == pytest.approx(expected, rel=TOLERANCE), (fraction, sign)
 
@@ -174,3 +190,23 @@ def test_the_rectangles_tensile_strain_is_the_closed_form(units: UnitSystem) -> 
     assert 0.003 * (d - point.c) / point.c == pytest.approx(point.eps_t, rel=1e-9)
     _h, d_check = section_depths(rc, "y", 1.0)
     assert d_check == pytest.approx(d, rel=1e-9)
+
+
+def test_a_section_pulled_past_its_bars_fails_and_does_not_stop_the_check() -> None:
+    """With both moments and more tension than φ fy As the capacity is zero: NG, no error."""
+    _spec, section = _section("rect", UnitSystem.SI_MM_N)
+    curves = {axis: interaction_curve(section, axis) for axis in ("y", "z")}
+    outcome = check_station(
+        section,
+        curves,
+        pu=-1.1 * section.fy * section.steel_area,
+        m3=1e6,
+        m2=1e6,
+        v2=0.0,
+        v3=0.0,
+        t=0.0,
+        shear=None,
+    )
+    assert outcome.governing is not None and outcome.governing.ratio == math.inf
+    tension = next(c for c in outcome.checks if c.name == "Axial tension")
+    assert tension.ratio == pytest.approx(1.1 / 0.9)

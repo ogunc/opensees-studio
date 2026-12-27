@@ -5,10 +5,11 @@ of one section, :mod:`core.design.members`): its elements, its role, its length
 and the unbraced lengths Lx, Ly and Lb the Steel Frame Check uses: those the
 bracing points give, or the ones entered for the member (by a wizard or in the
 Steel Frame Check), which are marked with an asterisk. The role can be set by
-hand; the lengths are entered as overrides in the Steel Frame Check.
+hand; the lengths are entered as overrides in the Steel Frame Check, and
+**Lengths back to automatic** removes them from the selected members.
 
-Nothing runs here and nothing changes until OK: the window stores the roles with
-one undoable command.
+Nothing runs here and nothing changes until OK: the window stores the roles and
+the lengths with one undoable command.
 """
 
 from __future__ import annotations
@@ -16,8 +17,10 @@ from __future__ import annotations
 from typing import Any
 
 from PySide6.QtWidgets import (
+    QAbstractItemView,
     QComboBox,
     QLabel,
+    QPushButton,
     QTableWidget,
     QVBoxLayout,
     QWidget,
@@ -69,8 +72,11 @@ class MemberClassificationDialog(FittedDialog):
         self._table.setHorizontalHeaderLabels(
             [c if c in ("Member", "Elements", "Role") else f"{c} [{unit}]" for c in _COLUMNS]
         )
+        self._table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
+        self._row_of: dict[int, int] = {}
         self._roles: dict[int, QComboBox] = {}
         for row, (member_id, items) in enumerate(rows.items()):
+            self._row_of[member_id] = row
             first = items[0]
             combo = QComboBox()
             auto = next((i.role for i in items if not i.role_from_user), first.role)
@@ -95,7 +101,35 @@ class MemberClassificationDialog(FittedDialog):
         self._table.resizeColumnsToContents()
         enable_full_copy(self._table)
         layout.addWidget(self._table)
+        self._automatic = QPushButton("Lengths back to automatic")
+        self._automatic.setToolTip(
+            "Removes the Lx, Ly and Lb entered for the selected members (by a wizard or in "
+            "the Steel Frame Check): the check then takes them from the bracing points."
+        )
+        self._automatic.setEnabled(False)
+        self._automatic.clicked.connect(lambda: self.reset_lengths(self._selected_members()))
+        self._table.itemSelectionChanged.connect(
+            lambda: self._automatic.setEnabled(bool(self._selected_members()))
+        )
+        layout.addWidget(self._automatic)
         layout.addWidget(_ok_cancel(self))
+
+    def _selected_members(self) -> list[int]:
+        rows = {index.row() for index in self._table.selectionModel().selectedRows()}
+        return [member_id for member_id, row in self._row_of.items() if row in rows]
+
+    def reset_lengths(self, member_ids: list[int]) -> None:
+        """Drop the lengths entered for ``member_ids``: back to the bracing points."""
+        cleared = dict.fromkeys(_OVERRIDES)
+        for member_id in member_ids:
+            items = self._members[member_id]
+            for item in items:
+                entry = self._entered.get(item.element_id)
+                if entry is not None:
+                    self._entered[item.element_id] = entry.model_copy(update=cleared)
+            row = self._row_of[member_id]
+            for k in range(3):
+                self._table.setItem(row, 4 + k, table_item(self._length_text(items, k)))
 
     def _length_text(self, items: list[MemberLengths], k: int) -> str:
         """The largest length about axis ``k`` the check uses, with ``*`` when entered."""
@@ -117,8 +151,9 @@ class MemberClassificationDialog(FittedDialog):
         combo.setCurrentIndex(combo.findData(role))
 
     def settings(self) -> DesignSettings:
-        """The design settings with the chosen roles on every element of each member."""
-        by_element = {m.element_id: m for m in self._base.members}
+        """The design settings with the chosen roles on every element of each member,
+        and without the lengths put back to automatic."""
+        by_element = dict(self._entered)
         for member_id, combo in self._roles.items():
             role = combo.currentData()
             for element_id in self._members[member_id][0].element_ids:

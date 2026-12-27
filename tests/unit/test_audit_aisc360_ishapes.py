@@ -86,7 +86,7 @@ six = pytest.mark.parametrize("family", list(ALL_FAMILIES.values()), ids=list(AL
 
 def steel_in(family: Family, fy: float = FY) -> Steel:
     s = family.scale("S")
-    return Steel(Fy=fy * s, E=E * s, G=G * s, Fu=FU * s)
+    return Steel(Fy=fy * s, E=E * s, G=G * s, Fu=FU * s, edition="AISC 360-16")
 
 
 # ─────────────────────────── section properties (US) ───────────────────────────

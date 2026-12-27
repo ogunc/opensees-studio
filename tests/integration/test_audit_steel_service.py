@@ -55,8 +55,8 @@ from opensees_studio.services.steel_design import (
     shape_in_units,
     static_field,
     steel_frame_check,
-    storey_drift_check,
 )
+from opensees_studio.services.steel_drift import storey_drift_check
 
 # ─────────────────────────── units, from their definitions ───────────────────────────
 US = UnitSystem.US_IN_KIP
@@ -706,12 +706,13 @@ def test_round_hss_d_over_t_limits_go_with_e_over_ry_fy(units: UnitSystem) -> No
     """Round HSS walls: the D/t limits are a coefficient times E/(Ry Fy), not its root.
 
     Table D1.1a (braces) and D1.1b (beams and columns). A D/t limit of
-    0.038 sqrt(E/(Ry Fy)) would be below 1: no tube could pass.
+    0.038 sqrt(E/(Ry Fy)) would be below 1: no tube could pass. AISC 341-22 raised
+    the brace limits (case 3) to 0.053 and 0.062 E/(Ry Fy).
     """
     e, fy, ry = E_KSI * ksi(units), FY_KSI * ksi(units), 1.1
     ratio = E_KSI / (ry * FY_KSI)
-    assert limit(3, e, ry, fy, ductility="high") == pytest.approx(0.038 * ratio, rel=1e-9)
-    assert limit(3, e, ry, fy, ductility="moderate") == pytest.approx(0.044 * ratio, rel=1e-9)
+    assert limit(3, e, ry, fy, ductility="high") == pytest.approx(0.053 * ratio, rel=1e-9)
+    assert limit(3, e, ry, fy, ductility="moderate") == pytest.approx(0.062 * ratio, rel=1e-9)
     assert limit(16, e, ry, fy, ductility="high") == pytest.approx(0.038 * ratio, rel=1e-9)
     assert limit(16, e, ry, fy, ductility="moderate") == pytest.approx(0.070 * ratio, rel=1e-9)
     tube = shape_in_units("HSS10_000X0_500", units)

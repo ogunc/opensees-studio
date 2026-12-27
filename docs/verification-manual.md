@@ -5,16 +5,51 @@
 
 Each case below is a small model built with the public `core` API and solved
 by the same `OpenSeesRunner` the application uses. The computed values are
-compared with a closed-form or published reference; the relative error must
-stay within the tolerance shown. CI regenerates this file and fails when a
-tolerance is exceeded or the file is out of date
-(`tests/integration/test_verification_manual.py`).
+compared with a closed-form or published reference, or with a solution computed
+independently; the relative error must stay within the tolerance shown. CI
+regenerates this file and fails when a tolerance is exceeded or the file is out
+of date (`tests/integration/test_verification_manual.py`).
 
-Units are SI (m, N, kg, s) for the V cases and kip-inch for the D (design)
-cases, as in the AISC examples. Errors below 1e-6 are floating-point noise
+Units are SI (m, N, kg, s) for the V cases and D-15; the R cases name theirs. The other D (design) cases
+keep the units of their publication, mostly kips and inches. Errors below 1e-6 are floating-point noise
 and are printed as `< 1e-6`.
 
-**37 of 37 cases pass.**
+**105 of 105 cases pass.**
+
+## How to check a case yourself
+
+Every analysis case, and the design cases that start from an analysis, come with
+their models in [examples/verification](../examples/verification): open the file
+of the case (File → Open), press Run and compare what *Where to read it* names with
+the table of the case. A joint is `N` and its number, a member `B` and its number.
+
+80 of the 105 cases cite a publication; the others are closed forms,
+independent computations or statics that can be derived by hand. Each citation says how
+it was confirmed: read in the publication, or through another published verification
+that cites it. A citation that nobody has compared with the publication yet says
+so (⚠️): D-44.
+
+## Coverage
+
+| Section | Area | Subject | Covers | Cases | Quantities | Max. error | Verdict |
+|---|---|---|---|---|---|---|---|
+| [A1](#section-a1) | Analysis | Linear static | Beams, trusses, shells, settlement, temperature, influence lines, staged construction, chained cases and load combinations | 16 | 45 | 3.6e-02 | ✅ pass |
+| [A2](#section-a2) | Analysis | Nonlinear static | P-Δ, buckling, large rotation, snap-through, plastic collapse, tension-only braces, creep and shrinkage | 9 | 25 | 9.3e-03 | ✅ pass |
+| [A3](#section-a3) | Analysis | Linear dynamic | Modes, damping, harmonic and ground motion histories, response spectra | 9 | 23 | 3.6e-04 | ✅ pass |
+| [A4](#section-a4) | Analysis | Nonlinear dynamic | Yielding, friction and large displacements in time, energy balance | 4 | 12 | 7.3e-04 | ✅ pass |
+| [D1](#section-d1) | Design | Structural steel | AISC 360 members and connections, AISC 341 braced frames, end plates and plate shear walls, flange plates, gussets and HSS joints | 22 | 118 | 5.2e-03 | ✅ pass |
+| [D2](#section-d2) | Design | Reinforced concrete | ACI 318 beam, column, torsion, slenderness, special and ordinary walls, coupling beams and flat plate | 15 | 131 | 4.8e-02 | ✅ pass |
+| [D3](#section-d3) | Design | Cold-formed steel | AISI S100 section properties and Direct Strength Method, AISI S310 deck diaphragms | 3 | 31 | 4.0e-02 | ✅ pass |
+| [D4](#section-d4) | Design | Masonry | TMS 402 reinforced walls, simplified method of RNC-07 | 4 | 15 | 1.3e-02 | ✅ pass |
+| [D5](#section-d5) | Design | Composite steel and concrete | AISC 360 Chapter I beams, AISC Design Guide 11 vibration, SJI joists | 5 | 38 | 8.4e-03 | ✅ pass |
+| [D6](#section-d6) | Design | Foundations and base plates | AISC Design Guide 1 base plates, ACI 318 footing and pile | 7 | 39 | 5.2e-02 | ✅ pass |
+| [R1](#section-r1) | Reports | Model and results report | Static, modal, spectrum, storey and design results, units, Word and Spanish | 6 | 61 | 1.3e-03 | ✅ pass |
+| [R2](#section-r2) | Reports | Calculation memory | Limit states and steps, four formats, two languages | 3 | 19 | 2.1e-03 | ✅ pass |
+| [R3](#section-r3) | Reports | Results workbook | Every displacement, reaction and force in .xlsx and .ods, combinations, quantities | 2 | 9 | < 1e-06 | ✅ pass |
+
+<a id="section-a1"></a>
+
+## A1 — Analysis: linear static
 
 | Case | Title | Group | Max. error | Verdict |
 |---|---|---|---|---|
@@ -26,43 +61,28 @@ and are printed as `< 1e-6`.
 | [V-06](#v-06) | 3D cantilever: biaxial bending and torsion | Static, beams | < 1e-06 | ✅ pass |
 | [V-07](#v-07) | Two-bar truss | Static, trusses | < 1e-06 | ✅ pass |
 | [V-08](#v-08) | Support settlement | Static, imposed displacements | < 1e-06 | ✅ pass |
-| [V-09](#v-09) | P-Δ: cantilever column under axial load | Static, second order | 8.8e-04 | ✅ pass |
-| [V-10](#v-10) | SDOF period | Dynamics, modal | < 1e-06 | ✅ pass |
-| [V-11](#v-11) | Cantilever natural frequencies | Dynamics, modal | 2.1e-06 | ✅ pass |
-| [V-12](#v-12) | SDOF under a step load | Dynamics, time history | 3.1e-05 | ✅ pass |
-| [V-13](#v-13) | Response spectrum of an SDOF | Dynamics, response spectrum | < 1e-06 | ✅ pass |
-| [V-14](#v-14) | Simply supported square plate, uniform pressure | Shells | 7.3e-04 | ✅ pass |
-| [V-15](#v-15) | Plastic moment of a rectangle | Nonlinear, fibre sections | 2.9e-04 | ✅ pass |
-| [V-16](#v-16) | Influence lines of a two-span continuous beam | Influence lines, moving loads | < 1e-06 | ✅ pass |
 | [V-17](#v-17) | Temperature: uniform change and gradient | Static, temperature loads | < 1e-06 | ✅ pass |
+| [V-16](#v-16) | Influence lines of a two-span continuous beam | Influence lines, moving loads | < 1e-06 | ✅ pass |
+| [V-14](#v-14) | Simply supported square plate, uniform pressure | Shells | 7.3e-04 | ✅ pass |
 | [V-18](#v-18) | Simply supported plate with DKGQ and DKGT shells | Shells | 2.4e-03 | ✅ pass |
 | [V-19](#v-19) | Scordelis-Lo roof | Shells | 3.6e-02 | ✅ pass |
 | [V-20](#v-20) | Column built storey by storey | Staged construction | < 1e-06 | ✅ pass |
-| [V-21](#v-21) | Creep and shrinkage of a concrete column | Staged construction | 1.5e-03 | ✅ pass |
-| [V-22](#v-22) | Large rotation: cantilever bent into a quarter circle | Nonlinear geometry | 4.5e-04 | ✅ pass |
-| [D-01](#d-01) | AISC: column available strength | Design, AISC 360-16 | 1.3e-03 | ✅ pass |
-| [D-02](#d-02) | AISC: beam flexural strength and LTB | Design, AISC 360-16 | 3.4e-03 | ✅ pass |
-| [D-03](#d-03) | AISC: web shear strength | Design, AISC 360-16 | 8.8e-04 | ✅ pass |
-| [D-04](#d-04) | AISC: combined axial force and biaxial flexure | Design, AISC 360-16 | 2.5e-03 | ✅ pass |
-| [D-05](#d-05) | Steel frame check of a beam, end to end | Design, AISC 360-16 | 3.2e-04 | ✅ pass |
-| [D-06](#d-06) | Calculation memory of the D-05 beam | Design, AISC 360-16 | < 1e-06 | ✅ pass |
-| [D-07](#d-07) | AISC 341: expected SCBF brace strength | Design, AISC 341-22 | < 1e-06 | ✅ pass |
-| [D-08](#d-08) | AISC 341: SCBF brace connection demands | Design, AISC 341-22 | 2.9e-05 | ✅ pass |
-| [D-09](#d-09) | AISC 341: SCBF beam-to-column connection moment | Design, AISC 341-22 | < 1e-06 | ✅ pass |
-| [D-10](#d-10) | AISC 341: SCBF column splice demand | Design, AISC 341-22 | < 1e-06 | ✅ pass |
-| [D-11](#d-11) | AISC 341: OCBF brace slenderness | Design, AISC 341-22 | < 1e-06 | ✅ pass |
-| [D-12](#d-12) | AISC 360 Chapter J: weld, bolts and block shear | Design, AISC 360-16 | 1.1e-05 | ✅ pass |
-| [D-13](#d-13) | AISC 360 Chapter J: concentrated forces | Design, AISC 360-16 | 2.2e-06 | ✅ pass |
-| [D-14](#d-14) | AISC 360 Chapter J: fillers, splices and bearing | Design, AISC 360-16 | < 1e-06 | ✅ pass |
-| [D-15](#d-15) | ACI 318: reinforced concrete beam and column | Design, ACI 318-19 | < 1e-06 | ✅ pass |
+| [V-23](#v-23) | Three static cases in a chain | Static, chained cases | < 1e-06 | ✅ pass |
+| [V-24](#v-24) | Factored combination and reduced stiffness | Static, combinations | < 1e-06 | ✅ pass |
 
 <a id="v-01"></a>
 
-## V-01 — Cantilever with a tip load
+### V-01 — Cantilever with a tip load
 
 **Model.** 2D cantilever, L = 4 m, one elastic beam-column; P = 10 kN down at the tip.
 
 **Reference.** Euler-Bernoulli beam theory: δ = PL³/3EI, θ = PL²/2EI.
+
+**Source.** American Wood Council, *Beam Design Formulas with Shear and Moment Diagrams*, Design Aid No. 6, 2007, Figure 13, p. 10. *Found in the publication; the formula itself was not compared.*
+
+**Open it.** [V-01_cantilever-with-a-tip-load.osmodel](../examples/verification/V-01_cantilever-with-a-tip-load.osmodel).
+
+**Where to read it.** case *Static*: displacement Uz and rotation Ry of joint N2; reactions Fz and My of joint N1.
 
 | Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
 |---|---|---|---|---|---|---|
@@ -73,11 +93,17 @@ and are printed as `< 1e-6`.
 
 <a id="v-02"></a>
 
-## V-02 — Cantilever with a uniform load
+### V-02 — Cantilever with a uniform load
 
 **Model.** 2D cantilever, L = 4 m in 4 members, w = 5 kN/m as element loads.
 
 **Reference.** δ = wL⁴/8EI, M = wL²/2.
+
+**Source.** American Wood Council, *Beam Design Formulas with Shear and Moment Diagrams*, Design Aid No. 6, 2007, Figure 12, p. 9. *Found in the publication; the formula itself was not compared.*
+
+**Open it.** [V-02_cantilever-with-a-uniform-load.osmodel](../examples/verification/V-02_cantilever-with-a-uniform-load.osmodel).
+
+**Where to read it.** case *Static*: displacement Uz of joint N5; reactions Fz and My of joint N1.
 
 | Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
 |---|---|---|---|---|---|---|
@@ -87,11 +113,17 @@ and are printed as `< 1e-6`.
 
 <a id="v-03"></a>
 
-## V-03 — Simply supported beam, uniform load
+### V-03 — Simply supported beam, uniform load
 
 **Model.** 2D beam, L = 6 m in 2 members, pin and roller, w = 8 kN/m.
 
 **Reference.** δ = 5wL⁴/384EI, R = wL/2, θ = wL³/24EI.
+
+**Source.** American Wood Council, *Beam Design Formulas with Shear and Moment Diagrams*, Design Aid No. 6, 2007, Figure 1, p. 4. *Found in the publication; the formula itself was not compared.*
+
+**Open it.** [V-03_simply-supported-beam-uniform-load.osmodel](../examples/verification/V-03_simply-supported-beam-uniform-load.osmodel).
+
+**Where to read it.** case *Static*: displacement Uz of joint N2; reaction Fz and rotation Ry of joint N1.
 
 | Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
 |---|---|---|---|---|---|---|
@@ -101,11 +133,17 @@ and are printed as `< 1e-6`.
 
 <a id="v-04"></a>
 
-## V-04 — Fixed-fixed beam, uniform load
+### V-04 — Fixed-fixed beam, uniform load
 
 **Model.** 2D beam, L = 6 m in 2 members, both ends fixed, w = 8 kN/m.
 
 **Reference.** δ = wL⁴/384EI, M = wL²/12.
+
+**Source.** American Wood Council, *Beam Design Formulas with Shear and Moment Diagrams*, Design Aid No. 6, 2007, Figure 23, p. 15. *Found in the publication; the formula itself was not compared.*
+
+**Open it.** [V-04_fixed-fixed-beam-uniform-load.osmodel](../examples/verification/V-04_fixed-fixed-beam-uniform-load.osmodel).
+
+**Where to read it.** case *Static*: displacement Uz of joint N2; reaction My of joint N1 and Fz of joint N3.
 
 | Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
 |---|---|---|---|---|---|---|
@@ -115,11 +153,17 @@ and are printed as `< 1e-6`.
 
 <a id="v-05"></a>
 
-## V-05 — Timoshenko cantilever
+### V-05 — Timoshenko cantilever
 
 **Model.** 2D cantilever 0.2 × 0.5 m, L = 1 m, section with a shear area (run as `ElasticTimoshenkoBeam`).
 
 **Reference.** δ = PL³/3EI + PL/(G·As), As = 5/6 bh.
+
+**Source.** Derived here from the principles named above; no publication is cited.
+
+**Open it.** [V-05_timoshenko-cantilever.osmodel](../examples/verification/V-05_timoshenko-cantilever.osmodel).
+
+**Where to read it.** case *Static*: displacement Uz of joint N2.
 
 | Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
 |---|---|---|---|---|---|---|
@@ -127,11 +171,17 @@ and are printed as `< 1e-6`.
 
 <a id="v-06"></a>
 
-## V-06 — 3D cantilever: biaxial bending and torsion
+### V-06 — 3D cantilever: biaxial bending and torsion
 
 **Model.** 3D cantilever along X, L = 3 m, Iz = 3 Iy; tip loads along Y and Z and a torque.
 
 **Reference.** δy = FyL³/3EIz, δz = FzL³/3EIy, φ = TL/GJ.
+
+**Source.** Derived here from the principles named above; no publication is cited.
+
+**Open it.** [V-06_3d-cantilever-biaxial-bending-and-torsion.osmodel](../examples/verification/V-06_3d-cantilever-biaxial-bending-and-torsion.osmodel).
+
+**Where to read it.** case *Static*: displacements Uy and Uz and rotation Rx of joint N2.
 
 | Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
 |---|---|---|---|---|---|---|
@@ -141,11 +191,17 @@ and are printed as `< 1e-6`.
 
 <a id="v-07"></a>
 
-## V-07 — Two-bar truss
+### V-07 — Two-bar truss
 
 **Model.** 2D truss (ndf = 2), span 4 m, rise 1.5 m, P = 50 kN at the apex.
 
 **Reference.** Statics: N = P/(2 sin θ); virtual work: δ = PL/(2EA sin²θ).
+
+**Source.** S. Timoshenko, *Strength of Materials, Part I: Elementary Theory and Problems*, 3rd ed., Van Nostrand, 1955, problem 2, p. 10. *Confirmed through: ANSYS Verification Manual VM4, which cites it for the same kind of problem.*
+
+**Open it.** [V-07_two-bar-truss.osmodel](../examples/verification/V-07_two-bar-truss.osmodel).
+
+**Where to read it.** case *Static*: displacement Uz of joint N3; reactions Fx and Fz of joint N1.
 
 | Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
 |---|---|---|---|---|---|---|
@@ -155,11 +211,17 @@ and are printed as `< 1e-6`.
 
 <a id="v-08"></a>
 
-## V-08 — Support settlement
+### V-08 — Support settlement
 
 **Model.** 2D fixed-fixed beam, L = 5 m in 2 members; the right support settles Δ = 10 mm.
 
 **Reference.** V = 12EIΔ/L³, M = 6EIΔ/L².
+
+**Source.** Derived here from the principles named above; no publication is cited.
+
+**Open it.** [V-08_support-settlement.osmodel](../examples/verification/V-08_support-settlement.osmodel).
+
+**Where to read it.** case *Static*: displacement Uz of joints N2 and N3; reactions Fz and My of joint N1.
 
 | Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
 |---|---|---|---|---|---|---|
@@ -168,115 +230,19 @@ and are printed as `< 1e-6`.
 | End shear | N | 15360 | 15360 | < 1e-06 | 1e-09 | ✅ |
 | End moment | N·m | 38400 | 38400 | < 1e-06 | 1e-09 | ✅ |
 
-<a id="v-09"></a>
-
-## V-09 — P-Δ: cantilever column under axial load
-
-**Model.** 2D column, L = 5 m in 10 members with the `PDelta` transformation; P = 0.3 Pcr and H = 1 kN at the top, Newton in 10 steps.
-
-**Reference.** Beam-column: δ = H (tan kL - kL)/(P k), k = √(P/EI).
-
-| Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
-|---|---|---|---|---|---|---|
-| Tip drift with P = 0.3 Pcr | m | 0.003702 | 0.00370524 | 8.8e-04 | 2e-03 | ✅ |
-| Amplification over first order | - | 1.42157 | 1.42281 | 8.8e-04 | 2e-03 | ✅ |
-
-<a id="v-10"></a>
-
-## V-10 — SDOF period
-
-**Model.** Massless 2D cantilever column, L = 3 m, with m = 5 t lumped at the top (lateral).
-
-**Reference.** T = 2π √(m/k), k = 3EI/L³.
-
-| Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
-|---|---|---|---|---|---|---|
-| Period | s | 0.333216 | 0.333216 | < 1e-06 | 1e-09 | ✅ |
-
-<a id="v-11"></a>
-
-## V-11 — Cantilever natural frequencies
-
-**Model.** 2D steel cantilever 0.1 × 0.2 m, L = 4 m in 20 members, consistent mass.
-
-**Reference.** f = (βL)²/(2πL²) √(EI/ρA), βL = 1.8751, 4.6941.
-
-| Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
-|---|---|---|---|---|---|---|
-| Frequency, mode 1 | Hz | 10.1923 | 10.1923 | < 1e-06 | 1e-04 | ✅ |
-| Frequency, mode 2 | Hz | 63.8739 | 63.8738 | 2.1e-06 | 1e-04 | ✅ |
-
-<a id="v-12"></a>
-
-## V-12 — SDOF under a step load
-
-**Model.** The V-10 oscillator, F = 10 kN applied at t = 0, Newmark average acceleration, Δt = T/400.
-
-**Reference.** Undamped step response: u(t) = F/k (1 - cos ωt), peak 2F/k.
-
-| Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
-|---|---|---|---|---|---|---|
-| Peak displacement (2 F / k) | m | 0.0112497 | 0.01125 | 3.1e-05 | 1e-03 | ✅ |
-| Static offset (mean of one cycle) | m | 0.00562512 | 0.005625 | 2.1e-05 | 1e-02 | ✅ |
-
-<a id="v-13"></a>
-
-## V-13 — Response spectrum of an SDOF
-
-**Model.** The V-10 oscillator under a flat spectrum Sa = 3 m/s² in X.
-
-**Reference.** u = Sa/ω², V = m·Sa.
-
-| Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
-|---|---|---|---|---|---|---|
-| Peak displacement (Sa / ω²) | m | 0.0084375 | 0.0084375 | < 1e-06 | 1e-09 | ✅ |
-| Base shear (m Sa) | N | 15000 | 15000 | < 1e-06 | 1e-09 | ✅ |
-
-<a id="v-14"></a>
-
-## V-14 — Simply supported square plate, uniform pressure
-
-**Model.** 2 × 2 m plate, h = 20 mm, 16 × 16 `ShellMITC4`, all edges simply supported, q = 1 kPa.
-
-**Reference.** Timoshenko & Woinowsky-Krieger, *Theory of Plates and Shells*, Table 8 (ν = 0.3): w = 0.00406 qa⁴/D.
-
-| Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
-|---|---|---|---|---|---|---|
-| Centre deflection (0.00406 q a⁴ / D) | m | 0.000443931 | 0.000443609 | 7.3e-04 | 1e-02 | ✅ |
-
-<a id="v-15"></a>
-
-## V-15 — Plastic moment of a rectangle
-
-**Model.** 2D cantilever column, L = 3 m, one force-based element with a 60-fibre 0.3 × 0.5 m elastic-perfectly-plastic section, pushed to 8 yield displacements. Beyond about 10, the fully yielded section has no tangent stiffness and OpenSees' force-based element no longer converges its section state: give a perfectly plastic material a little hardening for large drifts.
-
-**Reference.** Mp = fy·b·h²/4.
-
-| Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
-|---|---|---|---|---|---|---|
-| Base moment at 8 yield drifts (fy b h² / 4) | N·m | 4.68613e+06 | 4.6875e+06 | 2.9e-04 | 1e-03 | ✅ |
-
-<a id="v-16"></a>
-
-## V-16 — Influence lines of a two-span continuous beam
-
-**Model.** 2D beam, two spans of 8 m in four members, a unit load walked over 33 stops; a vehicle of two 100 kN axles 2 m apart moved across both ways.
-
-**Reference.** Müller-Breslau: R_B = x (3L² - x²)/(2L³), 11/16 at mid first span; R_A = 1 - x/(2L) - R_B/2 (moments about the far support).
-
-| Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
-|---|---|---|---|---|---|---|
-| Middle reaction, load at mid first span (11/16) | - | 0.6875 | 0.6875 | < 1e-06 | 1e-09 | ✅ |
-| End reaction, load on that support | - | 1 | 1 | < 1e-06 | 1e-09 | ✅ |
-| End reaction under two 100 kN axles 2 m apart | kN | 169.141 | 169.141 | < 1e-06 | 1e-09 | ✅ |
-
 <a id="v-17"></a>
 
-## V-17 — Temperature: uniform change and gradient
+### V-17 — Temperature: uniform change and gradient
 
 **Model.** 2D member, L = 4 m in two members, ΔT = 30 °C and a gradient of 100 °C/m across local y, α = 1.2e-5; once as a cantilever, once fixed at both ends.
 
 **Reference.** Free member: δ = α ΔT L, w = α g L²/2. Member held at both ends: N = EA α ΔT, M = EI α g.
+
+**Source.** Derived here from the principles named above; no publication is cited.
+
+**Open it.** [V-17a_free-end.osmodel](../examples/verification/V-17a_free-end.osmodel) (free end), [V-17b_held-at-both-ends.osmodel](../examples/verification/V-17b_held-at-both-ends.osmodel) (held at both ends).
+
+**Where to read it.** case *Heat*: model a, displacements Ux and Uz of joint N3; model b, axial force and moment M3 of member B1.
 
 | Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
 |---|---|---|---|---|---|---|
@@ -285,13 +251,57 @@ and are printed as `< 1e-6`.
 | Held: axial compression EA α ΔT | N | 720000 | 720000 | < 1e-06 | 1e-09 | ✅ |
 | Held: moment EI α g | N·m | 24000 | 24000 | < 1e-06 | 1e-09 | ✅ |
 
+<a id="v-16"></a>
+
+### V-16 — Influence lines of a two-span continuous beam
+
+**Model.** 2D beam, two spans of 8 m in four members, a unit load walked over 33 stops; a vehicle of two 100 kN axles 2 m apart moved across both ways.
+
+**Reference.** Müller-Breslau: R_B = x (3L² - x²)/(2L³), 11/16 at mid first span; R_A = 1 - x/(2L) - R_B/2 (moments about the far support).
+
+**Source.** American Wood Council, *Beam Design Formulas with Shear and Moment Diagrams*, Design Aid No. 6, 2007, Figures 27 and 28, p. 17. *Found in the publication; the formula itself was not compared.*
+
+**Open it.** [V-16_influence-lines-of-a-two-span-continuous-beam.osmodel](../examples/verification/V-16_influence-lines-of-a-two-span-continuous-beam.osmodel).
+
+**Where to read it.** case *IL*: influence lines of the reaction Fz of joints N1 and N3 (Display → Influence Line), and the vehicle of two axles entered there.
+
+| Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
+|---|---|---|---|---|---|---|
+| Middle reaction, load at mid first span (11/16) | - | 0.6875 | 0.6875 | < 1e-06 | 1e-09 | ✅ |
+| End reaction, load on that support | - | 1 | 1 | < 1e-06 | 1e-09 | ✅ |
+| End reaction under two 100 kN axles 2 m apart | kN | 169.141 | 169.141 | < 1e-06 | 1e-09 | ✅ |
+
+<a id="v-14"></a>
+
+### V-14 — Simply supported square plate, uniform pressure
+
+**Model.** 2 × 2 m plate, h = 20 mm, 16 × 16 `ShellMITC4`, all edges simply supported, q = 1 kPa.
+
+**Reference.** Timoshenko & Woinowsky-Krieger, *Theory of Plates and Shells*, Table 8 (ν = 0.3): w = 0.00406 qa⁴/D; more digits from Navier's double series, summed without OpenSees.
+
+**Source.** S. Timoshenko and S. Woinowsky-Krieger, *Theory of Plates and Shells*, 2nd ed., McGraw-Hill, 1959, Table 8. *Confirmed through: BuildSoft Diamonds, *Validation: square plate under uniform load*, which cites the table and the coefficient.*
+
+**Open it.** [V-14_simply-supported-square-plate-uniform-pressure.osmodel](../examples/verification/V-14_simply-supported-square-plate-uniform-pressure.osmodel).
+
+**Where to read it.** case *q*: displacement Uz of joint N145, the centre.
+
+| Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
+|---|---|---|---|---|---|---|
+| Centre deflection (0.00406 q a⁴ / D) | m | 0.000443931 | 0.000443609 | 7.3e-04 | 1e-02 | ✅ |
+
 <a id="v-18"></a>
 
-## V-18 — Simply supported plate with DKGQ and DKGT shells
+### V-18 — Simply supported plate with DKGQ and DKGT shells
 
 **Model.** The V-14 plate, 16 × 16 `ShellDKGQ`, and the same grid split into 512 `ShellDKGT` triangles.
 
-**Reference.** Timoshenko & Woinowsky-Krieger, Table 8 (ν = 0.3): w = 0.00406 qa⁴/D.
+**Reference.** Timoshenko & Woinowsky-Krieger, Table 8 (ν = 0.3): w = 0.00406 qa⁴/D; more digits from Navier's double series, summed without OpenSees.
+
+**Source.** S. Timoshenko and S. Woinowsky-Krieger, *Theory of Plates and Shells*, 2nd ed., McGraw-Hill, 1959, Table 8. *Confirmed through: as V-14.*
+
+**Open it.** [V-18a_shelldkgq.osmodel](../examples/verification/V-18a_shelldkgq.osmodel) (ShellDKGQ), [V-18b_shelldkgt.osmodel](../examples/verification/V-18b_shelldkgt.osmodel) (ShellDKGT).
+
+**Where to read it.** case *q*: displacement Uz of joint N145, the centre.
 
 | Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
 |---|---|---|---|---|---|---|
@@ -300,11 +310,17 @@ and are printed as `< 1e-6`.
 
 <a id="v-19"></a>
 
-## V-19 — Scordelis-Lo roof
+### V-19 — Scordelis-Lo roof
 
-**Model.** Cylindrical roof R = 25, L = 50, 80° arc, t = 0.25, E = 4.32e8, ν = 0, weight 90 per unit area; rigid diaphragms at both ends, free straight edges; 16 × 16 shells, `ShellDKGQ` (2 %) and `ShellMITC4` (5 %).
+**Model.** Any consistent units: cylindrical roof R = 25, L = 50, 80° arc, t = 0.25, E = 4.32e8, ν = 0, weight 90 per unit area; rigid diaphragms at both ends, free straight edges; 16 × 16 shells, `ShellDKGQ` (2 %) and `ShellMITC4` (5 %).
 
 **Reference.** MacNeal & Harder (1985), *A proposed standard set of problems to test finite element accuracy*: vertical deflection 0.3024 at the midspan of the free edge.
+
+**Source.** R. H. MacNeal and R. L. Harder, *A proposed standard set of problems to test finite element accuracy*, Finite Elements in Analysis and Design 1 (1985) 3-20, Scordelis-Lo roof. *Confirmed through: Altair OptiStruct verification of the Scordelis-Lo roof, which cites the paper and the value 0.3024.*
+
+**Open it.** [V-19a_shelldkgq.osmodel](../examples/verification/V-19a_shelldkgq.osmodel) (ShellDKGQ), [V-19b_shellmitc4.osmodel](../examples/verification/V-19b_shellmitc4.osmodel) (ShellMITC4).
+
+**Where to read it.** case *Weight*: displacement Uz of joint N9, the middle of a free edge.
 
 | Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
 |---|---|---|---|---|---|---|
@@ -313,11 +329,17 @@ and are printed as `< 1e-6`.
 
 <a id="v-20"></a>
 
-## V-20 — Column built storey by storey
+### V-20 — Column built storey by storey
 
 **Model.** Four storeys of 3 m, EA = 200 GPa × 0.16 m², 500 kN applied at each level as it is finished; one stage per storey. The 1e-3 tolerance covers each storey being cast h + Δ long to meet its design level.
 
 **Reference.** Each level is built at its design position after the storeys below have shortened; it then shortens only under the loads applied after it exists: Δk = k (N - k + 1) P h / EA, largest at mid-height (a one-shot analysis puts the largest at the top).
+
+**Source.** Derived here from the principles named above; no publication is cited.
+
+**Open it.** [V-20_column-built-storey-by-storey.osmodel](../examples/verification/V-20_column-built-storey-by-storey.osmodel).
+
+**Where to read it.** case *Storey by storey*, last stage: displacement Uz of joints N2 to N5, measured since each level was built.
 
 | Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
 |---|---|---|---|---|---|---|
@@ -325,26 +347,94 @@ and are printed as `< 1e-6`.
 | Shortening of level 2 since it was built (k (N - k + 1) P h / EA) | m | 0.00028125 | 0.00028125 | < 1e-06 | 1e-03 | ✅ |
 | Shortening of level 4 since it was built (k (N - k + 1) P h / EA) | m | 0.0001875 | 0.0001875 | < 1e-06 | 1e-03 | ✅ |
 
-<a id="v-21"></a>
+<a id="v-23"></a>
 
-## V-21 — Creep and shrinkage of a concrete column
+### V-23 — Three static cases in a chain
 
-**Model.** A bar of C30/37 (fcm = 38 MPa, RH 60 %, h0 = 200 mm, cement 42.5R) cast at day 0, 10 MPa of compression at 28 days held to 10 000 days in a time-dependent staged case, 400 geometric time steps (`TDConcreteMC10`). The 2 % tolerance covers the explicit time integration of the material.
+**Model.** 2D cantilever, L = 4 m; case 3 starts from case 2, which starts from case 1; 100, 20 and 1 kN at the tip.
 
-**Reference.** fib Model Code 2010, 5.1.9.4: ε(t) = stress / Eci · (1 + φ(t, t0)) + εcs(t), with basic and drying creep and shrinkage counted from casting.
+**Reference.** Superposition: V = P1 + P2 + P3, δ = VL³/3EI. The oldest load of the chain must still act.
+
+**Source.** Derived here from the principles named above; no publication is cited.
+
+**Open it.** [V-23_three-static-cases-in-a-chain.osmodel](../examples/verification/V-23_three-static-cases-in-a-chain.osmodel).
+
+**Where to read it.** case *Case 3*: reaction Fz of joint N1 and displacement Uz of joint N2.
 
 | Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
 |---|---|---|---|---|---|---|
-| Strain at 10 000 days, creep only | - | 0.000732699 | 0.000733541 | 1.1e-03 | 2e-02 | ✅ |
-| Strain at 10 000 days, creep and shrinkage | - | 0.00142234 | 0.00142449 | 1.5e-03 | 2e-02 | ✅ |
+| Base shear of the third case | N | 121000 | 121000 | < 1e-06 | 1e-09 | ✅ |
+| Tip deflection of the third case | m | 0.161333 | 0.161333 | < 1e-06 | 1e-09 | ✅ |
+
+<a id="v-24"></a>
+
+### V-24 — Factored combination and reduced stiffness
+
+**Model.** 2D cantilever, L = 4 m, D = 5 kN/m and L = 10 kN at the tip: as the combination of two cases, and as one case with pattern factors and a stiffness factor of 0.8.
+
+**Reference.** M = 1.2 wL²/2 + 1.6 PL, δ = 1.2 wL⁴/8EI + 1.6 PL³/3EI; with 0.8 E the same moment and δ / 0.8 (AISC 360 C2.3).
+
+**Source.** ANSI/AISC 360-16, *Specification for Structural Steel Buildings*, Section C2.3, p. 16.1-26. *Read in the publication.*
+
+**Open it.** [V-24_factored-combination-and-reduced-stiffness.osmodel](../examples/verification/V-24_factored-combination-and-reduced-stiffness.osmodel).
+
+**Where to read it.** combination *1.2D+1.6L*; case *0.8E*: reaction My of joint N1 and displacement Uz of joint N2.
+
+| Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
+|---|---|---|---|---|---|---|
+| 1.2D + 1.6L: base moment | N·m | 112000 | 112000 | < 1e-06 | 1e-09 | ✅ |
+| 1.2D + 1.6L: tip deflection | m | 0.0333333 | 0.0333333 | < 1e-06 | 1e-09 | ✅ |
+| 0.8 E, one case: tip deflection | m | 0.0416667 | 0.0416667 | < 1e-06 | 1e-09 | ✅ |
+| 0.8 E, one case: base moment | N·m | 112000 | 112000 | < 1e-06 | 1e-09 | ✅ |
+
+<a id="section-a2"></a>
+
+## A2 — Analysis: nonlinear static
+
+| Case | Title | Group | Max. error | Verdict |
+|---|---|---|---|---|
+| [V-09](#v-09) | P-Δ: cantilever column under axial load | Static, second order | 8.8e-04 | ✅ pass |
+| [V-22](#v-22) | Large rotation: cantilever bent into a quarter circle | Nonlinear geometry | 4.5e-04 | ✅ pass |
+| [V-15](#v-15) | Plastic moment of a rectangle | Nonlinear, fibre sections | 2.9e-04 | ✅ pass |
+| [V-21](#v-21) | Creep and shrinkage of a concrete column | Staged construction | 1.5e-03 | ✅ pass |
+| [V-25](#v-25) | Euler columns | Buckling | 3.3e-05 | ✅ pass |
+| [V-26](#v-26) | Three-bar truss to collapse | Nonlinear material | < 1e-06 | ✅ pass |
+| [V-27](#v-27) | Plastic collapse of a portal frame | Nonlinear material | 9.3e-03 | ✅ pass |
+| [V-28](#v-28) | Snap-through of a shallow truss | Nonlinear geometry | 9.2e-06 | ✅ pass |
+| [V-29](#v-29) | Frame with tension-only X bracing | Nonlinear geometry | 1.0e-06 | ✅ pass |
+
+<a id="v-09"></a>
+
+### V-09 — P-Δ: cantilever column under axial load
+
+**Model.** 2D column, L = 5 m in 10 members with the `PDelta` transformation; P = 0.3 Pcr and H = 1 kN at the top, Newton in 10 steps.
+
+**Reference.** Beam-column: δ = H (tan kL - kL)/(P k), k = √(P/EI).
+
+**Source.** Derived here from the principles named above; no publication is cited.
+
+**Open it.** [V-09_p-cantilever-column-under-axial-load.osmodel](../examples/verification/V-09_p-cantilever-column-under-axial-load.osmodel).
+
+**Where to read it.** case *Static*, last step: displacement Ux of joint N11.
+
+| Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
+|---|---|---|---|---|---|---|
+| Tip drift with P = 0.3 Pcr | m | 0.003702 | 0.00370524 | 8.8e-04 | 2e-03 | ✅ |
+| Amplification over first order | - | 1.42157 | 1.42281 | 8.8e-04 | 2e-03 | ✅ |
 
 <a id="v-22"></a>
 
-## V-22 — Large rotation: cantilever bent into a quarter circle
+### V-22 — Large rotation: cantilever bent into a quarter circle
 
 **Model.** 2D cantilever, L = 1 m in 20 corotational elastic members, a tip moment M = π EI / (2 L) (θ = 90°) in 20 Newton steps.
 
-**Reference.** Elastica under a tip moment (MacNeal & Harder 1985, NAFEMS large-rotation tests): the bar bends into an arc of curvature M/EI; with θ = M L / EI the tip is at (L sin θ / θ, L (1 - cos θ) / θ).
+**Reference.** Pure bending of an inextensible elastic bar: the bar bends into an arc of curvature M/EI; with θ = M L / EI the tip is at (L sin θ / θ, L (1 - cos θ) / θ).
+
+**Source.** Derived here from the principles named above; no publication is cited.
+
+**Open it.** [V-22_large-rotation-cantilever-bent-into-a-quarter-circle.osmodel](../examples/verification/V-22_large-rotation-cantilever-bent-into-a-quarter-circle.osmodel).
+
+**Where to read it.** case *Static*, last step: displacements Ux and Uz and rotation Ry of joint N21.
 
 | Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
 |---|---|---|---|---|---|---|
@@ -352,40 +442,500 @@ and are printed as `< 1e-6`.
 | Tip rise L (1 - cos θ)/θ | m | 0.636783 | 0.63662 | 2.6e-04 | 2e-03 | ✅ |
 | Tip rotation θ = M L / EI | rad | 1.5708 | 1.5708 | < 1e-06 | 1e-06 | ✅ |
 
-<a id="d-01"></a>
+<a id="v-15"></a>
 
-## D-01 — AISC: column available strength
+### V-15 — Plastic moment of a rectangle
 
-**Model.** W14X132, Fy = 50 ksi, Lc = 30 ft about both axes (E3, minor-axis buckling).
+**Model.** 2D cantilever column, L = 3 m, one force-based element with a 60-fibre 0.3 × 0.5 m elastic-perfectly-plastic section, pushed to 8 yield displacements. Beyond about 10, the fully yielded section has no tangent stiffness and OpenSees' force-based element no longer converges its section state: give a perfectly plastic material a little hardening for large drifts.
 
-**Reference.** AISC *Design Examples* v16.0, Example E.1A; Manual Table 4-1a: 892 kips.
+**Reference.** Mp = fy·b·h²/4.
+
+**Source.** S. Timoshenko, *Strength of Materials, Part II: Advanced Theory and Problems*, 3rd ed., Van Nostrand, 1956, article 64, p. 349. *Confirmed through: ANSYS Verification Manual VM24, which cites it for the same kind of problem.*
+
+**Open it.** [V-15_plastic-moment-of-a-rectangle.osmodel](../examples/verification/V-15_plastic-moment-of-a-rectangle.osmodel).
+
+**Where to read it.** case *Push*, last step: base shear times the height of 3 m.
 
 | Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
 |---|---|---|---|---|---|---|
-| φc Pn, W14X132, Lc = 30 ft | kip | 893.203 | 892 | 1.3e-03 | 2e-03 | ✅ |
+| Base moment at 8 yield drifts (fy b h² / 4) | N·m | 4.68613e+06 | 4.6875e+06 | 2.9e-04 | 1e-03 | ✅ |
+
+<a id="v-21"></a>
+
+### V-21 — Creep and shrinkage of a concrete column
+
+**Model.** A bar of C30/37 (fcm = 38 MPa, RH 60 %, h0 = 200 mm, cement 42.5R) cast at day 0, 10 MPa of compression at 28 days held to 10 000 days in a time-dependent staged case, 400 geometric time steps (`TDConcreteMC10`). The 2 % tolerance covers the explicit time integration of the material.
+
+**Reference.** fib Model Code 2010, 5.1.9.4: ε(t) = stress / Eci · (1 + φ(t, t0)) + εcs(t), with basic and drying creep and shrinkage counted from casting.
+
+**Source.** *fib Model Code for Concrete Structures 2010*, 5.1.9.4, equations 5.1-61 and 5.1-63 to 5.1-71 (creep), 5.1-76 to 5.1-82 (shrinkage). *Confirmed through: documentation of the fib *structuralcodes* library, which numbers the equations it programs.*
+
+**Open it.** [V-21a_creep-only.osmodel](../examples/verification/V-21a_creep-only.osmodel) (creep only), [V-21b_creep-and-shrinkage.osmodel](../examples/verification/V-21b_creep-and-shrinkage.osmodel) (creep and shrinkage).
+
+**Where to read it.** case *Sustained*, last step: displacement Uz of joint N2 over the height of 3 m.
+
+| Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
+|---|---|---|---|---|---|---|
+| Strain at 10 000 days, creep only | - | 0.000732699 | 0.000733541 | 1.1e-03 | 2e-02 | ✅ |
+| Strain at 10 000 days, creep and shrinkage | - | 0.00142234 | 0.00142449 | 1.5e-03 | 2e-02 | ✅ |
+
+<a id="v-25"></a>
+
+### V-25 — Euler columns
+
+**Model.** 2D column, L = 6 m in 16 members, a unit load on top, linear buckling case, four pairs of end conditions.
+
+**Reference.** Pcr = π²EI/(KL)²; K = 1, 2, 0.699 (tan x = x) and 0.5.
+
+**Source.** S. Timoshenko, *Strength of Materials, Part II: Advanced Theory and Problems*, 3rd ed., Van Nostrand, 1956, article 29 (hinged ends), p. 148. *Confirmed through: ANSYS Verification Manual VM127, which cites it for the same kind of problem.*
+
+**Open it.** [V-25a_pinned-pinned.osmodel](../examples/verification/V-25a_pinned-pinned.osmodel) (pinned-pinned), [V-25b_fixed-free.osmodel](../examples/verification/V-25b_fixed-free.osmodel) (fixed-free), [V-25c_fixed-pinned.osmodel](../examples/verification/V-25c_fixed-pinned.osmodel) (fixed-pinned), [V-25d_fixed-fixed.osmodel](../examples/verification/V-25d_fixed-fixed.osmodel) (fixed-fixed).
+
+**Where to read it.** case *Buckling*: load factor of mode 1, the load on top being 1 N.
+
+| Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
+|---|---|---|---|---|---|---|
+| Pcr, pinned-pinned, K = 1 | N | 4.3865e+06 | 4.38649e+06 | 2.1e-06 | 1e-04 | ✅ |
+| Pcr, fixed-free, K = 2 | N | 1.09662e+06 | 1.09662e+06 | < 1e-06 | 1e-04 | ✅ |
+| Pcr, fixed-pinned, K = 0.699 | N | 8.97373e+06 | 8.97366e+06 | 8.6e-06 | 1e-04 | ✅ |
+| Pcr, fixed-fixed, K = 0.5 | N | 1.75465e+07 | 1.7546e+07 | 3.3e-05 | 1e-04 | ✅ |
+
+<a id="v-26"></a>
+
+### V-26 — Three-bar truss to collapse
+
+**Model.** Three bars of 10 cm², θ = 45°, elastic-perfectly plastic (fy = 250 MPa), pushed to 4 times the displacement at first yield.
+
+**Reference.** Plastic analysis of the classic three-bar truss: the middle bar yields at P = fy A (1 + 2 cos³θ), the truss collapses at P = fy A (1 + 2 cos θ).
+
+**Source.** S. H. Crandall and N. C. Dahl, *An Introduction to the Mechanics of Solids*, McGraw-Hill, 1959, problem 5.31, p. 234. *Confirmed through: ANSYS Verification Manual VM11, which cites it for the same kind of problem.*
+
+**Open it.** [V-26_three-bar-truss-to-collapse.osmodel](../examples/verification/V-26_three-bar-truss-to-collapse.osmodel).
+
+**Where to read it.** case *Push*: axial forces of bars B1, B2 and B3 against the displacement Uz of joint N1; the load is N2 + 2 N1 cos 45°.
+
+| Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
+|---|---|---|---|---|---|---|
+| Load at first yield, fy A (1 + 2 cos³θ) | N | 426777 | 426777 | < 1e-06 | 1e-06 | ✅ |
+| Load at 1.5 δy, one bar yielded | N | 515165 | 515165 | < 1e-06 | 1e-06 | ✅ |
+| Collapse load, fy A (1 + 2 cos θ) | N | 603553 | 603553 | < 1e-06 | 1e-06 | ✅ |
+
+<a id="v-27"></a>
+
+### V-27 — Plastic collapse of a portal frame
+
+**Model.** Fixed-base portal, h = 3 m, L = 6 m, a hinge of Mp = 200 kN·m at both ends of each column, pushed to 200 mm (drift 6.7 %).
+
+**Reference.** Sway mechanism with four hinges: H h = 4 Mp. Elastic stiffness by slope-deflection, axial strains neglected (hence 2 %).
+
+**Source.** Derived here from the principles named above; no publication is cited.
+
+**Open it.** [V-27_plastic-collapse-of-a-portal-frame.osmodel](../examples/verification/V-27_plastic-collapse-of-a-portal-frame.osmodel).
+
+**Where to read it.** case *Push*: base shear against the displacement Ux of joint N2.
+
+| Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
+|---|---|---|---|---|---|---|
+| Elastic sway stiffness (24 EI/h³)(1 + 6k)/(4 + 6k) | N/m | 2.01289e+07 | 2.03175e+07 | 9.3e-03 | 2e-02 | ✅ |
+| Collapse load of the sway mechanism, 4 Mp / h | N | 266675 | 266667 | 3.1e-05 | 1e-04 | ✅ |
+
+<a id="v-28"></a>
+
+### V-28 — Snap-through of a shallow truss
+
+**Model.** Half of a two-bar truss (half span 2 m, rise 0.4 m, 10 cm²) with a corotational bar, pushed by displacement control through the limit point to 2.2 times the rise.
+
+**Reference.** von Mises truss: P = EA (L0 - L)/L0 · (a - w)/L per bar; limit load EA (1 - cos^⅔ α)^1.5, reached at cos α' = cos^⅓ α.
+
+**Source.** Derived here from the principles named above; no publication is cited.
+
+**Open it.** [V-28_snap-through-of-a-shallow-truss.osmodel](../examples/verification/V-28_snap-through-of-a-shallow-truss.osmodel).
+
+**Where to read it.** case *Push*: vertical force of bar B1 against the displacement Uz of joint N2.
+
+| Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
+|---|---|---|---|---|---|---|
+| Limit load of one bar, EA (1 - cos^⅔ α)^1.5 | N | 296049 | 296052 | 9.2e-06 | 1e-04 | ✅ |
+| Load at half the rise | N | 289130 | 289130 | < 1e-06 | 1e-06 | ✅ |
+| Lowest load, after the snap | N | -296049 | -296052 | 9.2e-06 | 1e-04 | ✅ |
+| Load past the mirrored shape (w = 2.2 rise) | N | 393282 | 393282 | < 1e-06 | 1e-06 | ✅ |
+
+<a id="v-29"></a>
+
+### V-29 — Frame with tension-only X bracing
+
+**Model.** One bay 4 × 3 m, hinged bases, two rods of 10 cm² marked tension only, H = 50 kN.
+
+**Reference.** Statics: one diagonal carries H / cos θ, the other nothing; drift by virtual work.
+
+**Source.** Derived here from the principles named above; no publication is cited.
+
+**Open it.** [V-29_frame-with-tension-only-x-bracing.osmodel](../examples/verification/V-29_frame-with-tension-only-x-bracing.osmodel).
+
+**Where to read it.** case *H*: axial forces of the diagonals B4 and B5, reaction Fz of joint N1, displacement Ux of joint N3.
+
+| Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
+|---|---|---|---|---|---|---|
+| Tension of the working diagonal, H / cos θ | N | 62499.9 | 62500 | 1.0e-06 | 1e-04 | ✅ |
+| Slack diagonal over the working one | - | 1.0364e-06 | 0 | 1.0e-06 | 1e-05 | ✅ |
+| Uplift of the column, H h / L | N | 37500 | 37500 | < 1e-06 | 1e-04 | ✅ |
+| Sway of the loaded joint (virtual work) | m | 0.00202422 | 0.00202422 | 1.0e-06 | 1e-04 | ✅ |
+
+<a id="section-a3"></a>
+
+## A3 — Analysis: linear dynamic
+
+| Case | Title | Group | Max. error | Verdict |
+|---|---|---|---|---|
+| [V-10](#v-10) | SDOF period | Dynamics, modal | < 1e-06 | ✅ pass |
+| [V-11](#v-11) | Cantilever natural frequencies | Dynamics, modal | 2.1e-06 | ✅ pass |
+| [V-12](#v-12) | SDOF under a step load | Dynamics, time history | 3.1e-05 | ✅ pass |
+| [V-13](#v-13) | Response spectrum of an SDOF | Dynamics, response spectrum | < 1e-06 | ✅ pass |
+| [V-30](#v-30) | Damped free vibration | Dynamics, time history | 5.0e-05 | ✅ pass |
+| [V-31](#v-31) | Harmonic load and resonance | Dynamics, time history | 5.8e-05 | ✅ pass |
+| [V-32](#v-32) | Two-storey shear building: modes, SRSS and CQC | Dynamics, response spectrum | < 1e-06 | ✅ pass |
+| [V-38](#v-38) | Rigid floor: accidental torsion and two directions | Dynamics, response spectrum | < 1e-06 | ✅ pass |
+| [V-33](#v-33) | Elastic oscillator under a ground motion | Dynamics, time history | 3.6e-04 | ✅ pass |
+
+<a id="v-10"></a>
+
+### V-10 — SDOF period
+
+**Model.** Massless 2D cantilever column, L = 3 m, with m = 5 t lumped at the top (lateral).
+
+**Reference.** T = 2π √(m/k), k = 3EI/L³.
+
+**Source.** W. T. Thomson, *Vibration Theory and Applications*, 2nd printing, Prentice-Hall, 1965, example 1.2-2, p. 6. *Confirmed through: ANSYS Verification Manual VM45, which cites it for the same kind of problem.*
+
+**Open it.** [V-10_sdof-period.osmodel](../examples/verification/V-10_sdof-period.osmodel).
+
+**Where to read it.** case *Modal*: period of mode 1.
+
+| Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
+|---|---|---|---|---|---|---|
+| Period | s | 0.333216 | 0.333216 | < 1e-06 | 1e-09 | ✅ |
+
+<a id="v-11"></a>
+
+### V-11 — Cantilever natural frequencies
+
+**Model.** 2D steel cantilever 0.1 × 0.2 m, L = 4 m in 20 members, consistent mass.
+
+**Reference.** f = (βL)²/(2πL²) √(EI/ρA), βL = 1.8751, 4.6941.
+
+**Source.** Derived here from the principles named above; no publication is cited.
+
+**Open it.** [V-11_cantilever-natural-frequencies.osmodel](../examples/verification/V-11_cantilever-natural-frequencies.osmodel).
+
+**Where to read it.** case *Modal*: frequencies of modes 1 and 2.
+
+| Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
+|---|---|---|---|---|---|---|
+| Frequency, mode 1 | Hz | 10.1923 | 10.1923 | < 1e-06 | 1e-04 | ✅ |
+| Frequency, mode 2 | Hz | 63.8739 | 63.8738 | 2.1e-06 | 1e-04 | ✅ |
+
+<a id="v-12"></a>
+
+### V-12 — SDOF under a step load
+
+**Model.** The V-10 oscillator, F = 10 kN applied at t = 0, Newmark average acceleration, Δt = T/400.
+
+**Reference.** Undamped step response: u(t) = F/k (1 - cos ωt), peak 2F/k.
+
+**Source.** W. T. Thomson, *Vibration Theory and Applications*, 2nd printing, Prentice-Hall, 1965, article 4.3, p. 102. *Confirmed through: ANSYS Verification Manual VM75, which cites it for the same kind of problem.*
+
+**Open it.** [V-12_sdof-under-a-step-load.osmodel](../examples/verification/V-12_sdof-under-a-step-load.osmodel).
+
+**Where to read it.** case *Step*: history of the displacement Ux of joint N2.
+
+| Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
+|---|---|---|---|---|---|---|
+| Peak displacement (2 F / k) | m | 0.0112497 | 0.01125 | 3.1e-05 | 1e-03 | ✅ |
+| Static offset (mean of one cycle) | m | 0.00562512 | 0.005625 | 2.1e-05 | 1e-02 | ✅ |
+
+<a id="v-13"></a>
+
+### V-13 — Response spectrum of an SDOF
+
+**Model.** The V-10 oscillator under a flat spectrum Sa = 3 m/s² in X.
+
+**Reference.** u = Sa/ω², V = m·Sa.
+
+**Source.** Derived here from the principles named above; no publication is cited.
+
+**Open it.** [V-13_response-spectrum-of-an-sdof.osmodel](../examples/verification/V-13_response-spectrum-of-an-sdof.osmodel).
+
+**Where to read it.** case *RSX*: displacement Ux of joint N2, reaction Fx of joint N1.
+
+| Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
+|---|---|---|---|---|---|---|
+| Peak displacement (Sa / ω²) | m | 0.0084375 | 0.0084375 | < 1e-06 | 1e-09 | ✅ |
+| Base shear (m Sa) | N | 15000 | 15000 | < 1e-06 | 1e-09 | ✅ |
+
+<a id="v-30"></a>
+
+### V-30 — Damped free vibration
+
+**Model.** The V-10 oscillator pulled by 10 kN (static preload) and released; ζ = 5 % as stiffness-proportional Rayleigh damping, five cycles.
+
+**Reference.** u(t) decays by e^(-δ) per cycle, δ = 2πζ/√(1 - ζ²).
+
+**Source.** W. T. Thomson, *Vibration Theory and Applications*, 2nd printing, Prentice-Hall, 1965, example 2.3-1, p. 45. *Confirmed through: ANSYS Verification Manual VM72, which cites it for the same kind of problem.*
+
+**Open it.** [V-30_damped-free-vibration.osmodel](../examples/verification/V-30_damped-free-vibration.osmodel).
+
+**Where to read it.** case *Free vibration*: history of the displacement Ux of joint N2.
+
+| Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
+|---|---|---|---|---|---|---|
+| Peak after one cycle, u0 e^(-δ) | m | 0.00410669 | 0.0041069 | 5.0e-05 | 1e-03 | ✅ |
+| Logarithmic decrement over cycles 1 to 5 | - | 0.314541 | 0.314553 | 3.8e-05 | 1e-03 | ✅ |
+
+<a id="v-31"></a>
+
+### V-31 — Harmonic load and resonance
+
+**Model.** The V-10 oscillator under F sin ωt, F = 10 kN, ζ = 5 % as mass-proportional Rayleigh damping, run until the transient has died out.
+
+**Reference.** Steady amplitude (F/k) / √((1 - r²)² + (2ζr)²), r = 0.5, 1 and 2.
+
+**Source.** Derived here from the principles named above; no publication is cited.
+
+**Open it.** [V-31a_half-the-natural-frequency.osmodel](../examples/verification/V-31a_half-the-natural-frequency.osmodel) (half the natural frequency), [V-31b_resonance.osmodel](../examples/verification/V-31b_resonance.osmodel) (resonance), [V-31c_twice-the-natural-frequency.osmodel](../examples/verification/V-31c_twice-the-natural-frequency.osmodel) (twice the natural frequency).
+
+**Where to read it.** case *Harmonic*: history of the displacement Ux of joint N2, its amplitude in the last cycle.
+
+| Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
+|---|---|---|---|---|---|---|
+| Steady amplitude at half the natural frequency | m | 0.00748344 | 0.00748339 | 6.6e-06 | 2e-03 | ✅ |
+| Steady amplitude at resonance | m | 0.0562487 | 0.05625 | 2.4e-05 | 2e-03 | ✅ |
+| Steady amplitude at twice | m | 0.00187074 | 0.00187085 | 5.8e-05 | 2e-03 | ✅ |
+
+<a id="v-32"></a>
+
+### V-32 — Two-storey shear building: modes, SRSS and CQC
+
+**Model.** Two masses of 20 t on two springs of 8 MN/m, flat spectrum Sa = 3 m/s², ζ = 5 %.
+
+**Reference.** ω² = (k/m)(3 ∓ √5)/2; base shear of a mode Mn Sa; SRSS, and CQC with the correlation for equal damping of Wilson, Der Kiureghian and Bayo.
+
+**Source.** E. L. Wilson, A. Der Kiureghian and E. P. Bayo, *A replacement for the SRSS method in seismic analysis*, Earthquake Engineering and Structural Dynamics 9 (1981) 187-194, equation 14, p. 191. *Confirmed through: read in the copy of the paper that the US NRC publishes (ML060870067); its scan is poor, so the formula itself could not be read in full.*
+
+**Open it.** [V-32_two-storey-shear-building-modes-srss-and-cqc.osmodel](../examples/verification/V-32_two-storey-shear-building-modes-srss-and-cqc.osmodel).
+
+**Where to read it.** case *Modal*: periods; cases *SRSS* and *CQC*: reaction Fx of joint N1.
+
+| Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
+|---|---|---|---|---|---|---|
+| Period, mode 1 | s | 0.50832 | 0.50832 | < 1e-06 | 1e-09 | ✅ |
+| Period, mode 2 | s | 0.194161 | 0.194161 | < 1e-06 | 1e-09 | ✅ |
+| Base shear, SRSS | N | 113842 | 113842 | < 1e-06 | 1e-09 | ✅ |
+| Base shear, CQC | N | 113898 | 113898 | < 1e-06 | 1e-09 | ✅ |
+
+<a id="v-38"></a>
+
+### V-38 — Rigid floor: accidental torsion and two directions
+
+**Model.** A rigid 8 × 6 m floor of 40 t on four equal corner columns 3 m tall, hinged to the floor out of its plane; flat spectrum Sa = 3 m/s².
+
+**Reference.** Base shear V = m Sa, accidental torque T = V 0.05 L (L across the earthquake), shared by k = 3EI/h³ and Kθ = Σk(x² + y²) + ΣGJ/h; the directions by SRSS and by 100 % + 30 %.
+
+**Source.** Derived here from the principles named above; no publication is cited.
+
+**Open it.** [V-38_rigid-floor-accidental-torsion-and-two-directions.osmodel](../examples/verification/V-38_rigid-floor-accidental-torsion-and-two-directions.osmodel).
+
+**Where to read it.** cases *X*, *XY SRSS* and *XY 100+30*: reaction Fx of joint N1; Results, Reaction totals: ΣMz.
+
+| Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
+|---|---|---|---|---|---|---|
+| Accidental torque, spectrum in X | N·m | 36000 | 36000 | < 1e-06 | 1e-09 | ✅ |
+| Corner column shear, X | N | 31001.6 | 31001.6 | < 1e-06 | 1e-06 | ✅ |
+| Corner column shear, X and Y by SRSS | N | 31030.4 | 31030.4 | < 1e-06 | 1e-06 | ✅ |
+| Corner column shear, 100 % + 30 % | N | 31402.3 | 31402.3 | < 1e-06 | 1e-06 | ✅ |
+
+<a id="v-33"></a>
+
+### V-33 — Elastic oscillator under a ground motion
+
+**Model.** T = 0.5 s, ζ = 5 %, 12 s of a synthetic record (five sines under an envelope, peak about 0.3 g, Δt = 0.01 s) as uniform excitation, Newmark with Δt = 1 ms.
+
+**Reference.** Exact solution for a piecewise-linear ground acceleration (Nigam and Jennings 1969), computed without OpenSees.
+
+**Source.** N. C. Nigam and P. C. Jennings, *Calculation of response spectra from strong-motion earthquake records*, Bulletin of the Seismological Society of America 59(2), 1969, p. 909-922. *Confirmed through: library record of the California Institute of Technology (the paper itself was not read).*
+
+**Open it.** [V-33_elastic-oscillator-under-a-ground-motion.osmodel](../examples/verification/V-33_elastic-oscillator-under-a-ground-motion.osmodel).
+
+**Where to read it.** case *Quake*: histories of the displacement and velocity Ux of joint N2.
+
+| Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
+|---|---|---|---|---|---|---|
+| Peak relative displacement | m | 0.0470465 | 0.0470469 | 7.8e-06 | 2e-03 | ✅ |
+| Peak relative velocity | m/s | 0.531211 | 0.531171 | 7.5e-05 | 2e-03 | ✅ |
+| Displacement at the end of the record | m | 0.000869383 | 0.000869068 | 3.6e-04 | 1e-02 | ✅ |
+
+<a id="section-a4"></a>
+
+## A4 — Analysis: nonlinear dynamic
+
+| Case | Title | Group | Max. error | Verdict |
+|---|---|---|---|---|
+| [V-34](#v-34) | Elastoplastic oscillator under a sudden load | Nonlinear dynamics, material | 1.2e-06 | ✅ pass |
+| [V-35](#v-35) | Free vibration with Coulomb friction | Nonlinear dynamics, friction | 1.2e-04 | ✅ pass |
+| [V-36](#v-36) | Pendulum released from the horizontal | Nonlinear dynamics, geometry | 1.5e-04 | ✅ pass |
+| [V-37](#v-37) | Elastoplastic oscillator under a ground motion | Nonlinear dynamics, material | 7.3e-04 | ✅ pass |
+
+<a id="v-34"></a>
+
+### V-34 — Elastoplastic oscillator under a sudden load
+
+**Model.** T = 0.5 s, elastic-perfectly plastic spring, F = 0.75 Fy applied at t = 0 and held, undamped, Δt = T/1000.
+
+**Reference.** Energy balance (Biggs 1964): ductility μ = 1 / (2 (1 - F/Fy)); after the peak it swings elastically down to um - 2 (Fy - F)/k.
+
+**Source.** J. M. Biggs, *Introduction to Structural Dynamics*, McGraw-Hill, 1964, article 2.7, p. 69. *Confirmed through: ANSYS Verification Manual VM80, which cites it for the same kind of problem.*
+
+**Open it.** [V-34_elastoplastic-oscillator-under-a-sudden-load.osmodel](../examples/verification/V-34_elastoplastic-oscillator-under-a-sudden-load.osmodel).
+
+**Where to read it.** case *Step*: history of the displacement Ux of joint N2; ductility is its peak over Fy/k.
+
+| Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
+|---|---|---|---|---|---|---|
+| Ductility, 1 / (2 (1 - F/Fy)) | - | 2 | 2 | < 1e-06 | 1e-03 | ✅ |
+| Lowest point of the later swing | m | 0.0506605 | 0.0506606 | 1.2e-06 | 1e-03 | ✅ |
+
+<a id="v-35"></a>
+
+### V-35 — Free vibration with Coulomb friction
+
+**Model.** T = 1 s, a spring in parallel with a rigid-plastic friction bar of 2 kN (1000 times as stiff as the spring), pulled 100 mm and released.
+
+**Reference.** Each cycle takes 4 Ff/k off the amplitude: a straight line, not an exponential.
+
+**Source.** F. S. Tse, I. E. Morse and R. T. Hinkle, *Mechanical Vibrations*, Allyn and Bacon, 1963, case 1, p. 175. *Confirmed through: ANSYS Verification Manual VM73, which cites it for the same kind of problem.*
+
+**Open it.** [V-35_free-vibration-with-coulomb-friction.osmodel](../examples/verification/V-35_free-vibration-with-coulomb-friction.osmodel).
+
+**Where to read it.** case *Release*: history of the displacement Ux of joint N2.
+
+| Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
+|---|---|---|---|---|---|---|
+| Peak of cycle 1, u0 - 4 Ff / k | m | 0.0797369 | 0.0797358 | 1.4e-05 | 2e-03 | ✅ |
+| Peak of cycle 2, u0 - 8 Ff / k | m | 0.0594741 | 0.0594715 | 4.4e-05 | 2e-03 | ✅ |
+| Peak of cycle 3, u0 - 12 Ff / k | m | 0.039212 | 0.0392073 | 1.2e-04 | 2e-03 | ✅ |
+
+<a id="v-36"></a>
+
+### V-36 — Pendulum released from the horizontal
+
+**Model.** A 100 kg mass on a corotational bar of 1 m, released at θ0 = 90° under gravity, Δt = T/4000.
+
+**Reference.** T = 4 √(L/g) K(sin θ0/2), 18 % longer than the small-swing period; v = √(2gL) at the bottom.
+
+**Source.** W. T. Thomson, *Vibration Theory and Applications*, 2nd printing, Prentice-Hall, 1965, example 5.4-1, p. 138. *Confirmed through: ANSYS Verification Manual VM91, which cites it for the same kind of problem.*
+
+**Open it.** [V-36_pendulum-released-from-the-horizontal.osmodel](../examples/verification/V-36_pendulum-released-from-the-horizontal.osmodel).
+
+**Where to read it.** case *Swing*: histories of the displacement and velocity of joint N2 (Check Model reports one free motion: it is the swing itself).
+
+| Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
+|---|---|---|---|---|---|---|
+| Period, 4 √(L/g) K(sin 45°) | s | 2.36845 | 2.36825 | 8.5e-05 | 1e-03 | ✅ |
+| Speed at the lowest point, √(2 g L) | m/s | 4.42852 | 4.42869 | 3.8e-05 | 1e-03 | ✅ |
+| Lowest point | m | 1.00015 | 1 | 1.5e-04 | 1e-03 | ✅ |
+
+<a id="v-37"></a>
+
+### V-37 — Elastoplastic oscillator under a ground motion
+
+**Model.** The V-33 oscillator and record with a yield strength of 1.5 m/s² times the mass, elastic-perfectly plastic.
+
+**Reference.** Central differences with a step 200 times smaller than the record's, computed without OpenSees; and the energy balance of the run closes.
+
+**Source.** Derived here from the principles named above; no publication is cited.
+
+**Open it.** [V-37_elastoplastic-oscillator-under-a-ground-motion.osmodel](../examples/verification/V-37_elastoplastic-oscillator-under-a-ground-motion.osmodel).
+
+**Where to read it.** case *Quake*: history of the displacement Ux of joint N2, and the energy balance.
+
+| Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
+|---|---|---|---|---|---|---|
+| Ductility demand | - | 3.94657 | 3.94368 | 7.3e-04 | 5e-03 | ✅ |
+| Displacement at the end of the record | m | 0.0172091 | 0.0172112 | 1.2e-04 | 1e-02 | ✅ |
+| Hysteretic and strain energy | J | 6478.55 | 6478.71 | 2.5e-05 | 5e-03 | ✅ |
+| Energy balance: largest error over the input energy | - | 0 | 0 | < 1e-06 | 1e-03 | ✅ |
+
+<a id="section-d1"></a>
+
+## D1 — Design: structural steel
+
+| Case | Title | Group | Max. error | Verdict |
+|---|---|---|---|---|
+| [D-01](#d-01) | AISC: column available strength | Design, AISC 360-22 | 2.3e-04 | ✅ pass |
+| [D-02](#d-02) | AISC: beam flexural strength and LTB | Design, AISC 360-22 | 3.4e-03 | ✅ pass |
+| [D-03](#d-03) | AISC: web shear strength | Design, AISC 360-22 | 8.8e-04 | ✅ pass |
+| [D-04](#d-04) | AISC: combined axial force and biaxial flexure | Design, AISC 360-22 | 2.5e-03 | ✅ pass |
+| [D-05](#d-05) | Steel frame check of a beam, end to end | Design, AISC 360-22 | 3.2e-04 | ✅ pass |
+| [D-07](#d-07) | AISC 341: expected SCBF brace strength | Design, AISC 341-22 | < 1e-06 | ✅ pass |
+| [D-08](#d-08) | AISC 341: SCBF brace connection demands | Design, AISC 341-22 | 2.9e-05 | ✅ pass |
+| [D-09](#d-09) | AISC 341: SCBF beam-to-column connection moment | Design, AISC 341-22 | < 1e-06 | ✅ pass |
+| [D-10](#d-10) | AISC 341: SCBF column splice demand | Design, AISC 341-22 | < 1e-06 | ✅ pass |
+| [D-11](#d-11) | AISC 341: OCBF brace slenderness | Design, AISC 341-22 | < 1e-06 | ✅ pass |
+| [D-12](#d-12) | AISC 360 Chapter J: weld, bolts and block shear | Design, AISC 360-22 | 1.1e-05 | ✅ pass |
+| [D-13](#d-13) | AISC 360 Chapter J: concentrated forces | Design, AISC 360-22 | 2.2e-06 | ✅ pass |
+| [D-14](#d-14) | AISC 360 Chapter J: fillers, splices and bearing | Design, AISC 360-22 | < 1e-06 | ✅ pass |
+| [D-38](#d-38) | AISC 360-22: what changed from 360-16 | Design, AISC 360-22 | 2.6e-03 | ✅ pass |
+| [D-16](#d-16) | Four-bolt extended end plate | Design, AISC Design Guide 4 | 1.1e-03 | ✅ pass |
+| [D-17](#d-17) | Eight-bolt stiffened end plate | Design, AISC Design Guide 4 | 5.7e-04 | ✅ pass |
+| [D-18](#d-18) | Special plate shear wall: tension field and beam forces | Design, AISC 341 | 5.2e-03 | ✅ pass |
+| [D-51](#d-51) | AISC 360: bolted flange-plated moment connection | Design, AISC 360-22 | 4.3e-03 | ✅ pass |
+| [D-52](#d-52) | AISC 360: welded flange-plated moment connection | Design, AISC 360-22 | 3.4e-03 | ✅ pass |
+| [D-53](#d-53) | AISC 360: gusset of a brace at a beam and a column | Design, AISC 360-22 | 3.5e-03 | ✅ pass |
+| [D-54](#d-54) | AISC 360: slotted HSS brace on a gusset | Design, AISC 360-22 | 2.8e-03 | ✅ pass |
+| [D-55](#d-55) | AISC 360 Chapter K: joints of HSS trusses | Design, AISC 360-22 | 5.1e-03 | ✅ pass |
+
+<a id="d-01"></a>
+
+### D-01 — AISC: column available strength
+
+**Model.** W14X132, Fy = 50 ksi, Lc = 30 ft about both axes (E3, minor-axis buckling).
+
+**Reference.** φcPn = 893 kips (Table 4-1a). Example E.1C computes 892 kips from the equations.
+
+**Source.** AISC, *Design Examples*, v15.1 (AISC 360-16, 15th ed. Manual), Example E.1A (Manual Table 4-1a), p. E-5. *Read in the publication.*
+
+| Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
+|---|---|---|---|---|---|---|
+| φc Pn, W14X132, Lc = 30 ft | kip | 893.203 | 893 | 2.3e-04 | 2e-03 | ✅ |
 
 <a id="d-02"></a>
 
-## D-02 — AISC: beam flexural strength and LTB
+### D-02 — AISC: beam flexural strength and LTB
 
 **Model.** W18X50, Fy = 50 ksi; continuously braced, and braced at thirds of a 35 ft span.
 
-**Reference.** AISC *Design Examples* v16.0, Examples F.1-1A and F.1-2A; Manual Table 3-2 (Lp = 5.83 ft, Lr = 16.9 ft).
+**Reference.** φbMn = 379 kip-ft continuously braced; Lp = 5.83 ft, Lr = 16.9 ft and φbMn = 305 kip-ft braced at thirds, computed (the tables of F.1-2A read 302).
+
+**Source.**
+
+- AISC, *Design Examples*, v15.1 (AISC 360-16, 15th ed. Manual), Example F.1-1A (Manual Table 3-2), p. F-7. *Read in the publication.*
+- AISC, *Design Examples*, v15.1 (AISC 360-16, 15th ed. Manual), Example F.1-2B, p. F-11. *Read in the publication.*
 
 | Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
 |---|---|---|---|---|---|---|
 | Lp | ft | 5.82813 | 5.83 | 3.2e-04 | 2e-03 | ✅ |
 | Lr | ft | 16.9571 | 16.9 | 3.4e-03 | 5e-03 | ✅ |
 | φb Mn, continuously braced (F.1-1A) | kip·ft | 378.75 | 379 | 6.6e-04 | 2e-03 | ✅ |
-| φb Mn, Lb = 11.67 ft, Cb = 1.01 (F.1-2A) | kip·ft | 305.457 | 306 | 1.8e-03 | 3e-03 | ✅ |
+| φb Mn, Lb = 11.67 ft, Cb = 1.01 (F.1-2B) | kip·ft | 305.457 | 305 | 1.5e-03 | 3e-03 | ✅ |
 
 <a id="d-03"></a>
 
-## D-03 — AISC: web shear strength
+### D-03 — AISC: web shear strength
 
 **Model.** W24X62, Fy = 50 ksi (G2.1(a)).
 
-**Reference.** AISC *Design Examples* v16.0, Example G.1A: 306 kips (φv = 1.00).
+**Reference.** φvVn = 306 kips (φv = 1.00); G2.1(a) is the same in AISC 360-16 and 360-22.
+
+**Source.** AISC, *Design Examples*, v16.0 (AISC 360-22, 16th ed. Manual), Example G.1A, p. G-3. *Read in the publication.*
 
 | Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
 |---|---|---|---|---|---|---|
@@ -393,53 +943,52 @@ and are printed as `< 1e-6`.
 
 <a id="d-04"></a>
 
-## D-04 — AISC: combined axial force and biaxial flexure
+### D-04 — AISC: combined axial force and biaxial flexure
 
 **Model.** W14X99, Fy = 50 ksi, Lc = Lb = 14 ft, Pu = 400 kips, Mux = 250 and Muy = 80 kip-ft.
 
-**Reference.** AISC *Design Examples* v16.0, Example H.1A.
+**Reference.** φcPn = 1130 kips, φbMnx = 642 and φbMny = 311 kip-ft, ratio 0.929 (H1-1a).
+
+**Source.** AISC, *Design Examples*, v15.1 (AISC 360-16, 15th ed. Manual), Example H.1B, p. H-4 to H-5. *Confirmed through: Bentley STAAD.Pro verification, *AISC W Shape with axial force and biaxial bending*, which cites the example and its values.*
 
 | Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
 |---|---|---|---|---|---|---|
 | φc Pn, Lc = 14 ft | kip | 1127.18 | 1130 | 2.5e-03 | 3e-03 | ✅ |
 | φb Mnx, Lb = 14 ft | kip·ft | 642.157 | 642 | 2.5e-04 | 2e-03 | ✅ |
 | φb Mny | kip·ft | 311.159 | 311 | 5.1e-04 | 2e-03 | ✅ |
-| H1-1a ratio, Pr = 400, Mrx = 250, Mry = 80 | - | 0.929462 | 0.928 | 1.6e-03 | 3e-03 | ✅ |
+| H1-1a ratio, Pr = 400, Mrx = 250, Mry = 80 | - | 0.929462 | 0.929 | 5.0e-04 | 3e-03 | ✅ |
 
 <a id="d-05"></a>
 
-## D-05 — Steel frame check of a beam, end to end
+### D-05 — Steel frame check of a beam, end to end
 
 **Model.** Simply supported W18X50, 20 ft, w = 0.22 kip/in, solved by OpenSees and checked by Design → Steel Frame Check with Lb = the span.
 
 **Reference.** M = wL²/8, V = wL/2, Cb = 1.136 for a uniform load (F1-1).
+
+**Source.** ANSI/AISC 360-16, *Specification for Structural Steel Buildings*, Equation F1-1, p. 16.1-46. *Read in the publication.*
+
+**Open it.** [D-05_steel-frame-check-of-a-beam-end-to-end.osmodel](../examples/verification/D-05_steel-frame-check-of-a-beam-end-to-end.osmodel).
+
+**Where to read it.** case *w*, then Design → Steel Frame Check: ratios of member B1.
 
 | Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
 |---|---|---|---|---|---|---|
 | Major flexure ratio (wL²/8) / φb Mn, Cb from the diagram | - | 0.645025 | 0.645231 | 3.2e-04 | 2e-03 | ✅ |
 | Major shear ratio (wL/2) / φv Vn | - | 0.137715 | 0.137715 | < 1e-06 | 1e-06 | ✅ |
 
-<a id="d-06"></a>
-
-## D-06 — Calculation memory of the D-05 beam
-
-**Model.** The D-05 beam, rendered as the English HTML calculation memory.
-
-**Reference.** Every limit state and calculation step of the member check appears in the memory.
-
-| Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
-|---|---|---|---|---|---|---|
-| Limit states printed in the member sheet | - | 6 | 6 | < 1e-06 | 0e+00 | ✅ |
-| Calculation steps printed | - | 20 | 20 | < 1e-06 | 0e+00 | ✅ |
-| Governing ratio printed | - | 1 | 1 | < 1e-06 | 0e+00 | ✅ |
-
 <a id="d-07"></a>
 
-## D-07 — AISC 341: expected SCBF brace strength
+### D-07 — AISC 341: expected SCBF brace strength
 
 **Model.** W18X50 brace, Ry = 1.1, Fy = 50 ksi, Lc = 280 in about both axes.
 
 **Reference.** F2.3: RyFyAg in tension and (1/0.877)FneAg in compression, with Fne from AISC 360 E3 using RyFy.
+
+**Source.**
+
+- ANSI/AISC 341-22, *Seismic Provisions for Structural Steel Buildings*, Section F2.3, p. 9.1-69. *Read in the publication.*
+- ANSI/AISC 360-16, *Specification for Structural Steel Buildings*, Section E3, p. 16.1-35 to 16.1-36. *Read in the publication.*
 
 | Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
 |---|---|---|---|---|---|---|
@@ -449,11 +998,13 @@ and are printed as `< 1e-6`.
 
 <a id="d-08"></a>
 
-## D-08 — AISC 341: SCBF brace connection demands
+### D-08 — AISC 341: SCBF brace connection demands
 
 **Model.** W18X50 brace, Ry = 1.1, Fy = 50 ksi, Lc = 280 in; gusset tp = 0.5 in, double-sided E70 fillet welds.
 
 **Reference.** F2.6c: RyFyAg/alpha_s, P_expected/alpha_s, 1.1RyFyZ/alpha_s and the F2.6c.4 weld leg for 0.6RyFytp/alpha_s with E70 fillets.
+
+**Source.** ANSI/AISC 341-22, *Seismic Provisions for Structural Steel Buildings*, Section F2.6c, p. 9.1-74 to 9.1-76. *Read in the publication.*
 
 | Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
 |---|---|---|---|---|---|---|
@@ -464,11 +1015,13 @@ and are printed as `< 1e-6`.
 
 <a id="d-09"></a>
 
-## D-09 — AISC 341: SCBF beam-to-column connection moment
+### D-09 — AISC 341: SCBF beam-to-column connection moment
 
 **Model.** W18X50 beam and W14X99 column, Ry = 1.1, Fy = 50 ksi.
 
 **Reference.** F2.6b: min(1.1RyFybZb/alpha_s, 1.1RyΣFycZc/alpha_s).
+
+**Source.** ANSI/AISC 341-22, *Seismic Provisions for Structural Steel Buildings*, Section F2.6b, p. 9.1-74. *Read in the publication.*
 
 | Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
 |---|---|---|---|---|---|---|
@@ -478,11 +1031,13 @@ and are printed as `< 1e-6`.
 
 <a id="d-10"></a>
 
-## D-10 — AISC 341: SCBF column splice demand
+### D-10 — AISC 341: SCBF column splice demand
 
 **Model.** W14X99 column, Fy = 50 ksi, clear height Hc = 144 in.
 
 **Reference.** F2.6d: 0.5 min(Mp_top, Mp_bottom)/alpha_s and (Mp_top + Mp_bottom)/(alpha_s Hc).
+
+**Source.** ANSI/AISC 341-22, *Seismic Provisions for Structural Steel Buildings*, Section F2.6d, p. 9.1-76. *Read in the publication.*
 
 | Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
 |---|---|---|---|---|---|---|
@@ -491,11 +1046,13 @@ and are printed as `< 1e-6`.
 
 <a id="d-11"></a>
 
-## D-11 — AISC 341: OCBF brace slenderness
+### D-11 — AISC 341: OCBF brace slenderness
 
 **Model.** W18X50 brace, Fy = 50 ksi, Lc = 280 in about the minor axis.
 
 **Reference.** F1.5b: Lc/r <= 4 sqrt(E/Fy) for V and inverted-V braces.
+
+**Source.** ANSI/AISC 341-22, *Seismic Provisions for Structural Steel Buildings*, Section F1.5b, Equation F1-1, p. 9.1-67. *Read in the publication.*
 
 | Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
 |---|---|---|---|---|---|---|
@@ -505,11 +1062,13 @@ and are printed as `< 1e-6`.
 
 <a id="d-12"></a>
 
-## D-12 — AISC 360 Chapter J: weld, bolts and block shear
+### D-12 — AISC 360 Chapter J: weld, bolts and block shear
 
 **Model.** Fillet weld E70, 1/4 in. leg, 10 in.; four 3/4 in. A325 bolts; 1/2 in. plate, 1.5 in. edge distance; block shear with Agv = 6, Anv = 4.375 and Ant = 1 in.2.
 
-**Reference.** J2-4, J3-1, J3-6 and J4-5 with the AISC 360 factors.
+**Reference.** Nominal strengths of J2-4, J3-1, J3-6 and J4-5, by hand.
+
+**Source.** ANSI/AISC 360-16, *Specification for Structural Steel Buildings*, Equations J2-4, J3-1, J3-6 and J4-5, p. 16.1-122, 16.1-131, 16.1-136 and 16.1-138. *Read in the publication.*
 
 | Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
 |---|---|---|---|---|---|---|
@@ -520,11 +1079,13 @@ and are printed as `< 1e-6`.
 
 <a id="d-13"></a>
 
-## D-13 — AISC 360 Chapter J: concentrated forces
+### D-13 — AISC 360 Chapter J: concentrated forces
 
-**Model.** W-shape web with Fy = 50 ksi, tf = 1/2 in., tw = 0.3 in., bf = 6 in., h = 12 in., d = 14 in., lb = 2 in.; sidesway with tw = 1 in., h = 10 in., bf = 8 in., Lb = 100 in.
+**Model.** W-shape web with Fy = 50 ksi, tf = 1/2 in., tw = 0.3 in., bf = 6 in., k = 1 in., d = 14 in., lb = 2 in. (4 in. in J10-5b); sidesway with tw = 1 in., h = 10 in., bf = 8 in., Lb = 100 in.; web compression with tw = 1/2 in., h = 12 in.
 
-**Reference.** J10-1 to J10-8 with the AISC 360 factors and the 50% end reductions.
+**Reference.** Nominal strengths of J10-1 to J10-4, J10-5b and J10-6 to J10-8, by hand.
+
+**Source.** ANSI/AISC 360-16, *Specification for Structural Steel Buildings*, Equations J10-1 to J10-4, J10-5b and J10-6 to J10-8, p. 16.1-142 to 16.1-145. *Read in the publication.*
 
 | Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
 |---|---|---|---|---|---|---|
@@ -539,11 +1100,13 @@ and are printed as `< 1e-6`.
 
 <a id="d-14"></a>
 
-## D-14 — AISC 360 Chapter J: fillers, splices and bearing
+### D-14 — AISC 360 Chapter J: fillers, splices and bearing
 
 **Model.** 1/2 in. filler; 1/4 in. weld leg with a 1/8 in. filler; 1000 kip splice; 50 ksi bearing on 2 in.2; f'c = 4 ksi, A1 = 100 in.2 and A2 = 400 in.2.
 
-**Reference.** J5.1/J5.2, J6, J7-1 and J8-2 with the AISC 360 factors; J9 uses the J3 bolt checks.
+**Reference.** J5.1/J5.2 and the nominal strengths of J6, J7-1 and J8-2, by hand.
+
+**Source.** ANSI/AISC 360-16, *Specification for Structural Steel Buildings*, Sections J5 and J6, Equations J7-1 and J8-2, p. 16.1-139 to 16.1-141. *Read in the publication.*
 
 | Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
 |---|---|---|---|---|---|---|
@@ -553,13 +1116,236 @@ and are printed as `< 1e-6`.
 | Bearing nominal J7-1 | kip | 180 | 180 | < 1e-06 | 1e-09 | ✅ |
 | Concrete bearing nominal J8-2 | kip | 680 | 680 | < 1e-06 | 1e-09 | ✅ |
 
+<a id="d-38"></a>
+
+### D-38 — AISC 360-22: what changed from 360-16
+
+**Model.** HSS10X6X3/16 with a noncompact flange; a two-sided 5/16 in. E70 fillet weld loaded at 60°; W14X90 with minor-axis braces every 5 ft on one flange (ya = 7 in.) and twist held at its ends, 30 ft; an I of 16 x 1/4 in. flanges and a 15.5 x 1/2 in. web bent about its minor axis. Fy = 50 ksi.
+
+**Reference.** Mn = 796 kip-in. (F.7B, which rounds λp and λr to three figures) and φRn = 19.5 kip/in. (J.2A); Pn = Fcr Ag with Fe of E4-10 and Mn = 0.70 E Sy / (b/tf)², by hand.
+
+**Source.**
+
+- AISC, *Design Examples*, v16.0 (AISC 360-22, 16th ed. Manual), Example F.7B, p. F-34 to F-36. *Read in the publication.*
+- AISC, *Design Examples*, v16.0 (AISC 360-22, 16th ed. Manual), Example J.2A, p. J-5 to J-6. *Read in the publication.*
+- ANSI/AISC 360-22, *Specification for Structural Steel Buildings*, Equations E4-10, E4-11 and F6-4, p. 16.1-43 and 16.1-62. *Read in the publication.*
+
+| Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
+|---|---|---|---|---|---|---|
+| Mn of the HSS, F7-2 (F.7B) | kip·in | 798.048 | 796 | 2.6e-03 | 4e-03 | ✅ |
+| φRn of the weld at 60°, J2-4 (J.2A) | kip/in | 19.5309 | 19.5 | 1.6e-03 | 3e-03 | ✅ |
+| Pn of the column, E4-10 | kip | 833.103 | 833.1 | 4.2e-06 | 1e-04 | ✅ |
+| Mn of the plate girder, F6-4 | kip·in | 423.317 | 423.32 | 7.6e-06 | 1e-04 | ✅ |
+
+<a id="d-16"></a>
+
+### D-16 — Four-bolt extended end plate
+
+**Model.** W21x55 beam on a W14x109 column, plate of 9 x 1 1/4 in., 1 1/4 in. A490 bolts.
+
+**Reference.** Bolt heights, yield line parameters and column web strengths. Only what the 2003 procedure of the guide shares with AISC 358-22 is compared.
+
+**Source.** T. M. Murray and E. A. Sumner, AISC Design Guide 4, *Extended End-Plate Moment Connections: Seismic and Wind Applications*, 2nd ed., Chapter 4, example of the 4E connection, p. 32 to 34. *Read in the publication.*
+
+| Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
+|---|---|---|---|---|---|---|
+| Outer bolts h0 | in | 22.539 | 22.54 | 4.4e-05 | 5e-03 | ✅ |
+| Inner bolts h1 | in | 18.017 | 18.02 | 1.7e-04 | 5e-03 | ✅ |
+| Plate yield line Yp | in | 148.199 | 148.2 | 5.9e-06 | 5e-03 | ✅ |
+| Column flange yield line Yc | in | 170.107 | 170.1 | 4.3e-05 | 5e-03 | ✅ |
+| Moment at the column face | kip·in | 8039 | 8039 | < 1e-06 | 5e-03 | ✅ |
+| Flange force Ffu | kip | 396.439 | 396 | 1.1e-03 | 5e-03 | ✅ |
+| Column web local yielding φRn | kip | 325.684 | 326 | 9.7e-04 | 5e-03 | ✅ |
+| Column web crippling φRn | kip | 284.125 | 284 | 4.4e-04 | 5e-03 | ✅ |
+
+<a id="d-17"></a>
+
+### D-17 — Eight-bolt stiffened end plate
+
+**Model.** W21x55 beam on a W14x109 column, plate of 9 x 7/8 in., 1 in. bolts.
+
+**Reference.** Bolt heights and yield line parameters of the plate and of the column flange, without and with continuity plates.
+
+**Source.** T. M. Murray and E. A. Sumner, AISC Design Guide 4, *Extended End-Plate Moment Connections: Seismic and Wind Applications*, 2nd ed., Chapter 4, example of the 8ES connection, p. 43 to 45. *Read in the publication.*
+
+| Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
+|---|---|---|---|---|---|---|
+| Bolt row h1 | in | 25.289 | 25.29 | 4.0e-05 | 5e-03 | ✅ |
+| Bolt row h2 | in | 22.289 | 22.29 | 4.5e-05 | 5e-03 | ✅ |
+| Bolt row h3 | in | 18.267 | 18.27 | 1.6e-04 | 5e-03 | ✅ |
+| Bolt row h4 | in | 15.267 | 15.27 | 2.0e-04 | 5e-03 | ✅ |
+| Plate yield line Yp | in | 277.549 | 277.6 | 1.8e-04 | 5e-03 | ✅ |
+| Column flange Yc, unstiffened | in | 224.614 | 224.6 | 6.4e-05 | 5e-03 | ✅ |
+| Bolt pitch to the stiffener pso | in | 1.761 | 1.76 | 5.7e-04 | 5e-03 | ✅ |
+| Column flange Yc, stiffened | in | 377.624 | 377.7 | 2.0e-04 | 5e-03 | ✅ |
+
+<a id="d-18"></a>
+
+### D-18 — Special plate shear wall: tension field and beam forces
+
+**Model.** A36 webs in a 20 ft bay, storeys of 13 ft over a first one of 18 ft.
+
+**Reference.** Tension field angles of three storeys, and the load, axial forces and reduced hinge moments of the ninth floor beam.
+
+**Source.** AISC Design Guide 20, *Steel Plate Shear Walls*, Design Example II, Tables 5-9 and 5-10, p. 101 to 104. *Read in the publication.*
+
+| Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
+|---|---|---|---|---|---|---|
+| Tension field angle, tw = 0.0673 in | deg | 42.9967 | 43 | 7.7e-05 | 5e-03 | ✅ |
+| Tension field angle, tw = 0.1046 in | deg | 41.89 | 41.9 | 2.4e-04 | 5e-03 | ✅ |
+| Tension field angle, tw = 0.25 in | deg | 37.2183 | 37.2 | 4.9e-04 | 5e-03 | ✅ |
+| Load on the beam wu | kip/in | 1.02731 | 1.03 | 2.6e-03 | 5e-03 | ✅ |
+| Axial force from the columns | kip | 233.115 | 233 | 5.0e-04 | 5e-03 | ✅ |
+| Axial force from the webs | kip | 192.302 | 192 | 1.6e-03 | 5e-03 | ✅ |
+| Largest axial force | kip | 329.266 | 329 | 8.1e-04 | 5e-03 | ✅ |
+| Smallest axial force | kip | 136.965 | 137 | 2.6e-04 | 1e-02 | ✅ |
+| Hinge moment with 329 kip | kip·in | 9596.09 | 9620 | 2.5e-03 | 1e-02 | ✅ |
+| Hinge moment with 137 kip | kip·in | 10644.1 | 10700 | 5.2e-03 | 1e-02 | ✅ |
+
+<a id="d-51"></a>
+
+### D-51 — AISC 360: bolted flange-plated moment connection
+
+**Model.** W18X50 beam on the flange of a W14X99 column, plates of 7 x 3/4 in. with eight 7/8 in. A325-N bolts, web plate of 3/8 in. with three bolts. Mu = 252 kip-ft, Vu = 42 kip.
+
+**Reference.** Force of the flange plates and available strengths of the plates, their bolts, the web plate and the column (LRFD).
+
+**Source.** AISC, *Design Examples*, v16.0 (AISC 360-22, 16th ed. Manual), Example II.B-1, p. IIB-2 to IIB-19. *Read in the publication.*
+
+| Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
+|---|---|---|---|---|---|---|
+| Force in the flange plate | kip | 161.28 | 161 | 1.7e-03 | 6e-03 | ✅ |
+| Top plate: bolts, bearing and tearout | kip | 194.828 | 194 | 4.3e-03 | 6e-03 | ✅ |
+| Top plate: block shear of the beam flange | kip | 294.547 | 294 | 1.9e-03 | 6e-03 | ✅ |
+| Top plate: tension yielding | kip | 236.25 | 237 | 3.2e-03 | 6e-03 | ✅ |
+| Top plate: tension rupture | kip | 182.812 | 183 | 1.0e-03 | 6e-03 | ✅ |
+| Top plate: block shear | kip | 299.812 | 300 | 6.3e-04 | 6e-03 | ✅ |
+| Top plate: compression | kip | 236.25 | 237 | 3.2e-03 | 6e-03 | ✅ |
+| Web plate: bolts, bearing and tearout | kip | 71.33 | 71.2 | 1.8e-03 | 6e-03 | ✅ |
+| Web plate: shear yielding | kip | 101.25 | 101 | 2.5e-03 | 6e-03 | ✅ |
+| Web plate: shear rupture | kip | 65.8125 | 65.9 | 1.3e-03 | 6e-03 | ✅ |
+| Web plate: block shear | kip | 82.2656 | 82.2 | 8.0e-04 | 6e-03 | ✅ |
+| Column: flange local bending | kip | 171.113 | 171 | 6.6e-04 | 6e-03 | ✅ |
+| Column: web local crippling | kip | 232.268 | 233 | 3.1e-03 | 6e-03 | ✅ |
+
+<a id="d-52"></a>
+
+### D-52 — AISC 360: welded flange-plated moment connection
+
+**Model.** The members and forces of D-51; top plate of 6 x 1 in. and bottom plate of 8 3/4 x 3/4 in., 5/16 in. fillets to the beam.
+
+**Reference.** Force of the flange plates and available strengths of the plates and of the weld to the beam (LRFD).
+
+**Source.** AISC, *Design Examples*, v16.0 (AISC 360-22, 16th ed. Manual), Example II.B-2, p. IIB-20 to IIB-26. *Read in the publication.*
+
+| Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
+|---|---|---|---|---|---|---|
+| Force in the flange plate | kip | 160.212 | 160 | 1.3e-03 | 5e-03 | ✅ |
+| Top plate: tension yielding | kip | 270 | 270 | < 1e-06 | 5e-03 | ✅ |
+| Top plate: weld to the beam | kip | 168.432 | 169 | 3.4e-03 | 5e-03 | ✅ |
+| Bottom plate: compression | kip | 295.312 | 295 | 1.1e-03 | 5e-03 | ✅ |
+
+<a id="d-53"></a>
+
+### D-53 — AISC 360: gusset of a brace at a beam and a column
+
+**Model.** 2L8X6X1 brace with 840 kip and fourteen 7/8 in. A325-X bolts, gusset of 1 in., W21X83 beam on the flange of a W14X90 column.
+
+**Reference.** Whitmore section, bolts, net section, block shear, forces of the uniform force method and weld to the beam (LRFD).
+
+**Source.** L. S. Muir and W. A. Thornton, AISC Design Guide 29, *Vertical Bracing Connections: Analysis and Design*, 2014, Example 5.1, p. 43 to 58. *Read in the publication.*
+
+| Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
+|---|---|---|---|---|---|---|
+| Width of the Whitmore section | in | 23.7846 | 23.8 | 6.5e-04 | 3e-03 | ✅ |
+| Brace: bolts, bearing and tearout | kip | 856.673 | 856 | 7.9e-04 | 5e-03 | ✅ |
+| Brace: net section of the brace | kip | 876.971 | 879 | 2.3e-03 | 5e-03 | ✅ |
+| Brace: block shear of the brace | kip | 936.3 | 938 | 1.8e-03 | 5e-03 | ✅ |
+| Brace: block shear of the gusset | kip | 858 | 855 | 3.5e-03 | 5e-03 | ✅ |
+| Vertical force on the column, Vc | kip | 301.896 | 302 | 3.4e-04 | 3e-03 | ✅ |
+| Horizontal force on the column, Hc | kip | 176.106 | 176 | 6.0e-04 | 3e-03 | ✅ |
+| Vertical force on the beam, Vb | kip | 269.191 | 269 | 7.1e-04 | 3e-03 | ✅ |
+| Horizontal force on the beam, Hb | kip | 439.897 | 440 | 2.3e-04 | 3e-03 | ✅ |
+| Beam: gusset shear yielding | kip | 945 | 945 | < 1e-06 | 3e-03 | ✅ |
+| Beam: gusset normal yielding | kip | 1417.5 | 1420 | 1.8e-03 | 3e-03 | ✅ |
+| Fillet leg needed on the beam | 1/16 in | 6.18522 | 6.2 | 2.4e-03 | 3e-03 | ✅ |
+
+<a id="d-54"></a>
+
+### D-54 — AISC 360: slotted HSS brace on a gusset
+
+**Model.** A 1/2 in. gusset slotted 16 in. into a HSS6X4X3/8 and into a HSS6.000X0.500.
+
+**Reference.** Shear lag factor U and tensile rupture of the net section (LRFD).
+
+**Source.** AISC, *Design Examples*, v16.0 (AISC 360-22, 16th ed. Manual), Examples D.4 and D.5, p. D-11 to D-16. *Read in the publication.*
+
+| Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
+|---|---|---|---|---|---|---|
+| HSS6X4X3/8: U | - | 0.918935 | 0.919 | 7.1e-05 | 1e-03 | ✅ |
+| HSS6X4X3/8: φt Pn | kip | 247.309 | 248 | 2.8e-03 | 3e-03 | ✅ |
+| HSS6.000X0.500: U | - | 0.991481 | 0.991 | 4.9e-04 | 1e-03 | ✅ |
+| HSS6.000X0.500: φt Pn | kip | 348.862 | 349 | 3.9e-04 | 3e-03 | ✅ |
+
+<a id="d-55"></a>
+
+### D-55 — AISC 360 Chapter K: joints of HSS trusses
+
+**Model.** The members of the examples, with the wall thicknesses and areas printed there.
+
+**Reference.** Available strengths of a round Y and an overlapped round K joint, and of a cross, an overlapped K and an unbalanced gapped K joint of rectangular HSS (LRFD).
+
+**Source.** J. Packer, D. Sherman and M. Lecce, AISC Design Guide 24, *Hollow Structural Section Connections*, 2010, Examples 8.1 to 8.5, p. 100, 102, 106, 110 and 115. *Read in the publication.*
+
+| Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
+|---|---|---|---|---|---|---|
+| 8.1, Branch: chord plastification (T, Y) | kip | 91.9054 | 91.8 | 1.1e-03 | 1e-02 | ✅ |
+| 8.1, Branch: chord punching (T, Y) | kip | 179.234 | 180 | 4.3e-03 | 1e-02 | ✅ |
+| 8.2, Post: chord plastification (K) | kip | 193.588 | 194 | 2.1e-03 | 6e-03 | ✅ |
+| 8.2, Diagonal: chord plastification (K) | kip | 252.711 | 254 | 5.1e-03 | 6e-03 | ✅ |
+| 8.3, Branch: chord side walls, yielding (cross) | kip | 441.535 | 442 | 1.1e-03 | 5e-03 | ✅ |
+| 8.3, Branch: chord side walls, buckling (cross) | kip | 75.3574 | 75.4 | 5.7e-04 | 5e-03 | ✅ |
+| 8.4, Overlapping: branch, uneven load (K, overlapped) | kip | 150.632 | 151 | 2.4e-03 | 5e-03 | ✅ |
+| 8.4, Through: branch, uneven load (K, overlapped) | kip | 235.111 | 236 | 3.8e-03 | 5e-03 | ✅ |
+| 8.5, Branch: chord wall plastification (K) | kip | 414.944 | 415 | 1.3e-04 | 5e-03 | ✅ |
+| 8.5, Branch: chord wall plastification (cross) | kip | 276.363 | 277 | 2.3e-03 | 5e-03 | ✅ |
+| 8.5, Branch: K + X, sum of ratios | - | 0.714947 | 0.714 | 1.3e-03 | 6e-03 | ✅ |
+
+<a id="section-d2"></a>
+
+## D2 — Design: reinforced concrete
+
+| Case | Title | Group | Max. error | Verdict |
+|---|---|---|---|---|
+| [D-15](#d-15) | ACI 318: reinforced concrete beam and column | Design, ACI 318-19 | < 1e-06 | ✅ pass |
+| [D-19](#d-19) | Special structural wall | Design, ACI 318-19 | 9.4e-03 | ✅ pass |
+| [D-20](#d-20) | Coupling beams with diagonal bars | Design, ACI 318-19 | 1.7e-03 | ✅ pass |
+| [D-21](#d-21) | Two-way flat plate: direct design and punching | Design, ACI 318 | 6.5e-03 | ✅ pass |
+| [D-42](#d-42) | Beam with equilibrium torsion | Design, ACI 318 | 6.5e-03 | ✅ pass |
+| [D-48](#d-48) | Beams of the ACI handbook: flanges and torsion | Design, ACI 318-19 | 2.4e-02 | ✅ pass |
+| [D-49](#d-49) | Columns of the ACI handbook, special moment frame | Design, ACI 318-19 | 4.7e-03 | ✅ pass |
+| [D-44](#d-44) | Joist slab and column beside an opening | Design, ACI 318-19 | < 1e-06 | ✅ pass |
+| [D-58](#d-58) | Column, hook and footing to ACI 318-25 | Design, ACI 318-25 | 4.2e-04 | ✅ pass |
+| [D-43](#d-43) | Slender column in a sway frame | Design, ACI 318-19 | 8.1e-03 | ✅ pass |
+| [D-57](#d-57) | Hinges of concrete columns: plastic rotations | Design, ACI 369.1-22 | 4.8e-02 | ✅ pass |
+| [D-39](#d-39) | Special wall of shells, by its pier label | Design, ACI 318-19 | 9.4e-03 | ✅ pass |
+| [D-40](#d-40) | Ordinary wall of shells | Design, ACI 318-19 | < 1e-06 | ✅ pass |
+| [D-41](#d-41) | T wall of shells | Design, ACI 318-19 | 1.1e-04 | ✅ pass |
+| [D-50](#d-50) | Shear of special walls to ACI 318-25 | Design, ACI 318-25 | < 1e-06 | ✅ pass |
+
 <a id="d-15"></a>
 
-## D-15 — ACI 318: reinforced concrete beam and column
+### D-15 — ACI 318: reinforced concrete beam and column
 
 **Model.** 300 x 500 mm, f'c = 28 MPa, fy = 420 MPa; beam with 3 φ20 at d = 440 mm, simply supported over 6 m under 60 kN/m, solved and checked by Design → Concrete Frame Check; column with 4 φ20 at 60 mm from the faces.
 
 **Reference.** Beam: φMn = 0.9 As fy (d - a/2), a = As fy / (0.85 f'c b); Vc = 0.17 √f'c bw d, Vs = Av fyt d / s. Column: P0 = 0.85 f'c (Ag - Ast) + fy Ast and the balanced point of strain compatibility, by hand.
+
+**Source.** ACI 318-19, *Building Code Requirements for Structural Concrete*, Sections 21.2, 22.2, 22.4 and 22.5, p. 405 to 406, 412 to 415, 419 and 424 of the Spanish edition. *Read in the publication.*
+
+**Open it.** [D-15_aci-318-reinforced-concrete-beam-and-column.osmodel](../examples/verification/D-15_aci-318-reinforced-concrete-beam-and-column.osmodel).
+
+**Where to read it.** case *1.2D+1.6L*, then Design → Concrete Frame Check: ratios of member B1 (the column has no model).
 
 | Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
 |---|---|---|---|---|---|---|
@@ -567,3 +1353,1012 @@ and are printed as `< 1e-6`.
 | Beam shear ratio Vu / φVn | - | 0.768823 | 0.768823 | < 1e-06 | 2e-02 | ✅ |
 | Column P0 | N | 4.06788e+06 | 4.06788e+06 | < 1e-06 | 1e-09 | ✅ |
 | Column balanced Pb | N | 1.55585e+06 | 1.55585e+06 | < 1e-06 | 1e-03 | ✅ |
+
+<a id="d-19"></a>
+
+### D-19 — Special structural wall
+
+**Model.** Wall of 366 x 20 in., f'c = 5 ksi, fy = 60 ksi, fifteen #11 at each end and #8 at 9 in. in two curtains, Pu = 1060 kip.
+
+**Reference.** Neutral axis and Mn of the base section by strain compatibility, and shear friction at the construction joint.
+
+**Source.** SEAOC, *2012 IBC Structural/Seismic Design Manual*, Volume 3: Examples for Concrete Buildings, Design Example 1, p. 10, 11 and 24. *Read in the publication.*
+
+| Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
+|---|---|---|---|---|---|---|
+| Neutral axis c | in | 57.679 | 57.6 | 1.4e-03 | 5e-03 | ✅ |
+| Mn with Pn = 1180 kip | kip·ft | 85786 | 86600 | 9.4e-03 | 1e-02 | ✅ |
+| Steel across the joint Avf | in2 | 89.46 | 89.5 | 4.5e-04 | 1e-03 | ✅ |
+| Shear friction Vn | kip | 6430 | 6430 | < 1e-06 | 2e-03 | ✅ |
+
+<a id="d-20"></a>
+
+### D-20 — Coupling beams with diagonal bars
+
+**Model.** Coupling beams 16 in. wide and 72 or 120 in. deep, f'c = 4 ksi, fy = 60 ksi.
+
+**Reference.** Vn = 2 Avd fy sin α and the confinement of the diagonals. The example takes φ = 0.75, so that factor is used here; the program designs with the 0.85 of ACI 318-19.
+
+**Source.** SEAOC, *2012 IBC Structural/Seismic Design Manual*, Volume 3: Examples for Concrete Buildings, Design Example 2, Table 2-1 and Part 9, p. 33, 64 and 67. *Read in the publication.*
+
+| Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
+|---|---|---|---|---|---|---|
+| 0.75 Vn, Avd = 3.16 in2 | kip | 174.703 | 175 | 1.7e-03 | 1e-02 | ✅ |
+| 0.75 Vn, Avd = 6.24 in2 | kip | 344.983 | 345 | 5.1e-05 | 1e-02 | ✅ |
+| 0.75 Vn, Avd = 9.36 in2 | kip | 495.15 | 495 | 3.0e-04 | 1e-02 | ✅ |
+| 0.75 Vn, Avd = 4 in2 | kip | 287.886 | 288 | 3.9e-04 | 1e-02 | ✅ |
+| Ash, each group, short side | in2 | 0.216 | 0.216 | < 1e-06 | 5e-03 | ✅ |
+| Ash, each group, long side | in2 | 0.348 | 0.348 | < 1e-06 | 5e-03 | ✅ |
+| Ash, whole section, short side | in2 | 0.336 | 0.336 | < 1e-06 | 5e-03 | ✅ |
+| Ash, whole section, long side | in2 | 2.832 | 2.83 | 7.1e-04 | 5e-03 | ✅ |
+
+<a id="d-21"></a>
+
+### D-21 — Two-way flat plate: direct design and punching
+
+**Model.** Panels of 18 x 14 ft, 7 in. slab, 16 in. columns, f'c = 4 ksi, fy = 60 ksi, qu = 193 psf.
+
+**Reference.** Moments of the strips, steel, and the punching stresses at an interior, an edge and a corner column. The example is to ACI 318-14; ACI 318-19 gives the same here.
+
+**Source.** StructurePoint, *Two-Way Flat Plate Concrete Floor System Analysis and Design (ACI 318-14)*, version of April 10, 2023, p. 9, 11 and 37 to 42. *Read in the publication.*
+
+| Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
+|---|---|---|---|---|---|---|
+| Static moment Mo | kip·ft | 93.8194 | 93.82 | 5.9e-06 | 1e-03 | ✅ |
+| Exterior negative, column strip | kip·ft | 24.3931 | 24.39 | 1.3e-04 | 1e-03 | ✅ |
+| Positive, column strip | kip·ft | 29.2717 | 29.27 | 5.7e-05 | 1e-03 | ✅ |
+| Positive, middle strip | kip·ft | 19.5144 | 19.52 | 2.8e-04 | 1e-03 | ✅ |
+| Interior negative, column strip | kip·ft | 49.2552 | 49.25 | 1.1e-04 | 1e-03 | ✅ |
+| Interior negative, middle strip | kip·ft | 16.4184 | 16.42 | 9.7e-05 | 1e-03 | ✅ |
+| Steel for 49.25 kip·ft | in2 | 1.97461 | 1.98 | 2.7e-03 | 5e-03 | ✅ |
+| Interior column: b0 | in | 87 | 87 | < 1e-06 | 1e-03 | ✅ |
+| Interior column: Jc | in4 | 40130.7 | 40131 | 6.7e-06 | 1e-03 | ✅ |
+| Interior column: vu | psi | 110.126 | 110.12 | 5.2e-05 | 1e-03 | ✅ |
+| Edge column: b0 | in | 59.5 | 59.5 | < 1e-06 | 1e-03 | ✅ |
+| Edge column: Jc | in4 | 14109.5 | 14109 | 3.4e-05 | 1e-03 | ✅ |
+| Edge column: vu | psi | 137.194 | 137.2 | 4.3e-05 | 1e-03 | ✅ |
+| Corner column: b0 | in | 37.75 | 37.75 | < 1e-06 | 1e-03 | ✅ |
+| Corner column: Jc | in4 | 8354.43 | 8354 | 5.2e-05 | 1e-03 | ✅ |
+| Corner column: vu | psi | 108.36 | 108.37 | 9.2e-05 | 1e-03 | ✅ |
+| φvc | psi | 188.515 | 189.74 | 6.5e-03 | 1e-02 | ✅ |
+
+<a id="d-42"></a>
+
+### D-42 — Beam with equilibrium torsion
+
+**Model.** 14 x 24 in. beam, 1.5 in. clear cover, #4 stirrups, f'c = 4 ksi, fy = 60 ksi, Vu = 57.14 kip and Tu = 28 kip·ft at d from the face.
+
+**Reference.** Closed stirrups At/s = Tu / (φ 2 Ao fyt cot θ), longitudinal steel Al and the stress of shear with torsion. The example is to ACI 318-14; ACI 318-19 gives the same here.
+
+**Source.** StructurePoint, *Design of Reinforced Concrete Beam with Equilibrium Torsion (ACI 318-14)*. *Read in the publication.*
+
+| Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
+|---|---|---|---|---|---|---|
+| φTcr | kip·ft | 23.3362 | 23.49 | 6.5e-03 | 1e-02 | ✅ |
+| Aoh | in2 | 215.25 | 215.25 | < 1e-06 | 1e-03 | ✅ |
+| ph | in | 62 | 62 | < 1e-06 | 1e-03 | ✅ |
+| At/s, one leg | in2/in | 0.0204049 | 0.0204 | 2.4e-04 | 5e-03 | ✅ |
+| (Av + 2 At)/s | in2/in | 0.0703576 | 0.0704 | 6.0e-04 | 5e-03 | ✅ |
+| Al | in2 | 1.2651 | 1.265 | 8.3e-05 | 5e-03 | ✅ |
+| Shear and torsion stress over its limit |  | 0.689903 | 0.686485 | 5.0e-03 | 1e-02 | ✅ |
+| Maximum stirrup spacing ph/8 | in | 7.75 | 7.75 | < 1e-06 | 1e-03 | ✅ |
+
+<a id="d-48"></a>
+
+### D-48 — Beams of the ACI handbook: flanges and torsion
+
+**Model.** 18 x 30 in. floor beams with a 7 in. slab (T and L) and a 16 x 24 in. beam under 61 kip and 53 kip·ft; f'c = 5 ksi, fy = 60 ksi.
+
+**Reference.** Strength of the steel the examples ask for, shear of a web with a flange, and torsion in equilibrium or reduced to cracking.
+
+**Source.** ACI MNL-17(21), *ACI Reinforced Concrete Design Handbook*, Volume 1, 2021, Chapter 7, Beam Examples 1, 3, 4, 8 and 9, p. 151 to 290. *Read in the publication.*
+
+| Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
+|---|---|---|---|---|---|---|
+| φMn, T of 120 in., As = 2.49 in2 | kip·ft | 306.484 | 306 | 1.6e-03 | 1e-02 | ✅ |
+| φMn, T of 120 in., As = 2.17 in2 | kip·ft | 267.244 | 267 | 9.1e-04 | 1e-02 | ✅ |
+| φMn, L of 52 in., As = 1.81 in2 | kip·ft | 222.794 | 223 | 9.2e-04 | 1e-02 | ✅ |
+| φMn, L of 52 in., As = 1.57 in2 | kip·ft | 193.472 | 195 | 7.8e-03 | 1e-02 | ✅ |
+| Vc, T beam | kip | 71.6605 | 70 | 2.4e-02 | 3e-02 | ✅ |
+| Vc, L beam | kip | 71.921 | 70.3 | 2.3e-02 | 3e-02 | ✅ |
+| φTth, T girder | kip·ft | 17.3547 | 17.5 | 8.3e-03 | 1e-02 | ✅ |
+| φTth, L beam | kip·ft | 15.1952 | 15.3 | 6.8e-03 | 1e-02 | ✅ |
+| At/s, one leg | in2/in | 0.0324438 | 0.0324 | 1.4e-03 | 5e-03 | ✅ |
+| (Av + 2 At)/s | in2/in | 0.0902235 | 0.0901 | 1.4e-03 | 5e-03 | ✅ |
+| Al | in2 | 2.14129 | 2.14 | 6.0e-04 | 5e-03 | ✅ |
+| Shear and torsion stress over its limit |  | 0.787993 | 0.784906 | 3.9e-03 | 1e-02 | ✅ |
+| Tu, reduced to φTcr | kip·ft | 32.3737 | 32.6 | 6.9e-03 | 1e-02 | ✅ |
+| Al with the reduced Tu | in2 | 1.30795 | 1.32 | 9.1e-03 | 1e-02 | ✅ |
+
+<a id="d-49"></a>
+
+### D-49 — Columns of the ACI handbook, special moment frame
+
+**Model.** 24 x 24 in. column with 8 #8 and with 12 #7, #4 hoops of 4 legs, f'c = 5 ksi, fy = 60 ksi, 15.5 ft clear.
+
+**Reference.** Nominal and probable strength, hoops of the ends under Pu > 0.3 Ag f'c, strong column and capacity shear. The strengths the handbook reads at 456 and 432 kip are 3 to 6 % over the exact ones and are left out.
+
+**Source.** ACI MNL-17(21), *ACI Reinforced Concrete Design Handbook*, Volume 1, 2021, Chapter 9, Columns Examples 2, 3 and 4, p. 403 to 426. *Read in the publication.*
+
+| Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
+|---|---|---|---|---|---|---|
+| Mn, 8 #8, Pn = 2530 kip | kip·in | 2674.51 | 2664 | 3.9e-03 | 1e-02 | ✅ |
+| Mn, 8 #8, Pn = 848 kip | kip·in | 9346.2 | 9373 | 2.9e-03 | 1e-02 | ✅ |
+| Mn, 12 #7, Pn = 872 kip | kip·in | 9679.11 | 9720 | 4.2e-03 | 1e-02 | ✅ |
+| Mpr, 12 #7, Pn = 872 kip | kip·in | 10235.5 | 10284 | 4.7e-03 | 1e-02 | ✅ |
+| lo | in | 31 | 31 | < 1e-06 | 5e-03 | ✅ |
+| so | in | 5.25 | 5.25 | < 1e-06 | 5e-03 | ✅ |
+| Ash / (s bc) |  | 0.0079093 | 0.0079 | 1.2e-03 | 5e-03 | ✅ |
+| 1.2 ΣMnb / ΣMnc |  | 0.748926 | 0.749254 | 4.4e-04 | 5e-03 | ✅ |
+| Capacity shear 2 Mpr / ln | kip | 110.581 | 111 | 3.8e-03 | 5e-03 | ✅ |
+
+<a id="d-44"></a>
+
+### D-44 — Joist slab and column beside an opening
+
+**Model.** Ribs 120 mm wide every 600 mm, 250 mm deep under a 50 mm topping, 400 mm² at d = 260 mm; column 400 x 400 mm, d = 170 mm. f'c = 28 MPa, fy = 420 MPa.
+
+**Reference.** By hand: Ig of the T section by Steiner; φMn = 0.9 As fy (d - a/2) with the block in the topping; φVc = 0.75 x 1.1 x 0.66 λs ρw^(1/3) √f'c bw d; Icr of the cracked rectangle; b0, centroid and Jc of the three sides an opening leaves (22.6.4.3).
+
+**Source.** ACI 318-19, *Building Code Requirements for Structural Concrete*, Sections 8.8, 9.8, 22.2, 22.5.5.1, 22.6.4.3 and 24.2.3. ⚠️ *Not compared with the publication yet.*
+
+| Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
+|---|---|---|---|---|---|---|
+| Rib: Ig of the T section | mm4 | 5e+08 | 5e+08 | < 1e-06 | 1e-09 | ✅ |
+| Slab: EI along the ribs | N·mm | 2.08333e+10 | 2.08333e+10 | < 1e-06 | 1e-09 | ✅ |
+| Slab: EI across the ribs | N·mm | 2.60417e+08 | 2.60417e+08 | < 1e-06 | 1e-09 | ✅ |
+| Rib: φMn | kN·m | 38.4226 | 38.4226 | < 1e-06 | 1e-09 | ✅ |
+| Rib: φVc | kN | 20.8321 | 20.8321 | < 1e-06 | 1e-09 | ✅ |
+| Rib: Icr | mm4 | 1.66688e+08 | 1.66688e+08 | < 1e-06 | 1e-09 | ✅ |
+| Column with an opening: b0 | mm | 1710 | 1710 | < 1e-06 | 1e-09 | ✅ |
+| Column with an opening: Jc | mm4 | 1.0961e+10 | 1.0961e+10 | < 1e-06 | 1e-09 | ✅ |
+| Column with an opening: shift | mm | 95 | 95 | < 1e-06 | 1e-09 | ✅ |
+
+<a id="d-58"></a>
+
+### D-58 — Column, hook and footing to ACI 318-25
+
+**Model.** 400 x 600 mm column with 4000 and 1000 mm2 of bars; #10 bar, f'c = 4 ksi, fy = 60 ksi; 3 x 3 x 0.7 m footing under 2000 kN.
+
+**Reference.** φ of 21.2.2.3 below the balanced point, development of a 90° hook (25.4.3.1) and Vc of a footing on soil taken as rigid (13.2.6.2), by hand.
+
+**Source.** ACI CODE-318-25, *Building Code for Structural Concrete*, Sections 13.2.6.2, 21.2.2.3 and 25.4.3, p. 208, 433, 517 and 518. *Read in the publication.*
+
+| Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
+|---|---|---|---|---|---|---|
+| φ halfway from 0.1 f'c Ag to the balanced point | - | 0.77524 | 0.775 | 3.1e-04 | 5e-03 | ✅ |
+| Hook of a #10 bar | in | 27.7226 | 27.711 | 4.2e-04 | 2e-03 | ✅ |
+| One-way shear of a rigid footing, Vu / φVc | - | 0.337922 | 0.337922 | < 1e-06 | 1e-06 | ✅ |
+
+<a id="d-43"></a>
+
+### D-43 — Slender column in a sway frame
+
+**Model.** 18 x 18 in. column with 8 #6, f'c = 4 ksi, lu = 15.5 ft in an 18 ft storey, ΣPu = 2293 kip, Δo = 0.16 in. under Vus = 20 kip.
+
+**Reference.** Stability index of the storey, critical loads with (EI)eff of 6.6.4.4.4(b) and the minimum moment. The example takes k from the alignment chart; the program uses k = 1.
+
+**Source.** StructurePoint, *Slender Concrete Column Design in Sway Frames, Moment Magnification Method (ACI 318-19)*. *Read in the publication.*
+
+| Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
+|---|---|---|---|---|---|---|
+| Stability index Q |  | 0.0849259 | 0.085 | 8.7e-04 | 1e-02 | ✅ |
+| Pc, sway, βds = 0 | kip | 1656.09 | 1655.6 | 2.9e-04 | 5e-03 | ✅ |
+| Pc, nonsway, βdns = 0.805 | kip | 3504.08 | 3504.4 | 9.1e-05 | 5e-03 | ✅ |
+| Pc, nonsway, βdns = 0.899 | kip | 3330.63 | 3331 | 1.1e-04 | 5e-03 | ✅ |
+| M2,min | kip·ft | 40.1723 | 40.5 | 8.1e-03 | 1e-02 | ✅ |
+
+<a id="d-57"></a>
+
+### D-57 — Hinges of concrete columns: plastic rotations
+
+**Model.** Columns with ties and with spirals, f'cE / fytE = 0.067; N = NUD / (Ag f'cE), V = VMCyDE / VOE.
+
+**Reference.** Parameters a and b of Tables 4.2.2.2.2b and c, against the values the commentary prints for the ends of their range (three decimals). The rows that are zero are left out.
+
+**Source.** ACI CODE-369.1-22, *Seismic Evaluation and Retrofit of Existing Concrete Buildings*, Table R4.2.2.2b, p. 45. *Read in the publication.*
+
+| Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
+|---|---|---|---|---|---|---|
+| a, ties (N = 0, ρt = 0.0005, V = 0.2) | rad | 0.037715 | 0.038 | 7.5e-03 | 1e-02 | ✅ |
+| b, ties (N = 0, ρt = 0.0005, V = 0.2) | rad | 0.09 | 0.09 | < 1e-06 | 6e-03 | ✅ |
+| a, spiral (N = 0, ρt = 0.0005, V = 0.2) | rad | 0.05325 | 0.053 | 4.7e-03 | 9e-03 | ✅ |
+| b, spiral (N = 0, ρt = 0.0005, V = 0.2) | rad | 0.12 | 0.12 | < 1e-06 | 4e-03 | ✅ |
+| a, ties (N = 0, ρt = 0.0005, V = 1.5) | rad | 0.007815 | 0.008 | 2.3e-02 | 6e-02 | ✅ |
+| b, ties (N = 0, ρt = 0.0005, V = 1.5) | rad | 0.09 | 0.09 | < 1e-06 | 6e-03 | ✅ |
+| a, spiral (N = 0, ρt = 0.0005, V = 1.5) | rad | 0.00515 | 0.005 | 3.0e-02 | 1e-01 | ✅ |
+| b, spiral (N = 0, ρt = 0.0005, V = 1.5) | rad | 0.12 | 0.12 | < 1e-06 | 4e-03 | ✅ |
+| a, ties (N = 0, ρt = 0.0175, V = 0.2) | rad | 0.048425 | 0.048 | 8.9e-03 | 1e-02 | ✅ |
+| b, ties (N = 0, ρt = 0.0175, V = 0.2) | rad | 0.09 | 0.09 | < 1e-06 | 6e-03 | ✅ |
+| a, spiral (N = 0, ρt = 0.0175, V = 0.2) | rad | 0.07535 | 0.075 | 4.7e-03 | 7e-03 | ✅ |
+| b, spiral (N = 0, ρt = 0.0175, V = 0.2) | rad | 0.12 | 0.12 | < 1e-06 | 4e-03 | ✅ |
+| a, ties (N = 0, ρt = 0.0175, V = 1.5) | rad | 0.018525 | 0.019 | 2.5e-02 | 3e-02 | ✅ |
+| b, ties (N = 0, ρt = 0.0175, V = 1.5) | rad | 0.09 | 0.09 | < 1e-06 | 6e-03 | ✅ |
+| a, spiral (N = 0, ρt = 0.0175, V = 1.5) | rad | 0.02725 | 0.027 | 9.3e-03 | 2e-02 | ✅ |
+| b, spiral (N = 0, ρt = 0.0175, V = 1.5) | rad | 0.12 | 0.12 | < 1e-06 | 4e-03 | ✅ |
+| a, ties (N = 0.7, ρt = 0.0005, V = 0.2) | rad | 0.007615 | 0.008 | 4.8e-02 | 6e-02 | ✅ |
+| b, ties (N = 0.7, ρt = 0.0005, V = 0.2) | rad | 0.007615 | 0.008 | 4.8e-02 | 6e-02 | ✅ |
+| a, spiral (N = 0.7, ρt = 0.0005, V = 0.2) | rad | 0.01125 | 0.011 | 2.3e-02 | 5e-02 | ✅ |
+| b, spiral (N = 0.7, ρt = 0.0005, V = 0.2) | rad | 0.01125 | 0.011 | 2.3e-02 | 5e-02 | ✅ |
+| a, ties (N = 0.7, ρt = 0.0175, V = 0.2) | rad | 0.018325 | 0.018 | 1.8e-02 | 3e-02 | ✅ |
+| b, ties (N = 0.7, ρt = 0.0175, V = 0.2) | rad | 0.018325 | 0.018 | 1.8e-02 | 3e-02 | ✅ |
+| a, spiral (N = 0.7, ρt = 0.0175, V = 0.2) | rad | 0.03335 | 0.033 | 1.1e-02 | 2e-02 | ✅ |
+| b, spiral (N = 0.7, ρt = 0.0175, V = 0.2) | rad | 0.03335 | 0.033 | 1.1e-02 | 2e-02 | ✅ |
+
+<a id="d-39"></a>
+
+### D-39 — Special wall of shells, by its pier label
+
+**Model.** The wall of D-19, 366 x 20 in. and eight storeys, modelled with 96 shells under one pier label, with the storey loads of Table 1-1.
+
+**Reference.** The forces at the base, φMn, ωv and the web steel ratio printed in the example.
+
+**Source.** SEAOC, *2012 IBC Structural/Seismic Design Manual*, Volume 3: Examples for Concrete Buildings, Design Example 1, p. 4, 6, 10 and 19. *Read in the publication.*
+
+**Open it.** [D-39_special-wall-of-shells-by-its-pier-label.osmodel](../examples/verification/D-39_special-wall-of-shells-by-its-pier-label.osmodel).
+
+**Where to read it.** Design → Concrete Walls, tab Check: wall P1, member Story1.
+
+| Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
+|---|---|---|---|---|---|---|
+| Pu at the base, 0.686 PD | kip | 1056.44 | 1060 | 3.4e-03 | 5e-03 | ✅ |
+| Mu at the base | kip·ft | 73340 | 73000 | 4.7e-03 | 1e-02 | ✅ |
+| Vu at the base | kip | 1420 | 1420 | < 1e-06 | 1e-03 | ✅ |
+| φMn at the base | kip·ft | 77163.9 | 77900 | 9.4e-03 | 1e-02 | ✅ |
+| ωv, eight storeys | - | 1.56709 | 1.57 | 1.9e-03 | 5e-03 | ✅ |
+| Web steel ratio ρl | - | 0.00877778 | 0.0088 | 2.5e-03 | 5e-03 | ✅ |
+
+<a id="d-40"></a>
+
+### D-40 — Ordinary wall of shells
+
+**Model.** Cantilever of 4.0 x 0.20 m and two storeys of 3.5 m, 700 kN sideways and 900 kN down at each floor, f'c = 28 MPa, fy = 420 MPa; two curtains of φ16 and φ12 at 0.20 m.
+
+**Reference.** Statics for the forces at the base; Vn = (αc √f'c + ρt fyt) Acv with αc = 0.21 for hw/lw = 1.75; Eq. (11.6.2) and Eq. (11.5.3.1) by hand.
+
+**Source.** ACI 318-19, *Building Code Requirements for Structural Concrete*, Sections 11.5.3, 11.5.4, 11.6 and 11.7, p. 174 to 176 of the Spanish edition. *Read in the publication.*
+
+**Open it.** [D-40_ordinary-wall-of-shells.osmodel](../examples/verification/D-40_ordinary-wall-of-shells.osmodel).
+
+**Where to read it.** Design → Concrete Walls, tab Check: wall P1, member Story1.
+
+| Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
+|---|---|---|---|---|---|---|
+| Pu at the base | N | 1.8e+06 | 1.8e+06 | < 1e-06 | 1e-06 | ✅ |
+| Mu at the base | N·m | 7.35e+06 | 7.35e+06 | < 1e-06 | 1e-06 | ✅ |
+| Vu at the base | N | 1.4e+06 | 1.4e+06 | < 1e-06 | 1e-06 | ✅ |
+| φVn | N | 2.09176e+06 | 2.09176e+06 | < 1e-06 | 1e-06 | ✅ |
+| ρt the shear needs | - | 0.0029098 | 0.0029098 | < 1e-06 | 1e-06 | ✅ |
+| ρl,min / ρl | - | 0.283655 | 0.283655 | < 1e-06 | 1e-06 | ✅ |
+| Pu / φPn, out of plane | - | 0.320682 | 0.320682 | < 1e-06 | 1e-06 | ✅ |
+| Horizontal bar spacing / its limit | - | 0.444444 | 0.444444 | < 1e-06 | 1e-06 | ✅ |
+
+<a id="d-41"></a>
+
+### D-41 — T wall of shells
+
+**Model.** Web of 4.0 m to the middle of a flange 3.0 m wide, 0.25 m thick, 7 m high; 300 kN along the web, 60 kN across it and 1200 kN down at the top. Four φ25 at each end of the web, φ12 at 0.25 m in two curtains in the rest.
+
+**Reference.** Statics about the centroid of the T, and φMn for both senses by strain compatibility with exact rectangles and a list of bars.
+
+**Source.** ACI 318-19, *Building Code Requirements for Structural Concrete*, Sections 18.10.5.2, 21.2.2 and 22.2, p. 334, 405 to 406 and 412 to 415 of the Spanish edition. *Read in the publication.*
+
+**Open it.** [D-41_t-wall-of-shells.osmodel](../examples/verification/D-41_t-wall-of-shells.osmodel).
+
+**Where to read it.** Design → Concrete Walls, tab Check: wall T1, member Story1.
+
+| Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
+|---|---|---|---|---|---|---|
+| Area of the T | m2 | 1.71875 | 1.71875 | < 1e-06 | 1e-09 | ✅ |
+| Mu along the web, about the centroid | N·m | 2.055e+06 | 2.055e+06 | < 1e-06 | 1e-06 | ✅ |
+| Mu across the web | N·m | 420000 | 420000 | < 1e-06 | 1e-06 | ✅ |
+| φMn, flange in compression | N·m | 7.03574e+06 | 7.03653e+06 | 1.1e-04 | 1e-02 | ✅ |
+| φMn, flange in tension | N·m | 1.17398e+07 | 1.1739e+07 | 6.7e-05 | 1e-02 | ✅ |
+
+<a id="d-50"></a>
+
+### D-50 — Shear of special walls to ACI 318-25
+
+**Model.** The wall of D-39, and the T of D-41 as a special wall with φ16 at 0.15 m horizontally and its forces twice, as permanent load and as earthquake.
+
+**Reference.** Table 18.10.3.3.3 and Eq. (18.10.4.4) by hand: Ωv = 1.5 and ωv = 0.8 + 0.09 hn^(1/3) (hn in feet) for the tall wall; for the T, Ωv between 1.0 and 1.5 on the earthquake's half of the shear, and the limit of Vn times αsh = 1.2.
+
+**Source.** ACI CODE-318-25, *Building Code for Structural Concrete*, Sections 18.10.3.3, 18.10.4 and 21.2.4.1, p. 352, 354 and 435. *Read in the publication.*
+
+**Open it.** [D-50a_tall-wall.osmodel](../examples/verification/D-50a_tall-wall.osmodel) (tall wall), [D-50b_t-wall.osmodel](../examples/verification/D-50b_t-wall.osmodel) (T wall).
+
+**Where to read it.** Design → Concrete Walls, tab Check: walls P1 and T1, member Story1.
+
+| Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
+|---|---|---|---|---|---|---|
+| Tall wall: Ωv | - | 1.5 | 1.5 | < 1e-06 | 1e-09 | ✅ |
+| Tall wall: ωv | - | 1.21122 | 1.21122 | < 1e-06 | 1e-06 | ✅ |
+| Tall wall: Ve | kip | 2579.9 | 2579.9 | < 1e-06 | 1e-03 | ✅ |
+| T wall: Ωv | - | 1.34848 | 1.34848 | < 1e-06 | 1e-06 | ✅ |
+| T wall: Vu | N | 600000 | 600000 | < 1e-06 | 1e-06 | ✅ |
+| T wall: Ve | N | 704545 | 704545 | < 1e-06 | 1e-06 | ✅ |
+| T wall: φVn at its limit | N | 3.24138e+06 | 3.24138e+06 | < 1e-06 | 1e-06 | ✅ |
+
+<a id="section-d3"></a>
+
+## D3 — Design: cold-formed steel
+
+| Case | Title | Group | Max. error | Verdict |
+|---|---|---|---|---|
+| [D-22](#d-22) | Gross properties of a cee and a zee | Design, AISI S100 | 3.9e-03 | ✅ pass |
+| [D-23](#d-23) | Direct Strength Method: buckling loads and a braced beam | Design, AISI S100-16 | 4.0e-02 | ✅ pass |
+| [D-24](#d-24) | Steel deck diaphragm: strength and stiffness | Design, AISI S310 | 6.6e-04 | ✅ pass |
+
+<a id="d-22"></a>
+
+### D-22 — Gross properties of a cee and a zee
+
+**Model.** Cee 9CS2.5x059 and zee 8ZS2.25x059 (lips at 50°), inside radius 3/16 in.
+
+**Reference.** The printed properties of the full section, three significant figures. The manual takes Cw with square corners, so it is compared that way; the program designs with the rounded corners, which give 6 % less for the cee and 2 % less for the zee. The manual's j is left out: it divides a square-corner integral by the Iy of the rounded section.
+
+**Source.** AISI, *Manual Cold-Formed Steel Design*, 2002 edition, Tables I-1 and I-4 (C- and Z-sections with lips), p. I-16 and I-29. *Read in the publication.*
+
+| Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
+|---|---|---|---|---|---|---|
+| 9CS2.5x059: A | in2 | 0.88108 | 0.881 | 9.1e-05 | 1e-02 | ✅ |
+| 9CS2.5x059: Ix | in4 | 10.2974 | 10.3 | 2.5e-04 | 1e-02 | ✅ |
+| 9CS2.5x059: Iy | in4 | 0.697461 | 0.698 | 7.7e-04 | 1e-02 | ✅ |
+| 9CS2.5x059: J | in4 | 0.00102235 | 0.00102 | 2.3e-03 | 1e-02 | ✅ |
+| 9CS2.5x059: ro | in | 3.89842 | 3.9 | 4.0e-04 | 1e-02 | ✅ |
+| 9CS2.5x059: Cw, square corners | in6 | 11.9057 | 11.9 | 4.8e-04 | 1e-02 | ✅ |
+| 8ZS2.25x059: A | in2 | 0.821987 | 0.822 | 1.6e-05 | 1e-02 | ✅ |
+| 8ZS2.25x059: Ix | in4 | 7.75833 | 7.76 | 2.2e-04 | 1e-02 | ✅ |
+| 8ZS2.25x059: Iy | in4 | 1.07588 | 1.08 | 3.8e-03 | 1e-02 | ✅ |
+| 8ZS2.25x059: I2 | in4 | 0.480584 | 0.481 | 8.6e-04 | 1e-02 | ✅ |
+| 8ZS2.25x059: J | in4 | 0.000953779 | 0.000954 | 2.3e-04 | 1e-02 | ✅ |
+| 8ZS2.25x059: Cw, square corners | in6 | 12.6505 | 12.7 | 3.9e-03 | 1e-02 | ✅ |
+
+<a id="d-23"></a>
+
+### D-23 — Direct Strength Method: buckling loads and a braced beam
+
+**Model.** 9CS2.5x059, Fy = 55 ksi, E = 29500 ksi, bent about its major axis, fully braced.
+
+**Reference.** Elastic local and distortional buckling of the section (the guide uses the finite strip program CUFSM and prints two decimals), and Mnl, Mnd, φMn and Mn/Ω of the fully braced beam.
+
+**Source.** AISI, *Direct Strength Method (DSM) Design Guide*, CF06-1, 2006, Section 3.2.1 and Example 8.1.1, p. 17 to 18 and from 78. *Read in the publication.*
+
+| Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
+|---|---|---|---|---|---|---|
+| My | kip·in | 125.858 | 126.55 | 5.5e-03 | 1e-02 | ✅ |
+| Py | kip | 48.4594 | 48.42 | 8.1e-04 | 1e-02 | ✅ |
+| Mcrl / My | - | 0.683184 | 0.67 | 2.0e-02 | 3e-02 | ✅ |
+| Mcrd / My | - | 0.85754 | 0.85 | 8.9e-03 | 3e-02 | ✅ |
+| Pcrl / Py | - | 0.124757 | 0.12 | 4.0e-02 | 4e-02 | ✅ |
+| Pcrd / Py | - | 0.270736 | 0.27 | 2.7e-03 | 3e-02 | ✅ |
+| Mnl, local buckling | kip·in | 94.1486 | 94 | 1.6e-03 | 1e-02 | ✅ |
+| Mnd, distortional | kip·in | 92.8044 | 93 | 2.1e-03 | 1e-02 | ✅ |
+| φMn (LRFD) | kip·in | 83.524 | 84 | 5.7e-03 | 1e-02 | ✅ |
+| Mn/Ω (ASD) | kip·in | 55.5715 | 56 | 7.7e-03 | 1e-02 | ✅ |
+
+<a id="d-24"></a>
+
+### D-24 — Steel deck diaphragm: strength and stiffness
+
+**Model.** WR 20 gage roof deck, three 6 ft spans: 5/8 in. arc spot welds (36/7 at the ends, 36/4 inside), four #10 side-lap screws and three #12 edge screws per span.
+
+**Reference.** Fastener strengths, Sni, Snc, Sne, wind design strength and G'. The panel buckling strength of the example (11.03 kip/ft) is left out: it takes I where Eq. D2.1-1 has I³. It governs neither way.
+
+**Source.** Steel Deck Institute, *Diaphragm Design Manual*, 4th ed., 2015, Example 17, p. 10-81 to 10-92. *Read in the publication.*
+
+| Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
+|---|---|---|---|---|---|---|
+| Arc spot weld Pnf | kip | 2.08824 | 2.088 | 1.2e-04 | 5e-03 | ✅ |
+| Side-lap screw Pns | kip | 0.558037 | 0.558 | 6.7e-05 | 5e-03 | ✅ |
+| Edge screw into the HSS | kip | 0.939535 | 0.94 | 4.9e-04 | 5e-03 | ✅ |
+| Sni, interior panel | kip/ft | 0.945086 | 0.945 | 9.1e-05 | 5e-03 | ✅ |
+| Snc, corner fasteners | kip/ft | 0.964295 | 0.964 | 3.1e-04 | 5e-03 | ✅ |
+| Sne, edge panel | kip/ft | 1.24311 | 1.243 | 9.1e-05 | 5e-03 | ✅ |
+| φSn, wind (LRFD) | kip/ft | 0.661561 | 0.662 | 6.6e-04 | 5e-03 | ✅ |
+| Sn/Ω, wind (ASD) | kip/ft | 0.402164 | 0.402 | 4.1e-04 | 5e-03 | ✅ |
+| Stiffness G' | kip/in | 86.1559 | 86.1 | 6.5e-04 | 5e-03 | ✅ |
+
+<a id="section-d4"></a>
+
+## D4 — Design: masonry
+
+| Case | Title | Group | Max. error | Verdict |
+|---|---|---|---|---|
+| [D-25](#d-25) | Reinforced masonry shear wall: flexure with axial load | Design, TMS 402 | 1.3e-02 | ✅ pass |
+| [D-26](#d-26) | Reinforced masonry shear wall: shear | Design, TMS 402 | 3.4e-04 | ✅ pass |
+| [D-27](#d-27) | Reinforced masonry shear wall: maximum flexural steel | Design, TMS 402 | 1.2e-04 | ✅ pass |
+| [D-28](#d-28) | Masonry house by the simplified method | Design, RNC-07 | 1.2e-04 | ✅ pass |
+
+<a id="d-25"></a>
+
+### D-25 — Reinforced masonry shear wall: flexure with axial load
+
+**Model.** Wall 224 in. long and 7.625 in. thick, ten #6 at 24 in., f'm = 2 ksi, fy = 60 ksi; without axial load and with 465 kip.
+
+**Reference.** Mn by strain compatibility. The book stops its trials with 2.5 and 1.2 kip out of balance; the program solves for the exact neutral axis.
+
+**Source.** N. Taly, *Design of Reinforced Masonry Structures*, 2nd ed., McGraw-Hill, Examples 7.17 and 7.18, p. 7.99 to 7.108. *Read in the publication.*
+
+| Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
+|---|---|---|---|---|---|---|
+| Neutral axis c, no axial load | in | 20.2639 | 20 | 1.3e-02 | 2e-02 | ✅ |
+| Mn, no axial load | kip·ft | 2279.89 | 2297 | 7.4e-03 | 1e-02 | ✅ |
+| Neutral axis c, 465 kip | in | 59.4611 | 60 | 9.0e-03 | 1e-02 | ✅ |
+| φMn, 465 kip | kip·ft | 4728.28 | 4712 | 3.5e-03 | 1e-02 | ✅ |
+
+<a id="d-26"></a>
+
+### D-26 — Reinforced masonry shear wall: shear
+
+**Model.** Clay wall 285 x 7.5 in., f'm = 2500 psi, Pu = 324 kip, Mu/Vu dv = 1.05; block wall 96 x 7.63 in., f'm = 2000 psi, Pu = 18.6 kip.
+
+**Reference.** Vnm = (4 - 1.75 Mu/Vu dv) An √f'm + 0.25 Pu and Vns = 0.5 Av/s fy dv. The example of the clay wall adds them (431.8 kip); the code limits Vn to 4 An √f'm.
+
+**Source.**
+
+- R. E. Klingner, *Masonry Structural Design*, McGraw-Hill, 2010, Section 6.4.3, p. 215 to 218. *Read in the publication.*
+- N. Taly, *Design of Reinforced Masonry Structures*, 2nd ed., McGraw-Hill, Example 7.16, p. 7.94. *Read in the publication.*
+
+| Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
+|---|---|---|---|---|---|---|
+| Clay wall, Vnm | kip | 321.469 | 321.4 | 2.1e-04 | 2e-03 | ✅ |
+| Clay wall, Vns (#5 at 24 in.) | kip | 110.438 | 110.4 | 3.4e-04 | 2e-03 | ✅ |
+| Clay wall, Vn at its limit | kip | 427.5 | 427.5 | < 1e-06 | 1e-09 | ✅ |
+| Block wall, Vnm | lb | 78354.4 | 78354 | 4.8e-06 | 1e-03 | ✅ |
+
+<a id="d-27"></a>
+
+### D-27 — Reinforced masonry shear wall: maximum flexural steel
+
+**Model.** Wall 285 x 7.5 in. with 2001 bars, f'm = 2500 psi, fy = 60 ksi; special (α = 4) and intermediate (α = 3) walls.
+
+**Reference.** With evenly spread steel and no axial load, the critical strain condition gives ρmax = 0.64 f'm εmu / (fy (α εy - εmu)). At that ratio the section must hold no axial load.
+
+**Source.** R. E. Klingner, *Masonry Structural Design*, McGraw-Hill, 2010, Section 6.4.4, Figure 6.29, p. 219 to 222. *Read in the publication.*
+
+| Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
+|---|---|---|---|---|---|---|
+| 1 + N / (f'm b d) at ρmax, α = 4 | - | 1.0001 | 1 | 9.5e-05 | 2e-03 | ✅ |
+| 1 + N / (f'm b d) at ρmax, α = 3 | - | 1.00012 | 1 | 1.2e-04 | 2e-03 | ✅ |
+
+<a id="d-28"></a>
+
+### D-28 — Masonry house by the simplified method
+
+**Model.** Two storeys of 2.5 m, 9 x 7 m in plan, in Managua (zone C, soil II, group B), with the weights of the example: 43.16 and 40.64 ton.
+
+**Reference.** Reduced coefficient of Table 3, base shear c W and Eq. 11 for the storey forces.
+
+**Source.** *Reglamento Nacional de la Construcción*, RNC-07, Nicaragua, 2007, Annex D, Example I, p. 131 to 132. *Read in the publication.*
+
+| Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
+|---|---|---|---|---|---|---|
+| Coefficient c, solid pieces | - | 0.31 | 0.31 | < 1e-06 | 1e-09 | ✅ |
+| Coefficient c, hollow pieces | - | 0.42 | 0.42 | < 1e-06 | 1e-09 | ✅ |
+| Base shear | ton | 25.978 | 25.98 | 7.7e-05 | 1e-03 | ✅ |
+| Force on the roof | ton | 16.968 | 16.97 | 1.2e-04 | 1e-03 | ✅ |
+| Force on the first level | ton | 9.01005 | 9.01 | 5.4e-06 | 1e-03 | ✅ |
+
+<a id="section-d5"></a>
+
+## D5 — Design: composite steel and concrete
+
+| Case | Title | Group | Max. error | Verdict |
+|---|---|---|---|---|
+| [D-29](#d-29) | Composite beam with the deck across it | Design, AISC 360-22 | 3.1e-03 | ✅ pass |
+| [D-30](#d-30) | Composite girder with the deck along it | Design, AISC 360-22 | 8.4e-03 | ✅ pass |
+| [D-31](#d-31) | Walking vibration of an office bay with hot-rolled beams | Design, AISC Design Guide 11 | 7.3e-03 | ✅ pass |
+| [D-32](#d-32) | Walking vibration of an office bay with open web joists | Design, AISC Design Guide 11 | 3.8e-03 | ✅ pass |
+| [D-33](#d-33) | Moment of inertia of a K-series joist | Design, SJI | 1.3e-03 | ✅ pass |
+
+<a id="d-29"></a>
+
+### D-29 — Composite beam with the deck across it
+
+**Model.** W21x50, Fy = 50 ksi, 45 ft span at 10 ft; 4 1/2 in. of 4 ksi concrete over a 3 in. deck; 3/4 in. studs in the weak position.
+
+**Reference.** Stud strength, flexural strength of the partially composite section and lower bound moment of inertia, as printed (three figures).
+
+**Source.** AISC, *Design Examples*, v16.0 (AISC 360-22, 16th ed. Manual), Example I.1, p. I-10 to I-11. *Read in the publication.*
+
+| Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
+|---|---|---|---|---|---|---|
+| Stud strength Qn, one per rib | kip | 17.2297 | 17.2 | 1.7e-03 | 1e-02 | ✅ |
+| Stud strength Qn, two per rib | kip | 14.6452 | 14.6 | 3.1e-03 | 1e-02 | ✅ |
+| Compression block a | in | 0.946078 | 0.946 | 8.3e-05 | 1e-02 | ✅ |
+| φMn with ΣQn = 386 kip | kip·ft | 769.736 | 769 | 9.6e-04 | 1e-02 | ✅ |
+| Lower bound inertia ILB | in4 | 2521.24 | 2520 | 4.9e-04 | 1e-02 | ✅ |
+
+<a id="d-30"></a>
+
+### D-30 — Composite girder with the deck along it
+
+**Model.** W24x76, Fy = 50 ksi, 30 ft span, effective width 90 in.; the slab of D-29; ΣQn = 560 kip for strength and 581 kip for deflection.
+
+**Reference.** The direct calculation of the example: Mn, Qn, Itr, ILB and the equivalent inertia.
+
+**Source.** AISC, *Design Examples*, v16.0 (AISC 360-22, 16th ed. Manual), Example I.2, p. I-26 to I-34. *Read in the publication.*
+
+| Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
+|---|---|---|---|---|---|---|
+| Stud strength Qn | kip | 21.5371 | 21.5 | 1.7e-03 | 1e-02 | ✅ |
+| Compression block a | in | 1.83007 | 1.83 | 3.6e-05 | 1e-02 | ✅ |
+| Mn at 50 % composite action | kip·ft | 1408.1 | 1420 | 8.4e-03 | 1e-02 | ✅ |
+| Transformed inertia Itr | in4 | 6772.16 | 6790 | 2.6e-03 | 1e-02 | ✅ |
+| Lower bound inertia ILB | in4 | 4718.75 | 4730 | 2.4e-03 | 1e-02 | ✅ |
+| Equivalent inertia | in4 | 5465.09 | 5480 | 2.7e-03 | 1e-02 | ✅ |
+
+<a id="d-31"></a>
+
+### D-31 — Walking vibration of an office bay with hot-rolled beams
+
+**Model.** Exterior bay: W18x35 beams of 35 ft at 10 ft on a W21x50 girder of 30 ft, 5 1/4 in. of lightweight concrete, 3 % damping.
+
+**Reference.** Every step the example prints, from the transformed inertias to ap/g.
+
+**Source.** AISC Design Guide 11, *Vibrations of Steel-Framed Structural Systems*, 2nd ed., Example 4.1, p. 30 to 37. *Read in the publication.*
+
+| Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
+|---|---|---|---|---|---|---|
+| Beam inertia Ij | in4 | 1833.47 | 1840 | 3.5e-03 | 1e-02 | ✅ |
+| Beam deflection | in | 0.377833 | 0.376 | 4.9e-03 | 1e-02 | ✅ |
+| Beam frequency | Hz | 5.75329 | 5.77 | 2.9e-03 | 1e-02 | ✅ |
+| Beam panel width | ft | 32.2355 | 32.2 | 1.1e-03 | 1e-02 | ✅ |
+| Beam panel weight | lb | 100696 | 101000 | 3.0e-03 | 1e-02 | ✅ |
+| Girder inertia Ig | in4 | 3274.42 | 3280 | 1.7e-03 | 1e-02 | ✅ |
+| Girder deflection | in | 0.409283 | 0.408 | 3.1e-03 | 1e-02 | ✅ |
+| Girder frequency | Hz | 5.52782 | 5.54 | 2.2e-03 | 1e-02 | ✅ |
+| Girder panel width | ft | 63.8919 | 63.8 | 1.4e-03 | 1e-02 | ✅ |
+| Girder panel weight | lb | 116785 | 116000 | 6.8e-03 | 1e-02 | ✅ |
+| Floor frequency fn | Hz | 3.98609 | 3.99 | 9.8e-04 | 1e-02 | ✅ |
+| Equivalent weight W | lb | 108773 | 109000 | 2.1e-03 | 1e-02 | ✅ |
+| Peak acceleration ap/g | - | 0.00493598 | 0.0049 | 7.3e-03 | 1e-02 | ✅ |
+
+<a id="d-32"></a>
+
+### D-32 — Walking vibration of an office bay with open web joists
+
+**Model.** Interior bay: 30K12 joists of 30 ft at 4 ft on a W24x55 girder of 20 ft, 5 in. of normal weight concrete, 3 % damping.
+
+**Reference.** Every step the example prints, with the joist shear reduction (3-9a) and the joist seats on the girder (3-11).
+
+**Source.** AISC Design Guide 11, *Vibrations of Steel-Framed Structural Systems*, 2nd ed., Example 4.2, p. 37 to 45. *Read in the publication.*
+
+| Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
+|---|---|---|---|---|---|---|
+| Beam inertia Ij | in4 | 586.88 | 587 | 2.0e-04 | 1e-02 | ✅ |
+| Beam deflection | in | 0.311825 | 0.312 | 5.6e-04 | 1e-02 | ✅ |
+| Beam frequency | Hz | 6.33301 | 6.33 | 4.8e-04 | 1e-02 | ✅ |
+| Beam panel width | ft | 31.2577 | 31.2 | 1.9e-03 | 1e-02 | ✅ |
+| Beam panel weight | lb | 68266.9 | 68100 | 2.5e-03 | 1e-02 | ✅ |
+| Girder inertia Ig | in4 | 2300.28 | 2300 | 1.2e-04 | 1e-02 | ✅ |
+| Girder deflection | in | 0.120831 | 0.121 | 1.4e-03 | 1e-02 | ✅ |
+| Girder frequency | Hz | 10.1737 | 10.2 | 2.6e-03 | 1e-02 | ✅ |
+| Girder panel width | ft | 37.6364 | 37.7 | 1.7e-03 | 1e-02 | ✅ |
+| Girder panel weight | lb | 56178.5 | 56300 | 2.2e-03 | 1e-02 | ✅ |
+| Floor frequency fn | Hz | 5.37644 | 5.37 | 1.2e-03 | 1e-02 | ✅ |
+| Equivalent weight W | lb | 65865.2 | 65700 | 2.5e-03 | 1e-02 | ✅ |
+| Peak acceleration ap/g | - | 0.00501073 | 0.00503 | 3.8e-03 | 1e-02 | ✅ |
+
+<a id="d-33"></a>
+
+### D-33 — Moment of inertia of a K-series joist
+
+**Model.** 24K7 of 40 ft, with 148 lb/ft for L/360.
+
+**Reference.** IJ = 26.767 W (L - 0.33)³ 10⁻⁶ from the L/360 load of the load table.
+
+**Source.** Vulcraft, *Steel Joist and Joist Girder Systems* manual, V2020.1J, Joist moment of inertia and deflection, p. 21. *Read in the publication.*
+
+| Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
+|---|---|---|---|---|---|---|
+| Joist inertia IJ | in4 | 247.314 | 247 | 1.3e-03 | 5e-03 | ✅ |
+
+<a id="section-d6"></a>
+
+## D6 — Design: foundations and base plates
+
+| Case | Title | Group | Max. error | Verdict |
+|---|---|---|---|---|
+| [D-34](#d-34) | Base plate under axial load, with and without confinement | Design, AISC Design Guide 1 | 2.8e-03 | ✅ pass |
+| [D-35](#d-35) | Base plate with a small and a large moment | Design, AISC Design Guide 1 | 8.3e-03 | ✅ pass |
+| [D-36](#d-36) | Isolated footing: shear, flexure and punching | Design, ACI 318-19 | < 1e-06 | ✅ pass |
+| [D-37](#d-37) | Cast-in-place concrete pile | Design, ACI 318-19 | 9.7e-03 | ✅ pass |
+| [D-45](#d-45) | Pile cap on five piles, with strut-and-tie | Design, ACI 318-19 | 7.7e-03 | ✅ pass |
+| [D-46](#d-46) | Pile cap on eight piles | Design, ACI 318-14 13.4.2 | 5.2e-02 | ✅ pass |
+| [D-47](#d-47) | Mat foundation on soil springs, with a moment | Design, ACI 318-19 | 4.8e-03 | ✅ pass |
+
+<a id="d-34"></a>
+
+### D-34 — Base plate under axial load, with and without confinement
+
+**Model.** W12x96 with Pu = 700 kip, f'c = 3 ksi, Fy = 36 ksi: a 22 x 20 in. plate with A2 = A1, and a 20 x 18 in. plate on a 24 x 24 in. pedestal.
+
+**Reference.** φcPp and the required plate thickness (LRFD).
+
+**Source.** J. M. Fisher and L. A. Kloiber, AISC Design Guide 1, *Base Plate and Anchor Rod Design*, 2nd ed., 2006, Examples 4.1 and 4.2, p. 31 to 33. *Read in the publication.*
+
+| Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
+|---|---|---|---|---|---|---|
+| 22 x 20 in.: φcPp | kip | 729.3 | 729 | 4.1e-04 | 5e-03 | ✅ |
+| 22 x 20 in.: plate thickness | in | 1.60448 | 1.6 | 2.8e-03 | 5e-03 | ✅ |
+| 20 x 18 in. confined: φcPp | kip | 716.04 | 716 | 5.6e-05 | 5e-03 | ✅ |
+| 20 x 18 in. confined: plate thickness | in | 1.42737 | 1.43 | 1.8e-03 | 5e-03 | ✅ |
+
+<a id="d-35"></a>
+
+### D-35 — Base plate with a small and a large moment
+
+**Model.** W12x96 with Pu = 376 kip, f'c = 4 ksi, Fy = 36 ksi: 19 x 19 in. with Mu = 940 kip·in, and 22 x 22 in. with Mu = 3600 kip·in and the rods 1.5 in. from the edge.
+
+**Reference.** Eccentricity, bearing length, tension of the rods and plate thickness (LRFD).
+
+**Source.** J. M. Fisher and L. A. Kloiber, AISC Design Guide 1, *Base Plate and Anchor Rod Design*, 2nd ed., 2006, Examples 4.6 and 4.7, p. 37 to 40. *Read in the publication.*
+
+| Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
+|---|---|---|---|---|---|---|
+| Small moment: eccentricity e | in | 2.5 | 2.5 | < 1e-06 | 5e-03 | ✅ |
+| Small moment: bearing length Y | in | 14 | 14 | < 1e-06 | 5e-03 | ✅ |
+| Small moment: plate thickness | in | 1.3647 | 1.36 | 3.5e-03 | 5e-03 | ✅ |
+| Large moment: eccentricity e | in | 9.57447 | 9.57 | 4.7e-04 | 5e-03 | ✅ |
+| Large moment: bearing length Y | in | 9.3095 | 9.3 | 1.0e-03 | 5e-03 | ✅ |
+| Large moment: rod tension Tu | kip | 76.6277 | 76 | 8.3e-03 | 2e-02 | ✅ |
+| Large moment: plate thickness | in | 2.26042 | 2.26 | 1.9e-04 | 5e-03 | ✅ |
+
+<a id="d-36"></a>
+
+### D-36 — Isolated footing: shear, flexure and punching
+
+**Model.** Square footing of 2.5 m and 600 mm, column of 400 mm, φ16 at 150 mm both ways, f'c = 21 MPa, fy = 420 MPa, Pu = 1500 kN.
+
+**Reference.** By hand from the uniform pressure Pu / A: one-way shear at d from the column, flexure at its face, and two-way shear at d/2 around it.
+
+**Source.** ACI 318-19, *Building Code Requirements for Structural Concrete*, Tables 22.5.5.1 and 22.6.5.2, Equation 22.5.5.1.3, p. 419 and 430. *Read in the publication.*
+
+| Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
+|---|---|---|---|---|---|---|
+| One-way shear ratio | - | 0.983399 | 0.983399 | < 1e-06 | 1e-03 | ✅ |
+| Flexure ratio | - | 0.520945 | 0.520945 | < 1e-06 | 1e-03 | ✅ |
+| Punching ratio | - | 0.764043 | 0.764043 | < 1e-06 | 2e-03 | ✅ |
+
+<a id="d-37"></a>
+
+### D-37 — Cast-in-place concrete pile
+
+**Model.** Pile of 16 in. with six #6 and a #3 spiral at 4 in., f'c = 5 ksi, fy = 60 ksi.
+
+**Reference.** φPn,max, φVn, the moment 3 √f'c S that sets the reinforced length, and the volumetric ratio of the spiral.
+
+**Source.** SEAOC, *2012 IBC Structural/Seismic Design Manual*, Volume 3: Examples for Concrete Buildings, Design Example 5, p. 183 to 186. *Read in the publication.*
+
+| Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
+|---|---|---|---|---|---|---|
+| φPn,max | kip | 520.88 | 521 | 2.3e-04 | 2e-03 | ✅ |
+| φVn without axial load | kip | 53.9165 | 53.4 | 9.7e-03 | 1e-02 | ✅ |
+| 3 √f'c S | kip·in | 84.9253 | 85 | 8.8e-04 | 1e-02 | ✅ |
+| Volumetric ratio of the spiral | - | 0.011 | 0.011 | < 1e-06 | 1e-02 | ✅ |
+| Required volumetric ratio | - | 0.005 | 0.005 | < 1e-06 | 1e-09 | ✅ |
+
+<a id="d-45"></a>
+
+### D-45 — Pile cap on five piles, with strut-and-tie
+
+**Model.** Five 14 in. square piles at ±42 in. under a 120 in. square cap, d = 39.5 in., column of 24 in., f'c = 4 ksi, fy = 60 ksi. Pu = 1100 kip, and Pu = 940 kip with Mu = 560 kip·ft. The truss has the example's node and depth.
+
+**Reference.** Pile forces with and without moment, flexure at the face, punching strength with the size effect, and the strut and ties to a corner pile.
+
+**Source.** ACI MNL-17(21), *ACI Reinforced Concrete Design Handbook*, Volume 2, 2021, Strut-and-tie Example 5, p. 246 to 259. *Read in the publication.*
+
+| Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
+|---|---|---|---|---|---|---|
+| Axial load: factored pile force | kip | 220 | 220 | < 1e-06 | 1e-03 | ✅ |
+| With moment: largest pile force | kip | 228 | 228 | < 1e-06 | 1e-03 | ✅ |
+| With moment: smallest pile force | kip | 148 | 148 | < 1e-06 | 1e-03 | ✅ |
+| Mu at the face of the column | kip·ft | 1140 | 1140 | < 1e-06 | 1e-03 | ✅ |
+| φvc of the punching section | psi | 119.076 | 120 | 7.7e-03 | 1e-02 | ✅ |
+| Strut angle | ° | 30.7945 | 30.8 | 1.8e-04 | 2e-03 | ✅ |
+| Strut force | kip | 429.72 | 430 | 6.5e-04 | 2e-03 | ✅ |
+| Strut strength at the pile, φFns | kip | 429.526 | 430.5 | 2.3e-03 | 5e-03 | ✅ |
+| Tie force, two piles | kip | 522.034 | 522 | 6.5e-05 | 1e-03 | ✅ |
+
+<a id="d-46"></a>
+
+### D-46 — Pile cap on eight piles
+
+**Model.** Eight 12 in. piles in rows of 3, 2 and 3 at 3 ft, cap of 8.5 x 7.75 ft, d = 26 in., column of 22 in., f'c = 4 ksi, Pu = 910 kip.
+
+**Reference.** Pile force, one-way shear with the piles that cross the section, and the moments at the face of the column.
+
+**Source.** StructurePoint, *Reinforced Concrete Pile Foundation (Pile Cap) Design (ACI 318-14)*. *Read in the publication.*
+
+| Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
+|---|---|---|---|---|---|---|
+| Factored pile force | kip | 113.75 | 114 | 2.2e-03 | 5e-03 | ✅ |
+| One-way shear, long direction | kip | 94.7916 | 96 | 1.3e-02 | 2e-02 | ✅ |
+| One-way shear, short direction | kip | 14.2187 | 15 | 5.2e-02 | 6e-02 | ✅ |
+| Mu, long direction | kip·ft | 540.312 | 541.5 | 2.2e-03 | 5e-03 | ✅ |
+| Mu, short direction | kip·ft | 582.968 | 584.3 | 2.3e-03 | 5e-03 | ✅ |
+
+<a id="d-47"></a>
+
+### D-47 — Mat foundation on soil springs, with a moment
+
+**Model.** Mat of 6 x 6 m and 800 mm on springs of 20 MN/m³, 24 x 24 ShellMITC4 a thousand times as stiff as concrete, central column of 500 mm with P = 2000 kN and M = 400 kN·m.
+
+**Reference.** By hand from the plane of pressures P/A + M x / I: the soil, the moment at the face of the column, the one-way shear at d, and the two-way shear with the moment and the soil inside the section.
+
+**Source.** ACI 318-19, *Building Code Requirements for Structural Concrete*, Tables 22.5.5.1 and 22.6.5.2, p. 419 and 430. *Read in the publication.*
+
+| Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
+|---|---|---|---|---|---|---|
+| Largest soil pressure | kPa | 66.6254 | 66.6667 | 6.2e-04 | 1e-03 | ✅ |
+| Smallest soil pressure | kPa | 44.4735 | 44.4444 | 6.5e-04 | 1e-03 | ✅ |
+| Mu at the face of the column | kN·m | 1440.75 | 1435.47 | 3.7e-03 | 1e-02 | ✅ |
+| One-way shear at d | kN | 775.225 | 771.533 | 4.8e-03 | 1e-02 | ✅ |
+| Two-way shear force | kN | 1952.77 | 1952.79 | 6.8e-06 | 1e-03 | ✅ |
+| Two-way shear stress | MPa | 0.68265 | 0.682654 | 5.7e-06 | 1e-03 | ✅ |
+
+<a id="section-r1"></a>
+
+## R1 — Reports: model and results report
+
+| Case | Title | Group | Max. error | Verdict |
+|---|---|---|---|---|
+| [R-01](#r-01) | Static results in the report | Reports, HTML | < 1e-06 | ✅ pass |
+| [R-02](#r-02) | The same report in every unit system | Reports, units | 4.5e-04 | ✅ pass |
+| [R-03](#r-03) | Modal and response spectrum results in the report | Reports, HTML | 8.3e-04 | ✅ pass |
+| [R-04](#r-04) | Storey response in the report | Reports, HTML | < 1e-06 | ✅ pass |
+| [R-05](#r-05) | Design ratios in the report | Reports, design | 1.3e-03 | ✅ pass |
+| [R-06](#r-06) | The report in Word and in Spanish | Reports, formats | < 1e-06 | ✅ pass |
+
+<a id="r-01"></a>
+
+### R-01 — Static results in the report
+
+**Model.** Beam of 6 m, EI = 20 MN·m², pinned at one end and on a vertical spring of 5 MN/m at the other, with D = 20 and L = 10 kN/m. The model is in N and m and the report in kN and mm.
+
+**Reference.** 5wL⁴/384EI plus half the settlement of the spring, wL/2 at each end, and the statics of the whole beam.
+
+**Source.** Derived here from the principles named above; no publication is cited.
+
+| Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
+|---|---|---|---|---|---|---|
+| Peak displacement, D | mm | -22.875 | -22.875 | < 1e-06 | 5e-04 | ✅ |
+| Reaction at the pin, D | kN | 60 | 60 | < 1e-06 | 5e-04 | ✅ |
+| Reaction at the spring, D | kN | 60 | 60 | < 1e-06 | 5e-04 | ✅ |
+| Sum of the reactions, D | kN | 120 | 120 | < 1e-06 | 5e-04 | ✅ |
+| Total Fz, D | kN | 120 | 120 | < 1e-06 | 5e-04 | ✅ |
+| Total My about the origin, D | kN·mm | -360000 | -360000 | < 1e-06 | 5e-04 | ✅ |
+| Total Fz, 1.2D+1.6L | kN | 240 | 240 | < 1e-06 | 5e-04 | ✅ |
+| Total Fz, envelope of D and -L, Max | kN | 120 | 120 | < 1e-06 | 5e-04 | ✅ |
+| Total Fz, envelope of D and -L, Min | kN | -60 | -60 | < 1e-06 | 5e-04 | ✅ |
+
+<a id="r-02"></a>
+
+### R-02 — The same report in every unit system
+
+**Model.** Beam of 6 m, EI = 20 MN·m², pinned at one end and on a vertical spring of 5 MN/m at the other, with D = 20 and L = 10 kN/m.
+
+**Reference.** Each number, converted to SI with the unit printed in its own header, is the value of R-01. 1 in = 0.0254 m and 1 kip = 4448.2216152605 N.
+
+**Source.** Derived here from the principles named above; no publication is cited.
+
+| Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
+|---|---|---|---|---|---|---|
+| Displacement (m, N) | m | -0.02287 | -0.022875 | 2.2e-04 | 5e-04 | ✅ |
+| Total Fz (m, N) | N | 120000 | 120000 | < 1e-06 | 5e-04 | ✅ |
+| Total My (m, N) | N·m | -360000 | -360000 | < 1e-06 | 5e-04 | ✅ |
+| Displacement (mm, N) | m | -0.022875 | -0.022875 | < 1e-06 | 5e-04 | ✅ |
+| Total Fz (mm, N) | N | 120000 | 120000 | < 1e-06 | 5e-04 | ✅ |
+| Total My (mm, N) | N·m | -360000 | -360000 | < 1e-06 | 5e-04 | ✅ |
+| Displacement (ft, kip) | m | -0.0228752 | -0.022875 | 1.0e-05 | 5e-04 | ✅ |
+| Total Fz (ft, kip) | N | 120000 | 120000 | 2.7e-06 | 5e-04 | ✅ |
+| Total My (ft, kip) | N·m | -359999 | -360000 | 1.4e-06 | 5e-04 | ✅ |
+| Displacement (in, kip) | m | -0.0228854 | -0.022875 | 4.5e-04 | 5e-04 | ✅ |
+| Total Fz (in, kip) | N | 120000 | 120000 | 2.7e-06 | 5e-04 | ✅ |
+| Total My (in, kip) | N·m | -360000 | -360000 | < 1e-06 | 5e-04 | ✅ |
+| Displacement (m, kN) | m | -0.02287 | -0.022875 | 2.2e-04 | 5e-04 | ✅ |
+| Total Fz (m, kN) | N | 120000 | 120000 | < 1e-06 | 5e-04 | ✅ |
+| Total My (m, kN) | N·m | -360000 | -360000 | < 1e-06 | 5e-04 | ✅ |
+| Displacement (mm, kN) | m | -0.022875 | -0.022875 | < 1e-06 | 5e-04 | ✅ |
+| Total Fz (mm, kN) | N | 120000 | 120000 | < 1e-06 | 5e-04 | ✅ |
+| Total My (mm, kN) | N·m | -360000 | -360000 | < 1e-06 | 5e-04 | ✅ |
+| Displacement (m, kgf) | m | -0.02287 | -0.022875 | 2.2e-04 | 5e-04 | ✅ |
+| Total Fz (m, kgf) | N | 120000 | 120000 | < 1e-06 | 5e-04 | ✅ |
+| Total My (m, kgf) | N·m | -360000 | -360000 | < 1e-06 | 5e-04 | ✅ |
+| Displacement (cm, kgf) | m | -0.02287 | -0.022875 | 2.2e-04 | 5e-04 | ✅ |
+| Total Fz (cm, kgf) | N | 120000 | 120000 | < 1e-06 | 5e-04 | ✅ |
+| Total My (cm, kgf) | N·m | -360002 | -360000 | 5.9e-06 | 5e-04 | ✅ |
+| Displacement (m, tonf) | m | -0.02287 | -0.022875 | 2.2e-04 | 5e-04 | ✅ |
+| Total Fz (m, tonf) | N | 120004 | 120000 | 3.3e-05 | 5e-04 | ✅ |
+| Total My (m, tonf) | N·m | -360002 | -360000 | 5.9e-06 | 5e-04 | ✅ |
+| Displacement (in, lb) | m | -0.0228854 | -0.022875 | 4.5e-04 | 5e-04 | ✅ |
+| Total Fz (in, lb) | N | 120000 | 120000 | < 1e-06 | 5e-04 | ✅ |
+| Total My (in, lb) | N·m | -359970 | -360000 | 8.4e-05 | 5e-04 | ✅ |
+| Displacement (ft, lb) | m | -0.0228752 | -0.022875 | 1.0e-05 | 5e-04 | ✅ |
+| Total Fz (ft, lb) | N | 120000 | 120000 | < 1e-06 | 5e-04 | ✅ |
+| Total My (ft, lb) | N·m | -360000 | -360000 | < 1e-06 | 5e-04 | ✅ |
+
+<a id="r-03"></a>
+
+### R-03 — Modal and response spectrum results in the report
+
+**Model.** Two masses of 20 t on two springs of 8 MN/m, flat spectrum Sa = 3 m/s².
+
+**Reference.** The closed form of V-32: ω² = (3 ∓ √5)/2 k/m, modal masses and the SRSS base shear.
+
+**Source.** Derived here from the principles named above; no publication is cited.
+
+| Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
+|---|---|---|---|---|---|---|
+| Period T1 | s | 0.508 | 0.50832 | 6.3e-04 | 1e-03 | ✅ |
+| Frequency f1 | Hz | 1.967 | 1.96726 | 1.3e-04 | 5e-04 | ✅ |
+| Mass ratio, mode 1 | - | 0.947 | 0.947214 | 2.3e-04 | 1e-03 | ✅ |
+| Period T2 | s | 0.194 | 0.194161 | 8.3e-04 | 1e-03 | ✅ |
+| Frequency f2 | Hz | 5.15 | 5.15036 | 7.0e-05 | 5e-04 | ✅ |
+| Mass ratio, mode 2 | - | 0.05279 | 0.0527864 | 6.8e-05 | 1e-03 | ✅ |
+| Base shear, SRSS | N | 113842 | 113842 | < 1e-06 | 5e-04 | ✅ |
+
+<a id="r-04"></a>
+
+### R-04 — Storey response in the report
+
+**Model.** Column of two storeys of 3 m, EI = 20 MN·m², 10 kN at the first level and 20 kN at the second.
+
+**Reference.** Cantilever with two loads: displacements P a²(3x - a)/6EI, drift between levels and the loads above each storey.
+
+**Source.** Derived here from the principles named above; no publication is cited.
+
+| Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
+|---|---|---|---|---|---|---|
+| Level 2: displacement | m | 0.08325 | 0.08325 | < 1e-06 | 5e-04 | ✅ |
+| Level 2: drift ratio | - | 0.01875 | 0.01875 | < 1e-06 | 5e-04 | ✅ |
+| Level 2: shear | N | 20000 | 20000 | < 1e-06 | 5e-04 | ✅ |
+| Level 1: displacement | m | 0.027 | 0.027 | < 1e-06 | 5e-04 | ✅ |
+| Level 1: drift ratio | - | 0.009 | 0.009 | < 1e-06 | 5e-04 | ✅ |
+| Level 1: shear | N | 30000 | 30000 | < 1e-06 | 5e-04 | ✅ |
+
+<a id="r-05"></a>
+
+### R-05 — Design ratios in the report
+
+**Model.** The beams of D-05 (W18X50) and D-15 (300 x 500 mm), each in its own report.
+
+**Reference.** wL²/8 over φMn: F2-3 and F2-4 with Cb = 1.136 for the steel beam, the rectangular stress block for the concrete one.
+
+**Source.** ANSI/AISC 360-16, *Specification for Structural Steel Buildings*, Equations F2-3 and F2-4, p. 16.1-47. *Read in the publication.*
+
+| Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
+|---|---|---|---|---|---|---|
+| Steel beam: governing ratio | - | 0.645 | 0.645844 | 1.3e-03 | 5e-03 | ✅ |
+| Concrete beam: governing ratio | - | 1.838 | 1.83827 | 1.5e-04 | 1e-02 | ✅ |
+
+<a id="r-06"></a>
+
+### R-06 — The report in Word and in Spanish
+
+**Model.** The report of R-01.
+
+**Reference.** Every table cell with a number holds the same numbers as the English HTML page.
+
+**Source.** Derived here from the principles named above; no publication is cited.
+
+| Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
+|---|---|---|---|---|---|---|
+| English, HTML: cells that agree | - | 109 | 109 | < 1e-06 | 0e+00 | ✅ |
+| English, Word: cells that agree | - | 109 | 109 | < 1e-06 | 0e+00 | ✅ |
+| Spanish, HTML: cells that agree | - | 109 | 109 | < 1e-06 | 0e+00 | ✅ |
+| Spanish, Word: cells that agree | - | 109 | 109 | < 1e-06 | 0e+00 | ✅ |
+
+<a id="section-r2"></a>
+
+## R2 — Reports: calculation memory
+
+| Case | Title | Group | Max. error | Verdict |
+|---|---|---|---|---|
+| [D-06](#d-06) | Calculation memory of the D-05 beam | Design, AISC 360-22 | < 1e-06 | ✅ pass |
+| [R-07](#r-07) | Numbers of the calculation memory, by hand | Reports, calculation memory | 2.1e-03 | ✅ pass |
+| [R-08](#r-08) | Calculation memory in four formats and two languages | Reports, calculation memory | < 1e-06 | ✅ pass |
+
+<a id="d-06"></a>
+
+### D-06 — Calculation memory of the D-05 beam
+
+**Model.** The D-05 beam, rendered as the English HTML calculation memory.
+
+**Reference.** Every limit state and calculation step of the member check appears in the memory.
+
+**Source.** Derived here from the principles named above; no publication is cited.
+
+| Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
+|---|---|---|---|---|---|---|
+| Limit states printed in the member sheet | - | 6 | 6 | < 1e-06 | 0e+00 | ✅ |
+| Calculation steps printed | - | 20 | 20 | < 1e-06 | 0e+00 | ✅ |
+| Governing ratio printed | - | 1 | 1 | < 1e-06 | 0e+00 | ✅ |
+
+<a id="r-07"></a>
+
+### R-07 — Numbers of the calculation memory, by hand
+
+**Model.** The D-05 beam.
+
+**Reference.** KL/r, wL²/8 and φMn by F2-3 and F2-4 with Cb = 1.136 at midspan; wL/2 and φVn = 0.6 Fy d tw at the support.
+
+**Source.** ANSI/AISC 360-16, *Specification for Structural Steel Buildings*, Equations F2-3 and F2-4, p. 16.1-47. *Read in the publication.*
+
+| Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
+|---|---|---|---|---|---|---|
+| Slenderness Ky Ly / ry | - | 145.455 | 145.455 | 3.1e-06 | 5e-04 | ✅ |
+| Moment demand | kip·in | 1584 | 1584 | < 1e-06 | 5e-04 | ✅ |
+| φMn | kip·in | 2455.72 | 2452.61 | 1.3e-03 | 5e-03 | ✅ |
+| Flexure ratio | - | 0.645 | 0.645844 | 1.3e-03 | 5e-03 | ✅ |
+| Shear demand | kip | 26.4 | 26.4 | < 1e-06 | 5e-04 | ✅ |
+| φVn | kip | 191.7 | 191.7 | < 1e-06 | 5e-04 | ✅ |
+| Shear ratio | - | 0.138 | 0.137715 | 2.1e-03 | 5e-03 | ✅ |
+
+<a id="r-08"></a>
+
+### R-08 — Calculation memory in four formats and two languages
+
+**Model.** The D-05 beam as HTML, Markdown, LaTeX and OpenDocument, in English and Spanish.
+
+**Reference.** Demand, capacity, ratio and every step are the values of the check, and each cell with a number is the same in every format and language.
+
+**Source.** Derived here from the principles named above; no publication is cited.
+
+| Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
+|---|---|---|---|---|---|---|
+| Values printed as computed | - | 38 | 38 | < 1e-06 | 0e+00 | ✅ |
+| English, HTML: cells that agree | - | 122 | 122 | < 1e-06 | 0e+00 | ✅ |
+| English, Markdown: cells that agree | - | 122 | 122 | < 1e-06 | 0e+00 | ✅ |
+| English, LaTeX: cells that agree | - | 122 | 122 | < 1e-06 | 0e+00 | ✅ |
+| English, OpenDocument: cells that agree | - | 122 | 122 | < 1e-06 | 0e+00 | ✅ |
+| Spanish, HTML: cells that agree | - | 122 | 122 | < 1e-06 | 0e+00 | ✅ |
+| Spanish, Markdown: cells that agree | - | 122 | 122 | < 1e-06 | 0e+00 | ✅ |
+| Spanish, LaTeX: cells that agree | - | 122 | 122 | < 1e-06 | 0e+00 | ✅ |
+| Spanish, OpenDocument: cells that agree | - | 122 | 122 | < 1e-06 | 0e+00 | ✅ |
+
+<a id="section-r3"></a>
+
+## R3 — Reports: results workbook
+
+| Case | Title | Group | Max. error | Verdict |
+|---|---|---|---|---|
+| [R-09](#r-09) | Results workbook of a combination, by hand | Reports, workbook | < 1e-06 | ✅ pass |
+| [R-10](#r-10) | Results workbook against the stored results | Reports, workbook | < 1e-06 | ✅ pass |
+
+<a id="r-09"></a>
+
+### R-09 — Results workbook of a combination, by hand
+
+**Model.** Beam of 6 m, EI = 20 MN·m², pinned at one end and on a vertical spring of 5 MN/m at the other, with D = 20 and L = 10 kN/m. Read from the .xlsx file.
+
+**Reference.** The closed forms of R-01 for 1.2D + 1.6L, wL²/8 and the mass A L 7850 kg/m³. The workbook keeps every digit, so nothing is allowed for rounding.
+
+**Source.** Derived here from the principles named above; no publication is cited.
+
+| Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
+|---|---|---|---|---|---|---|
+| Midspan displacement | mm | -45.75 | -45.75 | < 1e-06 | 1e-09 | ✅ |
+| Reaction at the spring | kN | 120 | 120 | < 1e-06 | 1e-09 | ✅ |
+| Total Fz | kN | 240 | 240 | < 1e-06 | 1e-09 | ✅ |
+| Total My | kN·mm | -720000 | -720000 | < 1e-06 | 1e-09 | ✅ |
+| Midspan moment | kN·mm | 180000 | 180000 | < 1e-06 | 1e-09 | ✅ |
+| Steel mass | kg | 471 | 471 | < 1e-06 | 1e-09 | ✅ |
+
+<a id="r-10"></a>
+
+### R-10 — Results workbook against the stored results
+
+**Model.** The workbook of R-09, read from the .xlsx and from the .ods file.
+
+**Reference.** Every displacement, reaction and element force of the cases, converted here.
+
+**Source.** Derived here from the principles named above; no publication is cited.
+
+| Quantity | Unit | OpenSees Studio | Reference | Rel. error | Tolerance | |
+|---|---|---|---|---|---|---|
+| xlsx: values equal to the results | - | 54 | 54 | < 1e-06 | 0e+00 | ✅ |
+| ods: values equal to the results | - | 54 | 54 | < 1e-06 | 0e+00 | ✅ |
+| Cells that agree, .xlsx and .ods | - | 264 | 264 | < 1e-06 | 0e+00 | ✅ |

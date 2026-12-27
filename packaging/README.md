@@ -205,7 +205,20 @@ The binaries themselves are **not signed** unless the repository has signing
 secrets configured, which is why the READMEs tell users about the Gatekeeper
 and SmartScreen prompts. `desktop.yml` has the signing steps already wired;
 they are skipped when the secrets are absent, so a fork still builds working
-archives. To turn them on, add:
+archives.
+
+### Windows
+
+`desktop.yml` signs `OpenSeesStudio.exe` with a certificate whose key can be
+exported (an older one, or your own HSM), through `WINDOWS_CERT_PFX` /
+`WINDOWS_CERT_PASSWORD`. Since June 2023 a new certificate keeps its key on a
+hardware token or in the issuer's cloud HSM and cannot be exported, so such a
+certificate needs a signing service (SignPath, Azure Artifact Signing). A
+service that takes the executable through `actions/upload-artifact` needs a
+second upload, which `tools/scan_bundles.py`'s rule of one scanned upload per
+job does not allow yet, so none is wired.
+
+### macOS and the secrets
 
 | Secret | What it is |
 | --- | --- |
@@ -215,7 +228,7 @@ archives. To turn them on, add:
 | `MACOS_NOTARY_APPLE_ID` | Apple ID used with `notarytool` |
 | `MACOS_NOTARY_TEAM_ID` | team id |
 | `MACOS_NOTARY_PASSWORD` | app-specific password for that Apple ID |
-| `WINDOWS_CERT_PFX` | base64 of the code-signing certificate (`.pfx`) |
+| `WINDOWS_CERT_PFX` | base64 of an exportable code-signing certificate (`.pfx`) |
 | `WINDOWS_CERT_PASSWORD` | its password |
 
 Two details that are easy to get wrong, and are why `build.py` has
@@ -224,9 +237,30 @@ and the archive are separate steps, and on macOS the notary ticket is stapled
 afterwards, which means the archive has to be written twice — the second time
 so what users download carries the ticket.
 
-**This path has not been exercised against a real certificate**: it is written
-from the documented tool invocations and gated so that it cannot break an
-unsigned build. Treat the first signed release as the test.
+**These paths have not been exercised against a real certificate**: they are
+written from the documented tool invocations and gated so that they cannot
+break an unsigned build. Treat the first signed release as the test.
+
+### Antivirus false positives
+
+A few antivirus engines flag PyInstaller programs on sight (0.0.87 on
+VirusTotal: Bkav Pro and SecureAge, 2 of 68). Three things in the Windows
+build lower that, and signing does the most:
+
+- `build.py` embeds an icon and a version resource (product name, version,
+  copyright) in `OpenSeesStudio.exe`: an executable with neither looks like a
+  dropper to the heuristics.
+- `desktop.yml` compiles PyInstaller's bootloader from source on the runner
+  instead of using the prebuilt one, which is the same in every PyInstaller
+  program, malware included.
+- UPX stays off (`upx=False` in the spec): packed executables are flagged far
+  more often.
+
+A detection that remains is reported to the vendor with the file's SHA256 and
+the release link. The addresses VirusTotal lists for false positives are at
+<https://docs.virustotal.com/docs/false-positive-contacts> (Bkav:
+`fpreport@bkav.com`; SecureAge: <https://www.secureage.com/support/report-false-positive>).
+Each release is a new file, so a report covers that build only.
 
 ## Cross-platform builds
 

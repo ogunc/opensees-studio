@@ -96,7 +96,10 @@ NOTICES = re.compile(
     # Bilin, ModIMKPeakOriented and ModIMKPinching still build and respond in 3.8
     # (steel_mrf_2storey matches its script with Bilin); OpenSees only advises their
     # replacements for new models.
-    r'DO NOT USE THE "\w+" MATERIAL, IT HAS BEEN REPLACED',
+    r'DO NOT USE THE "\w+" MATERIAL, IT HAS BEEN REPLACED'
+    # Bond_SP01 always reminds that its model is in ksi and inches; the catalog only
+    # offers it in kip-inch projects (``core.catalog`` conversion).
+    r"|For the Strain-Penetration Model: input values in ksi and in",
 )
 
 

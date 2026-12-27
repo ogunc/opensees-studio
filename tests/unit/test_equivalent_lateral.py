@@ -177,6 +177,62 @@ def test_a_diaphragm_takes_the_force_and_the_torque_at_its_retained_node() -> No
     assert all(n not in loads for n in top)
 
 
+def _two_blocks(mass_a: float, mass_b: float) -> Project:
+    """One storey at 3 m with two separate 5 x 5 m blocks, a diaphragm each (audit A2)."""
+    nodes: list[Node] = []
+    diaphragms: list[RigidDiaphragm] = []
+    nid = 1
+    for k, (x0, mass) in enumerate(((0.0, mass_a), (20.0, mass_b)), start=1):
+        tied = []
+        for x, y in ((x0, 0.0), (x0 + 5.0, 0.0), (x0, 5.0), (x0 + 5.0, 5.0)):
+            nodes.append(Node(id=nid, coords=(x, y, 0.0)))
+            nodes.append(Node(id=nid + 1, coords=(x, y, 3.0)))
+            tied.append(nid + 1)
+            nid += 2
+        nodes.append(Node(id=nid, coords=(x0 + 2.5, 2.5, 3.0), mass=(mass, mass, 0, 0, 0, 0)))
+        diaphragms.append(
+            RigidDiaphragm(id=k, perp_dirn=3, retained_node=nid, constrained_nodes=tuple(tied))
+        )
+        nid += 1
+    return Project(
+        nodes=nodes,
+        diaphragms=diaphragms,
+        storeys=[Storey(id=1, name="P1", elevation=3.0)],
+    )
+
+
+def test_two_diaphragms_on_one_floor_share_the_force_by_their_mass() -> None:
+    project = _two_blocks(1000.0, 3000.0)
+    result = equivalent_lateral_forces(project, 0, _asce(period=0.3))
+    loads = nodal_forces(project, result)
+    force = result.levels[0].force
+    assert loads[9][0] == pytest.approx(0.25 * force)
+    assert loads[18][0] == pytest.approx(0.75 * force)
+    assert sum(v[0] for v in loads.values()) == pytest.approx(result.base_shear)
+
+
+def test_each_diaphragm_takes_the_torque_of_its_own_share() -> None:
+    project = _two_blocks(1000.0, 1000.0)
+    result = equivalent_lateral_forces(project, 0, _asce(period=0.3))
+    loads = nodal_forces(project, result, eccentricity_sign=1, ratio=0.05)
+    half = result.levels[0].force / 2.0
+    # Load along X, e = +0.05 x 5 m (the floor's depth in Y): Mz = -F e at each block.
+    for retained in (9, 18):
+        assert loads[retained][0] == pytest.approx(half)
+        assert loads[retained][5] == pytest.approx(-half * 0.25)
+
+
+def test_joints_no_diaphragm_ties_keep_their_share_of_the_floor_force() -> None:
+    project = _two_blocks(1000.0, 1000.0)
+    project.nodes.append(Node(id=50, coords=(40.0, 0.0, 3.0), mass=(2000, 2000, 0, 0, 0, 0)))
+    result = equivalent_lateral_forces(project, 0, _asce(period=0.3))
+    loads = nodal_forces(project, result)
+    force = result.levels[0].force
+    assert loads[9][0] == pytest.approx(0.25 * force)
+    assert loads[18][0] == pytest.approx(0.25 * force)
+    assert loads[50][0] == pytest.approx(0.5 * force)
+
+
 def test_approximate_periods() -> None:
     assert approximate_period("asce7_16", "concrete_mrf", 30.0, 1.0) == pytest.approx(
         0.0466 * 30.0**0.9

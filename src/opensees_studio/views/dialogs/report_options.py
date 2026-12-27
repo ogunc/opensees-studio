@@ -38,7 +38,7 @@ from PySide6.QtWidgets import (
 )
 
 from opensees_studio.core.help import TOPIC_PROPERTY
-from opensees_studio.core.units import UnitSystem
+from opensees_studio.core.units import UnitSystem, unit_system_label
 from opensees_studio.services.report_layout import (
     PAGE_FORMATS,
     VIEWS,
@@ -165,7 +165,7 @@ class ReportOptionsDialog(FittedDialog):
         self._units = QComboBox()
         self._units.addItem(tr("Project display units"), "")
         for system in UnitSystem:
-            self._units.addItem(system.value, system.value)
+            self._units.addItem(unit_system_label(system), system.value)
         index = self._units.findData(options.units)
         self._units.setCurrentIndex(max(index, 0))
         form.addRow("Units of the results:", self._units)

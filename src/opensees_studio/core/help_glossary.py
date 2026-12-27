@@ -234,9 +234,14 @@ _PAGES: dict[str, tuple[str, str, str, tuple[tuple[str, str, str], ...]]] = {
                 "Assign → Area → Shell Formulation; Define → Create Shell from 3 or 4 Nodes",
             ),
             ("ShellNL", "Nine-node shell.", CUSTOM),
-            ("SSPquad / SSPbrick", "Stabilised single-point plane and brick elements.", CUSTOM),
-            ("tri31", "Three-node plane element.", CUSTOM),
-            ("stdBrick / bbarBrick / 20NodeBrick / FourNodeTetrahedron", "Solid elements.", CUSTOM),
+            ("SSPquad", "Stabilised single-point plane element.", CUSTOM),
+            (
+                "stdBrick / bbarBrick / SSPbrick",
+                "Eight-node solid elements (BrickElement).",
+                "File → New Model → Soil Block; scripts (core.BrickElement)",
+            ),
+            ("tri31", "Three-node plane element (Tri31Element).", "scripts (core.Tri31Element)"),
+            ("20NodeBrick / FourNodeTetrahedron", "Solid elements.", CUSTOM),
             (
                 "quadUP / brickUP / bbarQuadUP / bbarBrickUP / 9_4_QuadUP / 20_8_BrickUP / SSPquadUP / SSPbrickUP",
                 "Saturated-soil (u-p) elements.",

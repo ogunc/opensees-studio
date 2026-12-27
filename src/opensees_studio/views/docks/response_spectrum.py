@@ -7,9 +7,12 @@ Two panels:
 
 from __future__ import annotations
 
+from collections.abc import Sequence
+
 import pyqtgraph as pg
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import (
+    QComboBox,
     QHBoxLayout,
     QHeaderView,
     QLabel,
@@ -23,6 +26,7 @@ from PySide6.QtWidgets import (
 
 from opensees_studio.core import ResponseSpectrum, UnitConverter
 from opensees_studio.core.number_format import format_number
+from opensees_studio.services.result_tables import direction_name
 from opensees_studio.services.results import ResponseSpectrumResults
 from opensees_studio.views.plot_style import add_legend, axis_label, readable_plot
 from opensees_studio.views.table_copy import enable_full_copy, rounded, table_item
@@ -37,7 +41,7 @@ class ResponseSpectrumView(QWidget):
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
         self._results: ResponseSpectrumResults | None = None
-        self._spectrum: ResponseSpectrum | None = None
+        self._spectra: list[ResponseSpectrum | None] = []
         self._converter = UnitConverter()
         self._build_ui()
 
@@ -46,20 +50,36 @@ class ResponseSpectrumView(QWidget):
         """Re-plot and re-fill the table in ``converter``'s display units."""
         self._converter = converter
         if self._results is not None:
-            self.set_results(self._results, self._spectrum)
+            self._show_direction()
 
     def set_results(
         self,
         results: ResponseSpectrumResults | None,
         spectrum: ResponseSpectrum | None,
+        others: Sequence[ResponseSpectrum | None] = (),
     ) -> None:
+        """Show ``results``; ``spectrum`` is its first direction's, ``others`` the rest's."""
+        self._spectra = [spectrum, *others]
         self._results = results
-        self._spectrum = spectrum
+        parts = results.parts() if results is not None else []
+        self._direction.blockSignals(True)
+        self._direction.clear()
+        for part in parts:
+            self._direction.addItem(direction_name(part.direction))
+        self._direction.blockSignals(False)
+        self._direction_row.setVisible(len(parts) > 1)
+        self._show_direction()
+
+    def _show_direction(self, *_args: object) -> None:
+        results = self._results
+        index = max(self._direction.currentIndex(), 0)
+        spectrum = self._spectra[index] if index < len(self._spectra) else None
         self._plot.clear()
         self._table.setRowCount(0)
         if results is None:
             self._info.setText("No response-spectrum results loaded.")
             return
+        part = results.parts()[index]
 
         # Spectral accelerations are accelerations: only the length unit differs,
         # so Sa converts with the length factor (and the axis says so).
@@ -94,7 +114,7 @@ class ResponseSpectrumView(QWidget):
             # Modal-period markers — one red dot per mode, offset
             # vertically for duplicate T values so they don't overlap.
             seen_t: dict[float, int] = {}
-            for m in results.modes:
+            for m in part.modes:
                 if m.angular_frequency <= 0.0:
                     continue
                 sa = m.sa_at_period * self._converter.length
@@ -122,26 +142,31 @@ class ResponseSpectrumView(QWidget):
                 txt.setPos(m.period, sa + y_offset)
                 self._plot.addItem(txt)
 
-        total_mass_ratio = sum(m.mass_ratio for m in results.modes)
+        total_mass_ratio = sum(m.mass_ratio for m in part.modes)
         damping = (
-            f" (damping {format_number(results.damping_ratio)})"
-            if results.damping_ratio is not None
+            f" (damping {format_number(part.damping_ratio)})"
+            if part.damping_ratio is not None
             else ""
         )
         text = (
             f"Case '{results.case_name}' — "
-            f"direction DOF {results.direction}, {results.combination} combination{damping}"
+            f"direction {results.direction_label()}, {results.combination} combination{damping}"
             f"{f', eigen solver {results.solver}' if results.solver else ''}. "
             f"Cumulative mass participation: {total_mass_ratio * 100:.1f}%"
         )
+        if part.torques:
+            torque = sum(t.torque for t in part.torques)
+            unit = f"{self._converter.labels.force}·{self._converter.labels.length}"
+            value = torque * self._converter.force * self._converter.length
+            text += f"<br>Accidental torsion, all floors: {format_number(value)} {unit}"
         for warning in results.warnings:
             text += "<br>" + tone_span(f"Warning: {warning}", "warning")
         self._info.setText(text)
 
         # ── Mass participation table ──
-        self._table.setRowCount(len(results.modes))
+        self._table.setRowCount(len(part.modes))
         enable_full_copy(self._table)
-        for row, m in enumerate(results.modes):
+        for row, m in enumerate(part.modes):
             cells = [
                 str(m.mode_number),
                 rounded("{}", m.period),
@@ -161,6 +186,16 @@ class ResponseSpectrumView(QWidget):
         self._info = QLabel("")
         set_text_tone(self._info, "muted")
         root.addWidget(self._info)
+
+        self._direction = QComboBox()
+        self._direction.currentIndexChanged.connect(self._show_direction)
+        self._direction_row = QWidget()
+        row = QHBoxLayout(self._direction_row)
+        row.setContentsMargins(0, 0, 0, 0)
+        row.addWidget(QLabel("Direction:"))
+        row.addWidget(self._direction)
+        row.addStretch(1)
+        root.addWidget(self._direction_row)
 
         splitter = QSplitter(Qt.Orientation.Vertical)
         root.addWidget(splitter, 1)

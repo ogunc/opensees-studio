@@ -9,7 +9,7 @@ order: 1490
 A case is what to solve. Several cases coexist on one model — a gravity static
 case, a modal case and a pushover, for instance — each with its own settings.
 
-# The seven types
+# The nine types
 - **Static** — equilibrium under the patterns' loads, in N steps. See
   **Static analysis**.
 - **Staged construction** — the structure grows group by group (Define →
@@ -43,6 +43,36 @@ case, a modal case and a pushover, for instance — each with its own settings.
   **Response spectrum**.
 - **Influence line** — a unit load walked along a chain of members, one linear
   solve per stop, with an optional vehicle. See **Display → Influence Line**.
+- **Buckling** — the elastic critical load factors λ of a reference load (the
+  patterns ticked under **Reference load**) and the buckled shapes, for the
+  number of modes asked. A first-order solve gives each frame's and truss's
+  axial force under that load; the case then solves `(K + λ KG) φ = 0`, `KG`
+  being the consistent geometric stiffness of those axial forces. Mode k buckles
+  at λk times the reference load: λ below 1 means the load already exceeds the
+  critical load. The Results panel lists the factors and, per member, the axial
+  force under the reference load and its critical value in mode 1 (from which an
+  effective length follows: K L = π √(E I / N critical)). Display → Mode Shapes
+  animates the buckled shapes. Constraints, diaphragms, releases and rigid end
+  zones act as in the other analyses; a member's length is measured joint to
+  joint. Shells, links and springs add no geometric stiffness. Use at least four
+  members per column (Edit → Divide Frames): with four, an Euler column comes
+  out within 0.1 %; with one, the error is about 22 % for a pinned column. A
+  model that is a mechanism before any load is refused: run Analyze → Check Model
+  Stability first.
+- **IDA** — incremental dynamic analysis of a transient case: the case runs once
+  per **scale factor** (in increasing order), its uniform excitation and imposed
+  support motion multiplied by the factor, and each run gives one point of the
+  IM-EDP curve: the intensity is the factor times **IM at scale factor 1** (for
+  instance Sa(T1) of the record as applied, named in **IM name**), the demand
+  the largest peak storey drift ratio over the storeys and directions (so the
+  model needs storeys). A run that stops before its last step, or whose drift
+  passes the **collapse drift ratio**, is a collapse: the larger factors are
+  skipped and the gap between the last level that stood and the collapse is
+  bisected **Bisections after collapse** times (hunt and fill, Vamvatsikos and
+  Cornell 2002). The Results panel and the report list the curve; the points
+  are kept in the results database (`ida_curve`). Damping that needs an eigen
+  analysis (mode-1 or modal) is allowed only on a model small enough for the
+  dense eigen solver, because every level calls it again.
 
 # Options that apply to most types
 - **Steps** and, for a transient, **dt**.

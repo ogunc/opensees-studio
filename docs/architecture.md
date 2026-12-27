@@ -72,19 +72,19 @@ handler: `"transforms.move"` is `window.transforms.move`.
 | Controller | Window attribute | Commands |
 |---|---|---|
 | `TransformsController` | `transforms` | Edit → Copy, Paste, Move, Replicate, Mirror, Extrude |
-| `BuildingController` | `building` | Define → Storeys, Mass Source, Seismic Loads; Assign → Diaphragm, Rigid Link, Remove Constraints |
-| `DesignController` | `design` | The Design menu (19 commands): basis, Direct Analysis, notional loads, members, steel and concrete checks, connections, base plates, footings |
+| `BuildingController` | `building` | Define → Storeys, Mass Source, Seismic Loads, Wind Loads, Wind on Roof and Cladding, Crane Loads; Assign → Diaphragm, Rigid Link, Remove Constraints |
+| `DesignController` | `design` | The Design menu: basis, Direct Analysis, notional loads, live load reduction, members, steel and concrete checks, concrete reinforcement design, connections, base plates, footings, pile caps, mat foundations |
 | `LoadsController` | `loads` | Assign → point, imposed displacement, distributed, trapezoidal, frame point, temperature, tendon, surface and floor loads; joint patterns; Edit → Delete Loads |
 | `MembersController` | `members` | Assign → section, material, geometric transformation, local axes, beam integration, releases, end offsets, insertion point, property modifiers, auto mesh; plastic hinge, RC wall, pile soil springs |
-| `ExportsController` | `exports` | File → Export: OpenSees script, IFC, SAP2000 text, report, calculation memory. Gets `results` and `report_results` as hooks (the window owns the results) |
+| `ExportsController` | `exports` | File → Export: OpenSees script, IFC, SAP2000 text, drawings (`services.drawings`: the template of the `planos-estructurales-cad` skill, sheets from `core.drawings`), report, calculation memory. Gets `results` and `report_results` as hooks (the window owns the results) |
 | `ImportsController` | `imports` | File → Import: DXF drawing (into the project), PORTICO, SAP2000 text, IFC and Tcl (a new project). Gets `confirm_discard` (the unsaved-changes prompt) and `apply_view_settings` as hooks |
-| `LibraryController` | `library` | Define → material library, default materials, MC2010 concrete, friction models, material tester, ground motions, section library, concrete section, steel deck and section designer. Owns the two windows it keeps open (`material_tester_dialog`, `ground_motions_dialog`); gets `new_project` as a hook |
+| `LibraryController` | `library` | Define → material library, default materials, MC2010 concrete, friction models, material tester, ground motions, section library, concrete section, steel deck, ribbed slab and section designer. Owns the two windows it keeps open (`material_tester_dialog`, `ground_motions_dialog`); gets `new_project` as a hook |
 | `GroupsController` | `groups` | Define → Groups, Section Cuts; Assign → Assign to Group |
 | `ModelToolsController` | `model_tools` | Edit → Delete selection, Interactive Table Editing, Check Model for Duplicates, Merge Joints, Divide Frames at Joints, Join Frames, Mesh. Gets `select_rows` (select a report row in the viewport) as a hook |
-| `AreasController` | `areas` | Define → Create Shell; Assign → Shell Formulation, Area Springs, Edge Springs, Line Springs |
-| `PatternsController` | `patterns` | Define → linear, path, function and constant time series; plain load pattern, uniform excitation, multi-support excitation. Gets `new_project` as a hook (a series can be defined with no project open); `Needs.TIME_SERIES` enables the patterns |
+| `AreasController` | `areas` | Define → Create Shell, Slab with Openings (`core.slab_outline`, meshed by `core.plan_mesh`); Assign → Shell Formulation, Area Springs, Edge Springs, Line Springs, Pier and Spandrel Labels |
+| `PatternsController` | `patterns` | Define → linear, path, function and constant time series; plain load pattern, uniform excitation, multi-support excitation, pattern live load. Gets `new_project` as a hook (a series can be defined with no project open); `Needs.TIME_SERIES` enables the patterns |
 | `JointsController` | `joints` | Define → Add Node; Assign → restraints, masses, springs; EqualDOF, zero-length element and section, bearing, link (exactly two joints: `Needs.TWO_NODES`) |
-| `GeneratorsController` | `generators` | File → New Model (units and a template) and New 2D Frame; Define → Create Portal Frame, Create Truss, Create Warehouse and Create Building: the wizard, the plan and its insertion as one undo step. Gets `confirm_discard` (a new model replaces the open one), `grid_wizard` (the grid-only template) and `front_view` (a 2D model face on). |
+| `GeneratorsController` | `generators` | File → New Model (units and a template) and New 2D Frame; Define → Create Portal Frame, Create Truss, Create Warehouse, Create Building, Create Sign, Create Stair, Create Telecom Tower, Create Monopole, Create Guyed Mast and Create Transmission Tower: the wizard, the plan and its insertion as one undo step. Gets `confirm_discard` (a new model replaces the open one), `grid_wizard` (the grid-only template) and `front_view` (a 2D model face on). |
 | `SelectController` | `select` | Select → all, invert, previous selection, the queries (joints, elements, supports, mass, self weight, loose joints, …) and the "By …" submenus, which it adds to the menu itself. Gets `action` (the window's `action(id)`): the menu enables three of its commands when it opens |
 | `PropertyEditsController` | `property_edits` | No menu: what the Properties dock calls back with. One joint's mass, an element's type, material, section or fields, and the edits of several joints or elements in one undo step |
 | `ViewportController` | `viewport` | View → Isometric, Top, Front, Right, Rotate, Spin, Parallel projection, Move Up/Down in List, Grid Line View, Hide/Isolate Selected, Invert Visible, Show All Objects. Owns the Level list of the View toolbar and the grid line being viewed (`grid_view`); gets `action` for the three commands it enables itself |
@@ -93,6 +93,7 @@ handler: `"transforms.move"` is `window.transforms.move`.
 | `DisplayController` | `display` | Display → Show Deformed Shape, Animate Mode Shape, Show Force Diagram, Show Shell Contours, Time-History Plot and its animation export, Hysteresis Plot, Pushover Curve, Influence Line, Response Spectrum, Back to Model View; also the design ratios and the mechanisms of Check Model. Owns the dock of the open view (`dock`), what the canvas shows (`mode`) and the caption of the viewports. Also what a joint or a member says under the pointer, which follows the open view, and the member diagram windows (`member_windows`) a right-click opens on a force diagram or a deformed shape. Gets `results` (the window's `ResultsSession`), the three overlays (`diagram`, `contours`, `ratios`), `canvases`, `busy`, `select_rows`, and for the member windows `results_for_key`, `show_results`, `display_units` and `set_display_units` |
 | `ModelLockController` | `model_lock` | Options → Lock Model and the padlock of the status bar (which it owns). Locks the model when results arrive and, after every push, undo and redo, compares the model's fingerprint with the locked one: a change the user does not unlock for is taken back. Gets `results`, `drop_results` (unlocking discards the results of the session) and `action` |
 | `UnitsController` | `units` | Options → Set Display Units and the unit picker of the status bar (which it owns). The choice is `project.meta.display_units`; the window's `refresh` hook re-draws the results panel, the open view and the member windows. |
+| `WorkspaceController` | `workspace` | The workspace picker of the status bar (which it owns, `widget`) and the contextual ribbon tab it shows (`RibbonBar.set_workspace`, tabs in `views/ribbon/layout.py` `CONTEXTUAL_TABS`). The choice is `project.meta.workspace` (`core.workspaces`), changed with `SetWorkspaceCommand`; a `GeneratedModel` with a `workspace` switches it inside its macro. Gets `ribbon`. |
 | `AnalysisController` | `analysis` | Analyze → Cases, Check Model, Check Model Stability, Run, Run All Cases, Run Selected Cases, and Auto-mesh Frames Before Run. Owns the Run dialog while it is open and the reports of a failed run and of a stability check. Gets `runner` and `stability` (the window's `AnalysisRunner` and `StabilityChecker`, whose signals the window connects to it), `results`, `finished`, `new_project`, `select_rows`, `show_mechanism` and `console`. The results of a run arrive at `ResultsViewController` |
 | `ResultsViewController` | `results_view` | What a run leaves behind and which of it is on screen: receives each case's results and the one to show, Display → Show Results Of, Show Reactions, Reactions Table, Reactions…, Analyze → Delete All Results, and the results a batch stored for the model. Owns the Results and Reactions panels and the Case list and step arrows of the View toolbar (the window places them). Gets `results`, `lock` and `unlock` (the model lock), `set_caption`, `results_changed` and `back_to_model` (the Display controller), `show_reactions_dock` and `action`. |
 | `FilesController` | `files` | File → New Blank 3D Model, New 2D Truss, Open, Open Recent, Save, Save As, Project Information, Run Batch; the autosaved recovery copy and the recovery of a never-saved project. `confirm_discard(action)` is the one unsaved-changes prompt (New, Open and the window's `closeEvent` call it); `save` and `save_as` return `True` when the file was written. Gets `recent` (the list the start page shares), `recent_changed`, `busy`, `store_view`, `restore_view`, `offer_stored_results` and `is_running`. Quit stays in the window (`closeEvent`); New Model and New 2D Frame are `GeneratorsController`. |
@@ -121,10 +122,47 @@ the layout, the docks and the wiring.
 A wizard does not edit the project. Its geometry lives in `core` as a pure
 function (`core.frames.build_portal_frame`, `core.trusses.build_truss`,
 `core.templates`, `core.warehouse.plan_warehouse`,
-`core.building.plan_building`), and what the project gains
+`core.building.plan_building`, `core.lattice_tower.build_lattice_tower` for the
+towers to come, whose members `core.design.tia222` will check: the TIA-222-H
+strengths of angles, tubes and bars ported from openXtorre and pinned against
+its Rust functions in `tests/data/tia222_openxtorre.json`, or
+`core.design.asce10` (ASCE 10-15 for transmission towers, pinned by its
+Appendix B examples), with `core.towers.transmission.plan_transmission_tower`
+adding cross-arms, load trees and the wind on the steel to such a body
+(`core.towers.mop74`: ASCE MOP 74 wind, ice and attachment loads, pinned by its
+section 5.0 example); `core.signs.plan_sign`
+for signs and billboards, with the wind of `core.wind_open` and
+`core.wind_open_asce`; `core.stairs.plan_stair` for straight, U and L steel
+stairs with the stair live loads of ASCE 7-22, RNC-07 and NSCM and the walking
+vibration of AISC Design Guide 11 4.3 in `core.design.footfall`;
+`core.towers.plan_tower` for self-supporting telecom towers with the TIA-222-H
+wind of `core.towers.tia_wind`, and `core.towers.monopole.plan_monopole` for poles and
+`core.towers.guyed.plan_guyed` for guyed masts;
+`core.tanks.elevated.plan_elevated_tank` for cross-braced elevated water tanks,
+with the loads and allowable stresses of AWWA D100-21 in
+`core.tanks.awwa_d100`; a ground-supported flat-bottom tank is no model but
+the calculator `core.tanks.ground.ground_tank_report`;
+`core.tanks.concrete.plan_concrete_tank` plans rectangular reinforced concrete
+tanks on the ground (shells on area springs, the liquid of each cell as a
+surface load on the `Water depth` joint pattern); the AASHTO LRFD 9th edition HL-93 live load on an influence line is
+`core.bridges.aashto_lrfd`, the lanes across a deck by the lever rule
+`core.bridges.lanes` (the service `services.bridge_live_load`), its axial
+member check `core.bridges.check` on `core.design.aashto6` (Section 6.8, 6.9;
+the service `services.bridge_check`), the flexure and shear of composite
+I-girders `core.design.aashto_girder` (6.10, Appendices A6 and D6) and their
+check along a girder line `core.bridges.girder_check` (Strength I, Service II;
+the service `services.girder_bridge_check` puts HL-93 on the influence line
+times the distribution factors), its wind
+`core.bridges.aashto_wind`, and
+`core.bridges.truss.plan_truss_bridge` plans simply supported through-truss
+road bridges, `core.bridges.girder.plan_girder_bridge` continuous I-girder
+bridges for the line-girder analysis (its distribution factors
+`core.bridges.distribution`, its deck kept as `DesignSettings.girder_bridge`),
+`core.bridges.footbridge.plan_footbridge` pedestrian pony trusses
+with the rules of `core.bridges.pedestrian`), and what the project gains
 is collected in a `core.generated.GeneratedModel`: materials, sections, joints,
-members, groups, storeys, diaphragms, a grid, cases, loads, combinations, the
-mass source and the design settings. One function inserts it,
+members, groups, storeys, diaphragms, a grid, joint patterns, area springs,
+cases, loads, combinations, the mass source and the design settings. One function inserts it,
 `commands.generated.insert_generated(vm, model, text=...)`:
 
 1. `model_problems` checks the model against the project (ids already taken,
@@ -135,6 +173,17 @@ mass source and the design settings. One function inserts it,
 3. if a command still refuses, the macro is undone and removed from the stack.
 
 A script uses `GeneratedModel.apply(project)` instead, with no undo stack.
+A `GeneratedModel` that names a `workspace` switches the project's contextual
+ribbon tab in the same macro.
+
+The dialog of a parametric wizard is a `views.dialogs.parametric_wizard.ParametricWizard`:
+the modern-style `QWizard` with its wireframe preview on the side and the help
+page of its command, `CompletablePage` (Next follows a check),
+`length_field`/`pressure_field` in the project's units, `closing_note`, and
+`dry_run` for the last page, which plans the structure with the controller's
+planner and says what cannot be built (`check_text`, `cannot_text`) before
+Finish. The Warehouse, Building, Sign, Stair and Telecom Tower wizards are built on it, and so is every new
+one; `add_pages` numbers the pages in order.
 
 ## Seismic codes
 
@@ -167,7 +216,7 @@ and OpenDocument. The member sheets are its own; every other design check's
 tables (the AISC 341 joints, the AISC 358 RBS connections and their web
 connection, the SCBF protected zones, gussets, brace connections, joints and
 column splices, the Chapter J connection checks with their steps, the SCBF
-capacity design) are declared once in `services/memory_tables.py`: a function
+capacity design, the flange plates, gussets and HSS joints) are declared once in `services/memory_tables.py`: a function
 per check that returns its `Table` objects (heading, columns as label keys or
 `Raw` text, rows as text), registered in `MEMORY_SECTIONS` in print order.
 `services/calc_memory.py` has one renderer per format. A new check adds its
@@ -218,8 +267,13 @@ The Qt main thread owns all widgets. OpenSees never runs in it:
   `subprocess.run` under the wait cursor). An `error` line keeps the
   exception's type in `error_type`; any other exit is reported with its code and
   the stderr tail.
-- `OPENSEES_STUDIO_IN_PROCESS=1` (`child_cli.in_process_mode`) runs all three in
-  process instead, for debugging.
+- **Help → Verify Calculations** uses the same CLI with `--verify [KEY ...]` and no
+  project: one `verification_started` line and one `verification_case` line per case
+  of `services.verification`. `viewmodels.VerificationRunner` collects them in a
+  `services.verification.record.VerificationRecord`, whose `certificate` is the HTML
+  of the PDF.
+- `OPENSEES_STUDIO_IN_PROCESS=1` (`child_cli.in_process_mode`) runs the analyses, the
+  stability check and the Material Tester in process instead, for debugging.
 
 ## Axes and the solver frame
 

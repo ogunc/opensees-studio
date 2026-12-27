@@ -67,6 +67,7 @@ from opensees_studio.core.frame_members import (
     member_layout,
     split_member_loads,
 )
+from opensees_studio.core.preloads import preload_history
 from opensees_studio.core.self_weight import self_weight_loads
 from opensees_studio.services.results import (
     PushoverResults,
@@ -224,21 +225,25 @@ def _series_scale(project: Project, pattern: Any, time: float) -> float | None:
     return None
 
 
-def _preload_scales(project: Project, preload_ids: Sequence[int]) -> list[tuple[int, float | None]]:
+def _preload_scales(project: Project, case: Any) -> list[tuple[int, float | None]] | None:
     """``(pattern id, scale)`` of every pattern ``loadConst`` holds after the preload cases.
 
-    Every preload pattern keeps ramping until the whole sequence is done, so a
-    linear series is held at the pseudo-time of the last step of the last preload.
+    The preloads run as the runner runs them (``OpenSeesRunner._run_preload_sequence``):
+    the whole chain, oldest first, each frozen with ``loadConst -time 0`` before the
+    next one starts, so a linear series is held at the pseudo-time of its own
+    preload's last step. None when the preloads cannot run (a cycle, a missing case).
     """
-    cases = {c.id: c for c in project.analyses}
     patterns = {p.id: p for p in project.load_patterns}
-    preloads = [c for c in (cases.get(i) for i in preload_ids) if isinstance(c, StaticCase)]
-    time = sum(c.n_steps * c.load_factor_increment for c in preloads)
+    try:
+        preloads = preload_history(project.analyses, case)
+    except (TypeError, ValueError):
+        return None
     out: list[tuple[int, float | None]] = []
-    for case in preloads:
-        for position, pid in enumerate(case.pattern_ids):
+    for preload in preloads:
+        time = preload.n_steps * preload.load_factor_increment
+        for position, pid in enumerate(preload.pattern_ids):
             scale = _series_scale(project, patterns.get(pid), time)
-            out.append((pid, None if scale is None else scale * case.factor_of(position)))
+            out.append((pid, None if scale is None else scale * preload.factor_of(position)))
     return out
 
 
@@ -288,7 +293,9 @@ def _acting_scales(
     if not isinstance(case, (StaticCase, PushoverCase, TransientCase)):
         return None
     rows = results.n_steps + (1 if isinstance(case, PushoverCase) else 0)
-    held = _preload_scales(project, case.preload_case_ids)
+    held = _preload_scales(project, case)
+    if held is None:
+        return None
     if isinstance(case, TransientCase):
         held = [(pid, scale) for pid, scale in held if pid not in case.remove_patterns]
     load_factor = getattr(results, "load_factor", None)
@@ -678,6 +685,7 @@ def extract_diagram_set(
     from opensees_studio.core import CorotTrussElement, TrussElement
 
     truss_types = (TrussElement, CorotTrussElement)
+    coords = {node.id: node.coords for node in project.nodes}
 
     for el in project.elements:
         # A diagram is drawn between two ends: a quad or a shell returns a
@@ -712,7 +720,7 @@ def extract_diagram_set(
                 if not prepared:
                     prepared = True
                     try:
-                        layout = member_layout(project, el)
+                        layout = member_layout(project, el, coords)
                     except ValueError:
                         layout = None
                     loads = member_loads.get(el.id)

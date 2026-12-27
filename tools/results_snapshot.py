@@ -48,8 +48,12 @@ CHANGES = REPO / "docs" / "results-changes.md"
 RTOL = 1e-5
 #: Within one list (the six DOFs of a maximum, the periods), values smaller than
 #: this fraction of the list's largest are compared with that as an absolute
-#: tolerance: a rotation of 1e-17 next to a translation of 1e-2 is noise.
-FLOOR = 1e-9
+#: tolerance: a rotation of 1e-17 next to a translation of 1e-2 is noise. A sum
+#: of reactions is the worst case: its moments on pinned supports are zero, and
+#: what is left of them is round-off of the vertical reactions that cancel in
+#: the sum. On macOS the elevated tank's stays near 2e-9 of the horizontal total
+#: (1e-3 N·m against 4e5 N), which 1e-9 called a change; 1e-8 keeps a margin.
+FLOOR = 1e-8
 #: Significant digits stored in the snapshot file.
 DIGITS = 10
 

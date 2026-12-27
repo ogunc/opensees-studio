@@ -16,7 +16,7 @@ from PySide6.QtWidgets import QComboBox, QFormLayout
 
 from opensees_studio.core.seismic_codes.asce7_16 import ASCE_PERIOD_SYSTEMS
 from opensees_studio.core.warehouse import PERIOD_METHODS
-from opensees_studio.views.dialogs.frame_wizard import _field
+from opensees_studio.views.dialogs.parametric_wizard import number_field
 from opensees_studio.views.i18n import tr
 
 _PERIOD_TIP = (
@@ -34,7 +34,7 @@ class SeismicDirectionFields(QObject):
 
     def __init__(self, parent: QObject | None = None) -> None:
         super().__init__(parent)
-        self.reduction_y = _field(0.0, minimum=0.0, maximum=20.0, step=0.5)
+        self.reduction_y = number_field(0.0, minimum=0.0, maximum=20.0, step=0.5)
         self.reduction_y.setSpecialValueText(tr("Same as along X"))
         self.reduction_y.setToolTip(
             "The reduction factor of the lateral system along the building, usually the "
@@ -49,8 +49,8 @@ class SeismicDirectionFields(QObject):
             "With the period, the coefficient of each direction is read from the design "
             "spectrum at the period of that direction."
         )
-        self.period_x = _field(0.0, minimum=0.0, maximum=100.0, step=0.05, suffix="s")
-        self.period_y = _field(0.0, minimum=0.0, maximum=100.0, step=0.05, suffix="s")
+        self.period_x = number_field(0.0, minimum=0.0, maximum=100.0, step=0.05, suffix="s")
+        self.period_y = number_field(0.0, minimum=0.0, maximum=100.0, step=0.05, suffix="s")
         self.system_x = QComboBox()
         self.system_y = QComboBox()
         for box, field, default in (
@@ -73,7 +73,7 @@ class SeismicDirectionFields(QObject):
             field.setToolTip(_PERIOD_TIP)
             box.currentIndexChanged.connect(self.changed)
             field.valueChanged.connect(self.changed)
-        self.sd1 = _field(0.6, minimum=0.0, maximum=10.0, step=0.1, suffix="g")
+        self.sd1 = number_field(0.6, minimum=0.0, maximum=10.0, step=0.1, suffix="g")
         self.sd1.setToolTip(
             "ASCE 7-16 11.4.5: design spectral acceleration at 1 s, SD1. It caps the "
             "coefficient beyond the plateau and sets Cu of Table 12.8-1."

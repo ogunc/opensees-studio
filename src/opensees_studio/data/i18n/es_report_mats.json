@@ -1,0 +1,31 @@
+{
+ "SPANISH_MATS": {
+  "Mat foundations — ACI 318": "Losas de fundación — ACI 318",
+  "Soil under service loads": "Suelo con cargas de servicio",
+  "Strip reinforcement (13.3.4, 8.6.1.1)": "Armadura de franjas (13.3.4, 8.6.1.1)",
+  "One-way shear (13.2.7.2, 22.5)": "Corte en una dirección (13.2.7.2, 22.5)",
+  "Two-way shear at the columns (22.6, 8.4.4.2)": "Punzonamiento en las columnas (22.6, 8.4.4.2)",
+  "In contact": "En contacto",
+  "Settlement": "Asentamiento",
+  "Spacing": "Separación",
+  "Sides": "Lados",
+  "Load": "Carga",
+  "Strip": "Franja",
+  "Face": "Cara",
+  "Bottom": "Inferior",
+  "Top": "Superior",
+  "Station": "Estación",
+  "As min": "As mín",
+  "Bars": "Barras",
+  "Column": "Columna",
+  "No flat shells at this elevation.": "No hay cáscaras horizontales en esta elevación.",
+  "No load set with static results: run the cases.": "Ningún grupo de carga tiene resultados estáticos: corré los casos.",
+  "The mat has no area springs: the soil was not checked.": "La losa no tiene resortes de área: no se verificó el suelo.",
+  "The covers leave no effective depth.": "Los recubrimientos no dejan peralte efectivo."
+ },
+ "SPANISH_MATS_by_constant": {
+  "UPLIFT": "Parte de la losa tira del suelo con cargas de servicio: los resortes son lineales. Hacelos de solo compresión (Asignar → Resortes de área) y volvé a correr.",
+  "SUPERPOSED": "Parte de la losa se levanta y la combinación suma casos separados, lo que no es exacto con resortes de solo compresión: corré la combinación como un caso estático no lineal.",
+  "NO_SHEAR": "Las cáscaras no dan corte transversal (elementos de placa delgada): no se verificó el corte en una dirección. Usá ShellMITC4."
+ }
+}

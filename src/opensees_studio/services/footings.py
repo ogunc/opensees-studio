@@ -45,14 +45,17 @@ from opensees_studio.core.design.combined_footing import (
 )
 from opensees_studio.core.design.footing import (
     REQUIRES_VERIFICATION,
+    TIED_SLIDING,
     Footing,
     FootingCheck,
     FootingDesign,
     FootingLoad,
     FootingResult,
     Pressure,
+    base_actions,
     check_footing,
     size_footing,
+    sliding_check,
 )
 from opensees_studio.core.design.settings import DesignLoadSet, DesignSettings
 from opensees_studio.core.units import UnitSystem, force_scale, length_scale, stress_scale
@@ -202,8 +205,18 @@ def default_footing(
     )
 
 
-def footing_in_si(design: FootingDesign, units: UnitSystem) -> Footing:
-    """The core :class:`Footing` (N, mm, MPa) of a saved design."""
+def footing_in_si(
+    design: FootingDesign,
+    units: UnitSystem,
+    column_bar: float = 0.0,
+    column_bar_tension: bool = False,
+    code: str = "ACI 318-19",
+) -> Footing:
+    """The core :class:`Footing` (N, mm, MPa) of a saved design.
+
+    ``column_bar`` (project length) is the diameter of the column bars that end
+    in the footing (:func:`column_bars`); ``code`` the edition of ACI 318.
+    """
     s = _scales(units)
     ln, st = s.length, s.stress
     flex_x = flex_y = None
@@ -236,14 +249,28 @@ def footing_in_si(design: FootingDesign, units: UnitSystem) -> Footing:
         friction=design.friction,
         fs_overturning=design.fs_overturning,
         fs_sliding=design.fs_sliding,
+        depth=design.depth * ln if design.depth > 0.0 else None,
+        column_bar=column_bar * ln,
+        column_bar_tension=column_bar_tension,
+        top_bar_diameter=design.top_bar_diameter * ln,
+        top_bar_spacing=design.top_bar_spacing * ln,
+        tied=design.tied,
+        code=code,
+        support_at_base=design.support_at_base,
     )
 
 
 def design_from_si(design: FootingDesign, footing: Footing, units: UnitSystem) -> FootingDesign:
-    """``design`` with the plan, thickness and bars of a sized core footing."""
+    """``design`` with the plan, thickness and bars of a sized core footing (and Df kept)."""
     ln = _scales(units).length
+    kept = (
+        {"pedestal_height": footing.pedestal_height / ln, "soil_cover": footing.soil_cover / ln}
+        if design.depth > 0.0
+        else {}
+    )
     return design.model_copy(
         update={
+            **kept,
             "length_x": footing.length_x / ln,
             "width_y": footing.width_y / ln,
             "thickness": footing.thickness / ln,
@@ -251,8 +278,49 @@ def design_from_si(design: FootingDesign, footing: Footing, units: UnitSystem) -
             "bar_x_spacing": footing.bar_x_spacing / ln,
             "bar_y_diameter": footing.bar_y_diameter / ln,
             "bar_y_spacing": footing.bar_y_spacing / ln,
+            "top_bar_diameter": footing.top_bar_diameter / ln,
+            "top_bar_spacing": footing.top_bar_spacing / ln,
         }
     )
+
+
+def column_bars(project: Any, settings: DesignSettings, node_id: int) -> tuple[float, bool]:
+    """``(diameter, in tension)`` of the designed column bars that end on ``node_id``.
+
+    On a node joined by a zero-length element (soil springs), the column on the
+    other node.
+
+    The concrete column standing on the support with bars saved by Design →
+    Concrete Reinforcement Design; in tension (with a hook) in a special moment
+    frame (ACI 318-19 18.13.2.2). ``(0, False)`` without one.
+    """
+    concrete = settings.concrete
+    if concrete is None or not concrete.members:
+        return 0.0, False
+    from opensees_studio.core.sections.concrete import bar_size
+
+    nodes = {n.id: n for n in project.nodes}
+    # A footing on soil springs: the support is the ground node, joined to the
+    # column's base by a zero-length element.
+    above = {node_id} | {
+        e.nodes[1] if e.nodes[0] == node_id else e.nodes[0]
+        for e in project.elements
+        if e.type in ("ZeroLength", "ZeroLengthSection") and node_id in e.nodes
+    }
+    for element in project.elements:
+        ends = tuple(getattr(element, "nodes", ()))
+        if len(ends) != 2 or not above & set(ends):
+            continue
+        base = ends[0] if ends[0] in above else ends[1]
+        detail = concrete.detail_of(element.id)
+        if detail is None or detail.kind != "column":
+            continue
+        other = nodes[ends[1] if ends[0] == base else ends[0]]
+        if other.coords[2] <= nodes[base].coords[2]:
+            continue
+        diameter = bar_size(detail.bar, project.meta.units)[0]
+        return float(diameter), concrete.frame_system == "special"
+    return 0.0, False
 
 
 # ───────────────────────────── loads ─────────────────────────────
@@ -288,9 +356,10 @@ def footing_load_sets(
     return service, strength, notes
 
 
-def _alternatives(
+def load_alternatives(
     project: Any, results: Mapping[int, Any], sets: list[DesignLoadSet]
 ) -> tuple[list[tuple[str, dict[int, float]]], list[str]]:
+    """``(alternatives, skipped)``: ``(label, {case id: factor})`` of every signed alternative."""
     out: list[tuple[str, dict[int, float]]] = []
     skipped: list[str] = []
     for load_set in sets:
@@ -349,7 +418,7 @@ def footing_loads(
     service_sets, strength_sets, notes = footing_load_sets(project, settings)
     loads: list[list[FootingLoad]] = []
     for sets in (service_sets, strength_sets):
-        alternatives, skipped = _alternatives(project, results, sets)
+        alternatives, skipped = load_alternatives(project, results, sets)
         if skipped:
             notes.append(
                 f"Not checked (no static results or no signed demands): {', '.join(skipped)}."
@@ -392,10 +461,11 @@ def check_footings(
         if nodes is not None
         else {d.node_id for d in settings.footings} | set((designs or {}).keys())
     )
-    wanted = wanted - combined_nodes(settings)
+    wanted = wanted - combined_nodes(settings) - {c.node_id for c in settings.pile_caps}
     units = project.meta.units
     coords = {n.id: n.coords for n in project.nodes}
     out: list[FootingReport] = []
+    checked: list[tuple[FootingReport, FootingResult, Footing, list[FootingLoad]]] = []
     for support in supports:
         if support.node_id not in wanted:
             continue
@@ -414,14 +484,45 @@ def check_footings(
         if not service and not strength:
             report.notes.append("No load set with static results: run the cases first.")
             continue
-        result = check_footing(footing_in_si(design, units), service, strength)
-        _finish(report, result, settings, units)
+        bar, tension = column_bars(project, settings, support.node_id)
+        footing = footing_in_si(design, units, bar, tension, settings.concrete_code)
+        result = check_footing(footing, service, strength)
+        checked.append((report, result, footing, service))
+    tied_sliding([(f, loads, r) for _rep, r, f, loads in checked if f.tied])
+    for report, result, _footing, _service in checked:
+        finish_report(report, result, settings, units)
     return out
 
 
-def _finish(
+def tied_sliding(tied: list[tuple[Footing, list[FootingLoad], FootingResult]]) -> None:
+    """Sliding of the footings joined by tie beams, checked together.
+
+    The tie beams hand the horizontal force of one footing to the others, so
+    under each service load the friction of all of them, ``μ Σ N`` (each with its
+    weight), resists the sum of their horizontal forces. The check, with the
+    friction and FS of the first footing, is added to every tied footing.
+    """
+    if not tied:
+        return
+    totals: dict[str, list[float]] = {}
+    for footing, loads, _result in tied:
+        for load in loads:
+            act = base_actions(footing, load, with_weight=True)
+            total = totals.setdefault(load.label, [0.0, 0.0, 0.0])
+            total[0] += act.n
+            total[1] += act.hx
+            total[2] += act.hy
+    first = tied[0][0]
+    for label, (n, hx, hy) in totals.items():
+        check = sliding_check(first.friction, first.fs_sliding, n, hx, hy, label, TIED_SLIDING)
+        for _footing, _loads, result in tied:
+            result._keep(check)
+
+
+def finish_report(
     report: FootingReport, result: FootingResult, settings: DesignSettings, units: UnitSystem
 ) -> None:
+    """Fill ``report`` with the checks, the governing one and the status of ``result``."""
     report.checks = result.checks
     report.notes.extend(n for n in result.notes if n not in report.notes)
     report.notes.append(SI_FORMULAS_NOTE)
@@ -448,7 +549,8 @@ def size_design(
     service, strength, _notes = footing_loads(project, results, settings, design.node_id)
     if not service and not strength:
         return None
-    footing = footing_in_si(design, units)
+    bar, tension = column_bars(project, settings, design.node_id)
+    footing = footing_in_si(design, units, bar, tension, settings.concrete_code)
     sized = size_footing(footing, service, strength, limit=settings.ratio_limit)
     if sized is None:
         return None
@@ -534,7 +636,9 @@ def default_combined(
     )
 
 
-def combined_in_si(project: Any, design: CombinedFootingDesign) -> CombinedFooting:
+def combined_in_si(
+    project: Any, design: CombinedFootingDesign, code: str = "ACI 318-19"
+) -> CombinedFooting:
     """The core :class:`CombinedFooting` (N, mm, MPa) of a saved design."""
     s = _scales(project.meta.units)
     ln, st = s.length, s.stress
@@ -574,6 +678,7 @@ def combined_in_si(project: Any, design: CombinedFootingDesign) -> CombinedFooti
         bar_y_spacing=design.bar_y_spacing * ln,
         top_bar_diameter=design.top_bar_diameter * ln,
         top_bar_spacing=design.top_bar_spacing * ln,
+        code=code,
         concrete_weight=design.concrete_weight * s.weight,
         soil_weight=design.soil_weight * s.weight,
         bearing_allowable=design.bearing_allowable * st,
@@ -594,7 +699,7 @@ def combined_loads(
     service_sets, strength_sets, notes = footing_load_sets(project, settings)
     out: list[list[CombinedLoad]] = []
     for sets in (service_sets, strength_sets):
-        alternatives, skipped = _alternatives(project, results, sets)
+        alternatives, skipped = load_alternatives(project, results, sets)
         if skipped:
             notes.append(
                 f"Not checked (no static results or no signed demands): {', '.join(skipped)}."
@@ -649,8 +754,10 @@ def check_combined_footings(
         if not service and not strength:
             report.notes.append("No load set with static results: run the cases first.")
             continue
-        result = check_combined_footing(combined_in_si(project, design), service, strength)
-        _finish(report, result, settings, units)
+        result = check_combined_footing(
+            combined_in_si(project, design, settings.concrete_code), service, strength
+        )
+        finish_report(report, result, settings, units)
     return out
 
 
@@ -665,7 +772,10 @@ def size_combined_design(
     if not service and not strength:
         return None
     sized = size_combined_footing(
-        combined_in_si(project, design), service, strength, limit=settings.ratio_limit
+        combined_in_si(project, design, settings.concrete_code),
+        service,
+        strength,
+        limit=settings.ratio_limit,
     )
     if sized is None:
         return None
@@ -729,11 +839,13 @@ __all__ = [
     "default_combined",
     "default_footing",
     "design_from_si",
+    "finish_report",
     "footing_in_si",
     "footing_load_sets",
     "footing_loads",
     "footing_supports",
     "is_service_name",
+    "load_alternatives",
     "pressure_grid",
     "size_combined_design",
     "size_design",

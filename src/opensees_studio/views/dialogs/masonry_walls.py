@@ -28,7 +28,6 @@ from PySide6.QtWidgets import (
     QPushButton,
     QSplitter,
     QTableWidget,
-    QTableWidgetItem,
     QVBoxLayout,
     QWidget,
 )
@@ -50,6 +49,7 @@ from opensees_studio.views.dialogs.masonry_elevation import WallElevation, reaso
 from opensees_studio.views.float_field import FloatField, format_float, parse_float
 from opensees_studio.views.i18n import tr
 from opensees_studio.views.screen_fit import FittedDialog, MessageArea
+from opensees_studio.views.table_copy import table_item
 
 #: Columns of the openings table.
 OPENING_COLUMNS = ("Kind", "Name", "Position", "Width", "Height", "Sill")
@@ -360,7 +360,7 @@ class MasonryWallsDialog(FittedDialog):
             format_float(opening.sill),
         ]
         for column, text in enumerate(values, start=1):
-            self.openings.setItem(row, column, QTableWidgetItem(text))
+            self.openings.setItem(row, column, table_item(text))
         self.openings.blockSignals(False)
 
     def _on_add_opening(self, kind: str) -> None:
@@ -524,7 +524,7 @@ class MasonryWallsDialog(FittedDialog):
             for row, values in enumerate(rows):
                 self.confinement.insertRow(row)
                 for column, text in enumerate(values):
-                    self.confinement.setItem(row, column, QTableWidgetItem(text))
+                    self.confinement.setItem(row, column, table_item(text))
         warnings = [w for w in plan.warnings if wall is None or w.wall_id in (None, wall.id)]
         if warnings:
             self.message.show_message(

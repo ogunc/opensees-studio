@@ -14,8 +14,6 @@ macro as the frame, so cancelling the wizard never leaves a section behind.
 
 from __future__ import annotations
 
-from collections.abc import Callable
-
 from PySide6.QtGui import QShowEvent
 from PySide6.QtWidgets import (
     QCheckBox,
@@ -35,7 +33,7 @@ from opensees_studio.core import (
     SupportCondition,
 )
 from opensees_studio.core.help import TOPIC_PROPERTY
-from opensees_studio.views.float_field import FloatField
+from opensees_studio.views.dialogs.parametric_wizard import CompletablePage, number_field
 from opensees_studio.views.i18n import tr
 from opensees_studio.views.screen_fit import fit_to_available_screen
 
@@ -58,31 +56,6 @@ SUPPORT_CHOICES: list[tuple[str, SupportCondition]] = [
     ("Fixed (rotation restrained)", SupportCondition.FIXED),
     ("Pinned (rotation free)", SupportCondition.PINNED),
 ]
-
-
-class _CompletablePage(QWizardPage):
-    """A page whose Next button follows a callable the builder installs.
-
-    Qt calls the virtual ``isComplete`` through the C++ vtable, so the check has
-    to live on the class, not on the instance.
-    """
-
-    complete_check: Callable[[], bool] = staticmethod(lambda: True)
-
-    def isComplete(self) -> bool:
-        return self.complete_check()
-
-
-def _field(
-    value: float, *, minimum: float, maximum: float, step: float, suffix: str = ""
-) -> FloatField:
-    box = FloatField()
-    box.setRange(minimum, maximum)
-    box.setSingleStep(step)
-    box.setValue(value)
-    if suffix:
-        box.setSuffix(f" {suffix}")
-    return box
 
 
 class FrameWizard(QWizard):
@@ -122,7 +95,7 @@ class FrameWizard(QWizard):
 
     # ── pages ───────────────────────────────────────────────────────
     def _build_geometry_page(self) -> None:
-        page = _CompletablePage()
+        page = CompletablePage()
         page.complete_check = lambda: self._geometry_is_complete()
         page.setTitle("Geometry")
         page.setSubTitle("Bay sizes, eave height and roof profile.")
@@ -135,12 +108,12 @@ class FrameWizard(QWizard):
 
         # Zero is allowed in the field so the summary can say why it is refused;
         # the spec, not a silently clamped minimum, does the rejecting.
-        self._bay_width = _field(6.0, minimum=0.0, maximum=1e6, step=0.5, suffix=self._unit)
-        self._eave_height = _field(4.0, minimum=0.0, maximum=1e6, step=0.5, suffix=self._unit)
+        self._bay_width = number_field(6.0, minimum=0.0, maximum=1e6, step=0.5, suffix=self._unit)
+        self._eave_height = number_field(4.0, minimum=0.0, maximum=1e6, step=0.5, suffix=self._unit)
         self._roof = QComboBox()
         for label, _, _ in ROOF_CHOICES:
             self._roof.addItem(tr(label))
-        self._slope = _field(10.0, minimum=0.0, maximum=99.0, step=1.0, suffix="%")
+        self._slope = number_field(10.0, minimum=0.0, maximum=99.0, step=1.0, suffix="%")
 
         form.addRow("Number of bays:", self._n_bays)
         form.addRow("Bay width:", self._bay_width)
@@ -210,7 +183,8 @@ class FrameWizard(QWizard):
             self._plane.setToolTip("A 2D project builds its frames in the XZ plane.")
 
         self._origin = [
-            _field(0.0, minimum=-1e9, maximum=1e9, step=1.0, suffix=self._unit) for _ in range(3)
+            number_field(0.0, minimum=-1e9, maximum=1e9, step=1.0, suffix=self._unit)
+            for _ in range(3)
         ]
         origin_row = QWidget()
         origin_layout = QFormLayout(origin_row)

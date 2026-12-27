@@ -28,6 +28,20 @@ offered again), then a **template**. Double-click a template or press OK.
 - **Building** — a 3D model, then the Building Wizard: a multi-storey frame
   with its storeys, rigid diaphragms, floor loads, the earthquake and the
   combinations of a design code (Define → Create Building).
+- **Soil Block** — a block of soil of brick elements (ndm 3, ndf 3): its
+  lengths along X and Y, its depth (the top at Z = 0) and the elements each
+  way. The base is fixed and the sides are on **rollers** (held normal to
+  themselves, a soil column under its own weight) or **free**. The bricks are
+  `stdBrick`, `bbarBrick` (nearly incompressible materials) or `SSPbrick`
+  (one integration point, cheap). The soil is elastic (E 50 MPa, ν 0.3,
+  ρ 1800 kg/m³, in the model's units); its weight is a body force on every
+  brick, so it acts in every load case. Replace the material with a
+  multi-yield soil of the material catalog (PressureIndependMultiYield,
+  PressureDependMultiYield) when the soil must yield; the program runs those
+  in their elastic stage. With **0 elements along Y** the block is a 2D
+  plane-strain mesh of quads in the X-Z plane (ndm 2, ndf 2). The viewport
+  draws a block of solids by its outer faces; a click on a face selects its
+  brick, labelled `V`.
 
 The Beam and 3D Frame members take a default elastic section, created with
 them; assign the real ones with Assign → Frame → Section. Everything the

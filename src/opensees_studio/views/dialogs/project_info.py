@@ -1,4 +1,5 @@
-"""File → Project Information: the cover data of the calculation report."""
+"""File → Project Information: the cover of the calculation report and the title block of
+the drawings."""
 
 from __future__ import annotations
 
@@ -13,14 +14,14 @@ from PySide6.QtWidgets import (
     QPlainTextEdit,
     QPushButton,
     QTableWidget,
-    QTableWidgetItem,
     QVBoxLayout,
     QWidget,
 )
 
 from opensees_studio.core.help import TOPIC_PROPERTY
-from opensees_studio.core.project import ProjectMeta, Revision
+from opensees_studio.core.project import DesignBasis, ProjectMeta, Revision
 from opensees_studio.views.screen_fit import FittedDialog
+from opensees_studio.views.table_copy import table_item
 
 
 class ProjectInfoDialog(FittedDialog):
@@ -34,8 +35,9 @@ class ProjectInfoDialog(FittedDialog):
         layout = QVBoxLayout(self)
         layout.addWidget(
             QLabel(
-                "These values are the cover of the calculation report: project, "
-                "author, company, date and the revision history."
+                "These values are the cover of the calculation report and the title "
+                "block of the drawings: project, author, company, date and the revision "
+                "history."
             )
         )
         form = QFormLayout()
@@ -45,6 +47,12 @@ class ProjectInfoDialog(FittedDialog):
         form.addRow("Author:", self._author)
         self._company = QLineEdit(meta.company)
         form.addRow("Company:", self._company)
+        self._client = QLineEdit(meta.client)
+        form.addRow("Client:", self._client)
+        self._location = QLineEdit(meta.location)
+        form.addRow("Location:", self._location)
+        self._checked_by = QLineEdit(meta.checked_by)
+        form.addRow("Checked by:", self._checked_by)
         self._shown_date = meta.date or _dt.date.today().isoformat()
         self._date = QLineEdit(self._shown_date)
         self._date.setPlaceholderText("YYYY-MM-DD")
@@ -53,6 +61,24 @@ class ProjectInfoDialog(FittedDialog):
         self._description.setFixedHeight(60)
         form.addRow("Description:", self._description)
         layout.addLayout(form)
+
+        layout.addWidget(QLabel("Design basis (general notes of the drawings):"))
+        basis = meta.design_basis
+        basis_form = QFormLayout()
+        self._basis: dict[str, QLineEdit] = {}
+        for key, label in (
+            ("seismic_code", "Seismic code:"),
+            ("seismic_parameters", "Seismic parameters:"),
+            ("wind_code", "Wind code:"),
+            ("wind_parameters", "Wind speed and exposure:"),
+            ("combinations", "Load combinations code:"),
+            ("live_load", "Design live load:"),
+        ):
+            field = QLineEdit(getattr(basis, key))
+            field.setPlaceholderText("TO BE DEFINED")
+            basis_form.addRow(label, field)
+            self._basis[key] = field
+        layout.addLayout(basis_form)
 
         layout.addWidget(QLabel("Revisions:"))
         self._revisions = QTableWidget(0, 4)
@@ -89,7 +115,7 @@ class ProjectInfoDialog(FittedDialog):
             revision.description if revision else "",
         )
         for column, value in enumerate(values):
-            self._revisions.setItem(row, column, QTableWidgetItem(value))
+            self._revisions.setItem(row, column, table_item(value))
 
     def _add_revision(self) -> None:
         self._append()
@@ -104,7 +130,7 @@ class ProjectInfoDialog(FittedDialog):
         return item.text().strip() if item is not None else ""
 
     def meta(self) -> ProjectMeta:
-        """The metadata as the dialog shows it, with the units untouched."""
+        """The metadata as the dialog shows it, with the units and the workspace untouched."""
         revisions = []
         for row in range(self._revisions.rowCount()):
             code = self._cell(row, 0)
@@ -122,14 +148,20 @@ class ProjectInfoDialog(FittedDialog):
         if not self._meta.date and date == self._shown_date:
             date = ""  # today's date was only offered: the report still dates itself
         # A copy of the project's own metadata: what the dialog does not edit (the
-        # units, the display units) stays as it is.
+        # units, the display units, the workspace) stays as it is.
         return self._meta.model_copy(
             update={
                 "name": self._name.text().strip() or "Untitled",
                 "description": self._description.toPlainText().strip(),
                 "author": self._author.text().strip(),
                 "company": self._company.text().strip(),
+                "client": self._client.text().strip(),
+                "location": self._location.text().strip(),
+                "checked_by": self._checked_by.text().strip(),
                 "date": date,
                 "revisions": revisions,
+                "design_basis": DesignBasis(
+                    **{key: field.text().strip() for key, field in self._basis.items()}
+                ),
             }
         )

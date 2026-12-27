@@ -68,6 +68,17 @@ def test_the_dialog_plots_a_line_and_envelopes_the_vehicle(qtbot) -> None:  # ty
     found = dialog.envelope()
     assert found.maximum == pytest.approx(100.0 + 100.0 * 0.8)
     assert "maximum 180" in dialog._summary.text()
+    # HL-93 on the support reaction of a 10 m span, two lanes (m = 1.0).
+    dialog._lanes.setValue(2)
+    one, factor = dialog.hl93()
+    assert factor == pytest.approx(2.0)
+    assert one.maximum > 0.0
+    assert "HL-93" in dialog._summary.text()
+    # The H10 truck (4 + 16 kip, 14 ft) on the same reaction: the rear axle on the support.
+    dialog._vehicle.setCurrentIndex(1)
+    found = dialog.maintenance()
+    assert found.maximum > 16.0 * 4448.2216
+    assert "H10" in dialog._summary.text()
 
 
 @pytest.mark.gui

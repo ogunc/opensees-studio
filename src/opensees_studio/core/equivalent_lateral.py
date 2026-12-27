@@ -25,12 +25,13 @@ This module is part of ``core``: no Qt, no OpenSees.
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 
 import numpy as np
 
+from opensees_studio.core.diaphragms import constrained_node_ids, rigid_diaphragms
 from opensees_studio.core.mass_source import effective_nodal_masses
 from opensees_studio.core.number_format import format_number
 from opensees_studio.core.plane import VERTICAL_AXIS
@@ -107,18 +108,22 @@ def approximate_period(code: str, system: str, height: float, length_to_m: float
 
 # ─────────────────────────── the levels ───────────────────────────
 @dataclass(frozen=True)
-class _Level:
+class FloorLevel:
+    """A floor the lateral forces act on: a storey, or an elevation that carries mass."""
+
     name: str
     elevation: float
     nodes: tuple[int, ...]
 
 
-def _levels(project: Project, masses: dict[int, np.ndarray], direction: int) -> list[_Level]:
+def floor_levels(
+    project: Project, masses: dict[int, np.ndarray], direction: int
+) -> list[FloorLevel]:
     """The project's storeys, else every elevation above the base that carries mass."""
     levels = storey_levels(project)
     if levels:
         return [
-            _Level(lv.storey.name or f"Storey {k}", lv.storey.elevation, lv.nodes)
+            FloorLevel(lv.storey.name or f"Storey {k}", lv.storey.elevation, lv.nodes)
             for k, lv in enumerate(levels, start=1)
         ]
     base = base_elevation(project)
@@ -130,7 +135,7 @@ def _levels(project: Project, masses: dict[int, np.ndarray], direction: int) -> 
         if mass[direction] > 0.0 and z > base + tol and all(abs(z - e) > tol for e in elevations):
             elevations.append(z)
     return [
-        _Level(f"Level {k}", z, tuple(nodes_at_elevation(project, z)))
+        FloorLevel(f"Level {k}", z, tuple(nodes_at_elevation(project, z)))
         for k, z in enumerate(sorted(elevations), start=1)
     ]
 
@@ -158,7 +163,7 @@ def equivalent_lateral_forces(
     g = gravity(units)
     if masses is None:
         masses = effective_nodal_masses(project)
-    levels = _levels(project, masses, direction)
+    levels = floor_levels(project, masses, direction)
     if not levels:
         raise ElfError(
             "No storey carries mass: define storeys (Define → Storeys) and masses "
@@ -232,19 +237,28 @@ def length_in_metres(project: Project) -> float:
 
 
 # ─────────────────────────── nodal loads ───────────────────────────
-def _retained_with_mass(
+def _floor_diaphragms(
     project: Project, level_nodes: Sequence[int], masses: dict[int, np.ndarray], direction: int
-) -> int | None:
-    """A horizontal diaphragm's retained node on this floor that holds its mass, if any."""
+) -> list[tuple[int, tuple[int, ...]]]:
+    """The horizontal diaphragms of this floor whose retained node holds mass.
+
+    Each comes as ``(retained node, the floor joints it ties)``, in the order of
+    ``project.diaphragms``. A floor may have more than one: two blocks on either
+    side of a joint, or a slab split in two.
+    """
     floor = set(level_nodes)
-    for diaphragm in project.diaphragms:
+    found: list[tuple[int, tuple[int, ...]]] = []
+    for diaphragm in rigid_diaphragms(project):
         if diaphragm.perp_dirn != 3:
             continue
         node = diaphragm.retained_node
+        if any(node == retained for retained, _ in found):
+            continue
         on_floor = node in floor or _on_same_level(project, node, level_nodes)
         if node in masses and on_floor and float(masses[node][direction]) > 0.0:
-            return node
-    return None
+            tied = tuple(n for n in constrained_node_ids(project, diaphragm) if n in floor)
+            found.append((node, tied))
+    return found
 
 
 def _on_same_level(project: Project, node: int, level_nodes: Sequence[int]) -> bool:
@@ -278,6 +292,9 @@ def nodal_forces(
     def add(nid: int, slot: int, value: float) -> None:
         out.setdefault(nid, np.zeros(6))[slot] += value
 
+    def mass_of(nodes: Sequence[int]) -> float:
+        return sum(float(masses[n][d]) for n in nodes if n in masses)
+
     for level in result.levels:
         force = level.force
         floor = [n for n in level.nodes if n in coords]
@@ -288,29 +305,67 @@ def nodal_forces(
             values = [coords[n][across] for n in floor]
             extent = max(values) - min(values)
         e = eccentricity_sign * ratio * extent if project.ndm == 3 else 0.0
-        retained = _retained_with_mass(project, floor, masses, d)
-        if retained is not None:
-            add(retained, d, force)
-            if e:
-                # The torque of F acting e across the load: r x F about +Z is
-                # -F e for a load along X (e along Y), +F e along Y (e along X).
-                add(retained, 5, force * e * (1.0 if d == 1 else -1.0))
+        diaphragms = _floor_diaphragms(project, floor, masses, d)
+        if len(diaphragms) == 1:
+            # The floor's mass is at the one retained node (diaphragm lumping).
+            _at_retained(add, diaphragms[0][0], d, force, e)
             continue
-        m = np.array([float(masses.get(n, np.zeros(6))[d]) for n in floor])
-        if m.sum() <= 0.0:
-            m = np.ones(len(floor))
-        total = m.sum()
-        shares = force * m / total
-        if e and project.ndm == 3:
-            r = np.array([coords[n][across] for n in floor])
-            centre = float(m @ r) / total
-            r = r - centre
-            inertia = float(m @ r**2)
-            if inertia > 0.0:
-                shares = force * m / total * (1.0 + e * total * r / inertia)
-        for nid, value in zip(floor, shares, strict=True):
-            add(nid, d, float(value))
+        if not diaphragms:
+            _spread(add, floor, masses, coords, d, across, force, e, project.ndm)
+            continue
+        # Several diaphragms: each takes the share of the floor's mass it carries
+        # (its retained node and the joints it ties); joints that no diaphragm
+        # ties keep theirs, spread by mass as on a floor without diaphragms.
+        tied = {n for _, nodes in diaphragms for n in nodes} | {r for r, _ in diaphragms}
+
+        units = [mass_of((r, *nodes)) for r, nodes in diaphragms]
+        loose = [n for n in floor if n not in tied]
+        loose_mass = mass_of(loose)
+        total = sum(units) + loose_mass
+        for (retained, _), mass in zip(diaphragms, units, strict=True):
+            _at_retained(add, retained, d, force * mass / total, e)
+        if loose_mass > 0.0:
+            _spread(add, loose, masses, coords, d, across, force * loose_mass / total, e, 3)
     return {nid: tuple(float(v) for v in vec) for nid, vec in out.items()}  # type: ignore[misc]
+
+
+def _at_retained(
+    add: Callable[[int, int, float], None], retained: int, d: int, force: float, e: float
+) -> None:
+    """``force`` at a diaphragm's retained node, with the torque of acting ``e`` across."""
+    add(retained, d, force)
+    if e:
+        # The torque of F acting e across the load: r x F about +Z is
+        # -F e for a load along X (e along Y), +F e along Y (e along X).
+        add(retained, 5, force * e * (1.0 if d == 1 else -1.0))
+
+
+def _spread(
+    add: Callable[[int, int, float], None],
+    nodes: Sequence[int],
+    masses: dict[int, np.ndarray],
+    coords: dict[int, np.ndarray],
+    d: int,
+    across: int,
+    force: float,
+    e: float,
+    ndm: int,
+) -> None:
+    """``force`` shared between ``nodes`` by mass, tilted so it acts ``e`` off their centre."""
+    m = np.array([float(masses.get(n, np.zeros(6))[d]) for n in nodes])
+    if m.sum() <= 0.0:
+        m = np.ones(len(nodes))
+    total = m.sum()
+    shares = force * m / total
+    if e and ndm == 3:
+        r = np.array([coords[n][across] for n in nodes])
+        centre = float(m @ r) / total
+        r = r - centre
+        inertia = float(m @ r**2)
+        if inertia > 0.0:
+            shares = force * m / total * (1.0 + e * total * r / inertia)
+    for nid, value in zip(nodes, shares, strict=True):
+        add(nid, d, float(value))
 
 
 __all__ = [
@@ -322,11 +377,13 @@ __all__ = [
     "ElfLevel",
     "ElfParameters",
     "ElfResult",
+    "FloorLevel",
     "approximate_period",
     "asce7_cs",
     "asce7_k",
     "building_height",
     "equivalent_lateral_forces",
+    "floor_levels",
     "length_in_metres",
     "nodal_forces",
     "nscm_cs",

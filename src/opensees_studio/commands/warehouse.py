@@ -34,6 +34,7 @@ def generated_model(plan: WarehousePlan) -> GeneratedModel:
         combinations=plan.combinations,
         design=plan.design,
         notes=plan.notes,
+        workspace="warehouse",
     )
 
 

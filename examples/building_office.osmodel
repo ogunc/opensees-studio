@@ -4,7 +4,8 @@
     "name": "Office building 18 x 15 m, Managua",
     "description": "",
     "author": "",
-    "units": "SI (m, N, kg, s, Pa)"
+    "units": "SI (m, N, kg, s, Pa)",
+    "workspace": "building"
   },
   "ndm": 3,
   "ndf": 6,

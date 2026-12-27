@@ -183,6 +183,15 @@ if sys.platform.startswith("linux"):
 
 pyz = PYZ(a.pure)  # noqa: F821
 
+# Written by build.py (make_windows_resources) before PyInstaller runs. An
+# executable with an icon, a product name and a version looks less like a
+# dropper to antivirus heuristics, and SignPath requires the name and version
+# on whatever it signs. A plain `pyinstaller` call without it still builds.
+_WIN_VERSION = None
+if sys.platform.startswith("win"):
+    _version_info = ROOT / "build" / "windows" / "version_info.txt"
+    _WIN_VERSION = str(_version_info) if _version_info.is_file() else None
+
 exe = EXE(  # noqa: F821
     pyz,
     a.scripts,
@@ -199,8 +208,11 @@ exe = EXE(  # noqa: F821
     target_arch=None,
     codesign_identity=None,
     entitlements_file=None,
-    # Windows: the executable carries the icon; macOS takes it from the BUNDLE below.
+    # Windows: the executable carries the icon and the version resource
+    # (product name, version, copyright) build.py writes into build/windows
+    # first; macOS takes its icon from the BUNDLE below.
     icon=str(BRANDING / "icon.ico") if sys.platform == "win32" else None,
+    version=_WIN_VERSION,
 )
 
 coll = COLLECT(  # noqa: F821

@@ -26,13 +26,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from opensees_studio.commands import (
-    AddAnalysisCasesCommand,
-    AddLoadPatternCommand,
-    AddTimeSeriesCommand,
-    SetPatternNodalLoadsCommand,
-)
-from opensees_studio.core import NodalLoad, PlainLoadPattern, Project, make_load_cases
+from opensees_studio.core import NodalLoad, Project
 from opensees_studio.core.equivalent_lateral import (
     ElfError,
     ElfParameters,
@@ -48,6 +42,7 @@ from opensees_studio.core.rnc07 import RNC07_REGULARITY_LABELS, RNC07_ZONE_A0
 from opensees_studio.core.seismic_codes import SEISMIC_CODES, SeismicCode
 from opensees_studio.core.target_spectrum import TBDY_TL
 from opensees_studio.viewmodels import ProjectViewModel
+from opensees_studio.views.dialogs.lateral_patterns import write_nodal_patterns
 from opensees_studio.views.float_field import FloatField
 from opensees_studio.views.i18n import tr
 from opensees_studio.views.screen_fit import FittedDialog, MessageArea
@@ -417,27 +412,4 @@ class SeismicLoadsDialog(FittedDialog):
                 forces = nodal_forces(project, result, sign, ratio)
                 loads = [NodalLoad(node_id=n, forces=f) for n, f in sorted(forces.items())]
                 planned.append((name, loads))
-        existing = {
-            p.name: p for p in project.load_patterns if isinstance(p, PlainLoadPattern) and p.name
-        }
-        stack = self._vm.undo_stack
-        stack.beginMacro(f"Seismic loads: {', '.join(n for n, _ in planned)}")
-        try:
-            new = [name for name, _ in planned if name not in existing]
-            series, patterns, cases = make_load_cases(project, new)
-            fresh = {p.name: p for p in patterns}
-            for ts in series:
-                self._vm.apply_command(AddTimeSeriesCommand(self._vm, ts))
-            for name, loads in planned:
-                if name in existing:
-                    self._vm.apply_command(
-                        SetPatternNodalLoadsCommand(self._vm, existing[name].id, loads)
-                    )
-                else:
-                    pattern = fresh[name].model_copy(update={"nodal_loads": loads})
-                    self._vm.apply_command(AddLoadPatternCommand(self._vm, pattern))
-            if cases:
-                self._vm.apply_command(AddAnalysisCasesCommand(self._vm, list(cases)))
-        finally:
-            stack.endMacro()
-        return [name for name, _ in planned]
+        return write_nodal_patterns(self._vm, planned, "Seismic loads")

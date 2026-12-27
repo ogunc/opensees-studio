@@ -15,7 +15,7 @@ from typing import Annotated, Literal
 
 from pydantic import Field, PositiveFloat, model_validator
 
-from opensees_studio.core._base import Entity, omit_when_default
+from opensees_studio.core._base import Entity, nearly_incompressible, omit_when_default
 from opensees_studio.core.catalog_material import CatalogMaterial
 from opensees_studio.core.materials.library import (
     Bilin,
@@ -60,7 +60,13 @@ class ElasticIsotropic(Entity):
 
     type: Literal["ElasticIsotropic"] = "ElasticIsotropic"
     E: PositiveFloat = Field(..., description="Young's modulus.")
-    nu: float = Field(..., ge=-1.0, le=0.5, description="Poisson's ratio.")
+    nu: float = Field(..., ge=-1.0, lt=0.5, description="Poisson's ratio, below 0.5.")
+
+    @model_validator(mode="before")
+    @classmethod
+    def _nu_below_half(cls, data: object) -> object:
+        return nearly_incompressible(data, "Material")
+
     rho: float = Field(default=0.0, ge=0.0, description="Mass density.")
     # Design data, as SAP2000 keeps it on the material: not sent to OpenSees,
     # read by the design checks and shown to the user. A file that does not

@@ -186,3 +186,24 @@ def test_grid_system_hide_all_and_glue_persist() -> None:
     assert r.hide_all is True
     assert r.glue_to_grid is True
     assert r.bubble_size == 24
+
+
+@pytest.mark.gui
+def test_define_grid_data_refuses_an_ordinate_that_is_not_a_number(qtbot, monkeypatch) -> None:  # type: ignore[no-untyped-def]
+    """A cell that is not a number is reported on OK instead of becoming 0."""
+    from PySide6.QtWidgets import QMessageBox
+
+    from opensees_studio.views.dialogs.define_grid_data import DefineGridSystemDataDialog
+
+    cs = CoordinateGridSystem(
+        name="Test", grid=GridSystem(x_grid_lines=make_grid_lines("X", [0.0, 3.0]))
+    )
+    dlg = DefineGridSystemDataDialog(existing=cs)
+    qtbot.addWidget(dlg)
+    dlg._tab_x._table.item(1, 1).setText("3,5x")
+    warned: list[str] = []
+    monkeypatch.setattr(QMessageBox, "warning", lambda *a, **k: warned.append(a[2]))
+    dlg._on_accept()
+    assert warned == ["X grid, row 2: '3,5x' is not a number."]
+    assert dlg.result() == 0
+    assert dlg._tab_x.invalid_cells() == [(2, "3,5x")]

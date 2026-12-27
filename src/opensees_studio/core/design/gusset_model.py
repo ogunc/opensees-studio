@@ -10,7 +10,7 @@ from opensees_studio.core._base import omit_when_default
 class Gusset(BaseModel):
     """A gusset plate at one end of a brace (AISC 341-22 F2.6c)."""
 
-    model_config = ConfigDict(extra="forbid", validate_assignment=True)
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False, validate_assignment=True)
     serialize_without_defaults = omit_when_default(
         "name", "weld_leg", "weld_both_sides", "weld_fexx"
     )
